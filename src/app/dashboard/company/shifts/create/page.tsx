@@ -16,13 +16,14 @@ import { CompanyBranch } from "@/types";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
 import { useCreateCompanyShiftMutation } from "@/hooks/mutations/useCompanyMutations";
+import { ROLE_IDS } from "@/constants/roles";
 
 export default function CreateShiftPage() {
-  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuthStore();
+  const { hasPermission, hasRole, hasRoleType, user, isLoading: authLoading } = useAuthStore();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
-  const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
+  const isSchoolManagement = hasRole(ROLE_IDS.SUPER_ADMIN) || hasRoleType("school");
 
   const companyId =
     isSchoolManagement && queryCompanyId

@@ -10,7 +10,6 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import AlertModal from "@/components/ui/AlertModal";
-import { Lock, User as UserIcon } from "lucide-react";
 
 interface ApiError {
   message?: string;
@@ -114,7 +113,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative z-0 flex min-h-screen flex-col items-center justify-between bg-bg px-4 py-12 font-sans overflow-hidden">
+    <div className="relative flex min-h-screen items-center justify-center bg-[#E7EDFA] font-sans p-4 sm:p-8">
       <AlertModal
         isOpen={alertOpen}
         onClose={() => setAlertOpen(false)}
@@ -123,95 +122,86 @@ export default function LoginPage() {
         type={alertType}
       />
 
-      <div className="absolute inset-0 -z-30 bg-bg"></div>
+      <div className="flex w-full max-w-5xl min-h-160 flex-col md:flex-row rounded-4xl bg-white p-6 overflow-hidden">
 
-      <div className="my-auto z-10 flex w-full max-w-4xl min-h-135 grid-cols-1 overflow-hidden rounded-sm border border-border bg-white shadow-lg md:grid md:grid-cols-2 justify-center">
-        <div className="relative hidden flex-col justify-between bg-navy p-12 text-white md:flex overflow-hidden">
-          <div className="z-10 flex items-center gap-3">
-            <Image src="/InternityLogoWhiteBG.svg" alt="Logo" width={36} height={36} className="h-9 w-auto rounded-xs" priority />
-            <span className="text-xl font-bold tracking-tight text-white">Internity</span>
-          </div>
+        {/* LEFT SIDE (Hero / Mascot) */}
+        <div className="relative hidden w-1/2 flex-col rounded-4xl bg-linear-to-br from-navy via-navy to-primary p-12 md:flex overflow-hidden">
+          {/* Decorative Circle */}
+          <div className="absolute -bottom-10 -right-10 w-97 h-97 rounded-tl-full bg-teal opacity-40 mix-blend-screen" />
 
-          <div className="z-10 max-w-sm space-y-4">
-            <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-white">
+          {/* Stars */}
+          <svg className="absolute top-1/2 -mt-4 left-20 w-18 h-18 text-teal" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+          </svg>
+          <svg className="absolute top-2/3 left-15 w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+          </svg>
+          <svg className="absolute top-[48%] left-50 w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+          </svg>
+
+          <div className="z-10 mt-16 max-w-sm space-y-5">
+            <h1 className="text-4xl font-semibold leading-tight tracking-wide text-white">
               Selamat Datang Kembali
             </h1>
-            <p className="text-xs text-white/80 leading-relaxed">
+            <p className="text-sm font-light text-white/80 leading-relaxed pr-6">
               Digitalisasi jurnal harian, absensi geofencing, dan rekap penilaian PKL dalam satu genggaman terintegrasi.
             </p>
           </div>
 
-          <div className="z-10 text-xs text-white/60">
-            Sistem Informasi & Digitalisasi Jurnal PKL Terintegrasi
+          {/* Mascot Image (Placeholder) */}
+          <div className="absolute -bottom-4 -right-15 z-10 w-110 h-110">
+            <Image src="/ava-internity.png" alt="Robot Mascot" fill className="object-contain object-bottom" priority sizes="(max-width: 768px) 0vw, 50vw" />
           </div>
         </div>
 
-        <div className="flex flex-col justify-center px-8 py-12 sm:px-12 md:py-16 bg-white">
-          <div className="w-full max-w-sm mx-auto space-y-6">
-            <div>
-              <h2 className="text-2xl font-bold text-navy tracking-tight">Masuk ke Akun</h2>
-              <p className="text-xs text-text-muted mt-1">Masuk untuk melanjutkan ke portal PKL</p>
-            </div>
+        {/* RIGHT SIDE (Login Form) */}
+        <div className="flex w-full md:w-1/2 flex-col items-center justify-center p-6 sm:p-12 relative">
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              <Input
-                label="Email atau Username"
-                type="text"
-                {...register("login")}
-                error={errors.login?.message}
-                placeholder="Masukkan email, username, atau NIP/NIS"
-                icon={<UserIcon size={16} />}
-              />
-
-              <Input
-                label="Kata Sandi"
-                type="password"
-                {...register("password")}
-                error={errors.password?.message}
-                placeholder="Masukkan kata sandi Anda"
-                icon={<Lock size={16} />}
-              />
-
-              <div className="flex items-center justify-between pt-1">
-                <div className="flex items-center">
-                  <input
-                    id="remember-me"
-                    type="checkbox"
-                    {...register("remember_me")}
-                    className="h-4 w-4 rounded border-border text-navy focus:ring-navy cursor-pointer"
-                  />
-                  <label htmlFor="remember-me" className="ml-2 block text-xs text-text-muted cursor-pointer select-none">
-                    Ingat saya selama 30 hari
-                  </label>
-                </div>
-                <Link href="/forgot-password" className="text-xs font-bold text-navy hover:underline">
-                  Lupa kata sandi?
-                </Link>
-              </div>
-
-              <Button
-                type="submit"
-                isLoading={isLoading}
-                variant="solid"
-                className="w-full py-2.5 rounded-sm"
-              >
-                {isLoading ? "Menghubungkan..." : "Masuk"}
-              </Button>
-            </form>
-
-            <div className="text-center text-xs text-text-muted pt-2 border-t border-border">
-              Belum memiliki akun?{" "}
-              <a href="#" className="font-semibold text-primary hover:underline">
-                Hubungi Hubin Sekolah
-              </a>
-            </div>
+          {/* Logo */}
+          <div className="md:absolute md:top-10 flex items-center justify-center gap-2 mb-6 md:mb-0">
+            <Image src="/InternityLogoTransparant.svg" alt="Internity Logo" width={36} height={36} className="object-contain" priority />
+            <span className="text-xl font-bold text-navy">Internity</span>
           </div>
+
+          <div className="w-full max-w-sm text-center md:mt-12 mb-8">
+            <h2 className="text-3xl sm:text-4xl font-bold text-navy tracking-tight">Login</h2>
+            <p className="text-sm text-gray-400 mt-2">Sign to your account to continue</p>
+          </div>
+
+          <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-sm space-y-4">
+            <Input
+              type="text"
+              {...register("login")}
+              error={errors.login?.message}
+              placeholder="Email Address"
+              className="rounded-full! px-5! h-14! text-sm border-gray-200 bg-white placeholder:text-gray-400 focus:border-navy focus:ring-navy/10"
+            />
+
+            <Input
+              type="password"
+              {...register("password")}
+              error={errors.password?.message}
+              placeholder="Password"
+              className="rounded-full! pl-5! pr-12! h-14 text-sm border-gray-200 bg-white placeholder:text-gray-400 focus:border-navy focus:ring-navy/10"
+            />
+
+            <Button
+              type="submit"
+              variant="navy"
+              isLoading={isLoading}
+              className="mt-6 w-full rounded-full! py-3.5 h-14 text-sm font-semibold border-0"
+            >
+              {isLoading ? "Menghubungkan..." : "Log in"}
+            </Button>
+          </form>
+
+          <Link href="/forgot-password" className="mt-8 text-sm text-gray-400 hover:text-navy transition-colors font-medium">
+            Forgot your password?
+          </Link>
+
         </div>
       </div>
-
-      <span className="text-xs text-text-muted select-none mt-4 text-center">
-        Copyright © Internity | Hak Cipta Dilindungi Undang-Undang
-      </span>
     </div>
   );
 }

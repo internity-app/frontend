@@ -233,7 +233,7 @@ function CreateCompanyAdminForm() {
 
 export default function CreateCompanyAdminPage() {
   const { hasPermission } = useAuthStore();
-  const canAccess = hasPermission("companies:create") || hasPermission("users:create");
+  const canAccess = hasPermission("companies:create");
 
   return (
     <PermissionGate canAccess={canAccess} redirectTo="/dashboard/school/companies">

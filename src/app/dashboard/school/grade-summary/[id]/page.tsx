@@ -69,24 +69,30 @@ export default function GradeSummaryDetailPage() {
           icon={FileText}
           backUrl="/dashboard/school/grade-summary"
           action={
-            <div className="flex items-center gap-2 mt-4 sm:mt-0">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => exportDocs({ params: { internship_placement_id: Number(id) } })}
-                disabled={isExportingDocs}
-              >
-                Dokumentasi (ZIP)
-              </Button>
-              <Button
-                variant="solid"
-                size="sm"
-                onClick={() => exportStudentSummary(Number(placement?.student?.id))}
-                disabled={isExportingSummary || !placement?.student?.id}
-              >
-                Laporan Nilai (PDF)
-              </Button>
-            </div>
+            placement && (
+              <div className="flex gap-2 w-full sm:w-auto">
+                <PermissionGate canAccess={hasPermission("placements:export")}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => exportDocs({ params: { internship_placement_id: Number(id) } })}
+                    disabled={isExportingDocs}
+                  >
+                    Dokumentasi (ZIP)
+                  </Button>
+                </PermissionGate>
+                <PermissionGate canAccess={hasPermission("sidang-assessments:read")}>
+                  <Button
+                    variant="solid"
+                    size="sm"
+                    onClick={() => exportStudentSummary(Number(placement?.student?.id))}
+                    disabled={isExportingSummary || !placement?.student?.id}
+                  >
+                    Laporan Nilai (PDF)
+                  </Button>
+                </PermissionGate>
+              </div>
+            )
           }
         />
 

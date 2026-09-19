@@ -27,6 +27,7 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
 import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
 import { useDeleteCompanyMutation, useUpdateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
+import { ROLE_IDS } from "@/constants/roles";
 
 export default function CompaniesPage() {
   const { hasPermission, hasRole, hasRoleType } = useAuthStore();
@@ -34,7 +35,7 @@ export default function CompaniesPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const isSchoolManagement = hasRole("Super Admin") || hasRoleType("school") ;
+  const isSchoolManagement = hasRole(ROLE_IDS.SUPER_ADMIN) || hasRoleType("school");
 
   const initialSearch = searchParams.get("search") ?? "";
   const initialStatus = searchParams.get("partnership_status") ?? "";

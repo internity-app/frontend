@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { User, LoginPayload, LoginResponse } from "@/types";
 import { api, ensureTokenRefreshed } from "@/lib/api";
-import { RoleId, ROLE_NAMES } from "@/constants";
+import { RoleId, ROLE_NAMES, ROLE_IDS } from "@/constants";
 
 export interface RoleEntry {
   roleType: string;
@@ -251,7 +251,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
     hasPermission: (permission: string) => {
       const user = get().user;
       if (!user) return false;
-      if (get().hasRole("Super Admin")) return true;
+      if (get().hasRole(ROLE_IDS.SUPER_ADMIN)) return true;
       return (user.permissions || []).some((p) => p.toLowerCase() === permission.toLowerCase());
     },
 

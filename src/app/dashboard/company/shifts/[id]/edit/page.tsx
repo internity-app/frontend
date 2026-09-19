@@ -16,15 +16,16 @@ import { Clock, Save, ShieldAlert, RefreshCw } from "lucide-react";
 import { CompanyBranch, WorkSchedule } from "@/types";
 import { useCompanyBranchesQuery, useCompanyShiftDetailQuery } from "@/hooks/queries/useCompanyQueries";
 import { useUpdateCompanyShiftMutation } from "@/hooks/mutations/useCompanyMutations";
+import { ROLE_IDS } from "@/constants/roles";
 
 export default function EditShiftPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
   const shiftId = resolvedParams.id;
-  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuthStore();
+  const { hasPermission, hasRole, hasRoleType, user, isLoading: authLoading } = useAuthStore();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
-  const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
+  const isSchoolManagement = hasRole(ROLE_IDS.SUPER_ADMIN) || hasRoleType("school");
 
   const companyId =
     isSchoolManagement && queryCompanyId

@@ -25,6 +25,7 @@ import { useLeavesQuery } from "@/hooks/queries/useLeaveQueries";
 import { useVerifyLeaveMutation, useDeleteLeaveMutation } from "@/hooks/mutations/useLeaveMutations";
 import { usePagination, useAlertModal, useDebounce } from "@/hooks";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { ROLE_IDS } from "@/constants/roles";
 import { Leave, QueryParams, VerificationStatus } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { getStorageUrl, formatDate } from "@/lib/utils";
@@ -47,7 +48,7 @@ export default function LeavesTableComponent() {
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
   const { hasPermission, hasRoleType, hasRole } = useAuthStore();
 
-  const isSuperAdmin = hasRole("Super Admin");
+  const isSuperAdmin = hasRole(ROLE_IDS.SUPER_ADMIN);
   const isStudent = hasRoleType("student");
   const isCompany = hasRoleType("company");
   const isSchool = hasRoleType("school") || isSuperAdmin;

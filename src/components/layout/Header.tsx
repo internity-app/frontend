@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { ROLE_IDS } from "@/constants/roles";
 import { Menu, User, ChevronDown, Settings, LogOut, Megaphone, MessageSquare, ArrowRight, Loader2, Users, User as UserIcon, Bell, CheckCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useChatRoomsQuery } from "@/hooks/queries/useChatQueries";
@@ -99,7 +100,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
   const recentAnnouncements = announcementsData?.data || [];
 
   const canAccessChat =
-    hasRole("Super Admin") ||
+    hasRole(ROLE_IDS.SUPER_ADMIN) ||
     hasPermission("chat-messenger:read");
 
   const { data: recentRooms = [], isLoading: isLoadingRecentRooms } = useChatRoomsQuery(4, canAccessChat);

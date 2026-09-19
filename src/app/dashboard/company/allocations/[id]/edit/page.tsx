@@ -21,12 +21,12 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
   const resolvedParams = use(params);
   const placementId = resolvedParams.id ? Number(resolvedParams.id) : null;
 
-  const { hasPermission, hasRole, user, isLoading: authLoading } = useAuthStore();
+  const { hasPermission, hasRoleType, user, isLoading: authLoading } = useAuthStore();
 
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
-  const isSchoolManagement = hasRole("Super Admin") || hasRole("Kepala Sekolah") || hasRole("Hubin") || hasRole("Kaprog/Kaprodi");
+  const isSchoolManagement = hasRoleType("school");
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)

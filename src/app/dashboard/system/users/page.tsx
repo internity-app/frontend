@@ -24,8 +24,7 @@ import { useAssignableRolesQuery } from "@/hooks/queries/useRbacQueries";
 import { useDeleteUserMutation } from "@/hooks/mutations/useUserMutations";
 
 export default function UsersPage() {
-  const { hasRole } = useAuthStore();
-
+  const { hasPermission } = useAuthStore();
   const router = useRouter();
 
   const { currentPage, perPage, total, lastPage, goToPage, setPerPage, setPaginationMeta } = usePagination();
@@ -46,11 +45,10 @@ export default function UsersPage() {
     goToPage(1);
   }, [debouncedSearch, goToPage]);
 
-  const isSuperAdmin = hasRole("Super Admin");
-  const canRead = isSuperAdmin;
-  const canCreate = isSuperAdmin;
-  const canUpdate = isSuperAdmin;
-  const canDelete = isSuperAdmin;
+  const canCreate = hasPermission("school-users:create") || hasPermission("companies:create") || hasPermission("rbac:create");
+  const canUpdate = hasPermission("school-users:update") || hasPermission("companies:update") || hasPermission("rbac:create");
+  const canDelete = hasPermission("school-users:delete") || hasPermission("rbac:delete");
+  const canRead = canCreate || canUpdate || canDelete || hasPermission("school-users:read") || hasPermission("companies:read") || hasPermission("rbac:read");
 
 
   const queryParams = useMemo(() => {

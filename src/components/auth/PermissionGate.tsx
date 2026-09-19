@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { ROLE_IDS } from "@/constants/roles";
 import { Loader2 } from "lucide-react";
 
 interface PermissionGateProps {
@@ -27,7 +28,7 @@ export default function PermissionGate({
   useAuthStore((state) => state.roleMap);
   const router = useRouter();
 
-  const isSuperAdmin = hasRole("Super Admin");
+  const isSuperAdmin = hasRole(ROLE_IDS.SUPER_ADMIN);
 
   let isAllowed = true;
 

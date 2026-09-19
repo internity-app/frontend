@@ -41,7 +41,7 @@ export function useCompanyOptionsFetcher(defaultParams?: QueryParams) {
 
       const res = await queryClient.fetchQuery({
         queryKey: queryKeys.companies(params),
-        queryFn: () => companyService.getCompanies(params),
+        queryFn: () => companyService.getSchoolCompanies(params),
         staleTime: 30000,
       });
 

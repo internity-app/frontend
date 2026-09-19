@@ -277,7 +277,7 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
       {
         name: "Manajemen Sistem",
         href: "/dashboard/system/users",
-        show: (isSA) => isSA,
+        show: (isSA, _, checkPerm) => isSA || checkPerm("school-users:read") || checkPerm("companies:read") || checkPerm("rbac:read"),
       },
       {
         name: "Manajemen Sekolah",
@@ -299,7 +299,7 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
   {
     name: "Sistem & Keamanan",
     icon: ShieldCheck,
-    show: (isSA, _, checkPerm) => isSA || checkPerm("app-feedbacks:read") || checkPerm("rbac:read") || checkPerm("audit-logs:read"),
+    show: (isSA, _, checkPerm) => isSA || checkPerm("rbac:read") || checkPerm("audit-logs:read"),
     subItems: [
       {
         name: "Akses Kontrol (RBAC)",
@@ -319,7 +319,7 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
       {
         name: "Masukan & Bug Aplikasi",
         href: "/dashboard/system/app-feedbacks",
-        show: (isSA, _, checkPerm) => isSA || checkPerm("app-feedbacks:read"),
+        show: (isSA, _, checkPerm) => isSA || checkPerm("audit-logs:read"),
       }
     ]
   }

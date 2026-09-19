@@ -53,11 +53,10 @@ const CLIENT_TYPE_OPTIONS = [
 
 export default function AppFeedbacksPage() {
   const router = useRouter();
-  const { hasRole, hasPermission } = useAuthStore();
+  const { hasPermission } = useAuthStore();
 
-  const isSuperAdmin = hasRole("Super Admin");
-  const canRead = isSuperAdmin || hasPermission("app-feedbacks:read");
-  const canUpdate = isSuperAdmin || hasPermission("app-feedbacks:update");
+  const canRead = hasPermission("audit-logs:read");
+  const canUpdate = hasPermission("audit-logs:read");
 
   // Pagination & Filter States
   const { currentPage, perPage, total, lastPage, goToPage, setPerPage, setPaginationMeta } =

@@ -28,6 +28,7 @@ import {
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { AttendanceRecord, QueryParams } from "@/types";
 import { VerifyAttendanceFormData, ForceCheckoutFormData, ManualAttendanceFormData } from "@/schemas";
+import { ROLE_IDS } from "@/constants/roles";
 import {
   Clock,
   CheckCircle2,
@@ -40,19 +41,19 @@ const AttendanceVerifyModal = dynamic(
   () => import("./_components/AttendanceVerifyModal"),
   { ssr: false }
 );
-const ForceCheckoutModal = dynamic(
-  () => import("./_components/ForceCheckoutModal"),
-  { ssr: false }
-);
 const ManualAttendanceModal = dynamic(
   () => import("./_components/ManualAttendanceModal"),
   { ssr: false }
 );
+const ForceCheckoutModal = dynamic(
+  () => import("./_components/ForceCheckoutModal"),
+  { ssr: false }
+);
 
-export default function GeneralAttendancesPage() {
+export default function AttendancesPage() {
   const { hasPermission, hasRoleType, hasRole } = useAuthStore();
   const isStudent = hasRoleType("student");
-  const isSuperAdmin = hasRole("Super Admin");
+  const isSuperAdmin = hasRole(ROLE_IDS.SUPER_ADMIN);
 
   const canRead =
     hasPermission("attendances:read") ||
@@ -65,7 +66,7 @@ export default function GeneralAttendancesPage() {
     isSuperAdmin;
 
   const canManual =
-    hasPermission("validate-attendances:create") ||
+    hasPermission("validate-attendances:approve") ||
     hasRoleType("company") ||
     hasRoleType("school") ||
     isSuperAdmin;

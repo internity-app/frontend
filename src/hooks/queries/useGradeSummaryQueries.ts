@@ -1,13 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { queryKeys } from "@/constants/queryKeys";
-import { assessmentService } from "@/services";
+import { assessmentService, placementService } from "@/services";
 import { InternshipPlacement, AssessmentReport, QueryParams } from "@/types";
 
 export function useGradeSummaryQuery(params?: QueryParams, enabled = true) {
   return usePaginatedQuery<InternshipPlacement>(
     queryKeys.gradeSummary(params),
-    () => assessmentService.getGradeSummary(params),
+    () => placementService.getPlacements(params),
     { enabled, placeholderData: (previousData) => previousData },
   );
 }

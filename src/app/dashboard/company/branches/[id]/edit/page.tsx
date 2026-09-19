@@ -16,6 +16,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Save, Building2, MapPin, ShieldAlert, RefreshCw } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { HOLIDAY_POLICY_OPTIONS } from "@/constants";
+import { ROLE_IDS } from "@/constants/roles";
 import { useCompanyBranchDetailQuery } from "@/hooks/queries/useCompanyQueries";
 import { useUpdateCompanyBranchMutation } from "@/hooks/mutations/useCompanyMutations";
 
@@ -29,7 +30,7 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
-  const isSchoolManagement = hasRole("Super Admin") || hasRoleType("school");
+  const isSchoolManagement = hasRole(ROLE_IDS.SUPER_ADMIN) || hasRoleType("school");
 
   const companyId =
     isSchoolManagement && queryCompanyId

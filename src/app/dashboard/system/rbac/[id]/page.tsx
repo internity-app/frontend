@@ -13,6 +13,7 @@ import { Key, Save, RefreshCw, Check, Info } from "lucide-react";
 import { useRoleDetailQuery, usePermissionsQuery } from "@/hooks/queries/useRbacQueries";
 import { useUpdateRoleMutation } from "@/hooks/mutations/useRbacMutations";
 import { useDebounce } from "@/hooks";
+import { ROLE_IDS } from "@/constants";
 
 const MATRIX_ACTIONS = [
   { key: "C", label: "Create" },
@@ -201,7 +202,7 @@ export default function RoleDetailPage() {
             </div>
           </div>
 
-          {role?.name === "Super Admin" && (
+          {role?.id === ROLE_IDS.SUPER_ADMIN && (
             <div className="flex items-start gap-2.5 rounded-lg border border-warning/30 bg-amber-50 p-4 text-sm font-semibold text-warning">
               <Info className="shrink-0 mt-0.5" size={18} />
               <div className="space-y-1">
@@ -244,7 +245,7 @@ export default function RoleDetailPage() {
                             variant="ghost"
                             size="sm"
                             type="button"
-                            disabled={role?.name === "Super Admin"}
+                            disabled={role?.id === ROLE_IDS.SUPER_ADMIN}
                             onClick={() => handleToggleColumnAll(act.label)}
                             title={`Klik untuk centang/uncheck semua kolom filter ${act.label}`}
                           >
@@ -272,7 +273,7 @@ export default function RoleDetailPage() {
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                disabled={role?.name === "Super Admin"}
+                                disabled={role?.id === ROLE_IDS.SUPER_ADMIN}
                                 onClick={() => handleToggleRowAll(module.actions)}
                               >
                                 {allChecked ? "Uncheck All" : "Check All"}
@@ -342,7 +343,7 @@ export default function RoleDetailPage() {
                 type="button"
                 variant="solid"
                 onClick={handleSavePermissions}
-                disabled={isPermsLoading || updateRoleMutation.isPending || role?.name === "Super Admin"}
+                disabled={isPermsLoading || updateRoleMutation.isPending || role?.id === ROLE_IDS.SUPER_ADMIN}
                 isLoading={updateRoleMutation.isPending}
                 className="flex items-center gap-1.5 cursor-pointer"
               >

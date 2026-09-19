@@ -16,6 +16,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Building2, Save, MapPin, ShieldAlert } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { HOLIDAY_POLICY_OPTIONS } from "@/constants";
+import { ROLE_IDS } from "@/constants/roles";
 import { useCreateCompanyBranchMutation } from "@/hooks/mutations/useCompanyMutations";
 
 const MapPicker = dynamic(() => import("@/components/ui/MapPicker"), { ssr: false });
@@ -26,7 +27,7 @@ export default function CreateCompanyBranchPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
-  const isSchoolManagement = hasRole("Super Admin") || hasRoleType("school");
+  const isSchoolManagement = hasRole(ROLE_IDS.SUPER_ADMIN) || hasRoleType("school");
 
   const companyId =
     isSchoolManagement && queryCompanyId

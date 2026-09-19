@@ -15,13 +15,14 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { CompanySupervisor, CompanySupervisorPayload } from "@/types";
 import { useCompanyBranchesQuery, useCompanyStaffDetailQuery } from "@/hooks/queries/useCompanyQueries";
 import { useUpdateCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutations";
+import { ROLE_IDS } from "@/constants/roles";
 
 export default function EditStaffPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
   const staffId = resolvedParams.id;
 
   const { hasPermission, hasRole, hasRoleType, isLoading: authLoading } = useAuthStore();
-  const isSchoolManagement = hasRole("Super Admin") || hasRoleType("school");
+  const isSchoolManagement = hasRole(ROLE_IDS.SUPER_ADMIN) || hasRoleType("school");
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");

@@ -45,7 +45,7 @@ const getRoleCategory = (role: Role): string => {
 
 export default function EditUserPage() {
   const { hasPermission } = useAuthStore();
-  const canUpdate = hasPermission("users:update");
+  const canUpdate = hasPermission("school-users:update") || hasPermission("companies:update") || hasPermission("rbac:create");
 
   const router = useRouter();
   const params = useParams();

@@ -18,15 +18,16 @@ import { Users, Save, X, Building2, UserPlus, UserCheck } from "lucide-react";
 import { useCreateCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutations";
 import { useCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
 import { useCompanyOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
+import { ROLE_IDS } from "@/constants/roles";
 
 export default function CreateCompanyStaffPage() {
-  const { user, hasPermission, hasRole, isLoading: authLoading } = useAuthStore();
+  const { user, hasPermission, hasRole, hasRoleType, isLoading: authLoading } = useAuthStore();
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const queryCompanyId = searchParams.get("company_id");
   const companyId = user?.company_id || user?.profile?.company_id;
-  const isSchoolManagement = hasRole("Super Admin") || user?.profile?.type === "Personel Sekolah";
+  const isSchoolManagement = hasRole(ROLE_IDS.SUPER_ADMIN) || hasRoleType("school");
   const userProfileCompId = companyId ? String(companyId) : null;
 
   const [selectedCompanyId, setSelectedCompanyId] = useState<string>(

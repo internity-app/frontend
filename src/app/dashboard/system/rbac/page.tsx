@@ -14,6 +14,7 @@ import { AxiosError } from "axios";
 import { useAlertModal } from "@/hooks";
 import { useRolesQuery } from "@/hooks/queries/useRbacQueries";
 import { useDeleteRoleMutation } from "@/hooks/mutations/useRbacMutations";
+import { ROLE_IDS } from "@/constants";
 
 export default function RbacPage() {
   const { hasPermission } = useAuthStore();
@@ -32,7 +33,7 @@ export default function RbacPage() {
   const roles: RoleAdmin[] = rolesQueryResult?.data || [];
 
   const handleDeleteRole = (role: RoleAdmin) => {
-    if (role.name === "Super Admin") {
+    if (role.id === ROLE_IDS.SUPER_ADMIN) {
       return;
     }
 

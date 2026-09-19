@@ -44,7 +44,7 @@ const getRoleCategory = (role: Role): string => {
 
 export default function CreateUserPage() {
   const { hasPermission } = useAuthStore();
-  const canCreate = hasPermission("users:create");
+  const canCreate = hasPermission("school-users:create") || hasPermission("companies:create") || hasPermission("rbac:create");
 
   const router = useRouter();
 

@@ -1,10 +1,6 @@
 import { api } from "@/lib/api";
-import { Company, CompanyPayload, CompanyBranch, CompanyBranchPayload, WorkSchedule, WorkSchedulePayload, PaginatedMeta, CompanyQuestionnaire, QueryParams, CompanySupervisor, CompanySupervisorPayload, StoreBranchCalendarOverridePayload, Geofence, GeofencePayload, BranchOverride, QuestionnairePayload, ApiResponse, AttendanceReport, DailyReport } from "@/types";
+import { Company, CompanyPayload, CompanyBranch, CompanyBranchPayload, WorkSchedule, WorkSchedulePayload, PaginatedMeta, QueryParams, CompanySupervisor, CompanySupervisorPayload, StoreBranchCalendarOverridePayload, Geofence, GeofencePayload, BranchOverride, ApiResponse, AttendanceReport, DailyReport } from "@/types";
 export const companyService = {
-  getCompanies: async (params?: QueryParams) => {
-    return await api.get<{ data: Company[]; meta?: PaginatedMeta }>("/v1/school/companies", { params });
-  },
-
   getSchoolCompanies: async (params?: QueryParams) => {
     return await api.get<{ data: Company[]; meta?: PaginatedMeta }>("/v1/school/companies", { params });
   },
@@ -107,26 +103,6 @@ export const companyService = {
 
   deleteBranchCalendarOverride: async (id: number | string) => {
     return await api.delete<void>(`/v1/company/branch-calendar-overrides/${id}`);
-  },
-
-  getQuestionnaires: async (params?: QueryParams) => {
-    return await api.get<{ data: CompanyQuestionnaire[]; meta?: PaginatedMeta }>("/v1/company/questionnaires", { params });
-  },
-
-  getQuestionnaireById: async (id: number | string) => {
-    return await api.get<CompanyQuestionnaire>(`/v1/company/questionnaires/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
-  },
-
-  createQuestionnaire: async (data: QuestionnairePayload) => {
-    return await api.post<CompanyQuestionnaire>("/v1/company/questionnaires", data);
-  },
-
-  updateQuestionnaire: async (id: number | string, data: Partial<QuestionnairePayload>) => {
-    return await api.put<CompanyQuestionnaire>(`/v1/company/questionnaires/${id}`, data);
-  },
-
-  deleteQuestionnaire: async (id: number | string) => {
-    return await api.delete<void>(`/v1/company/questionnaires/${id}`);
   },
 
   getGeofences: async (params?: QueryParams) => {

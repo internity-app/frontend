@@ -6,6 +6,7 @@ import Image from "next/image";
 
 import { usePathname } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { ROLE_IDS } from "@/constants/roles";
 import { Settings, LogOut, X, Pin, PinOff, ChevronDown, ChevronUp } from "lucide-react";
 import { MENU_CONFIG, MenuItem, SubMenuItem } from "@/constants/menuConfig";
 
@@ -42,7 +43,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     });
   };
 
-  const isSuperAdmin = hasRole("Super Admin");
+  const isSuperAdmin = hasRole(ROLE_IDS.SUPER_ADMIN);
 
   const visibleMenuItems = useMemo<MenuItem[]>(() => {
     void user;

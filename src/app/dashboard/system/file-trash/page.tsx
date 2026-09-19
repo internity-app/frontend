@@ -27,11 +27,11 @@ import {
   useRestoreFileTrashMutation,
   useForceDeleteFileTrashMutation,
 } from "@/hooks/queries/useFileTrashQueries";
-import { DEFAULT_PAGE_SIZE } from "@/constants";
+import { DEFAULT_PAGE_SIZE, ROLE_IDS } from "@/constants";
 
 export default function FileTrashPage() {
   const { hasRole } = useAuthStore();
-  const isSuperAdmin = hasRole("Super Admin");
+  const isSuperAdmin = hasRole(ROLE_IDS.SUPER_ADMIN);
 
   const pagination = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [searchValue, setSearchValue] = useState("");

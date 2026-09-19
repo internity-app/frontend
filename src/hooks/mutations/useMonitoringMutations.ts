@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { monitoringService } from "@/services";
+import { monitoringService, academicService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import { Student, StudentOverride, StudentPayload, ApiErrorResponse, ImportBatchItem, StoreStudentOverridePayload } from "@/types";
 import { AxiosResponse, AxiosError } from "axios";
@@ -22,9 +22,9 @@ export function useCreateMonitoringStudentMutation() {
 export function useUpdateMonitoringStudentMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<{ data: Student }>, AxiosError<ApiErrorResponse>, { id: number | string; payload: StudentPayload }>({
+  return useMutation<AxiosResponse<Student>, AxiosError<ApiErrorResponse>, { id: number | string; payload: StudentPayload }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: StudentPayload }) => {
-      return await monitoringService.updateStudent(id, payload);
+      return await academicService.updateStudent(id, payload);
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.students() });

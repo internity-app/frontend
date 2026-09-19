@@ -14,6 +14,7 @@ import { useLeaveDetailQuery } from "@/hooks/queries/useLeaveQueries";
 import { useVerifyLeaveMutation } from "@/hooks/mutations/useLeaveMutations";
 import { useAlertModal } from "@/hooks";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { ROLE_IDS } from "@/constants/roles";
 import { VerificationStatus } from "@/types";
 import { getStorageUrl, formatDate, formatFileSize } from "@/lib/utils";
 
@@ -50,7 +51,7 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
 
   const { hasPermission, hasRoleType, hasRole } = useAuthStore();
-  const isSuperAdmin = hasRole("Super Admin");
+  const isSuperAdmin = hasRole(ROLE_IDS.SUPER_ADMIN);
   const isStudent = hasRoleType("student");
   const isCompany = hasRoleType("company");
   const isSchool = hasRoleType("school") || isSuperAdmin;

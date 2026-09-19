@@ -28,6 +28,7 @@ import ChatMessageInput from "./_components/ChatMessageInput";
 import { ChatMessage } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { getRecipientInfo } from "@/lib/chatUtils";
+import { ROLE_IDS } from "@/constants/roles";
 
 const CreateChatModal = dynamic(() => import("./_components/CreateChatModal"), {
   ssr: false,
@@ -60,7 +61,7 @@ export default function ChatsPage() {
   }, [hasPermission]);
 
   const isReadOnly = useMemo(() => {
-    if (hasRole("Super Admin")) return true;
+    if (hasRole(ROLE_IDS.SUPER_ADMIN)) return true;
     return !canCreate;
   }, [hasRole, canCreate]);
 

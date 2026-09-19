@@ -5,6 +5,7 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Shield, GraduationCap, Briefcase, User, Users, Edit2, Trash2, Info } from "lucide-react";
+import { ROLE_IDS } from "@/constants";
 
 interface RbacTableComponentProps {
   roles: RoleAdmin[];
@@ -132,7 +133,7 @@ export function RbacTableComponent({
                   {role.description || <span className="italic">Tidak ada deskripsi</span>}
                 </TableCell>
                 <TableCell className="text-center">
-                  {role.name === "Super Admin" ? (
+                  {role.id === ROLE_IDS.SUPER_ADMIN ? (
                     <Badge variant="warning" className="font-bold">Akses Penuh</Badge>
                   ) : permissionsList.length > 0 ? (
                     <div className="flex items-center justify-center gap-1.5 flex-wrap">
@@ -157,7 +158,7 @@ export function RbacTableComponent({
                       </Button>
                     </PermissionGate>
 
-                    {role.name !== "Super Admin" && (
+                    {role.id !== ROLE_IDS.SUPER_ADMIN && (
                       <PermissionGate canAccess={canDelete}>
                         <Button
                           variant="danger"

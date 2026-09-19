@@ -27,6 +27,7 @@ export default function RekapNilaiPage() {
   const { hasPermission } = useAuthStore();
 
   const canRead = hasPermission("final-scores:read");
+  const canExport = hasPermission("sidang-assessments:export");
 
   const { mutate: exportReport, isPending: isExporting } = useExportAssessmentsReportMutation();
 
@@ -127,22 +128,26 @@ export default function RekapNilaiPage() {
           icon={ClipboardList}
           action={
             <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => exportReport({ params: queryParams, format: "excel" })}
-                disabled={isExporting}
-              >
-                Ekspor Excel
-              </Button>
-              <Button
-                variant="solid"
-                size="sm"
-                onClick={() => exportReport({ params: queryParams, format: "pdf" })}
-                disabled={isExporting}
-              >
-                Ekspor PDF
-              </Button>
+              <PermissionGate canAccess={canExport}>
+                <>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => exportReport({ params: queryParams, format: "excel" })}
+                    disabled={isExporting}
+                  >
+                    Ekspor Excel
+                  </Button>
+                  <Button
+                    variant="solid"
+                    size="sm"
+                    onClick={() => exportReport({ params: queryParams, format: "pdf" })}
+                    disabled={isExporting}
+                  >
+                    Ekspor PDF
+                  </Button>
+                </>
+              </PermissionGate>
             </div>
           }
         />

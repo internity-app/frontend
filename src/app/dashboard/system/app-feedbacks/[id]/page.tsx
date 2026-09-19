@@ -35,11 +35,10 @@ const UpdateFeedbackStatusModal = dynamic(
 export default function AppFeedbackDetailPage() {
   const params = useParams();
   const feedbackId = params.id as string;
-  const { hasRole, hasPermission } = useAuthStore();
+  const { hasPermission } = useAuthStore();
 
-  const isSuperAdmin = hasRole("Super Admin");
-  const canRead = isSuperAdmin || hasPermission("app-feedbacks:read");
-  const canUpdate = isSuperAdmin || hasPermission("app-feedbacks:update");
+  const canRead = hasPermission("audit-logs:read");
+  const canUpdate = hasPermission("audit-logs:read");
 
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
   const [isImageZoomed, setIsImageZoomed] = useState(false);

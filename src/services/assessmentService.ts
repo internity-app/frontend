@@ -4,7 +4,7 @@ import {
   CompanyAssessmentTemplate, 
   SchoolAssessment, 
   CompanyAssessment, 
-  InternshipPlacement, 
+  
   PaginatedMeta, 
   AssessmentReport,
   QueryParams,
@@ -93,9 +93,7 @@ export const assessmentService = {
   exportStudentSummary: async (id: number | string) => {
     return await api.get<ExportResponse>(`/v1/school/reports/students/${id}`);
   },
-  getGradeSummary: async (params?: QueryParams) => {
-    return await api.get<{ data: InternshipPlacement[]; meta?: PaginatedMeta }>("/v1/school/placements", { params });
-  },
+
 
   getAssessmentReport: async (internshipPlacementId: number | string) => {
     return await api.get<AssessmentReport>("/v1/school/reports/assessments", {

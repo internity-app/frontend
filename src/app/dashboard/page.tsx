@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { ROLE_IDS } from "@/constants/roles";
 import { RefreshCw, Users, FileEdit, TrendingUp, Award, BookOpen, CheckCircle2, UserCheck, CalendarCheck, Clock, Building2, Camera, ClipboardList as IconClipboardList, PenTool } from "lucide-react";
 
 import StatCard from "@/components/ui/StatCard";
@@ -21,18 +22,8 @@ import NotificationPermissionPrompt from "@/components/notifications/Notificatio
 
 export default function DashboardPage() {
   const { user, isLoading: authLoading, hasRoleType, hasRole } = useAuthStore();
-  const isStudent = Boolean(
-    user?.roles?.some((r) => {
-      const name = typeof r === "string" ? r : r.name;
-      return ["siswa", "student"].includes(name.toLowerCase());
-    }) || hasRoleType("student") || hasRole("Siswa")
-  );
-  const isGuardian = Boolean(
-    user?.roles?.some((r) => {
-      const name = typeof r === "string" ? r : r.name;
-      return ["orang tua", "orangtua", "guardian"].includes(name.toLowerCase());
-    }) || hasRoleType("guardian") || hasRole("Orang Tua") || hasRole("OrangTua")
-  );
+  const isStudent = Boolean(hasRoleType("student") || hasRole(ROLE_IDS.SISWA));
+  const isGuardian = Boolean(hasRoleType("guardian") || hasRole(ROLE_IDS.ORANG_TUA));
   const canFilterPeriod = !authLoading && !isStudent && !isGuardian;
 
   const [selectedYearId, setSelectedYearId] = useState<string>("");

@@ -6,30 +6,11 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { forgotPasswordSchema, ForgotPasswordInput } from "@/schemas";
-import { useForgotPasswordMutation } from "@/hooks/mutations/useAuthMutations";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import AlertModal from "@/components/ui/AlertModal";
-import { Mail, ArrowLeft, KeyRound } from "lucide-react";
-
-interface ApiError {
-  message?: string;
-  response?: {
-    status: number;
-    data: {
-      errors?: Record<string, string[]>;
-      message?: string;
-    };
-  };
-}
-
-interface AlertConfig {
-  isOpen: boolean;
-  title: string;
-  message: string;
-  type: "success" | "error" | "info" | "warning";
-  onConfirm?: () => void;
-}
+import { ArrowLeft } from "lucide-react";
+import { useForgotPasswordMutation } from "@/hooks/mutations/useAuthMutations";
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
@@ -42,23 +23,26 @@ export default function ForgotPasswordPage() {
     formState: { errors },
   } = useForm<ForgotPasswordInput>({
     resolver: zodResolver(forgotPasswordSchema),
-    defaultValues: {
-      email: "",
-    },
+    defaultValues: { email: "" },
   });
 
-  const [alertConfig, setAlertConfig] = useState<AlertConfig>({
+  const [alertConfig, setAlertConfig] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: "success" | "error" | "info" | "warning";
+    onConfirm?: () => void;
+  }>({
     isOpen: false,
     title: "",
     message: "",
     type: "error",
-    onConfirm: () => {},
   });
 
   const triggerAlert = (
     title: string,
     message: string,
-    type: "success" | "error" = "error",
+    type: "success" | "error" | "info" | "warning" = "error",
     onConfirm?: () => void
   ) => {
     setAlertConfig({
@@ -82,7 +66,7 @@ export default function ForgotPasswordPage() {
 
       triggerAlert(
         "Kode OTP Terkirim",
-        "Kode verifikasi 6-karakter telah berhasil dikirim ke email Anda. Silakan periksa kotak masuk atau folder spam Anda.",
+        "Kode verifikasi 6-karakter telah dikirim ke email Anda.",
         "success",
         () => {
           closeAlert();
@@ -90,123 +74,97 @@ export default function ForgotPasswordPage() {
         }
       );
     } catch (error) {
-      const err = error as ApiError;
-      console.error("Forgot password request failed:", err);
-
-      if (err.response) {
-        const respData = err.response.data;
-        const validationErrors = respData.errors;
-        const errorText = validationErrors
-          ? Object.values(validationErrors).flat().join("\n")
-          : (respData.message || "Email tidak ditemukan atau terjadi kendala pada server.");
-        triggerAlert("Permintaan Gagal", errorText);
-      } else {
-        triggerAlert("Gagal Koneksi", "Tidak dapat terhubung ke server. Periksa koneksi internet Anda.");
-      }
+      console.error(error);
     }
   };
 
   return (
-    <div className="relative z-0 flex min-h-screen flex-col items-center justify-between bg-bg px-4 py-12 font-sans overflow-hidden">
+    <div className="relative flex min-h-screen items-center justify-center bg-[#E7EDFA] font-sans p-4 sm:p-8">
       <AlertModal
         isOpen={alertConfig.isOpen}
+        onClose={alertConfig.onConfirm || closeAlert}
         title={alertConfig.title}
         message={alertConfig.message}
         type={alertConfig.type}
-        onClose={alertConfig.onConfirm || closeAlert}
       />
 
-      <div className="absolute inset-0 -z-30 bg-bg"></div>
+      <div className="flex w-full max-w-5xl min-h-160 flex-col md:flex-row rounded-4xl bg-white p-6 overflow-hidden">
+        
+        {/* LEFT SIDE (Hero / Mascot) */}
+        <div className="relative hidden w-1/2 flex-col rounded-4xl bg-linear-to-br from-navy via-navy to-primary p-12 md:flex overflow-hidden">
+          {/* Decorative Circle */}
+          <div className="absolute -bottom-10 -right-10 w-97 h-97 rounded-tl-full bg-teal opacity-40 mix-blend-screen" />
+          
+          {/* Stars */}
+          <svg className="absolute top-1/2 -mt-4 left-20 w-18 h-18 text-teal" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+          </svg>
+          <svg className="absolute top-2/3 left-15 w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+          </svg>
+          <svg className="absolute top-[48%] left-50 w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+          </svg>
 
-      <div className="my-auto z-10 flex w-full max-w-4xl min-h-135 grid-cols-1 overflow-hidden rounded-sm border border-border bg-white shadow-lg md:grid md:grid-cols-2 justify-center">
-        {/* Left Branding Panel */}
-        <div className="relative hidden flex-col justify-between bg-navy p-12 text-white md:flex overflow-hidden">
-          <div className="z-10 flex items-center gap-3">
-            <Image
-              src="/InternityLogoWhiteBG.svg"
-              alt="Logo"
-              width={36}
-              height={36}
-              className="h-9 w-auto rounded-xs"
-              priority
-            />
-            <span className="text-xl font-bold tracking-tight text-white">Internity</span>
-          </div>
-
-          <div className="z-10 max-w-sm space-y-4">
-            <div className="inline-flex p-2.5 bg-white/10 rounded-xs text-teal">
-              <KeyRound size={24} />
-            </div>
-            <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-white">
-              Pemulihan Akses Akun
+          <div className="z-10 mt-16 max-w-sm space-y-5">
+            <h1 className="text-4xl font-semibold leading-tight tracking-wide text-white">
+              Atur Ulang Sandi
             </h1>
-            <p className="text-xs text-white/80 leading-relaxed">
-              Kehilangan akses akun? Masukkan email terdaftar Anda untuk menerima kode verifikasi OTP pemulihan kata sandi baru.
+            <p className="text-sm font-light text-white/80 leading-relaxed pr-6">
+              Sistem akan mengirimkan kode verifikasi OTP agar Anda dapat mengakses kembali akun Anda.
             </p>
           </div>
 
-          <div className="z-10 text-xs text-white/60">
-            Sistem Informasi & Digitalisasi Jurnal PKL Terintegrasi
+          {/* Mascot Image (Placeholder) */}
+          <div className="absolute -bottom-4 -right-15 z-10 w-110 h-110">
+            <Image src="/ava-internity.png" alt="Robot Mascot" fill className="object-contain object-bottom" priority sizes="(max-width: 768px) 0vw, 50vw" />
           </div>
         </div>
 
-        {/* Right Form Panel */}
-        <div className="flex flex-col justify-center px-8 py-12 sm:px-12 md:py-16 bg-white">
-          <div className="w-full max-w-sm mx-auto space-y-6">
+        {/* RIGHT SIDE (Forgot Password Form) */}
+        <div className="flex w-full md:w-1/2 flex-col items-center justify-center p-6 sm:p-12 relative">
+          
+          {/* Logo */}
+          <div className="md:absolute md:top-10 flex items-center justify-center gap-2 mb-6 md:mb-0">
+            <Image src="/InternityLogoTransparant.svg" alt="Internity Logo" width={36} height={36} className="object-contain" priority />
+            <span className="text-xl font-bold text-navy">Internity</span>
+          </div>
+
+          <div className="w-full max-w-sm md:mt-12 mb-8">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => router.push("/login")}
-              className="flex items-center gap-2 -ml-2 text-text-muted hover:text-navy rounded-sm"
+              className="flex items-center gap-2 -ml-3 mb-4 text-gray-400 hover:text-navy hover:bg-transparent rounded-full px-3 py-1"
             >
-              <ArrowLeft size={14} />
-              Kembali ke Halaman Login
+              <ArrowLeft size={16} />
+              <span className="text-sm font-medium">Back to login</span>
             </Button>
-
-            <div>
-              <h2 className="text-2xl font-bold text-navy tracking-tight">Lupa Kata Sandi</h2>
-              <p className="text-xs text-text-muted mt-1">
-                Masukkan alamat email yang terdaftar pada akun Anda
-              </p>
-            </div>
-
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-              <Input
-                label="Alamat Email Terdaftar"
-                type="email"
-                {...register("email")}
-                error={errors.email?.message}
-                placeholder="nama@sekolah.sch.id"
-                icon={<Mail size={16} />}
-              />
-
-              <Button
-                type="submit"
-                isLoading={isLoading}
-                variant="solid"
-                className="w-full py-2.5 rounded-sm"
-              >
-                {isLoading ? "Mengirim Kode..." : "Kirim Kode Verifikasi"}
-              </Button>
-            </form>
-
-            <div className="pt-2 text-center text-xs text-text-muted border-t border-border">
-              Ingat kata sandi Anda?{" "}
-              <button
-                type="button"
-                onClick={() => router.push("/login")}
-                className="font-bold text-primary hover:underline cursor-pointer"
-              >
-                Masuk sekarang
-              </button>
-            </div>
+            <h2 className="text-3xl sm:text-4xl font-bold text-navy tracking-tight text-center">Recovery</h2>
+            <p className="text-sm text-gray-400 mt-2 text-center">Enter your registered email address</p>
           </div>
+
+          <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-sm space-y-4">
+            <Input
+              type="email"
+              {...register("email")}
+              error={errors.email?.message}
+              placeholder="Email Address"
+              className="rounded-full! px-5! h-14! text-sm border-gray-200 bg-white placeholder:text-gray-400 focus:border-navy focus:ring-navy/10"
+            />
+
+            <Button
+              type="submit"
+              variant="navy"
+              isLoading={isLoading}
+              className="mt-6 w-full rounded-full! py-3.5 h-14 text-sm font-semibold border-0"
+            >
+              {isLoading ? "Mengirim OTP..." : "Send OTP"}
+            </Button>
+          </form>
+
         </div>
       </div>
-
-      <span className="text-xs text-text-muted select-none mt-4 text-center">
-        Copyright © Internity | Hak Cipta Dilindungi Undang-Undang
-      </span>
     </div>
   );
 }

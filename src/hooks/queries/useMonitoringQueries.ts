@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
-import { monitoringService, systemService } from "@/services";
+import { monitoringService, systemService, studentScheduleService, academicService } from "@/services";
 import { queryKeys } from "@/constants/queryKeys";
 import {
   Student,
@@ -15,7 +15,7 @@ export function useMonitoringStudentsQuery(
 ) {
   return usePaginatedQuery<Student>(
     queryKeys.students(params),
-    () => monitoringService.getStudents(params),
+    () => academicService.getStudents(params),
     { placeholderData: (previousData) => previousData, ...options },
   );
 }
@@ -39,8 +39,8 @@ export function useMonitoringMonthlySchedulesQuery(
   return useQuery<StudentMonthlySchedule | null>({
     queryKey: [...queryKeys.schedules(), "monthly", params],
     queryFn: async () => {
-      const res = await monitoringService.getMonthlySchedules(params);
-      return res.data || null;
+      const res = await studentScheduleService.getStudentSchedule(params);
+      return (res.data.data as unknown as StudentMonthlySchedule) || null;
     },
     enabled,
   });

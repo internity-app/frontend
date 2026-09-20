@@ -4,7 +4,7 @@ import React, { use } from "react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { LeaveFormComponent } from "../../_components/LeaveFormComponent";
-import { useLeaveDetailQuery } from "@/hooks/queries/useLeaveQueries";
+import { useLeaveDetailQuery } from "@/hooks/queries/student/leavesQueries";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { Loader2, FileText } from "lucide-react";
 

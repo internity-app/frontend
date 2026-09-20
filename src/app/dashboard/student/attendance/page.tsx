@@ -4,8 +4,9 @@ import React, { useState } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 
-import { useTodayAttendanceQuery } from "@/hooks/queries/useAttendanceQueries";
-import { useCheckInMutation, useCheckOutMutation } from "@/hooks/mutations/useAttendanceMutations";
+import { useTodayAttendanceQuery } from "@/hooks/queries/student/attendancesQueries";
+import { useCheckOutMutation } from "@/hooks/mutations/student/attendancesMutations";
+import { useCheckInMutation } from "@/hooks/mutations/student/attendancesMutations";
 import Badge from "@/components/ui/Badge";
 import { Loader2, Smartphone, Camera } from "lucide-react";
 import { useIsMobile } from "@/hooks/useIsMobile";

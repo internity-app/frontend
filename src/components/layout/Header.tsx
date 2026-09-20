@@ -1,16 +1,16 @@
-import { useState, useRef, useEffect } from "react";
+﻿import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { ROLE_IDS } from "@/constants/roles";
 import { Menu, User, ChevronDown, Settings, LogOut, Megaphone, MessageSquare, ArrowRight, Loader2, Users, User as UserIcon, Bell, CheckCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useChatRoomsQuery } from "@/hooks/queries/useChatQueries";
-import { useNotificationUnreadCountQuery, useNotificationsQuery } from "@/hooks/queries/useNotificationQueries";
-import { useMarkNotificationReadMutation, useBatchReadNotificationsMutation } from "@/hooks/mutations/useNotificationMutations";
+import { useChatRoomsQuery } from "@/hooks/queries/global/chatQueries";
+import { useNotificationUnreadCountQuery, useNotificationsQuery } from "@/hooks/queries/global/notificationQueries";
+import { useMarkNotificationReadMutation, useBatchReadNotificationsMutation } from "@/hooks/mutations/global/notificationMutations";
 import { useChatStore } from "@/stores/useChatStore";
 import { getRecipientInfo, formatMessageTime } from "@/lib/chatUtils";
-import { useAnnouncementsQuery } from "@/hooks/queries/useAnnouncementQueries";
+import { useAnnouncementsQuery } from '@/hooks/queries/school/announcementsAndVacanciesQueries';
 import { MENU_CONFIG } from "@/constants/menuConfig";
 import { getStorageUrl } from "@/lib/utils";
 import { AppNotification, Announcement } from "@/types";
@@ -253,7 +253,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
                               )}
                             </div>
                             <p className="text-[11px] text-text-muted truncate mt-0.5">
-                              {lastMsg ? (lastMsg.message || (lastMsg.attachment ? "📎 Lampiran" : "Mulai chat")) : "Mulai chat"}
+                              {lastMsg ? (lastMsg.message || (lastMsg.attachment ? "ðŸ“Ž Lampiran" : "Mulai chat")) : "Mulai chat"}
                             </p>
                           </div>
                         </div>

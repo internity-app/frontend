@@ -11,8 +11,8 @@ import PageHeader from "@/components/ui/PageHeader";
 import { Building2, Mail, Globe, Users, Save, ShieldAlert, RefreshCw } from "lucide-react";
 import Badge from "@/components/ui/Badge";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useCompanyDetailQuery } from "@/hooks/queries/useCompanyQueries";
-import { useUpdateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
+import { useCompanyDetailQuery } from "@/hooks/queries/company/companiesQueries";
+import { useUpdateCompanyMutation } from "@/hooks/mutations/company/companiesMutations";
 
 export default function CompanyProfilePage() {
   const { user, hasPermission, isLoading: authLoading } = useAuthStore();

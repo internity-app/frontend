@@ -9,19 +9,20 @@ import { RefreshCw, Users, FileEdit, TrendingUp, Award, BookOpen, CheckCircle2, 
 import StatCard from "@/components/ui/StatCard";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
 
-import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
+import { useDashboardQuery } from "@/hooks/queries/global/dashboardQueries";
 import { SchoolDashboardData, CompanyDashboardData, StudentDashboardData, GuardianDashboardData } from "@/types";
-import { useTodayAttendanceQuery } from "@/hooks/queries/useAttendanceQueries";
+import { useTodayAttendanceQuery } from "@/hooks/queries/student/attendancesQueries";
 import GuardianHeroStatusCard from "./guardian/_components/GuardianHeroStatusCard";
 import GuardianStudentSelectorPills from "./guardian/_components/GuardianStudentSelectorPills";
 import Badge from "@/components/ui/Badge";
-import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
+import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
 import Select from "@/components/ui/Select";
 import { Cell, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, LineChart, Line, CartesianGrid } from 'recharts';
 import NotificationPermissionPrompt from "@/components/notifications/NotificationPermissionPrompt";
 
 export default function DashboardPage() {
-  const { user, isLoading: authLoading, hasRoleType, hasRole } = useAuthStore();
+  const { user, isLoading: authLoading, hasRoleType, hasRole, hasPermission } = useAuthStore();
   const isStudent = Boolean(hasRoleType("student") || hasRole(ROLE_IDS.SISWA));
   const isGuardian = Boolean(hasRoleType("guardian") || hasRole(ROLE_IDS.ORANG_TUA));
   const canFilterPeriod = !authLoading && !isStudent && !isGuardian;
@@ -107,6 +108,10 @@ export default function DashboardPage() {
     ? primaryRoleRaw 
     : (primaryRoleRaw?.name || "Pengguna Dashboard");
 
+  const canReadSchoolAnalytics = hasPermission("school-analytics:read");
+  const canReadCompanyAnalytics = hasPermission("company-analytics:read");
+  const canReadStudentAnalytics = hasPermission("student-analytics:read");
+
   return (
     <>
       <NotificationPermissionPrompt />
@@ -151,9 +156,15 @@ export default function DashboardPage() {
 
         {dashboardData && (
           <>
-            <SchoolAnalyticsPanel data={dashboardData as SchoolDashboardData} />
-            <CompanyAnalyticsPanel data={dashboardData as CompanyDashboardData} primaryRole={primaryRole} />
-            <StudentAnalyticsPanel data={dashboardData as StudentDashboardData} />
+            {canReadSchoolAnalytics && (
+              <SchoolAnalyticsPanel data={dashboardData as SchoolDashboardData} />
+            )}
+            {canReadCompanyAnalytics && (
+              <CompanyAnalyticsPanel data={dashboardData as CompanyDashboardData} primaryRole={primaryRole} />
+            )}
+            {canReadStudentAnalytics && (
+              <StudentAnalyticsPanel data={dashboardData as StudentDashboardData} />
+            )}
           </>
         )}
         

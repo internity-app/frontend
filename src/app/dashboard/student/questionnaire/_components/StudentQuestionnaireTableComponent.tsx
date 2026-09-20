@@ -4,7 +4,8 @@ import Badge from "@/components/ui/Badge";
 import { Loader2, Edit2 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { usePagination } from "@/hooks";
-import { useStudentQuestionnairesQuery, useStudentFeedbacksQuery } from "@/hooks/queries/useStudentQuestionnaireQueries";
+import { useStudentFeedbacksQuery } from "@/hooks/queries/student/questionnairesFeedbacksQueries";
+import { useStudentQuestionnairesQuery } from "@/hooks/queries/student/questionnairesFeedbacksQueries";
 import { useRouter } from "next/navigation";
 
 export interface EvaluationItem {
@@ -136,13 +137,13 @@ export default function StudentQuestionnaireTableComponent() {
                     ) : (
                       <Button
                         variant="outline"
-                        size="sm"
+                        size="icon-sm"
                         onClick={() =>
                           router.push(`/dashboard/student/questionnaire/${item.id}?type=${item.type}`)
                         }
+                        title={item.type === "questionnaire" ? "Isi Kuesioner" : "Isi Feedback"}
                       >
-                        <Edit2 size={14} className="mr-2" />
-                        {item.type === "questionnaire" ? "Isi Kuesioner" : "Isi Feedback"}
+                        <Edit2 size={13} className="text-amber" />
                       </Button>
                     )}
                   </TableCell>

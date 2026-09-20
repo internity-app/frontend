@@ -22,10 +22,10 @@ export function getEcho(): Echo<"reverb"> | null {
 
   echoInstance = new Echo({
     broadcaster: "reverb",
-    key: process.env.NEXT_PUBLIC_REVERB_APP_KEY || "internity_key",
+    key: process.env.NEXT_PUBLIC_REVERB_APP_KEY || "",
     wsHost: process.env.NEXT_PUBLIC_REVERB_HOST || window.location.hostname,
-    wsPort: process.env.NEXT_PUBLIC_REVERB_PORT ? Number(process.env.NEXT_PUBLIC_REVERB_PORT) : 8080,
-    wssPort: process.env.NEXT_PUBLIC_REVERB_PORT ? Number(process.env.NEXT_PUBLIC_REVERB_PORT) : 8080,
+    wsPort: process.env.NEXT_PUBLIC_REVERB_PORT ? Number(process.env.NEXT_PUBLIC_REVERB_PORT) : undefined,
+    wssPort: process.env.NEXT_PUBLIC_REVERB_PORT ? Number(process.env.NEXT_PUBLIC_REVERB_PORT) : undefined,
     forceTLS: (process.env.NEXT_PUBLIC_REVERB_SCHEME || "http") === "https",
     enabledTransports: ["ws", "wss"],
     authorizer: (channel: { name: string }) => {

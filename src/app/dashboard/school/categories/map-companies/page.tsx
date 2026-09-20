@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -14,9 +14,9 @@ import SearchInput from "@/components/ui/SearchInput";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useCategoriesQuery, useCategoriesByCompanyQuery } from "@/hooks/queries/useCategoryQueries";
-import { useCompanyOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
-import { useMapCompanyCategoriesMutation } from "@/hooks/mutations/useCategoryMutations";
+import { useCategoriesQuery, useCategoriesByCompanyQuery } from '@/hooks/queries/school/categoriesQueries';
+import { useCompanyOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
+import { useMapCompanyCategoriesMutation } from '@/hooks/mutations/school/categoriesMutations';
 
 export default function MapCompanyCategoryPage() {
   const router = useRouter();

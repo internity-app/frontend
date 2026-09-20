@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, useMemo, use } from "react";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -15,8 +15,8 @@ import { Student, QueryParams } from "@/types";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import { GraduationCap, RefreshCw, Info, User, Mail, Phone } from "lucide-react";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
-import { useClassDetailQuery } from "@/hooks/queries/useMajorClassQueries";
-import { useMonitoringStudentsQuery } from "@/hooks/queries/useMonitoringQueries";
+import { useClassDetailQuery } from '@/hooks/queries/school/classesQueries';
+import { useStudentsQuery } from '@/hooks/queries/school/studentsQueries';
 
 export default function ClassDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -50,8 +50,8 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
     return p;
   }, [studentsPage, perPage, classId, studentsDebouncedSearch, studentsStatus]);
 
-  // 3. TanStack Query for Class Students using standardized useMonitoringStudentsQuery
-  const { data: classStudentsResult, isLoading: isStudentsLoading } = useMonitoringStudentsQuery(studentsQueryParams);
+  // 3. TanStack Query for Class Students using standardized useStudentsQuery
+  const { data: classStudentsResult, isLoading: isStudentsLoading } = useStudentsQuery(studentsQueryParams);
 
   const studentsList = classStudentsResult?.data || [];
 

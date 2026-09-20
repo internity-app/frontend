@@ -5,11 +5,11 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import PermissionGate from "@/components/auth/PermissionGate";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { FileText, RefreshCw } from "lucide-react";
-import { useAssessmentReportQuery } from "@/hooks/queries/useGradeSummaryQueries";
-import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
+import { useAssessmentReportQuery } from '@/hooks/queries/school/reportsQueries';
+import { usePlacementDetailQuery } from '@/hooks/queries/school/placementsQueries';
 import Button from "@/components/ui/Button";
-import { useExportStudentSummaryMutation } from "@/hooks/mutations/useDefenseAssessmentMutations";
-import { useExportDocumentationsMutation } from "@/hooks/mutations/usePlacementMutations";
+import { useExportStudentSummaryMutation } from '@/hooks/mutations/school/reportsMutations';
+import { useExportDocumentationsMutation } from '@/hooks/mutations/school/reportsMutations';
 
 export default function GradeSummaryDetailPage() {
   const params = useParams();

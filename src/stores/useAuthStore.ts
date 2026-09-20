@@ -1,5 +1,6 @@
-import { create } from "zustand";
-import { User, LoginPayload, LoginResponse } from "@/types";
+﻿import { create } from "zustand";
+import { User, LoginResponse } from "@/types";
+import { LoginInput } from "@/schemas/global/authSchema";
 import { api, ensureTokenRefreshed } from "@/lib/api";
 import { RoleId, ROLE_NAMES, ROLE_IDS } from "@/constants";
 
@@ -172,7 +173,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
     login: async (identifier: string, password: string, rememberMe = false) => {
       set({ roleMap: new Map() });
 
-      const payload: LoginPayload = {
+      const payload: LoginInput = {
         login: identifier,
         password,
         remember_me: rememberMe,

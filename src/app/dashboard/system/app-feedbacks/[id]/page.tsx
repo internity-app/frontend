@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Image from "next/image";
@@ -24,7 +24,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useAppFeedbackDetailQuery } from "@/hooks/queries/useAppFeedbackQueries";
+import { useAppFeedbackDetailQuery } from "@/hooks/queries/system/appFeedbackQueries";
 import { AppFeedbackCategory, AppFeedbackStatus } from "@/types";
 
 const UpdateFeedbackStatusModal = dynamic(
@@ -226,7 +226,7 @@ export default function AppFeedbackDetailPage() {
                 <div className="flex items-center justify-between text-[11px] text-text-muted pt-1">
                   <span>{feedback.screenshot.original_name}</span>
                   <span>
-                    {(feedback.screenshot.file_size / 1024).toFixed(1)} KB •{" "}
+                    {(feedback.screenshot.file_size / 1024).toFixed(1)} KB â€¢{" "}
                     {feedback.screenshot.mime_type}
                   </span>
                 </div>

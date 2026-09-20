@@ -1,0 +1,38 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { companiesService } from "@/services/company/companiesService";
+import { queryKeys } from "@/constants/queryKeys";
+import { AxiosResponse, AxiosError } from "axios";
+import { ApiErrorResponse, Company } from "@/types";
+import { CreateSchoolCompanyInput, UpdateSchoolCompanyInput } from "@/schemas/company/companySchema";
+
+export function useCreateCompanyMutation() {
+  const queryClient = useQueryClient();
+  return useMutation<AxiosResponse<Company>, AxiosError<ApiErrorResponse>, CreateSchoolCompanyInput>({
+    mutationFn: (data: CreateSchoolCompanyInput) => companiesService.createSchoolCompany(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
+    },
+  });
+}
+
+export function useUpdateCompanyMutation() {
+  const queryClient = useQueryClient();
+  return useMutation<AxiosResponse<Company>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<UpdateSchoolCompanyInput> }>({
+    mutationFn: ({ id, payload }) => companiesService.updateSchoolCompany(id, payload),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.companyDetail(variables.id) });
+    },
+  });
+}
+
+export function useDeleteCompanyMutation() {
+  const queryClient = useQueryClient();
+  return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
+    mutationFn: (id: number | string) => companiesService.deleteSchoolCompany(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
+    },
+  });
+}
+

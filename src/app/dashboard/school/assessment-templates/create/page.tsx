@@ -15,8 +15,8 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { Plus, Trash2, BookOpen } from "lucide-react";
 import { ROLE_IDS } from "@/constants";
 import { Major } from "@/types";
-import { useCreateSchoolTemplateMutation } from "@/hooks/mutations/useSchoolAssessmentTemplateMutations";
-import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useCreateSchoolTemplateMutation } from '@/hooks/mutations/school/assessmentTemplatesMutations';
+import { useMajorsQuery } from '@/hooks/queries/school/majorsQueries';
 
 export default function CreateSchoolAssessmentTemplatePage() {
   const { hasPermission, hasRole, user } = useAuthStore();
@@ -44,7 +44,7 @@ export default function CreateSchoolAssessmentTemplatePage() {
     resolver: zodResolver(schoolAssessmentTemplateSchema),
     defaultValues: {
       name: "",
-      major_id: isKaprog && userMajorId ? String(userMajorId) : "",
+      major_id: isKaprog && userMajorId ? userMajorId : 0,
       items: [
         { component_name: "Presentasi & Pemaparan Laporan", weight: 30 },
         { component_name: "Penguasaan Materi & Tanya Jawab", weight: 40 },
@@ -70,7 +70,7 @@ export default function CreateSchoolAssessmentTemplatePage() {
 
     const payload = {
       name: data.name.trim(),
-      major_id: Number(data.major_id),
+      major_id: data.major_id,
       items: data.items.map((i: { component_name: string; weight: number }) => ({
         component_name: i.component_name.trim(),
         weight: Number(i.weight),
@@ -119,8 +119,8 @@ export default function CreateSchoolAssessmentTemplatePage() {
                     Khusus Untuk Jurusan <span className="text-danger">*</span>
                   </label>
                   <Select
-                    value={watchedMajorId || ""}
-                    onChange={(e) => setValue("major_id", e.target.value, { shouldValidate: true })}
+                    value={watchedMajorId ? String(watchedMajorId) : ""}
+                    onChange={(e) => setValue("major_id", Number(e.target.value) || 0, { shouldValidate: true })}
                     disabled={isMajorsLoading}
                     options={[
                       { value: "", label: "-- Pilih Jurusan Sekolah --" },

@@ -16,9 +16,9 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
 import { ROLE_IDS } from "@/constants";
-import { useMajorDetailQuery } from "@/hooks/queries/useMajorClassQueries";
-import { useSupervisorOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
-import { useUpdateMajorMutation } from "@/hooks/mutations/useMajorClassMutations";
+import { useMajorDetailQuery } from '@/hooks/queries/school/majorsQueries';
+import { useSupervisorOptionsFetcher } from '@/hooks/queries/school/schoolSupervisorsQueries';
+import { useUpdateMajorMutation } from '@/hooks/mutations/school/majorsMutations';
 
 export default function EditMajorPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -47,7 +47,7 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
       code: "",
       name: "",
       description: "",
-      head_of_major_id: "",
+      head_of_major_id: undefined,
     },
   });
 
@@ -58,12 +58,8 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
       setValue("code", majorData.code ?? "");
       setValue("name", majorData.name ?? "");
       setValue("description", majorData.description ?? "");
-      const headIdStr = majorData.head_of_major?.id
-        ? String(majorData.head_of_major.id)
-        : majorData.head_of_major_id
-        ? String(majorData.head_of_major_id)
-        : "";
-      setValue("head_of_major_id", headIdStr);
+      const headId = majorData.head_of_major?.id || majorData.head_of_major_id;
+      setValue("head_of_major_id", headId ? Number(headId) : undefined);
     }
   }, [majorData, setValue]);
 
@@ -77,7 +73,7 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
           code: data.code.trim().toUpperCase(),
           name: data.name.trim(),
           description: data.description ? data.description.trim() : "",
-          head_of_major_id: data.head_of_major_id ? parseInt(data.head_of_major_id) : null,
+          head_of_major_id: data.head_of_major_id || null,
         },
       });
 
@@ -128,10 +124,10 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
               </label>
               <AsyncSelect
                 placeholder="Ketik nama Kaprog..."
-                value={headOfMajorId || ""}
+                value={headOfMajorId ? String(headOfMajorId) : ""}
                 initialLabel={headOfMajorLabel}
                 onChange={(val, opt) => {
-                  setValue("head_of_major_id", val, { shouldValidate: true });
+                  setValue("head_of_major_id", val ? Number(val) : undefined, { shouldValidate: true });
                   setHeadOfMajorLabel(opt?.label || "");
                 }}
                 fetchOptions={fetchKaprogOptions}

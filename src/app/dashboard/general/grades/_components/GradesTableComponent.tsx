@@ -165,7 +165,7 @@ export function GradesTableComponent({
                       onClick={() => router.push(`/dashboard/general/grades/${cert.id}`)}
                       title="Lihat Rincian Nilai & Sertifikat"
                     >
-                      <Eye size={14} className="text-primary" />
+                      <Eye size={14} className="text-blue" />
                     </Button>
 
                     {filePath ? (

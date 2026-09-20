@@ -8,8 +8,8 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
 import { ImportBatchItem } from "@/types";
-import { useImportPlacementsMutation, useDownloadPlacementTemplateMutation } from "@/hooks/mutations/usePlacementMutations";
-import { useImportStatusQuery } from "@/hooks/queries/useMonitoringQueries";
+import { useImportPlacementsMutation, useDownloadPlacementTemplateMutation } from '@/hooks/mutations/school/placementsMutations';
+import { useImportStatusQuery } from "@/hooks/queries/system/importsQueries";
 
 interface ImportPlacementModalProps {
   isOpen: boolean;
@@ -242,3 +242,4 @@ export default function ImportPlacementModal({
     </Modal>
   );
 }
+

@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 import { useState, useEffect, useMemo } from "react";
-import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
+import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
 
 import { useAuthStore } from "@/stores/useAuthStore";
 import { FileText, Download, Loader2 } from "lucide-react";
@@ -19,10 +20,11 @@ import SearchInput from "@/components/ui/SearchInput";
 import Badge from "@/components/ui/Badge";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useJournalReportQuery } from "@/hooks/queries/useReportQueries";
-import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
-import { useCompanyOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
-import { useExportJournalReportMutation } from "@/hooks/mutations/useJournalMutations";
+import { useJournalReportQuery } from '@/hooks/queries/school/reportsQueries';
+import { useMajorsQuery } from '@/hooks/queries/school/majorsQueries';
+import { useClassesQuery } from '@/hooks/queries/school/classesQueries';
+import { useCompanyOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
+import { useExportJournalReportMutation } from '@/hooks/mutations/school/reportsMutations';
 
 export default function JournalReportPage() {
   const { hasPermission } = useAuthStore();

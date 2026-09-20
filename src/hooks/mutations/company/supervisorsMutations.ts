@@ -1,0 +1,39 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { supervisorsService } from "@/services/company/supervisorsService";
+import { queryKeys } from "@/constants/queryKeys";
+import { AxiosResponse, AxiosError } from "axios";
+import { ApiErrorResponse, CompanySupervisor } from "@/types";
+import { CompanyStaffInput } from "@/schemas/company/companySchema";
+
+export function useCreateCompanyStaffMutation() {
+  const queryClient = useQueryClient();
+  return useMutation<AxiosResponse<CompanySupervisor>, AxiosError<ApiErrorResponse>, CompanyStaffInput>({
+    mutationFn: (data: CompanyStaffInput) => supervisorsService.createSupervisor(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.staffs() });
+    },
+  });
+}
+
+export function useUpdateCompanyStaffMutation() {
+  const queryClient = useQueryClient();
+  return useMutation<AxiosResponse<CompanySupervisor>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<CompanyStaffInput> }>({
+    mutationFn: ({ id, payload }) => supervisorsService.updateSupervisor(id, payload),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.staffs() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.staffDetail(variables.id) });
+    },
+  });
+}
+
+export function useDeleteCompanyStaffMutation() {
+  const queryClient = useQueryClient();
+  return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
+    mutationFn: (id: number | string) => supervisorsService.deleteSupervisor(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.staffs() });
+    },
+  });
+}
+
+

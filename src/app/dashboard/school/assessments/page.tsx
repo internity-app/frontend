@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
+import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
 import Select from "@/components/ui/Select";
 
 import Link from "next/link";
@@ -13,13 +14,12 @@ import StatCard from "@/components/ui/StatCard";
 import SearchInput from "@/components/ui/SearchInput";
 import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { CheckCircle2, Award, Plus, Layers } from "lucide-react";
+import { CheckCircle2, Award, Plus } from "lucide-react";
 import { AxiosError } from "axios";
-import { SchoolAssessment, SchoolAssessmentTemplate, QueryParams, ApiErrorResponse } from "@/types";
+import { SchoolAssessment, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
-import { useDefenseAssessmentsQuery } from "@/hooks/queries/useDefenseAssessmentQueries";
-import { useSchoolTemplatesQuery } from "@/hooks/queries/useSchoolAssessmentTemplateQueries";
+import { useDefenseAssessmentsQuery } from "@/hooks/queries/school/assessmentsQueries";
 
 import { DefenseAssessmentsTableComponent } from "./_components/DefenseAssessmentsTableComponent";
 
@@ -96,10 +96,8 @@ export default function SchoolAssessmentsPage() {
   }, [page, perPage, debouncedSearch, effectivePeriodId]);
 
   const { data: assessmentsQueryResult, isLoading: isLoadingAssessments, error } = useDefenseAssessmentsQuery(queryParams, canRead);
-  const { data: templatesQueryResult } = useSchoolTemplatesQuery({ per_page: 50 }, canRead);
 
   const assessmentsList: SchoolAssessment[] = assessmentsQueryResult?.data || [];
-  const templatesList: SchoolAssessmentTemplate[] = templatesQueryResult?.data || [];
 
   useEffect(() => {
     if (assessmentsQueryResult?.meta) {
@@ -131,10 +129,9 @@ export default function SchoolAssessmentsPage() {
           }
         />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <StatCard title="Total Siswa Diuji" value={totalAssessmentsCount} icon={CheckCircle2} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <StatCard title="Total Siswa Dinilai" value={totalAssessmentsCount} icon={CheckCircle2} />
           <StatCard title="Rata-rata Nilai Penilaian Sekolah" value={`${avgScore} / 100`} icon={Award} />
-          <StatCard title="Rubrik Penilaian Sekolah Terdaftar" value={`${templatesList.length} Rubrik`} icon={Layers} />
         </div>
 
         <div className="bg-white border border-border p-4 rounded-lg shadow-sm">

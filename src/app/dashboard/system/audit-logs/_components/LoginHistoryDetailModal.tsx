@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { UserCheck, RefreshCw } from "lucide-react";
 import { LoginHistory } from "@/types";
-import { useLoginHistoryDetailQuery } from "@/hooks/queries/useAuditLogQueries";
+import { useLoginHistoryDetailQuery } from "@/hooks/queries/system/auditLogsQueries";
 
 interface LoginHistoryDetailModalProps {
   historyId?: number | null;

@@ -13,8 +13,8 @@ import Button from "@/components/ui/Button";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { School, Save, Loader2 } from "lucide-react";
-import { useSchoolProfileQuery } from "@/hooks/queries/useSchoolQueries";
-import { useUpdateSchoolProfileMutation } from "@/hooks/mutations/useSchoolMutations";
+import { useSchoolProfileQuery } from '@/hooks/queries/school/profileQueries';
+import { useUpdateSchoolProfileMutation } from '@/hooks/mutations/school/profileMutations';
 
 const MapPicker = dynamic(() => import("@/components/ui/MapPicker"), { ssr: false });
 

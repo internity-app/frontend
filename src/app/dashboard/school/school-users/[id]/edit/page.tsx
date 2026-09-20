@@ -16,10 +16,11 @@ import { UserPlus, Save, RefreshCw } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { ROLE_IDS } from "@/constants";
 import { Role, ClassModel, Major } from "@/types";
-import { useSchoolUserDetailQuery } from "@/hooks/queries/useSchoolUserQueries";
-import { useUpdateSchoolUserMutation } from "@/hooks/mutations/useSchoolUserMutations";
-import { useAssignableRolesQuery } from "@/hooks/queries/useRbacQueries";
-import { useClassesQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useSchoolUserDetailQuery } from "@/hooks/queries/school/schoolUsersQueries";
+import { useUpdateSchoolUserMutation } from "@/hooks/mutations/school/schoolUsersMutations";
+import { useAssignableRolesQuery } from "@/hooks/queries/system/rolesPermissionsQueries";
+import { useClassesQuery } from '@/hooks/queries/school/classesQueries';
+import { useMajorsQuery } from '@/hooks/queries/school/majorsQueries';
 
 const isSchoolRole = (r: Role) => {
   return r.role_type === "school";
@@ -81,7 +82,8 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
   // Populate form state when user data & roles are available
   useEffect(() => {
     if (userData && schoolRoles.length > 0) {
-      const userRolesRaw = userData.roles || [];
+      const user = userData;
+      const userRolesRaw = user.roles || [];
         const matchedRoleIds = userRolesRaw
           .map((r) => {
             if (typeof r === "object" && r && "id" in r && typeof r.id === "number") {
@@ -94,17 +96,17 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
           })
         .filter((id: number) => id > 0);
 
-      const classId = userData.profile?.class_id || "";
-      const majorId = userData.profile?.major_id || "";
+      const classId = user.profile?.class_id || "";
+      const majorId = user.profile?.major_id || "";
 
       reset({
-        username: userData.username || "",
-        full_name: userData.full_name || "",
-        email: userData.email || "",
-        phone_number: userData.phone_number || "",
+        username: user.username || "",
+        full_name: user.full_name || "",
+        email: user.email || "",
+        phone_number: user.phone_number || "",
         password: "",
         password_confirmation: "",
-        nip: String(userData.profile?.nip || ""),
+        nip: String(user.profile?.nip || ""),
         selected_class_id: classId ? String(classId) : "",
         selected_major_id: majorId ? String(majorId) : "",
         role_ids: matchedRoleIds,
@@ -129,7 +131,7 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
   const onSubmit = async (data: SchoolUserFormInput) => {
     if (data.role_ids.length === 0) return;
 
-    const payload: Record<string, string | number | boolean | null | undefined | string[] | number[]> = {
+    const payload: Partial<import("@/schemas/system/userSchema").UserAccountInput> & Record<string, unknown> = {
       username: data.username.trim(),
       full_name: data.full_name.trim(),
       email: data.email.trim(),
@@ -142,9 +144,9 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
       payload.password_confirmation = data.password_confirmation;
     }
 
-    payload.nip = data.nip ? data.nip.trim() : null;
-    if (showClassField) payload.class_id = data.selected_class_id ? Number(data.selected_class_id) : null;
-    if (showMajorField) payload.major_id = data.selected_major_id ? Number(data.selected_major_id) : null;
+    payload.nip = data.nip ? data.nip.trim() : undefined;
+    if (showClassField) payload.class_id = data.selected_class_id ? String(data.selected_class_id) : undefined;
+    if (showMajorField) payload.major_id = data.selected_major_id ? String(data.selected_major_id) : undefined;
 
     try {
       await updateSchoolUserMutation.mutateAsync({ id: userId, payload });
@@ -331,3 +333,4 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
     </PermissionGate>
   );
 }
+

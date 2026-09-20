@@ -1,6 +1,6 @@
-import { ScheduleDay } from "../attendance/calendarOverride";
+import { ScheduleDay } from "@/types/student/calendarOverride";
 
-export interface DailyScheduleItem {
+interface DailyScheduleItem {
   date: string;
   day_name: string;
   is_work_day: boolean;
@@ -12,7 +12,7 @@ export interface DailyScheduleItem {
   holiday_name?: string | null;
 }
 
-export interface BranchOverrideItem {
+interface BranchOverrideItem {
   id: number;
   company_branch_id: number;
   override_date: string;
@@ -24,7 +24,7 @@ export interface BranchOverrideItem {
   notes?: string | null;
 }
 
-export interface HolidayItem {
+interface HolidayItem {
   id: number;
   holiday_date: string;
   holiday_name: string;

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
-import { useCompanyDailyReportQuery } from "@/hooks/queries/useCompanyQueries";
+import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
+import { useCompanyDailyReportQuery } from '@/hooks/queries/school/reportsQueries';
 import { useAuthStore } from "@/stores/useAuthStore";
 import { FileText, Eye, RefreshCw, Paperclip, CheckCircle2, Clock, AlertTriangle, XCircle } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";

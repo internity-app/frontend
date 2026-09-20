@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import {
@@ -13,12 +13,12 @@ import {
   Users,
 } from "lucide-react";
 import { ChatRoom, ChatFilter } from "@/types";
-import { useChatFiltersQuery } from "@/hooks/queries/useChatQueries";
+import { useChatFiltersQuery } from "@/hooks/queries/global/chatQueries";
 import {
   useCreateChatFilterMutation,
   useUpdateChatFilterMutation,
   useDeleteChatFilterMutation,
-} from "@/hooks/mutations/useChatMutations";
+} from "@/hooks/mutations/global/chatMutations";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";

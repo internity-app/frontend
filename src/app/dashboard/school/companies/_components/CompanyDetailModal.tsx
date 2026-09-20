@@ -4,7 +4,7 @@ import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { Globe, UserCog, RefreshCw } from "lucide-react";
 import { CompanyBranch } from "@/types";
-import { useCompanyDetailQuery } from "@/hooks/queries/useCompanyQueries";
+import { useCompanyDetailQuery } from "@/hooks/queries/company/companiesQueries";
 
 interface CompanyDetailModalProps {
   companyId: number | null;

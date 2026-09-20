@@ -14,8 +14,8 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Save, Clock, ShieldAlert } from "lucide-react";
 import { CompanyBranch } from "@/types";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
-import { useCreateCompanyShiftMutation } from "@/hooks/mutations/useCompanyMutations";
+import { useCompanyBranchesQuery } from "@/hooks/queries/company/branchesQueries";
+import { useCreateCompanyShiftMutation } from "@/hooks/mutations/company/workSchedulesMutations";
 import { ROLE_IDS } from "@/constants/roles";
 
 export default function CreateShiftPage() {

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -16,8 +16,8 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 import { Award, Plus, Upload } from "lucide-react";
 
-import { useCreateCompanyCertificateMutation } from "@/hooks/mutations/useCompanyCertificateMutations";
-import { useCompanyAllocationOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
+import { useCreateCompanyCertificateMutation } from "@/hooks/mutations/company/certificatesMutations";
+import { useCompanyAllocationOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
 
 export default function CreateCompanyCertificatePage() {
   const router = useRouter();

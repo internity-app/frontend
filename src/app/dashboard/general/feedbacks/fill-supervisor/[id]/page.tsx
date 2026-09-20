@@ -16,9 +16,9 @@ import Textarea from "@/components/ui/Textarea";
 import Badge from "@/components/ui/Badge";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { FeedbackQuestion } from "@/types";
-import { useSchoolFeedbackSupervisorDetailQuery } from "@/hooks/queries/useFeedbackQueries";
-import { useCreateSchoolFeedbackResponseMutation } from "@/hooks/mutations/useFeedbackMutations";
-import { usePlacementOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
+import { useSchoolFeedbackSupervisorDetailQuery } from '@/hooks/queries/school/schoolSupervisorsQueries';
+import { useCreateSchoolFeedbackResponseMutation } from '@/hooks/mutations/school/feedbacksMutations';
+import { usePlacementOptionsFetcher } from '@/hooks/queries/school/placementsQueries';
 
 export default function FillSupervisorFeedbackDetailPage() {
   const router = useRouter();
@@ -39,7 +39,7 @@ export default function FillSupervisorFeedbackDetailPage() {
   } = useForm<FillFeedbackFormInput>({
     resolver: zodResolver(fillFeedbackFormSchema),
     defaultValues: {
-      internship_placement_id: "",
+      internship_placement_id: 0,
       answers: {},
     },
   });
@@ -137,10 +137,10 @@ export default function FillSupervisorFeedbackDetailPage() {
             </h2>
             <AsyncSelect
               placeholder="Cari dan pilih siswa magang..."
-              value={selectedPlacementId}
+              value={selectedPlacementId ? String(selectedPlacementId) : ""}
               initialLabel={placementLabel}
               onChange={(val, opt) => {
-                setValue("internship_placement_id", val, { shouldValidate: true });
+                setValue("internship_placement_id", val ? Number(val) : 0, { shouldValidate: true });
                 setPlacementLabel(opt?.label || "");
               }}
               fetchOptions={fetchPlacementsOptions}
@@ -232,7 +232,7 @@ export default function FillSupervisorFeedbackDetailPage() {
               {activeFeedback?.is_submitted ? "Kembali" : "Batal"}
             </Button>
             {!activeFeedback?.is_submitted && (
-              <Button type="submit" disabled={createMutation.isPending || !selectedPlacementId}>
+              <Button type="submit" disabled={createMutation.isPending || !selectedPlacementId} isLoading={createMutation.isPending}>
                 {createMutation.isPending ? (
                   <>
                     <Loader2 size={16} className="animate-spin" /> Mengirim...

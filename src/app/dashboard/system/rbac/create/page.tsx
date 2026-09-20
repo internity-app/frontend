@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -14,8 +14,8 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
 import { ShieldAlert, Save, RefreshCw, Check } from "lucide-react";
-import { usePermissionsQuery } from "@/hooks/queries/useRbacQueries";
-import { useCreateRoleMutation } from "@/hooks/mutations/useRbacMutations";
+import { usePermissionsQuery } from "@/hooks/queries/system/rolesPermissionsQueries";
+import { useCreateRoleMutation } from "@/hooks/mutations/system/rolesPermissionsMutations";
 
 const MATRIX_ACTIONS = [
   { key: "C", label: "Create" },
@@ -157,7 +157,7 @@ export default function CreateRolePage() {
         name: data.name.trim(),
         role_type: data.role_type || "school",
         description: data.description?.trim() || "",
-        permission_ids: checkedPermissions,
+        permissions: checkedPermissions,
       });
 
       router.push("/dashboard/system/rbac");
@@ -279,7 +279,7 @@ export default function CreateRolePage() {
                                       key={act.key}
                                       className="hidden md:flex h-8 items-center justify-center text-border text-sm font-medium"
                                     >
-                                      —
+                                      â€”
                                     </div>
                                   );
                                 }
@@ -344,3 +344,4 @@ export default function CreateRolePage() {
     </PermissionGate>
   );
 }
+

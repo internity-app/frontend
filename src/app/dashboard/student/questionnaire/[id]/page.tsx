@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { use, useState, useEffect } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -7,13 +7,10 @@ import Textarea from "@/components/ui/Textarea";
 import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import {
-  useStudentQuestionnaireDetailQuery,
-  useStudentFeedbackDetailQuery,
-} from "@/hooks/queries/useStudentQuestionnaireQueries";
-import { useSubmitStudentQuestionnaireMutation } from "@/hooks/mutations/useCompanyQuestionnaireMutations";
-import { useSubmitStudentFeedbackResponseMutation } from "@/hooks/mutations/useFeedbackMutations";
-import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
+import { useStudentQuestionnaireDetailQuery, useStudentFeedbackDetailQuery } from "@/hooks/queries/student/questionnairesFeedbacksQueries";
+import { useSubmitStudentQuestionnaireMutation } from "@/hooks/mutations/student/questionnairesFeedbacksMutations";
+import { useSubmitStudentFeedbackResponseMutation } from "@/hooks/mutations/student/questionnairesFeedbacksMutations";
+import { useDashboardQuery } from "@/hooks/queries/global/dashboardQueries";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { StudentDashboardData, FeedbackQuestion } from "@/types";
 import { Loader2, CheckCircle2, FileText } from "lucide-react";
@@ -24,7 +21,7 @@ import { fillQuestionnaireSchema, FillQuestionnaireInput } from "@/schemas";
 
 export default function FillQuestionnairePage({ params }: { params: Promise<{ id: string }> }) {
   const { isLoading: authLoading, hasPermission, hasRoleType } = useAuthStore();
-  const canRead = (hasPermission("questionnaires:read") || hasPermission("feedbacks:read")) && hasRoleType("student");
+  const canRead = (hasPermission("company-questionnaires:read") || hasPermission("feedbacks:read")) && hasRoleType("student");
 
   const resolvedParams = use(params);
   const id = resolvedParams.id;
@@ -75,7 +72,7 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
   useEffect(() => {
     if (evaluationData?.is_submitted && evaluationData.submitted_response?.answers) {
       const prefilled: Record<string, string> = {};
-      evaluationData.submitted_response.answers.forEach((ans) => {
+      evaluationData.submitted_response.answers.forEach((ans: { question_id: number | string, answer_text: string }) => {
         prefilled[String(ans.question_id)] = ans.answer_text;
       });
       reset({ answers: prefilled });
@@ -214,11 +211,11 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
                         error={fieldError}
                         options={[
                           { value: "", label: "-- Pilih Skala 1-5 --" },
-                          { value: "1", label: "1 — Sangat Kurang" },
-                          { value: "2", label: "2 — Kurang" },
-                          { value: "3", label: "3 — Cukup" },
-                          { value: "4", label: "4 — Baik" },
-                          { value: "5", label: "5 — Sangat Baik" },
+                          { value: "1", label: "1 â€” Sangat Kurang" },
+                          { value: "2", label: "2 â€” Kurang" },
+                          { value: "3", label: "3 â€” Cukup" },
+                          { value: "4", label: "4 â€” Baik" },
+                          { value: "5", label: "5 â€” Sangat Baik" },
                         ]}
                       />
                     ) : (
@@ -261,3 +258,5 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
     </PermissionGate>
   );
 }
+
+

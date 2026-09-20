@@ -3,7 +3,7 @@
 import React from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useAdminSchoolFeedbackResponseDetailQuery } from "@/hooks/queries/useFeedbackQueries";
+import { useAdminSchoolFeedbackResponseDetailQuery } from '@/hooks/queries/school/feedbacksQueries';
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Badge from "@/components/ui/Badge";

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/stores/useAuthStore";
 import Sidebar from "@/components/layout/Sidebar";
 import Header from "@/components/layout/Header";
-import { useRegisterDeviceTokenMutation } from "@/hooks/mutations/useNotificationMutations";
+import { useRegisterDeviceTokenMutation } from "@/hooks/mutations/global/notificationMutations";
 import { listenToForegroundMessages } from "@/lib/firebase";
 import { toast } from "@/lib/toast";
 import { queryKeys } from "@/constants/queryKeys";

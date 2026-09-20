@@ -6,8 +6,9 @@ import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { dailyReportSchema, DailyReportFormData } from "@/schemas/journalSchema";
-import { useCreateDailyReportMutation, useUpdateDailyReportMutation } from "@/hooks/mutations/useJournalMutations";
+import { dailyReportSchema, DailyReportFormData } from "@/schemas/student/journalSchema";
+import { useUpdateDailyReportMutation } from '@/hooks/mutations/school/reportsMutations';
+import { useCreateDailyReportMutation } from '@/hooks/mutations/school/reportsMutations';
 import { DailyReport } from "@/types";
 import { useRouter } from "next/navigation";
 import { Loader2, BookOpen, AlertTriangle } from "lucide-react";
@@ -286,7 +287,7 @@ export function JournalFormComponent({ initialData, placementId }: JournalFormCo
             >
               Batal
             </Button>
-            <Button type="submit" disabled={isPending} className="min-w-32 cursor-pointer">
+            <Button type="submit" disabled={isPending} isLoading={isPending} className="min-w-32 cursor-pointer">
               {isPending ? (
                 <span className="flex items-center gap-2">
                   <Loader2 size={16} className="animate-spin" />

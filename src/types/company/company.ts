@@ -1,5 +1,5 @@
-import { CompanyBranch } from "./companyBranch";
-import { CompanySupervisor } from "./companySupervisor";
+import { CompanyBranch } from "@/types/company/companyBranch";
+import { CompanySupervisor } from "@/types/company/companySupervisor";
 
 export interface Company {
   id: number;
@@ -16,10 +16,3 @@ export interface Company {
   created_at?: string;
 }
 
-export interface CompanyPayload {
-  name: string;
-  email?: string | null;
-  website?: string | null;
-  student_quota?: number;
-  partnership_status?: string;
-}

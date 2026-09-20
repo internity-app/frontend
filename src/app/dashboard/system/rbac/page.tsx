@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -12,8 +12,8 @@ import { RbacTableComponent } from "./_components/RbacTableComponent";
 import { RoleAdmin, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { useAlertModal } from "@/hooks";
-import { useRolesQuery } from "@/hooks/queries/useRbacQueries";
-import { useDeleteRoleMutation } from "@/hooks/mutations/useRbacMutations";
+import { useRolesQuery } from "@/hooks/queries/system/rolesPermissionsQueries";
+import { useDeleteRoleMutation } from "@/hooks/mutations/system/rolesPermissionsMutations";
 import { ROLE_IDS } from "@/constants";
 
 export default function RbacPage() {

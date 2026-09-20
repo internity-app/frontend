@@ -20,8 +20,9 @@ import { usePagination, useAlertModal } from "@/hooks";
 
 import PermissionGate from "@/components/auth/PermissionGate";
 import { PlusCircle, ArrowLeft, Clock, ShieldAlert, RefreshCw } from "lucide-react";
-import { useCompanyBranchesQuery, useCompanyShiftsQuery, useCompanyShiftDetailQuery } from "@/hooks/queries/useCompanyQueries";
-import { useDeleteCompanyShiftMutation } from "@/hooks/mutations/useCompanyMutations";
+import { useCompanyBranchesQuery } from "@/hooks/queries/company/branchesQueries";
+import { useCompanyShiftsQuery, useCompanyShiftDetailQuery } from "@/hooks/queries/company/workSchedulesQueries";
+import { useDeleteCompanyShiftMutation } from "@/hooks/mutations/company/workSchedulesMutations";
 
 export default function CompanyShiftsPage() {
   const { hasPermission, hasRoleType, isLoading: authLoading, user } = useAuthStore();

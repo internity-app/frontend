@@ -58,13 +58,13 @@ export const requestNotificationPermissionAndGetToken = async (): Promise<string
   try {
     const supported = await isNotificationSupported();
     if (!supported) {
-      console.warn("[FCM] Push notifications are not supported by this browser.");
+      // console.warn("[FCM] Push notifications are not supported by this browser.");
       return null;
     }
 
     const permission = await Notification.requestPermission();
     if (permission !== "granted") {
-      console.log("[FCM] Notification permission was not granted:", permission);
+      // console.log("[FCM] Notification permission was not granted:", permission);
       return null;
     }
 
@@ -96,7 +96,7 @@ export const requestNotificationPermissionAndGetToken = async (): Promise<string
 
     const msg = await getFirebaseMessaging();
     if (!msg) {
-      console.warn("[FCM] Messaging instance could not be initialized.");
+      // console.warn("[FCM] Messaging instance could not be initialized.");
       return null;
     }
 
@@ -109,21 +109,21 @@ export const requestNotificationPermissionAndGetToken = async (): Promise<string
         vapidKey: vapidKey || undefined,
       });
     } catch (err: unknown) {
-      console.warn("[FCM] Initial getToken attempt failed:", err);
+      // console.warn("[FCM] Initial getToken attempt failed:", err);
       // Auto-cleanup stale push subscriptions if present
       if (swRegistration && swRegistration.pushManager) {
         try {
           const existingSub = await swRegistration.pushManager.getSubscription();
           if (existingSub) {
-            console.log("[FCM] Unsubscribing stale push subscription...");
+            // console.log("[FCM] Unsubscribing stale push subscription...");
             await existingSub.unsubscribe();
             token = await getToken(msg, {
               serviceWorkerRegistration: swRegistration,
               vapidKey: vapidKey || undefined,
             });
           }
-        } catch (retryErr) {
-          console.error("[FCM] Retry after unsubscribe failed:", retryErr);
+        } catch {
+          // console.error("[FCM] Retry after unsubscribe failed:", retryErr);
         }
       }
       if (!token) throw err;
@@ -133,11 +133,11 @@ export const requestNotificationPermissionAndGetToken = async (): Promise<string
       localStorage.setItem("fcm_token", token);
       return token;
     } else {
-      console.warn("[FCM] No registration token available.");
+      // console.warn("[FCM] No registration token available.");
       return null;
     }
-  } catch (error) {
-    console.error("[FCM] An error occurred while retrieving token:", error);
+  } catch {
+    // console.error("[FCM] An error occurred while retrieving token:", error);
     return null;
   }
 };
@@ -154,8 +154,8 @@ export const listenToForegroundMessages = async (
     });
 
     return unsubscribe;
-  } catch (error) {
-    console.error("[FCM] Error setting up foreground message listener:", error);
+  } catch {
+    // console.error("[FCM] Error setting up foreground message listener:", error);
     return null;
   }
 };

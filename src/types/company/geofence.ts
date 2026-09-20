@@ -14,11 +14,3 @@ export interface Geofence {
   updated_at?: string;
 }
 
-export interface GeofencePayload {
-  company_branch_id: number;
-  name?: string | null;
-  latitude: number;
-  longitude: number;
-  radius_meter: number;
-  is_active?: boolean;
-}

@@ -1,13 +1,13 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import { Users, User as UserIcon, CheckSquare, Square, Loader2 } from "lucide-react";
 import { User } from "@/types";
-import { useChatContactsQuery } from "@/hooks/queries/useChatQueries";
+import { useChatContactsQuery } from "@/hooks/queries/global/chatQueries";
 import {
   useCreatePrivateRoomMutation,
   useCreateGroupRoomMutation,
-} from "@/hooks/mutations/useChatMutations";
+} from "@/hooks/mutations/global/chatMutations";
 import { useDebounce } from "@/hooks/useDebounce";
 import { renderRoleBadge } from "@/lib/chatUtils";
 import Modal from "@/components/ui/Modal";

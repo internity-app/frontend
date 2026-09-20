@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ClipboardList, Loader2, FileText } from "lucide-react";
 import { useAuthStore } from "@/stores/useAuthStore";
 
-import { useCompanyFeedbackResponsesQuery } from "@/hooks/queries/useFeedbackQueries";
+import { useCompanyFeedbackResponsesQuery } from "@/hooks/queries/company/feedbacksQueries";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";

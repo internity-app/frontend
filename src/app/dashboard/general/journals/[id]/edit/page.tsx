@@ -3,7 +3,7 @@
 import React, { use } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { JournalFormComponent } from "../../_components/JournalFormComponent";
-import { useDailyReportDetailQuery } from "@/hooks/queries/useJournalQueries";
+import { useDailyReportDetailQuery } from '@/hooks/queries/school/reportsQueries';
 import { useAuthStore } from "@/stores/useAuthStore";
 import { Loader2, AlertCircle } from "lucide-react";
 import Button from "@/components/ui/Button";

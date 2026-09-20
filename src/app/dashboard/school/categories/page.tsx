@@ -1,8 +1,8 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { Tag, Plus, GitFork, Building2, BookOpen, RotateCcw, Info, CheckCircle2 } from "lucide-react";
+import { Tag, Plus, GitFork, Building2, BookOpen, RotateCcw, Info } from "lucide-react";
 
 import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
@@ -21,9 +21,10 @@ import { Category, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 import CategoryTableComponent from "./_components/CategoryTableComponent";
-import { useCategoriesQuery } from "@/hooks/queries/useCategoryQueries";
-import { useDeleteCategoryMutation } from "@/hooks/mutations/useCategoryMutations";
-import { useMajorOptionsFetcher, useCompanyOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
+import { useCategoriesQuery } from '@/hooks/queries/school/categoriesQueries';
+import { useDeleteCategoryMutation } from '@/hooks/mutations/school/categoriesMutations';
+import { useCompanyOptionsFetcher } from '@/hooks/queries/global/selectOptionsQueries';
+import { useMajorOptionsFetcher } from '@/hooks/queries/school/majorsQueries';
 
 export default function CategoryManagementPage() {
   const { hasPermission } = useAuthStore();
@@ -160,21 +161,11 @@ export default function CategoryManagementPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4">
           <StatCard
             title="Total Kategori Sektor"
             value={`${totalCategories} Kategori`}
             icon={Tag}
-          />
-          <StatCard
-            title="Status Filter"
-            value={isFiltered ? "Filter Aktif" : "Semua Data"}
-            scopeNote={
-              isFiltered
-                ? `${totalCategories} kategori ditemukan berdasarkan kriteria`
-                : "Menampilkan seluruh master sektor keahlian"
-            }
-            icon={CheckCircle2}
           />
         </div>
 
@@ -190,7 +181,7 @@ export default function CategoryManagementPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-text-muted mb-1 flex items-center gap-1.5">
+              <label className="flex text-xs font-semibold text-text-muted mb-1 items-center gap-1.5">
                 <BookOpen size={13} className="text-teal" />
                 Filter Berdasarkan Jurusan
               </label>
@@ -206,7 +197,7 @@ export default function CategoryManagementPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-text-muted mb-1 flex items-center gap-1.5">
+              <label className="flex text-xs font-semibold text-text-muted mb-1 items-center gap-1.5">
                 <Building2 size={13} className="text-teal" />
                 Filter Berdasarkan Perusahaan
               </label>

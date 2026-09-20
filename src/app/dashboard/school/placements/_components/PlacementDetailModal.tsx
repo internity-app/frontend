@@ -4,7 +4,7 @@ import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { Loader2 } from "lucide-react";
-import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
+import { usePlacementDetailQuery } from '@/hooks/queries/school/placementsQueries';
 
 interface PlacementDetailModalProps {
   placementId: number | null;

@@ -9,7 +9,7 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { WeeklySignModal } from "../_components/WeeklySignModal";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useWeeklyApprovalDetailQuery } from "@/hooks/queries/useJournalQueries";
+import { useWeeklyApprovalDetailQuery } from "@/hooks/queries/student/weeklyApprovalsQueries";
 import { getStorageUrl, formatDate } from "@/lib/utils";
 import {
   Calendar,

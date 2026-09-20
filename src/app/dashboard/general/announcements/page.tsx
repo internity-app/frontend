@@ -16,8 +16,8 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useAlertModal } from "@/hooks";
 import { QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
-import { useAnnouncementsQuery } from "@/hooks/queries/useAnnouncementQueries";
-import { useDeleteAnnouncementMutation } from "@/hooks/mutations/useAnnouncementMutations";
+import { useAnnouncementsQuery } from '@/hooks/queries/school/announcementsAndVacanciesQueries';
+import { useDeleteAnnouncementMutation } from '@/hooks/mutations/school/announcementsAndVacanciesMutations';
 
 export default function AnnouncementsPage() {
   const { hasPermission } = useAuthStore();

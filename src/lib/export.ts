@@ -1,4 +1,4 @@
-import { systemService } from "@/services/systemService";
+﻿import { exportsService } from "@/services/system/exportsService";
 import { ExportResponse } from "@/types";
 import { getStorageUrl } from "@/lib/utils";
 import { toast } from "@/lib/toast";
@@ -73,7 +73,7 @@ export async function handleAsyncExport(options: AsyncExportJobOptions): Promise
   while (Date.now() - startTime < timeoutMs) {
     await new Promise((r) => setTimeout(r, pollIntervalMs));
 
-    const statusRes = await systemService.getExportStatus(batchId);
+    const statusRes = await exportsService.getExportStatus(batchId);
     
     const statusData = statusRes.data?.status ? statusRes.data : statusRes.data?.data || statusRes.data;
 

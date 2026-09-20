@@ -16,9 +16,9 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { Major, SchoolAssessmentTemplate } from "@/types";
 import { ROLE_IDS } from "@/constants";
 import { Plus, Trash2, BookOpen, Loader2 } from "lucide-react";
-import { useSchoolTemplateDetailQuery } from "@/hooks/queries/useSchoolAssessmentTemplateQueries";
-import { useUpdateSchoolTemplateMutation } from "@/hooks/mutations/useSchoolAssessmentTemplateMutations";
-import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useSchoolTemplateDetailQuery } from '@/hooks/queries/school/assessmentTemplatesQueries';
+import { useUpdateSchoolTemplateMutation } from '@/hooks/mutations/school/assessmentTemplatesMutations';
+import { useMajorsQuery } from '@/hooks/queries/school/majorsQueries';
 
 export default function EditSchoolAssessmentTemplatePage() {
   const { hasPermission, isLoading: authLoading, hasRole } = useAuthStore();
@@ -48,7 +48,7 @@ export default function EditSchoolAssessmentTemplatePage() {
     resolver: zodResolver(schoolAssessmentTemplateSchema),
     defaultValues: {
       name: "",
-      major_id: "",
+      major_id: 0,
       items: [{ component_name: "", weight: 100 }],
     },
   });
@@ -66,7 +66,7 @@ export default function EditSchoolAssessmentTemplatePage() {
     if (templateDetail) {
       const template = templateDetail as SchoolAssessmentTemplate;
       setValue("name", template.name || "");
-      setValue("major_id", template.major?.id ? String(template.major.id) : "");
+      setValue("major_id", template.major?.id ? template.major.id : 0);
       
       const rawComponents = template.items || [];
       if (rawComponents.length > 0) {
@@ -86,7 +86,7 @@ export default function EditSchoolAssessmentTemplatePage() {
 
     const payload = {
       name: data.name.trim(),
-      major_id: Number(data.major_id),
+      major_id: data.major_id,
       items: data.items.map((i) => ({
         component_name: i.component_name.trim(),
         weight: Number(i.weight),
@@ -146,8 +146,8 @@ export default function EditSchoolAssessmentTemplatePage() {
                     Khusus Untuk Jurusan <span className="text-danger">*</span>
                   </label>
                   <Select
-                    value={watchedMajorId || ""}
-                    onChange={(e) => setValue("major_id", e.target.value, { shouldValidate: true })}
+                    value={watchedMajorId ? String(watchedMajorId) : ""}
+                    onChange={(e) => setValue("major_id", Number(e.target.value) || 0, { shouldValidate: true })}
                     disabled={isMajorsLoading}
                     options={[
                       { value: "", label: "-- Pilih Jurusan Sekolah --" },

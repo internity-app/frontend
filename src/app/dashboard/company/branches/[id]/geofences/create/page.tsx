@@ -12,8 +12,8 @@ import Input from "@/components/ui/Input";
 import Checkbox from "@/components/ui/Checkbox";
 import { MapPin, Save } from "lucide-react";
 import { geofenceSchema, GeofenceInput } from "@/schemas";
-import { useCreateGeofenceMutation } from "@/hooks/mutations/useGeofenceMutations";
-import { useCompanyBranchDetailQuery } from "@/hooks/queries/useCompanyQueries";
+import { useCreateGeofenceMutation } from "@/hooks/mutations/company/geofencesMutations";
+import { useCompanyBranchDetailQuery } from "@/hooks/queries/company/branchesQueries";
 import dynamic from "next/dynamic";
 
 const MapPicker = dynamic(() => import("@/components/ui/MapPicker"), { ssr: false });
@@ -158,10 +158,11 @@ export default function CreateGeofencePage({ params }: { params: Promise<{ id: s
                 type="submit"
                 variant="solid"
                 disabled={isSubmitting || createMutation.isPending || isBranchLoading}
+                isLoading={isSubmitting || createMutation.isPending}
                 className="flex items-center gap-2"
               >
                 <Save size={16} />
-                {isSubmitting || createMutation.isPending ? "Menyimpan..." : "Simpan Geofence"}
+                Simpan Geofence
               </Button>
             </div>
           </form>

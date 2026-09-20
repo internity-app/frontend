@@ -1,10 +1,10 @@
-"use client";
+﻿"use client";
 
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { Loader2, Mail, Phone, Shield } from "lucide-react";
-import { useSchoolUserDetailQuery } from "@/hooks/queries/useSchoolUserQueries";
+import { useSchoolUserDetailQuery } from "@/hooks/queries/school/schoolUsersQueries";
 
 interface SchoolUserDetailModalProps {
   userId: number | null;

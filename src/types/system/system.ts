@@ -1,8 +1,8 @@
-import { User } from "../auth/user";
-import { Major } from "../school/major";
-import { FileEntry } from "./common";
+import { User } from "@/types/global/user";
+import { Major } from "@/types/school/major";
+import { FileEntry } from "@/types/system/common";
 
-export interface AnnouncementAttachment {
+interface AnnouncementAttachment {
   id?: number;
   file_path?: string;
   file_name?: string;
@@ -11,8 +11,8 @@ export interface AnnouncementAttachment {
   file_url?: string;
 }
 
-export type AnnouncementType = "announcement" | "vacancy";
-export type AnnouncementTarget = "all_school" | "specific_majors" | string;
+type AnnouncementType = "announcement" | "vacancy";
+type AnnouncementTarget = "all_school" | "specific_majors" | string;
 
 export interface Announcement {
   id: number;
@@ -99,7 +99,7 @@ export interface GuardianDashboardData {
 
 export type DashboardData = CompanyDashboardData | SchoolDashboardData | StudentDashboardData | GuardianDashboardData;
 
-export interface ExportBatch {
+interface ExportBatch {
   id: number;
   user_id?: number;
   type?: string;

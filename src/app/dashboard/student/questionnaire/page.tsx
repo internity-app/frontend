@@ -9,7 +9,7 @@ import { HelpCircle } from "lucide-react";
 
 export default function StudentQuestionnairePage() {
   const { hasPermission, hasRoleType } = useAuthStore();
-  const canRead = hasPermission("questionnaires:read") && hasRoleType("student");
+  const canRead = hasPermission("company-questionnaires:read") && hasRoleType("student");
 
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">

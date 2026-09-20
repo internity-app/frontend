@@ -5,7 +5,7 @@ import Image from "next/image";
 import { AxiosError } from "axios";
 import {
   Eye,
-  Edit3,
+  Edit2,
   Paperclip,
   Bug,
   Lightbulb,
@@ -271,22 +271,20 @@ export function AppFeedbacksTableComponent({
                         variant="ghost"
                         size="icon-sm"
                         onClick={() => onDetail(fb)}
-                        className="text-text-muted hover:text-navy hover:bg-bg"
                         title="Lihat Detail Masukan"
                       >
-                        <Eye size={15} />
+                        <Eye size={14} className="text-blue" />
                       </Button>
 
                       {canUpdate && (
                         <Button
                           type="button"
-                          variant="ghost"
+                          variant="outline"
                           size="icon-sm"
                           onClick={() => onUpdateStatus(fb)}
-                          className="text-text-muted hover:text-teal hover:bg-teal/10"
                           title="Perbarui Status Penanganan"
                         >
-                          <Edit3 size={15} />
+                          <Edit2 size={13} className="text-amber" />
                         </Button>
                       )}
                     </div>

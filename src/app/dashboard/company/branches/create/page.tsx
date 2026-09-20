@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -17,7 +17,7 @@ import { Building2, Save, MapPin, ShieldAlert } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { HOLIDAY_POLICY_OPTIONS } from "@/constants";
 import { ROLE_IDS } from "@/constants/roles";
-import { useCreateCompanyBranchMutation } from "@/hooks/mutations/useCompanyMutations";
+import { useCreateCompanyBranchMutation } from "@/hooks/mutations/company/branchesMutations";
 
 const MapPicker = dynamic(() => import("@/components/ui/MapPicker"), { ssr: false });
 
@@ -74,8 +74,8 @@ export default function CreateCompanyBranchPage() {
         company_id: companyId,
         name: data.name.trim(),
         address: data.address?.trim(),
-        latitude: data.latitude ? String(data.latitude) : undefined,
-        longitude: data.longitude ? String(data.longitude) : undefined,
+        latitude: data.latitude ? Number(data.latitude) : undefined,
+        longitude: data.longitude ? Number(data.longitude) : undefined,
         geofence_radius: data.geofence_radius ? Number(data.geofence_radius) : undefined,
         holiday_policy: data.holiday_policy,
       };
@@ -235,3 +235,4 @@ export default function CreateCompanyBranchPage() {
     </PermissionGate>
   );
 }
+

@@ -16,8 +16,8 @@ import { usePagination, useAlertModal } from "@/hooks";
 import { useDebounce } from "@/hooks/useDebounce";
 import { QueryParams, CompanySupervisor, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
-import { useCompanyStaffsQuery } from "@/hooks/queries/useCompanyQueries";
-import { useDeleteCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutations";
+import { useCompanyStaffsQuery } from "@/hooks/queries/company/supervisorsQueries";
+import { useDeleteCompanyStaffMutation } from "@/hooks/mutations/company/supervisorsMutations";
 
 export default function StaffListPage() {
   const { hasPermission, hasRoleType, isLoading: authLoading, user } = useAuthStore();

@@ -20,8 +20,8 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 import GuardianTableComponent from "./_components/GuardianTableComponent";
 const GuardianStudentsModal = dynamic(() => import("./_components/GuardianStudentsModal"), { ssr: false });
-import { useGuardiansQuery } from "@/hooks/queries/useGuardianQueries";
-import { useDeleteGuardianMutation } from "@/hooks/mutations/useGuardianMutations";
+import { useGuardiansQuery } from '@/hooks/queries/school/guardiansQueries';
+import { useDeleteGuardianMutation } from '@/hooks/mutations/school/guardiansMutations';
 
 export default function GuardianManagementPage() {
   const { hasPermission } = useAuthStore();

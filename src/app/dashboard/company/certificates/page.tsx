@@ -19,10 +19,11 @@ import { AxiosError } from "axios";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { CompanyCertificatesTableComponent } from "./_components/CompanyCertificatesTableComponent";
 import { CompanyCertificateDetailModal } from "./_components/CompanyCertificateDetailModal";
-import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
-import { useCompanyCertificatesQuery } from "@/hooks/queries/useCompanyCertificateQueries";
-import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
-import { useDeleteCompanyCertificateMutation } from "@/hooks/mutations/useCompanyCertificateMutations";
+import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
+import { useCompanyCertificatesQuery } from "@/hooks/queries/company/certificatesQueries";
+import { usePlacementsQuery } from '@/hooks/queries/school/placementsQueries';
+import { useDeleteCompanyCertificateMutation } from "@/hooks/mutations/company/certificatesMutations";
 
 export default function CompanyCertificatesPage() {
   const { hasPermission } = useAuthStore();

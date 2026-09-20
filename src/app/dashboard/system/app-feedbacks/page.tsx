@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect, useMemo } from "react";
 import dynamic from "next/dynamic";
@@ -21,7 +21,7 @@ import Select from "@/components/ui/Select";
 import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { AppFeedbacksTableComponent } from "./_components/AppFeedbacksTableComponent";
-import { useAppFeedbacksQuery } from "@/hooks/queries/useAppFeedbackQueries";
+import { useAppFeedbacksQuery } from "@/hooks/queries/system/appFeedbackQueries";
 import { AppFeedback, AppFeedbackQueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 

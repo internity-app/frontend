@@ -4,7 +4,8 @@ import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
 import { Calendar, Clock, CheckCircle2, Loader2 } from "lucide-react";
-import { useAcademicYearDetailQuery, useInternshipPeriodDetailQuery } from "@/hooks/queries/useAcademicQueries";
+import { useAcademicYearDetailQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useInternshipPeriodDetailQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
 import { InternshipPeriod } from "@/types";
 
 interface AcademicDetailModalProps {

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
-import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
+import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
 import Select from "@/components/ui/Select";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -17,7 +18,7 @@ import { TablePagination } from "@/components/ui/Table";
 import { UserCheck, ArrowLeft, ShieldAlert } from "lucide-react";
 import { QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
-import { useCompanyAllocationsQuery } from "@/hooks/queries/useCompanyQueries";
+import { useCompanyAllocationsQuery } from "@/hooks/queries/company/allocationsQueries";
 
 export default function CompanyAllocationsPage() {
   const { hasPermission, hasRoleType, isLoading: authLoading, user } = useAuthStore();

@@ -11,7 +11,9 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePag
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Feedback, FeedbackQuestion } from "@/types";
-import { useFeedbackDetailQuery, useFeedbackReportsQuery, useSchoolFeedbackResponsesQuery } from "@/hooks/queries/useFeedbackQueries";
+import { useFeedbackDetailQuery } from '@/hooks/queries/school/feedbacksQueries';
+import { useFeedbackReportsQuery } from '@/hooks/queries/school/reportsQueries';
+import { useSchoolFeedbackResponsesQuery } from '@/hooks/queries/school/feedbacksQueries';
 import { usePagination } from "@/hooks";
 
 import { FileText, HelpCircle, Users, CheckCircle2, Edit3, Loader2, Eye } from "lucide-react";

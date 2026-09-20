@@ -15,8 +15,8 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
 
-import { useCategoryDetailQuery } from "@/hooks/queries/useCategoryQueries";
-import { useUpdateCategoryMutation } from "@/hooks/mutations/useCategoryMutations";
+import { useCategoryDetailQuery } from '@/hooks/queries/school/categoriesQueries';
+import { useUpdateCategoryMutation } from '@/hooks/mutations/school/categoriesMutations';
 
 export default function EditCategoryPage() {
   const router = useRouter();

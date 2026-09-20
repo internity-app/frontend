@@ -13,8 +13,8 @@ import { GradeRule, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { usePagination, useAlertModal } from "@/hooks";
 import { TablePagination } from "@/components/ui/Table";
-import { useGradeRulesQuery } from "@/hooks/queries/useGradeRuleQueries";
-import { useDeleteGradeRuleMutation } from "@/hooks/mutations/useGradeRuleMutations";
+import { useGradeRulesQuery } from '@/hooks/queries/school/assessmentTemplatesQueries';
+import { useDeleteGradeRuleMutation } from '@/hooks/mutations/school/assessmentTemplatesMutations';
 import AlertModal from "@/components/ui/AlertModal";
 import { useDebounce } from "@/hooks/useDebounce";
 

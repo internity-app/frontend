@@ -20,15 +20,17 @@ import SearchInput from "@/components/ui/SearchInput";
 import FilterContainer from "@/components/ui/FilterContainer";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
-import { useDailyReportsQuery } from "@/hooks/queries/useJournalQueries";
-import { useDeleteDailyReportMutation, useValidateDailyReportMutation } from "@/hooks/mutations/useJournalMutations";
+import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
+import { useDailyReportsQuery } from '@/hooks/queries/school/reportsQueries';
+import { useDeleteDailyReportMutation } from '@/hooks/mutations/school/reportsMutations';
+import { useValidateDailyReportMutation } from '@/hooks/mutations/school/reportsMutations';
 import { usePagination, useAlertModal, useDebounce } from "@/hooks";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { DailyReport, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { formatDate } from "@/lib/utils";
-import { JournalValidationFormData } from "@/schemas/journalSchema";
+import { JournalValidationFormData } from "@/schemas/student/journalSchema";
 import { JournalVerifyModal } from "./JournalVerifyModal";
 
 import { Eye, Edit2, Trash2, CheckSquare, Info } from "lucide-react";
@@ -419,13 +421,13 @@ export default function JournalsTableComponent() {
                     <TableCell className="text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
                         <Button
-                          variant="outline"
+                          variant="ghost"
                           size="icon-sm"
                           onClick={() => router.push(`/dashboard/general/journals/${journal.id}`)}
                           title="Lihat Detail Jurnal"
                           className="cursor-pointer"
                         >
-                          <Eye size={14} />
+                          <Eye size={14} className="text-blue" />
                         </Button>
 
                         {canEdit && (
@@ -436,20 +438,20 @@ export default function JournalsTableComponent() {
                             title="Edit Jurnal"
                             className="cursor-pointer"
                           >
-                            <Edit2 size={14} />
+                            <Edit2 size={13} className="text-amber" />
                           </Button>
                         )}
 
                         {canDelete && (
                           <Button
-                            variant="outline"
+                            variant="danger"
                             size="icon-sm"
                             onClick={() => handleDelete(journal)}
                             title="Hapus Jurnal"
-                            className="text-danger hover:bg-danger/10 border-danger/20 cursor-pointer"
+                            className="cursor-pointer"
                             disabled={deleteMutation.isPending}
                           >
-                            <Trash2 size={14} />
+                            <Trash2 size={13} />
                           </Button>
                         )}
 

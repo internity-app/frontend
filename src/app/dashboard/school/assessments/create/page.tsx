@@ -15,9 +15,9 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
 import { SchoolAssessmentTemplate, InternshipPlacement } from "@/types";
-import { useCreateDefenseAssessmentMutation } from "@/hooks/mutations/useDefenseAssessmentMutations";
-import { useSchoolTemplateDetailQuery } from "@/hooks/queries/useSchoolAssessmentTemplateQueries";
-import { usePlacementOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
+import { useCreateDefenseAssessmentMutation } from "@/hooks/mutations/school/assessmentsMutations";
+import { useSchoolTemplateDetailQuery } from '@/hooks/queries/school/assessmentTemplatesQueries';
+import { usePlacementOptionsFetcher } from '@/hooks/queries/school/placementsQueries';
 
 export default function CreateDefenseAssessmentPage() {
   const router = useRouter();
@@ -82,7 +82,8 @@ export default function CreateDefenseAssessmentPage() {
 
     if (rawPlacement.school_assessment_template && rawPlacement.school_assessment_template.items?.length) {
       setInlineTemplate(rawPlacement.school_assessment_template);
-      const initialScores = rawPlacement.school_assessment_template.items.map((item) => ({
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const initialScores = rawPlacement.school_assessment_template.items.map((item: any) => ({
         template_item_id: item.id,
         score: 0,
       }));

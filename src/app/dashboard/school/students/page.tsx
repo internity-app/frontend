@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import dynamic from "next/dynamic";
 
 import { useState, useEffect, useMemo } from "react";
@@ -23,10 +23,11 @@ import { AxiosError } from "axios";
 
 import StudentTableComponent from "./_components/StudentTableComponent";
 const ImportStudentModal = dynamic(() => import("./_components/ImportStudentModal"), { ssr: false });
-import { useMonitoringStudentsQuery } from "@/hooks/queries/useMonitoringQueries";
-import { useDeleteMonitoringStudentMutation } from "@/hooks/mutations/useMonitoringMutations";
+import { useStudentsQuery } from '@/hooks/queries/school/studentsQueries';
+import { useDeleteStudentMutation } from '@/hooks/mutations/school/studentsMutations';
 import { useQueryClient } from "@tanstack/react-query";
-import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useMajorsQuery } from '@/hooks/queries/school/majorsQueries';
+import { useClassesQuery } from '@/hooks/queries/school/classesQueries';
 
 export default function StudentManagementPage() {
   const { hasPermission } = useAuthStore() 
@@ -69,10 +70,10 @@ export default function StudentManagementPage() {
     return p;
   }, [currentPage, perPage, debouncedSearch, selectedMajorId, selectedClassId, selectedStatus]);
 
-  const { data: studentsQueryResult, isLoading, error } = useMonitoringStudentsQuery(queryParams);
+  const { data: studentsQueryResult, isLoading, error } = useStudentsQuery(queryParams);
   const { data: majorsQueryResult } = useMajorsQuery({ per_page: 50 });
   const { data: classesQueryResult } = useClassesQuery({ per_page: 50 });
-  const deleteStudentMutation = useDeleteMonitoringStudentMutation();
+  const deleteStudentMutation = useDeleteStudentMutation();
   const queryClient = useQueryClient();
 
   const students = studentsQueryResult?.data || [];

@@ -22,15 +22,11 @@ import SignaturePad from "@/components/ui/SignaturePad";
 import { useAlertModal } from "@/hooks";
 import { getStorageUrl } from "@/lib/utils";
 import { APP_CONFIG } from "@/config/appConfig";
-import { UpdateProfilePayload, UserProfile } from "@/types";
-import { useMasterSignatureQuery } from "@/hooks/queries/useSettingsQueries";
-import { useChangePasswordMutation } from "@/hooks/mutations/useAuthMutations";
-import {
-  useUpdateProfileMutation,
-  useUploadAvatarMutation,
-  useUploadSignatureMutation,
-  useDeleteSignatureMutation,
-} from "@/hooks/mutations/useSettingsMutations";
+import { UserProfile } from "@/types";
+import { useMasterSignatureQuery } from "@/hooks/queries/global/settingsQueries";
+import { useChangePasswordMutation } from "@/hooks/mutations/global/authMutations";
+import { useUploadAvatarMutation, useUploadSignatureMutation, useDeleteSignatureMutation } from '@/hooks/mutations/global/settingsMutations';
+import { useUpdateUserProfileMutation as useUpdateProfileMutation } from '@/hooks/mutations/global/settingsMutations';
 import {
   User as UserIcon,
   Settings,
@@ -102,8 +98,10 @@ export default function PengaturanPage() {
 
   const onProfileSubmit = async (data: ProfileSettingsInput) => {
     try {
-      const payload: UpdateProfilePayload = {
-        phone_number: data.phone_number || null,
+      const payload: ProfileSettingsInput = {
+        email: data.email,
+        full_name: data.full_name,
+        phone_number: data.phone_number || undefined,
       };
 
       await updateProfileMutation.mutateAsync(payload);
@@ -594,3 +592,5 @@ export default function PengaturanPage() {
     </div>
   );
 }
+
+

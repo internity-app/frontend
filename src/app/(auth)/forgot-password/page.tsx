@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import Image from "next/image";
@@ -10,7 +10,7 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import AlertModal from "@/components/ui/AlertModal";
 import { ArrowLeft } from "lucide-react";
-import { useForgotPasswordMutation } from "@/hooks/mutations/useAuthMutations";
+import { useForgotPasswordMutation } from "@/hooks/mutations/global/authMutations";
 
 export default function ForgotPasswordPage() {
   const router = useRouter();

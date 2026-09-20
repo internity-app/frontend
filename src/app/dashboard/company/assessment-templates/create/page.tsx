@@ -13,8 +13,8 @@ import Button from "@/components/ui/Button";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Plus, Trash2, Layers } from "lucide-react";
-import { useCompanyOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
-import { useCreateCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAssessmentTemplateMutations";
+import { useCompanyOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
+import { useCreateCompanyTemplateMutation } from "@/hooks/mutations/company/assessmentTemplatesMutations";
 
 export default function CreateCompanyAssessmentTemplatePage() {
   const { hasPermission, hasRoleType, user } = useAuthStore();
@@ -39,7 +39,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
     resolver: zodResolver(companyAssessmentTemplateSchema),
     defaultValues: {
       name: "",
-      company_id: isCompany && userCompanyId ? String(userCompanyId) : "",
+      company_id: isCompany && userCompanyId ? userCompanyId : 0,
       items: [
         { component_name: "Kedisiplinan & Kehadiran", weight: 30 },
         { component_name: "Hasil Kerja & Kualitas Tugas", weight: 40 },
@@ -66,7 +66,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
 
     const payload = {
       name: data.name.trim(),
-      company_id: Number(data.company_id),
+      company_id: data.company_id,
       items: data.items.map((i: { component_name: string; weight: number }) => ({
         component_name: i.component_name.trim(),
         weight: Number(i.weight),
@@ -118,7 +118,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
                     value={selectedCompanyId}
                     initialLabel={selectedCompanyLabel}
                     onChange={(val, opt) => {
-                      setValue("company_id", val, { shouldValidate: true });
+                      setValue("company_id", Number(val) || 0, { shouldValidate: true });
                       setSelectedCompanyLabel(opt?.label || "");
                     }}
                     fetchOptions={fetchCompanyOptions}

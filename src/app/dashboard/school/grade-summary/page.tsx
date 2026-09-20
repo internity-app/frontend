@@ -1,12 +1,13 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
+import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
 import { useAuthStore } from "@/stores/useAuthStore";
 
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
-import { useExportAssessmentsReportMutation } from "@/hooks/mutations/useDefenseAssessmentMutations";
+import { useExportAssessmentsReportMutation } from '@/hooks/mutations/school/reportsMutations';
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SearchInput from "@/components/ui/SearchInput";
 import FilterContainer from "@/components/ui/FilterContainer";
@@ -19,8 +20,9 @@ import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
 
-import { useGradeSummaryQuery } from "@/hooks/queries/useGradeSummaryQueries";
-import { useMajorOptionsFetcher, useClassOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
+import { useGradeSummaryQuery } from '@/hooks/queries/school/reportsQueries';
+import { useClassOptionsFetcher } from '@/hooks/queries/global/selectOptionsQueries';
+import { useMajorOptionsFetcher } from '@/hooks/queries/school/majorsQueries';
 import Select from "@/components/ui/Select";
 
 export default function RekapNilaiPage() {

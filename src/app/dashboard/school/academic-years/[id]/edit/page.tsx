@@ -14,8 +14,8 @@ import Checkbox from "@/components/ui/Checkbox";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useAcademicYearDetailQuery } from "@/hooks/queries/useAcademicQueries";
-import { useUpdateAcademicYearMutation } from "@/hooks/mutations/useAcademicMutations";
+import { useAcademicYearDetailQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useUpdateAcademicYearMutation } from '@/hooks/mutations/school/academicYearsMutations';
 
 export default function EditAcademicYearPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);

@@ -132,7 +132,7 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
       {
         name: "Persetujuan Izin",
         href: "/dashboard/general/leaves",
-        show: (isSA, checkPerm) => isSA || checkPerm("leaves:read"),
+        show: (isSA, _, checkPerm) => isSA || checkPerm("leaves:read"),
       },
       {
         name: "Validasi Kehadiran",
@@ -265,7 +265,7 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
       {
         name: "Kelola Pengumuman",
         href: "/dashboard/general/announcements",
-        show: (isSA, checkPerm) => isSA || checkPerm("announcements:create"),
+        show: (isSA, _, checkPerm) => isSA || checkPerm("announcements:create"),
       }
     ]
   },
@@ -377,7 +377,7 @@ export const STUDENT_MENUS: MenuItem[] = [
     name: "Kuisioner / Feedback",
     href: "/dashboard/student/questionnaire",
     icon: ClipboardList,
-    show: (_, __, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("student")) && checkPerm("questionnaires:read"),
+    show: (_, __, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("student")) && checkPerm("company-questionnaires:read"),
   },
   {
     name: "Nilai & Sertifikat",

@@ -1,0 +1,72 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { workSchedulesService } from "@/services/company/workSchedulesService";
+import { queryKeys } from "@/constants/queryKeys";
+import { AxiosResponse, AxiosError } from "axios";
+import { ApiErrorResponse, WorkSchedule, BranchOverride } from "@/types";
+import { CompanyShiftInput, BranchCalendarOverrideInput } from "@/schemas/company/companySchema";
+
+export function useCreateCompanyShiftMutation() {
+  const queryClient = useQueryClient();
+  return useMutation<AxiosResponse<WorkSchedule>, AxiosError<ApiErrorResponse>, CompanyShiftInput>({
+    mutationFn: (data: CompanyShiftInput) => workSchedulesService.createShift(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.shifts() });
+    },
+  });
+}
+
+export function useUpdateCompanyShiftMutation() {
+  const queryClient = useQueryClient();
+  return useMutation<AxiosResponse<WorkSchedule>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<CompanyShiftInput> }>({
+    mutationFn: ({ id, payload }) => workSchedulesService.updateShift(id, payload),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.shifts() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.shiftDetail(variables.id) });
+    },
+  });
+}
+
+export function useDeleteCompanyShiftMutation() {
+  const queryClient = useQueryClient();
+  return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
+    mutationFn: (id: number | string) => workSchedulesService.deleteShift(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.shifts() });
+    },
+  });
+}
+
+export function useCreateCompanyBranchOverrideMutation() {
+  const queryClient = useQueryClient();
+  return useMutation<AxiosResponse<BranchOverride>, AxiosError<ApiErrorResponse>, BranchCalendarOverrideInput>({
+    mutationFn: (data: BranchCalendarOverrideInput) => workSchedulesService.createBranchCalendarOverride(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.schedules() });
+    },
+  });
+}
+
+export function useUpdateCompanyBranchOverrideMutation() {
+  const queryClient = useQueryClient();
+  return useMutation<AxiosResponse<BranchOverride>, AxiosError<ApiErrorResponse>, { id: number | string; payload: BranchCalendarOverrideInput }>({
+    mutationFn: ({ id, payload }) => workSchedulesService.updateBranchCalendarOverride(id, payload),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.schedules() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.branchOverrideDetail(variables.id) });
+    },
+  });
+}
+
+export function useDeleteCompanyBranchOverrideMutation() {
+  const queryClient = useQueryClient();
+  return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
+    mutationFn: (id: number | string) => workSchedulesService.deleteBranchCalendarOverride(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.schedules() });
+    },
+  });
+}
+
+
+
+

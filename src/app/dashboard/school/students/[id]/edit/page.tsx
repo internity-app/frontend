@@ -16,10 +16,11 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
 
-import { useMonitoringStudentDetailQuery } from "@/hooks/queries/useMonitoringQueries";
-import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
-import { useGuardianOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
-import { useUpdateMonitoringStudentMutation } from "@/hooks/mutations/useMonitoringMutations";
+import { useStudentDetailQuery } from '@/hooks/queries/school/studentsQueries';
+import { useMajorsQuery } from '@/hooks/queries/school/majorsQueries';
+import { useClassesQuery } from '@/hooks/queries/school/classesQueries';
+import { useGuardianOptionsFetcher } from '@/hooks/queries/school/guardiansQueries';
+import { useUpdateStudentMutation } from '@/hooks/mutations/school/studentsMutations';
 import { Major, ClassModel as ClassItem } from "@/types";
 
 export default function EditStudentPage({ params }: { params: Promise<{ id: string }> }) {
@@ -30,10 +31,10 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
   const { hasPermission } = useAuthStore();
   const canUpdate = hasPermission("students:update");
 
-  const { data: studentData, isLoading: isStudentLoading } = useMonitoringStudentDetailQuery(studentId);
+  const { data: studentData, isLoading: isStudentLoading } = useStudentDetailQuery(studentId);
   const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: 50 });
   const { data: classesQueryResult, isLoading: isClassesLoading } = useClassesQuery({ per_page: 50 });
-  const updateStudentMutation = useUpdateMonitoringStudentMutation();
+  const updateStudentMutation = useUpdateStudentMutation();
 
   const majorList: Major[] = useMemo(() => majorsQueryResult?.data || [], [majorsQueryResult?.data]);
   const classList: ClassItem[] = useMemo(() => classesQueryResult?.data || [], [classesQueryResult?.data]);
@@ -56,9 +57,9 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
       phone_number: "",
       password: "",
       student_number: "",
-      major_id: "",
-      class_id: "",
-      guardian_id: "",
+      major_id: 0,
+      class_id: 0,
+      guardian_id: undefined,
       is_active: true,
     },
   });
@@ -78,17 +79,17 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
       setValue("username", studentData.username || "");
       setValue("email", studentData.email || "");
       setValue("phone_number", studentData.phone_number || "");
-      setValue("class_id", studentClassId ? String(studentClassId) : "");
-      setValue("guardian_id", studentGuardianId ? String(studentGuardianId) : "");
+      setValue("class_id", studentClassId ? Number(studentClassId) : 0);
+      setValue("guardian_id", studentGuardianId ? Number(studentGuardianId) : undefined);
       setValue("is_active", studentData.status !== "Graduated");
 
       if (studentData.guardian) {
-        setValue("guardian_id", String(studentData.guardian.id));
+        setValue("guardian_id", Number(studentData.guardian.id));
       }
 
       const mId = studentData.class?.major?.id;
       if (mId) {
-        setValue("major_id", String(mId));
+        setValue("major_id", Number(mId));
       }
     }
   }, [studentData, setValue]);
@@ -103,9 +104,10 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
           full_name: data.full_name.trim(),
           email: data.email.trim(),
           phone_number: data.phone_number ? data.phone_number.trim() : undefined,
-          class_id: Number(data.class_id),
-          guardian_id: data.guardian_id && data.guardian_id !== "" ? Number(data.guardian_id) : null,
-          status: data.is_active ? "Active" : "Graduated",
+          major_id: data.major_id,
+          class_id: data.class_id,
+          guardian_id: data.guardian_id || undefined,
+          is_active: data.is_active,
           ...(data.password && data.password.trim() ? { password: data.password.trim() } : {}),
         },
       });
@@ -125,7 +127,7 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
   ];
 
   const filteredClasses = selectedMajorId
-    ? classList.filter((c) => String(c.major_id || c.major?.id) === selectedMajorId)
+    ? classList.filter((c) => String(c.major_id || c.major?.id) === String(selectedMajorId))
     : classList;
 
   const classOptions = [
@@ -236,10 +238,10 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
               <Select
                 label="Pilih Jurusan Siswa *"
                 id="major_id"
-                value={selectedMajorId}
+                value={selectedMajorId ? String(selectedMajorId) : ""}
                 onChange={(e) => {
-                  setValue("major_id", e.target.value);
-                  setValue("class_id", "");
+                  setValue("major_id", Number(e.target.value) || 0);
+                  setValue("class_id", 0);
                 }}
                 options={majorOptions}
                 error={errors.major_id?.message}
@@ -248,8 +250,8 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
               <Select
                 label="Pilih Kelas Siswa *"
                 id="class_id"
-                value={selectedClassId || ""}
-                onChange={(e) => setValue("class_id", e.target.value)}
+                value={selectedClassId ? String(selectedClassId) : ""}
+                onChange={(e) => setValue("class_id", Number(e.target.value) || 0)}
                 options={classOptions}
                 disabled={!selectedMajorId}
                 error={errors.class_id?.message}
@@ -262,10 +264,10 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
               </label>
               <AsyncSelect
                 placeholder="Ketik nama / email wali murid..."
-                value={selectedGuardianId || ""}
+                value={selectedGuardianId ? String(selectedGuardianId) : ""}
                 initialLabel={guardianLabel}
                 onChange={(val, opt) => {
-                  setValue("guardian_id", val);
+                  setValue("guardian_id", val ? Number(val) : undefined);
                   setGuardianLabel(opt?.label || "");
                 }}
                 fetchOptions={fetchGuardianOptions}

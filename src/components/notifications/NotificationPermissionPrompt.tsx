@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
 import { Bell, X, Loader2 } from "lucide-react";
 import { requestNotificationPermissionAndGetToken, isNotificationSupported } from "@/lib/firebase";
-import { useRegisterDeviceTokenMutation } from "@/hooks/mutations/useNotificationMutations";
+import { useRegisterDeviceTokenMutation } from "@/hooks/mutations/global/notificationMutations";
 import { toast } from "@/lib/toast";
 
 export default function NotificationPermissionPrompt() {

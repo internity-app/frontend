@@ -18,9 +18,10 @@ import { InternshipPlacement, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
-import { useGraduationPlacementsQuery } from "@/hooks/queries/useGraduationQueries";
-import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
-import { useFinalizeGraduationMutation } from "@/hooks/mutations/useGraduationMutations";
+import { useGraduationPlacementsQuery } from '@/hooks/queries/school/placementsQueries';
+import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
+import { useFinalizeGraduationMutation } from '@/hooks/mutations/school/placementsMutations';
 import { useRouter } from "next/navigation";
 
 export default function KelulusanPage() {

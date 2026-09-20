@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import dynamic from "next/dynamic";
 
 import { useEffect, useState, useMemo } from "react";
@@ -13,7 +13,6 @@ import Select from "@/components/ui/Select";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import FilterContainer from "@/components/ui/FilterContainer";
-import StatCard from "@/components/ui/StatCard";
 const SchoolUserDetailModal = dynamic(() => import("./_components/SchoolUserDetailModal"), { ssr: false });
 import { SchoolUsersTableComponent } from "./_components/SchoolUsersTableComponent";
 import { User, Role, QueryParams, ApiErrorResponse } from "@/types";
@@ -22,9 +21,9 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useAlertModal, useModalState } from "@/hooks";
 
 import { TablePagination } from "@/components/ui/Table";
-import { Building2, UserPlus, ShieldCheck, Users } from "lucide-react";
-import { useSchoolUsersQuery, useSchoolRolesQuery } from "@/hooks/queries/useSchoolUserQueries";
-import { useDeleteSchoolUserMutation } from "@/hooks/mutations/useSchoolUserMutations";
+import { Building2, UserPlus } from "lucide-react";
+import { useSchoolUsersQuery, useSchoolRolesQuery } from "@/hooks/queries/school/schoolUsersQueries";
+import { useDeleteSchoolUserMutation } from "@/hooks/mutations/school/schoolUsersMutations";
 
 export default function SchoolUsersPage() {
   const { hasPermission } = useAuthStore();
@@ -130,11 +129,6 @@ export default function SchoolUsersPage() {
             </PermissionGate>
           }
         />
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <StatCard title="Total Staf Sekolah" value={total} icon={Users} />
-          <StatCard title="Peran Tipe Sekolah" value={schoolRolesData.length} icon={ShieldCheck} />
-        </div>
 
         <FilterContainer
           hasActiveFilters={Boolean(searchTerm || filterRoleId)}

@@ -1,8 +1,8 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import { AppFeedback, AppFeedbackStatus } from "@/types";
-import { useUpdateAppFeedbackStatusMutation } from "@/hooks/mutations/useAppFeedbackMutations";
+import { useUpdateAppFeedbackStatusMutation } from "@/hooks/mutations/system/appFeedbackMutations";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";

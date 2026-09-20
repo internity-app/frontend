@@ -15,9 +15,10 @@ import { UserPlus, Save, RefreshCw } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { ROLE_IDS } from "@/constants";
 import { Role, ClassModel, Major } from "@/types";
-import { useCreateSchoolUserMutation } from "@/hooks/mutations/useSchoolUserMutations";
-import { useAssignableRolesQuery } from "@/hooks/queries/useRbacQueries";
-import { useClassesQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useCreateSchoolUserMutation } from "@/hooks/mutations/school/schoolUsersMutations";
+import { useAssignableRolesQuery } from "@/hooks/queries/system/rolesPermissionsQueries";
+import { useClassesQuery } from '@/hooks/queries/school/classesQueries';
+import { useMajorsQuery } from '@/hooks/queries/school/majorsQueries';
 
 const isSchoolRole = (r: Role) => {
   return r.role_type === "school";
@@ -85,20 +86,7 @@ export default function CreateSchoolUserPage() {
   const onSubmit = async (data: SchoolUserFormInput) => {
     if (data.role_ids.length === 0) return;
 
-    interface CreateSchoolUserPayload {
-      username: string;
-      full_name: string;
-      email: string;
-      phone_number?: string;
-      password?: string;
-      password_confirmation?: string;
-      role_ids: number[];
-      nip?: string | null;
-      class_id?: number | null;
-      major_id?: number | null;
-    }
-
-    const payload: CreateSchoolUserPayload = {
+    const payload: import("@/schemas/system/userSchema").UserAccountInput = {
       username: data.username.trim(),
       full_name: data.full_name.trim(),
       email: data.email.trim(),
@@ -108,9 +96,9 @@ export default function CreateSchoolUserPage() {
       role_ids: data.role_ids,
     };
 
-    payload.nip = data.nip ? data.nip.trim() : null;
-    if (showClassField) payload.class_id = data.selected_class_id ? Number(data.selected_class_id) : null;
-    if (showMajorField) payload.major_id = data.selected_major_id ? Number(data.selected_major_id) : null;
+    payload.nip = data.nip ? data.nip.trim() : undefined;
+    if (showClassField) payload.class_id = data.selected_class_id ? String(data.selected_class_id) : undefined;
+    if (showMajorField) payload.major_id = data.selected_major_id ? String(data.selected_major_id) : undefined;
 
     try {
       await createSchoolUserMutation.mutateAsync(payload);
@@ -291,3 +279,5 @@ export default function CreateSchoolUserPage() {
     </PermissionGate>
   );
 }
+
+

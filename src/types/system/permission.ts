@@ -1,10 +1,10 @@
-export interface ModuleItem {
+interface ModuleItem {
   id: number;
   code: string;
   name: string;
 }
 
-export interface ResourceItem {
+interface ResourceItem {
   id: number;
   code: string;
   name: string;
@@ -18,13 +18,13 @@ export interface PermissionItem {
   resource?: ResourceItem | null;
 }
 
-export interface PermissionAction {
+interface PermissionAction {
   id: number;
   code: string;
   action: string;
 }
 
-export interface PermissionModule {
+interface PermissionModule {
   resource: string;
   label: string;
   actions: PermissionAction[];

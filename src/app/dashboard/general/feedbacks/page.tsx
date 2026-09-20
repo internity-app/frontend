@@ -7,7 +7,6 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
-import StatCard from "@/components/ui/StatCard";
 import { TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
 import PageHeader from "@/components/ui/PageHeader";
@@ -17,10 +16,11 @@ import { Feedback, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE, FEEDBACK_TARGET_ROLE_OPTIONS } from "@/constants";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
-import { useFeedbacksQuery } from "@/hooks/queries/useFeedbackQueries";
-import { useDeleteFeedbackMutation, useExportFeedbacksReportMutation } from "@/hooks/mutations/useFeedbackMutations";
+import { useFeedbacksQuery } from "@/hooks/queries/school/feedbacksQueries";
+import { useDeleteFeedbackMutation } from '@/hooks/mutations/school/feedbacksMutations';
+import { useExportFeedbacksReportMutation } from '@/hooks/mutations/school/reportsMutations';
 
-import { Plus, FileText, CheckCircle2, Download, RefreshCw } from "lucide-react";
+import { Plus, FileText, Download, RefreshCw } from "lucide-react";
 
 export default function SchoolFeedbacksPage() {
   const { hasPermission } = useAuthStore();
@@ -62,9 +62,6 @@ export default function SchoolFeedbacksPage() {
       setPaginationMeta(feedbacksQueryResult.meta);
     }
   }, [feedbacksQueryResult, setPaginationMeta]);
-
-  const totalFeedbacksCount = total || feedbacks.length;
-  const activeFeedbacksCount = feedbacks.filter((f) => f.is_active).length;
 
   const handleDeleteRequest = (item: Feedback) => {
     setFeedbackToDelete(item);
@@ -152,11 +149,6 @@ export default function SchoolFeedbacksPage() {
             </div>
           }
         />
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <StatCard title="Total Formulir Feedback" value={totalFeedbacksCount} icon={FileText} />
-          <StatCard title="Status Formulir Feedback Aktif" value={activeFeedbacksCount} icon={CheckCircle2} />
-        </div>
 
         <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

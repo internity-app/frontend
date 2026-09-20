@@ -7,7 +7,6 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
-import StatCard from "@/components/ui/StatCard";
 import { TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
 import PageHeader from "@/components/ui/PageHeader";
@@ -17,11 +16,11 @@ import { AxiosError } from "axios";
 import { Major, SchoolAssessmentTemplate, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE, ROLE_IDS } from "@/constants";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
-import { useSchoolTemplatesQuery } from "@/hooks/queries/useSchoolAssessmentTemplateQueries";
-import { useDeleteSchoolTemplateMutation } from "@/hooks/mutations/useSchoolAssessmentTemplateMutations";
-import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useSchoolTemplatesQuery } from '@/hooks/queries/school/assessmentTemplatesQueries';
+import { useDeleteSchoolTemplateMutation } from '@/hooks/mutations/school/assessmentTemplatesMutations';
+import { useMajorsQuery } from '@/hooks/queries/school/majorsQueries';
 
-import { Plus, Layers, BookOpen } from "lucide-react";
+import { Plus, Layers } from "lucide-react";
 
 export default function SchoolAssessmentTemplatesPage() {
   const { hasPermission, hasRole } = useAuthStore();
@@ -67,9 +66,6 @@ export default function SchoolAssessmentTemplatesPage() {
       setPaginationMeta(templatesQueryResult.meta);
     }
   }, [templatesQueryResult, setPaginationMeta]);
-
-  const totalTemplatesCount = total || templatesList.length;
-  const totalMajorsCount = majorsList.length;
 
   const handleDeleteRequest = (item: SchoolAssessmentTemplate) => {
     setTemplateToDelete(item);
@@ -127,11 +123,6 @@ export default function SchoolAssessmentTemplatesPage() {
             </PermissionGate>
           }
         />
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <StatCard title="Total Template Sidang" value={totalTemplatesCount} icon={Layers} />
-          <StatCard title="Total Jurusan" value={totalMajorsCount} icon={BookOpen} />
-        </div>
 
         <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

@@ -15,10 +15,11 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Building2, Save, X, RefreshCw } from "lucide-react";
 
-import { Company, CompanySupervisor } from "@/types";
-import { useCompanyDetailQuery, useCompanySupervisorsQuery } from "@/hooks/queries/useCompanyQueries";
-import { useUpdateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
-import { schoolCompanySchema, SchoolCompanyInput } from "@/schemas";
+import { CompanySupervisor } from "@/types";
+import { useCompanyDetailQuery } from '@/hooks/queries/company/companiesQueries';
+import { useCompanySupervisorsQuery } from '@/hooks/queries/school/schoolSupervisorsQueries';
+import { useUpdateCompanyMutation } from "@/hooks/mutations/company/companiesMutations";
+import { updateSchoolCompanySchema, UpdateSchoolCompanyInput } from "@/schemas";
 
 export default function EditCompanyPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -51,8 +52,8 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
     control,
     reset,
     formState: { errors },
-  } = useForm<SchoolCompanyInput>({
-    resolver: zodResolver(schoolCompanySchema),
+  } = useForm<UpdateSchoolCompanyInput>({
+    resolver: zodResolver(updateSchoolCompanySchema),
     defaultValues: {
       name: "",
       email: "",
@@ -96,7 +97,7 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
     }
   }, [companyDetail, reset]);
 
-  const onSubmit = async (data: SchoolCompanyInput) => {
+  const onSubmit = async (data: UpdateSchoolCompanyInput) => {
     try {
       await updateCompanyMutation.mutateAsync({
         id: companyId,
@@ -107,7 +108,7 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
           student_quota: Number(data.student_quota),
           partnership_status: data.partnership_status,
           admin_supervisor_id: data.admin_supervisor_id ? Number(data.admin_supervisor_id) : null,
-        } as Partial<Company>,
+        },
       });
 
       router.push("/dashboard/school/companies");

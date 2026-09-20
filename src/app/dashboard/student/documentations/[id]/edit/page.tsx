@@ -16,8 +16,8 @@ import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useDocumentationDetailQuery } from "@/hooks/queries/useDocumentationQueries";
-import { useUpdateDocumentationMutation } from "@/hooks/mutations/useDocumentationMutations";
+import { useDocumentationDetailQuery } from "@/hooks/queries/student/documentationsQueries";
+import { useUpdateDocumentationMutation } from "@/hooks/mutations/student/documentationsMutations";
 
 const CATEGORY_OPTIONS = [
   { value: "Report", label: "Laporan" },
@@ -178,6 +178,7 @@ export default function EditDocumentationPage({ params }: { params: Promise<{ id
                 <Button
                   type="submit"
                   variant="solid"
+                  disabled={updateMutation.isPending}
                   isLoading={updateMutation.isPending}
                   className="gap-2 cursor-pointer"
                 >

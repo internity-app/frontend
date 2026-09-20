@@ -1,10 +1,10 @@
-import { QueryParams } from "./common";
+import { QueryParams } from "@/types/system/common";
 
 export type AppFeedbackCategory = "bug" | "suggestion" | "other";
 
 export type AppFeedbackStatus = "pending" | "in_investigation" | "resolved" | "rejected";
 
-export type ClientType = "web" | "mobile";
+type ClientType = "web" | "mobile";
 
 export interface AppFeedbackQueryParams extends QueryParams {
   category?: string;
@@ -12,7 +12,7 @@ export interface AppFeedbackQueryParams extends QueryParams {
   client_type?: string;
 }
 
-export interface AppFeedbackUser {
+interface AppFeedbackUser {
   id: number;
   username: string;
   full_name: string;
@@ -20,7 +20,7 @@ export interface AppFeedbackUser {
   avatar?: string | null;
 }
 
-export interface AppFeedbackScreenshot {
+interface AppFeedbackScreenshot {
   id: number;
   url: string;
   original_name: string;

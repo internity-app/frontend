@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { journalValidationSchema, JournalValidationFormData } from "@/schemas/journalSchema";
+import { journalValidationSchema, JournalValidationFormData } from "@/schemas/student/journalSchema";
 import Modal from "@/components/ui/Modal";
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
@@ -11,7 +11,7 @@ import Button from "@/components/ui/Button";
 import { DailyReport } from "@/types";
 import { useAuthStore } from "@/stores/useAuthStore";
 import SignaturePad from "@/components/ui/SignaturePad";
-import { useUploadSignatureMutation } from "@/hooks/mutations/useSettingsMutations";
+import { useUploadSignatureMutation } from "@/hooks/mutations/global/settingsMutations";
 import { AlertTriangle, ShieldCheck } from "lucide-react";
 
 interface JournalVerifyModalProps {

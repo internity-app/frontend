@@ -21,19 +21,33 @@ export const queryClient = new QueryClient({
 if (typeof window !== "undefined" && "BroadcastChannel" in window) {
   const querySyncChannel = new BroadcastChannel("internity_query_sync");
 
-  queryClient.getMutationCache().subscribe((event) => {
-    if (event.type === "updated" && event.action.type === "success") {
+  // Simpan fungsi original
+  const originalInvalidateQueries = queryClient.invalidateQueries.bind(queryClient);
+
+  // Monkey-patch untuk mendeteksi setiap pemanggilan invalidateQueries di tab ini
+  queryClient.invalidateQueries = async (filters, options) => {
+    // Jalankan invalidasi original di tab ini
+    const result = await originalInvalidateQueries(filters, options);
+
+    // Broadcast key yang spesifik ke tab lain (jangan broadcast jika asal pemanggilan ini DARI channel)
+    if (filters && filters.queryKey && !options?.throwOnError /* Penanda dummy opsional jika perlu, tapi kita pakai flag di payload */) {
       try {
-        querySyncChannel.postMessage({ type: "INVALIDATE_QUERIES" });
+        querySyncChannel.postMessage({
+          type: "INVALIDATE_SPECIFIC",
+          queryKey: filters.queryKey,
+        });
       } catch {
-        // Ignore channel errors
+        // Abaikan error channel
       }
     }
-  });
+    return result;
+  };
 
+  // Dengarkan instruksi invalidasi spesifik dari tab lain
   querySyncChannel.onmessage = (event) => {
-    if (event.data?.type === "INVALIDATE_QUERIES") {
-      queryClient.invalidateQueries();
+    if (event.data?.type === "INVALIDATE_SPECIFIC" && event.data.queryKey) {
+      // Jalankan fungsi original agar tidak terjadi infinite loop broadcast
+      originalInvalidateQueries({ queryKey: event.data.queryKey });
     }
   };
 }

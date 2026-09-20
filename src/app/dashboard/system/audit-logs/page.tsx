@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import dynamic from "next/dynamic";
 
 import { useEffect, useState, useMemo } from "react";
@@ -16,7 +16,7 @@ const LoginHistoryDetailModal = dynamic(() => import("./_components/LoginHistory
 import AuditLogTable from "./_components/AuditLogTable";
 import LoginHistoryTable from "./_components/LoginHistoryTable";
 import { usePagination, useDebounce, useModalState } from "@/hooks";
-import { useAuditLogsQuery, useLoginHistoriesQuery } from "@/hooks/queries/useAuditLogQueries";
+import { useAuditLogsQuery, useLoginHistoriesQuery } from "@/hooks/queries/system/auditLogsQueries";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function AuditLogsPage() {

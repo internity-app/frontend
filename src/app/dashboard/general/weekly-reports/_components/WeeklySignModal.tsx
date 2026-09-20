@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -12,9 +12,9 @@ import Textarea from "@/components/ui/Textarea";
 import Checkbox from "@/components/ui/Checkbox";
 import SignaturePad from "@/components/ui/SignaturePad";
 import { WeeklyApproval } from "@/types";
-import { useSignWeeklyApprovalMutation } from "@/hooks/mutations/useJournalMutations";
+import { useSignWeeklyApprovalMutation } from "@/hooks/mutations/student/weeklyApprovalsMutations";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useUploadSignatureMutation } from "@/hooks/mutations/useSettingsMutations";
+import { useUploadSignatureMutation } from "@/hooks/mutations/global/settingsMutations";
 
 interface WeeklySignModalProps {
   isOpen: boolean;

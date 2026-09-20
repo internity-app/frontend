@@ -13,9 +13,11 @@ import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Save, UserCheck, Calendar, ShieldAlert, User, AlertCircle, RefreshCw } from "lucide-react";
 import { CompanyBranch, WorkSchedule, CompanySupervisor } from "@/types";
-import { useUpdateCompanyAllocationMutation } from "@/hooks/mutations/useCompanyMutations";
-import { useCompanyBranchesQuery, useCompanyStaffsQuery, useCompanyShiftsQuery } from "@/hooks/queries/useCompanyQueries";
-import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
+import { useUpdateCompanyAllocationMutation } from "@/hooks/mutations/company/allocationsMutations";
+import { useCompanyBranchesQuery } from "@/hooks/queries/company/branchesQueries";
+import { useCompanyStaffsQuery } from "@/hooks/queries/company/supervisorsQueries";
+import { useCompanyShiftsQuery } from "@/hooks/queries/company/workSchedulesQueries";
+import { usePlacementDetailQuery } from '@/hooks/queries/school/placementsQueries';
 
 export default function EditAllocationPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);

@@ -10,7 +10,7 @@ import { TablePagination } from "@/components/ui/Table";
 import { GradesTableComponent } from "./_components/GradesTableComponent";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { usePagination, useDebounce } from "@/hooks";
-import { useStudentCertificatesQuery } from "@/hooks/queries/useStudentCertificateQueries";
+import { useStudentCertificatesQuery } from "@/hooks/queries/student/certificatesQueries";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { QueryParams, SchoolCertificate } from "@/types";
 import { Award, CheckCircle2, Star, ShieldCheck } from "lucide-react";

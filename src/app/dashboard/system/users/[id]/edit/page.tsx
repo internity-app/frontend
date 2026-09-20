@@ -6,7 +6,6 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { userAccountSchema, UserAccountInput } from "@/schemas";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { UserPayload } from "@/types";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -19,12 +18,14 @@ import { User, Role, ClassModel, Major, CompanyBranch } from "@/types";
 import { Edit, RefreshCw, Save } from "lucide-react";
 import Checkbox from "@/components/ui/Checkbox";
 import Textarea from "@/components/ui/Textarea";
-import { useUpdateUserMutation } from "@/hooks/mutations/useUserMutations";
-import { useUserDetailQuery } from "@/hooks/queries/useUserQueries";
-import { useAssignableRolesQuery } from "@/hooks/queries/useRbacQueries";
-import { useClassesQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
-import { useCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
-import { useCompanyOptionsFetcher, useGuardianOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
+import { useUpdateUserMutation } from "@/hooks/mutations/system/usersMutations";
+import { useUserDetailQuery } from "@/hooks/queries/system/usersQueries";
+import { useAssignableRolesQuery } from "@/hooks/queries/system/rolesPermissionsQueries";
+import { useClassesQuery } from '@/hooks/queries/school/classesQueries';
+import { useMajorsQuery } from '@/hooks/queries/school/majorsQueries';
+import { useCompanyBranchesQuery } from "@/hooks/queries/company/branchesQueries";
+import { useCompanyOptionsFetcher } from '@/hooks/queries/global/selectOptionsQueries';
+import { useGuardianOptionsFetcher } from '@/hooks/queries/school/guardiansQueries';
 
 const getRoleCategory = (role: Role): string => {
   const type = role.role_type?.toLowerCase();
@@ -192,11 +193,11 @@ export default function EditUserPage() {
     setRoleError(null);
 
     try {
-      const payload: Partial<UserPayload> = {
+      const payload: Partial<import("@/schemas/system/userSchema").UserAccountInput> & Record<string, unknown> = {
         username: data.username.trim(),
         full_name: data.full_name.trim(),
         email: data.email.trim(),
-        phone_number: data.phone_number ? data.phone_number.trim() : null,
+        phone_number: data.phone_number ? data.phone_number.trim() : undefined,
         role_ids: selectedRoleIds,
         is_active: data.is_active,
       };
@@ -205,25 +206,25 @@ export default function EditUserPage() {
         payload.password = data.password.trim();
       }
 
-      if (showNisField) payload.nis = data.student_number ? data.student_number.trim() : null;
-      if (showNipField) payload.nip = data.nip ? data.nip.trim() : null;
-      if (showClassField) payload.class_id = data.class_id ? parseInt(data.class_id) : null;
-      if (showMajorField) payload.major_id = data.major_id ? parseInt(data.major_id) : null;
+      if (showNisField) payload.student_number = data.student_number ? data.student_number.trim() : undefined;
+      if (showNipField) payload.nip = data.nip ? data.nip.trim() : undefined;
+      if (showClassField) payload.class_id = data.class_id ? String(data.class_id) : undefined;
+      if (showMajorField) payload.major_id = data.major_id ? String(data.major_id) : undefined;
 
       if (showCompanyField) {
-        payload.company_id = data.company_id ? parseInt(data.company_id) : null;
-        payload.company_branch_ids = data.company_branch_ids && data.company_branch_ids.length > 0 ? data.company_branch_ids : null;
-        payload.position = data.position ? data.position.trim() : null;
+        payload.company_id = data.company_id ? String(data.company_id) : undefined;
+        payload.company_branch_ids = data.company_branch_ids && data.company_branch_ids.length > 0 ? data.company_branch_ids : undefined;
+        payload.position = data.position ? data.position.trim() : undefined;
       }
 
       if (isSiswa) {
-        payload.guardian_id = data.guardian_id ? parseInt(data.guardian_id) : null;
-        payload.status = data.status || null;
+        payload.guardian_id = data.guardian_id ? String(data.guardian_id) : undefined;
+        payload.status = data.status || undefined;
       }
 
       if (isOrangTua) {
-        payload.relationship = data.relationship || null;
-        payload.address = data.address || null;
+        payload.relationship = data.relationship || undefined;
+        payload.address = data.address || undefined;
       }
 
       await updateUserMutation.mutateAsync({ id: Number(userId), payload });
@@ -558,3 +559,7 @@ export default function EditUserPage() {
     </PermissionGate>
   );
 }
+
+
+
+

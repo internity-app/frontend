@@ -17,7 +17,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
-import { useSubmitAppFeedbackMutation } from "@/hooks/mutations/useAppFeedbackMutations";
+import { useSubmitAppFeedbackMutation } from "@/hooks/mutations/system/appFeedbackMutations";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { ROLE_IDS } from "@/constants/roles";
 import { AppFeedbackCategory } from "@/types";
@@ -27,7 +27,7 @@ export default function CreateAppFeedbackPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const { hasRole, hasPermission } = useAuthStore();
-  const canReadFeedback = hasRole(ROLE_IDS.SUPER_ADMIN) || hasPermission("app-feedbacks:read");
+  const canReadFeedback = hasRole(ROLE_IDS.SUPER_ADMIN) || hasPermission("audit-logs:read");
 
   const [category, setCategory] = useState<AppFeedbackCategory>("bug");
   const [title, setTitle] = useState("");

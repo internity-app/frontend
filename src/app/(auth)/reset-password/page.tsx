@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect, Suspense } from "react";
 import Image from "next/image";
@@ -9,7 +9,7 @@ import { resetPasswordSchema, ResetPasswordInput } from "@/schemas";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import AlertModal from "@/components/ui/AlertModal";
-import { useResetPasswordMutation, useForgotPasswordMutation } from "@/hooks/mutations/useAuthMutations";
+import { useResetPasswordMutation, useForgotPasswordMutation } from "@/hooks/mutations/global/authMutations";
 import { RefreshCw, ArrowLeft } from "lucide-react";
 import { toast } from "@/lib/toast";
 

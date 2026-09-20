@@ -9,12 +9,13 @@ import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import Modal from "@/components/ui/Modal";
 
-import { useDailyReportDetailQuery } from "@/hooks/queries/useJournalQueries";
-import { useDeleteDailyReportMutation, useValidateDailyReportMutation } from "@/hooks/mutations/useJournalMutations";
+import { useDailyReportDetailQuery } from '@/hooks/queries/school/reportsQueries';
+import { useDeleteDailyReportMutation } from '@/hooks/mutations/school/reportsMutations';
+import { useValidateDailyReportMutation } from '@/hooks/mutations/school/reportsMutations';
 import { useAlertModal } from "@/hooks";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { getStorageUrl, formatDate } from "@/lib/utils";
-import { JournalValidationFormData } from "@/schemas/journalSchema";
+import { JournalValidationFormData } from "@/schemas/student/journalSchema";
 import { JournalVerifyModal } from "../_components/JournalVerifyModal";
 import FileViewer from "@/components/ui/FileViewer";
 
@@ -293,7 +294,7 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
               </h3>
               {journal.attachments && journal.attachments.length > 0 ? (
                 <div className="flex flex-wrap gap-3">
-                  {journal.attachments.map((file) => {
+                  {journal.attachments.map((file: { id: number; file_path: string; file_name: string; mime_type?: string | null; file_size: number }) => {
                     const fileUrl = getStorageUrl(file.file_path);
 
                     return (

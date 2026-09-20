@@ -1,7 +1,8 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, useMemo } from "react";
-import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
+import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -17,10 +18,11 @@ import { BranchOverridesTable } from "./_components/BranchOverridesTable";
 import { StudentSchedulesCalendar } from "./_components/StudentSchedulesCalendar";
 import { BranchOverride, CompanyBranch, QueryParams } from "@/types";
 import { usePagination, useAlertModal } from "@/hooks";
-import { useCompanyBranchOverridesQuery, useCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
-import { useCompanyAllocationOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
-import { useMonitoringMonthlySchedulesQuery } from "@/hooks/queries/useMonitoringQueries";
-import { useDeleteCompanyBranchOverrideMutation } from "@/hooks/mutations/useCompanyMutations";
+import { useCompanyBranchOverridesQuery } from "@/hooks/queries/company/workSchedulesQueries";
+import { useCompanyBranchesQuery } from "@/hooks/queries/company/branchesQueries";
+import { useCompanyAllocationOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
+import { useStudentMonthlySchedulesQuery } from "@/hooks/queries/student/scheduleOverridesQueries";
+import { useDeleteCompanyBranchOverrideMutation } from "@/hooks/mutations/company/workSchedulesMutations";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function SchedulesPage() {
@@ -180,7 +182,7 @@ export default function SchedulesPage() {
   }, [selectedPlacementId, selectedYear, selectedMonth]);
 
   const { data: studentQueryResult, isLoading: isStudentLoading } =
-    useMonitoringMonthlySchedulesQuery(studentQueryParams, !!selectedPlacementId);
+    useStudentMonthlySchedulesQuery(studentQueryParams, !!selectedPlacementId);
   const studentDays = studentQueryResult?.days || [];
 
   const canRead = hasPermission("schedules-override:read");

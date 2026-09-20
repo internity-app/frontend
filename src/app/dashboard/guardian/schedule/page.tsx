@@ -1,12 +1,12 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useMemo } from "react";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useGuardianChildScheduleQuery } from "@/hooks/queries/useStudentScheduleQueries";
-import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
+import { useGuardianChildScheduleQuery } from '@/hooks/queries/school/guardiansQueries';
+import { useDashboardQuery } from "@/hooks/queries/global/dashboardQueries";
 import { Calendar as CalendarIcon, Clock, ShieldCheck, AlertTriangle } from "lucide-react";
 import { ScheduleDay, GuardianDashboardData } from "@/types";
 import { StudentScheduleCalendarView } from "@/components/ui/StudentScheduleCalendarView";

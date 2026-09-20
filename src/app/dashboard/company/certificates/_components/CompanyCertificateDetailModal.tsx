@@ -7,7 +7,7 @@ import Badge from "@/components/ui/Badge";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Loader2, FileText, Trash2, User, Building, ExternalLink, Download } from "lucide-react";
 import { CompanyCertificate } from "@/types";
-import { useCompanyCertificateDetailQuery } from "@/hooks/queries/useCompanyCertificateQueries";
+import { useCompanyCertificateDetailQuery } from "@/hooks/queries/company/certificatesQueries";
 import { getStorageUrl, formatDate } from "@/lib/utils";
 
 interface CompanyCertificateDetailModalProps {

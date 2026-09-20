@@ -1,6 +1,6 @@
-import { User } from "../auth/user";
+import { User } from "@/types/global/user";
 
-export interface HeadOfMajor {
+interface HeadOfMajor {
   id: number;
   full_name?: string;
   employee_number?: string;

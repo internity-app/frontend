@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
+import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
 import Select from "@/components/ui/Select";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -14,13 +15,13 @@ import SearchInput from "@/components/ui/SearchInput";
 import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { CheckCircle2, Award, Plus, Layers } from "lucide-react";
+import { CheckCircle2, Award, Plus } from "lucide-react";
 import { CompanyAssessmentTemplate, CompanyAssessment, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
-import { useCompanyAssessmentsQuery } from "@/hooks/queries/useCompanyAssessmentQueries";
-import { useCompanyTemplatesQuery } from "@/hooks/queries/useCompanyAssessmentTemplateQueries";
+import { useCompanyAssessmentsQuery } from "@/hooks/queries/company/assessmentsQueries";
+import { useCompanyTemplatesQuery } from "@/hooks/queries/company/assessmentTemplatesQueries";
 
 import { CompanyAssessmentsTableComponent } from "./_components/CompanyAssessmentsTableComponent";
 
@@ -130,7 +131,7 @@ export default function CompanyAssessmentsPage() {
           }
         />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatCard
             title="Total Penilaian Selesai"
             value={totalAssessments}
@@ -140,11 +141,6 @@ export default function CompanyAssessmentsPage() {
             title="Rata-Rata Skor Industri"
             value={avgScore}
             icon={Award}
-          />
-          <StatCard
-            title="Template Rubrik Aktif"
-            value={templatesList.length}
-            icon={Layers}
           />
         </div>
 

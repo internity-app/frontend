@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { use, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -10,8 +10,8 @@ import AlertModal from "@/components/ui/AlertModal";
 import Modal from "@/components/ui/Modal";
 import Image from "next/image";
 
-import { useLeaveDetailQuery } from "@/hooks/queries/useLeaveQueries";
-import { useVerifyLeaveMutation } from "@/hooks/mutations/useLeaveMutations";
+import { useLeaveDetailQuery } from "@/hooks/queries/student/leavesQueries";
+import { useVerifyLeaveMutation } from "@/hooks/mutations/student/leavesMutations";
 import { useAlertModal } from "@/hooks";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { ROLE_IDS } from "@/constants/roles";
@@ -82,7 +82,7 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
     if (!targetAction || !leave) return;
 
     verifyMutation.mutate(
-      { id: leave.id, status: targetAction },
+      { id: leave.id, payload: { status: targetAction } },
       {
         onSuccess: () => {
           closeAlert();
@@ -480,3 +480,4 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
     </PermissionGate>
   );
 }
+

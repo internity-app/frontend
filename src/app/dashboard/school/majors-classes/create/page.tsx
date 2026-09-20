@@ -16,8 +16,8 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
 import { ROLE_IDS } from "@/constants";
-import { useCreateMajorMutation } from "@/hooks/mutations/useMajorClassMutations";
-import { useSupervisorOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
+import { useCreateMajorMutation } from '@/hooks/mutations/school/majorsMutations';
+import { useSupervisorOptionsFetcher } from '@/hooks/queries/school/schoolSupervisorsQueries';
 
 export default function CreateMajorPage() {
   const router = useRouter();
@@ -40,7 +40,7 @@ export default function CreateMajorPage() {
       code: "",
       name: "",
       description: "",
-      head_of_major_id: "",
+      head_of_major_id: undefined,
     },
   });
 
@@ -54,7 +54,7 @@ export default function CreateMajorPage() {
         code: data.code.trim().toUpperCase(),
         name: data.name.trim(),
         description: data.description ? data.description.trim() : "",
-        head_of_major_id: data.head_of_major_id ? parseInt(data.head_of_major_id) : null,
+        head_of_major_id: data.head_of_major_id || null,
       });
 
       router.push("/dashboard/school/majors-classes");
@@ -96,10 +96,10 @@ export default function CreateMajorPage() {
                 </label>
                 <AsyncSelect
                   placeholder="Ketik nama Kaprog..."
-                  value={headOfMajorId || ""}
+                  value={headOfMajorId ? String(headOfMajorId) : ""}
                   initialLabel={headOfMajorLabel}
                   onChange={(val, opt) => {
-                    setValue("head_of_major_id", val, { shouldValidate: true });
+                    setValue("head_of_major_id", val ? Number(val) : undefined, { shouldValidate: true });
                     setHeadOfMajorLabel(opt?.label || "");
                   }}
                   fetchOptions={fetchKaprogOptions}

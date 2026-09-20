@@ -1,9 +1,9 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+﻿import { useEffect, useState, useCallback, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getEcho } from "@/lib/echo";
 import { useChatStore } from "@/stores/useChatStore";
 import { queryKeys } from "@/constants/queryKeys";
-import { chatService } from "@/services/chatService";
+import { chatService } from "@/services/global/chatService";
 import {
   ChatRoom,
   ChatMessage,

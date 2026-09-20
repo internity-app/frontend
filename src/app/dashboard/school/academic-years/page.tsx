@@ -18,8 +18,10 @@ import { Calendar, CalendarCheck2, Clock, PlusCircle } from "lucide-react";
 import { AcademicYearTable, InternshipPeriodTable } from "./_components/AcademicYearsTables";
 import { AcademicYear, InternshipPeriod, QueryParams } from "@/types";
 import { usePagination, useAlertModal, useModalState } from "@/hooks";
-import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
-import { useDeleteAcademicYearMutation, useDeleteInternshipPeriodMutation } from "@/hooks/mutations/useAcademicMutations";
+import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
+import { useDeleteAcademicYearMutation } from '@/hooks/mutations/school/academicYearsMutations';
+import { useDeleteInternshipPeriodMutation } from '@/hooks/mutations/school/internshipPeriodsMutations';
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function AcademicYearPage() {

@@ -25,8 +25,8 @@ import { AxiosError } from "axios";
 import { Company, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
-import { useCompaniesQuery } from "@/hooks/queries/useCompanyQueries";
-import { useDeleteCompanyMutation, useUpdateCompanyMutation } from "@/hooks/mutations/useCompanyMutations";
+import { useCompaniesQuery } from "@/hooks/queries/company/companiesQueries";
+import { useDeleteCompanyMutation, useUpdateCompanyMutation } from "@/hooks/mutations/company/companiesMutations";
 import { ROLE_IDS } from "@/constants/roles";
 
 export default function CompaniesPage() {

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState, use } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -12,9 +12,10 @@ import Checkbox from "@/components/ui/Checkbox";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Users, Save, X, Building2, ShieldAlert, UserCheck, RefreshCw, UserPlus } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { CompanySupervisor, CompanySupervisorPayload } from "@/types";
-import { useCompanyBranchesQuery, useCompanyStaffDetailQuery } from "@/hooks/queries/useCompanyQueries";
-import { useUpdateCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutations";
+import { CompanySupervisor } from "@/types";
+import { useCompanyBranchesQuery } from "@/hooks/queries/company/branchesQueries";
+import { useCompanyStaffDetailQuery } from "@/hooks/queries/company/supervisorsQueries";
+import { useUpdateCompanyStaffMutation } from "@/hooks/mutations/company/supervisorsMutations";
 import { ROLE_IDS } from "@/constants/roles";
 
 export default function EditStaffPage({ params }: { params: Promise<{ id: string }> }) {
@@ -94,7 +95,7 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
     if (!staffId) return;
 
     try {
-      const updatePayload: Partial<CompanySupervisorPayload> = {
+      const updatePayload: Partial<CompanyStaffInput> = {
         full_name: data.full_name,
         username: data.username,
         email: data.email,
@@ -321,3 +322,6 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
     </PermissionGate>
   );
 }
+
+
+

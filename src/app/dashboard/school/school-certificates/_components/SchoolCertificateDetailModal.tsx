@@ -5,7 +5,7 @@ import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { SchoolCertificate } from "@/types";
-import { useSchoolCertificateDetailQuery } from "@/hooks/queries/useSchoolCertificateQueries";
+import { useSchoolCertificateDetailQuery } from '@/hooks/queries/school/certificatesQueries';
 import { getStorageUrl, formatDate, formatDateTime } from "@/lib/utils";
 import {
   Award,

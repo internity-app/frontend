@@ -10,7 +10,7 @@ import StatCard from "@/components/ui/StatCard";
 import { HelpCircle, FileText, Building2, CheckCircle2 } from "lucide-react";
 import { CompanyQuestionnaireQuestion } from "@/types";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useCompanyQuestionnaireDetailQuery } from "@/hooks/queries/useCompanyQuestionnaireQueries";
+import { useCompanyQuestionnaireDetailQuery } from "@/hooks/queries/company/questionnairesQueries";
 
 export default function QuestionnaireDetailPage() {
   const { isLoading: authLoading, hasPermission } = useAuthStore();

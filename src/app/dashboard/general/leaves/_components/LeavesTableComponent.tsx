@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -20,9 +20,10 @@ import SearchInput from "@/components/ui/SearchInput";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Image from "next/image";
 
-import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
-import { useLeavesQuery } from "@/hooks/queries/useLeaveQueries";
-import { useVerifyLeaveMutation, useDeleteLeaveMutation } from "@/hooks/mutations/useLeaveMutations";
+import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
+import { useLeavesQuery } from "@/hooks/queries/student/leavesQueries";
+import { useVerifyLeaveMutation, useDeleteLeaveMutation } from "@/hooks/mutations/student/leavesMutations";
 import { usePagination, useAlertModal, useDebounce } from "@/hooks";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { ROLE_IDS } from "@/constants/roles";
@@ -202,7 +203,7 @@ export default function LeavesTableComponent() {
 
     if (confirmType === "verify" && verifyAction) {
       verifyMutation.mutate(
-        { id: selectedLeave.id, status: verifyAction },
+        { id: selectedLeave.id, payload: { status: verifyAction } },
         {
           onSuccess: () => {
             closeAlert();
@@ -604,3 +605,4 @@ export default function LeavesTableComponent() {
     </div>
   );
 }
+

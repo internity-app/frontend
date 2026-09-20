@@ -1,9 +1,9 @@
-import { Server, RefreshCw } from "lucide-react";
+﻿import { Server, RefreshCw } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { AuditLog } from "@/types";
 import Modal from "@/components/ui/Modal";
-import { useAuditLogDetailQuery } from "@/hooks/queries/useAuditLogQueries";
+import { useAuditLogDetailQuery } from "@/hooks/queries/system/auditLogsQueries";
 
 interface AuditLogDetailModalProps {
   logId?: number | null;

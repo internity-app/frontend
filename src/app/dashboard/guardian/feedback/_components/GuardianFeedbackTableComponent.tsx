@@ -6,7 +6,7 @@ import Badge from "@/components/ui/Badge";
 import { Loader2, Edit2 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { usePagination } from "@/hooks";
-import { useStudentFeedbacksQuery } from "@/hooks/queries/useStudentQuestionnaireQueries";
+import { useStudentFeedbacksQuery } from "@/hooks/queries/student/questionnairesFeedbacksQueries";
 import { useRouter } from "next/navigation";
 
 export default function GuardianFeedbackTableComponent() {
@@ -82,13 +82,13 @@ export default function GuardianFeedbackTableComponent() {
                   <TableCell className="text-right">
                     <Button
                       variant="outline"
-                      size="sm"
+                      size="icon-sm"
                       onClick={() =>
                         router.push(`/dashboard/guardian/feedback/${item.id}`)
                       }
+                      title="Buka Feedback"
                     >
-                      <Edit2 size={14} className="mr-2" />
-                      Buka Feedback
+                      <Edit2 size={13} className="text-amber" />
                     </Button>
                   </TableCell>
                 </TableRow>

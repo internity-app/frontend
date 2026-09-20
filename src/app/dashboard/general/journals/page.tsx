@@ -8,7 +8,7 @@ import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 import JournalsTableComponent from "./_components/JournalsTableComponent";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useDailyReportsQuery } from "@/hooks/queries/useJournalQueries";
+import { useDailyReportsQuery } from '@/hooks/queries/school/reportsQueries';
 import { BookOpen, Plus, CheckCircle2, Clock, AlertTriangle, ShieldAlert } from "lucide-react";
 
 export default function GeneralJournalsPage() {

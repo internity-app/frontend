@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -14,8 +14,8 @@ import Textarea from "@/components/ui/Textarea";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { FileText } from "lucide-react";
-import { useCreateFollowUpMutation } from "@/hooks/mutations/useFollowUpMutations";
-import { usePlacementOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
+import { useCreateFollowUpMutation } from '@/hooks/mutations/school/followUpsMutations';
+import { usePlacementOptionsFetcher } from '@/hooks/queries/school/placementsQueries';
 
 export default function CreateFollowUpPage() {
   const { hasPermission } = useAuthStore();
@@ -55,7 +55,7 @@ export default function CreateFollowUpPage() {
   const onSubmit = async (data: FollowUpInput) => {
     try {
       await createFollowUpMutation.mutateAsync({
-        internship_placement_id: Number(data.internship_placement_id),
+        internship_placement_id: data.internship_placement_id,
         category: data.category,
         content: data.content.trim(),
         status: data.status,
@@ -162,3 +162,4 @@ export default function CreateFollowUpPage() {
     </PermissionGate>
   );
 }
+

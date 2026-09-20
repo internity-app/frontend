@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useMemo, useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -11,12 +11,12 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import AsyncSelect from "@/components/ui/AsyncSelect";
-import { useCreateUserMutation } from "@/hooks/mutations/useUserMutations";
-import { useAssignableRolesQuery } from "@/hooks/queries/useRbacQueries";
-import { useCompanyDetailQuery } from "@/hooks/queries/useCompanyQueries";
-import { useCompanyOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
+import { useCreateUserMutation } from "@/hooks/mutations/system/usersMutations";
+import { useAssignableRolesQuery } from "@/hooks/queries/system/rolesPermissionsQueries";
+import { useCompanyDetailQuery } from "@/hooks/queries/company/companiesQueries";
+import { useCompanyOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
 import { ROLE_IDS } from "@/constants";
-import { UserPayload } from "@/types";
+import { UserAccountInput } from "@/schemas";
 import { Building2, UserPlus, Save, X, Info, ShieldAlert } from "lucide-react";
 
 function CreateCompanyAdminForm() {
@@ -75,16 +75,16 @@ function CreateCompanyAdminForm() {
   const onSubmit = async (data: CompanyAdminInput) => {
     if (!adminPerusahaanRole) return;
 
-    const payload: UserPayload = {
+    const payload: UserAccountInput = {
       username: data.username,
       full_name: data.full_name,
       email: data.email,
       phone_number: data.phone_number || undefined,
-      position: data.position || null,
+      position: data.position || undefined,
       password: data.password,
       password_confirmation: data.password_confirmation,
       role_ids: [adminPerusahaanRole.id],
-      company_id: data.company_id,
+      company_id: String(data.company_id),
     };
 
     try {
@@ -252,3 +252,5 @@ export default function CreateCompanyAdminPage() {
     </PermissionGate>
   );
 }
+
+

@@ -14,9 +14,10 @@ import SearchInput from "@/components/ui/SearchInput";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useCategoriesQuery, useCategoriesByMajorQuery } from "@/hooks/queries/useCategoryQueries";
-import { useMajorOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
-import { useMapMajorCategoriesMutation } from "@/hooks/mutations/useCategoryMutations";
+import { useCategoriesQuery } from '@/hooks/queries/school/categoriesQueries';
+import { useCategoriesByMajorQuery } from '@/hooks/queries/school/majorsQueries';
+import { useMajorOptionsFetcher } from '@/hooks/queries/school/majorsQueries';
+import { useMapMajorCategoriesMutation } from '@/hooks/mutations/school/majorsMutations';
 
 export default function MapMajorCategoryPage() {
   const router = useRouter();

@@ -1,4 +1,4 @@
-import { AcademicYear } from "./academicYear";
+import { AcademicYear } from "@/types/school/academicYear";
 
 export interface InternshipPeriod {
   id: number;

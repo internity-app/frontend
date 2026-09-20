@@ -1,7 +1,7 @@
-import { User } from "../auth/user";
-import { Major } from "./major";
+import { User } from "@/types/global/user";
+import { Major } from "@/types/school/major";
 
-export interface HomeroomTeacher {
+interface HomeroomTeacher {
   id: number;
   full_name?: string;
   employee_number?: string;

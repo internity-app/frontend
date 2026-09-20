@@ -18,8 +18,10 @@ import { Major, ClassModel, QueryParams } from "@/types";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
 import { TablePagination } from "@/components/ui/Table";
 import { BookOpen, Layers, GraduationCap, PlusCircle } from "lucide-react";
-import { useMajorsQuery, useClassesQuery } from "@/hooks/queries/useMajorClassQueries";
-import { useDeleteMajorMutation, useDeleteClassMutation } from "@/hooks/mutations/useMajorClassMutations";
+import { useMajorsQuery } from '@/hooks/queries/school/majorsQueries';
+import { useClassesQuery } from '@/hooks/queries/school/classesQueries';
+import { useDeleteMajorMutation } from '@/hooks/mutations/school/majorsMutations';
+import { useDeleteClassMutation } from '@/hooks/mutations/school/classesMutations';
 
 export default function MajorClassPage() {
   const { hasPermission } = useAuthStore();
@@ -187,9 +189,8 @@ export default function MajorClassPage() {
           icon={BookOpen}
         />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4">
           <StatCard title="Total Jurusan" value={`${majorsTotal} Jurusan`} icon={Layers} />
-          <StatCard title="Total Kelas" value={`${classesTotal} Kelas`} icon={GraduationCap} />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

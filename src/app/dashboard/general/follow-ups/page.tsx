@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
+import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
 
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -24,9 +25,9 @@ import { AxiosError } from "axios";
 import { FollowUp, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce, useModalState } from "@/hooks";
-import { useFollowUpsQuery, useFollowUpDetailQuery } from "@/hooks/queries/useFollowUpQueries";
-import { useDeleteFollowUpMutation } from "@/hooks/mutations/useFollowUpMutations";
-import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
+import { useFollowUpsQuery, useFollowUpDetailQuery } from '@/hooks/queries/school/followUpsQueries';
+import { useDeleteFollowUpMutation } from '@/hooks/mutations/school/followUpsMutations';
+import { usePlacementDetailQuery } from '@/hooks/queries/school/placementsQueries';
 
 import { FollowUpsTableComponent } from "./_components/FollowUpsTableComponent";
 

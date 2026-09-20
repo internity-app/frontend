@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useMemo, useEffect } from "react";
 import PageHeader from "@/components/ui/PageHeader";
@@ -12,13 +12,13 @@ import { usePagination, useDebounce, useAlertModal } from "@/hooks";
 import {
   useNotificationsQuery,
   useNotificationUnreadCountQuery,
-} from "@/hooks/queries/useNotificationQueries";
+} from "@/hooks/queries/global/notificationQueries";
 import {
   useMarkNotificationReadMutation,
   useBatchReadNotificationsMutation,
   useBatchDeleteNotificationsMutation,
   useDeleteNotificationMutation,
-} from "@/hooks/mutations/useNotificationMutations";
+} from "@/hooks/mutations/global/notificationMutations";
 import { AppNotification, QueryParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 

@@ -14,7 +14,7 @@ import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useCreateCategoryMutation } from "@/hooks/mutations/useCategoryMutations";
+import { useCreateCategoryMutation } from '@/hooks/mutations/school/categoriesMutations';
 
 export default function CreateCategoryPage() {
   const router = useRouter();

@@ -11,8 +11,8 @@ import { Plus, Award } from "lucide-react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { usePlacementOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
-import { useGenerateSchoolCertificateMutation } from "@/hooks/mutations/useSchoolCertificateMutations";
+import { usePlacementOptionsFetcher } from '@/hooks/queries/school/placementsQueries';
+import { useGenerateSchoolCertificateMutation } from '@/hooks/mutations/school/certificatesMutations';
 
 export default function CreateSchoolCertificatePage() {
   const router = useRouter();

@@ -1,7 +1,7 @@
-import { User } from "../auth/user";
-import { ClassModel } from "./class";
+import { User } from "@/types/global/user";
+import { ClassModel } from "@/types/school/class";
 
-export interface StudentGuardian {
+interface StudentGuardian {
   id: number;
   user_id: number;
   full_name?: string;
@@ -45,4 +45,6 @@ export interface StudentPayload {
   guardian_id?: number | null;
   status?: string;
   gender?: "L" | "P" | string;
+  major_id?: number | null;
+  is_active?: boolean;
 }

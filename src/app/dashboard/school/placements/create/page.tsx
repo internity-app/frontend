@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -13,16 +13,14 @@ import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { ROLE_IDS } from "@/constants";
-import { Student, InternshipPeriod, StorePlacementPayload } from "@/types";
+import { Student, InternshipPeriod, } from "@/types";
 import { MapPin, Save, Info, RefreshCw } from "lucide-react";
-import { useCreatePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
-import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
-import {
-  useStudentOptionsFetcher,
-  useRecommendedCompanyOptionsFetcher,
-  useSupervisorOptionsFetcher,
-  useSchoolTemplateOptionsFetcher,
-} from "@/hooks/queries/useSelectOptionsQueries";
+import { useCreatePlacementMutation } from '@/hooks/mutations/school/placementsMutations';
+import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
+import { useStudentOptionsFetcher } from '@/hooks/queries/global/selectOptionsQueries';
+import { useRecommendedCompanyOptionsFetcher } from '@/hooks/queries/school/placementsQueries';
+import { useSupervisorOptionsFetcher } from '@/hooks/queries/school/schoolSupervisorsQueries';
+import { useSchoolTemplateOptionsFetcher } from '@/hooks/queries/school/assessmentTemplatesQueries';
 
 export default function CreatePlacementPage() {
   const { hasPermission, isLoading: authLoading } = useAuthStore();
@@ -88,7 +86,7 @@ export default function CreatePlacementPage() {
     }
 
     try {
-      const payload: StorePlacementPayload = {
+      const payload: PlacementInput = {
         student_id: data.student_id,
         internship_period_id: data.internship_period_id,
         placement_type: data.placement_type,
@@ -337,3 +335,8 @@ export default function CreatePlacementPage() {
     </PermissionGate>
   );
 }
+
+
+
+
+

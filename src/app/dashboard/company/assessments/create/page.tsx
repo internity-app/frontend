@@ -16,12 +16,12 @@ import Textarea from "@/components/ui/Textarea";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { useCompanyTemplateDetailQuery } from "@/hooks/queries/useCompanyAssessmentTemplateQueries";
-import { useCreateCompanyAssessmentMutation } from "@/hooks/mutations/useCompanyAssessmentMutations";
+import { useCompanyTemplateDetailQuery } from "@/hooks/queries/company/assessmentTemplatesQueries";
+import { useCreateCompanyAssessmentMutation } from "@/hooks/mutations/company/assessmentsMutations";
 import {
   useCompanyAllocationOptionsFetcher,
   useCompanyTemplateOptionsFetcher,
-} from "@/hooks/queries/useSelectOptionsQueries";
+} from "@/hooks/queries/global/selectOptionsQueries";
 
 export default function CreateCompanyAssessmentPage() {
   const router = useRouter();
@@ -42,7 +42,7 @@ export default function CreateCompanyAssessmentPage() {
     resolver: zodResolver(companyAssessmentSchema),
     defaultValues: {
       internship_placement_id: 0,
-      company_assessment_template_id: "",
+      company_assessment_template_id: 0,
       scores: [],
       notes: "",
     },
@@ -85,7 +85,7 @@ export default function CreateCompanyAssessmentPage() {
     try {
       const payload = {
         internship_placement_id: data.internship_placement_id,
-        company_assessment_template_id: Number(data.company_assessment_template_id),
+        company_assessment_template_id: data.company_assessment_template_id,
         scores: data.scores.map(s => ({
           template_item_id: s.template_item_id,
           score: s.score,
@@ -136,10 +136,10 @@ export default function CreateCompanyAssessmentPage() {
                   <AsyncSelect
                     label="Pilih Template Rubrik Penilaian *"
                     placeholder="Ketik nama template rubrik..."
-                    value={templateId}
+                    value={templateId ? String(templateId) : ""}
                     initialLabel={templateLabel}
                     onChange={(val, opt) => {
-                      setValue("company_assessment_template_id", val || "", { shouldValidate: true });
+                      setValue("company_assessment_template_id", Number(val) || 0, { shouldValidate: true });
                       setTemplateLabel(opt?.label || "");
                     }}
                     fetchOptions={fetchTemplateOptions}

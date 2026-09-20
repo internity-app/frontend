@@ -1,0 +1,63 @@
+import { api } from "@/lib/api";
+import { 
+  ExportResponse, 
+  QueryParams, 
+  AssessmentReport,
+  PaginatedResponse,
+  AttendanceReport,
+  JournalReport,
+  Feedback,
+  FeedbackResponse
+} from "@/types";
+
+export const reportsService = {
+  exportAssessmentsReport: async (params?: QueryParams) => {
+    return await api.get<Blob>("/v1/school/reports/assessments/export", { params, responseType: "blob" });
+  },
+
+  exportStudentSummary: async (id: number | string) => {
+    return await api.get<ExportResponse>(`/v1/school/reports/students/${id}`);
+  },
+
+  getAssessmentReport: async (internshipPlacementId: number | string) => {
+    return await api.get<AssessmentReport>("/v1/school/reports/assessments", {
+      params: { internship_placement_id: internshipPlacementId },
+    });
+  },
+
+  getAttendanceReport: async (params?: QueryParams) => {
+    return await api.get<PaginatedResponse<AttendanceReport>>("/v1/school/reports/attendances", { params });
+  },
+
+  exportAttendanceReport: async (params?: QueryParams) => {
+    return await api.get<ExportResponse>("/v1/school/reports/attendance/export", { params });
+  },
+
+  getJournalReport: async (params?: QueryParams) => {
+    return await api.get<PaginatedResponse<JournalReport>>("/v1/school/reports/daily-reports", { params });
+  },
+
+  exportJournalReport: async (params?: QueryParams) => {
+    return await api.get<ExportResponse>("/v1/school/reports/daily-reports/export", { params });
+  },
+
+  getFeedbackReports: async (params?: QueryParams) => {
+    return await api.get<PaginatedResponse<Feedback>>("/v1/school/reports/feedbacks", { params });
+  },
+
+  exportFeedbacksReport: async (params?: QueryParams) => {
+    return await api.get<Blob>("/v1/school/reports/feedbacks/export", { params, responseType: "blob" });
+  },
+
+  getAdminSchoolFeedbackResponses: async (params?: QueryParams) => {
+    return await api.get<PaginatedResponse<FeedbackResponse>>("/v1/school/reports/feedbacks/responses", { params });
+  },
+
+  exportDocumentations: async (params: { internship_placement_id?: number | string; class_id?: number | string }) => {
+    return await api.get<ExportResponse>("/v1/school/reports/documentations/export", { params });
+  },
+
+  exportPlacementsReport: async (params?: QueryParams) => {
+    return await api.get<Blob>("/v1/school/reports/placements/export", { params, responseType: "blob" });
+  },
+};

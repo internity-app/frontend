@@ -3,7 +3,7 @@
 import Modal from "@/components/ui/Modal";
 import { Layers, User, Loader2 } from "lucide-react";
 import Button from "@/components/ui/Button";
-import { useMajorDetailQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useMajorDetailQuery } from '@/hooks/queries/school/majorsQueries';
 
 interface MajorDetailModalProps {
   isOpen: boolean;

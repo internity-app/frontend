@@ -8,7 +8,7 @@ import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 import LeavesTableComponent from "./_components/LeavesTableComponent";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useLeavesQuery } from "@/hooks/queries/useLeaveQueries";
+import { useLeavesQuery } from "@/hooks/queries/student/leavesQueries";
 import { FileText, Plus, CheckCircle2, Clock, XCircle, ShieldAlert } from "lucide-react";
 
 export default function GeneralLeavesPage() {

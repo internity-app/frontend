@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { use, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -14,9 +14,9 @@ import Textarea from "@/components/ui/Textarea";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { studentScheduleOverrideSchema, StudentScheduleOverrideInput } from "@/schemas";
-import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
-import { useCompanyShiftOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
-import { useOverrideStudentScheduleMutation } from "@/hooks/mutations/useMonitoringMutations";
+import { usePlacementDetailQuery } from '@/hooks/queries/school/placementsQueries';
+import { useCompanyShiftOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
+import { useOverrideStudentScheduleMutation } from "@/hooks/mutations/student/scheduleOverridesMutations";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 export default function StudentScheduleOverridePage({

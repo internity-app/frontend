@@ -1,6 +1,6 @@
-import { User } from "../auth/user";
-import { CompanyBranch } from "./companyBranch";
-import { Company } from "./company";
+import { User } from "@/types/global/user";
+import { CompanyBranch } from "@/types/company/companyBranch";
+import { Company } from "@/types/company/company";
 
 export interface CompanySupervisor {
   id: number;
@@ -20,13 +20,3 @@ export interface CompanySupervisor {
   updated_at?: string;
 }
 
-export interface CompanySupervisorPayload {
-  username?: string;
-  full_name?: string;
-  email?: string;
-  password?: string;
-  company_id?: number;
-  company_branch_ids?: number[];
-  position?: string;
-  phone?: string;
-}

@@ -105,7 +105,7 @@ export function BranchesTableComponent({
                     onClick={() => onDetail(branch)}
                     title="Detail Kantor"
                   >
-                    <Eye size={13} className="text-blue" />
+                    <Eye size={14} className="text-blue" />
                   </Button>
                   <PermissionGate canAccess={canUpdate}>
                     <Button

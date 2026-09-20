@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, use } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -17,8 +17,8 @@ import { Save, Building2, MapPin, ShieldAlert, RefreshCw } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { HOLIDAY_POLICY_OPTIONS } from "@/constants";
 import { ROLE_IDS } from "@/constants/roles";
-import { useCompanyBranchDetailQuery } from "@/hooks/queries/useCompanyQueries";
-import { useUpdateCompanyBranchMutation } from "@/hooks/mutations/useCompanyMutations";
+import { useCompanyBranchDetailQuery } from "@/hooks/queries/company/branchesQueries";
+import { useUpdateCompanyBranchMutation } from "@/hooks/mutations/company/branchesMutations";
 
 const MapPicker = dynamic(() => import("@/components/ui/MapPicker"), { ssr: false });
 
@@ -268,3 +268,4 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
     </PermissionGate>
   );
 }
+

@@ -17,8 +17,8 @@ import Textarea from "@/components/ui/Textarea";
 import FileUpload from "@/components/ui/FileUpload";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { APP_CONFIG } from "@/config/appConfig";
-import { useCreateAnnouncementMutation } from "@/hooks/mutations/useAnnouncementMutations";
-import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useCreateAnnouncementMutation } from '@/hooks/mutations/school/announcementsAndVacanciesMutations';
+import { useMajorsQuery } from '@/hooks/queries/school/majorsQueries';
 
 export default function CreateAnnouncementPage() {
   const { hasPermission } = useAuthStore();

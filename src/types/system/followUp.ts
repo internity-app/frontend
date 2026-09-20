@@ -1,5 +1,5 @@
-export type FollowUpCategory = "Recommendation" | "Coaching" | "Note" | "Evaluation";
-export type FollowUpStatusType = "Completed" | "Pending";
+type FollowUpCategory = "Recommendation" | "Coaching" | "Note" | "Evaluation";
+type FollowUpStatusType = "Completed" | "Pending";
 
 export interface FollowUp {
   id: number;

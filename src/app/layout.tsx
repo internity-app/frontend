@@ -16,6 +16,11 @@ const lexend = Lexend({
 export const metadata: Metadata = {
   title: "Internity Web Portal",
   description: "Sistem Informasi & Digitalisasi Jurnal PKL Terintegrasi",
+  icons: {
+    icon: "/InternityLogoWhiteBG.svg",
+    shortcut: "/InternityLogoWhiteBG.svg",
+    apple: "/InternityLogoWhiteBG.svg",
+  },
 };
 
 export default function RootLayout({

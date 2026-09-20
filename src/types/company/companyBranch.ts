@@ -1,4 +1,4 @@
-import { Company } from "./company";
+import { Company } from "@/types/company/company";
 
 export interface CompanyBranch {
   id: number;
@@ -14,12 +14,3 @@ export interface CompanyBranch {
   updated_at?: string;
 }
 
-export interface CompanyBranchPayload {
-  company_id?: number;
-  name: string;
-  address?: string;
-  latitude?: number | string;
-  longitude?: number | string;
-  geofence_radius?: number;
-  holiday_policy?: string;
-}

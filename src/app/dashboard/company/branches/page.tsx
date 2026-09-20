@@ -19,8 +19,8 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useAlertModal } from "@/hooks";
 
 import { TablePagination } from "@/components/ui/Table";
-import { useCompanyBranchesQuery, useCompanyBranchDetailQuery } from "@/hooks/queries/useCompanyQueries";
-import { useDeleteCompanyBranchMutation } from "@/hooks/mutations/useCompanyMutations";
+import { useCompanyBranchesQuery, useCompanyBranchDetailQuery } from "@/hooks/queries/company/branchesQueries";
+import { useDeleteCompanyBranchMutation } from "@/hooks/mutations/company/branchesMutations";
 
 export default function CompanyBranchesPage() {
   const { hasPermission, hasRoleType, isLoading: authLoading, user } = useAuthStore();

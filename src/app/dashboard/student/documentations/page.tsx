@@ -14,8 +14,8 @@ import { PlusCircle, FileText } from "lucide-react";
 import DocumentationTable from "./_components/DocumentationTable";
 import { Documentation, QueryParams } from "@/types";
 import { usePagination, useAlertModal } from "@/hooks";
-import { useStudentDocumentationsQuery } from "@/hooks/queries/useDocumentationQueries";
-import { useDeleteDocumentationMutation } from "@/hooks/mutations/useDocumentationMutations";
+import { useStudentDocumentationsQuery } from "@/hooks/queries/student/documentationsQueries";
+import { useDeleteDocumentationMutation } from "@/hooks/mutations/student/documentationsMutations";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function StudentDocumentationsPage() {

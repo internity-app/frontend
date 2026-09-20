@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
@@ -20,7 +20,7 @@ import { User } from "@/types";
 import {
   useChatRoomDetailQuery,
   useChatContactsQuery,
-} from "@/hooks/queries/useChatQueries";
+} from "@/hooks/queries/global/chatQueries";
 import {
   useUpdateGroupMutation,
   useAddGroupMembersMutation,
@@ -28,7 +28,7 @@ import {
   useLeaveGroupMutation,
   useSetMemberRoleMutation,
   useDisbandGroupMutation,
-} from "@/hooks/mutations/useChatMutations";
+} from "@/hooks/mutations/global/chatMutations";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -210,7 +210,7 @@ export default function GroupManagementModal({
                   {roomDetail.name || "Grup Percakapan"}
                 </h3>
                 <p className="text-xs text-text-muted mt-0.5">
-                  {roomDetail.members_count || roomDetail.members?.length || 0} Anggota • Dibuat oleh{" "}
+                  {roomDetail.members_count || roomDetail.members?.length || 0} Anggota â€¢ Dibuat oleh{" "}
                   <span className="font-semibold text-navy">{roomDetail.creator_name || "Admin"}</span>
                 </p>
               </div>

@@ -8,8 +8,9 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import SmartCamera from "@/components/ui/SmartCamera";
 import Button from "@/components/ui/Button";
 import { Check, X, ArrowLeft, Loader2, AlertTriangle } from "lucide-react";
-import { useCheckInMutation, useCheckOutMutation } from "@/hooks/mutations/useAttendanceMutations";
-import { useTodayAttendanceQuery } from "@/hooks/queries/useAttendanceQueries";
+import { useCheckOutMutation } from "@/hooks/mutations/student/attendancesMutations";
+import { useCheckInMutation } from "@/hooks/mutations/student/attendancesMutations";
+import { useTodayAttendanceQuery } from "@/hooks/queries/student/attendancesQueries";
 import { toast } from "@/lib/toast";
 
 export default function CameraAttendancePage() {

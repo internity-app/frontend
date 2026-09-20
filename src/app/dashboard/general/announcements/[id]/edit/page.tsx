@@ -18,9 +18,9 @@ import FileUpload from "@/components/ui/FileUpload";
 import { getStorageUrl } from "@/lib/utils";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { APP_CONFIG } from "@/config/appConfig";
-import { useAnnouncementDetailQuery } from "@/hooks/queries/useAnnouncementQueries";
-import { useUpdateAnnouncementMutation } from "@/hooks/mutations/useAnnouncementMutations";
-import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
+import { useAnnouncementDetailQuery } from '@/hooks/queries/school/announcementsAndVacanciesQueries';
+import { useUpdateAnnouncementMutation } from '@/hooks/mutations/school/announcementsAndVacanciesMutations';
+import { useMajorsQuery } from '@/hooks/queries/school/majorsQueries';
 
 export default function EditAnnouncementPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);

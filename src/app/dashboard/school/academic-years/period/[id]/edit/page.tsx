@@ -13,8 +13,9 @@ import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Checkbox from "@/components/ui/Checkbox";
 import { Save, Clock, RefreshCw } from "lucide-react";
-import { useAcademicYearsQuery, useInternshipPeriodDetailQuery } from "@/hooks/queries/useAcademicQueries";
-import { useUpdateInternshipPeriodMutation } from "@/hooks/mutations/useAcademicMutations";
+import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useInternshipPeriodDetailQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
+import { useUpdateInternshipPeriodMutation } from '@/hooks/mutations/school/internshipPeriodsMutations';
 
 export default function EditPeriodPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -34,7 +35,7 @@ export default function EditPeriodPage({ params }: { params: Promise<{ id: strin
     resolver: zodResolver(periodFormSchema),
     defaultValues: {
       name: "",
-      academic_year_id: "",
+      academic_year_id: 0,
       start_date: "",
       end_date: "",
       is_active: false,
@@ -53,22 +54,21 @@ export default function EditPeriodPage({ params }: { params: Promise<{ id: strin
   useEffect(() => {
     if (resolvedPeriod) {
       const targetYearId = resolvedPeriod.academic_year?.id;
-      const strYearId = targetYearId ? String(targetYearId) : "";
       reset({
-        academic_year_id: strYearId,
+        academic_year_id: targetYearId || 0,
         name: resolvedPeriod.name ?? "",
         start_date: resolvedPeriod.start_date ?? "",
         end_date: resolvedPeriod.end_date ?? "",
         is_active: Boolean(resolvedPeriod.is_active),
       });
-      setValue("academic_year_id", strYearId);
+      setValue("academic_year_id", targetYearId || 0);
     }
   }, [resolvedPeriod, reset, setValue]);
 
   const onSubmit = async (data: PeriodFormInput) => {
     try {
       const payload = {
-        academic_year_id: parseInt(data.academic_year_id),
+        academic_year_id: data.academic_year_id,
         name: data.name.trim(),
         start_date: data.start_date,
         end_date: data.end_date,
@@ -108,8 +108,8 @@ export default function EditPeriodPage({ params }: { params: Promise<{ id: strin
             <Select
               label="Tahun Ajaran *"
               id="period_year"
-              value={watchedAcademicYearId || ""}
-              onChange={(e) => setValue("academic_year_id", e.target.value)}
+              value={watchedAcademicYearId ? String(watchedAcademicYearId) : ""}
+              onChange={(e) => setValue("academic_year_id", Number(e.target.value) || 0)}
               error={errors.academic_year_id?.message}
               options={[
                 { value: "", label: "Pilih Tahun Ajaran" },

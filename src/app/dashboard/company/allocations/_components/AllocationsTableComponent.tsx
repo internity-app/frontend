@@ -100,7 +100,6 @@ export function AllocationsTableComponent({
                     variant="outline"
                     size="icon-sm"
                     onClick={() => onAllocate(alloc)}
-                    className="mx-auto"
                     title="Edit Plotting"
                   >
                     <Edit2 size={13} className="text-amber" />

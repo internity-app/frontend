@@ -5,7 +5,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useStudentScheduleQuery } from "@/hooks/queries/useStudentScheduleQueries";
+import { useStudentScheduleQuery } from "@/hooks/queries/student/scheduleOverridesQueries";
 import { Calendar as CalendarIcon, Clock, ShieldCheck, AlertTriangle } from "lucide-react";
 import { ScheduleDay } from "@/types";
 import { StudentScheduleCalendarView } from "@/components/ui/StudentScheduleCalendarView";

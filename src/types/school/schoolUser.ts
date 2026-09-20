@@ -1,4 +1,4 @@
-import { User, UserPayload } from "../auth/user";
+import { User, UserPayload } from "@/types/global/user";
 
 export interface SchoolUser {
   id: number;

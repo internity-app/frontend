@@ -14,8 +14,8 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
 import { SchoolAssessmentTemplate } from "@/types";
-import { useUpdateDefenseAssessmentMutation } from "@/hooks/mutations/useDefenseAssessmentMutations";
-import { useDefenseAssessmentDetailQuery } from "@/hooks/queries/useDefenseAssessmentQueries";
+import { useUpdateDefenseAssessmentMutation } from "@/hooks/mutations/school/assessmentsMutations";
+import { useDefenseAssessmentDetailQuery } from "@/hooks/queries/school/assessmentsQueries";
 
 export default function EditDefenseAssessmentPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);

@@ -17,9 +17,9 @@ import { CompanyQuestionnaire } from "@/types";
 import { QUESTION_TYPE_OPTIONS } from "@/constants";
 import { HelpCircle, Plus, Trash2, FileText, Loader2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useCompanyQuestionnaireDetailQuery } from "@/hooks/queries/useCompanyQuestionnaireQueries";
-import { useCompanyOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
-import { useUpdateCompanyQuestionnaireMutation } from "@/hooks/mutations/useCompanyQuestionnaireMutations";
+import { useCompanyQuestionnaireDetailQuery } from "@/hooks/queries/company/questionnairesQueries";
+import { useCompanyOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
+import { useUpdateCompanyQuestionnaireMutation } from "@/hooks/mutations/company/questionnairesMutations";
 
 export default function EditCompanyQuestionnairePage() {
   const { isLoading: authLoading, hasPermission, hasRoleType, user } = useAuthStore();
@@ -138,7 +138,7 @@ export default function EditCompanyQuestionnairePage() {
     }
 
     const payload = {
-      company_id: Number(data.company_id),
+      company_id: String(data.company_id),
       title: data.title.trim(),
       is_active: data.is_active,
       questions: data.questions.map((q, index) => ({

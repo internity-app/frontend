@@ -198,7 +198,7 @@ export function WeeklyReportsTableComponent({
                       onClick={() => router.push(`/dashboard/general/weekly-reports/${app.id}`)}
                       title="Lihat Detail Harian & Absensi"
                     >
-                      <Eye size={14} className="text-primary" />
+                      <Eye size={14} className="text-blue" />
                     </Button>
 
                     {canSignThisRow && (

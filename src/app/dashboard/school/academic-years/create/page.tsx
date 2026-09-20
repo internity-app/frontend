@@ -14,7 +14,7 @@ import Checkbox from "@/components/ui/Checkbox";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useCreateAcademicYearMutation } from "@/hooks/mutations/useAcademicMutations";
+import { useCreateAcademicYearMutation } from '@/hooks/mutations/school/academicYearsMutations';
 
 export default function CreateAcademicYearPage() {
   const router = useRouter();

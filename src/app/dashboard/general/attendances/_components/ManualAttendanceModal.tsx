@@ -10,7 +10,7 @@ import Input from "@/components/ui/Input";
 import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import { InternshipPlacement } from "@/types";
 import { manualAttendanceSchema, ManualAttendanceFormData } from "@/schemas";
-import { usePlacementOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
+import { usePlacementOptionsFetcher } from '@/hooks/queries/school/placementsQueries';
 
 interface ManualAttendanceModalProps {
   isOpen: boolean;

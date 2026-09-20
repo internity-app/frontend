@@ -6,7 +6,7 @@ import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { Guardian } from "@/types";
-import { useGuardianStudentsQuery } from "@/hooks/queries/useGuardianQueries";
+import { useGuardianStudentsQuery } from '@/hooks/queries/school/studentsQueries';
 
 interface GuardianStudentsModalProps {
   guardian: Guardian | null;

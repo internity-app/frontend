@@ -129,6 +129,11 @@ Proyek ini menargetkan **production ready**. Semua modul **HARUS 100% seragam** 
 - Hapus unused imports, unused state/variable, dead code (termasuk branch kondisi unreachable), `console.log()` sisa debug.
 - Pastikan constants (`DEFAULT_PAGE_SIZE`, dll), konfigurasi, dan custom hooks yang **sudah tersedia** di project benar-benar dipakai di modul ini — jangan ada constant/hook yang sudah tersedia di codebase tapi modul ini masih hardcode manual/reimplementasi sendiri.
 
+### N. Arsitektur Tipe & Payload (Single Source of Truth)
+- **JSON vs FormData:** Gunakan pengiriman `application/json` (Objek murni) untuk 90% operasi mutasi data standar. Gunakan `FormData` HANYA JIKA rute tersebut mengharuskan operasi _multipart_ (unggah dokumen, foto profil, atau tanda tangan). Jangan pernah melempar semuanya menjadi `FormData` demi kemalasan.
+- **Tipe Payload Mutasi (Zod Inferred):** **DILARANG** keras membuat deklarasi manual seperti `export interface XxxPayload` di dalam direktori `src/types/`. Semua tipe data untuk form input (payload) mutasi **wajib mutlak** diturunkan secara otomatis dari Zod Schema yang bersangkutan untuk menjamin _Single Source of Truth_ (contoh: `export type CreateUserPayload = z.infer<typeof CreateUserSchema>`).
+- **Tipe Response API:** Deklarasi manual menggunakan `export interface` di direktori `src/types/` **HANYA** diperuntukkan bagi struktur balikan (_Response_) dari API Backend (contohnya data yang menyimpan `id`, `created_at`, relasi *nested*, dll).
+
 ## 6. Kepatuhan terhadap Design Guide
 
 - Semua pekerjaan UI/komponen **wajib mematuhi** ketentuan pada:
@@ -146,4 +151,4 @@ Proyek ini menargetkan **production ready**. Semua modul **HARUS 100% seragam** 
 
 ---
 
-**Ringkasan:** edit manual per file (tanpa command/script otomatis) → baca `design.md`/`documentation.md`/Postman collection dulu → pastikan query & mutation typed sesuai `QueryParams`/`ApiErrorResponse`/`AxiosError` → ikuti aturan A–M (type safety, no fallback tebak field, pagination/debounce, custom hooks, UI component system, PermissionGate, RHF+Zod, toast, token warna, auth, clean code) → jadikan `academic-year`/`major-classes` sebagai acuan pola → `npm run lint` & `npm run build` wajib 0 error/0 warning di semua layer → tidak commit/push tanpa izin eksplisit.
+**Ringkasan:** edit manual per file (tanpa command/script otomatis) → baca `design.md`/`documentation.md`/Postman collection dulu → pastikan query & mutation typed sesuai `QueryParams`/`ApiErrorResponse`/`AxiosError` → ikuti aturan A–N (type safety, Zod-inferred payloads, no fallback tebak field, pagination/debounce, custom hooks, UI component system, PermissionGate, RHF+Zod, toast, token warna, auth, clean code) → jadikan `academic-year`/`major-classes` sebagai acuan pola → `npm run lint` & `npm run build` wajib 0 error/0 warning di semua layer → tidak commit/push tanpa izin eksplisit.

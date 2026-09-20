@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useMemo } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -26,7 +26,7 @@ import {
   useFileTrashQuery,
   useRestoreFileTrashMutation,
   useForceDeleteFileTrashMutation,
-} from "@/hooks/queries/useFileTrashQueries";
+} from "@/hooks/queries/system/fileTrashRetentionQueries";
 import { DEFAULT_PAGE_SIZE, ROLE_IDS } from "@/constants";
 
 export default function FileTrashPage() {

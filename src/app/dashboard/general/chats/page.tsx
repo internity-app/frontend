@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useMemo, useCallback } from "react";
 import dynamic from "next/dynamic";
@@ -9,7 +9,7 @@ import {
   useChatRoomsQuery,
   useChatMessagesQuery,
   useChatFiltersQuery,
-} from "@/hooks/queries/useChatQueries";
+} from "@/hooks/queries/global/chatQueries";
 import {
   useSendMessageMutation,
   useUpdateMessageMutation,
@@ -18,7 +18,7 @@ import {
   useTogglePinMutation,
   useMuteRoomMutation,
   useMarkRoomAsReadMutation,
-} from "@/hooks/mutations/useChatMutations";
+} from "@/hooks/mutations/global/chatMutations";
 import { useChatRealtime } from "@/hooks/useChatRealtime";
 import PermissionGate from "@/components/auth/PermissionGate";
 import ChatRoomList from "./_components/ChatRoomList";

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import dynamic from "next/dynamic";
 
 import { useEffect, useState, useMemo } from "react";
@@ -12,16 +12,15 @@ import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
-import StatCard from "@/components/ui/StatCard";
 const UserDetailModal = dynamic(() => import("./_components/UserDetailModal"), { ssr: false });
 import { UsersTableComponent } from "./_components/UsersTableComponent";
 import { User, Role, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { TablePagination } from "@/components/ui/Table";
-import { Users, UserPlus, ShieldAlert } from "lucide-react";
-import { useUsersQuery } from "@/hooks/queries/useUserQueries";
-import { useAssignableRolesQuery } from "@/hooks/queries/useRbacQueries";
-import { useDeleteUserMutation } from "@/hooks/mutations/useUserMutations";
+import { Users, UserPlus } from "lucide-react";
+import { useUsersQuery } from "@/hooks/queries/system/usersQueries";
+import { useAssignableRolesQuery } from "@/hooks/queries/system/rolesPermissionsQueries";
+import { useDeleteUserMutation } from "@/hooks/mutations/system/usersMutations";
 
 export default function UsersPage() {
   const { hasPermission } = useAuthStore();
@@ -127,11 +126,6 @@ export default function UsersPage() {
             </PermissionGate>
           }
         />
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <StatCard title="Total Pengguna" value={total} icon={Users} />
-          <StatCard title="Peran Terdefinisi" value={roles.length} icon={ShieldAlert} />
-        </div>
 
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white border border-border p-4 rounded-lg shadow-sm">
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 flex-1">

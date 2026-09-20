@@ -104,7 +104,7 @@ export function SchoolTemplatesTableComponent({
                       onClick={() => onDelete(tpl)}
                       title="Hapus Template"
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={13} />
                     </Button>
                   </PermissionGate>
                 </div>

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState, use, useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -11,19 +11,17 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { Student, InternshipPeriod, UpdatePlacementPayload } from "@/types";
+import { Student, InternshipPeriod, } from "@/types";
 import { MapPin, Save, Info, RefreshCw } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { ROLE_IDS } from "@/constants";
-import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
-import { useUpdatePlacementMutation } from "@/hooks/mutations/usePlacementMutations";
-import { useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
-import {
-  useStudentOptionsFetcher,
-  useRecommendedCompanyOptionsFetcher,
-  useSupervisorOptionsFetcher,
-  useSchoolTemplateOptionsFetcher,
-} from "@/hooks/queries/useSelectOptionsQueries";
+import { usePlacementDetailQuery } from '@/hooks/queries/school/placementsQueries';
+import { useUpdatePlacementMutation } from '@/hooks/mutations/school/placementsMutations';
+import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
+import { useStudentOptionsFetcher } from '@/hooks/queries/global/selectOptionsQueries';
+import { useRecommendedCompanyOptionsFetcher } from '@/hooks/queries/school/placementsQueries';
+import { useSupervisorOptionsFetcher } from '@/hooks/queries/school/schoolSupervisorsQueries';
+import { useSchoolTemplateOptionsFetcher } from '@/hooks/queries/school/assessmentTemplatesQueries';
 
 export default function EditPlacementPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -129,7 +127,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
     }
 
     try {
-      const payload: UpdatePlacementPayload = {
+      const payload: PlacementInput = {
         student_id: data.student_id,
         internship_period_id: data.internship_period_id,
         placement_type: data.placement_type,
@@ -383,3 +381,8 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
     </PermissionGate>
   );
 }
+
+
+
+
+

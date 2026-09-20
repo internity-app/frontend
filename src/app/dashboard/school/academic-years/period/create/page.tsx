@@ -13,8 +13,8 @@ import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Checkbox from "@/components/ui/Checkbox";
 import { Save, Clock } from "lucide-react";
-import { useAcademicYearsQuery } from "@/hooks/queries/useAcademicQueries";
-import { useCreateInternshipPeriodMutation } from "@/hooks/mutations/useAcademicMutations";
+import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useCreateInternshipPeriodMutation } from '@/hooks/mutations/school/internshipPeriodsMutations';
 
 export default function CreatePeriodPage() {
   const { hasPermission } = useAuthStore();
@@ -30,7 +30,7 @@ export default function CreatePeriodPage() {
   } = useForm<PeriodFormInput>({
     resolver: zodResolver(periodFormSchema),
     defaultValues: {
-      academic_year_id: "",
+      academic_year_id: 0,
       name: "",
       start_date: "",
       end_date: "",
@@ -43,10 +43,12 @@ export default function CreatePeriodPage() {
 
   const academicYears = yearsQueryResult?.data || [];
 
+  const watchedAcademicYearId = useWatch({ control, name: "academic_year_id" });
+
   const onSubmit = async (data: PeriodFormInput) => {
     try {
       const payload = {
-        academic_year_id: parseInt(data.academic_year_id),
+        academic_year_id: data.academic_year_id,
         name: data.name.trim(),
         start_date: data.start_date,
         end_date: data.end_date,
@@ -74,8 +76,8 @@ export default function CreatePeriodPage() {
             <Select
               label="Tahun Ajaran *"
               id="period_year"
-              value={useWatch({ control, name: "academic_year_id" }) || ""}
-              onChange={(e) => setValue("academic_year_id", e.target.value)}
+              value={watchedAcademicYearId ? String(watchedAcademicYearId) : ""}
+              onChange={(e) => setValue("academic_year_id", Number(e.target.value) || 0)}
               error={errors.academic_year_id?.message}
               options={[
                 { value: "", label: "Pilih Tahun Ajaran" },

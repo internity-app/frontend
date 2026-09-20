@@ -14,7 +14,7 @@ import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useCreateGuardianMutation } from "@/hooks/mutations/useGuardianMutations";
+import { useCreateGuardianMutation } from '@/hooks/mutations/school/guardiansMutations';
 
 const RELATIONSHIP_OPTIONS = [
   { value: "Orang Tua / Wali", label: "Orang Tua / Wali" },

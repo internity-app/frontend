@@ -14,7 +14,7 @@ import { TablePagination } from "@/components/ui/Table";
 import { usePagination, useDebounce, useModalState } from "@/hooks";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { QueryParams } from "@/types";
-import { useAnnouncementsQuery, useAnnouncementDetailQuery } from "@/hooks/queries/useAnnouncementQueries";
+import { useAnnouncementsQuery, useAnnouncementDetailQuery } from '@/hooks/queries/school/announcementsAndVacanciesQueries';
 
 import { getStorageUrl } from "@/lib/utils";
 

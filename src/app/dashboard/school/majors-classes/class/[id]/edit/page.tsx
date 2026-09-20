@@ -16,9 +16,10 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { ROLE_IDS } from "@/constants";
 import { Major } from "@/types";
 import { GraduationCap, Save, X, RefreshCw } from "lucide-react";
-import { useClassDetailQuery, useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
-import { useSupervisorOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
-import { useUpdateClassMutation } from "@/hooks/mutations/useMajorClassMutations";
+import { useClassDetailQuery } from '@/hooks/queries/school/classesQueries';
+import { useMajorsQuery } from '@/hooks/queries/school/majorsQueries';
+import { useSupervisorOptionsFetcher } from '@/hooks/queries/school/schoolSupervisorsQueries';
+import { useUpdateClassMutation } from '@/hooks/mutations/school/classesMutations';
 
 export default function EditClassPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -48,31 +49,24 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
     defaultValues: {
       level: "",
       name: "",
-      major_id: "",
-      homeroom_teacher_id: "",
+      major_id: 0,
+      homeroom_teacher_id: undefined,
     },
   });
 
   const homeroomTeacherId = useWatch({ control, name: "homeroom_teacher_id" });
+  const watchedMajorId = useWatch({ control, name: "major_id" });
 
   useEffect(() => {
     if (targetClass && majors.length > 0) {
       setValue("level", String(targetClass.level ?? ""));
       setValue("name", targetClass.name ?? "");
-      const mId = targetClass.major?.id
-        ? String(targetClass.major.id)
-        : targetClass.major_id
-        ? String(targetClass.major_id)
-        : "";
-      setValue("major_id", mId, { shouldValidate: true });
+      const mId = targetClass.major?.id || targetClass.major_id;
+      setValue("major_id", mId ? Number(mId) : 0, { shouldValidate: true });
 
       const teacherObj = targetClass.homeroom_teacher;
-      const teacherVal = teacherObj?.id
-        ? String(teacherObj.id)
-        : targetClass.homeroom_teacher_id
-        ? String(targetClass.homeroom_teacher_id)
-        : "";
-      setValue("homeroom_teacher_id", teacherVal);
+      const teacherVal = teacherObj?.id || targetClass.homeroom_teacher_id;
+      setValue("homeroom_teacher_id", teacherVal ? Number(teacherVal) : undefined);
     }
   }, [targetClass, majors.length, setValue]);
 
@@ -85,8 +79,8 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
         payload: {
           level: data.level,
           name: data.name.trim().toUpperCase(),
-          major_id: parseInt(data.major_id),
-          homeroom_teacher_id: data.homeroom_teacher_id ? parseInt(data.homeroom_teacher_id) : null,
+          major_id: data.major_id,
+          homeroom_teacher_id: data.homeroom_teacher_id || null,
         },
       });
 
@@ -143,7 +137,8 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
             <Select
               label="Jurusan Penampung *"
               id="class_major_id"
-              {...register("major_id")}
+              value={watchedMajorId ? String(watchedMajorId) : ""}
+              onChange={(e) => setValue("major_id", Number(e.target.value) || 0)}
               error={errors.major_id?.message}
               options={[
                 { value: "", label: "-- Pilih Jurusan --" },
@@ -168,10 +163,10 @@ export default function EditClassPage({ params }: { params: Promise<{ id: string
               </label>
               <AsyncSelect
                 placeholder="Ketik nama Wali Kelas..."
-                value={homeroomTeacherId || ""}
+                value={homeroomTeacherId ? String(homeroomTeacherId) : ""}
                 initialLabel={homeroomTeacherLabel}
                 onChange={(val, opt) => {
-                  setValue("homeroom_teacher_id", val, { shouldValidate: true });
+                  setValue("homeroom_teacher_id", val ? Number(val) : undefined, { shouldValidate: true });
                   setHomeroomTeacherLabel(opt?.label || "");
                 }}
                 fetchOptions={fetchTeacherOptions}

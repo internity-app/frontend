@@ -25,10 +25,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { TablePagination } from "@/components/ui/Table";
 import { MapPin, PlusCircle, Download, Loader2, CheckCircle2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
-import { usePlacementsQuery } from "@/hooks/queries/usePlacementQueries";
-import { useCompanyOptionsFetcher, useSupervisorOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
-import { useDeletePlacementMutation, useExportPlacementsMutation } from "@/hooks/mutations/usePlacementMutations";
+import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
+import { usePlacementsQuery } from '@/hooks/queries/school/placementsQueries';
+import { useCompanyOptionsFetcher } from '@/hooks/queries/global/selectOptionsQueries';
+import { useSupervisorOptionsFetcher } from '@/hooks/queries/school/schoolSupervisorsQueries';
+import { useDeletePlacementMutation, useExportPlacementsMutation } from '@/hooks/mutations/school/placementsMutations';
 
 export default function PlacementsPage() {
   const { hasPermission } = useAuthStore();
@@ -156,7 +158,8 @@ export default function PlacementsPage() {
       if (searchTerm.trim()) params.search = searchTerm.trim();
       if (effectivePeriodId) params.internship_period_id = effectivePeriodId;
 
-      await exportPlacementsMutation.mutateAsync({ params, format });
+      params.format = format;
+      await exportPlacementsMutation.mutateAsync({ params });
     } catch (err: unknown) {
       console.error(err);
     }

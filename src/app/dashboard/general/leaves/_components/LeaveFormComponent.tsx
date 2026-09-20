@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import Button from "@/components/ui/Button";
@@ -7,15 +7,15 @@ import Textarea from "@/components/ui/Textarea";
 import Select from "@/components/ui/Select";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { leaveSchema, LeaveFormData } from "@/schemas/leaveSchema";
-import { useCreateLeaveMutation, useUpdateLeaveMutation } from "@/hooks/mutations/useLeaveMutations";
+import { leaveSchema, LeaveFormData } from "@/schemas/student/leaveSchema";
+import { useCreateLeaveMutation, useUpdateLeaveMutation } from "@/hooks/mutations/student/leavesMutations";
 import { Leave } from "@/types";
 import { useRouter } from "next/navigation";
 import { FileText, Calendar, Clock, AlertCircle, ExternalLink } from "lucide-react";
 import { getStorageUrl } from "@/lib/utils";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { usePlacementOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
+import { usePlacementOptionsFetcher } from '@/hooks/queries/school/placementsQueries';
 
 interface LeaveFormComponentProps {
   initialData?: Leave | null;
@@ -113,7 +113,7 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
   }, [initialData, reset]);
 
   const createMutation = useCreateLeaveMutation();
-  const updateMutation = useUpdateLeaveMutation(initialData?.id || 0);
+  const updateMutation = useUpdateLeaveMutation();
   const isPending = createMutation.isPending || updateMutation.isPending;
 
   const onSubmit = (data: LeaveFormData) => {
@@ -140,7 +140,7 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
     }
 
     if (isEdit) {
-      updateMutation.mutate(formData, {
+      updateMutation.mutate({ id: initialData?.id || 0, payload: formData }, {
         onSuccess: () => {
           router.push("/dashboard/general/leaves");
         },
@@ -322,3 +322,4 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
     </form>
   );
 }
+

@@ -1,6 +1,6 @@
-import { User } from "../auth/user";
-import { Major } from "./major";
-import { ClassModel } from "./class";
+import { User } from "@/types/global/user";
+import { Major } from "@/types/school/major";
+import { ClassModel } from "@/types/school/class";
 
 export interface SchoolSupervisor {
   id: number;

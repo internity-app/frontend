@@ -16,7 +16,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { QUESTION_TYPE_OPTIONS, FEEDBACK_TARGET_ROLE_OPTIONS } from "@/constants";
 import { Plus, Trash2, FileText, HelpCircle } from "lucide-react";
-import { useCreateFeedbackMutation } from "@/hooks/mutations/useFeedbackMutations";
+import { useCreateFeedbackMutation } from "@/hooks/mutations/school/feedbacksMutations";
 
 export default function CreateSchoolFeedbackPage() {
   const { hasPermission } = useAuthStore();
@@ -38,7 +38,7 @@ export default function CreateSchoolFeedbackPage() {
       title: "",
       target_role: "Student",
       is_active: true,
-      questions: [{ question: "", question_type: "Essay", options: [""], is_required: true }],
+      questions: [{ question_text: "", type: "Essay", options: [""], is_required: true }],
     },
   });
 
@@ -68,7 +68,7 @@ export default function CreateSchoolFeedbackPage() {
   const onSubmit = async (data: FeedbackFormInput) => {
     for (let i = 0; i < data.questions.length; i++) {
       const q = data.questions[i];
-      if (q.question_type === "Options") {
+      if (q.type === "Options") {
         const validOpts = (q.options || []).filter((o) => o.trim() !== "");
         if (validOpts.length < 2) {
           return;
@@ -81,9 +81,9 @@ export default function CreateSchoolFeedbackPage() {
       target_role: data.target_role,
       is_active: Boolean(data.is_active),
       questions: data.questions.map((q, idx) => ({
-        question_text: q.question.trim(),
-        type: q.question_type,
-        options: q.question_type === "Options" ? (q.options || []).filter((o) => o.trim() !== "") : null,
+        question_text: q.question_text.trim(),
+        type: q.type,
+        options: q.type === "Options" ? (q.options || []).filter((o) => o.trim() !== "") : null,
         is_required: Boolean(q.is_required),
         display_order: idx + 1,
       })),
@@ -163,7 +163,7 @@ export default function CreateSchoolFeedbackPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => append({ question: "", question_type: "Essay", options: [""], is_required: true })}
+                onClick={() => append({ question_text: "", type: "Essay", options: [""], is_required: true })}
                 className="flex items-center gap-1.5 shrink-0"
               >
                 <Plus size={14} />
@@ -173,7 +173,7 @@ export default function CreateSchoolFeedbackPage() {
 
             <div className="space-y-6">
               {fields.map((field, qIndex) => {
-                const currentType = watchQuestions[qIndex]?.question_type || "Essay";
+                const currentType = watchQuestions[qIndex]?.type || "Essay";
                 const currentOptions = watchQuestions[qIndex]?.options || [""];
 
                 return (
@@ -202,8 +202,8 @@ export default function CreateSchoolFeedbackPage() {
                         </label>
                         <Input
                           placeholder="Tuliskan butir pertanyaan..."
-                          {...register(`questions.${qIndex}.question`)}
-                          error={errors.questions?.[qIndex]?.question?.message}
+                          {...register(`questions.${qIndex}.question_text`)}
+                          error={errors.questions?.[qIndex]?.question_text?.message}
                         />
                       </div>
 
@@ -215,7 +215,7 @@ export default function CreateSchoolFeedbackPage() {
                           value={currentType}
                           onChange={(e) => {
                             const val = e.target.value as "Essay" | "Options" | "Scale";
-                            setValue(`questions.${qIndex}.question_type`, val);
+                            setValue(`questions.${qIndex}.type`, val);
                           }}
                           options={QUESTION_TYPE_OPTIONS}
                         />

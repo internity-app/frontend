@@ -13,7 +13,7 @@ import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useCreateGradeRuleMutation } from "@/hooks/mutations/useGradeRuleMutations";
+import { useCreateGradeRuleMutation } from '@/hooks/mutations/school/assessmentTemplatesMutations';
 
 export default function CreateGradeRulePage() {
   const router = useRouter();

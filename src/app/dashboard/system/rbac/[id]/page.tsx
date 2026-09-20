@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useMemo } from "react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -10,8 +10,8 @@ import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Badge from "@/components/ui/Badge";
 import { Key, Save, RefreshCw, Check, Info } from "lucide-react";
-import { useRoleDetailQuery, usePermissionsQuery } from "@/hooks/queries/useRbacQueries";
-import { useUpdateRoleMutation } from "@/hooks/mutations/useRbacMutations";
+import { useRoleDetailQuery, usePermissionsQuery } from "@/hooks/queries/system/rolesPermissionsQueries";
+import { useUpdateRoleMutation } from "@/hooks/mutations/system/rolesPermissionsMutations";
 import { useDebounce } from "@/hooks";
 import { ROLE_IDS } from "@/constants";
 
@@ -155,7 +155,7 @@ export default function RoleDetailPage() {
       await updateRoleMutation.mutateAsync({
         id: roleId,
         payload: {
-          permission_ids: rolePermissions.map(Number),
+          permissions: rolePermissions.map(Number),
         },
       });
 
@@ -292,7 +292,7 @@ export default function RoleDetailPage() {
                                       key={act.key}
                                       className="hidden md:flex h-8 items-center justify-center text-border text-sm font-medium"
                                     >
-                                      —
+                                      â€”
                                     </div>
                                   );
                                 }
@@ -357,3 +357,4 @@ export default function RoleDetailPage() {
     </PermissionGate>
   );
 }
+

@@ -1,4 +1,4 @@
-import { Student } from "./student";
+import { Student } from "@/types/school/student";
 
 export interface Guardian {
   id: number;

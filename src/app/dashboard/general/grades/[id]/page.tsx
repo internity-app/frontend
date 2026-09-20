@@ -6,10 +6,10 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useStudentCertificateDetailQuery } from "@/hooks/queries/useStudentCertificateQueries";
-import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
-import { useExportStudentSummaryMutation } from "@/hooks/mutations/useDefenseAssessmentMutations";
-import { useExportDocumentationsMutation } from "@/hooks/mutations/usePlacementMutations";
+import { useStudentCertificateDetailQuery } from "@/hooks/queries/student/certificatesQueries";
+import { usePlacementDetailQuery } from '@/hooks/queries/school/placementsQueries';
+import { useExportStudentSummaryMutation } from '@/hooks/mutations/school/reportsMutations';
+import { useExportDocumentationsMutation } from '@/hooks/mutations/school/reportsMutations';
 
 import { getStorageUrl, formatDate, formatDateTime, formatFileSize } from "@/lib/utils";
 import {

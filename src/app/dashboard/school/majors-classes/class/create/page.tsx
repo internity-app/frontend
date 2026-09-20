@@ -16,9 +16,9 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { ROLE_IDS } from "@/constants";
 import { Major } from "@/types";
 import { GraduationCap, Save, X, RefreshCw } from "lucide-react";
-import { useMajorsQuery } from "@/hooks/queries/useMajorClassQueries";
-import { useSupervisorOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
-import { useCreateClassMutation } from "@/hooks/mutations/useMajorClassMutations";
+import { useMajorsQuery } from '@/hooks/queries/school/majorsQueries';
+import { useSupervisorOptionsFetcher } from '@/hooks/queries/school/schoolSupervisorsQueries';
+import { useCreateClassMutation } from '@/hooks/mutations/school/classesMutations';
 
 export default function CreateClassPage() {
   const { hasPermission } = useAuthStore();
@@ -43,12 +43,13 @@ export default function CreateClassPage() {
     defaultValues: {
       level: "",
       name: "",
-      major_id: "",
-      homeroom_teacher_id: "",
+      major_id: 0,
+      homeroom_teacher_id: undefined,
     },
   });
 
   const homeroomTeacherId = useWatch({ control, name: "homeroom_teacher_id" });
+  const watchedMajorId = useWatch({ control, name: "major_id" });
 
   const fetchTeacherOptions = useSupervisorOptionsFetcher({ role_id: ROLE_IDS.WALI_KELAS });
 
@@ -57,8 +58,8 @@ export default function CreateClassPage() {
       await createClassMutation.mutateAsync({
         level: data.level,
         name: data.name.trim().toUpperCase(),
-        major_id: parseInt(data.major_id),
-        homeroom_teacher_id: data.homeroom_teacher_id ? parseInt(data.homeroom_teacher_id) : null,
+        major_id: data.major_id,
+        homeroom_teacher_id: data.homeroom_teacher_id || null,
       });
 
       router.push("/dashboard/school/majors-classes");
@@ -103,7 +104,8 @@ export default function CreateClassPage() {
             <Select
               label="Jurusan *"
               id="class_major_id"
-              {...register("major_id")}
+              value={watchedMajorId ? String(watchedMajorId) : ""}
+              onChange={(e) => setValue("major_id", Number(e.target.value) || 0)}
               error={errors.major_id?.message}
               options={[
                 { value: "", label: "-- Pilih Jurusan --" },
@@ -128,10 +130,10 @@ export default function CreateClassPage() {
               </label>
               <AsyncSelect
                 placeholder="Ketik nama Wali Kelas..."
-                value={homeroomTeacherId || ""}
+                value={homeroomTeacherId ? String(homeroomTeacherId) : ""}
                 initialLabel={homeroomTeacherLabel}
                 onChange={(val, opt) => {
-                  setValue("homeroom_teacher_id", val, { shouldValidate: true });
+                  setValue("homeroom_teacher_id", val ? Number(val) : undefined, { shouldValidate: true });
                   setHomeroomTeacherLabel(opt?.label || "");
                 }}
                 fetchOptions={fetchTeacherOptions}

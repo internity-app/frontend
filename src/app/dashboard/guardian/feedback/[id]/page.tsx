@@ -7,9 +7,9 @@ import Textarea from "@/components/ui/Textarea";
 import Select from "@/components/ui/Select";
 import Badge from "@/components/ui/Badge";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { useStudentFeedbackDetailQuery } from "@/hooks/queries/useStudentQuestionnaireQueries";
-import { useSubmitStudentFeedbackResponseMutation } from "@/hooks/mutations/useFeedbackMutations";
-import { useDashboardQuery } from "@/hooks/queries/useDashboardQueries";
+import { useStudentFeedbackDetailQuery } from "@/hooks/queries/student/questionnairesFeedbacksQueries";
+import { useSubmitStudentFeedbackResponseMutation } from "@/hooks/mutations/student/questionnairesFeedbacksMutations";
+import { useDashboardQuery } from "@/hooks/queries/global/dashboardQueries";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { GuardianDashboardData, FeedbackQuestion } from "@/types";
 import { Loader2, CheckCircle2, FileText } from "lucide-react";
@@ -30,7 +30,7 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
   const guardianData = dashboardData as GuardianDashboardData | null;
   const studentsWithPlacements = guardianData?.students?.filter(s => s.placement) || [];
 
-  const defaultPlacementId = studentsWithPlacements[0]?.placement?.id ? String(studentsWithPlacements[0].placement.id) : "";
+  const defaultPlacementId = studentsWithPlacements[0]?.placement?.id ? Number(studentsWithPlacements[0].placement.id) : 0;
 
   const submitFeedbackMutation = useSubmitStudentFeedbackResponseMutation();
   const isSubmitting = submitFeedbackMutation.isPending;
@@ -70,7 +70,7 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
   useEffect(() => {
     if (feedbackData?.is_submitted && feedbackData.submitted_response?.answers) {
       const prefilled: Record<string, string> = {};
-      feedbackData.submitted_response.answers.forEach((ans) => {
+      feedbackData.submitted_response.answers.forEach((ans: { question_id: number | string; answer_text: string }) => {
         prefilled[String(ans.question_id)] = ans.answer_text;
       });
       reset({
@@ -177,8 +177,8 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
                 Pilih Anak <span className="text-danger">*</span>
               </label>
               <Select
-                value={watchedPlacementId}
-                onChange={(e) => setValue("internship_placement_id", e.target.value, { shouldValidate: true })}
+                value={watchedPlacementId ? String(watchedPlacementId) : ""}
+                onChange={(e) => setValue("internship_placement_id", Number(e.target.value) || 0, { shouldValidate: true })}
                 error={errors.internship_placement_id?.message}
                 options={studentsWithPlacements.map(s => ({
                   value: String(s.placement?.id),
@@ -229,11 +229,11 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
                       error={fieldError}
                       options={[
                         { value: "", label: "-- Pilih Skala 1-5 --" },
-                        { value: "1", label: "1 — Sangat Kurang" },
-                        { value: "2", label: "2 — Kurang" },
-                        { value: "3", label: "3 — Cukup" },
-                        { value: "4", label: "4 — Baik" },
-                        { value: "5", label: "5 — Sangat Baik" },
+                        { value: "1", label: "1 â€” Sangat Kurang" },
+                        { value: "2", label: "2 â€” Kurang" },
+                        { value: "3", label: "3 â€” Cukup" },
+                        { value: "4", label: "4 â€” Baik" },
+                        { value: "5", label: "5 â€” Sangat Baik" },
                       ]}
                     />
                   ) : (
@@ -273,3 +273,4 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
     </PermissionGate>
   );
 }
+

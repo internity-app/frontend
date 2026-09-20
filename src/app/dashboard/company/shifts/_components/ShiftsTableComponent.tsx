@@ -113,7 +113,7 @@ export function ShiftsTableComponent({
                       onClick={() => onEdit(shift.id)}
                       title="Edit Shift Kerja"
                     >
-                      <Edit2 size={14} className="text-amber" />
+                      <Edit2 size={13} className="text-amber" />
                     </Button>
                   </PermissionGate>
                   <PermissionGate canAccess={canDelete}>
@@ -123,7 +123,7 @@ export function ShiftsTableComponent({
                       onClick={() => onDelete(shift)}
                       title="Hapus Shift Kerja"
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={13} />
                     </Button>
                   </PermissionGate>
                 </div>

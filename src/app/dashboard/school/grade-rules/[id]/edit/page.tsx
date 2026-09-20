@@ -13,8 +13,8 @@ import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useGradeRuleDetailQuery } from "@/hooks/queries/useGradeRuleQueries";
-import { useUpdateGradeRuleMutation } from "@/hooks/mutations/useGradeRuleMutations";
+import { useGradeRuleDetailQuery } from '@/hooks/queries/school/assessmentTemplatesQueries';
+import { useUpdateGradeRuleMutation } from '@/hooks/mutations/school/assessmentTemplatesMutations';
 
 export default function EditGradeRulePage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);

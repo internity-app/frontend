@@ -14,8 +14,9 @@ import Button from "@/components/ui/Button";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Clock, Save, ShieldAlert, RefreshCw } from "lucide-react";
 import { CompanyBranch, WorkSchedule } from "@/types";
-import { useCompanyBranchesQuery, useCompanyShiftDetailQuery } from "@/hooks/queries/useCompanyQueries";
-import { useUpdateCompanyShiftMutation } from "@/hooks/mutations/useCompanyMutations";
+import { useCompanyBranchesQuery } from "@/hooks/queries/company/branchesQueries";
+import { useCompanyShiftDetailQuery } from "@/hooks/queries/company/workSchedulesQueries";
+import { useUpdateCompanyShiftMutation } from "@/hooks/mutations/company/workSchedulesMutations";
 import { ROLE_IDS } from "@/constants/roles";
 
 export default function EditShiftPage({ params }: { params: Promise<{ id: string }> }) {

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useMemo } from "react";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -13,11 +13,11 @@ import Checkbox from "@/components/ui/Checkbox";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { CompanyBranch, CompanySupervisorPayload } from "@/types";
+import { CompanyBranch, } from "@/types";
 import { Users, Save, X, Building2, UserPlus, UserCheck } from "lucide-react";
-import { useCreateCompanyStaffMutation } from "@/hooks/mutations/useCompanyMutations";
-import { useCompanyBranchesQuery } from "@/hooks/queries/useCompanyQueries";
-import { useCompanyOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
+import { useCreateCompanyStaffMutation } from "@/hooks/mutations/company/supervisorsMutations";
+import { useCompanyBranchesQuery } from "@/hooks/queries/company/branchesQueries";
+import { useCompanyOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
 import { ROLE_IDS } from "@/constants/roles";
 
 export default function CreateCompanyStaffPage() {
@@ -80,7 +80,7 @@ export default function CreateCompanyStaffPage() {
     }
 
     try {
-      const staffPayload: CompanySupervisorPayload = {
+      const staffPayload: CompanyStaffInput = {
         full_name: data.full_name,
         username: data.username,
         email: data.email,
@@ -320,3 +320,8 @@ export default function CreateCompanyStaffPage() {
     </PermissionGate>
   );
 }
+
+
+
+
+

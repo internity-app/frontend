@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { useAcademicYearsQuery, useInternshipPeriodsQuery } from "@/hooks/queries/useAcademicQueries";
+import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
 import { useAuthStore } from "@/stores/useAuthStore";
 
 import Button from "@/components/ui/Button";
@@ -21,11 +22,8 @@ import { SchoolCertificate, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
-import { useSchoolCertificatesQuery } from "@/hooks/queries/useSchoolCertificateQueries";
-import {
-  useSignSchoolCertificateMutation,
-  useDeleteSchoolCertificateMutation,
-} from "@/hooks/mutations/useSchoolCertificateMutations";
+import { useSchoolCertificatesQuery } from '@/hooks/queries/school/certificatesQueries';
+import { useSignSchoolCertificateMutation, useDeleteSchoolCertificateMutation } from '@/hooks/mutations/school/certificatesMutations';
 
 export default function SertifikatPage() {
   const { hasPermission } = useAuthStore();

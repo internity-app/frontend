@@ -16,7 +16,7 @@ import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useCreateDocumentationMutation } from "@/hooks/mutations/useDocumentationMutations";
+import { useCreateDocumentationMutation } from "@/hooks/mutations/student/documentationsMutations";
 
 const CATEGORY_OPTIONS = [
   { value: "Report", label: "Laporan" },
@@ -154,6 +154,7 @@ export default function CreateDocumentationPage() {
                 <Button
                   type="submit"
                   variant="solid"
+                  disabled={createMutation.isPending}
                   isLoading={createMutation.isPending}
                   className="gap-2 cursor-pointer"
                 >

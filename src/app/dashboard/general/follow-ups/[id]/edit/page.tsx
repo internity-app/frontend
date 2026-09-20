@@ -13,9 +13,8 @@ import Textarea from "@/components/ui/Textarea";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { FileText, Loader2 } from "lucide-react";
-import { FollowUp } from "@/types";
-import { useFollowUpDetailQuery } from "@/hooks/queries/useFollowUpQueries";
-import { useUpdateFollowUpMutation } from "@/hooks/mutations/useFollowUpMutations";
+import { useFollowUpDetailQuery } from '@/hooks/queries/school/followUpsQueries';
+import { useUpdateFollowUpMutation } from '@/hooks/mutations/school/followUpsMutations';
 
 export default function EditFollowUpPage() {
   const { isLoading: authLoading, hasPermission } = useAuthStore();
@@ -56,7 +55,7 @@ export default function EditFollowUpPage() {
 
   useEffect(() => {
     if (followUpDetail) {
-      const data = followUpDetail as FollowUp;
+      const data = followUpDetail;
       setValue("internship_placement_id", String(data.internship_placement_id || "1"));
       setValue("category", data.category);
       setValue("content", data.content);

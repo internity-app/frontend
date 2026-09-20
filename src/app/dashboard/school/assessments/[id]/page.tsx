@@ -8,8 +8,8 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useDefenseAssessmentDetailQuery } from "@/hooks/queries/useDefenseAssessmentQueries";
-import { usePlacementDetailQuery } from "@/hooks/queries/usePlacementQueries";
+import { useDefenseAssessmentDetailQuery } from "@/hooks/queries/school/assessmentsQueries";
+import { usePlacementDetailQuery } from '@/hooks/queries/school/placementsQueries';
 import { formatDate } from "@/lib/utils";
 import {
   Award,

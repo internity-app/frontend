@@ -16,9 +16,9 @@ import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useAlertModal } from "@/hooks";
 import { TablePagination } from "@/components/ui/Table";
-import { useGeofencesQuery } from "@/hooks/queries/useGeofenceQueries";
-import { useDeleteGeofenceMutation } from "@/hooks/mutations/useGeofenceMutations";
-import { useCompanyBranchDetailQuery } from "@/hooks/queries/useCompanyQueries";
+import { useGeofencesQuery } from "@/hooks/queries/company/geofencesQueries";
+import { useDeleteGeofenceMutation } from "@/hooks/mutations/company/geofencesMutations";
+import { useCompanyBranchDetailQuery } from "@/hooks/queries/company/branchesQueries";
 
 export default function GeofencesPage({ params }: { params: Promise<{ id: string }> }) {
   const { hasPermission, hasRoleType, isLoading: authLoading } = useAuthStore();

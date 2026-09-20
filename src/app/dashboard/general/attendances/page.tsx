@@ -15,16 +15,10 @@ import { AttendancesTableComponent } from "./_components/AttendancesTableCompone
 import { useAuthStore } from "@/stores/useAuthStore";
 import { usePagination, useDebounce } from "@/hooks";
 import { useModalState } from "@/hooks/useModalState";
-import { useAttendancesQuery } from "@/hooks/queries/useAttendanceQueries";
-import {
-  useAcademicYearsQuery,
-  useInternshipPeriodsQuery,
-} from "@/hooks/queries/useAcademicQueries";
-import {
-  useVerifyAttendanceMutation,
-  useForceCheckoutMutation,
-  useManualAttendanceMutation,
-} from "@/hooks/mutations/useAttendanceMutations";
+import { useAttendancesQuery } from "@/hooks/queries/student/attendancesQueries";
+import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
+import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
+import { useVerifyAttendanceMutation, useForceCheckoutMutation, useManualAttendanceMutation } from "@/hooks/mutations/student/attendancesMutations";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { AttendanceRecord, QueryParams } from "@/types";
 import { VerifyAttendanceFormData, ForceCheckoutFormData, ManualAttendanceFormData } from "@/schemas";

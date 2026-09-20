@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -18,9 +18,9 @@ import { CompanyAssessmentTemplate, QueryParams, ApiErrorResponse } from "@/type
 import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
-import { useCompanyTemplatesQuery } from "@/hooks/queries/useCompanyAssessmentTemplateQueries";
-import { useCompanyOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
-import { useDeleteCompanyTemplateMutation } from "@/hooks/mutations/useCompanyAssessmentTemplateMutations";
+import { useCompanyTemplatesQuery } from "@/hooks/queries/company/assessmentTemplatesQueries";
+import { useCompanyOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
+import { useDeleteCompanyTemplateMutation } from "@/hooks/mutations/company/assessmentTemplatesMutations";
 
 export default function CompanyAssessmentTemplatesPage() {
   const { hasPermission, user } = useAuthStore();

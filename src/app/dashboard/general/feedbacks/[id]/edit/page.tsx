@@ -18,8 +18,8 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { Plus, Trash2, FileText, HelpCircle, Loader2 } from "lucide-react";
 import { QUESTION_TYPE_OPTIONS, FEEDBACK_TARGET_ROLE_OPTIONS } from "@/constants";
 import { Feedback } from "@/types";
-import { useFeedbackDetailQuery } from "@/hooks/queries/useFeedbackQueries";
-import { useUpdateFeedbackMutation } from "@/hooks/mutations/useFeedbackMutations";
+import { useFeedbackDetailQuery } from "@/hooks/queries/school/feedbacksQueries";
+import { useUpdateFeedbackMutation } from "@/hooks/mutations/school/feedbacksMutations";
 
 export default function EditSchoolFeedbackPage() {
   const { isLoading: authLoading, hasPermission } = useAuthStore();
@@ -84,15 +84,15 @@ export default function EditSchoolFeedbackPage() {
           }
 
           return {
-            question: (q.question || "").trim(),
-            question_type: resolvedType,
+            question_text: (q.question || "").trim(),
+            type: resolvedType,
             options: parsedOptions,
             is_required: q.is_required !== false,
           };
         });
         setValue("questions", mappedQuestions);
       } else {
-        setValue("questions", [{ question: "", question_type: "Essay", options: [""], is_required: true }]);
+        setValue("questions", [{ question_text: "", type: "Essay", options: [""], is_required: true }]);
       }
     }
   }, [feedbackDetail, setValue]);
@@ -115,7 +115,7 @@ export default function EditSchoolFeedbackPage() {
   const onSubmit = async (data: FeedbackFormInput) => {
     for (let i = 0; i < data.questions.length; i++) {
       const q = data.questions[i];
-      if (q.question_type === "Options") {
+      if (q.type === "Options") {
         const validOpts = (q.options || []).filter((o) => o.trim() !== "");
         if (validOpts.length < 2) {
           return;
@@ -128,9 +128,9 @@ export default function EditSchoolFeedbackPage() {
       target_role: data.target_role,
       is_active: Boolean(data.is_active),
       questions: data.questions.map((q, idx) => ({
-        question_text: q.question.trim(),
-        type: q.question_type,
-        options: q.question_type === "Options" ? (q.options || []).filter((o) => o.trim() !== "") : null,
+        question_text: q.question_text.trim(),
+        type: q.type,
+        options: q.type === "Options" ? (q.options || []).filter((o) => o.trim() !== "") : null,
         is_required: Boolean(q.is_required),
         display_order: idx + 1,
       })),
@@ -222,7 +222,7 @@ export default function EditSchoolFeedbackPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => append({ question: "", question_type: "Essay", options: [""], is_required: true })}
+                onClick={() => append({ question_text: "", type: "Essay", options: [""], is_required: true })}
                 className="flex items-center gap-1.5 shrink-0"
               >
                 <Plus size={14} />
@@ -232,7 +232,7 @@ export default function EditSchoolFeedbackPage() {
 
             <div className="space-y-6">
               {fields.map((field, qIndex) => {
-                const currentType = watchQuestions[qIndex]?.question_type || "Essay";
+                const currentType = watchQuestions[qIndex]?.type || "Essay";
                 const currentOptions = watchQuestions[qIndex]?.options || [""];
 
                 return (
@@ -261,8 +261,8 @@ export default function EditSchoolFeedbackPage() {
                         </label>
                         <Input
                           placeholder="Tuliskan butir pertanyaan..."
-                          {...register(`questions.${qIndex}.question`)}
-                          error={errors.questions?.[qIndex]?.question?.message}
+                          {...register(`questions.${qIndex}.question_text`)}
+                          error={errors.questions?.[qIndex]?.question_text?.message}
                         />
                       </div>
 
@@ -274,7 +274,7 @@ export default function EditSchoolFeedbackPage() {
                           value={currentType}
                           onChange={(e) => {
                             const val = e.target.value as "Essay" | "Options" | "Scale";
-                            setValue(`questions.${qIndex}.question_type`, val);
+                            setValue(`questions.${qIndex}.type`, val);
                           }}
                           options={QUESTION_TYPE_OPTIONS}
                         />

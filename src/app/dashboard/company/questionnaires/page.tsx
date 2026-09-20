@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -8,19 +8,18 @@ import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SearchInput from "@/components/ui/SearchInput";
-import StatCard from "@/components/ui/StatCard";
 import AlertModal from "@/components/ui/AlertModal";
 import { TablePagination } from "@/components/ui/Table";
-import { Plus, FileText, CheckCircle2 } from "lucide-react";
+import { Plus, FileText } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { QuestionnairesTableComponent } from "./_components/QuestionnairesTableComponent";
 import { CompanyQuestionnaire, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { AxiosError } from "axios";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
-import { useCompanyQuestionnairesQuery } from "@/hooks/queries/useCompanyQuestionnaireQueries";
-import { useCompanyOptionsFetcher } from "@/hooks/queries/useSelectOptionsQueries";
-import { useDeleteCompanyQuestionnaireMutation } from "@/hooks/mutations/useCompanyQuestionnaireMutations";
+import { useCompanyQuestionnairesQuery } from "@/hooks/queries/company/questionnairesQueries";
+import { useCompanyOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
+import { useDeleteCompanyQuestionnaireMutation } from "@/hooks/mutations/company/questionnairesMutations";
 
 export default function CompanyQuestionnairesPage() {
   const { hasPermission, hasRoleType, user } = useAuthStore();
@@ -69,8 +68,6 @@ export default function CompanyQuestionnairesPage() {
   }, [questionnairesQueryResult, setPaginationMeta]);
 
   const fetchCompanyOptions = useCompanyOptionsFetcher();
-
-  const totalQuestionnairesCount = total || questionnairesList.length;
 
   const handleDeleteRequest = (item: CompanyQuestionnaire) => {
     setQuestionnaireToDelete(item);
@@ -128,15 +125,6 @@ export default function CompanyQuestionnairesPage() {
             </PermissionGate>
           }
         />
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <StatCard title="Total Kuesioner" value={`${totalQuestionnairesCount} Kuesioner`} icon={FileText} />
-          <StatCard
-            title="Status Kuesioner Aktif"
-            value={questionnairesList.filter(q => q.is_active).length}
-            icon={CheckCircle2}
-          />
-        </div>
 
         <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
           <div className={`grid grid-cols-1 gap-3 ${isCompany ? "sm:grid-cols-1" : "sm:grid-cols-2"}`}>

@@ -1,10 +1,10 @@
-import Image from "next/image";
+﻿import Image from "next/image";
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { getRoleCategory } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
-import { useUserDetailQuery } from "@/hooks/queries/useUserQueries";
+import { useUserDetailQuery } from "@/hooks/queries/system/usersQueries";
 
 interface UserDetailModalProps {
   userId: number | null;

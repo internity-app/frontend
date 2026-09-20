@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
 import { UploadCloud, Download, CheckCircle2, RefreshCw, FileText } from "lucide-react";
@@ -8,8 +8,9 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
 import { ImportBatchItem } from "@/types";
-import { useImportStudentsMutation, useDownloadStudentTemplateMutation } from "@/hooks/mutations/useMonitoringMutations";
-import { useImportStatusQuery } from "@/hooks/queries/useMonitoringQueries";
+import { useDownloadStudentTemplateMutation } from '@/hooks/mutations/school/studentsMutations';
+import { useImportStudentsMutation } from '@/hooks/mutations/school/studentsMutations';
+import { useImportStatusQuery } from "@/hooks/queries/system/importsQueries";
 
 interface ImportStudentModalProps {
   isOpen: boolean;

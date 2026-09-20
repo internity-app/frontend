@@ -186,6 +186,18 @@ export default function LoginPage() {
               className="rounded-full! pl-5! pr-12! h-14 text-sm border-gray-200 bg-white placeholder:text-gray-400 focus:border-navy focus:ring-navy/10"
             />
 
+            <div className="flex items-center pl-2">
+              <input
+                type="checkbox"
+                id="remember_me"
+                {...register("remember_me")}
+                className="h-4 w-4 rounded border-gray-300 text-navy focus:ring-navy cursor-pointer"
+              />
+              <label htmlFor="remember_me" className="ml-2 block text-sm text-gray-600 cursor-pointer select-none">
+                Remember me
+              </label>
+            </div>
+
             <Button
               type="submit"
               variant="navy"

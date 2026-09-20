@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element */
+﻿/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -14,7 +14,7 @@ import Badge from "@/components/ui/Badge";
 import { Attendance } from "@/types";
 import { useAuthStore } from "@/stores/useAuthStore";
 import SignaturePad from "@/components/ui/SignaturePad";
-import { useUploadSignatureMutation } from "@/hooks/mutations/useSettingsMutations";
+import { useUploadSignatureMutation } from "@/hooks/mutations/global/settingsMutations";
 import { getStorageUrl, formatTime } from "@/lib/utils";
 import { AlertTriangle, Camera, ZoomIn, X, User, MapPin, ShieldCheck } from "lucide-react";
 

@@ -1,3 +1,4 @@
+ 
 "use client";
 import dynamic from "next/dynamic";
 
@@ -12,7 +13,6 @@ import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
-import StatCard from "@/components/ui/StatCard";
 import { MajorsTable, ClassesTable } from "./_components/MajorsClassesTables";
 import { Major, ClassModel, QueryParams } from "@/types";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
@@ -189,21 +189,19 @@ export default function MajorClassPage() {
           icon={BookOpen}
         />
 
-        <div className="grid grid-cols-1 gap-4">
-          <StatCard title="Total Jurusan" value={`${majorsTotal} Jurusan`} icon={Layers} />
-        </div>
+        
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-6 space-y-4">
-            <div className="flex flex-col gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
+            <div className="flex flex-col gap-4 bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
               <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                <h3 className="text-sm font-bold text-navy uppercase tracking-wider flex items-center gap-1.5">
-                  <Layers size={16} className="text-text-muted" />
+                <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider flex items-center gap-1.5">
+                  <Layers size={16} className="text-slate-500" />
                   1. Jurusan
                 </h3>
                 <PermissionGate canAccess={canCreate}>
                   <Button
-                    variant="solid"
+                    variant="teal-internity"
                     size="md"
                     onClick={handleOpenMajorCreate}
                     className="flex items-center gap-1.5 shrink-0 cursor-pointer"
@@ -221,7 +219,7 @@ export default function MajorClassPage() {
               />
             </div>
 
-            <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+            <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
               <MajorsTable
                 majors={filteredMajors}
                 isLoading={isMajorsLoading}
@@ -248,17 +246,17 @@ export default function MajorClassPage() {
           </div>
 
           <div className="lg:col-span-6 space-y-4">
-            <div className="flex flex-col gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
+            <div className="flex flex-col gap-4 bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
               <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                <h3 className="text-sm font-bold text-navy uppercase tracking-wider flex items-center gap-1.5 min-w-0">
-                  <GraduationCap size={16} className="text-text-muted shrink-0" />
+                <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider flex items-center gap-1.5 min-w-0">
+                  <GraduationCap size={16} className="text-slate-500 shrink-0" />
                   <span className="truncate">
                     2. Kelas: {selectedMajor ? `${selectedMajor.name} (${selectedMajor.code})` : "-"}
                   </span>
                 </h3>
                 <PermissionGate canAccess={canCreate && selectedMajorId !== null}>
                   <Button
-                    variant="solid"
+                    variant="teal-internity"
                     size="md"
                     disabled={selectedMajorId === null}
                     onClick={() => router.push("/dashboard/school/majors-classes/class/create")}
@@ -278,7 +276,7 @@ export default function MajorClassPage() {
               />
             </div>
 
-            <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+            <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
               <ClassesTable
                 classesList={filteredClasses}
                 isLoading={isClassesLoading}

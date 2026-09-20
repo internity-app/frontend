@@ -166,7 +166,7 @@ export default function EditGeofencePage({ params }: { params: Promise<{ id: str
             <div className="pt-6 border-t border-border flex justify-end">
               <Button
                 type="submit"
-                variant="solid"
+                variant="teal-internity"
                 disabled={!isDirty || isSubmitting || updateMutation.isPending || isGeofenceLoading}
                 isLoading={isSubmitting || updateMutation.isPending}
                 className="flex items-center gap-2"

@@ -85,8 +85,8 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
 
   if (isMajorLoading) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-text-muted">
-        <RefreshCw size={24} className="text-teal animate-spin" />
+      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-slate-500">
+        <RefreshCw size={24} className="text-teal-internity animate-spin" />
         <span className="text-xs font-medium">Memuat data jurusan...</span>
       </div>
     );
@@ -102,7 +102,7 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
           icon={BookOpen}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Input
               label="Kode Jurusan *"
@@ -119,7 +119,7 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
             />
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-navy mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-navy-internity mb-1">
                 Ketua Program Keahlian (Kaprog)
               </label>
               <AsyncSelect
@@ -142,7 +142,7 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
               rows={3}
             />
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-border">
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button
                 type="button"
                 variant="ghost"
@@ -154,7 +154,7 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
               <PermissionGate canAccess={canUpdate}>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   isLoading={updateMajorMutation.isPending}
                   className="flex items-center gap-1.5 cursor-pointer"
                 >

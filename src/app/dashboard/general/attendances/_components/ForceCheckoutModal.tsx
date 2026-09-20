@@ -52,7 +52,7 @@ export default function ForceCheckoutModal({
     <Modal isOpen={isOpen} onClose={onClose} title="Force Check-Out Manual" size="md">
       <form noValidate onSubmit={handleSubmit(onSubmit)}>
         <div className="space-y-4">
-          <div className="bg-danger/10 border border-danger/20 rounded-lg p-3 text-danger text-sm">
+          <div className="bg-red-600/10 border border-red-600/20 rounded-lg p-3 text-red-600 text-sm">
             Siswa <strong>{selectedAttendance.internship_placement?.student?.full_name ?? "Siswa"}</strong> terdeteksi belum melakukan absen keluar kemarin.
           </div>
 
@@ -64,7 +64,7 @@ export default function ForceCheckoutModal({
               {...register("check_out_time")}
               error={errors.check_out_time?.message}
             />
-            <p className="text-sm text-text-muted leading-normal">
+            <p className="text-sm text-slate-500 leading-normal">
               * Masukkan jam pulang riil siswa kemarin secara manual.
             </p>
           </div>
@@ -79,14 +79,14 @@ export default function ForceCheckoutModal({
           />
         </div>
 
-        <div className="pt-4 border-t border-border flex justify-end gap-2 mt-6">
+        <div className="pt-4 border-t border-slate-200 flex justify-end gap-2 mt-6">
           <Button type="button" variant="outline" onClick={onClose}>
             Batal
           </Button>
           <Button
             type="submit"
-            variant="solid"
-            className="bg-danger hover:bg-danger/90 text-white border-danger cursor-pointer"
+            variant="teal-internity"
+            className="bg-red-600 hover:bg-red-600/90 text-white border-red-600 cursor-pointer"
             disabled={isPending}
             isLoading={isPending}
           >

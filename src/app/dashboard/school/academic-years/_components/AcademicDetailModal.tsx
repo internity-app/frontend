@@ -49,17 +49,17 @@ export function AcademicDetailModal({ selectedDetail, onClose }: AcademicDetailM
     >
       {isLoading || !data ? (
         <div className="flex justify-center p-8">
-          <Loader2 className="animate-spin text-teal" size={32} />
+          <Loader2 className="animate-spin text-teal-internity" size={32} />
         </div>
       ) : (
       <div className="space-y-4">
-        <div className="flex items-center gap-3 pb-3 border-b border-border">
-          <div className="p-2.5 rounded-full bg-teal/10 text-teal">
+        <div className="flex items-center gap-3 pb-3 border-b border-slate-200">
+          <div className="p-2.5 rounded-full bg-teal-internity/10 text-teal-internity">
             {selectedDetail.type === "year" ? <Calendar size={20} /> : <Clock size={20} />}
           </div>
           <div>
-            <h3 className="font-bold text-navy text-base font-mono">{data.name}</h3>
-            <p className="text-xs text-text-muted">
+            <h3 className="font-bold text-navy-internity text-base font-mono">{data.name}</h3>
+            <p className="text-xs text-slate-500">
               {selectedDetail.type === "year" ? "Data Master Angkatan" : "Jadwal Pelaksanaan PKL"}
             </p>
           </div>
@@ -69,7 +69,7 @@ export function AcademicDetailModal({ selectedDetail, onClose }: AcademicDetailM
           {selectedDetail.type === "year" && 'is_active' in data ? (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <span className="block font-bold text-navy uppercase tracking-wider text-xs">Status Keaktifan</span>
+                <span className="block font-bold text-navy-internity uppercase tracking-wider text-xs">Status Keaktifan</span>
                 <span className="mt-1 inline-flex items-center gap-1">
                   {data.is_active ? (
                     <Badge variant="success">
@@ -83,18 +83,18 @@ export function AcademicDetailModal({ selectedDetail, onClose }: AcademicDetailM
                 </span>
               </div>
               <div>
-                <span className="block font-bold text-navy uppercase tracking-wider text-xs">Tanggal Dibuat</span>
-                <span className="font-semibold text-navy block mt-1 font-mono">{formatDate(data.created_at)}</span>
+                <span className="block font-bold text-navy-internity uppercase tracking-wider text-xs">Tanggal Dibuat</span>
+                <span className="font-semibold text-navy-internity block mt-1 font-mono">{formatDate(data.created_at)}</span>
               </div>
             </div>
           ) : isPeriod && 'academic_year' in data ? (
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <span className="block font-bold text-navy uppercase tracking-wider text-xs">Tahun Ajaran</span>
-                <span className="font-semibold text-navy block mt-1 font-mono">{(data as InternshipPeriod).academic_year?.name || "-"}</span>
+                <span className="block font-bold text-navy-internity uppercase tracking-wider text-xs">Tahun Ajaran</span>
+                <span className="font-semibold text-navy-internity block mt-1 font-mono">{(data as InternshipPeriod).academic_year?.name || "-"}</span>
               </div>
               <div>
-                <span className="block font-bold text-navy uppercase tracking-wider text-xs">Status Periode</span>
+                <span className="block font-bold text-navy-internity uppercase tracking-wider text-xs">Status Periode</span>
                 <span className="mt-1 inline-flex items-center gap-1">
                   {data.is_active ? (
                     <Badge variant="success">
@@ -108,19 +108,19 @@ export function AcademicDetailModal({ selectedDetail, onClose }: AcademicDetailM
                 </span>
               </div>
               <div>
-                <span className="block font-bold text-navy uppercase tracking-wider text-xs">Tanggal Mulai PKL</span>
-                <span className="font-semibold text-navy block mt-1 font-mono">{formatDate((data as InternshipPeriod).start_date)}</span>
+                <span className="block font-bold text-navy-internity uppercase tracking-wider text-xs">Tanggal Mulai PKL</span>
+                <span className="font-semibold text-navy-internity block mt-1 font-mono">{formatDate((data as InternshipPeriod).start_date)}</span>
               </div>
               <div>
-                <span className="block font-bold text-navy uppercase tracking-wider text-xs">Tanggal Selesai PKL</span>
-                <span className="font-semibold text-navy block mt-1 font-mono">{formatDate((data as InternshipPeriod).end_date)}</span>
+                <span className="block font-bold text-navy-internity uppercase tracking-wider text-xs">Tanggal Selesai PKL</span>
+                <span className="font-semibold text-navy-internity block mt-1 font-mono">{formatDate((data as InternshipPeriod).end_date)}</span>
               </div>
             </div>
           ) : null}
         </div>
       </div>
       )}
-      <div className="flex items-center justify-end mt-6 pt-4 border-t border-border">
+      <div className="flex items-center justify-end mt-6 pt-4 border-t border-slate-200">
         <Button variant="ghost" size="sm" onClick={onClose} className="cursor-pointer">
           Tutup
         </Button>

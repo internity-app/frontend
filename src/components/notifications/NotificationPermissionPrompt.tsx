@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect } from "react";
 import { Bell, X, Loader2 } from "lucide-react";
@@ -81,16 +81,16 @@ export default function NotificationPermissionPrompt() {
   if (!visible) return null;
 
   return (
-    <div className="mb-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 bg-white border border-border border-l-4 border-l-primary rounded-sm shadow-xs animate-in fade-in slide-in-from-top-2 duration-200">
+    <div className="mb-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 bg-white border border-slate-200 border-l-4 border-l-teal-internity rounded-sm shadow-xs animate-in fade-in slide-in-from-top-2 duration-200">
       <div className="flex items-start gap-3">
-        <div className="p-2 bg-primary/10 text-primary rounded-xs shrink-0 mt-0.5">
+        <div className="p-2 bg-teal-internity/10 text-teal-internity rounded-xs shrink-0 mt-0.5">
           <Bell size={18} strokeWidth={2} />
         </div>
         <div>
-          <h4 className="text-xs font-bold text-navy leading-tight">
+          <h4 className="text-xs font-bold text-navy-internity leading-tight">
             Aktifkan Notifikasi Web
           </h4>
-          <p className="text-xs text-text-muted mt-0.5 leading-relaxed">
+          <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
             Dapatkan pembaruan langsung terkait jurnal PKL, presensi harian, dan pengumuman sekolah di browser Anda.
           </p>
         </div>
@@ -100,7 +100,7 @@ export default function NotificationPermissionPrompt() {
         <button
           type="button"
           onClick={handleDismiss}
-          className="px-2.5 py-1.5 text-xs font-medium text-text-muted hover:text-navy hover:bg-bg rounded-sm transition-colors cursor-pointer"
+          className="px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:text-navy-internity hover:bg-slate-50 rounded-sm transition-colors cursor-pointer"
         >
           Nanti Saja
         </button>
@@ -108,7 +108,7 @@ export default function NotificationPermissionPrompt() {
           type="button"
           onClick={handleEnable}
           disabled={isRequesting}
-          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-primary text-white hover:bg-primary-hover rounded-sm transition-colors cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-teal-internity text-white hover:bg-teal-hover-internity rounded-sm transition-colors cursor-pointer disabled:opacity-50"
         >
           {isRequesting ? (
             <>
@@ -125,7 +125,7 @@ export default function NotificationPermissionPrompt() {
         <button
           type="button"
           onClick={handleDismiss}
-          className="p-1 text-text-muted hover:text-navy rounded-xs transition-colors cursor-pointer sm:ml-1"
+          className="p-1 text-slate-500 hover:text-navy-internity rounded-xs transition-colors cursor-pointer sm:ml-1"
           title="Tutup"
         >
           <X size={15} />

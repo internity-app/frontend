@@ -94,8 +94,8 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-text-muted gap-2">
-        <RefreshCw size={24} className="animate-spin text-teal" />
+      <div className="flex flex-col items-center justify-center py-20 text-slate-500 gap-2">
+        <RefreshCw size={24} className="animate-spin text-teal-internity" />
         <span className="text-xs font-medium">Memuat data wali murid...</span>
       </div>
     );
@@ -111,14 +111,14 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
           icon={Users}
         />
 
-        <div className="border border-border bg-white rounded-lg p-6 shadow-2xs">
+        <div className="border border-slate-200 bg-white rounded-lg p-6 shadow-2xs">
           <form
             noValidate
             onSubmit={handleSubmit(onSubmit)}
             className="space-y-6"
           >
             <div className="space-y-5">
-              <h2 className="text-xs font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
+              <h2 className="text-xs font-bold text-navy-internity uppercase tracking-wider border-b border-slate-200 pb-3">
                 Informasi Akun Wali
               </h2>
 
@@ -189,8 +189,8 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
                 />
             </div>
 
-            <div className="space-y-5 pt-4 border-t border-border">
-              <h2 className="text-xs font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
+            <div className="space-y-5 pt-4 border-t border-slate-200">
+              <h2 className="text-xs font-bold text-navy-internity uppercase tracking-wider border-b border-slate-200 pb-3">
                 Informasi Profil Tambahan (Opsional)
               </h2>
 
@@ -205,12 +205,12 @@ export default function EditGuardianPage({ params }: { params: Promise<{ id: str
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 border-t border-border pt-5">
+            <div className="flex justify-end gap-3 border-t border-slate-200 pt-5">
               <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/school/guardians")} disabled={updateGuardianMutation.isPending}>
                 Batal
               </Button>
               <PermissionGate canAccess={canUpdate}>
-                <Button type="submit" variant="solid" isLoading={updateGuardianMutation.isPending} className="gap-2 cursor-pointer">
+                <Button type="submit" variant="teal-internity" isLoading={updateGuardianMutation.isPending} className="gap-2 cursor-pointer">
                   <Save size={16} />
                   Perbarui Wali Murid
                 </Button>

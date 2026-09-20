@@ -57,11 +57,11 @@ export default function CreateSchoolCertificatePage() {
           backUrl="/dashboard/school/school-certificates"
         />
 
-        <div className="bg-white border border-border p-6 rounded-lg shadow-sm max-w-full">
+        <div className="bg-white border border-slate-200 p-6 rounded-lg shadow-sm max-w-full">
           <form noValidate onSubmit={handleSubmit(handleGenerateCertificate)} className="space-y-6">
             <div className="space-y-2">
-              <h3 className="text-sm font-bold text-navy">Pilih Siswa Magang</h3>
-              <p className="text-sm text-text-muted">
+              <h3 className="text-sm font-bold text-navy-internity">Pilih Siswa Magang</h3>
+              <p className="text-sm text-slate-500">
                 Pilih siswa magang yang telah menyelesaikan program PKL untuk menerbitkan draf sertifikat kelulusan resmi.
               </p>
             </div>
@@ -80,13 +80,13 @@ export default function CreateSchoolCertificatePage() {
               error={errors.internship_placement_id?.message}
             />
 
-            <div className="flex justify-end gap-3 pt-6 border-t border-border">
+            <div className="flex justify-end gap-3 pt-6 border-t border-slate-200">
               <Button type="button" variant="outline" onClick={() => router.push("/dashboard/school/school-certificates")}>
                 Batal
               </Button>
               <Button
                 type="submit"
-                variant="solid"
+                variant="teal-internity"
                 disabled={!generatePlacementId || generateCertificateMutation.isPending}
                 isLoading={generateCertificateMutation.isPending}
                 className="flex items-center gap-2 cursor-pointer"

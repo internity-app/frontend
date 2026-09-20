@@ -104,7 +104,7 @@ export default function CreateDocumentationPage() {
           icon={FileText}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm w-full">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm w-full">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Input
               label="Judul Dokumentasi *"
@@ -135,13 +135,13 @@ export default function CreateDocumentationPage() {
                 fileName={file?.name}
                 accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
               />
-              <span className="block text-[11px] text-text-muted mt-1">
+              <span className="block text-[11px] text-slate-500 mt-1">
                 Format yang didukung: PDF, DOCX, DOC, JPG, PNG (Maksimal 10MB).
               </span>
-              {fileError && <p className="text-xs text-danger mt-1">{fileError}</p>}
+              {fileError && <p className="text-xs text-red-600 mt-1">{fileError}</p>}
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-border">
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button
                 type="button"
                 variant="ghost"
@@ -153,7 +153,7 @@ export default function CreateDocumentationPage() {
               <PermissionGate canAccess={canCreate}>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   disabled={createMutation.isPending}
                   isLoading={createMutation.isPending}
                   className="gap-2 cursor-pointer"

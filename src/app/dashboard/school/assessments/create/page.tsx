@@ -82,8 +82,7 @@ export default function CreateDefenseAssessmentPage() {
 
     if (rawPlacement.school_assessment_template && rawPlacement.school_assessment_template.items?.length) {
       setInlineTemplate(rawPlacement.school_assessment_template);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const initialScores = rawPlacement.school_assessment_template.items.map((item: any) => ({
+      const initialScores = rawPlacement.school_assessment_template.items.map((item: { id: number }) => ({
         template_item_id: item.id,
         score: 0,
       }));
@@ -134,14 +133,14 @@ export default function CreateDefenseAssessmentPage() {
         />
 
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
-            <h3 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
+          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm space-y-6">
+            <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider border-b border-slate-200 pb-3">
               Identitas Peserta Penilaian Sekolah
             </h3>
 
             <div className="space-y-1.5 max-w-xl">
-              <label className="block text-sm font-semibold text-navy">
-                Pilih Siswa PKL <span className="text-danger">*</span>
+              <label className="block text-sm font-semibold text-navy-internity">
+                Pilih Siswa PKL <span className="text-red-600">*</span>
               </label>
               <AsyncSelect
                 placeholder="Cari nama siswa atau NIS..."
@@ -158,49 +157,49 @@ export default function CreateDefenseAssessmentPage() {
           </div>
 
           {isLoadingTemplate ? (
-            <div className="rounded-lg border border-border bg-white p-12 text-center text-text-muted flex flex-col items-center justify-center gap-2">
-              <Loader2 size={24} className="animate-spin text-navy" />
+            <div className="rounded-lg border border-slate-200 bg-white p-12 text-center text-slate-500 flex flex-col items-center justify-center gap-2">
+              <Loader2 size={24} className="animate-spin text-navy-internity" />
               <span className="text-xs font-medium">Memuat rubrik penilaian sekolah untuk siswa ini...</span>
             </div>
           ) : selectedTemplate ? (
-            <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-3">
+            <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-3">
                 <div>
-                  <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
+                  <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider">
                     {selectedTemplate.name}
                   </h3>
-                  <p className="text-xs text-text-muted mt-0.5">
+                  <p className="text-xs text-slate-500 mt-0.5">
                     Isi nilai rentang 0 - 100 untuk setiap aspek penilaian sekolah di bawah ini.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 px-4 py-2 bg-teal/10 text-teal rounded-lg border border-teal/20">
+                <div className="flex items-center gap-2 px-4 py-2 bg-teal-internity/10 text-teal-internity rounded-lg border border-teal-internity/20">
                   <span className="text-xs font-semibold">Estimasi Nilai Akhir:</span>
                   <span className="text-base font-bold">{calculatedFinalScore.toFixed(2)}</span>
                 </div>
               </div>
 
               {errors.scores?.message && (
-                <p className="text-xs text-danger">{errors.scores.message}</p>
+                <p className="text-xs text-red-600">{errors.scores.message}</p>
               )}
 
               <div className="space-y-4">
                 {selectedTemplate.items?.map((item, index) => (
-                  <div key={item.id} className="p-4 rounded-lg border border-border bg-bg">
+                  <div key={item.id} className="p-4 rounded-lg border border-slate-200 bg-slate-50">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-navy bg-navy/10 px-2 py-0.5 rounded">
+                          <span className="text-xs font-bold text-navy-internity bg-navy-internity/10 px-2 py-0.5 rounded">
                             Aspek #{index + 1}
                           </span>
-                          <span className="text-xs font-bold text-text-muted">Bobot: {item.weight}%</span>
+                          <span className="text-xs font-bold text-slate-500">Bobot: {item.weight}%</span>
                         </div>
-                        <h4 className="text-sm font-bold text-navy mt-1">{item.component_name}</h4>
+                        <h4 className="text-sm font-bold text-navy-internity mt-1">{item.component_name}</h4>
                       </div>
 
                       <div className="w-full sm:w-36 shrink-0">
-                        <label className="block text-xs font-semibold text-text-muted mb-1">
-                          Nilai (0 - 100) <span className="text-danger">*</span>
+                        <label className="block text-xs font-semibold text-slate-500 mb-1">
+                          Nilai (0 - 100) <span className="text-red-600">*</span>
                         </label>
                         <Input
                           type="number"
@@ -220,24 +219,24 @@ export default function CreateDefenseAssessmentPage() {
                 ))}
               </div>
 
-              <div className="pt-4 border-t border-border mt-6">
-                <label className="block text-sm font-semibold text-navy mb-2">
+              <div className="pt-4 border-t border-slate-200 mt-6">
+                <label className="block text-sm font-semibold text-navy-internity mb-2">
                   Catatan Umum / Kesimpulan (Opsional)
                 </label>
                 <textarea
                   rows={4}
-                  className="w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-navy placeholder:text-text-muted focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy transition-colors"
+                  className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-navy-internity placeholder:text-slate-500 focus:border-navy-internity focus:outline-none focus:ring-1 focus:ring-navy-internity transition-colors"
                   placeholder="Berikan catatan keseluruhan atau kesimpulan penilaian..."
                   {...register("notes")}
                 />
               </div>
             </div>
           ) : watchedPlacementId ? (
-            <div className="rounded-lg border border-amber/20 bg-amber/10 p-6 text-amber flex items-start gap-3">
-              <AlertCircle size={20} className="shrink-0 mt-0.5 text-amber" />
+            <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 p-6 text-amber-500 flex items-start gap-3">
+              <AlertCircle size={20} className="shrink-0 mt-0.5 text-amber-500" />
               <div>
                 <h4 className="text-sm font-bold">Rubrik Penilaian Sekolah Belum Ditentukan</h4>
-                <p className="text-xs mt-1 text-amber">
+                <p className="text-xs mt-1 text-amber-500">
                   Siswa yang Anda pilih belum di-assign Template Rubrik Penilaian Sekolah pada data Plotting Penempatan PKL.
                   Silakan atur template penilaian di menu Plotting Penempatan terlebih dahulu.
                 </p>
@@ -256,7 +255,7 @@ export default function CreateDefenseAssessmentPage() {
             </Button>
             <Button
               type="submit"
-              variant="solid"
+              variant="teal-internity"
               isLoading={createDefenseAssessmentMutation.isPending}
               disabled={!selectedTemplate}
             >

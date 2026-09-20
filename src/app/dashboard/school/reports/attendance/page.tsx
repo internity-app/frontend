@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect, useMemo } from "react";
 import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
@@ -251,7 +251,7 @@ export default function AttendanceReportPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-text-muted mb-1">Tanggal Mulai</label>
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Tanggal Mulai</label>
               <Input
                 type="date"
                 value={startDate}
@@ -260,7 +260,7 @@ export default function AttendanceReportPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-text-muted mb-1">Tanggal Selesai</label>
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Tanggal Selesai</label>
               <Input
                 type="date"
                 value={endDate}
@@ -270,7 +270,7 @@ export default function AttendanceReportPage() {
           </div>
         </FilterContainer>
 
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <Table>
             <TableHeader className="w-auto">
               <TableRow>
@@ -288,13 +288,13 @@ export default function AttendanceReportPage() {
             <TableBody>
               {isReportLoading ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-8 text-text-muted text-xs">
+                  <TableCell colSpan={9} className="text-center py-8 text-slate-500 text-xs">
                     Memuat data rekapitulasi presensi...
                   </TableCell>
                 </TableRow>
               ) : reports.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-8 text-text-muted text-xs">
+                  <TableCell colSpan={9} className="text-center py-8 text-slate-500 text-xs">
                     Belum ada data rekapitulasi kehadiran.
                   </TableCell>
                 </TableRow>
@@ -316,18 +316,18 @@ export default function AttendanceReportPage() {
                   return (
                     <TableRow key={(row.id as number) || idx}>
                       <TableCell className="text-center font-mono text-xs">{idx + 1 + (page - 1) * perPage}</TableCell>
-                      <TableCell className="font-bold text-navy">
+                      <TableCell className="font-bold text-navy-internity">
                         <div>
                           <span>{studentName}</span>
-                          <span className="block text-xs font-mono font-normal text-text-muted">NIS: {studentNis}</span>
+                          <span className="block text-xs font-mono font-normal text-slate-500">NIS: {studentNis}</span>
                         </div>
                       </TableCell>
-                      <TableCell className="text-xs text-navy">{className}</TableCell>
-                      <TableCell className="text-xs text-navy">{companyName}</TableCell>
-                      <TableCell className="text-center font-bold text-teal text-xs">{present}</TableCell>
-                      <TableCell className="text-center font-bold text-amber text-xs">{late}</TableCell>
-                      <TableCell className="text-center font-bold text-blue text-xs">{leave}</TableCell>
-                      <TableCell className="text-center font-bold text-danger text-xs">{absent}</TableCell>
+                      <TableCell className="text-xs text-navy-internity">{className}</TableCell>
+                      <TableCell className="text-xs text-navy-internity">{companyName}</TableCell>
+                      <TableCell className="text-center font-bold text-teal-internity text-xs">{present}</TableCell>
+                      <TableCell className="text-center font-bold text-amber-500 text-xs">{late}</TableCell>
+                      <TableCell className="text-center font-bold text-blue-700 text-xs">{leave}</TableCell>
+                      <TableCell className="text-center font-bold text-red-600 text-xs">{absent}</TableCell>
                       <TableCell className="text-center text-xs">
                         <Badge variant={Number(percentage) >= 80 ? "success" : "warning"}>
                           {percentage}%

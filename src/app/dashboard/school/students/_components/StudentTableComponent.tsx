@@ -58,20 +58,20 @@ export default function StudentTableComponent({
         <TableBody>
           {isLoading ? (
             <TableRow>
-              <TableCell colSpan={7} className="py-8 text-center text-text-muted">
-                <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal border-t-transparent mb-2"></div>
+              <TableCell colSpan={7} className="py-8 text-center text-slate-500">
+                <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal-internity border-t-transparent mb-2"></div>
                 <p className="text-xs font-semibold">Memuat data siswa...</p>
               </TableCell>
             </TableRow>
           ) : error ? (
             <TableRow>
-              <TableCell colSpan={7} className="text-center py-8 text-danger text-xs font-medium">
+              <TableCell colSpan={7} className="text-center py-8 text-red-600 text-xs font-medium">
                 {error.response?.data?.message || error.message || "Gagal memuat data."}
               </TableCell>
             </TableRow>
           ) : students.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={7} className="py-8 text-center text-text-muted italic text-sm">
+              <TableCell colSpan={7} className="py-8 text-center text-slate-500 italic text-sm">
                 Belum ada data siswa terdaftar.
               </TableCell>
             </TableRow>
@@ -85,29 +85,29 @@ export default function StudentTableComponent({
 
               return (
                 <TableRow key={student.id}>
-                  <TableCell className="text-center font-mono text-xs text-text-muted font-medium">{idx + 1}</TableCell>
+                  <TableCell className="text-center font-mono text-xs text-slate-500 font-medium">{idx + 1}</TableCell>
                   <TableCell>
                     <div className="space-y-0.5">
-                      <div className="font-bold text-navy text-sm flex items-center gap-1.5">
-                        <UserIcon size={14} className="text-teal" />
+                      <div className="font-bold text-navy-internity text-sm flex items-center gap-1.5">
+                        <UserIcon size={14} className="text-teal-internity" />
                         {studentName}
                       </div>
-                      <div className="text-xs font-mono text-text-muted">NIS: {student.student_number}</div>
-                      <div className="text-xs font-mono text-text-muted">Email: {studentEmail}</div>
+                      <div className="text-xs font-mono text-slate-500">NIS: {student.student_number}</div>
+                      <div className="text-xs font-mono text-slate-500">Email: {studentEmail}</div>
                     </div>
                   </TableCell>
-                  <TableCell className="font-medium text-navy text-xs">
+                  <TableCell className="font-medium text-navy-internity text-xs">
                     <div>{className}</div>
-                    {majorName && <div className="text-xs font-semibold text-teal">{majorName}</div>}
+                    {majorName && <div className="text-xs font-semibold text-teal-internity">{majorName}</div>}
                   </TableCell>
-                  <TableCell className="text-xs text-text-muted">{guardianName}</TableCell>
+                  <TableCell className="text-xs text-slate-500">{guardianName}</TableCell>
                   <TableCell className="text-center">{getStatusBadge(student.status)}</TableCell>
                   <TableCell className="text-center">
                     <div className="flex items-center justify-center gap-1.5">
                       <PermissionGate canAccess={canEdit}>
                         <Link href={`/dashboard/school/students/${student.id}/edit`}>
                           <Button variant="outline" size="icon-sm" title="Edit Siswa">
-                            <Edit2 size={13} className="text-amber" />
+                            <Edit2 size={13} className="text-amber-500" />
                           </Button>
                         </Link>
                       </PermissionGate>

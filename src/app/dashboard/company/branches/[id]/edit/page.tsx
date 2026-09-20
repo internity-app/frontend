@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, use } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -113,15 +113,15 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
   if (isSchoolManagement && !companyId && !authLoading) {
     return (
       <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/company/branches">
-        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-500 shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <h3 className="text-base font-bold text-navy">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
-            <p className="text-sm text-text-muted leading-relaxed">
+            <h3 className="text-base font-bold text-navy-internity">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-slate-500 leading-relaxed">
               Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">
-              <Button variant="solid" size="sm" onClick={() => router.push("/dashboard/school/companies")}>
+              <Button variant="teal-internity" size="sm" onClick={() => router.push("/dashboard/school/companies")}>
                 Kembali ke Kelola Perusahaan
               </Button>
             </div>
@@ -133,8 +133,8 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-text-muted gap-2">
-        <RefreshCw size={24} className="animate-spin text-text-muted/70" />
+      <div className="flex flex-col items-center justify-center py-20 text-slate-500 gap-2">
+        <RefreshCw size={24} className="animate-spin text-slate-500/70" />
         <span className="text-xs font-medium">Memuat data kantor cabang...</span>
       </div>
     );
@@ -150,7 +150,7 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
           icon={Building2}
         />
 
-        <div className="rounded-lg border border-border bg-white p-6 shadow-sm w-full">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm w-full">
           <form
             noValidate
             onSubmit={handleSubmit(onSubmit)}
@@ -231,9 +231,9 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
               </div>
             </div>
 
-            <div className="border-t border-border pt-4 flex items-center justify-between">
-              <p className="text-sm text-text-muted flex items-center gap-1.5">
-                <MapPin size={16} className="text-text-muted" />
+            <div className="border-t border-slate-200 pt-4 flex items-center justify-between">
+              <p className="text-sm text-slate-500 flex items-center gap-1.5">
+                <MapPin size={16} className="text-slate-500" />
                 Radius menentukan jangkauan absensi siswa di cabang tersebut.
               </p>
               <div className="flex gap-2">
@@ -253,7 +253,7 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
                 </Button>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   className="flex items-center gap-1.5 cursor-pointer"
                   isLoading={updateBranchMutation.isPending}
                 >

@@ -70,8 +70,8 @@ export default function CreateClassPage() {
 
   if (isMajorsLoading) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-text-muted">
-        <RefreshCw size={24} className="text-teal animate-spin" />
+      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-slate-500">
+        <RefreshCw size={24} className="text-teal-internity animate-spin" />
         <span className="text-xs font-medium">Memuat data jurusan...</span>
       </div>
     );
@@ -87,7 +87,7 @@ export default function CreateClassPage() {
           icon={GraduationCap}
         />
 
-        <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Select
               label="Tingkat Kelas *"
@@ -125,7 +125,7 @@ export default function CreateClassPage() {
             />
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-navy mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-navy-internity mb-1">
                 Wali Kelas
               </label>
               <AsyncSelect
@@ -140,7 +140,7 @@ export default function CreateClassPage() {
               />
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-6 border-t border-border">
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-slate-200">
               <Button
                 type="button"
                 variant="ghost"
@@ -153,7 +153,7 @@ export default function CreateClassPage() {
               <PermissionGate canAccess={canCreate}>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   disabled={createClassMutation.isPending}
                   isLoading={createClassMutation.isPending}
                   className="flex items-center gap-1.5 cursor-pointer"

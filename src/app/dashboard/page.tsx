@@ -6,6 +6,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { ROLE_IDS } from "@/constants/roles";
 import { RefreshCw, Users, FileEdit, TrendingUp, Award, BookOpen, CheckCircle2, UserCheck, CalendarCheck, Clock, Building2, Camera, ClipboardList as IconClipboardList, PenTool } from "lucide-react";
 
+import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
 
@@ -97,8 +98,8 @@ export default function DashboardPage() {
   if (authLoading || (canFilterPeriod && !isPeriodFilterReady) || isDashboardLoading) {
     return (
       <div className="flex h-[60vh] flex-col items-center justify-center space-y-3 animate-in fade-in">
-        <RefreshCw size={32} className="text-primary animate-spin" />
-        <span className="text-sm font-semibold text-text-muted">Memuat ringkasan dashboard...</span>
+        <RefreshCw size={32} className="text-teal-internity animate-spin" />
+        <span className="text-sm font-semibold text-slate-500">Memuat ringkasan dashboard...</span>
       </div>
     );
   }
@@ -117,23 +118,18 @@ export default function DashboardPage() {
       <NotificationPermissionPrompt />
 
       <div className="space-y-6 animate-in fade-in duration-200 pb-10">
-        <div className="rounded-sm border border-border border-l-4 border-l-primary bg-linear-to-r from-primary/4 via-white to-white p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-navy">
-                Selamat datang kembali, {user?.full_name || "Pengguna"}
-              </h1>
-              <span className="inline-flex items-center rounded-sm bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary border border-primary/20">
-                {primaryRole}
-              </span>
-            </div>
-            <p className="text-sm text-text-muted leading-relaxed max-w-2xl">
-              Pantau ringkasan aktivitas operasional, laporan jurnal harian, dan presensi siswa PKL secara terpadu.
-            </p>
-          </div>
+        <PageHeader
+          title={`Selamat datang, ${user?.full_name || "Pengguna"}`}
+          subtitle="Berikut adalah ringkasan aktivitas dan kondisi sistem internity hari ini."
+          badge={primaryRole}
+        />
 
-          {shouldFilterByPeriod && (
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4 lg:pt-0 border-t lg:border-t-0 border-border shrink-0">
+        {shouldFilterByPeriod && (
+          <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-4 md:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <h2 className="text-sm font-extrabold tracking-wider text-navy-internity uppercase">
+              Pilih Tahun Pelajaran
+            </h2>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
               <div className="w-full sm:w-48">
                 <Select
                   value={effectiveYearId}
@@ -151,8 +147,8 @@ export default function DashboardPage() {
                 />
               </div>
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {dashboardData && (
           <>
@@ -261,10 +257,10 @@ function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="xl:col-span-2 space-y-6">
           {placementsByMajor.length > 0 && (
-            <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
-              <div className="space-y-1 border-b border-border pb-3">
-                <h3 className="text-xs font-bold text-navy uppercase tracking-[0.03em] flex items-center gap-1.5">
-                  <Award size={16} className="text-primary" />
+            <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4">
+              <div className="space-y-1 border-b border-slate-200 pb-3">
+                <h3 className="text-xs font-bold text-navy-internity uppercase tracking-[0.03em] flex items-center gap-1.5">
+                  <Award size={16} className="text-teal-internity" />
                   Distribusi Penempatan Siswa Magang Per Jurusan
                 </h3>
               </div>
@@ -287,10 +283,10 @@ function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
           )}
 
           {trend.length > 0 && (
-            <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
-              <div className="space-y-1 border-b border-border pb-3">
-                <h3 className="text-xs font-bold text-navy uppercase tracking-[0.03em] flex items-center gap-1.5">
-                  <TrendingUp size={16} className="text-primary" />
+            <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4">
+              <div className="space-y-1 border-b border-slate-200 pb-3">
+                <h3 className="text-xs font-bold text-navy-internity uppercase tracking-[0.03em] flex items-center gap-1.5">
+                  <TrendingUp size={16} className="text-teal-internity" />
                   Tren Kehadiran (7 Hari Terakhir)
                 </h3>
               </div>
@@ -313,17 +309,17 @@ function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
           )}
         </div>
         
-        <div className="xl:col-span-1 bg-white border border-border rounded-lg p-5 shadow-sm space-y-4 flex flex-col">
-          <div className="space-y-1 border-b border-border pb-3">
-            <h3 className="text-xs font-bold text-navy uppercase tracking-[0.03em] flex items-center gap-1.5">
-              <Clock size={16} className="text-primary" />
+        <div className="xl:col-span-1 bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4 flex flex-col">
+          <div className="space-y-1 border-b border-slate-200 pb-3">
+            <h3 className="text-xs font-bold text-navy-internity uppercase tracking-[0.03em] flex items-center gap-1.5">
+              <Clock size={16} className="text-teal-internity" />
               Aktivitas Terbaru
             </h3>
           </div>
           <div className="flex-1 overflow-x-auto">
             <Table className="min-w-62.5">
               <TableHeader className="w-auto">
-                <TableRow className="bg-bg/50">
+                <TableRow className="bg-slate-50/50">
                   <TableHead className="w-auto">Nama Siswa</TableHead>
                   <TableHead className="w-auto">Aktivitas</TableHead>
                   <TableHead className="w-auto">Waktu</TableHead>
@@ -332,14 +328,14 @@ function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
               <TableBody>
                 {activities.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={3} className="text-center text-text-muted">Belum ada aktivitas terbaru</TableCell>
+                    <TableCell colSpan={3} className="text-center text-slate-500">Belum ada aktivitas terbaru</TableCell>
                   </TableRow>
                 ) : (
                   activities.map((act, i) => (
                     <TableRow key={i}>
                       <TableCell className="font-semibold">{act.user}</TableCell>
                       <TableCell className="text-text">{act.action}</TableCell>
-                      <TableCell className="text-xs text-text-muted">{act.time}</TableCell>
+                      <TableCell className="text-xs text-slate-500">{act.time}</TableCell>
                     </TableRow>
                   ))
                 )}
@@ -399,10 +395,10 @@ function CompanyAnalyticsPanel({ data, primaryRole }: { data: CompanyDashboardDa
       
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {trend.length > 0 && (
-          <div className="xl:col-span-2 bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
-            <div className="space-y-1 border-b border-border pb-3">
-              <h3 className="text-sm font-bold text-navy flex items-center gap-1.5">
-                <TrendingUp size={18} className="text-primary" />
+          <div className="xl:col-span-2 bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4">
+            <div className="space-y-1 border-b border-slate-200 pb-3">
+              <h3 className="text-sm font-bold text-navy-internity flex items-center gap-1.5">
+                <TrendingUp size={18} className="text-teal-internity" />
                 Tren Absensi Siswa (7 Hari Terakhir)
               </h3>
             </div>
@@ -426,17 +422,17 @@ function CompanyAnalyticsPanel({ data, primaryRole }: { data: CompanyDashboardDa
           </div>
         )}
 
-        <div className="xl:col-span-1 bg-white border border-border rounded-lg p-5 shadow-sm space-y-4 flex flex-col">
-          <div className="space-y-1 border-b border-border pb-3">
-            <h3 className="text-sm font-bold text-navy flex items-center gap-1.5">
-              <Clock size={18} className="text-primary" />
+        <div className="xl:col-span-1 bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4 flex flex-col">
+          <div className="space-y-1 border-b border-slate-200 pb-3">
+            <h3 className="text-sm font-bold text-navy-internity flex items-center gap-1.5">
+              <Clock size={18} className="text-teal-internity" />
               Menunggu Validasi
             </h3>
           </div>
           <div className="flex-1 overflow-x-auto">
             <Table className="min-w-62.5">
               <TableHeader className="w-auto">
-                <TableRow className="bg-bg/50">
+                <TableRow className="bg-slate-50/50">
                   <TableHead className="w-auto">Nama Siswa</TableHead>
                   <TableHead className="w-auto">Status</TableHead>
                   <TableHead className="w-auto">Waktu</TableHead>
@@ -445,14 +441,14 @@ function CompanyAnalyticsPanel({ data, primaryRole }: { data: CompanyDashboardDa
               <TableBody>
                 {(!data.recent_activities || data.recent_activities.length === 0) ? (
                   <TableRow>
-                    <TableCell colSpan={3} className="text-center text-text-muted">Tidak ada aktivitas menunggu validasi</TableCell>
+                    <TableCell colSpan={3} className="text-center text-slate-500">Tidak ada aktivitas menunggu validasi</TableCell>
                   </TableRow>
                 ) : (
                   data.recent_activities.map((act, i) => (
                     <TableRow key={i}>
                       <TableCell className="font-semibold">{act.user}</TableCell>
                       <TableCell className="text-text">{act.action}</TableCell>
-                      <TableCell className="text-xs text-text-muted">{act.time}</TableCell>
+                      <TableCell className="text-xs text-slate-500">{act.time}</TableCell>
                     </TableRow>
                   ))
                 )}
@@ -498,8 +494,8 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
           <div className="space-y-3">
             {studentsList.length > 1 && (
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold text-navy uppercase tracking-wider">
-                  Ringkasan Statistik Activity PKL: <span className="text-primary font-bold">{activeStudent.student_name}</span>
+                <h3 className="text-xs font-bold text-navy-internity uppercase tracking-wider">
+                  Ringkasan Statistik Activity PKL: <span className="text-teal-internity font-bold">{activeStudent.student_name}</span>
                 </h3>
               </div>
             )}
@@ -533,15 +529,15 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
         )}
         
         {studentsList.length > 1 && (
-          <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
-            <div className="flex items-center gap-2 border-b border-bg pb-3">
-              <TrendingUp size={18} className="text-primary" />
-              <h3 className="text-sm font-bold text-navy">Rekapitulasi Perbandingan Anak Anda</h3>
+          <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4">
+            <div className="flex items-center gap-2 border-b border-slate-50 pb-3">
+              <TrendingUp size={18} className="text-teal-internity" />
+              <h3 className="text-sm font-bold text-navy-internity">Rekapitulasi Perbandingan Anak Anda</h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm border-collapse">
                 <thead className="w-auto">
-                  <tr className="border-b border-bg text-[10px] text-text-muted font-bold uppercase tracking-wider">
+                  <tr className="border-b border-slate-50 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
                     <th className="py-2.5 pr-4">Nama Anak</th>
                     <th className="py-2.5 px-4">Penempatan PKL</th>
                     <th className="py-2.5 px-4 text-center">Hadir Tepat Waktu</th>
@@ -550,7 +546,7 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
                     <th className="py-2.5 pl-4 text-center">Jurnal Disetujui</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-bg text-navy">
+                <tbody className="divide-y divide-slate-50 text-navy-internity">
                   {studentsList.map((childData, idx) => {
                     const att = childData.attendance_summary || { present: 0, late: 0, sick: 0, permission: 0, alfa: 0 };
                     const jour = childData.journal_summary || { total_submitted: 0, approved: 0, pending: 0, rejected: 0 };
@@ -568,13 +564,13 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
                     }
 
                     return (
-                      <tr key={childData.student_name + idx} className="hover:bg-bg/20 transition-colors cursor-pointer" onClick={() => setSelectedChildIndex(idx)}>
-                        <td className="py-3 pr-4 font-bold text-navy">{childData.student_name}</td>
+                      <tr key={childData.student_name + idx} className="hover:bg-slate-50/20 transition-colors cursor-pointer" onClick={() => setSelectedChildIndex(idx)}>
+                        <td className="py-3 pr-4 font-bold text-navy-internity">{childData.student_name}</td>
                         <td className="py-3 px-4 font-semibold text-text">{placementLabel}</td>
-                        <td className="py-3 px-4 font-bold text-center text-teal">{att.present} Hari</td>
-                        <td className="py-3 px-4 font-bold text-center text-amber">{att.late} Hari</td>
+                        <td className="py-3 px-4 font-bold text-center text-teal-internity">{att.present} Hari</td>
+                        <td className="py-3 px-4 font-bold text-center text-amber-500">{att.late} Hari</td>
                         <td className="py-3 px-4 font-bold text-center text-indigo">{(att.sick ?? 0) + (att.permission ?? 0)} Hari</td>
-                        <td className="py-3 pl-4 font-bold text-center text-primary">{jour.approved} / {jour.total_submitted}</td>
+                        <td className="py-3 pl-4 font-bold text-center text-teal-internity">{jour.approved} / {jour.total_submitted}</td>
                       </tr>
                     );
                   })}
@@ -638,64 +634,64 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {hasPlacement && (
-          <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
-            <div className="space-y-1 border-b border-border pb-3">
-              <h3 className="text-sm font-bold text-navy flex items-center gap-1.5">
-                <Building2 size={18} className="text-primary" />
+          <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4">
+            <div className="space-y-1 border-b border-slate-200 pb-3">
+              <h3 className="text-sm font-bold text-navy-internity flex items-center gap-1.5">
+                <Building2 size={18} className="text-teal-internity" />
                 Informasi Penempatan Magang
               </h3>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <p className="text-xs text-text-muted mb-1 uppercase font-semibold">{getPlacementLabel()}</p>
-                <p className="font-semibold text-navy">{getPlacementName()}</p>
+                <p className="text-xs text-slate-500 mb-1 uppercase font-semibold">{getPlacementLabel()}</p>
+                <p className="font-semibold text-navy-internity">{getPlacementName()}</p>
               </div>
               <div>
-                <p className="text-xs text-text-muted mb-1 uppercase font-semibold">Lokasi / Cabang</p>
-                <p className="font-semibold text-navy">{getPlacementBranch()}</p>
+                <p className="text-xs text-slate-500 mb-1 uppercase font-semibold">Lokasi / Cabang</p>
+                <p className="font-semibold text-navy-internity">{getPlacementBranch()}</p>
               </div>
               <div>
-                <p className="text-xs text-text-muted mb-1 uppercase font-semibold">Tanggal Mulai</p>
-                <p className="font-semibold text-navy">{studentData.placement?.start_date}</p>
+                <p className="text-xs text-slate-500 mb-1 uppercase font-semibold">Tanggal Mulai</p>
+                <p className="font-semibold text-navy-internity">{studentData.placement?.start_date}</p>
               </div>
               <div>
-                <p className="text-xs text-text-muted mb-1 uppercase font-semibold">Tanggal Berakhir</p>
-                <p className="font-semibold text-navy">{studentData.placement?.end_date}</p>
+                <p className="text-xs text-slate-500 mb-1 uppercase font-semibold">Tanggal Berakhir</p>
+                <p className="font-semibold text-navy-internity">{studentData.placement?.end_date}</p>
               </div>
             </div>
           </div>
         )}
 
         {hasPlacement && (
-          <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4 flex flex-col">
-            <h3 className="text-sm font-bold text-navy flex items-center gap-1.5 border-b border-border pb-3">
-              <CalendarCheck size={18} className="text-primary" />
+          <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4 flex flex-col">
+            <h3 className="text-sm font-bold text-navy-internity flex items-center gap-1.5 border-b border-slate-200 pb-3">
+              <CalendarCheck size={18} className="text-teal-internity" />
               Status Hari Ini
             </h3>
             {isLoadingToday ? (
-              <div className="flex-1 flex justify-center items-center"><RefreshCw className="animate-spin text-text-muted" /></div>
+              <div className="flex-1 flex justify-center items-center"><RefreshCw className="animate-spin text-slate-500" /></div>
             ) : (
               <div className="space-y-3 text-sm flex-1">
-                <div className="flex justify-between border-b border-border pb-2">
-                  <span className="text-text-muted">Tipe Penempatan</span>
-                  <span className="font-medium text-navy">
+                <div className="flex justify-between border-b border-slate-200 pb-2">
+                  <span className="text-slate-500">Tipe Penempatan</span>
+                  <span className="font-medium text-navy-internity">
                     {translatePlacementType(studentData.placement?.placement_type || todayData?.placement_type)}
                   </span>
                 </div>
-                <div className="flex justify-between border-b border-border pb-2">
-                  <span className="text-text-muted">Jam Masuk</span>
-                  <span className="font-medium text-navy">{todayData?.work_schedule?.work_start_time || "-"}</span>
+                <div className="flex justify-between border-b border-slate-200 pb-2">
+                  <span className="text-slate-500">Jam Masuk</span>
+                  <span className="font-medium text-navy-internity">{todayData?.work_schedule?.work_start_time || "-"}</span>
                 </div>
-                <div className="flex justify-between border-b border-border pb-2">
-                  <span className="text-text-muted">Jam Pulang</span>
-                  <span className="font-medium text-navy">{todayData?.work_schedule?.work_end_time || "-"}</span>
+                <div className="flex justify-between border-b border-slate-200 pb-2">
+                  <span className="text-slate-500">Jam Pulang</span>
+                  <span className="font-medium text-navy-internity">{todayData?.work_schedule?.work_end_time || "-"}</span>
                 </div>
-                <div className="flex justify-between border-b border-border pb-2">
-                  <span className="text-text-muted">Toleransi Terlambat</span>
-                  <span className="font-medium text-warning font-mono">{todayData?.work_schedule?.late_after || "-"}</span>
+                <div className="flex justify-between border-b border-slate-200 pb-2">
+                  <span className="text-slate-500">Toleransi Terlambat</span>
+                  <span className="font-medium text-amber-500 font-mono">{todayData?.work_schedule?.late_after || "-"}</span>
                 </div>
                 <div className="flex justify-between pt-2">
-                  <span className="text-text-muted">Status Anda</span>
+                  <span className="text-slate-500">Status Anda</span>
                   {isCheckedOut ? (
                     <Badge variant="success">Selesai</Badge>
                   ) : isCheckedIn ? (
@@ -715,16 +711,16 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Link href="/dashboard/student/attendance" className="bg-primary hover:bg-primary-hover text-white rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm">
+        <Link href="/dashboard/student/attendance" className="bg-teal-internity hover:bg-teal-hover-internity text-white rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm">
           <Camera size={24} />
           <span className="font-semibold text-sm">Absen Hari Ini</span>
         </Link>
-        <Link href="/dashboard/general/attendances" className="bg-white border border-border hover:bg-bg rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy">
-          <IconClipboardList size={24} className="text-primary" />
+        <Link href="/dashboard/general/attendances" className="bg-white border border-slate-200 hover:bg-slate-50 rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy-internity">
+          <IconClipboardList size={24} className="text-teal-internity" />
           <span className="font-semibold text-sm">Riwayat Absen</span>
         </Link>
-        <Link href="/dashboard/general/journals/create" className="bg-white border border-border hover:bg-bg rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy">
-          <PenTool size={24} className="text-primary" />
+        <Link href="/dashboard/general/journals/create" className="bg-white border border-slate-200 hover:bg-slate-50 rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy-internity">
+          <PenTool size={24} className="text-teal-internity" />
           <span className="font-semibold text-sm">Tulis Jurnal Sekarang</span>
         </Link>
       </div>

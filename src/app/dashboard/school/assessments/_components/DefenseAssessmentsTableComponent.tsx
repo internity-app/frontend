@@ -39,19 +39,19 @@ export function DefenseAssessmentsTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
+            <TableCell colSpan={5} className="text-center py-8 text-slate-500 text-xs">
               Memuat data penilaian sekolah...
             </TableCell>
           </TableRow>
         ) : error ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={5} className="text-center py-8 text-red-600 text-xs font-medium">
               {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : assessments.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
+            <TableCell colSpan={5} className="text-center py-8 text-slate-500 text-xs">
               Belum ada penilaian sekolah yang dibuat.
             </TableCell>
           </TableRow>
@@ -69,30 +69,30 @@ export function DefenseAssessmentsTableComponent({
 
             return (
               <TableRow key={item.id}>
-                <TableCell className="font-bold text-navy">
+                <TableCell className="font-bold text-navy-internity">
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-full bg-teal/10 text-teal shrink-0">
+                    <div className="p-1.5 rounded-full bg-teal-internity/10 text-teal-internity shrink-0">
                       <User size={16} />
                     </div>
                     <div>
                       <span>{String(studentName)}</span>
-                      <span className="block text-xs font-mono font-normal text-text-muted">
+                      <span className="block text-xs font-mono font-normal text-slate-500">
                         NIS: {String(studentNis)}
                       </span>
                       {classNameStr && classNameStr !== "-" && (
-                        <span className="block text-xs font-normal text-text-muted">
+                        <span className="block text-xs font-normal text-slate-500">
                           Kelas: {classNameStr}
                         </span>
                       )}
                       {majorNameStr && majorNameStr !== "-" && (
-                        <span className="block text-xs font-normal text-text-muted">
+                        <span className="block text-xs font-normal text-slate-500">
                           Jurusan: {majorNameStr}
                         </span>
                       )}
                     </div>
                   </div>
                 </TableCell>
-                <TableCell className="text-xs text-text-muted font-medium">
+                <TableCell className="text-xs text-slate-500 font-medium">
                   {String(templateName)}
                 </TableCell>
                 <TableCell className="text-xs">
@@ -100,7 +100,7 @@ export function DefenseAssessmentsTableComponent({
                     Skor: {Number(item.total_score || 0).toFixed(1)} / 100
                   </Badge>
                 </TableCell>
-                <TableCell className="text-xs text-text-muted">
+                <TableCell className="text-xs text-slate-500">
                   {formattedDate}
                 </TableCell>
                 <TableCell className="text-xs">
@@ -112,7 +112,7 @@ export function DefenseAssessmentsTableComponent({
                       title="Lihat Detail"
                       className="cursor-pointer"
                     >
-                      <Eye size={14} className="text-blue" />
+                      <Eye size={14} className="text-blue-700" />
                     </Button>
                     {canUpdate && onEdit && (
                       <Button
@@ -122,7 +122,7 @@ export function DefenseAssessmentsTableComponent({
                         title="Ubah Penilaian"
                         className="cursor-pointer"
                       >
-                        <Edit2 size={13} className="text-amber" />
+                        <Edit2 size={13} className="text-amber-500" />
                       </Button>
                     )}
                   </div>

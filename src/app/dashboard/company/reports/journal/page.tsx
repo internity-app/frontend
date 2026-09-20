@@ -185,7 +185,7 @@ export default function CompanyJournalReportPage() {
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div>
-              <label className="text-xs font-semibold text-text-muted mb-1 block">Tahun Ajaran</label>
+              <label className="text-xs font-semibold text-slate-500 mb-1 block">Tahun Ajaran</label>
               <Select
                 value={effectiveYearId}
                 onChange={(e) => handleYearChange(e.target.value)}
@@ -195,7 +195,7 @@ export default function CompanyJournalReportPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-text-muted mb-1 block">Periode PKL</label>
+              <label className="text-xs font-semibold text-slate-500 mb-1 block">Periode PKL</label>
               <Select
                 value={effectivePeriodId}
                 onChange={(e) => setSelectedPeriodId(e.target.value)}
@@ -205,7 +205,7 @@ export default function CompanyJournalReportPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-text-muted mb-1 block">Status Jurnal</label>
+              <label className="text-xs font-semibold text-slate-500 mb-1 block">Status Jurnal</label>
               <Select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
@@ -214,7 +214,7 @@ export default function CompanyJournalReportPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-text-muted mb-1 block">Dari Tanggal</label>
+              <label className="text-xs font-semibold text-slate-500 mb-1 block">Dari Tanggal</label>
               <Input
                 type="date"
                 value={startDate}
@@ -223,7 +223,7 @@ export default function CompanyJournalReportPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-text-muted mb-1 block">Sampai Tanggal</label>
+              <label className="text-xs font-semibold text-slate-500 mb-1 block">Sampai Tanggal</label>
               <Input
                 type="date"
                 value={endDate}
@@ -242,7 +242,7 @@ export default function CompanyJournalReportPage() {
         </FilterContainer>
 
         {/* Table Card */}
-        <div className="overflow-hidden border border-border rounded-sm bg-white shadow-sm">
+        <div className="overflow-hidden border border-slate-200 rounded-sm bg-white shadow-sm">
           <Table>
             <TableHeader className="w-auto">
               <TableRow>
@@ -257,22 +257,22 @@ export default function CompanyJournalReportPage() {
             <TableBody>
               {isLoadingReports ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-10 text-xs text-text-muted">
+                  <TableCell colSpan={6} className="text-center py-10 text-xs text-slate-500">
                     <div className="flex items-center justify-center gap-2">
-                      <RefreshCw size={16} className="animate-spin text-teal" />
+                      <RefreshCw size={16} className="animate-spin text-teal-internity" />
                       <span>Memuat data laporan jurnal...</span>
                     </div>
                   </TableCell>
                 </TableRow>
               ) : reportsError ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-8 text-danger text-xs font-medium">
+                  <TableCell colSpan={6} className="text-center py-8 text-red-600 text-xs font-medium">
                     Gagal memuat data laporan jurnal. Pastikan akun memiliki izin akses.
                   </TableCell>
                 </TableRow>
               ) : reports.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-10 text-text-muted text-xs">
+                  <TableCell colSpan={6} className="text-center py-10 text-slate-500 text-xs">
                     Tidak ada catatan jurnal kegiatan siswa untuk filter yang dipilih.
                   </TableCell>
                 </TableRow>
@@ -281,35 +281,35 @@ export default function CompanyJournalReportPage() {
                   return (
                     <TableRow
                       key={row.id || index}
-                      className="hover:bg-bg/50 cursor-pointer"
+                      className="hover:bg-slate-50/50 cursor-pointer"
                       onClick={() => setSelectedReport(row)}
                     >
-                      <TableCell className="text-center text-xs text-text-muted font-mono">
+                      <TableCell className="text-center text-xs text-slate-500 font-mono">
                         {(page - 1) * perPage + index + 1}
                       </TableCell>
                       <TableCell className="text-xs">
-                        <p className="font-bold text-navy">{formatDate(row.report_date)}</p>
+                        <p className="font-bold text-navy-internity">{formatDate(row.report_date)}</p>
                         {Boolean(row.start_time || row.end_time) && (
-                          <p className="text-[11px] text-text-muted font-mono">
+                          <p className="text-[11px] text-slate-500 font-mono">
                             {row.start_time ? row.start_time.slice(0, 5) : "-"} - {row.end_time ? row.end_time.slice(0, 5) : "-"}
                           </p>
                         )}
                       </TableCell>
                       <TableCell>
                         <div className="space-y-0.5">
-                          <p className="text-xs font-bold text-navy">{row.student_name || "Siswa PKL"}</p>
-                          <p className="text-[11px] text-text-muted font-mono">NIS: {row.nis || "-"}</p>
-                          {row.class_name && <p className="text-[11px] text-text-muted">Kelas: {row.class_name}</p>}
-                          {row.major_name && <p className="text-[11px] text-text-muted">Jurusan: {row.major_name}</p>}
+                          <p className="text-xs font-bold text-navy-internity">{row.student_name || "Siswa PKL"}</p>
+                          <p className="text-[11px] text-slate-500 font-mono">NIS: {row.nis || "-"}</p>
+                          {row.class_name && <p className="text-[11px] text-slate-500">Kelas: {row.class_name}</p>}
+                          {row.major_name && <p className="text-[11px] text-slate-500">Jurusan: {row.major_name}</p>}
                         </div>
                       </TableCell>
                       <TableCell>
-                        <p className="text-xs text-navy line-clamp-2 leading-relaxed">
+                        <p className="text-xs text-navy-internity line-clamp-2 leading-relaxed">
                           {row.work_description || "-"}
                         </p>
                         {Boolean(row.tools || row.skills) && (
-                          <p className="text-[11px] text-text-muted mt-0.5 line-clamp-1">
-                            <span className="font-medium text-navy">Alat/Keterampilan:</span>{" "}
+                          <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
+                            <span className="font-medium text-navy-internity">Alat/Keterampilan:</span>{" "}
                             {[row.tools, row.skills].filter(Boolean).join(" • ")}
                           </p>
                         )}
@@ -325,7 +325,7 @@ export default function CompanyJournalReportPage() {
                             e.stopPropagation();
                             setSelectedReport(row);
                           }}
-                          className="p-1.5 text-blue hover:bg-blue/10 rounded-sm cursor-pointer"
+                          className="p-1.5 text-blue-700 hover:bg-blue-700/10 rounded-sm cursor-pointer"
                           title="Lihat Detail Jurnal"
                         >
                           <Eye size={15} />
@@ -360,10 +360,10 @@ export default function CompanyJournalReportPage() {
           >
             <div className="space-y-4 text-xs pt-1">
               {/* Header Box */}
-              <div className="p-3 bg-bg border border-border rounded-sm flex items-center justify-between">
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-sm flex items-center justify-between">
                 <div>
-                  <h4 className="text-sm font-bold text-navy">{selectedReport.student_name || "Siswa PKL"}</h4>
-                  <p className="text-text-muted font-mono">
+                  <h4 className="text-sm font-bold text-navy-internity">{selectedReport.student_name || "Siswa PKL"}</h4>
+                  <p className="text-slate-500 font-mono">
                     NIS: {selectedReport.nis || "-"} • {selectedReport.class_name || "-"} ({selectedReport.major_name || "-"})
                   </p>
                 </div>
@@ -371,63 +371,63 @@ export default function CompanyJournalReportPage() {
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="p-2.5 bg-white border border-border rounded-sm">
-                  <span className="text-text-muted block text-[11px]">Tanggal Kegiatan:</span>
-                  <span className="font-bold text-navy">{formatDate(selectedReport.report_date)}</span>
+                <div className="p-2.5 bg-white border border-slate-200 rounded-sm">
+                  <span className="text-slate-500 block text-[11px]">Tanggal Kegiatan:</span>
+                  <span className="font-bold text-navy-internity">{formatDate(selectedReport.report_date)}</span>
                 </div>
-                <div className="p-2.5 bg-white border border-border rounded-sm">
-                  <span className="text-text-muted block text-[11px]">Jam Kerja:</span>
-                  <span className="font-bold text-navy font-mono">
+                <div className="p-2.5 bg-white border border-slate-200 rounded-sm">
+                  <span className="text-slate-500 block text-[11px]">Jam Kerja:</span>
+                  <span className="font-bold text-navy-internity font-mono">
                     {selectedReport.start_time ? selectedReport.start_time.slice(0, 5) : "-"} - {selectedReport.end_time ? selectedReport.end_time.slice(0, 5) : "-"}
                   </span>
                 </div>
               </div>
 
-              <div className="p-3 bg-white border border-border rounded-sm space-y-1">
-                <span className="font-bold text-navy block uppercase text-[11px] tracking-wider">
+              <div className="p-3 bg-white border border-slate-200 rounded-sm space-y-1">
+                <span className="font-bold text-navy-internity block uppercase text-[11px] tracking-wider">
                   Deskripsi Pekerjaan:
                 </span>
-                <p className="text-navy whitespace-pre-wrap leading-relaxed">
+                <p className="text-navy-internity whitespace-pre-wrap leading-relaxed">
                   {selectedReport.work_description || "-"}
                 </p>
               </div>
 
               {Boolean(selectedReport.tools || selectedReport.skills) && (
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-2.5 bg-white border border-border rounded-sm space-y-1">
-                    <span className="font-bold text-navy block text-[11px]">Peralatan Digunakan:</span>
-                    <p className="text-navy">{selectedReport.tools || "-"}</p>
+                  <div className="p-2.5 bg-white border border-slate-200 rounded-sm space-y-1">
+                    <span className="font-bold text-navy-internity block text-[11px]">Peralatan Digunakan:</span>
+                    <p className="text-navy-internity">{selectedReport.tools || "-"}</p>
                   </div>
-                  <div className="p-2.5 bg-white border border-border rounded-sm space-y-1">
-                    <span className="font-bold text-navy block text-[11px]">Keahlian/Keterampilan:</span>
-                    <p className="text-navy">{selectedReport.skills || "-"}</p>
+                  <div className="p-2.5 bg-white border border-slate-200 rounded-sm space-y-1">
+                    <span className="font-bold text-navy-internity block text-[11px]">Keahlian/Keterampilan:</span>
+                    <p className="text-navy-internity">{selectedReport.skills || "-"}</p>
                   </div>
                 </div>
               )}
 
               {Boolean(selectedReport.obstacles || selectedReport.solutions) && (
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-2.5 bg-white border border-border rounded-sm space-y-1">
-                    <span className="font-bold text-danger block text-[11px]">Kendala:</span>
-                    <p className="text-navy">{selectedReport.obstacles || "-"}</p>
+                  <div className="p-2.5 bg-white border border-slate-200 rounded-sm space-y-1">
+                    <span className="font-bold text-red-600 block text-[11px]">Kendala:</span>
+                    <p className="text-navy-internity">{selectedReport.obstacles || "-"}</p>
                   </div>
-                  <div className="p-2.5 bg-white border border-border rounded-sm space-y-1">
+                  <div className="p-2.5 bg-white border border-slate-200 rounded-sm space-y-1">
                     <span className="font-bold text-emerald-700 block text-[11px]">Solusi:</span>
-                    <p className="text-navy">{selectedReport.solutions || "-"}</p>
+                    <p className="text-navy-internity">{selectedReport.solutions || "-"}</p>
                   </div>
                 </div>
               )}
 
               {selectedReport.feedback && (
-                <div className="p-3 bg-blue-50/50 border border-blue/20 rounded-sm space-y-1">
-                  <span className="font-bold text-blue block text-[11px]">Catatan / Feedback Verifikator:</span>
-                  <p className="text-navy">{selectedReport.feedback}</p>
+                <div className="p-3 bg-blue-50/50 border border-blue-700/20 rounded-sm space-y-1">
+                  <span className="font-bold text-blue-700 block text-[11px]">Catatan / Feedback Verifikator:</span>
+                  <p className="text-navy-internity">{selectedReport.feedback}</p>
                 </div>
               )}
 
               {selectedReport.attachments && selectedReport.attachments.length > 0 && (
-                <div className="p-3 bg-bg border border-border rounded-sm space-y-2">
-                  <span className="font-bold text-navy block text-[11px]">Dokumentasi / Lampiran:</span>
+                <div className="p-3 bg-slate-50 border border-slate-200 rounded-sm space-y-2">
+                  <span className="font-bold text-navy-internity block text-[11px]">Dokumentasi / Lampiran:</span>
                   <div className="flex flex-wrap gap-2">
                     {selectedReport.attachments.map((att) => (
                       <a
@@ -435,7 +435,7 @@ export default function CompanyJournalReportPage() {
                         href={getStorageUrl(att.file_path)}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm bg-white border border-border text-teal hover:bg-bg transition text-xs font-medium"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm bg-white border border-slate-200 text-teal-internity hover:bg-slate-50 transition text-xs font-medium"
                       >
                         <Paperclip size={13} />
                         <span className="truncate max-w-48">{att.file_name || "Lampiran"}</span>
@@ -445,7 +445,7 @@ export default function CompanyJournalReportPage() {
                 </div>
               )}
 
-              <div className="flex justify-end pt-2 border-t border-border">
+              <div className="flex justify-end pt-2 border-t border-slate-200">
                 <Button variant="outline" size="sm" onClick={() => setSelectedReport(null)}>
                   Tutup
                 </Button>

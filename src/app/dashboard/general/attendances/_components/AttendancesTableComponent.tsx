@@ -63,7 +63,7 @@ export function AttendancesTableComponent({
   };
 
   const getVerificationStatusBadge = (status?: string | null) => {
-    if (!status) return <span className="text-xs text-text-muted font-mono">-</span>;
+    if (!status) return <span className="text-xs text-slate-500 font-mono">-</span>;
     if (status === "Approved") return <Badge variant="success">Disetujui</Badge>;
     if (status === "Rejected") return <Badge variant="danger">Ditolak</Badge>;
     return <Badge variant="warning">Pending</Badge>;
@@ -88,7 +88,7 @@ export function AttendancesTableComponent({
       <TableBody>
         {error ? (
           <TableRow>
-            <TableCell colSpan={colSpanCount} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={colSpanCount} className="text-center py-8 text-red-600 text-xs font-medium">
               {"response" in error && (error as AxiosError<ApiErrorResponse>).response?.data?.message
                 ? (error as AxiosError<ApiErrorResponse>).response?.data?.message
                 : error.message || "Gagal memuat data presensi."}
@@ -97,17 +97,17 @@ export function AttendancesTableComponent({
         ) : isLoading ? (
           <TableRow>
             <TableCell colSpan={colSpanCount} className="h-36 text-center">
-              <div className="flex flex-col items-center justify-center text-text-muted space-y-2">
-                <Loader2 className="h-6 w-6 animate-spin text-primary" />
+              <div className="flex flex-col items-center justify-center text-slate-500 space-y-2">
+                <Loader2 className="h-6 w-6 animate-spin text-teal-internity" />
                 <span className="text-xs">Memuat data presensi...</span>
               </div>
             </TableCell>
           </TableRow>
         ) : attendances.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={colSpanCount} className="py-16 text-center text-text-muted italic text-sm font-medium">
+            <TableCell colSpan={colSpanCount} className="py-16 text-center text-slate-500 italic text-sm font-medium">
               <div className="flex flex-col items-center justify-center space-y-2">
-                <Clock size={28} className="text-text-muted/60" />
+                <Clock size={28} className="text-slate-500/60" />
                 <span>Belum ada riwayat data presensi.</span>
               </div>
             </TableCell>
@@ -139,32 +139,32 @@ export function AttendancesTableComponent({
 
             return (
               <TableRow key={att.id}>
-                <TableCell className="text-center font-mono font-medium text-text-muted text-sm">
+                <TableCell className="text-center font-mono font-medium text-slate-500 text-sm">
                   {rowNumber}
                 </TableCell>
 
                 {!isStudent && (
                   <TableCell>
                     <div className="min-w-0 space-y-0.5">
-                      <span className="font-bold text-navy block truncate max-w-52 text-sm">
+                      <span className="font-bold text-navy-internity block truncate max-w-52 text-sm">
                         {studentName}
                       </span>
-                      <span className="text-xs text-text-muted block font-mono">
+                      <span className="text-xs text-slate-500 block font-mono">
                         NIS: {studentNis}
                       </span>
                       {majorClassName && majorClassName !== "-" && (
-                        <span className="text-xs text-text-muted block">
+                        <span className="text-xs text-slate-500 block">
                           Kelas: {majorClassName}
                         </span>
                       )}
                       {student?.class?.major?.name && (
-                        <span className="text-xs text-text-muted block">
+                        <span className="text-xs text-slate-500 block">
                           Jurusan: {student.class.major.name}
                         </span>
                       )}
                       {companyName && (
                         <span className="text-[11px] text-slate-500 block truncate max-w-52 pt-0.5" title={companyBranchName || companyName}>
-                          <Building size={11} className="inline mr-1 text-primary shrink-0" />
+                          <Building size={11} className="inline mr-1 text-teal-internity shrink-0" />
                           {companyBranchName || companyName}
                         </span>
                       )}
@@ -174,12 +174,12 @@ export function AttendancesTableComponent({
 
                 <TableCell>
                   <div className="space-y-1">
-                    <span className="font-mono text-sm text-navy block font-semibold whitespace-nowrap">
+                    <span className="font-mono text-sm text-navy-internity block font-semibold whitespace-nowrap">
                       {formatDate(att.attendance_date || att.created_at)}
                     </span>
                     <div className="flex flex-wrap items-center gap-1">
                       <Badge variant="neutral" className="text-[11px] px-1.5 py-0.5">
-                        <MapPin size={10} className="mr-1 text-teal" />
+                        <MapPin size={10} className="mr-1 text-teal-internity" />
                         {att.attendance_location}
                       </Badge>
                       {att.is_inside_geofence !== null && att.is_inside_geofence !== undefined && (
@@ -191,7 +191,7 @@ export function AttendancesTableComponent({
                         </Badge>
                       )}
                       {att.distance_meter !== null && att.distance_meter !== undefined && (
-                        <span className="text-[10px] text-text-muted font-mono">{att.distance_meter}m</span>
+                        <span className="text-[10px] text-slate-500 font-mono">{att.distance_meter}m</span>
                       )}
                     </div>
                   </div>
@@ -200,7 +200,7 @@ export function AttendancesTableComponent({
                 {/* Check-In Column */}
                 <TableCell>
                   <div className="flex flex-col items-start gap-1.5">
-                    <span className="font-mono text-xs font-bold text-teal whitespace-nowrap">
+                    <span className="font-mono text-xs font-bold text-teal-internity whitespace-nowrap">
                       {formatTime(checkInTime)}
                     </span>
                     {checkInFileUrl && (
@@ -213,7 +213,7 @@ export function AttendancesTableComponent({
                       />
                     )}
                     {att.check_in_notes && (
-                      <p className="text-[11px] text-teal-900 bg-teal/10 p-1 rounded border border-teal/20 line-clamp-2 max-w-44" title={att.check_in_notes}>
+                      <p className="text-[11px] text-teal-internity-900 bg-teal-internity/10 p-1 rounded border border-teal-internity/20 whitespace-normal break-words max-w-64" title={att.check_in_notes}>
                         &quot;{att.check_in_notes}&quot;
                       </p>
                     )}
@@ -223,7 +223,7 @@ export function AttendancesTableComponent({
                 {/* Check-Out Column */}
                 <TableCell>
                   <div className="flex flex-col items-start gap-1.5">
-                    <span className="font-mono text-xs font-bold text-amber whitespace-nowrap">
+                    <span className="font-mono text-xs font-bold text-amber-500 whitespace-nowrap">
                       {checkOutTime ? formatTime(checkOutTime) : "Belum Out"}
                     </span>
                     {checkOutFileUrl && (
@@ -236,7 +236,7 @@ export function AttendancesTableComponent({
                       />
                     )}
                     {att.check_out_notes && (
-                      <p className="text-[11px] text-amber-900 bg-amber/10 p-1 rounded border border-amber/20 line-clamp-2 max-w-44" title={att.check_out_notes}>
+                      <p className="text-[11px] text-amber-500-900 bg-amber-500/10 p-1 rounded border border-amber-500/20 whitespace-normal break-words max-w-64" title={att.check_out_notes}>
                         &quot;{att.check_out_notes}&quot;
                       </p>
                     )}
@@ -247,7 +247,7 @@ export function AttendancesTableComponent({
                   <div className="flex flex-col items-start gap-1">
                     {getAttendanceStatusBadge(att.attendance_status)}
                     {att.is_mock_location && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-500-600">
                         <AlertTriangle size={11} /> Fake GPS
                       </span>
                     )}
@@ -258,12 +258,12 @@ export function AttendancesTableComponent({
                   <div className="flex flex-col items-start gap-1">
                     {getVerificationStatusBadge(att.verification_status)}
                     {att.is_overtime && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-internity">
                         <CheckCircle2 size={11} /> Lembur
                       </span>
                     )}
                     {att.notes && (
-                      <p className="text-[11px] text-text-muted italic line-clamp-1 max-w-36" title={att.notes}>
+                      <p className="text-[11px] text-slate-500 italic line-clamp-1 max-w-36" title={att.notes}>
                         {att.notes}
                       </p>
                     )}

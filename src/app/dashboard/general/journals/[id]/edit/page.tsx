@@ -22,7 +22,7 @@ export default function EditJournalPage({ params }: { params: Promise<{ id: stri
   if (isLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <Loader2 className="h-8 w-8 animate-spin text-teal-internity" />
       </div>
     );
   }
@@ -30,8 +30,8 @@ export default function EditJournalPage({ params }: { params: Promise<{ id: stri
   if (isError || !journalData) {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-4">
-        <AlertCircle size={36} className="text-danger" />
-        <p className="text-danger font-semibold">Data jurnal tidak ditemukan atau Anda tidak memiliki akses.</p>
+        <AlertCircle size={36} className="text-red-600" />
+        <p className="text-red-600 font-semibold">Data jurnal tidak ditemukan atau Anda tidak memiliki akses.</p>
         <Button variant="outline" onClick={() => router.push("/dashboard/general/journals")}>
           Kembali ke Daftar Jurnal
         </Button>
@@ -42,8 +42,8 @@ export default function EditJournalPage({ params }: { params: Promise<{ id: stri
   if (journalData.report_status === "Approved") {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-4">
-        <AlertCircle size={36} className="text-warning" />
-        <p className="text-navy font-semibold">Jurnal ini telah disetujui dan tidak dapat diubah lagi.</p>
+        <AlertCircle size={36} className="text-amber-500" />
+        <p className="text-navy-internity font-semibold">Jurnal ini telah disetujui dan tidak dapat diubah lagi.</p>
         <Button variant="outline" onClick={() => router.push("/dashboard/general/journals")}>
           Kembali ke Daftar Jurnal
         </Button>

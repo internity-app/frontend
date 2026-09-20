@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import { useState } from "react";
 import { ZoomIn, ZoomOut, RotateCcw, Download, FileText } from "lucide-react";
@@ -37,10 +38,10 @@ export default function FilePreviewModal({
     <Modal isOpen={isOpen} onClose={onClose} title={fileName} size="lg">
       <div className="space-y-4">
         {/* Controls Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-          <div className="flex items-center gap-2 text-xs text-text-muted">
-            <FileText size={14} className="text-teal" />
-            <span className="font-mono text-navy truncate max-w-xs">{fileName}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+          <div className="flex items-center gap-2 text-xs text-slate-500">
+            <FileText size={14} className="text-teal-internity" />
+            <span className="font-mono text-navy-internity truncate max-w-xs">{fileName}</span>
             {fileSize ? <span>({formatSize(fileSize)})</span> : null}
           </div>
 
@@ -48,7 +49,7 @@ export default function FilePreviewModal({
             <Button variant="outline" size="icon-sm" onClick={handleZoomOut} title="Perkecil">
               <ZoomOut size={14} />
             </Button>
-            <span className="font-mono text-xs text-navy w-12 text-center">
+            <span className="font-mono text-xs text-navy-internity w-12 text-center">
               {Math.round(scale * 100)}%
             </span>
             <Button variant="outline" size="icon-sm" onClick={handleZoomIn} title="Perbesar">
@@ -62,29 +63,28 @@ export default function FilePreviewModal({
               download={fileName}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center h-8 px-2.5 text-xs font-medium rounded-md border border-border bg-surface text-navy hover:bg-bg transition-colors"
+              className="inline-flex items-center justify-center h-8 px-2.5 text-xs font-medium rounded-md border border-slate-200 bg-white text-navy-internity hover:bg-slate-50 transition-colors"
               title="Unduh Berkas"
             >
-              <Download size={14} className="mr-1 text-teal" />
+              <Download size={14} className="mr-1 text-teal-internity" />
               Unduh
             </a>
           </div>
         </div>
 
         {/* Image Display Area */}
-        <div className="relative w-full min-h-[300px] max-h-[70vh] overflow-auto rounded-lg bg-bg border border-border flex items-center justify-center p-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={fileUrl}
-            alt={fileName}
-            style={{ transform: `scale(${scale})`, transition: "transform 0.15s ease-out" }}
-            className="max-w-full max-h-[60vh] object-contain rounded shadow-sm select-none"
-          />
+          <div className="relative w-full min-h-75 max-h-[70vh] overflow-auto rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center p-4">
+                    <Image fill unoptimized
+              src={fileUrl}
+              alt={fileName}
+              style={{ transform: `scale(${scale})`, transition: "transform 0.15s ease-out" }}
+              className="max-h-[60vh] object-contain shadow-sm cursor-grab active:cursor-grabbing origin-center"
+            />
         </div>
 
         {/* Footer */}
         <div className="flex justify-end pt-2">
-          <Button variant="solid" size="sm" onClick={onClose}>
+          <Button variant="teal-internity" size="sm" onClick={onClose}>
             Tutup
           </Button>
         </div>
@@ -92,3 +92,4 @@ export default function FilePreviewModal({
     </Modal>
   );
 }
+

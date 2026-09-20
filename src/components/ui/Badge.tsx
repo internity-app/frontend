@@ -8,11 +8,11 @@ interface BadgeProps {
 
 export default function Badge({ children, variant = "neutral", className = "" }: BadgeProps) {
   const styles = {
-    success: "bg-success/10 text-success border-success/20",
-    neutral: "bg-bg text-text-muted border-border",
-    danger: "bg-danger/10 text-danger border-danger/20",
-    warning: "bg-warning/10 text-warning border-warning/20",
-    info: "bg-info/10 text-info border-info/20",
+    success: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
+    neutral: "bg-slate-50 text-slate-500 border-slate-200",
+    danger: "bg-red-600/10 text-red-600 border-red-600/20",
+    warning: "bg-amber-500/10 text-amber-500 border-amber-500/20",
+    info: "bg-blue-700/10 text-blue-700 border-blue-700/20",
   };
 
   return (

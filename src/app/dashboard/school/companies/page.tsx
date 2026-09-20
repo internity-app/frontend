@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 
-import React, { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 import { useRouter, useSearchParams } from "next/navigation";
@@ -14,10 +14,9 @@ import Select from "@/components/ui/Select";
 import AlertModal from "@/components/ui/AlertModal";
 import Modal from "@/components/ui/Modal";
 import SearchInput from "@/components/ui/SearchInput";
-import StatCard from "@/components/ui/StatCard";
 import Badge from "@/components/ui/Badge";
 
-import { Building2, PlusCircle, BookmarkCheck, UserPlus } from "lucide-react";
+import { Building2, PlusCircle, UserPlus } from "lucide-react";
 import { CompaniesTableComponent } from "./_components/CompaniesTableComponent";
 const CompanyDetailModal = dynamic(() => import("./_components/CompanyDetailModal").then(mod => mod.CompanyDetailModal), { ssr: false });
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -136,8 +135,6 @@ export default function CompaniesPage() {
     }
   };
 
-  const activeCompaniesCount = companiesList.filter((c: Company) => c.partnership_status === "Active").length;
-
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
@@ -158,8 +155,8 @@ export default function CompaniesPage() {
           onClose={() => setQuotaModal({ isOpen: false, company: null, quota: 0 })}
           title="Update Kuota Penerimaan"
           size="md">
-          <div className="space-y-1.5 pb-2 text-sm text-text-muted">
-            Atur kapasitas kuota penempatan siswa PKL untuk <span className="font-semibold text-navy">{quotaModal.company?.name}</span>.
+          <div className="space-y-1.5 pb-2 text-sm text-slate-500">
+            Atur kapasitas kuota penempatan siswa PKL untuk <span className="font-semibold text-navy-internity">{quotaModal.company?.name}</span>.
           </div>
           <form onSubmit={handleSaveQuota} className="space-y-4">
             <Input
@@ -185,7 +182,7 @@ export default function CompaniesPage() {
               ))}
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
               <Button
                 type="button"
                 variant="outline"
@@ -197,7 +194,7 @@ export default function CompaniesPage() {
               </Button>
               <Button
                 type="submit"
-                variant="solid"
+                variant="teal-internity"
                 size="sm"
                 isLoading={updateCompanyMutation.isPending}
               >
@@ -220,11 +217,11 @@ export default function CompaniesPage() {
                   onClick={() => router.push("/dashboard/school/companies/create-admin")}
                   className="flex items-center gap-1.5 shrink-0 w-full sm:w-auto shadow-sm"
                 >
-                  <UserPlus size={14} className="text-teal" />
+                  <UserPlus size={14} className="text-teal-internity" />
                   Buat Akun Admin
                 </Button>
                 <Button
-                  variant="solid"
+                  variant="teal-internity"
                   size="md"
                   onClick={() => router.push("/dashboard/school/companies/create")}
                   className="flex items-center gap-1.5 shrink-0 w-full sm:w-auto shadow-sm"
@@ -237,20 +234,9 @@ export default function CompaniesPage() {
           }
         />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <StatCard
-            title="Total Perusahaan Terdaftar"
-            value={total}
-            icon={Building2}
-          />
-          <StatCard
-            title="Perusahaan Berstatus Aktif"
-            value={activeCompaniesCount}
-            icon={BookmarkCheck}
-          />
-        </div>
+        
 
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white border border-border p-4 rounded-lg shadow-sm">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 flex-1">
             <SearchInput
               placeholder="Cari nama perusahaan..."
@@ -275,7 +261,7 @@ export default function CompaniesPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <CompaniesTableComponent
             companies={companiesList}
             isLoading={isCompaniesLoading}

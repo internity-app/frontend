@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -14,11 +14,11 @@ import {
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
-import Modal from "@/components/ui/Modal";
+
 import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
 import PermissionGate from "@/components/auth/PermissionGate";
-import Image from "next/image";
+
 
 import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
 import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
@@ -46,7 +46,7 @@ const LEAVE_TYPE_LABELS: Record<string, string> = {
 
 export default function LeavesTableComponent() {
   const router = useRouter();
-  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
+  
   const { hasPermission, hasRoleType, hasRole } = useAuthStore();
 
   const isSuperAdmin = hasRole(ROLE_IDS.SUPER_ADMIN);
@@ -263,7 +263,7 @@ export default function LeavesTableComponent() {
   return (
     <div className="space-y-4">
       {/* Filter Section */}
-      <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
+      <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
         {!isStudent ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <Select
@@ -290,21 +290,21 @@ export default function LeavesTableComponent() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="flex items-center gap-2">
-              <span className="text-xs text-text-muted whitespace-nowrap">Dari:</span>
+              <span className="text-xs text-slate-500 whitespace-nowrap">Dari:</span>
               <input
                 type="date"
                 value={startDateFilter}
                 onChange={(e) => setStartDateFilter(e.target.value)}
-                className="w-full text-xs rounded border border-border p-2 bg-white text-navy focus:outline-none focus:border-teal"
+                className="w-full text-xs rounded border border-slate-200 p-2 bg-white text-navy-internity focus:outline-none focus:border-teal-internity"
               />
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-text-muted whitespace-nowrap">Sampai:</span>
+              <span className="text-xs text-slate-500 whitespace-nowrap">Sampai:</span>
               <input
                 type="date"
                 value={endDateFilter}
                 onChange={(e) => setEndDateFilter(e.target.value)}
-                className="w-full text-xs rounded border border-border p-2 bg-white text-navy focus:outline-none focus:border-teal"
+                className="w-full text-xs rounded border border-slate-200 p-2 bg-white text-navy-internity focus:outline-none focus:border-teal-internity"
               />
             </div>
             <Select
@@ -322,7 +322,7 @@ export default function LeavesTableComponent() {
       </div>
 
       {/* Table Section */}
-      <div className="rounded-lg border border-border bg-white shadow-sm overflow-hidden">
+      <div className="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader className="w-auto">
@@ -343,9 +343,9 @@ export default function LeavesTableComponent() {
                 <TableRow>
                   <TableCell
                     colSpan={!isStudent ? 9 : 8}
-                    className="h-32 text-center text-text-muted"
+                    className="h-32 text-center text-slate-500"
                   >
-                    <Loader2 className="mx-auto h-6 w-6 animate-spin text-teal mb-2" />
+                    <Loader2 className="mx-auto h-6 w-6 animate-spin text-teal-internity mb-2" />
                     <span className="text-xs">Memuat data perizinan...</span>
                   </TableCell>
                 </TableRow>
@@ -353,7 +353,7 @@ export default function LeavesTableComponent() {
                 <TableRow>
                   <TableCell
                     colSpan={!isStudent ? 9 : 8}
-                    className="text-center py-8 text-danger text-xs font-medium"
+                    className="text-center py-8 text-red-600 text-xs font-medium"
                   >
                     {error.response?.data?.message || error.message || "Gagal memuat data izin."}
                   </TableCell>
@@ -362,7 +362,7 @@ export default function LeavesTableComponent() {
                 <TableRow>
                   <TableCell
                     colSpan={!isStudent ? 9 : 8}
-                    className="h-32 text-center text-text-muted text-xs"
+                    className="h-32 text-center text-slate-500 text-xs"
                   >
                     Belum ada data pengajuan izin atau sakit.
                   </TableCell>
@@ -387,51 +387,51 @@ export default function LeavesTableComponent() {
 
                   return (
                     <TableRow key={leave.id}>
-                      <TableCell className="text-center font-mono text-xs text-text-muted">
+                      <TableCell className="text-center font-mono text-xs text-slate-500">
                         {(currentPage - 1) * perPage + idx + 1}
                       </TableCell>
 
                       {!isStudent && (
                         <TableCell>
-                          <div className="font-semibold text-navy">
+                          <div className="font-semibold text-navy-internity">
                             {leave.internship_placement?.student?.full_name ||
                               leave.student_name ||
                               "-"}
                           </div>
-                          <div className="text-xs text-text-muted font-mono">
+                          <div className="text-xs text-slate-500 font-mono">
                             NIS: {leave.internship_placement?.student?.student_number || "-"}
                           </div>
-                          <div className="text-xs text-text-muted font-mono">
+                          <div className="text-xs text-slate-500 font-mono">
                             Kelas: {leave.internship_placement?.student?.class?.name}
                           </div>
-                          <div className="text-xs text-text-muted font-mono">
+                          <div className="text-xs text-slate-500 font-mono">
                             Jurusan: {leave.internship_placement?.student?.class?.major?.name}
                           </div>
                         </TableCell>
                       )}
 
                       <TableCell>
-                        <div className="text-xs font-mono text-navy font-medium">
+                        <div className="text-xs font-mono text-navy-internity font-medium">
                           {leave.start_date === leave.end_date
                             ? formatDate(leave.start_date)
                             : `${formatDate(leave.start_date)} - ${formatDate(leave.end_date)}`}
                         </div>
                         {leave.start_time && leave.end_time ? (
-                          <div className="text-xs font-mono text-text-muted">
+                          <div className="text-xs font-mono text-slate-500">
                             {leave.start_time.slice(0, 5)} s/d {leave.end_time.slice(0, 5)}
                           </div>
                         ) : null}
                       </TableCell>
 
                       <TableCell>
-                        <span className="text-xs font-medium text-navy">
+                        <span className="text-xs font-medium text-navy-internity">
                           {LEAVE_TYPE_LABELS[leave.leave_type] || leave.leave_type}
                         </span>
                       </TableCell>
 
                       <TableCell>
                         <p
-                          className="text-xs max-w-48 truncate text-navy"
+                          className="text-xs max-w-48 truncate text-navy-internity"
                           title={leave.reason}
                         >
                           {leave.reason}
@@ -447,8 +447,8 @@ export default function LeavesTableComponent() {
                             return isImage ? (
                               <button
                                 type="button"
-                                onClick={() => setPreviewImageUrl(url)}
-                                className="text-blue hover:underline text-xs flex items-center gap-1 font-medium"
+                                
+                                className="text-blue-700 hover:underline text-xs flex items-center gap-1 font-medium"
                               >
                                 <FileText size={13} />
                                 Lihat
@@ -458,7 +458,7 @@ export default function LeavesTableComponent() {
                                 href={url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-blue hover:underline text-xs flex items-center gap-1 font-medium"
+                                className="text-blue-700 hover:underline text-xs flex items-center gap-1 font-medium"
                               >
                                 <FileText size={13} />
                                 Lihat
@@ -466,7 +466,7 @@ export default function LeavesTableComponent() {
                             );
                           })()
                         ) : (
-                          <span className="text-xs text-text-muted">-</span>
+                          <span className="text-xs text-slate-500">-</span>
                         )}
                       </TableCell>
 
@@ -493,7 +493,7 @@ export default function LeavesTableComponent() {
                             }
                             title="Lihat Detail"
                           >
-                            <Eye size={14} className="text-blue" />
+                            <Eye size={14} className="text-blue-700" />
                           </Button>
 
                           {/* Quick Verification Actions */}
@@ -505,7 +505,7 @@ export default function LeavesTableComponent() {
                                 onClick={() => handleVerifyClick(leave, "Approved")}
                                 title="Setujui Izin"
                               >
-                                <Check size={14} className="text-teal" />
+                                <Check size={14} className="text-teal-internity" />
                               </Button>
                               <Button
                                 variant="ghost"
@@ -513,7 +513,7 @@ export default function LeavesTableComponent() {
                                 onClick={() => handleVerifyClick(leave, "Rejected")}
                                 title="Tolak Izin"
                               >
-                                <X size={14} className="text-danger" />
+                                <X size={14} className="text-red-600" />
                               </Button>
                             </PermissionGate>
                           )}
@@ -528,7 +528,7 @@ export default function LeavesTableComponent() {
                               }
                               title="Sunting Izin"
                             >
-                              <Edit2 size={13} className="text-amber" />
+                              <Edit2 size={13} className="text-amber-500" />
                             </Button>
                           )}
 
@@ -582,26 +582,7 @@ export default function LeavesTableComponent() {
       />
 
       {/* Image Preview Modal */}
-      <Modal
-        isOpen={!!previewImageUrl}
-        onClose={() => setPreviewImageUrl(null)}
-        title="Berkas Bukti / Lampiran"
-      >
-        <div className="flex flex-col items-center justify-center p-4 min-h-75">
-          {previewImageUrl ? (
-            <div className="relative w-full max-w-2xl aspect-auto min-h-100">
-              <Image
-                src={previewImageUrl}
-                alt="Bukti Lampiran"
-                fill
-                className="object-contain rounded-lg"
-              />
-            </div>
-          ) : (
-            <span className="text-sm text-text-muted">Gagal memuat gambar</span>
-          )}
-        </div>
-      </Modal>
+      
     </div>
   );
 }

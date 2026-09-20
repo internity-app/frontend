@@ -182,7 +182,8 @@ export default function KelulusanPage() {
           />
         </div>
 
-        <div className="rounded-lg border border-border bg-white p-4 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4 w-full">
+        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4 w-full">
+          {/* Pencarian (Lebar penuh di mobile, 2 kolom di md) */}
           <div className="w-full">
             <SearchInput
               value={search}
@@ -221,7 +222,7 @@ export default function KelulusanPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-border overflow-hidden shadow-sm relative">
+        <div className="bg-white rounded-lg border border-slate-200 overflow-hidden shadow-sm relative">
           <GraduationTableComponent
             placements={placements}
             isLoading={isLoadingPlacements}

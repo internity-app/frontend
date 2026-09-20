@@ -48,7 +48,7 @@ export function CompanyCertificatesTableComponent({
           </TableRow>
         ) : error ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={6} className="text-center py-8 text-red-600 text-xs font-medium">
               {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
@@ -71,42 +71,42 @@ export function CompanyCertificatesTableComponent({
 
             return (
               <TableRow key={cert.id}>
-                <TableCell className="font-bold text-navy">
+                <TableCell className="font-bold text-navy-internity">
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-full bg-teal/10 text-teal shrink-0">
+                    <div className="p-1.5 rounded-full bg-teal-internity/10 text-teal-internity shrink-0">
                       <User size={16} />
                     </div>
                     <div>
                       <span>{studentName}</span>
-                      <span className="block text-xs font-mono font-normal text-text-muted">
+                      <span className="block text-xs font-mono font-normal text-slate-500">
                         NIS: {studentNis}
                       </span>
                       {classNameStr && classNameStr !== "-" && (
-                        <span className="block text-xs font-normal text-text-muted">
+                        <span className="block text-xs font-normal text-slate-500">
                           Kelas: {classNameStr}
                         </span>
                       )}
                       {majorNameStr && majorNameStr !== "-" && (
-                        <span className="block text-xs font-normal text-text-muted">
+                        <span className="block text-xs font-normal text-slate-500">
                           Jurusan: {majorNameStr}
                         </span>
                       )}
                     </div>
                   </div>
                 </TableCell>
-                <TableCell className="text-xs text-navy font-medium">
+                <TableCell className="text-xs text-navy-internity font-medium">
                   <div>
                     <span>{majorNameStr}</span>
                     {classNameStr && (
-                      <span className="block text-text-muted text-[11px] font-mono">
+                      <span className="block text-slate-500 text-[11px] font-mono">
                         {classNameStr}
                       </span>
                     )}
                   </div>
                 </TableCell>
-                <TableCell className="text-xs text-navy">
-                  <p className="font-mono font-bold text-navy">{cert.certificate_number || "Belum Diatur"}</p>
-                  <p className="text-xs text-text-muted">{formatDate(cert.issue_date || cert.created_at)}</p>
+                <TableCell className="text-xs text-navy-internity">
+                  <p className="font-mono font-bold text-navy-internity">{cert.certificate_number || "Belum Diatur"}</p>
+                  <p className="text-slate-500">{formatDate(cert.issue_date || cert.created_at)}</p>
                 </TableCell>
                 <TableCell className="text-xs">
                   {fileUrl ? (
@@ -134,7 +134,7 @@ export function CompanyCertificatesTableComponent({
                         onClick={() => onDetail(cert)}
                         title="Lihat Detail"
                       >
-                        <Eye size={14} className="text-blue" />
+                        <Eye size={14} className="text-blue-700" />
                       </Button>
                     )}
                     {onDelete && (

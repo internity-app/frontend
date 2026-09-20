@@ -109,8 +109,8 @@ export default function CreateSchoolUserPage() {
 
   if (isMetadataLoading) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-text-muted">
-        <RefreshCw size={24} className="text-teal animate-spin" />
+      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-slate-500">
+        <RefreshCw size={24} className="text-teal-internity animate-spin" />
         <span className="text-xs font-medium">Memuat opsi peran sekolah...</span>
       </div>
     );
@@ -126,10 +126,10 @@ export default function CreateSchoolUserPage() {
           icon={UserPlus}
         />
 
-        <div className="bg-white border border-border p-6 rounded-lg shadow-2xs">
+        <div className="bg-white border border-slate-200 p-6 rounded-lg shadow-2xs">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-4">
-              <h3 className="font-bold text-navy border-b border-border pb-2 uppercase text-xs tracking-wider">
+              <h3 className="font-bold text-navy-internity border-b border-slate-200 pb-2 uppercase text-xs tracking-wider">
                 Informasi Akun Staf
               </h3>
 
@@ -192,11 +192,11 @@ export default function CreateSchoolUserPage() {
               </div>
             </div>
 
-            <div className="space-y-4 pt-4 border-t border-border">
-              <h3 className="font-bold text-navy uppercase text-xs tracking-wider">Peran / Jabatan Sekolah *</h3>
-              <p className="text-xs text-text-muted">Pilih satu atau lebih peran yang diampu oleh staf ini.</p>
+            <div className="space-y-4 pt-4 border-t border-slate-200">
+              <h3 className="font-bold text-navy-internity uppercase text-xs tracking-wider">Peran / Jabatan Sekolah *</h3>
+              <p className="text-xs text-slate-500">Pilih satu atau lebih peran yang diampu oleh staf ini.</p>
               {errors.role_ids && (
-                <p className="text-xs font-semibold text-danger">{errors.role_ids.message}</p>
+                <p className="text-xs font-semibold text-red-600">{errors.role_ids.message}</p>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
@@ -205,8 +205,8 @@ export default function CreateSchoolUserPage() {
                     key={role.id}
                     className={`flex items-center gap-3 p-3 rounded-lg border text-xs cursor-pointer transition-colors ${
                       selectedRoleIds.includes(role.id)
-                        ? "bg-teal/10 border-teal font-semibold text-teal"
-                        : "bg-white border-border hover:bg-bg text-navy"
+                        ? "bg-teal-internity/10 border-teal-internity font-semibold text-teal-internity"
+                        : "bg-white border-slate-200 hover:bg-slate-50 text-navy-internity"
                     }`}
                   >
                     <Checkbox
@@ -220,8 +220,8 @@ export default function CreateSchoolUserPage() {
             </div>
 
             {(showClassField || showMajorField) && (
-              <div className="space-y-4 pt-4 border-t border-border">
-                <h3 className="font-bold text-navy uppercase text-xs tracking-wider">Penugasan Khusus</h3>
+              <div className="space-y-4 pt-4 border-t border-slate-200">
+                <h3 className="font-bold text-navy-internity uppercase text-xs tracking-wider">Penugasan Khusus</h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {showClassField && (
@@ -253,7 +253,7 @@ export default function CreateSchoolUserPage() {
               </div>
             )}
 
-            <div className="flex justify-end gap-3 pt-6 border-t border-border">
+            <div className="flex justify-end gap-3 pt-6 border-t border-slate-200">
               <Button
                 type="button"
                 variant="ghost"
@@ -264,7 +264,7 @@ export default function CreateSchoolUserPage() {
               </Button>
               <Button
                 type="submit"
-                variant="solid"
+                variant="teal-internity"
                 disabled={selectedRoleIds.length === 0 || createSchoolUserMutation.isPending}
                 isLoading={createSchoolUserMutation.isPending}
                 className="flex items-center gap-1.5 cursor-pointer"

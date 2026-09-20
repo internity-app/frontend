@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useMemo, useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -98,27 +98,27 @@ function CreateCompanyAdminForm() {
   const isSubmitting = createUserMutation.isPending;
 
   return (
-    <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
+    <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
       <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        <div className="flex items-start gap-3 bg-blue/10 border-l-4 border-blue p-4 rounded-r-md">
-          <Info className="h-5 w-5 text-blue shrink-0 mt-0.5" />
-          <div className="text-sm text-blue">
+        <div className="flex items-start gap-3 bg-blue-700/10 border-l-4 border-blue-700 p-4 rounded-r-md">
+          <Info className="h-5 w-5 text-blue-700 shrink-0 mt-0.5" />
+          <div className="text-sm text-blue-700">
             Akun ini akan langsung ditetapkan sebagai <strong>Admin Perusahaan</strong> dan otomatis tertaut dengan perusahaan yang dipilih.
           </div>
         </div>
 
         {!isRolesLoading && !adminPerusahaanRole && (
-          <div className="flex items-start gap-3 bg-danger/10 border-l-4 border-danger p-4 rounded-r-md">
-            <ShieldAlert className="h-5 w-5 text-danger shrink-0 mt-0.5" />
-            <div className="text-sm text-danger">
+          <div className="flex items-start gap-3 bg-red-600/10 border-l-4 border-red-600 p-4 rounded-r-md">
+            <ShieldAlert className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
+            <div className="text-sm text-red-600">
               Role <strong>Admin Perusahaan</strong> tidak ditemukan dalam sistem. Harap hubungi Administrator Sistem.
             </div>
           </div>
         )}
 
         <div className="space-y-4">
-          <h4 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-2 flex items-center gap-2">
-            <Building2 size={16} className="text-text-muted" />
+          <h4 className="text-sm font-bold text-navy-internity uppercase tracking-wider border-b border-slate-200 pb-2 flex items-center gap-2">
+            <Building2 size={16} className="text-slate-500" />
             Mitra Perusahaan
           </h4>
 
@@ -139,8 +139,8 @@ function CreateCompanyAdminForm() {
         </div>
 
         <div className="space-y-4">
-          <h4 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-2 flex items-center gap-2">
-            <UserPlus size={16} className="text-text-muted" />
+          <h4 className="text-sm font-bold text-navy-internity uppercase tracking-wider border-b border-slate-200 pb-2 flex items-center gap-2">
+            <UserPlus size={16} className="text-slate-500" />
             Informasi Akun Admin
           </h4>
 
@@ -202,7 +202,7 @@ function CreateCompanyAdminForm() {
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-6 border-t border-border">
+        <div className="flex items-center justify-end gap-3 pt-6 border-t border-slate-200">
           <Button
             type="button"
             variant="outline"
@@ -216,7 +216,7 @@ function CreateCompanyAdminForm() {
           </Button>
           <Button
             type="submit"
-            variant="solid"
+            variant="teal-internity"
             size="sm"
             isLoading={isSubmitting}
             disabled={isSubmitting || isRolesLoading || !adminPerusahaanRole}
@@ -245,7 +245,7 @@ export default function CreateCompanyAdminPage() {
           icon={UserPlus}
         />
 
-        <Suspense fallback={<div className="p-6 text-sm text-text-muted">Memuat formulir...</div>}>
+        <Suspense fallback={<div className="p-6 text-sm text-slate-500">Memuat formulir...</div>}>
           <CreateCompanyAdminForm />
         </Suspense>
       </div>

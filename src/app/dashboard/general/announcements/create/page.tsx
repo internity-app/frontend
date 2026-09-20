@@ -87,8 +87,8 @@ export default function CreateAnnouncementPage() {
 
   if (isMajorsLoading) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-text-muted">
-        <RefreshCw size={24} className="text-teal animate-spin" />
+      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-slate-500">
+        <RefreshCw size={24} className="text-teal-internity animate-spin" />
         <span className="text-xs font-medium">Memuat data jurusan...</span>
       </div>
     );
@@ -104,7 +104,7 @@ export default function CreateAnnouncementPage() {
           icon={Megaphone}
         />
 
-        <div className="rounded-lg border border-border bg-white p-6 shadow-2xs">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-2xs">
           <form
             noValidate
             onSubmit={handleSubmit(onSubmit)}
@@ -151,17 +151,17 @@ export default function CreateAnnouncementPage() {
 
             {watchTargetType === "specific_majors" && (
               <div className="space-y-2 pt-1">
-                <label className="text-xs font-bold uppercase tracking-wider text-navy block">
-                  Pilih Jurusan Sasaran <span className="text-danger">*</span>
+                <label className="text-xs font-bold uppercase tracking-wider text-navy-internity block">
+                  Pilih Jurusan Sasaran <span className="text-red-600">*</span>
                 </label>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-48 overflow-y-auto border border-border rounded-lg p-3 bg-bg">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-48 overflow-y-auto border border-slate-200 rounded-lg p-3 bg-slate-50">
                   {allMajors.map((m) => {
                     const isChecked = selectedMajorIds.includes(m.id);
                     return (
                       <div
                         key={m.id}
                         className={`flex items-center gap-2.5 rounded-md border p-2 text-xs font-semibold transition select-none ${
-                          isChecked ? "bg-teal text-white border-teal" : "bg-white border-border text-navy hover:bg-bg"
+                          isChecked ? "bg-teal-internity text-white border-teal-internity" : "bg-white border-slate-200 text-navy-internity hover:bg-slate-50"
                         }`}
                       >
                         <Checkbox
@@ -217,7 +217,7 @@ export default function CreateAnnouncementPage() {
               />
             </div>
 
-            <div className="flex gap-2 pt-4 border-t border-border justify-end">
+            <div className="flex gap-2 pt-4 border-t border-slate-200 justify-end">
               <Button
                 type="button"
                 variant="ghost"
@@ -230,7 +230,7 @@ export default function CreateAnnouncementPage() {
               <PermissionGate canAccess={canCreate}>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   isLoading={createAnnouncementMutation.isPending}
                   className="flex justify-center items-center gap-1.5 cursor-pointer"
                 >

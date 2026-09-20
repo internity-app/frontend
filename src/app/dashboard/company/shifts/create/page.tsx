@@ -105,15 +105,15 @@ export default function CreateShiftPage() {
   if (isSchoolManagement && !companyId && !authLoading) {
     return (
       <PermissionGate canAccess={canCreate} redirectTo="/dashboard/company/shifts">
-        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-500 shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <h3 className="text-base font-bold text-navy">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
-            <p className="text-sm text-text-muted leading-relaxed">
+            <h3 className="text-base font-bold text-navy-internity">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-slate-500 leading-relaxed">
               Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">
-              <Button variant="solid" size="sm" onClick={() => router.push("/dashboard/school/companies")}>
+              <Button variant="teal-internity" size="sm" onClick={() => router.push("/dashboard/school/companies")}>
                 Kembali ke Kelola Perusahaan
               </Button>
             </div>
@@ -133,7 +133,7 @@ export default function CreateShiftPage() {
           icon={Clock}
         />
 
-        <div className="rounded-lg border border-border bg-white p-6 shadow-sm w-full">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm w-full">
           <form
             noValidate
             onSubmit={handleSubmit(onSubmit)}
@@ -192,13 +192,13 @@ export default function CreateShiftPage() {
                   checked={!!watchedValues.is_active}
                   onChange={(e) => setValue("is_active", e.target.checked)}
                 />
-                <label htmlFor="isActive" className="text-sm font-semibold uppercase tracking-wider text-text-muted cursor-pointer">
+                <label htmlFor="isActive" className="text-sm font-semibold uppercase tracking-wider text-slate-500 cursor-pointer">
                   Aktifkan Pola Shift Ini
                 </label>
               </div>
 
-              <div className="sm:col-span-2 border-t border-border pt-5 space-y-3">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted">
+              <div className="sm:col-span-2 border-t border-slate-200 pt-5 space-y-3">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Pilih Hari Kerja Aktif
                 </label>
 
@@ -212,19 +212,19 @@ export default function CreateShiftPage() {
                     { label: "Sabtu", key: "is_saturday" },
                     { label: "Minggu", key: "is_sunday" },
                   ].map((item) => (
-                    <label key={item.key} className="flex items-center gap-2.5 p-2 rounded-lg border border-border bg-bg hover:bg-bg transition cursor-pointer select-none">
+                    <label key={item.key} className="flex items-center gap-2.5 p-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-50 transition cursor-pointer select-none">
                       <Checkbox
                         checked={watchedValues[item.key as keyof CompanyShiftInput] as boolean}
                         onChange={(e) => setValue(item.key as keyof CompanyShiftInput, e.target.checked)}
                       />
-                      <span className="text-sm text-navy font-medium">{item.label}</span>
+                      <span className="text-sm text-navy-internity font-medium">{item.label}</span>
                     </label>
                   ))}
                 </div>
               </div>
             </div>
 
-            <div className="border-t border-border pt-4 flex justify-end gap-2">
+            <div className="border-t border-slate-200 pt-4 flex justify-end gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -235,7 +235,7 @@ export default function CreateShiftPage() {
               </Button>
               <Button
                 type="submit"
-                variant="solid"
+                variant="teal-internity"
                 className="flex items-center gap-1.5 cursor-pointer"
                 isLoading={createShiftMutation.isPending}
               >

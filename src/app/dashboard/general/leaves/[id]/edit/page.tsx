@@ -20,7 +20,7 @@ export default function EditLeavePage({ params }: { params: Promise<{ id: string
   if (isLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-teal" />
+        <Loader2 className="h-8 w-8 animate-spin text-teal-internity" />
       </div>
     );
   }
@@ -35,11 +35,11 @@ export default function EditLeavePage({ params }: { params: Promise<{ id: string
           icon={FileText}
         />
 
-        <div className="w-full bg-white border border-border rounded-lg p-6 shadow-sm">
+        <div className="w-full bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
           {leaveData ? (
             <LeaveFormComponent initialData={leaveData} />
           ) : (
-            <div className="text-center py-20 text-text-muted text-sm">
+            <div className="text-center py-20 text-slate-500 text-sm">
               Data pengajuan izin tidak ditemukan.
             </div>
           )}

@@ -5,9 +5,8 @@ import { useAuthStore } from "@/stores/useAuthStore";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Badge from "@/components/ui/Badge";
-import StatCard from "@/components/ui/StatCard";
 
-import { HelpCircle, FileText, Building2, CheckCircle2 } from "lucide-react";
+import { HelpCircle, FileText } from "lucide-react";
 import { CompanyQuestionnaireQuestion } from "@/types";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useCompanyQuestionnaireDetailQuery } from "@/hooks/queries/company/questionnairesQueries";
@@ -26,8 +25,8 @@ export default function QuestionnaireDetailPage() {
 
   if (isDetailLoading) {
     return (
-      <div className="p-12 text-center text-text-muted">
-        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
+      <div className="p-12 text-center text-slate-500">
+        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal-internity border-t-transparent"></div>
         <p className="mt-2 text-xs font-semibold">Memuat detail kuesioner...</p>
       </div>
     );
@@ -35,10 +34,10 @@ export default function QuestionnaireDetailPage() {
 
   if (!questionnaire) {
     return (
-      <div className="flex min-h-80 flex-col items-center justify-center p-8 text-center bg-white rounded-lg border border-border">
-        <HelpCircle size={48} className="text-text-muted mb-3" />
-        <h3 className="text-lg font-bold text-navy">Kuesioner Tidak Ditemukan</h3>
-        <p className="text-sm text-text-muted max-w-sm mt-1">
+      <div className="flex min-h-80 flex-col items-center justify-center p-8 text-center bg-white rounded-lg border border-slate-200">
+        <HelpCircle size={48} className="text-slate-500 mb-3" />
+        <h3 className="text-lg font-bold text-navy-internity">Kuesioner Tidak Ditemukan</h3>
+        <p className="text-sm text-slate-500 max-w-sm mt-1">
           Kuesioner yang Anda cari tidak ditemukan atau Anda tidak memiliki akses.
         </p>
       </div>
@@ -56,28 +55,12 @@ export default function QuestionnaireDetailPage() {
         />
 
         {/* Summary Info Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <StatCard
-            title="Perusahaan"
-            value={questionnaire.company?.name || "Perusahaan"}
-            icon={Building2}
-          />
-          <StatCard
-            title="Status Formulir"
-            value={questionnaire.is_active ? "Aktif" : "Non-aktif"}
-            icon={CheckCircle2}
-          />
-          <StatCard
-            title="Jumlah Soal"
-            value={`${questionnaire.questions?.length || 0} Soal`}
-            icon={FileText}
-          />
-        </div>
+        
 
         {/* Questions List */}
-        <div className="rounded-lg border border-border bg-white p-6 shadow-xs space-y-4">
-          <h2 className="text-base font-bold text-navy border-b border-border pb-3 flex items-center gap-2">
-            <FileText size={18} className="text-text-muted" />
+        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+          <h2 className="text-base font-bold text-navy-internity border-b border-slate-200 pb-3 flex items-center gap-2">
+            <FileText size={18} className="text-slate-500" />
             Daftar Pertanyaan Kuesioner
           </h2>
 
@@ -87,7 +70,7 @@ export default function QuestionnaireDetailPage() {
 
             if (questionList.length === 0) {
               return (
-                <div className="py-8 text-center text-xs text-text-muted italic">
+                <div className="py-8 text-center text-xs text-slate-500 italic">
                   Belum ada butir pertanyaan pada kuesioner ini.
                 </div>
               );
@@ -129,22 +112,22 @@ export default function QuestionnaireDetailPage() {
                   }
 
                   return (
-                    <div key={String(q.id || idx)} className="p-4 rounded-lg border border-border bg-bg space-y-2">
+                    <div key={String(q.id || idx)} className="p-4 rounded-lg border border-slate-200 bg-slate-50 space-y-2">
                       <div className="flex items-start justify-between gap-2">
-                        <span className="text-xs font-bold font-mono text-text-muted bg-white border border-border px-2 py-0.5 rounded">
+                        <span className="text-xs font-bold font-mono text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded">
                           #{idx + 1}
                         </span>
                         <Badge variant="neutral">
                           {typeLabel}
                         </Badge>
                       </div>
-                      <p className="text-sm font-bold text-navy leading-snug">
+                      <p className="text-sm font-bold text-navy-internity leading-snug">
                         {qText}
                       </p>
                       {isOptions && qOptions.length > 0 && (
-                        <div className="text-xs text-text-muted pt-1 flex flex-wrap gap-1">
+                        <div className="text-xs text-slate-500 pt-1 flex flex-wrap gap-1">
                           {qOptions.map((opt: string, oIdx: number) => (
-                            <span key={oIdx} className="bg-white px-2 py-0.5 rounded border border-border font-medium">
+                            <span key={oIdx} className="bg-white px-2 py-0.5 rounded border border-slate-200 font-medium">
                               • {opt}
                             </span>
                           ))}

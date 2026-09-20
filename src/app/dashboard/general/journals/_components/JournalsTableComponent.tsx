@@ -293,7 +293,7 @@ export default function JournalsTableComponent() {
         {/* Date & Status filters */}
         <div className="grid grid-cols-2 md:flex md:flex-wrap md:items-center gap-3">
           <div className="col-span-1 flex flex-col md:flex-row md:items-center gap-1 md:gap-2">
-            <span className="text-xs font-semibold text-text-muted">Dari:</span>
+            <span className="text-xs font-semibold text-slate-500">Dari:</span>
             <Input
               type="date"
               value={startDate}
@@ -303,7 +303,7 @@ export default function JournalsTableComponent() {
           </div>
 
           <div className="col-span-1 flex flex-col md:flex-row md:items-center gap-1 md:gap-2">
-            <span className="text-xs font-semibold text-text-muted">Sampai:</span>
+            <span className="text-xs font-semibold text-slate-500">Sampai:</span>
             <Input
               type="date"
               value={endDate}
@@ -323,7 +323,7 @@ export default function JournalsTableComponent() {
       </FilterContainer>
 
       {/* Table Card */}
-      <div className="rounded-lg border border-border bg-white shadow-xs overflow-hidden">
+      <div className="rounded-lg border border-slate-200 bg-white shadow-xs overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
@@ -342,22 +342,22 @@ export default function JournalsTableComponent() {
               <TableRow>
                 <TableCell colSpan={!isStudent ? 8 : 7} className="py-16 text-center">
                   <div className="flex flex-col items-center justify-center space-y-2">
-                    <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-                    <span className="text-sm font-semibold text-text-muted">Memuat data jurnal harian...</span>
+                    <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-teal-internity border-t-transparent"></div>
+                    <span className="text-sm font-semibold text-slate-500">Memuat data jurnal harian...</span>
                   </div>
                 </TableCell>
               </TableRow>
             ) : isError ? (
               <TableRow>
-                <TableCell colSpan={!isStudent ? 8 : 7} className="py-12 text-center text-danger text-sm font-medium">
+                <TableCell colSpan={!isStudent ? 8 : 7} className="py-12 text-center text-red-600 text-sm font-medium">
                   {error?.message || "Gagal memuat data jurnal harian."}
                 </TableCell>
               </TableRow>
             ) : journals.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={!isStudent ? 8 : 7} className="py-16 text-center text-text-muted italic">
+                <TableCell colSpan={!isStudent ? 8 : 7} className="py-16 text-center text-slate-500 italic">
                   <div className="flex flex-col items-center justify-center space-y-2">
-                    <Info size={32} className="text-text-muted opacity-40" />
+                    <Info size={32} className="text-slate-500 opacity-40" />
                     <span className="text-sm">Tidak ada data jurnal harian yang sesuai dengan kriteria filter.</span>
                   </div>
                 </TableCell>
@@ -370,47 +370,47 @@ export default function JournalsTableComponent() {
                 const canVerifyItem = canValidate && journal.report_status !== "Approved";
 
                 return (
-                  <TableRow key={journal.id} className="hover:bg-bg/40 transition-colors">
-                    <TableCell className="text-center font-mono text-xs text-text-muted">
+                  <TableRow key={journal.id} className="hover:bg-slate-50/40 transition-colors">
+                    <TableCell className="text-center font-mono text-xs text-slate-500">
                       {rowNumber}
                     </TableCell>
 
                     {!isStudent && (
                       <TableCell>
                         <div className="min-w-0">
-                          <span className="font-bold text-navy block text-sm truncate max-w-55">
+                          <span className="font-bold text-navy-internity block text-sm truncate max-w-55">
                             {journal.student_name}
                           </span>
-                          <span className="text-xs text-text-muted block font-mono">
+                          <span className="text-xs text-slate-500 block font-mono">
                             NIS: {journal.nis}
                           </span>
-                          <span className="text-xs text-text-muted block font-mono">
+                          <span className="text-xs text-slate-500 block font-mono">
                             Kelas: {journal.class_name}
                           </span>
-                          <span className="text-xs text-text-muted block font-mono">
+                          <span className="text-xs text-slate-500 block font-mono">
                             Jurusan: {journal.major_name}
                           </span>
                         </div>
                       </TableCell>
                     )}
 
-                    <TableCell className="text-xs font-mono text-navy whitespace-nowrap">
+                    <TableCell className="text-xs font-mono text-navy-internity whitespace-nowrap">
                       {formatDate(journal.report_date)}
                     </TableCell>
 
-                    <TableCell className="text-xs font-mono text-text-muted whitespace-nowrap">
+                    <TableCell className="text-xs font-mono text-slate-500 whitespace-nowrap">
                       {journal.start_time && journal.end_time
                         ? `${journal.start_time} - ${journal.end_time}`
                         : journal.start_time || "-"}
                     </TableCell>
 
-                    <TableCell className="text-xs text-navy max-w-xs">
+                    <TableCell className="text-xs text-navy-internity max-w-xs">
                       <p className="line-clamp-2 leading-relaxed" title={journal.work_description}>
                         {journal.work_description}
                       </p>
                     </TableCell>
 
-                    <TableCell className="text-xs text-text-muted font-mono max-w-35 truncate" title={journal.tools || "-"}>
+                    <TableCell className="text-xs text-slate-500 font-mono max-w-35 truncate" title={journal.tools || "-"}>
                       {journal.tools || "-"}
                     </TableCell>
 
@@ -427,7 +427,7 @@ export default function JournalsTableComponent() {
                           title="Lihat Detail Jurnal"
                           className="cursor-pointer"
                         >
-                          <Eye size={14} className="text-blue" />
+                          <Eye size={14} className="text-blue-700" />
                         </Button>
 
                         {canEdit && (
@@ -438,7 +438,7 @@ export default function JournalsTableComponent() {
                             title="Edit Jurnal"
                             className="cursor-pointer"
                           >
-                            <Edit2 size={13} className="text-amber" />
+                            <Edit2 size={13} className="text-amber-500" />
                           </Button>
                         )}
 
@@ -458,7 +458,7 @@ export default function JournalsTableComponent() {
                         {canVerifyItem && (
                           <PermissionGate canAccess={canValidate}>
                             <Button
-                              variant="solid"
+                              variant="teal-internity"
                               size="sm"
                               onClick={() => handleOpenVerifyModal(journal)}
                               className="flex items-center gap-1 text-xs cursor-pointer"

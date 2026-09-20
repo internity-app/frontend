@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useMemo } from "react";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -102,13 +102,13 @@ export default function CreateCompanyStaffPage() {
       <PermissionGate canAccess={canCreate} redirectTo="/dashboard/company/staffs">
         <div className="flex h-[50vh] items-center justify-center p-6 text-center">
           <div className="max-w-md space-y-3">
-            <Building2 size={40} className="mx-auto text-text-muted" />
-            <h3 className="text-lg font-bold text-navy">Perusahaan Belum Terhubung</h3>
-            <p className="text-sm text-text-muted">
+            <Building2 size={40} className="mx-auto text-slate-500" />
+            <h3 className="text-lg font-bold text-navy-internity">Perusahaan Belum Terhubung</h3>
+            <p className="text-sm text-slate-500">
               Akun Anda belum ditautkan ke perusahaan mitra manapun. Silakan hubungi Administrator Sekolah.
             </p>
             <div className="pt-2">
-              <Button variant="solid" size="sm" onClick={() => router.push("/dashboard/school/companies")}>
+              <Button variant="teal-internity" size="sm" onClick={() => router.push("/dashboard/school/companies")}>
                 Kembali ke Kelola Perusahaan
               </Button>
             </div>
@@ -128,15 +128,15 @@ export default function CreateCompanyStaffPage() {
           icon={Users}
         />
 
-        <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
           <form
             noValidate
             onSubmit={handleSubmit(onSubmit)}
             className="space-y-6"
           >
             <div className="space-y-3">
-              <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                <Building2 size={16} className="text-text-muted" />
+              <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                <Building2 size={16} className="text-slate-500" />
                 Instansi Perusahaan Mitra
               </h4>
 
@@ -153,11 +153,11 @@ export default function CreateCompanyStaffPage() {
                   fetchOptions={fetchCompanyOptions}
                 />
               ) : (
-                <div className="p-3.5 rounded-lg border border-border bg-bg flex items-center justify-between">
+                <div className="p-3.5 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-between">
                   <div>
-                    <span className="text-xs text-text-muted font-medium">Perusahaan Mitra:</span>
-                    <p className="text-sm font-bold text-navy flex items-center gap-2 mt-0.5">
-                      <Building2 size={16} className="text-primary" />
+                    <span className="text-xs text-slate-500 font-medium">Perusahaan Mitra:</span>
+                    <p className="text-sm font-bold text-navy-internity flex items-center gap-2 mt-0.5">
+                      <Building2 size={16} className="text-teal-internity" />
                       {companyName || `Perusahaan ID #${selectedCompanyId}`}
                     </p>
                   </div>
@@ -165,13 +165,13 @@ export default function CreateCompanyStaffPage() {
               )}
             </div>
 
-            <div className="space-y-4 pt-4 border-t border-border">
-              <div className="flex items-center justify-between border-b border-border pb-2">
-                <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                  <UserPlus size={16} className="text-primary" />
+            <div className="space-y-4 pt-4 border-t border-slate-200">
+              <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                  <UserPlus size={16} className="text-teal-internity" />
                   Informasi Akun Pengguna Baru
                 </h4>
-                <span className="text-xs font-semibold text-text-muted bg-bg px-2 py-0.5 rounded">
+                <span className="text-xs font-semibold text-slate-500 bg-slate-50 px-2 py-0.5 rounded">
                   Akun &amp; Profil Terbuat Sekaligus
                 </span>
               </div>
@@ -233,13 +233,13 @@ export default function CreateCompanyStaffPage() {
               </div>
             </div>
 
-            <div className="space-y-4 pt-4 border-t border-border">
-              <div className="flex items-center justify-between border-b border-border pb-2">
-                <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                  <UserCheck size={16} className="text-text-muted" />
+            <div className="space-y-4 pt-4 border-t border-slate-200">
+              <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                  <UserCheck size={16} className="text-slate-500" />
                   Jabatan &amp; Penugasan Cabang Lapangan
                 </h4>
-                <span className="text-xs font-bold text-teal bg-teal/10 px-2.5 py-1 rounded-full border border-teal/20">
+                <span className="text-xs font-bold text-teal-internity bg-teal-internity/10 px-2.5 py-1 rounded-full border border-teal-internity/20">
                   Role: Pembimbing Perusahaan (Otomatis)
                 </span>
               </div>
@@ -257,13 +257,13 @@ export default function CreateCompanyStaffPage() {
 
                 {branches.length > 0 && (
                   <div className="space-y-2 md:col-span-2">
-                    <label className="text-sm font-bold text-navy flex flex-col">
+                    <label className="text-sm font-bold text-navy-internity flex flex-col">
                       Penugasan Cabang Perusahaan *
                       {errors.company_branch_ids && (
-                        <span className="text-xs text-danger mt-1 font-normal">{errors.company_branch_ids.message}</span>
+                        <span className="text-xs text-red-600 mt-1 font-normal">{errors.company_branch_ids.message}</span>
                       )}
                     </label>
-                    <div className={`grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-lg border ${errors.company_branch_ids ? 'border-danger bg-danger/5' : 'border-border bg-bg'}`}>
+                    <div className={`grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-lg border ${errors.company_branch_ids ? 'border-red-600 bg-red-600/5' : 'border-slate-200 bg-slate-50'}`}>
                       {branches.map((b) => {
                         const bId = Number(b.id);
                         const isChecked = selectedBranchIds?.includes(bId) || false;
@@ -272,8 +272,8 @@ export default function CreateCompanyStaffPage() {
                             key={bId}
                             className={`p-2.5 rounded-lg border text-xs font-semibold transition ${
                               isChecked
-                                ? "border-primary bg-primary/5 text-primary"
-                                : "border-border bg-white text-navy hover:border-text-muted/30"
+                                ? "border-teal-internity bg-teal-internity/5 text-teal-internity"
+                                : "border-slate-200 bg-white text-navy-internity hover:border-slate-500/30"
                             }`}
                           >
                             <Checkbox
@@ -291,7 +291,7 @@ export default function CreateCompanyStaffPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-6 border-t border-border">
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-slate-200">
               <Button
                 type="button"
                 variant="outline"
@@ -305,7 +305,7 @@ export default function CreateCompanyStaffPage() {
               </Button>
               <Button
                 type="submit"
-                variant="solid"
+                variant="teal-internity"
                 size="sm"
                 isLoading={createStaffMutation.isPending}
                 className="flex items-center gap-1.5 shadow-sm cursor-pointer"

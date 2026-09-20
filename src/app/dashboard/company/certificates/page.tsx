@@ -4,13 +4,12 @@ import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Select from "@/components/ui/Select";
 import PageHeader from "@/components/ui/PageHeader";
-import StatCard from "@/components/ui/StatCard";
 import SearchInput from "@/components/ui/SearchInput";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { Award, Plus, CheckCircle2, Building2 } from "lucide-react";
+import { Award, Plus } from "lucide-react";
 import { CompanyCertificate, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
@@ -94,8 +93,7 @@ export default function CompanyCertificatesPage() {
     setPage(1);
   }, [debouncedSearch, effectivePeriodId, setPage]);
 
-  const { data: placementsData } = usePlacementsQuery({ status: "Active", per_page: 50 });
-  const activePlacementsCount = placementsData?.meta?.total ?? (placementsData?.data?.length || 0);
+  usePlacementsQuery({ status: "Active", per_page: 50 });
 
   const queryParams = useMemo(() => {
     const p: QueryParams = { page, per_page: perPage };
@@ -143,11 +141,6 @@ export default function CompanyCertificatesPage() {
     }
   };
 
-  const uploadedCount = useMemo(
-    () => certsList.filter((c) => Boolean(c.file?.file_path)).length,
-    [certsList]
-  );
-
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
@@ -171,7 +164,7 @@ export default function CompanyCertificatesPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Button
-                variant="solid"
+                variant="teal-internity"
                 onClick={() => router.push("/dashboard/company/certificates/create")}
                 className="flex items-center gap-2 cursor-pointer"
               >
@@ -181,25 +174,9 @@ export default function CompanyCertificatesPage() {
           }
         />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <StatCard
-            title="Total Sertifikat Diterbitkan"
-            value={total}
-            icon={Award}
-          />
-          <StatCard
-            title="Berkas PDF Terunggah"
-            value={uploadedCount}
-            icon={CheckCircle2}
-          />
-          <StatCard
-            title="Siswa Magang Aktif"
-            value={activePlacementsCount}
-            icon={Building2}
-          />
-        </div>
+        
 
-        <div className="bg-white border border-border p-4 rounded-lg shadow-sm flex flex-col md:flex-row gap-4">
+        <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-sm flex flex-col md:flex-row gap-4">
           <div className="w-full">
             <Select
               value={effectiveYearId}
@@ -225,7 +202,7 @@ export default function CompanyCertificatesPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <CompanyCertificatesTableComponent
             certificates={certsList}
             isLoading={isLoadingCerts}

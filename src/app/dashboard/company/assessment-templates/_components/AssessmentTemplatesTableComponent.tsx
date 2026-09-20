@@ -43,29 +43,29 @@ export function AssessmentTemplatesTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={6} className="text-center py-8 text-text-muted text-xs">
+            <TableCell colSpan={6} className="text-center py-8 text-slate-500 text-xs">
               Memuat data template...
             </TableCell>
           </TableRow>
         ) : error ? (
           <TableRow>
-            <TableCell colSpan={6} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={6} className="text-center py-8 text-red-600 text-xs font-medium">
               {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : templates.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={6} className="text-center py-8 text-text-muted text-xs">
+            <TableCell colSpan={6} className="text-center py-8 text-slate-500 text-xs">
               Belum ada template penilaian industri yang terdaftar.
             </TableCell>
           </TableRow>
         ) : (
           templates.map((tpl: CompanyAssessmentTemplate, idx) => (
             <TableRow key={tpl.id}>
-              <TableCell className="text-center font-mono text-xs text-text-muted font-medium">{idx + 1}</TableCell>
-              <TableCell className="font-bold text-navy">
+              <TableCell className="text-center font-mono text-xs text-slate-500 font-medium">{idx + 1}</TableCell>
+              <TableCell className="font-bold text-navy-internity">
                 <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-full bg-bg text-blue shrink-0">
+                  <div className="p-1.5 rounded-full bg-slate-50 text-blue-700 shrink-0">
                     <Layers size={16} />
                   </div>
                   <div>
@@ -73,13 +73,13 @@ export function AssessmentTemplatesTableComponent({
                   </div>
                 </div>
               </TableCell>
-              <TableCell className="text-xs text-text-muted">
-                <span className="font-semibold text-navy">{(tpl.company as { name?: string })?.name || "Umum"}</span>
+              <TableCell className="text-xs text-slate-500">
+                <span className="font-semibold text-navy-internity">{(tpl.company as { name?: string })?.name || "Umum"}</span>
               </TableCell>
-              <TableCell className="text-xs text-navy font-medium">
+              <TableCell className="text-xs text-navy-internity font-medium">
                 {tpl.items?.length || 0} Kriteria Aspek
               </TableCell>
-              <TableCell className="text-xs font-bold text-teal">
+              <TableCell className="text-xs font-bold text-teal-internity">
                 <Badge variant="success"><Percent size={12} /> 100%</Badge>
               </TableCell>
               <TableCell className="text-xs">
@@ -91,7 +91,7 @@ export function AssessmentTemplatesTableComponent({
                       onClick={() => onEdit(tpl)}
                       title="Sunting Template"
                     >
-                      <Edit2 size={13} className="text-amber" />
+                      <Edit2 size={13} className="text-amber-500" />
                     </Button>
                   </PermissionGate>
                   <PermissionGate canAccess={canDelete}>

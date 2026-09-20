@@ -209,7 +209,7 @@ export default function CreateStudentPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium uppercase tracking-wider text-text-muted mb-1">
+              <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1">
                 Wali Murid / Orang Tua (Opsional)
               </label>
               <AsyncSelect
@@ -229,7 +229,7 @@ export default function CreateStudentPage() {
                 Batal
               </Button>
               <PermissionGate canAccess={canCreate}>
-                <Button type="submit" variant="solid" isLoading={createStudentMutation.isPending} className="gap-2 cursor-pointer">
+                <Button type="submit" variant="teal-internity" isLoading={createStudentMutation.isPending} className="gap-2 cursor-pointer">
                   <Save size={16} />
                   Simpan Data Siswa
                 </Button>

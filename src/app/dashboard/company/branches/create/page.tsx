@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -97,7 +97,7 @@ export default function CreateCompanyBranchPage() {
               Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">
-              <Button variant="solid" size="sm" onClick={() => router.push("/dashboard/school/companies")}>
+              <Button variant="teal-internity" size="sm" onClick={() => router.push("/dashboard/school/companies")}>
                 Kembali ke Kelola Perusahaan
               </Button>
             </div>
@@ -220,7 +220,7 @@ export default function CreateCompanyBranchPage() {
                 </Button>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   className="flex items-center gap-1.5 cursor-pointer"
                   isLoading={createBranchMutation.isPending}
                 >

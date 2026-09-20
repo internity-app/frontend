@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useMemo, useCallback } from "react";
 import dynamic from "next/dynamic";
@@ -198,7 +198,7 @@ export default function ChatsPage() {
 
   return (
     <PermissionGate canAccess={isAllowed}>
-      <div className="flex h-[calc(100vh-120px)] w-full overflow-hidden rounded-lg bg-white shadow-sm border border-border relative">
+      <div className="flex h-[calc(100vh-120px)] w-full overflow-hidden rounded-lg bg-white shadow-sm border border-slate-200 relative">
         {/* Sidebar / Room List Pane */}
         <div
           className={`absolute md:relative z-20 h-full w-full md:w-80 lg:w-96 transition-transform duration-300 bg-white shrink-0 ${
@@ -220,7 +220,7 @@ export default function ChatsPage() {
         </div>
 
         {/* Active Chat Conversation Area */}
-        <div className="flex-1 flex flex-col h-full min-w-0 bg-bg/20 relative z-10">
+        <div className="flex-1 flex flex-col h-full min-w-0 bg-slate-50/20 relative z-10">
           {activeRoom ? (
             <>
               {/* Active Room Header */}
@@ -269,11 +269,11 @@ export default function ChatsPage() {
           ) : (
             /* Empty State when no room is selected */
             <div className="flex flex-col items-center justify-center h-full p-6 text-center">
-              <div className="w-16 h-16 rounded-lg bg-teal/10 text-teal flex items-center justify-center mb-3">
+              <div className="w-16 h-16 rounded-lg bg-teal-internity/10 text-teal-internity flex items-center justify-center mb-3">
                 <MessageSquare size={32} />
               </div>
-              <h3 className="text-base font-bold text-navy">Pilih Percakapan</h3>
-              <p className="text-xs text-muted max-w-sm mt-1 leading-relaxed">
+              <h3 className="text-base font-bold text-navy-internity">Pilih Percakapan</h3>
+              <p className="text-slate-500 max-w-sm mt-1 leading-relaxed">
                 Pilih salah satu kontak atau obrolan grup dari menu di sebelah kiri untuk melihat
                 riwayat pesan dan mulai mengirim pesan secara real-time.
               </p>

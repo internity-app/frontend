@@ -16,6 +16,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import Image from "next/image";
 import { getStorageUrl } from "@/lib/utils";
 
+
 interface JournalFormComponentProps {
   initialData?: DailyReport | null;
   placementId?: number | null;
@@ -108,12 +109,12 @@ export function JournalFormComponent({ initialData, placementId }: JournalFormCo
         icon={BookOpen}
       />
 
-      <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
+      <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {isEdit && initialData?.report_status === "Revision" && initialData?.feedback && (
-            <div className="bg-warning/10 border border-warning/30 rounded-lg p-4 text-warning-dark text-sm space-y-1">
-              <div className="font-bold flex items-center gap-1.5 text-navy">
-                <AlertTriangle size={16} className="text-warning animate-pulse" />
+            <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-700 text-sm space-y-1">
+              <div className="font-bold flex items-center gap-1.5 text-navy-internity">
+                <AlertTriangle size={16} className="text-amber-500 animate-pulse" />
                 Catatan Revisi Pembimbing:
               </div>
               <div className="italic font-medium pl-5 text-text-main">&quot;{initialData.feedback}&quot;</div>
@@ -122,8 +123,8 @@ export function JournalFormComponent({ initialData, placementId }: JournalFormCo
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-4">
-              <h3 className="text-xs font-bold text-navy uppercase tracking-wider">Waktu & Tanggal</h3>
-              <div className="bg-bg/50 p-4 rounded-lg space-y-4 border border-border/50">
+              <h3 className="text-xs font-bold text-navy-internity uppercase tracking-wider">Waktu & Tanggal</h3>
+              <div className="bg-slate-50/50 p-4 rounded-lg space-y-4 border border-slate-200/50">
                 <Input
                   label="Tanggal Jurnal"
                   type="date"
@@ -148,28 +149,28 @@ export function JournalFormComponent({ initialData, placementId }: JournalFormCo
             </div>
 
             <div className="space-y-4">
-              <h3 className="text-xs font-bold text-navy uppercase tracking-wider">Status Pengajuan</h3>
-              <div className="bg-bg/50 p-4 rounded-lg space-y-4 border border-border/50 h-[calc(100%-2rem)] flex flex-col justify-center">
+              <h3 className="text-xs font-bold text-navy-internity uppercase tracking-wider">Status Pengajuan</h3>
+              <div className="bg-slate-50/50 p-4 rounded-lg space-y-4 border border-slate-200/50 h-[calc(100%-2rem)] flex flex-col justify-center">
                 <div>
-                  <label className="block text-sm font-medium text-navy mb-2">Simpan Sebagai</label>
+                  <label className="block text-sm font-medium text-navy-internity mb-2">Simpan Sebagai</label>
                   <div className="grid grid-cols-2 gap-3">
-                    <label className="flex items-center gap-2 p-3 border border-border rounded-lg cursor-pointer bg-white hover:bg-bg transition-colors has-checked:bg-primary/5 has-checked:border-primary">
+                    <label className="flex items-center gap-2 p-3 border border-slate-200 rounded-lg cursor-pointer bg-white hover:bg-slate-50 transition-colors has-checked:bg-teal-internity/5 has-checked:border-teal-internity">
                       <input
                         type="radio"
                         value="Draft"
-                        className="text-primary focus:ring-primary"
+                        className="text-teal-internity focus:ring-teal-internity"
                         {...register("report_status")}
                       />
-                      <span className="text-sm font-medium text-navy">Draft (Simpan Sementara)</span>
+                      <span className="text-sm font-medium text-navy-internity">Draft (Simpan Sementara)</span>
                     </label>
-                    <label className="flex items-center gap-2 p-3 border border-border rounded-lg cursor-pointer bg-white hover:bg-bg transition-colors has-checked:bg-primary/5 has-checked:border-primary">
+                    <label className="flex items-center gap-2 p-3 border border-slate-200 rounded-lg cursor-pointer bg-white hover:bg-slate-50 transition-colors has-checked:bg-teal-internity/5 has-checked:border-teal-internity">
                       <input
                         type="radio"
                         value="Submitted"
-                        className="text-primary focus:ring-primary"
+                        className="text-teal-internity focus:ring-teal-internity"
                         {...register("report_status")}
                       />
-                      <span className="text-sm font-medium text-navy">Kirim untuk Validasi</span>
+                      <span className="text-sm font-medium text-navy-internity">Kirim untuk Validasi</span>
                     </label>
                   </div>
                 </div>
@@ -178,7 +179,7 @@ export function JournalFormComponent({ initialData, placementId }: JournalFormCo
           </div>
 
           <div className="space-y-4">
-            <h3 className="text-xs font-bold text-navy uppercase tracking-wider">Aktivitas Utama</h3>
+            <h3 className="text-xs font-bold text-navy-internity uppercase tracking-wider">Aktivitas Utama</h3>
             <Textarea
               label="Deskripsi Pekerjaan / Aktivitas *"
               placeholder="Jelaskan aktivitas atau pekerjaan yang Anda lakukan secara rinci hari ini..."
@@ -220,24 +221,24 @@ export function JournalFormComponent({ initialData, placementId }: JournalFormCo
           </div>
 
           <div className="space-y-4">
-            <h3 className="text-xs font-bold text-navy uppercase tracking-wider">Dokumentasi / Lampiran Foto</h3>
-            <div className="bg-bg/50 p-4 rounded-lg border border-border/50 space-y-4">
+            <h3 className="text-xs font-bold text-navy-internity uppercase tracking-wider">Dokumentasi / Lampiran Foto</h3>
+            <div className="bg-slate-50/50 p-4 rounded-lg border border-slate-200/50 space-y-4">
               <input
                 type="file"
                 multiple
                 accept="image/png, image/jpeg, image/jpg"
-                className="text-sm text-text-muted file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer w-full"
+                className="text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-teal-internity/10 file:text-teal-internity hover:file:bg-teal-internity/20 cursor-pointer w-full"
                 onChange={(e) => {
                   if (e.target.files) {
                     setValue("attachments", e.target.files);
                   }
                 }}
               />
-              <p className="text-xs text-text-muted">Format: JPG, JPEG, PNG. Maksimal 5MB per berkas foto. Dapat memilih beberapa foto kegiatan.</p>
+              <p className="text-xs text-slate-500">Format: JPG, JPEG, PNG. Maksimal 5MB per berkas foto. Dapat memilih beberapa foto kegiatan.</p>
 
               {isEdit && initialData?.attachments && initialData.attachments.length > 0 && (
-                <div className="space-y-2 pt-3 border-t border-border/50">
-                  <h4 className="text-xs font-bold text-navy uppercase tracking-wider">Lampiran Foto Terunggah:</h4>
+                <div className="space-y-2 pt-3 border-t border-slate-200/50">
+                  <h4 className="text-xs font-bold text-navy-internity uppercase tracking-wider">Lampiran Foto Terunggah:</h4>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                     {initialData.attachments.map((file) => {
                       const fileUrl = getStorageUrl(file.file_path);
@@ -248,7 +249,7 @@ export function JournalFormComponent({ initialData, placementId }: JournalFormCo
                           href={fileUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="relative border border-border rounded-lg p-2 bg-white hover:border-primary transition-all flex flex-col items-center justify-center text-center cursor-pointer group shadow-xs"
+                          className="relative border border-slate-200 rounded-lg p-2 bg-white hover:border-teal-internity transition-all flex flex-col items-center justify-center text-center cursor-pointer group shadow-xs"
                           title="Klik untuk melihat berkas"
                         >
                           <Image
@@ -263,10 +264,10 @@ export function JournalFormComponent({ initialData, placementId }: JournalFormCo
                               if (sibling) (sibling as HTMLElement).style.display = 'flex';
                             }}
                           />
-                          <div className="hidden h-20 w-full items-center justify-center bg-primary/10 text-primary rounded-md mb-1.5">
+                          <div className="hidden h-20 w-full items-center justify-center bg-teal-internity/10 text-teal-internity rounded-md mb-1.5">
                             <BookOpen size={24} />
                           </div>
-                          <span className="text-[11px] font-medium text-navy truncate w-full px-1" title={file.file_name}>
+                          <span className="text-[11px] font-medium text-navy-internity truncate w-full px-1" title={file.file_name}>
                             {file.file_name}
                           </span>
                         </a>
@@ -278,7 +279,7 @@ export function JournalFormComponent({ initialData, placementId }: JournalFormCo
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-6 border-t border-border mt-8">
+          <div className="flex justify-end gap-3 pt-6 border-t border-slate-200 mt-8">
             <Button
               type="button"
               variant="outline"

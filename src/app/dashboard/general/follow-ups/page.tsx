@@ -14,15 +14,14 @@ import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
-import StatCard from "@/components/ui/StatCard";
 import AlertModal from "@/components/ui/AlertModal";
 import { TablePagination } from "@/components/ui/Table";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { Plus, MessageSquareWarning, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { Plus, MessageSquareWarning, Loader2 } from "lucide-react";
 import { AxiosError } from "axios";
-import { FollowUp, QueryParams, ApiErrorResponse } from "@/types";
+import { QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce, useModalState } from "@/hooks";
 import { useFollowUpsQuery, useFollowUpDetailQuery } from '@/hooks/queries/school/followUpsQueries';
@@ -140,15 +139,6 @@ export default function FollowUpsPage() {
     }
   }, [followUpsQueryResult, setPaginationMeta]);
 
-  const resolvedCount = useMemo(
-    () => followUps.filter((f: FollowUp) => f.status === "Completed").length,
-    [followUps]
-  );
-  const pendingCount = useMemo(
-    () => followUps.filter((f: FollowUp) => f.status === "Pending").length,
-    [followUps]
-  );
-
   const handleDelete = (id: number, studentName: string) => {
 
     showAlert({
@@ -190,7 +180,7 @@ export default function FollowUpsPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Button
-                variant="solid"
+                variant="teal-internity"
                 onClick={() => router.push("/dashboard/general/follow-ups/create")}
                 className="flex items-center gap-1.5 shrink-0"
               >
@@ -201,13 +191,9 @@ export default function FollowUpsPage() {
           }
         />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <StatCard title="Total Catatan Bimbingan" value={total} icon={MessageSquareWarning} />
-          <StatCard title="Status Terselesaikan" value={resolvedCount} icon={CheckCircle2} />
-          <StatCard title="Menunggu Tindak Lanjut" value={pendingCount} icon={AlertCircle} />
-        </div>
+        
 
-        <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
+        <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 pb-3">
             <div className="w-full">
               <Select
@@ -255,7 +241,7 @@ export default function FollowUpsPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <FollowUpsTableComponent
             followUps={followUps}
             isLoading={isLoading}
@@ -285,27 +271,27 @@ export default function FollowUpsPage() {
         >
           {isLoadingDetail ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 size={24} className="animate-spin text-text-muted" />
+              <Loader2 size={24} className="animate-spin text-slate-500" />
             </div>
           ) : selectedFollowUp ? (
-            <div className="space-y-4 text-sm text-navy">
-              <div className="border-b border-border pb-3">
-                <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Nama Siswa / Pembimbing</span>
-                <h3 className="text-base font-bold text-navy mt-0.5">{selectedFollowUp.student_name}</h3>
-                <span className="text-xs text-text-muted font-mono">
+            <div className="space-y-4 text-sm text-navy-internity">
+              <div className="border-b border-slate-200 pb-3">
+                <span className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Nama Siswa / Pembimbing</span>
+                <h3 className="text-base font-bold text-navy-internity mt-0.5">{selectedFollowUp.student_name}</h3>
+                <span className="text-xs text-slate-500 font-mono">
                   Oleh: {selectedFollowUp.creator_name}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Kategori</span>
+                  <span className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Kategori</span>
                   <Badge variant="neutral" className="mt-1 font-semibold">
                     {categoryLabels[selectedFollowUp.category] || selectedFollowUp.category}
                   </Badge>
                 </div>
                 <div>
-                  <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Status Pembinaan</span>
+                  <span className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Status Pembinaan</span>
                   <Badge
                     variant={
                       selectedFollowUp.status === "Completed"
@@ -319,35 +305,35 @@ export default function FollowUpsPage() {
                 </div>
               </div>
 
-              <div className="border-t border-border pt-3">
-                <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Catatan Kasus / Evaluasi</span>
-                <p className="mt-1 p-3 bg-bg rounded border border-border text-sm whitespace-pre-line leading-relaxed text-navy">
+              <div className="border-t border-slate-200 pt-3">
+                <span className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Catatan Kasus / Evaluasi</span>
+                <p className="mt-1 p-3 bg-slate-50 rounded border border-slate-200 text-sm whitespace-pre-line leading-relaxed text-navy">
                   {selectedFollowUp.content}
                 </p>
               </div>
 
               {isLoadingPlacement ? (
-                <div className="border-t border-border pt-3 flex items-center gap-2 text-sm text-text-muted">
-                  <Loader2 size={14} className="animate-spin text-text-muted" />
+                <div className="border-t border-slate-200 pt-3 flex items-center gap-2 text-sm text-slate-500">
+                  <Loader2 size={14} className="animate-spin text-slate-500" />
                   Memuat data periode PKL...
                 </div>
               ) : placementDetail ? (
-                <div className="border-t border-border pt-3">
-                  <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Periode Penempatan PKL</span>
+                <div className="border-t border-slate-200 pt-3">
+                  <span className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Periode Penempatan PKL</span>
                   <p className="mt-1 text-sm font-medium text-navy">
                     {placementDetail.start_date || "?"} s.d. {placementDetail.actual_end_date || placementDetail.end_date || "?"}
                   </p>
                 </div>
               ) : null}
 
-              <div className="pt-4 border-t border-border flex justify-end">
+              <div className="pt-4 border-t border-slate-200 flex justify-end">
                 <Button variant="outline" onClick={() => setSelectedFollowUpId(null)}>
                   Tutup
                 </Button>
               </div>
             </div>
           ) : (
-            <div className="py-8 text-center text-sm text-text-muted">
+            <div className="py-8 text-center text-sm text-slate-500">
               Data catatan pembinaan tidak ditemukan.
             </div>
           )}

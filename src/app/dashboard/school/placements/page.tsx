@@ -12,18 +12,17 @@ import AsyncSelect from "@/components/ui/AsyncSelect";
 import AlertModal from "@/components/ui/AlertModal";
 import FilterContainer from "@/components/ui/FilterContainer";
 import SearchInput from "@/components/ui/SearchInput";
-import StatCard from "@/components/ui/StatCard";
 
 const PlacementDetailModal = dynamic(() => import("./_components/PlacementDetailModal"), { ssr: false });
 const ImportPlacementModal = dynamic(() => import("./_components/ImportPlacementModal"), { ssr: false });
 import { PlacementsTableComponent } from "./_components/PlacementsTableComponent";
-import { InternshipPlacement, QueryParams, ApiErrorResponse } from "@/types";
+import { QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE, queryKeys, ROLE_IDS } from "@/constants";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
 import { useQueryClient } from "@tanstack/react-query";
 import { TablePagination } from "@/components/ui/Table";
-import { MapPin, PlusCircle, Download, Loader2, CheckCircle2 } from "lucide-react";
+import { MapPin, PlusCircle, Download, Loader2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
 import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
@@ -186,8 +185,6 @@ export default function PlacementsPage() {
     }
   };
 
-  const activeCount = placementsList.filter((p: InternshipPlacement) => p.status === "Active").length;
-
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
@@ -228,7 +225,7 @@ export default function PlacementsPage() {
                   variant="outline"
                   size="md"
                   onClick={() => setIsImportModalOpen(true)}
-                  className="flex items-center gap-1.5 shadow-sm text-xs border-dashed border-teal text-teal hover:bg-teal/10"
+                  className="flex items-center gap-1.5 shadow-sm text-xs border-dashed border-teal-internity text-teal-internity hover:bg-teal-internity/10"
                 >
                   <PlusCircle size={14} />
                   Import Massal
@@ -236,11 +233,11 @@ export default function PlacementsPage() {
               </PermissionGate>
               <PermissionGate canAccess={canExport}>
                 <Button
-                  variant="solid"
+                  variant="teal-internity"
                   size="md"
                   onClick={() => handleExport("excel")}
                   disabled={exportPlacementsMutation.isPending || isPlacementsLoading}
-                  className="flex items-center gap-2 shadow-sm bg-success hover:bg-success/90 border-none"
+                  className="flex items-center gap-2 shadow-sm bg-emerald-500 hover:bg-emerald-500/90 border-none"
                 >
                   {exportPlacementsMutation.isPending ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
                   Ekspor Excel
@@ -258,7 +255,7 @@ export default function PlacementsPage() {
               </PermissionGate>
               <PermissionGate canAccess={canCreate}>
                 <Button
-                  variant="solid"
+                  variant="teal-internity"
                   size="md"
                   onClick={() => router.push("/dashboard/school/placements/create")}
                   className="flex items-center gap-1.5 shadow-sm"
@@ -271,18 +268,7 @@ export default function PlacementsPage() {
           }
         />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <StatCard
-            title="Total Penempatan Siswa"
-            value={total}
-            icon={MapPin}
-          />
-          <StatCard
-            title="Penempatan Status Aktif"
-            value={activeCount}
-            icon={CheckCircle2}
-          />
-        </div>
+        
 
         <FilterContainer
           hasActiveFilters={hasActiveFilter}
@@ -362,7 +348,7 @@ export default function PlacementsPage() {
           </div>
         </FilterContainer>
 
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <PlacementsTableComponent
             placements={placementsList}
             isLoading={isPlacementsLoading}

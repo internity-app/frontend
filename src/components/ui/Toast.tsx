@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, useRef } from "react";
 import { CheckCircle2, AlertTriangle, XCircle, Info, X } from "lucide-react";
@@ -84,31 +84,31 @@ export default function Toast({
 
   const styles = {
     success: {
-      border: "border-teal/30 shadow-teal/5",
-      accent: "bg-teal",
-      bgIcon: "bg-bg text-teal border-teal/20",
-      progress: "bg-teal",
+      border: "border-teal-internity/30 shadow-teal-internity/5",
+      accent: "bg-teal-internity",
+      bgIcon: "bg-slate-50 text-teal-internity border-teal-internity/20",
+      progress: "bg-teal-internity",
       icon: <CheckCircle2 size={18} strokeWidth={2.2} />,
     },
     error: {
-      border: "border-danger/30 shadow-danger/5",
-      accent: "bg-danger",
-      bgIcon: "bg-bg text-danger border-danger/20",
-      progress: "bg-danger",
+      border: "border-red-600/30 shadow-red-600/5",
+      accent: "bg-red-600",
+      bgIcon: "bg-slate-50 text-red-600 border-red-600/20",
+      progress: "bg-red-600",
       icon: <XCircle size={18} strokeWidth={2.2} />,
     },
     warning: {
-      border: "border-amber/30 shadow-amber/5",
-      accent: "bg-amber",
-      bgIcon: "bg-bg text-amber border-amber/20",
-      progress: "bg-amber",
+      border: "border-amber-500/30 shadow-amber-500/5",
+      accent: "bg-amber-500",
+      bgIcon: "bg-slate-50 text-amber-500 border-amber-500/20",
+      progress: "bg-amber-500",
       icon: <AlertTriangle size={18} strokeWidth={2.2} />,
     },
     info: {
-      border: "border-blue/30 shadow-blue/5",
-      accent: "bg-blue",
-      bgIcon: "bg-bg text-blue border-blue/20",
-      progress: "bg-blue",
+      border: "border-blue-700/30 shadow-blue-700/5",
+      accent: "bg-blue-700",
+      bgIcon: "bg-slate-50 text-blue-700 border-blue-700/20",
+      progress: "bg-blue-700",
       icon: <Info size={18} strokeWidth={2.2} />,
     },
   };
@@ -158,10 +158,10 @@ export default function Toast({
           </div>
 
           <div className="flex-1 min-w-0 pt-0.5">
-            <h4 className="text-xs sm:text-sm font-bold text-navy leading-tight">
+            <h4 className="text-xs sm:text-sm font-bold text-navy-internity leading-tight">
               {title}
             </h4>
-            <p className="mt-0.5 text-xs text-text-muted leading-normal break-words">
+            <p className="mt-0.5 text-xs text-slate-500 leading-normal wrap-break-words">
               {message}
             </p>
           </div>
@@ -172,14 +172,14 @@ export default function Toast({
               setAnimate(false);
               setTimeout(onClose, 200);
             }}
-            className="shrink-0 rounded-md p-1 text-text-muted hover:bg-bg hover:text-text-muted transition-colors"
+            className="shrink-0 rounded-md p-1 text-slate-500 hover:bg-slate-50 hover:text-slate-500 transition-colors"
             title="Tutup"
           >
             <X size={14} />
           </button>
         </div>
 
-        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-bg overflow-hidden">
+        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-slate-50 overflow-hidden">
           <div
             className={`h-full ${currentStyle.progress}`}
             style={{
@@ -206,3 +206,4 @@ export default function Toast({
     </div>
   );
 }
+

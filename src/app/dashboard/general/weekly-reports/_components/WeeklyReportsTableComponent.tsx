@@ -90,7 +90,7 @@ export function WeeklyReportsTableComponent({
       <TableBody>
         {error ? (
           <TableRow>
-            <TableCell colSpan={colSpanCount} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={colSpanCount} className="text-center py-8 text-red-600 text-xs font-medium">
               {"response" in error && (error as AxiosError<ApiErrorResponse>).response?.data?.message
                 ? (error as AxiosError<ApiErrorResponse>).response?.data?.message
                 : error.message || "Gagal memuat data laporan mingguan."}
@@ -99,17 +99,17 @@ export function WeeklyReportsTableComponent({
         ) : isLoading ? (
           <TableRow>
             <TableCell colSpan={colSpanCount} className="h-36 text-center">
-              <div className="flex flex-col items-center justify-center text-text-muted space-y-2">
-                <Loader2 className="h-6 w-6 animate-spin text-primary" />
+              <div className="flex flex-col items-center justify-center text-slate-500 space-y-2">
+                <Loader2 className="h-6 w-6 animate-spin text-teal-internity" />
                 <span className="text-xs">Memuat data laporan mingguan...</span>
               </div>
             </TableCell>
           </TableRow>
         ) : approvals.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={colSpanCount} className="py-16 text-center text-text-muted italic text-sm font-medium">
+            <TableCell colSpan={colSpanCount} className="py-16 text-center text-slate-500 italic text-sm font-medium">
               <div className="flex flex-col items-center justify-center space-y-2">
-                <Info size={28} className="text-text-muted/60" />
+                <Info size={28} className="text-slate-500/60" />
                 <span>Belum ada data laporan mingguan yang tersedia.</span>
               </div>
             </TableCell>
@@ -134,26 +134,26 @@ export function WeeklyReportsTableComponent({
 
             return (
               <TableRow key={app.id}>
-                <TableCell className="text-center font-mono font-medium text-text-muted text-sm">
+                <TableCell className="text-center font-mono font-medium text-slate-500 text-sm">
                   {rowNumber}
                 </TableCell>
 
                 {!isStudent && (
                   <TableCell>
                     <div className="min-w-0 space-y-0.5">
-                      <span className="font-bold text-navy block truncate max-w-52 text-sm">
+                      <span className="font-bold text-navy-internity block truncate max-w-52 text-sm">
                         {studentName}
                       </span>
-                      <span className="text-xs text-text-muted block font-mono">
+                      <span className="text-xs text-slate-500 block font-mono">
                         NIS: {studentNis}
                       </span>
                       {classNameStr && classNameStr !== "-" && (
-                        <span className="text-xs text-text-muted block">
+                        <span className="text-xs text-slate-500 block">
                           Kelas: {classNameStr}
                         </span>
                       )}
                       {majorNameStr && majorNameStr !== "-" && (
-                        <span className="text-xs text-text-muted block">
+                        <span className="text-xs text-slate-500 block">
                           Jurusan: {majorNameStr}
                         </span>
                       )}
@@ -164,21 +164,21 @@ export function WeeklyReportsTableComponent({
                 {!isStudent && (
                   <TableCell>
                     <div className="min-w-0">
-                      <span className="font-bold text-navy block truncate text-sm">
+                      <span className="font-bold text-navy-internity block truncate text-sm">
                         {companyName}
                       </span>
-                      <span className="text-xs text-text-muted block truncate">
+                      <span className="text-xs text-slate-500 block truncate">
                         {branchName}
                       </span>
                     </div>
                   </TableCell>
                 )}
 
-                <TableCell className="font-bold text-navy text-sm text-center font-mono">
+                <TableCell className="font-bold text-navy-internity text-sm text-center font-mono">
                   Minggu {app.week_number}
                 </TableCell>
 
-                <TableCell className="text-navy font-medium text-xs font-mono">
+                <TableCell className="text-navy-internity font-medium text-xs font-mono">
                   {dateRangeText}
                 </TableCell>
 
@@ -198,12 +198,12 @@ export function WeeklyReportsTableComponent({
                       onClick={() => router.push(`/dashboard/general/weekly-reports/${app.id}`)}
                       title="Lihat Detail Harian & Absensi"
                     >
-                      <Eye size={14} className="text-blue" />
+                      <Eye size={14} className="text-blue-700" />
                     </Button>
 
                     {canSignThisRow && (
                       <Button
-                        variant="solid"
+                        variant="teal-internity"
                         size="icon-sm"
                         onClick={() => onSign(app)}
                         title="Sahkan & Beri Paraf"

@@ -1,6 +1,6 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
+import Image from "next/image";
 import React, { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -113,7 +113,7 @@ export default function CameraAttendancePage() {
 
   if (isLoadingToday) {
     return (
-      <div className="flex justify-center p-20"><Loader2 className="animate-spin text-text-muted w-8 h-8" /></div>
+      <div className="flex justify-center p-20"><Loader2 className="animate-spin text-slate-500 w-8 h-8" /></div>
     );
   }
 
@@ -126,9 +126,9 @@ export default function CameraAttendancePage() {
             <ArrowLeft size={20} />
           </Button>
           <div>
-            <h1 className="text-xl font-bold text-navy">Absensi Wajah</h1>
-            <p className="text-sm text-text-muted">
-              {isCheckedIn ? "Check-Out" : "Check-In"} • {locationType}
+            <h1 className="text-xl font-bold text-navy-internity">Absensi Wajah</h1>
+            <p className="text-sm text-slate-500">
+              {isCheckedIn ? "Check-Out" : "Check-In"} ? {locationType}
             </p>
           </div>
         </div>
@@ -146,7 +146,7 @@ export default function CameraAttendancePage() {
           ) : (
               <div className="flex-1 flex flex-col">
                 <div className="flex-1 relative flex items-center justify-center bg-zinc-900">
-                  <img src={imagePreviewUrl!} alt="Preview" className="max-h-full max-w-full object-contain" />
+                  <Image fill unoptimized src={imagePreviewUrl!} alt="Preview" className="object-contain" />
                 </div>
                 <div className="bg-white p-4 space-y-3">
                   {isMockLocation && (
@@ -158,35 +158,30 @@ export default function CameraAttendancePage() {
                       </div>
                     </div>
                   )}
-                  {attendanceNotes && !isMockLocation ? (
-                    <div className="text-xs text-text-muted bg-bg p-2 rounded border border-border">
-                      <span className="font-semibold text-navy">Catatan:</span> {attendanceNotes}
-                    </div>
-                  ) : (
-                    <div className="space-y-1">
-                      <label className="text-xs font-semibold text-navy">
-                        Catatan Kehadiran {isMockLocation ? "(Wajib)" : "(Opsional)"}
-                      </label>
-                      <input
-                        type="text"
-                        value={attendanceNotes}
-                        onChange={(e) => setAttendanceNotes(e.target.value)}
-                        placeholder="Tuliskan catatan kehadiran atau keterangan..."
-                        className="w-full text-xs border border-border rounded px-3 py-2 focus:outline-teal focus:border-teal"
-                      />
-                    </div>
-                  )}
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-navy-internity">
+                      Catatan Kehadiran {isMockLocation ? "(Wajib)" : "(Opsional)"}
+                    </label>
+                    <input
+                      type="text"
+                      value={attendanceNotes}
+                      onChange={(e) => setAttendanceNotes(e.target.value)}
+                      placeholder="Tuliskan catatan kehadiran atau keterangan..."
+                      className="w-full text-xs border border-slate-200 rounded px-3 py-2 focus:outline-teal-internity focus:border-teal-internity"
+                      disabled={isSubmitting}
+                    />
+                  </div>
                   <div className="grid grid-cols-2 gap-4">
                     <Button 
                       variant="outline" 
-                      className="w-full text-danger border-danger hover:bg-danger/10 py-5"
+                      className="w-full text-red-600 border-red-600 hover:bg-red-600/10 py-5"
                       onClick={handleRetake}
                       disabled={isSubmitting}
                     >
                       <X size={20} className="mr-2" /> Ulangi
                     </Button>
                     <Button 
-                      variant="solid" 
+                      variant="teal-internity" 
                       className="w-full py-5"
                       onClick={handleSubmit}
                       disabled={isSubmitting}

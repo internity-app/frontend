@@ -46,19 +46,19 @@ export function StaffsTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={showCompanyColumn ? 8 : 7} className="text-center py-8 text-text-muted text-xs">
+            <TableCell colSpan={showCompanyColumn ? 8 : 7} className="text-center py-8 text-slate-500 text-xs">
               Memuat data staf pembimbing...
             </TableCell>
           </TableRow>
         ) : error ? (
           <TableRow>
-            <TableCell colSpan={showCompanyColumn ? 8 : 7} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={showCompanyColumn ? 8 : 7} className="text-center py-8 text-red-600 text-xs font-medium">
               {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : staffs.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={showCompanyColumn ? 8 : 7} className="text-center py-8 text-text-muted text-xs">
+            <TableCell colSpan={showCompanyColumn ? 8 : 7} className="text-center py-8 text-slate-500 text-xs">
               Belum ada data staf pembimbing.
             </TableCell>
           </TableRow>
@@ -80,12 +80,12 @@ export function StaffsTableComponent({
 
           return (
             <TableRow key={id}>
-              <TableCell className="font-semibold text-navy">
+              <TableCell className="font-semibold text-navy-internity">
                 <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-lg bg-teal/10 text-teal shrink-0">
+                  <div className="p-1.5 rounded-lg bg-teal-internity/10 text-teal-internity shrink-0">
                     <UserCheck className="w-4 h-4" />
                   </div>
-                  <span className="font-bold text-navy">{name}</span>
+                  <span className="font-bold text-navy-internity">{name}</span>
                 </div>
               </TableCell>
               <TableCell>
@@ -95,17 +95,17 @@ export function StaffsTableComponent({
               </TableCell>
               {showCompanyColumn && (
                 <TableCell>
-                  <div className="flex items-center gap-1 text-text-muted">
-                    <Building2 className="w-3.5 h-3.5 text-text-muted/70" />
+                  <div className="flex items-center gap-1 text-slate-500">
+                    <Building2 className="w-3.5 h-3.5 text-slate-500/70" />
                     <span>{companyName}</span>
                   </div>
                 </TableCell>
               )}
-              <TableCell className="font-medium text-text-muted">{position}</TableCell>
-              <TableCell className="text-text-muted">{email}</TableCell>
+              <TableCell className="font-medium text-slate-500">{position}</TableCell>
+              <TableCell className="text-slate-500">{email}</TableCell>
               <TableCell>
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-text-muted">
-                  <MapPin className="w-3.5 h-3.5 text-text-muted/70 shrink-0" />
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                  <MapPin className="w-3.5 h-3.5 text-slate-500/70 shrink-0" />
                   <span>{branchNames}</span>
                 </div>
               </TableCell>
@@ -118,7 +118,7 @@ export function StaffsTableComponent({
                 <div className="flex justify-end gap-1">
                   <PermissionGate canAccess={canUpdate}>
                     <Button variant="outline" size="icon-sm" onClick={() => onEdit(staff)} title="Edit Staf">
-                      <Edit2 size={13} className="text-amber" />
+                      <Edit2 size={13} className="text-amber-500" />
                     </Button>
                   </PermissionGate>
                   <PermissionGate canAccess={canDelete}>

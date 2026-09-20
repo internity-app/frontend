@@ -65,7 +65,7 @@ export default function StudentQuestionnaireTableComponent() {
   }, [qResponse, fResponse, currentPage, perPage, totalCount, setPaginationMeta]);
 
   return (
-    <div className="rounded-lg border border-border bg-white shadow-sm overflow-hidden">
+    <div className="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
       <div className="overflow-x-auto">
         <Table>
           <TableHeader className="w-auto">
@@ -82,7 +82,7 @@ export default function StudentQuestionnaireTableComponent() {
             {isLoading ? (
               <TableRow>
                 <TableCell colSpan={6} className="h-32 text-center">
-                  <div className="flex flex-col items-center justify-center text-text-muted">
+                  <div className="flex flex-col items-center justify-center text-slate-500">
                     <Loader2 className="h-6 w-6 animate-spin mb-2" />
                     <span>Memuat data evaluasi...</span>
                   </div>
@@ -90,17 +90,17 @@ export default function StudentQuestionnaireTableComponent() {
               </TableRow>
             ) : combinedItems.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-32 text-center text-text-muted">
+                <TableCell colSpan={6} className="h-32 text-center text-slate-500">
                   Belum ada kuesioner atau evaluasi yang tersedia.
                 </TableCell>
               </TableRow>
             ) : (
               combinedItems.map((item, idx) => (
                 <TableRow key={`${item.type}_${item.id}`}>
-                  <TableCell className="text-center font-mono text-xs text-text-muted font-medium">
+                  <TableCell className="text-center font-mono text-xs text-slate-500 font-medium">
                     {(currentPage - 1) * perPage + idx + 1}
                   </TableCell>
-                  <TableCell className="font-medium text-navy">{item.title}</TableCell>
+                  <TableCell className="font-medium text-navy-internity">{item.title}</TableCell>
                   <TableCell>
                     {item.type === "questionnaire" ? (
                       <Badge variant="success">Evaluasi Perusahaan</Badge>
@@ -130,7 +130,7 @@ export default function StudentQuestionnaireTableComponent() {
                         onClick={() =>
                           router.push(`/dashboard/student/questionnaire/${item.id}?type=${item.type}`)
                         }
-                        className="text-text-muted hover:bg-bg"
+                        className="text-slate-500 hover:bg-slate-50"
                       >
                         Lihat Jawaban
                       </Button>
@@ -143,7 +143,7 @@ export default function StudentQuestionnaireTableComponent() {
                         }
                         title={item.type === "questionnaire" ? "Isi Kuesioner" : "Isi Feedback"}
                       >
-                        <Edit2 size={13} className="text-amber" />
+                        <Edit2 size={13} className="text-amber-500" />
                       </Button>
                     )}
                   </TableCell>

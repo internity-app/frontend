@@ -16,6 +16,7 @@ import Checkbox from "@/components/ui/Checkbox";
 import Textarea from "@/components/ui/Textarea";
 import FileUpload from "@/components/ui/FileUpload";
 import { getStorageUrl } from "@/lib/utils";
+
 import PermissionGate from "@/components/auth/PermissionGate";
 import { APP_CONFIG } from "@/config/appConfig";
 import { useAnnouncementDetailQuery } from '@/hooks/queries/school/announcementsAndVacanciesQueries';
@@ -137,8 +138,8 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
 
   if (isLoading) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-text-muted">
-        <RefreshCw size={24} className="text-teal animate-spin" />
+      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-slate-500">
+        <RefreshCw size={24} className="text-teal-internity animate-spin" />
         <span className="text-xs font-medium">Memuat data pengumuman...</span>
       </div>
     );
@@ -146,9 +147,9 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
 
   if (!targetAnnouncement) {
     return (
-      <div className="rounded-lg border border-danger/30 bg-danger/10 p-6 text-center text-danger animate-in fade-in max-w-2xl mx-auto">
+      <div className="rounded-lg border border-red-600/30 bg-red-600/10 p-6 text-center text-red-600 animate-in fade-in max-w-2xl mx-auto">
         <h3 className="text-base font-bold">Data Pengumuman Tidak Ditemukan</h3>
-        <p className="text-xs mt-2 text-danger font-medium leading-relaxed">
+        <p className="text-xs mt-2 text-red-600 font-medium leading-relaxed">
           Gagal mengambil data dari server atau pengumuman tidak terdaftar di database.
         </p>
         <Button variant="outline" className="mt-4" onClick={() => router.push("/dashboard/general/announcements")}>
@@ -168,7 +169,7 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
           icon={Megaphone}
         />
 
-        <div className="rounded-lg border border-border bg-white p-6 shadow-2xs">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-2xs">
           <form
             noValidate
             onSubmit={handleSubmit(onSubmit)}
@@ -215,17 +216,17 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
 
             {watchTargetType === "specific_majors" && (
               <div className="space-y-2 pt-1">
-                <label className="text-xs font-bold uppercase tracking-wider text-navy block">
-                  Pilih Jurusan Sasaran <span className="text-danger">*</span>
+                <label className="text-xs font-bold uppercase tracking-wider text-navy-internity block">
+                  Pilih Jurusan Sasaran <span className="text-red-600">*</span>
                 </label>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-48 overflow-y-auto border border-border rounded-lg p-3 bg-bg">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-48 overflow-y-auto border border-slate-200 rounded-lg p-3 bg-slate-50">
                   {allMajors.map((m) => {
                     const isChecked = selectedMajorIds.includes(m.id);
                     return (
                       <div
                         key={m.id}
                         className={`flex items-center gap-2.5 rounded-md border p-2 text-xs font-semibold transition select-none ${
-                          isChecked ? "bg-teal text-white border-teal" : "bg-white border-border text-navy hover:bg-bg"
+                          isChecked ? "bg-teal-internity text-white border-teal-internity" : "bg-white border-slate-200 text-navy-internity hover:bg-slate-50"
                         }`}
                       >
                         <Checkbox
@@ -283,13 +284,13 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
                 fileName={attachmentFile?.name}
               />
               {existingAttachmentPath && !attachmentFile && (
-                <div className="flex items-center gap-1 mt-1 text-text-muted font-semibold text-xs font-mono">
-                  <FileText size={14} className="text-teal" />
+                <div className="flex items-center gap-1 mt-1 text-slate-500 font-semibold text-xs font-mono">
+                  <FileText size={14} className="text-teal-internity" />
                   <a
                     href={getStorageUrl(existingAttachmentPath)}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-blue hover:underline"
+                    className="text-blue-700 hover:underline"
                   >
                     Unduh Dokumen Lampiran Lama
                   </a>
@@ -297,7 +298,7 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
               )}
             </div>
 
-            <div className="flex gap-2 pt-4 border-t border-border justify-end">
+            <div className="flex gap-2 pt-4 border-t border-slate-200 justify-end">
               <Button
                 type="button"
                 variant="ghost"
@@ -310,7 +311,7 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
               <PermissionGate canAccess={canUpdate}>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   isLoading={updateAnnouncementMutation.isPending}
                   className="flex justify-center items-center gap-1.5 cursor-pointer"
                 >

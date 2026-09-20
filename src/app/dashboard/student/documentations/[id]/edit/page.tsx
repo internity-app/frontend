@@ -111,8 +111,8 @@ export default function EditDocumentationPage({ params }: { params: Promise<{ id
 
   if (isLoading) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-text-muted">
-        <RefreshCw size={24} className="text-teal animate-spin" />
+      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-slate-500">
+        <RefreshCw size={24} className="text-teal-internity animate-spin" />
         <span className="text-xs font-medium">Memuat data dokumentasi...</span>
       </div>
     );
@@ -128,7 +128,7 @@ export default function EditDocumentationPage({ params }: { params: Promise<{ id
           icon={FileText}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm w-full">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm w-full">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Input
               label="Judul Dokumentasi *"
@@ -159,13 +159,13 @@ export default function EditDocumentationPage({ params }: { params: Promise<{ id
                 fileName={file?.name || documentation?.attachment?.file_name}
                 accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
               />
-              <span className="block text-[11px] text-text-muted mt-1">
+              <span className="block text-[11px] text-slate-500 mt-1">
                 *Biarkan kosong jika tidak ingin mengganti berkas yang sudah ada (Maksimal 10MB).
               </span>
-              {fileError && <p className="text-xs text-danger mt-1">{fileError}</p>}
+              {fileError && <p className="text-xs text-red-600 mt-1">{fileError}</p>}
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-border">
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button
                 type="button"
                 variant="ghost"
@@ -177,7 +177,7 @@ export default function EditDocumentationPage({ params }: { params: Promise<{ id
               <PermissionGate canAccess={canUpdate}>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   disabled={updateMutation.isPending}
                   isLoading={updateMutation.isPending}
                   className="gap-2 cursor-pointer"

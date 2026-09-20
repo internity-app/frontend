@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
@@ -141,7 +141,7 @@ export default function RekapNilaiPage() {
                     Ekspor Excel
                   </Button>
                   <Button
-                    variant="solid"
+                    variant="teal-internity"
                     size="sm"
                     onClick={() => exportReport({ params: queryParams, format: "pdf" })}
                     disabled={isExporting}
@@ -233,7 +233,7 @@ export default function RekapNilaiPage() {
           </div>
         </FilterContainer>
 
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <GradeSummaryTableComponent
             placements={placements}
             isLoading={isCompiling}

@@ -68,8 +68,8 @@ export default function EditCategoryPage() {
 
   if (isLoading) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-text-muted">
-        <RefreshCw size={24} className="text-teal animate-spin" />
+      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-slate-500">
+        <RefreshCw size={24} className="text-teal-internity animate-spin" />
         <span className="text-xs font-medium">Memuat data kategori...</span>
       </div>
     );
@@ -85,7 +85,7 @@ export default function EditCategoryPage() {
           icon={Tag}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Input
               label="Nama Kategori Sektor *"
@@ -102,13 +102,13 @@ export default function EditCategoryPage() {
               rows={3}
             />
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-border">
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/school/categories")} disabled={updateCategoryMutation.isPending}>
                 <X size={14} />
                 Batal
               </Button>
               <PermissionGate canAccess={canUpdate}>
-                <Button type="submit" variant="solid" isLoading={updateCategoryMutation.isPending} className="flex items-center gap-1.5 cursor-pointer">
+                <Button type="submit" variant="teal-internity" isLoading={updateCategoryMutation.isPending} className="flex items-center gap-1.5 cursor-pointer">
                   <Save size={14} />
                   Perbarui Kategori
                 </Button>

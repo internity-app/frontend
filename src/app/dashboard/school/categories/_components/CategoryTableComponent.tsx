@@ -42,49 +42,49 @@ export default function CategoryTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={5} className="py-8 text-center text-text-muted text-xs font-semibold">
+            <TableCell colSpan={5} className="py-8 text-center text-slate-500 text-xs font-semibold">
               Memuat data kategori master...
             </TableCell>
           </TableRow>
         ) : error ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={5} className="text-center py-8 text-red-600 text-xs font-medium">
               {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : categories.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={5} className="py-8 text-center text-text-muted italic text-xs">
+            <TableCell colSpan={5} className="py-8 text-center text-slate-500 italic text-xs">
               Belum ada master kategori terdaftar.
             </TableCell>
           </TableRow>
         ) : (
           categories.map((cat, idx) => (
             <TableRow key={cat.id}>
-              <TableCell className="text-center font-mono text-text-muted font-medium text-xs">
+              <TableCell className="text-center font-mono text-slate-500 font-medium text-xs">
                 {idx + 1}
               </TableCell>
               <TableCell>
-                <div className="font-bold text-navy text-xs flex items-center gap-1.5">
-                  <Tag size={14} className="text-teal shrink-0" />
+                <div className="font-bold text-navy-internity text-xs flex items-center gap-1.5">
+                  <Tag size={14} className="text-teal-internity shrink-0" />
                   {cat.name}
                 </div>
               </TableCell>
               <TableCell>
                 {cat.description ? (
-                  <span className="text-xs text-text-muted line-clamp-2">{cat.description}</span>
+                  <span className="text-xs text-slate-500 line-clamp-2">{cat.description}</span>
                 ) : (
-                  <span className="text-xs text-text-muted/60 italic">-</span>
+                  <span className="text-xs text-slate-500/60 italic">-</span>
                 )}
               </TableCell>
               <TableCell className="text-center">
                 {cat.created_at ? (
-                  <div className="inline-flex items-center gap-1 text-xs text-text-muted font-mono">
-                    <Calendar size={12} className="text-text-muted/70" />
+                  <div className="inline-flex items-center gap-1 text-xs text-slate-500 font-mono">
+                    <Calendar size={12} className="text-slate-500/70" />
                     {formatDate(cat.created_at)}
                   </div>
                 ) : (
-                  <span className="text-xs text-text-muted/60 italic">-</span>
+                  <span className="text-xs text-slate-500/60 italic">-</span>
                 )}
               </TableCell>
               <TableCell className="text-right">
@@ -92,7 +92,7 @@ export default function CategoryTableComponent({
                   <PermissionGate canAccess={canEdit}>
                     <Link href={`/dashboard/school/categories/${cat.id}/edit`}>
                       <Button variant="outline" size="icon-sm" title="Edit Kategori">
-                        <Edit2 size={13} className="text-amber" />
+                        <Edit2 size={13} className="text-amber-500" />
                       </Button>
                     </Link>
                   </PermissionGate>

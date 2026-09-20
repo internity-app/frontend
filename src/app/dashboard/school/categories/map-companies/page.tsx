@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -111,18 +111,18 @@ export default function MapCompanyCategoryPage() {
         />
 
         {/* Info Callout */}
-        <div className="bg-teal/5 border border-teal/20 rounded-lg p-4 flex items-start gap-3">
-          <Info size={18} className="text-teal mt-0.5 shrink-0" />
-          <div className="text-xs text-navy leading-relaxed">
+        <div className="bg-teal-internity/5 border border-teal-internity/20 rounded-lg p-4 flex items-start gap-3">
+          <Info size={18} className="text-teal-internity mt-0.5 shrink-0" />
+          <div className="text-xs text-navy-internity leading-relaxed">
             <span className="font-bold">Panduan Pemetaan Industri:</span> Tentukan sektor bidang keahlian yang dibuka oleh perusahaan ini. Sistem akan merekomendasikan siswa jurusan yang relevan untuk ditempatkan pada perusahaan ini saat periode PKL.
           </div>
         </div>
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm space-y-6">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm space-y-6">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-2 w-full">
-              <label className="text-xs font-bold uppercase tracking-wider text-navy flex items-center gap-2">
-                <Building2 size={16} className="text-teal" />
+              <label className="text-xs font-bold uppercase tracking-wider text-navy-internity flex items-center gap-2">
+                <Building2 size={16} className="text-teal-internity" />
                 Pilih Perusahaan *
               </label>
               <AsyncSelect
@@ -137,19 +137,19 @@ export default function MapCompanyCategoryPage() {
                 disabled={mapCompanyMutation.isPending}
               />
               {errors.company_id && (
-                <p className="text-xs text-danger font-medium mt-1">{errors.company_id.message}</p>
+                <p className="text-xs text-red-600 font-medium mt-1">{errors.company_id.message}</p>
               )}
-              <p className="text-xs text-text-muted">
+              <p className="text-xs text-slate-500">
                 Pencarian terbatas 10 perusahaan teratas per pencarian. Ketik kata kunci untuk mencari perusahaan.
               </p>
             </div>
 
-            <div className="space-y-3 pt-2 border-t border-border">
+            <div className="space-y-3 pt-2 border-t border-slate-200">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-navy flex items-center gap-2">
-                  <Tag size={16} className="text-teal" />
+                <label className="text-xs font-bold uppercase tracking-wider text-navy-internity flex items-center gap-2">
+                  <Tag size={16} className="text-teal-internity" />
                   Kategori Keahlian Sektor Terhubung ({selectedCategoryIds.length} terpilih)
-                  {isLoadingMapped && <RefreshCw size={12} className="text-teal animate-spin ml-1" />}
+                  {isLoadingMapped && <RefreshCw size={12} className="text-teal-internity animate-spin ml-1" />}
                 </label>
                 {selectedCompanyId && allCategories.length > 0 && (
                   <div className="flex items-center gap-2">
@@ -158,7 +158,7 @@ export default function MapCompanyCategoryPage() {
                       variant="ghost"
                       size="sm"
                       onClick={handleSelectAll}
-                      className="text-xs font-semibold text-teal hover:underline cursor-pointer h-auto px-2 py-1 gap-1"
+                      className="text-xs font-semibold text-teal-internity hover:underline cursor-pointer h-auto px-2 py-1 gap-1"
                     >
                       <CheckSquare size={12} />
                       Pilih Semua
@@ -169,7 +169,7 @@ export default function MapCompanyCategoryPage() {
                         variant="ghost"
                         size="sm"
                         onClick={handleClearAll}
-                        className="text-xs font-semibold text-danger hover:underline cursor-pointer h-auto px-2 py-1"
+                        className="text-xs font-semibold text-red-600 hover:underline cursor-pointer h-auto px-2 py-1"
                       >
                         Reset Pilihan
                       </Button>
@@ -189,22 +189,22 @@ export default function MapCompanyCategoryPage() {
               )}
 
               {isLoadingCategories ? (
-                <div className="flex h-32 flex-col items-center justify-center gap-2 text-text-muted border border-border rounded-lg">
-                  <RefreshCw size={20} className="text-teal animate-spin" />
+                <div className="flex h-32 flex-col items-center justify-center gap-2 text-slate-500 border border-slate-200 rounded-lg">
+                  <RefreshCw size={20} className="text-teal-internity animate-spin" />
                   <span className="text-xs font-medium">Memuat data master kategori...</span>
                 </div>
               ) : !selectedCompanyId ? (
-                <div className="p-8 text-center text-text-muted text-xs border border-dashed border-border rounded-lg bg-bg/50">
-                  <Building2 size={24} className="mx-auto mb-2 text-text-muted opacity-50" />
+                <div className="p-8 text-center text-slate-500 text-xs border border-dashed border-slate-200 rounded-lg bg-slate-50/50">
+                  <Building2 size={24} className="mx-auto mb-2 text-slate-500 opacity-50" />
                   Silakan pilih perusahaan pada dropdown di atas terlebih dahulu untuk mengelola pemetaan kategori keahlian.
                 </div>
               ) : allCategories.length === 0 ? (
-                <div className="p-8 text-center text-text-muted text-xs border border-border rounded-lg bg-bg">
+                <div className="p-8 text-center text-slate-500 text-xs border border-slate-200 rounded-lg bg-slate-50">
                   Belum ada data master kategori terdaftar di sekolah.
                 </div>
               ) : displayedCategories.length === 0 ? (
-                <div className="p-8 text-center text-text-muted text-xs border border-border rounded-lg bg-bg">
-                  <Search size={20} className="mx-auto mb-1.5 text-text-muted opacity-50" />
+                <div className="p-8 text-center text-slate-500 text-xs border border-slate-200 rounded-lg bg-slate-50">
+                  <Search size={20} className="mx-auto mb-1.5 text-slate-500 opacity-50" />
                   Tidak ditemukan kategori yang cocok dengan pencarian &ldquo;{inPageSearch}&rdquo;.
                 </div>
               ) : (
@@ -217,25 +217,25 @@ export default function MapCompanyCategoryPage() {
                         onClick={() => handleToggleCategory(cat.id)}
                         className={`cursor-pointer rounded-lg border p-4 flex flex-col justify-between transition-all duration-200 select-none ${
                           isChecked
-                            ? "border-teal bg-teal/10 shadow-sm ring-1 ring-teal/30"
-                            : "border-border bg-white hover:border-border/80 hover:bg-bg"
+                            ? "border-teal-internity bg-teal-internity/10 shadow-sm ring-1 ring-teal-internity/30"
+                            : "border-slate-200 bg-white hover:border-slate-200/80 hover:bg-slate-50"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-center gap-2.5">
-                            <div className={`p-2 rounded-md ${isChecked ? "bg-teal text-white" : "bg-bg text-text-muted"}`}>
+                            <div className={`p-2 rounded-md ${isChecked ? "bg-teal-internity text-white" : "bg-slate-50 text-slate-500"}`}>
                               <Tag size={16} />
                             </div>
-                            <div className="text-xs font-bold text-navy">{cat.name}</div>
+                            <div className="text-xs font-bold text-navy-internity">{cat.name}</div>
                           </div>
                           {isChecked && (
-                            <div className="rounded-full bg-teal p-1 text-white shrink-0">
+                            <div className="rounded-full bg-teal-internity p-1 text-white shrink-0">
                               <Check size={12} />
                             </div>
                           )}
                         </div>
                         {cat.description && (
-                          <div className="mt-2.5 text-xs text-text-muted leading-relaxed line-clamp-2">
+                          <div className="mt-2.5 text-xs text-slate-500 leading-relaxed line-clamp-2">
                             {cat.description}
                           </div>
                         )}
@@ -246,7 +246,7 @@ export default function MapCompanyCategoryPage() {
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
               <Button
                 type="button"
                 variant="ghost"
@@ -260,7 +260,7 @@ export default function MapCompanyCategoryPage() {
               <PermissionGate canAccess={canUpdate}>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   isLoading={mapCompanyMutation.isPending}
                   disabled={!selectedCompanyId || mapCompanyMutation.isPending}
                   className="gap-1.5 cursor-pointer"

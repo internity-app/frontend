@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useRef } from "react";
 import { MessageSquare } from "lucide-react";
@@ -82,10 +82,11 @@ export default function DraggableFloatingChat() {
         top: `${position.y}px`,
         touchAction: "none",
       }}
-      className="z-50 flex items-center justify-center w-14 h-14 rounded-full border-2 border-primary/20 bg-white text-navy shadow-2xl hover:bg-navy hover:text-white hover:border-navy active:scale-95 transition-colors cursor-grab active:cursor-grabbing group select-none"
+      className="z-50 flex items-center justify-center w-14 h-14 rounded-full border-2 border-teal-internity/20 bg-white text-navy-internity shadow-2xl hover:bg-navy-internity hover:text-white hover:border-navy-internity active:scale-95 transition-colors cursor-grab active:cursor-grabbing group select-none"
       title="Tahan untuk memindahkan, klik untuk buka chat"
     >
-      <MessageSquare size={22} className="text-primary group-hover:text-white transition-colors duration-200" />
+      <MessageSquare size={22} className="text-teal-internity group-hover:text-white transition-colors duration-200" />
     </div>
   );
 }
+

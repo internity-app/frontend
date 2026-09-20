@@ -10,11 +10,10 @@ import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import PageHeader from "@/components/ui/PageHeader";
-import StatCard from "@/components/ui/StatCard";
 import SearchInput from "@/components/ui/SearchInput";
 import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { CheckCircle2, Award, Plus } from "lucide-react";
+import { Award, Plus } from "lucide-react";
 import { AxiosError } from "axios";
 import { SchoolAssessment, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
@@ -105,11 +104,6 @@ export default function SchoolAssessmentsPage() {
     }
   }, [assessmentsQueryResult, setPaginationMeta]);
 
-  const totalAssessmentsCount = total || assessmentsList.length;
-  const avgScore = assessmentsList.length > 0
-    ? (assessmentsList.reduce((acc, a) => acc + (Number(a.total_score) || 0), 0) / assessmentsList.length).toFixed(1)
-    : "0.0";
-
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
@@ -120,7 +114,7 @@ export default function SchoolAssessmentsPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Link href="/dashboard/school/assessments/create">
-                <Button variant="solid" className="flex items-center gap-1.5 shrink-0">
+                <Button variant="teal-internity" className="flex items-center gap-1.5 shrink-0">
                   <Plus size={16} />
                   Input Nilai Penilaian Sekolah Baru
                 </Button>
@@ -129,12 +123,9 @@ export default function SchoolAssessmentsPage() {
           }
         />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <StatCard title="Total Siswa Dinilai" value={totalAssessmentsCount} icon={CheckCircle2} />
-          <StatCard title="Rata-rata Nilai Penilaian Sekolah" value={`${avgScore} / 100`} icon={Award} />
-        </div>
+        
 
-        <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
+        <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="w-full">
               <Select
@@ -160,7 +151,7 @@ export default function SchoolAssessmentsPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <DefenseAssessmentsTableComponent
             assessments={assessmentsList}
             isLoading={isLoadingAssessments}

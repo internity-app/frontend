@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import {
@@ -111,7 +111,7 @@ export default function ChatFilterModal({
         <div className="space-y-6">
           {/* Top: Existing Folders List */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold text-navy uppercase tracking-wider flex items-center justify-between">
+            <h4 className="text-xs font-bold text-navy-internity uppercase tracking-wider flex items-center justify-between">
               <span>Daftar Folder Kustom</span>
               {!isEditing && (
                 <button
@@ -120,7 +120,7 @@ export default function ChatFilterModal({
                     resetForm();
                     setIsEditing(true);
                   }}
-                  className="text-xs text-teal hover:underline font-semibold flex items-center gap-1 cursor-pointer"
+                  className="text-xs text-teal-internity hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                 >
                   <Plus size={13} />
                   <span>Tambah Folder Baru</span>
@@ -129,12 +129,12 @@ export default function ChatFilterModal({
             </h4>
 
             {isLoading ? (
-              <div className="flex items-center justify-center py-6 text-text-muted gap-2">
-                <RefreshCw size={18} className="animate-spin text-teal" />
+              <div className="flex items-center justify-center py-6 text-slate-500 gap-2">
+                <RefreshCw size={18} className="animate-spin text-teal-internity" />
                 <span className="text-xs">Memuat folder...</span>
               </div>
             ) : filters.length === 0 ? (
-              <div className="p-4 rounded-lg bg-bg/50 border border-border text-center text-xs text-text-muted">
+              <div className="p-4 rounded-lg bg-slate-50/50 border border-slate-200 text-center text-xs text-slate-500">
                 Belum ada folder kustom. Buat folder untuk mengelompokkan obrolan penting Anda.
               </div>
             ) : (
@@ -144,17 +144,17 @@ export default function ChatFilterModal({
                     key={filter.id}
                     className={`p-3 rounded-lg border flex items-center justify-between gap-2 transition-colors ${
                       editingFilterId === filter.id
-                        ? "border-teal bg-teal/5"
-                        : "border-border bg-white hover:bg-bg/40"
+                        ? "border-teal-internity bg-teal-internity/5"
+                        : "border-slate-200 bg-white hover:bg-slate-50/40"
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-8 h-8 rounded bg-teal/10 text-teal flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded bg-teal-internity/10 text-teal-internity flex items-center justify-center shrink-0">
                         <Folder size={16} />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-navy truncate">{filter.name}</p>
-                        <p className="text-[10px] text-text-muted">
+                        <p className="text-xs font-semibold text-navy-internity truncate">{filter.name}</p>
+                        <p className="text-[10px] text-slate-500">
                           {filter.rooms_count || filter.room_ids?.length || 0} Obrolan
                         </p>
                       </div>
@@ -166,7 +166,7 @@ export default function ChatFilterModal({
                         variant="ghost"
                         size="icon-sm"
                         onClick={() => handleStartEdit(filter)}
-                        className="text-text-muted hover:text-amber"
+                        className="text-slate-500 hover:text-amber-500"
                         title="Sunting Folder"
                       >
                         <Edit2 size={13} />
@@ -182,7 +182,7 @@ export default function ChatFilterModal({
                             filterName: filter.name,
                           })
                         }
-                        className="text-text-muted hover:text-danger hover:bg-danger/10"
+                        className="text-slate-500 hover:text-red-600 hover:bg-red-600/10"
                         title="Hapus Folder"
                       >
                         <Trash2 size={13} />
@@ -196,16 +196,16 @@ export default function ChatFilterModal({
 
           {/* Bottom: Form Create / Edit */}
           {isEditing && (
-            <form onSubmit={handleSubmit} className="p-4 rounded-lg border border-teal/30 bg-teal/5 space-y-4">
-              <div className="flex items-center justify-between border-b border-teal/20 pb-2">
-                <h4 className="text-xs font-bold text-navy flex items-center gap-1.5">
-                  <FolderPlus size={15} className="text-teal" />
+            <form onSubmit={handleSubmit} className="p-4 rounded-lg border border-teal-internity/30 bg-teal-internity/5 space-y-4">
+              <div className="flex items-center justify-between border-b border-teal-internity/20 pb-2">
+                <h4 className="text-xs font-bold text-navy-internity flex items-center gap-1.5">
+                  <FolderPlus size={15} className="text-teal-internity" />
                   <span>{editingFilterId ? "Sunting Folder" : "Buat Folder Baru"}</span>
                 </h4>
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="text-xs text-text-muted hover:text-navy cursor-pointer"
+                  className="text-xs text-slate-500 hover:text-navy-internity cursor-pointer"
                 >
                   Batal
                 </button>
@@ -222,13 +222,13 @@ export default function ChatFilterModal({
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-navy">
+                <label className="text-xs font-semibold text-navy-internity">
                   Pilih Obrolan untuk Dimasukkan:
                 </label>
 
-                <div className="max-h-48 overflow-y-auto divide-y divide-border/60 scrollbar-thin border border-border rounded bg-white">
+                <div className="max-h-48 overflow-y-auto divide-y divide-border/60 scrollbar-thin border border-slate-200 rounded bg-white">
                   {rooms.length === 0 ? (
-                    <div className="p-4 text-center text-xs text-text-muted">Tidak ada obrolan aktif.</div>
+                    <div className="p-4 text-center text-xs text-slate-500">Tidak ada obrolan aktif.</div>
                   ) : (
                     rooms.map((room) => {
                       const isSelected = selectedRoomIds.includes(room.id);
@@ -243,19 +243,19 @@ export default function ChatFilterModal({
                           type="button"
                           onClick={() => handleToggleRoom(room.id)}
                           className={`w-full p-2 flex items-center justify-between text-left transition-colors ${
-                            isSelected ? "bg-teal/10" : "hover:bg-bg/40"
+                            isSelected ? "bg-teal-internity/10" : "hover:bg-slate-50/40"
                           }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <div className="w-6 h-6 rounded-full bg-teal/10 text-teal flex items-center justify-center text-[10px] font-bold shrink-0">
+                            <div className="w-6 h-6 rounded-full bg-teal-internity/10 text-teal-internity flex items-center justify-center text-[10px] font-bold shrink-0">
                               {isGroup ? <Users size={12} /> : <MessageSquare size={12} />}
                             </div>
-                            <span className="text-xs text-navy font-medium truncate">{displayName}</span>
+                            <span className="text-xs text-navy-internity font-medium truncate">{displayName}</span>
                           </div>
 
                           <div
                             className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
-                              isSelected ? "bg-teal border-teal text-white" : "border-border bg-white"
+                              isSelected ? "bg-teal-internity border-teal-internity text-white" : "border-slate-200 bg-white"
                             }`}
                           >
                             {isSelected && <Check size={10} />}
@@ -273,7 +273,7 @@ export default function ChatFilterModal({
                 </Button>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   size="sm"
                   disabled={!filterName.trim() || isSubmitting}
                   isLoading={isSubmitting}

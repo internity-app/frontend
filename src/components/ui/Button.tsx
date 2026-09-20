@@ -1,14 +1,14 @@
 import React from "react";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "solid" | "secondary" | "outline" | "ghost" | "danger" | "navy";
+  variant?: "teal-internity" | "navy-internity" | "outline" | "ghost" | "danger";
   size?: "sm" | "md" | "lg" | "icon" | "icon-sm";
   isLoading?: boolean;
 }
 
 export default function Button({
   children,
-  variant = "solid",
+  variant = "teal-internity",
   size = "md",
   isLoading = false,
   className = "",
@@ -18,12 +18,11 @@ export default function Button({
   const baseStyles = "inline-flex items-center justify-center font-semibold rounded-sm transition duration-200 outline-none focus:ring-2 focus:ring-[rgba(12,73,201,0.3)] focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer";
   
   const variants = {
-    solid: "bg-primary text-white hover:bg-primary-hover hover:shadow-sm",
-    navy: "bg-navy text-white hover:bg-navy-hover hover:shadow-sm",
-    secondary: "bg-white border border-border text-navy hover:bg-bg",
-    outline: "border border-border bg-white text-navy hover:bg-bg",
-    ghost: "text-text-muted hover:bg-bg hover:text-navy",
-    danger: "bg-danger text-white hover:opacity-90",
+    "teal-internity": "bg-teal-internity text-white hover:bg-teal-hover-internity hover:shadow-sm",
+    "navy-internity": "bg-navy-internity text-white hover:bg-navy-hover-internity hover:shadow-sm",
+    outline: "border border-slate-200 bg-white text-navy-internity hover:bg-slate-50",
+    ghost: "text-slate-500 hover:bg-slate-50 hover:text-navy-internity",
+    danger: "bg-red-600 text-white hover:opacity-90",
   };
 
   const sizes = {

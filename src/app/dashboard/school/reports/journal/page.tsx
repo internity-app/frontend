@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState, useEffect, useMemo } from "react";
 import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
 import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
@@ -299,7 +299,7 @@ export default function JournalReportPage() {
           </div>
         </FilterContainer>
 
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <Table>
             <TableHeader className="w-auto">
               <TableRow>
@@ -314,13 +314,13 @@ export default function JournalReportPage() {
             <TableBody>
               {isReportLoading ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-8 text-text-muted text-xs">
+                  <TableCell colSpan={6} className="text-center py-8 text-slate-500 text-xs">
                     Memuat data rekapitulasi jurnal...
                   </TableCell>
                 </TableRow>
               ) : reports.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-8 text-text-muted text-xs">
+                  <TableCell colSpan={6} className="text-center py-8 text-slate-500 text-xs">
                     Belum ada data rekapitulasi jurnal harian.
                   </TableCell>
                 </TableRow>
@@ -349,49 +349,49 @@ export default function JournalReportPage() {
                   return (
                     <TableRow key={(row.id as number) || idx}>
                       <TableCell className="text-center font-mono text-xs align-top pt-4">{idx + 1 + (page - 1) * perPage}</TableCell>
-                      <TableCell className="text-navy align-top pt-4">
+                      <TableCell className="text-navy-internity align-top pt-4">
                         <div className="flex flex-col gap-1">
                           <span className="font-bold">{studentName}</span>
-                          <span className="text-xs font-mono text-text-muted">NIS: {studentNis}</span>
-                          <span className="text-xs text-text-muted">{className}</span>
-                          <span className="text-xs font-semibold text-teal mt-1">{companyName}</span>
+                          <span className="text-xs font-mono text-slate-500">NIS: {studentNis}</span>
+                          <span className="text-xs text-slate-500">{className}</span>
+                          <span className="text-xs font-semibold text-teal-internity mt-1">{companyName}</span>
                         </div>
                       </TableCell>
-                      <TableCell className="text-navy align-top pt-4">
+                      <TableCell className="text-navy-internity align-top pt-4">
                         <div className="flex flex-col gap-1">
                           <span className="font-semibold text-xs">{reportDate}</span>
-                          <span className="text-xs font-mono text-text-muted">
+                          <span className="text-xs font-mono text-slate-500">
                             {startTime} - {endTime}
                           </span>
                         </div>
                       </TableCell>
-                      <TableCell className="text-navy align-top pt-4 max-w-xs">
+                      <TableCell className="text-navy-internity align-top pt-4 max-w-xs">
                         <div className="flex flex-col gap-2">
                           <div>
-                            <span className="block text-xs font-semibold text-text-muted mb-1">Kegiatan:</span>
+                            <span className="block text-xs font-semibold text-slate-500 mb-1">Kegiatan:</span>
                             <p className="text-xs line-clamp-3" title={workDesc}>{workDesc}</p>
                           </div>
                           <div className="grid grid-cols-2 gap-2">
                             <div>
-                              <span className="block text-xs font-semibold text-text-muted">Alat/Bahan:</span>
-                              <p className="text-xs text-text-muted line-clamp-2" title={tools}>{tools}</p>
+                              <span className="block text-xs font-semibold text-slate-500">Alat/Bahan:</span>
+                              <p className="text-xs text-slate-500 line-clamp-2" title={tools}>{tools}</p>
                             </div>
                             <div>
-                              <span className="block text-xs font-semibold text-text-muted">Keahlian:</span>
-                              <p className="text-xs text-text-muted line-clamp-2" title={skills}>{skills}</p>
+                              <span className="block text-xs font-semibold text-slate-500">Keahlian:</span>
+                              <p className="text-xs text-slate-500 line-clamp-2" title={skills}>{skills}</p>
                             </div>
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell className="text-navy align-top pt-4 max-w-xs">
+                      <TableCell className="text-navy-internity align-top pt-4 max-w-xs">
                         <div className="flex flex-col gap-2">
                           <div>
-                            <span className="block text-xs font-semibold text-text-muted mb-1">Kendala:</span>
-                            <p className="text-xs line-clamp-2 text-danger" title={obstacles}>{obstacles}</p>
+                            <span className="block text-xs font-semibold text-slate-500 mb-1">Kendala:</span>
+                            <p className="text-xs line-clamp-2 text-red-600" title={obstacles}>{obstacles}</p>
                           </div>
                           <div>
-                            <span className="block text-xs font-semibold text-text-muted mb-1">Solusi:</span>
-                            <p className="text-xs line-clamp-2 text-teal" title={solutions}>{solutions}</p>
+                            <span className="block text-xs font-semibold text-slate-500 mb-1">Solusi:</span>
+                            <p className="text-xs line-clamp-2 text-teal-internity" title={solutions}>{solutions}</p>
                           </div>
                         </div>
                       </TableCell>
@@ -400,8 +400,8 @@ export default function JournalReportPage() {
                           {getStatusBadge(status)}
                           {(status === "Approved" || status === "Rejected") && (
                             <div className="mt-1">
-                              <span className="block text-xs text-text-muted">Oleh: {verifierName}</span>
-                              <span className="block text-xs text-text-muted">{verifiedAt}</span>
+                              <span className="block text-xs text-slate-500">Oleh: {verifierName}</span>
+                              <span className="block text-xs text-slate-500">{verifiedAt}</span>
                             </div>
                           )}
                         </div>

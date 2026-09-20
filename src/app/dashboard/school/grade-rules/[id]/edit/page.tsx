@@ -66,8 +66,8 @@ export default function EditGradeRulePage({ params }: { params: Promise<{ id: st
 
   if (isLoading) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-text-muted">
-        <RefreshCw size={24} className="text-teal animate-spin" />
+      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-slate-500">
+        <RefreshCw size={24} className="text-teal-internity animate-spin" />
         <span className="text-xs font-medium">Memuat data aturan nilai...</span>
       </div>
     );
@@ -83,7 +83,7 @@ export default function EditGradeRulePage({ params }: { params: Promise<{ id: st
           icon={Calculator}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm w-full">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm w-full">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Input
               label="Nama Predikat *"
@@ -118,7 +118,7 @@ export default function EditGradeRulePage({ params }: { params: Promise<{ id: st
               {...register("description")}
             />
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-border">
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button
                 type="button"
                 variant="ghost"
@@ -130,7 +130,7 @@ export default function EditGradeRulePage({ params }: { params: Promise<{ id: st
               <PermissionGate canAccess={canUpdate}>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   isLoading={updateMutation.isPending}
                   className="gap-2 cursor-pointer"
                 >

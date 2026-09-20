@@ -65,24 +65,24 @@ export function SchoolCertificateDetailModal({
     <Modal isOpen={isOpen} onClose={onClose} title="Rincian Sertifikat Kelulusan Sekolah" size="lg">
       {isLoading && !cert ? (
         <div className="flex flex-col items-center justify-center py-12 space-y-2">
-          <Loader2 size={28} className="animate-spin text-teal" />
-          <span className="text-xs text-text-muted">Memuat rincian sertifikat...</span>
+          <Loader2 size={28} className="animate-spin text-teal-internity" />
+          <span className="text-xs text-slate-500">Memuat rincian sertifikat...</span>
         </div>
       ) : cert ? (
         <div className="space-y-5 pt-1">
           {/* Header Card */}
-          <div className="p-4 rounded-lg bg-bg border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <User size={16} className="text-teal" />
-                <h4 className="text-base font-bold text-navy">{studentName}</h4>
+                <User size={16} className="text-teal-internity" />
+                <h4 className="text-base font-bold text-navy-internity">{studentName}</h4>
               </div>
-              <p className="text-xs text-text-muted font-mono">NIS: {studentNis}</p>
-              <div className="flex items-center gap-2 text-xs text-text-muted">
+              <p className="text-xs text-slate-500 font-mono">NIS: {studentNis}</p>
+              <div className="flex items-center gap-2 text-xs text-slate-500">
                 <GraduationCap size={14} />
                 <span>{classNameStr}</span>
               </div>
-              <div className="flex items-center gap-2 text-xs text-text-muted">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
                 <Building2 size={14} />
                 <span>{majorNameStr}</span>
               </div>
@@ -100,40 +100,40 @@ export function SchoolCertificateDetailModal({
 
           {/* Details Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="p-3 bg-white rounded-md border border-border space-y-1">
-              <span className="text-text-muted flex items-center gap-1.5 font-medium">
-                <Hash size={13} className="text-text-muted" /> Nomor Sertifikat:
+            <div className="p-3 bg-white rounded-md border border-slate-200 space-y-1">
+              <span className="text-slate-500 flex items-center gap-1.5 font-medium">
+                <Hash size={13} className="text-slate-500" /> Nomor Sertifikat:
               </span>
-              <span className="font-mono font-bold text-navy text-sm block">
+              <span className="font-mono font-bold text-navy-internity text-sm block">
                 {cert.certificate_number || "Draf Belum Terbit"}
               </span>
             </div>
 
-            <div className="p-3 bg-white rounded-md border border-border space-y-1">
-              <span className="text-text-muted flex items-center gap-1.5 font-medium">
-                <Calendar size={13} className="text-text-muted" /> Tanggal Diterbitkan:
+            <div className="p-3 bg-white rounded-md border border-slate-200 space-y-1">
+              <span className="text-slate-500 flex items-center gap-1.5 font-medium">
+                <Calendar size={13} className="text-slate-500" /> Tanggal Diterbitkan:
               </span>
-              <span className="font-bold text-navy text-sm block">
+              <span className="font-bold text-navy-internity text-sm block">
                 {formatDate(cert.issue_date || cert.created_at)}
               </span>
             </div>
 
-            <div className="p-3 bg-white rounded-md border border-border space-y-1">
-              <span className="text-text-muted flex items-center gap-1.5 font-medium">
-                <Award size={13} className="text-text-muted" /> Nilai Akhir PKL:
+            <div className="p-3 bg-white rounded-md border border-slate-200 space-y-1">
+              <span className="text-slate-500 flex items-center gap-1.5 font-medium">
+                <Award size={13} className="text-slate-500" /> Nilai Akhir PKL:
               </span>
-              <span className="font-bold text-navy text-sm block">
+              <span className="font-bold text-navy-internity text-sm block">
                 {cert.final_score !== null && cert.final_score !== undefined
                   ? `${Number(cert.final_score).toFixed(1)} / 100`
                   : "-"}
               </span>
             </div>
 
-            <div className="p-3 bg-white rounded-md border border-border space-y-1">
-              <span className="text-text-muted flex items-center gap-1.5 font-medium">
-                <ShieldCheck size={13} className="text-text-muted" /> Predikat Kelulusan:
+            <div className="p-3 bg-white rounded-md border border-slate-200 space-y-1">
+              <span className="text-slate-500 flex items-center gap-1.5 font-medium">
+                <ShieldCheck size={13} className="text-slate-500" /> Predikat Kelulusan:
               </span>
-              <span className="font-bold text-navy text-sm block">
+              <span className="font-bold text-navy-internity text-sm block">
                 {cert.predicate || "-"}
               </span>
             </div>
@@ -141,9 +141,9 @@ export function SchoolCertificateDetailModal({
 
           {/* Digital Signatures Status */}
           {cert.digital_signatures && cert.digital_signatures.length > 0 ? (
-            <div className="p-3 bg-bg rounded-md border border-border space-y-2">
-              <span className="text-xs font-semibold text-navy flex items-center gap-1.5">
-                <ShieldCheck size={14} className="text-teal" /> Riwayat Tanda Tangan Digital:
+            <div className="p-3 bg-slate-50 rounded-md border border-slate-200 space-y-2">
+              <span className="text-xs font-semibold text-navy-internity flex items-center gap-1.5">
+                <ShieldCheck size={14} className="text-teal-internity" /> Riwayat Tanda Tangan Digital:
               </span>
               <div className="space-y-1.5 text-xs">
                 {cert.digital_signatures.map((sig) => (
@@ -153,10 +153,10 @@ export function SchoolCertificateDetailModal({
                   >
                     <CheckCircle2 size={16} className="text-emerald-600 shrink-0 mt-0.5" />
                     <div className="min-w-0 space-y-0.5">
-                      <p className="font-bold text-navy">{sig.signer_name || `Penandatangan #${sig.id}`}</p>
-                      {sig.signer_nip && <p className="text-text-muted font-mono">NIP: {sig.signer_nip}</p>}
-                      {sig.provider && <p className="text-text-muted">Provider: {sig.provider}</p>}
-                      {sig.signed_at && <p className="text-text-muted font-mono">{formatDateTime(sig.signed_at)}</p>}
+                      <p className="font-bold text-navy-internity">{sig.signer_name || `Penandatangan #${sig.id}`}</p>
+                      {sig.signer_nip && <p className="text-slate-500 font-mono">NIP: {sig.signer_nip}</p>}
+                      {sig.provider && <p className="text-slate-500">Provider: {sig.provider}</p>}
+                      {sig.signed_at && <p className="text-slate-500 font-mono">{formatDateTime(sig.signed_at)}</p>}
                     </div>
                   </div>
                 ))}
@@ -180,7 +180,7 @@ export function SchoolCertificateDetailModal({
               </div>
 
               <Button
-                variant="solid"
+                variant="teal-internity"
                 onClick={() => onSign(cert.id)}
                 disabled={isSignPending}
                 isLoading={isSignPending}
@@ -193,16 +193,16 @@ export function SchoolCertificateDetailModal({
 
           {/* PDF Download Button */}
           {pdfUrl ? (
-            <div className="p-4 bg-bg border border-border rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-teal/10 text-teal rounded-md">
+                <div className="p-2 bg-teal-internity/10 text-teal-internity rounded-md">
                   <FileText size={20} />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-navy">
+                  <p className="text-xs font-bold text-navy-internity">
                     {cert.file?.file_name || "Sertifikat_Sekolah.pdf"}
                   </p>
-                  <p className="text-[11px] text-text-muted">Berkas resmi PDF terunggah</p>
+                  <p className="text-[11px] text-slate-500">Berkas resmi PDF terunggah</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -212,7 +212,7 @@ export function SchoolCertificateDetailModal({
                   </Button>
                 </a>
                 <a href={pdfUrl} download>
-                  <Button variant="solid" size="sm">
+                  <Button variant="teal-internity" size="sm">
                     <Download size={13} className="mr-1" /> Unduh
                   </Button>
                 </a>
@@ -221,7 +221,7 @@ export function SchoolCertificateDetailModal({
           ) : null}
 
           {/* Footer Actions */}
-          <div className="pt-3 border-t border-border flex items-center justify-between">
+          <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
             <Button variant="outline" size="sm" onClick={onClose}>
               Tutup
             </Button>
@@ -234,7 +234,7 @@ export function SchoolCertificateDetailModal({
                   onDelete(cert);
                   onClose();
                 }}
-                className="text-danger hover:bg-danger/10 flex items-center gap-1.5 cursor-pointer"
+                className="text-red-600 hover:bg-red-600/10 flex items-center gap-1.5 cursor-pointer"
               >
                 <Trash2 size={14} /> Batalkan & Hapus Sertifikat
               </Button>

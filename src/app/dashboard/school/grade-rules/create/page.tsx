@@ -55,7 +55,7 @@ export default function CreateGradeRulePage() {
           icon={Calculator}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm w-full">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm w-full">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Input
               label="Nama Predikat *"
@@ -90,7 +90,7 @@ export default function CreateGradeRulePage() {
               {...register("description")}
             />
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-border">
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button
                 type="button"
                 variant="ghost"
@@ -102,7 +102,7 @@ export default function CreateGradeRulePage() {
               <PermissionGate canAccess={canCreate}>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   isLoading={createMutation.isPending}
                   className="gap-2 cursor-pointer"
                 >

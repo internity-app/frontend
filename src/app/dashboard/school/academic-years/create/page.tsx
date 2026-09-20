@@ -58,7 +58,7 @@ export default function CreateAcademicYearPage() {
           icon={Calendar}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Input
               label="Nama Tahun Ajaran *"
@@ -76,12 +76,12 @@ export default function CreateAcademicYearPage() {
               />
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-border">
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/school/academic-years")} disabled={createAcademicYearMutation.isPending}>
                 Batal
               </Button>
               <PermissionGate canAccess={canCreate}>
-                <Button type="submit" variant="solid" isLoading={createAcademicYearMutation.isPending} className="gap-2 cursor-pointer">
+                <Button type="submit" variant="teal-internity" isLoading={createAcademicYearMutation.isPending} className="gap-2 cursor-pointer">
                   <Save size={16} />
                   Simpan Tahun Ajaran
                 </Button>

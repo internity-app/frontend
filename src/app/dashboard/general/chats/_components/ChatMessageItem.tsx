@@ -47,7 +47,7 @@ export default function ChatMessageItem({
       {/* Sender Header for Group Chats */}
       {isGroup && !isOwn && message.sender && (
         <div className="flex items-center gap-1.5 mb-1 ml-2 text-xs">
-          <span className="font-semibold text-navy">
+          <span className="font-semibold text-navy-internity">
             {message.sender.full_name}
           </span>
           {renderRoleBadge(message.sender.role_type)}
@@ -66,7 +66,7 @@ export default function ChatMessageItem({
             <button
               type="button"
               onClick={() => setShowMenu((prev) => !prev)}
-              className="p-1 rounded-full text-muted hover:text-navy hover:bg-bg transition-colors"
+              className="p-1 rounded-full text-muted hover:text-navy-internity hover:bg-slate-50 transition-colors"
               title="Pilihan pesan"
             >
               <MoreVertical size={14} />
@@ -79,7 +79,7 @@ export default function ChatMessageItem({
                   onClick={() => setShowMenu(false)}
                 />
                 <div
-                  className={`absolute z-30 bottom-full mb-1 py-1 w-28 bg-white rounded-sm shadow-lg border border-border text-xs ${
+                  className={`absolute z-30 bottom-full mb-1 py-1 w-28 bg-white rounded-sm shadow-lg border border-slate-200 text-xs ${
                     isOwn ? "right-0" : "left-0"
                   }`}
                 >
@@ -90,9 +90,9 @@ export default function ChatMessageItem({
                         setShowMenu(false);
                         onEdit?.(message);
                       }}
-                      className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-navy hover:bg-bg cursor-pointer"
+                      className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-navy-internity hover:bg-slate-50 cursor-pointer"
                     >
-                      <Edit2 size={13} className="text-amber" />
+                      <Edit2 size={13} className="text-amber-500" />
                       <span>Edit</span>
                     </button>
                   )}
@@ -103,7 +103,7 @@ export default function ChatMessageItem({
                         setShowMenu(false);
                         onDelete?.(message.id);
                       }}
-                      className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-danger hover:bg-danger/10 cursor-pointer"
+                      className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-red-600 hover:bg-red-600/10 cursor-pointer"
                     >
                       <Trash2 size={13} />
                       <span>Hapus</span>
@@ -119,8 +119,8 @@ export default function ChatMessageItem({
         <div
           className={`relative px-4 py-2.5 rounded-sm text-xs break-words shadow-xs ${
             isOwn
-              ? "bg-teal text-white rounded-br-none"
-              : "bg-white text-navy border border-border/80 rounded-bl-none"
+              ? "bg-teal-internity text-white rounded-br-none"
+              : "bg-white text-navy-internity border border-slate-200/80 rounded-bl-none"
           }`}
         >
           {/* Attachment Preview */}
@@ -183,7 +183,7 @@ export default function ChatMessageItem({
               />
             </div>
           ) : (
-            <span className="text-sm text-text-muted">Gagal memuat gambar</span>
+            <span className="text-sm text-slate-500">Gagal memuat gambar</span>
           )}
         </div>
       </Modal>

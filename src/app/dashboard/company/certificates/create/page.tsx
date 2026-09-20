@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -72,7 +72,7 @@ export default function CreateCompanyCertificatePage() {
           icon={Award}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-4">
               <AsyncSelect
@@ -90,11 +90,11 @@ export default function CreateCompanyCertificatePage() {
               />
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-navy">
+                <label className="block text-xs font-semibold text-navy-internity">
                   Unggah Berkas Sertifikat (Hanya PDF) *
                 </label>
-                <div className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-text-muted transition-colors">
-                  <Upload size={32} className="mx-auto text-text-muted mb-2" />
+                <div className="border-2 border-dashed border-slate-200 rounded-lg p-6 text-center hover:border-slate-500 transition-colors">
+                  <Upload size={32} className="mx-auto text-slate-500 mb-2" />
                   <input
                     type="file"
                     accept=".pdf"
@@ -108,18 +108,18 @@ export default function CreateCompanyCertificatePage() {
                   >
                     {selectedFile ? selectedFile.name : "Klik untuk memilih berkas PDF"}
                   </label>
-                  <p className="text-xs text-text-muted mt-1">Format yang didukung: PDF (Maks. 5MB)</p>
+                  <p className="text-xs text-slate-500 mt-1">Format yang didukung: PDF (Maks. 5MB)</p>
                 </div>
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-border">
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/company/certificates")} disabled={createCertificateMutation.isPending}>
                 Batal
               </Button>
               <Button
                 type="submit"
-                variant="solid"
+                variant="teal-internity"
                 disabled={!placementId || !selectedFile || createCertificateMutation.isPending}
                 isLoading={createCertificateMutation.isPending}
                 className="flex items-center gap-2 cursor-pointer"

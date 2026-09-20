@@ -108,16 +108,16 @@ export default function StaffListPage() {
   if (isSchoolManagement && !effectiveCompanyId && !authLoading) {
     return (
       <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-500 shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <h3 className="text-base font-bold text-navy">Pilih Perusahaan Mitra Terlebih Dahulu</h3>
-            <p className="text-sm text-text-muted leading-relaxed">
+            <h3 className="text-base font-bold text-navy-internity">Pilih Perusahaan Mitra Terlebih Dahulu</h3>
+            <p className="text-sm text-slate-500 leading-relaxed">
               Silakan pilih perusahaan mitra yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">
               <Button
-                variant="solid"
+                variant="teal-internity"
                 size="sm"
                 onClick={() => router.push("/dashboard/school/companies")}
               >
@@ -133,11 +133,11 @@ export default function StaffListPage() {
   if (isCompanyRole && !linkedCompanyId && !authLoading) {
     return (
       <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-500 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-navy">Profil Perusahaan Belum Terhubung</h3>
-            <p className="text-sm text-text-muted leading-relaxed">
+            <h3 className="text-base font-bold text-navy-internity">Profil Perusahaan Belum Terhubung</h3>
+            <p className="text-sm text-slate-500 leading-relaxed">
               Akun Anda belum terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi Admin Sekolah untuk menautkan akun Anda ke instansi perusahaan.
             </p>
           </div>
@@ -183,7 +183,7 @@ export default function StaffListPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Button
-                variant="solid"
+                variant="teal-internity"
                 size="md"
                 onClick={() => {
                   const targetUrl = effectiveCompanyId
@@ -200,7 +200,7 @@ export default function StaffListPage() {
           }
         />
 
-        <div className="rounded-lg border border-border bg-white p-4 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
           <SearchInput
             placeholder="Cari nama, email, atau jabatan staf pembimbing..."
             value={searchTerm}
@@ -208,7 +208,7 @@ export default function StaffListPage() {
           />
         </div>
 
-        <div className="rounded-lg border border-border bg-white shadow-sm overflow-hidden">
+        <div className="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
           <StaffsTableComponent
             staffs={staffs}
             isLoading={isLoading}

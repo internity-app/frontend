@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import dynamic from "next/dynamic";
 
 import { useState, useEffect, useMemo } from "react";
@@ -161,14 +161,14 @@ export default function StudentManagementPage() {
           action={
             <div className="flex items-center gap-2.5">
               <PermissionGate canAccess={canCreate}>
-                <Button variant="secondary" size="md" onClick={importModal.openCreate} className="gap-2 shadow-2xs">
+                <Button variant="outline" size="md" onClick={importModal.openCreate} className="gap-2 shadow-2xs">
                   <Upload size={16} />
                   Impor Excel
                 </Button>
               </PermissionGate>
               <PermissionGate canAccess={canCreate}>
                 <Link href="/dashboard/school/students/create">
-                  <Button variant="solid" size="md" className="gap-2 shadow-2xs">
+                  <Button variant="teal-internity" size="md" className="gap-2 shadow-2xs">
                     <Plus size={16} />
                     Tambah Siswa
                   </Button>

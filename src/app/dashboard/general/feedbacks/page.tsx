@@ -138,7 +138,7 @@ export default function SchoolFeedbacksPage() {
               </Button>
               <PermissionGate canAccess={canCreate}>
                 <Button
-                  variant="solid"
+                  variant="teal-internity"
                   onClick={() => router.push("/dashboard/general/feedbacks/create")}
                   className="flex items-center gap-1.5 shrink-0"
                 >
@@ -150,7 +150,7 @@ export default function SchoolFeedbacksPage() {
           }
         />
 
-        <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
+        <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <SearchInput
               placeholder="Cari judul feedback..."
@@ -169,7 +169,7 @@ export default function SchoolFeedbacksPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <FeedbacksTableComponent
             feedbacks={feedbacks}
             isLoading={isLoading}

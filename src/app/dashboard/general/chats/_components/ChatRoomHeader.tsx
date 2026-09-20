@@ -82,7 +82,7 @@ export default function ChatRoomHeader({
 
   return (
     <>
-      <div className="h-16 px-4 bg-white border-b border-border flex items-center justify-between gap-3 shrink-0 shadow-xs">
+      <div className="h-16 px-4 bg-white border-b border-slate-200 flex items-center justify-between gap-3 shrink-0 shadow-xs">
         {/* Left Side: Back Button + Info */}
         <div className="flex items-center gap-3 min-w-0">
           <Button
@@ -90,7 +90,7 @@ export default function ChatRoomHeader({
             variant="ghost"
             size="icon-sm"
             onClick={onBack}
-            className="md:hidden text-navy hover:bg-bg shrink-0"
+            className="md:hidden text-navy-internity hover:bg-slate-50 shrink-0"
             title="Kembali ke daftar pesan"
           >
             <ArrowLeft size={18} />
@@ -100,7 +100,7 @@ export default function ChatRoomHeader({
           <div className="relative shrink-0">
             <div
               className={`w-10 h-10 rounded-full shrink-0 flex items-center justify-center font-bold text-xs overflow-hidden ${
-                isGroup ? "bg-amber/15 text-amber" : "bg-teal/15 text-teal"
+                isGroup ? "bg-amber-500/15 text-amber-500" : "bg-teal-internity/15 text-teal-internity"
               }`}
             >
               {avatarUrl ? (
@@ -121,7 +121,7 @@ export default function ChatRoomHeader({
 
             {!isGroup && isOnline && (
               <span
-                className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-success ring-2 ring-white"
+                className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"
                 title="Online"
               />
             )}
@@ -130,22 +130,22 @@ export default function ChatRoomHeader({
           {/* Text details */}
           <div className="min-w-0 flex flex-col justify-center">
             <div className="flex items-center gap-1.5">
-              <h3 className="text-sm font-bold text-navy truncate max-w-[180px] sm:max-w-xs md:max-w-md leading-tight">
+              <h3 className="text-sm font-bold text-navy-internity truncate max-w-[180px] sm:max-w-xs md:max-w-md leading-tight">
                 {displayName}
               </h3>
               {room.is_pinned && (
-                <Pin size={12} className="text-teal shrink-0" fill="currentColor" />
+                <Pin size={12} className="text-teal-internity shrink-0" fill="currentColor" />
               )}
               {room.is_muted && (
-                <BellOff size={12} className="text-text-muted shrink-0" />
+                <BellOff size={12} className="text-slate-500 shrink-0" />
               )}
             </div>
 
             {/* Subtitle / Role / Status */}
-            <div className="flex items-center gap-1.5 text-[11px] text-text-muted leading-tight mt-0.5">
+            <div className="flex items-center gap-1.5 text-[11px] text-slate-500 leading-tight mt-0.5">
               {typingUserNames.length > 0 ? (
-                <span className="text-teal font-medium flex items-center gap-1 animate-pulse">
-                  <span className="w-1.5 h-1.5 rounded-full bg-teal" />
+                <span className="text-teal-internity font-medium flex items-center gap-1 animate-pulse">
+                  <span className="w-1.5 h-1.5 rounded-full bg-teal-internity" />
                   {typingUserNames.join(", ")} sedang mengetik...
                 </span>
               ) : isGroup ? (
@@ -157,8 +157,8 @@ export default function ChatRoomHeader({
                 <div className="flex items-center gap-1.5">
                   {renderRoleBadge(recipient.role_type)}
                   {isOnline ? (
-                    <span className="text-success font-medium flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-success inline-block" />
+                    <span className="text-emerald-500 font-medium flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
                       Online
                     </span>
                   ) : (
@@ -178,7 +178,7 @@ export default function ChatRoomHeader({
               variant="ghost"
               size="icon-sm"
               onClick={onOpenGroupInfo}
-              className="text-text-muted hover:text-navy hover:bg-bg"
+              className="text-slate-500 hover:text-navy-internity hover:bg-slate-50"
               title="Pengaturan & Anggota Grup"
             >
               <Settings size={16} />
@@ -191,7 +191,7 @@ export default function ChatRoomHeader({
             variant="ghost"
             size="icon-sm"
             onClick={() => setIsDropdownOpen((prev) => !prev)}
-            className="text-text-muted hover:text-navy hover:bg-bg"
+            className="text-slate-500 hover:text-navy-internity hover:bg-slate-50"
             title="Opsi Percakapan"
           >
             <MoreVertical size={16} />
@@ -199,7 +199,7 @@ export default function ChatRoomHeader({
 
           {/* Dropdown Menu */}
           {isDropdownOpen && (
-            <div className="absolute right-0 top-11 z-30 w-48 rounded-lg border border-border bg-white py-1 shadow-md animate-in fade-in zoom-in-95 duration-100">
+            <div className="absolute right-0 top-11 z-30 w-48 rounded-lg border border-slate-200 bg-white py-1 shadow-md animate-in fade-in zoom-in-95 duration-100">
               {onTogglePin && (
                 <button
                   type="button"
@@ -207,9 +207,9 @@ export default function ChatRoomHeader({
                     setIsDropdownOpen(false);
                     onTogglePin();
                   }}
-                  className="w-full px-3 py-2 text-left text-xs font-medium text-navy hover:bg-bg flex items-center gap-2"
+                  className="w-full px-3 py-2 text-left text-xs font-medium text-navy-internity hover:bg-slate-50 flex items-center gap-2"
                 >
-                  <Pin size={14} className={room.is_pinned ? "text-teal" : "text-text-muted"} />
+                  <Pin size={14} className={room.is_pinned ? "text-teal-internity" : "text-slate-500"} />
                   <span>{room.is_pinned ? "Lepas Pin Obrolan" : "Sematkan Obrolan"}</span>
                 </button>
               )}
@@ -221,16 +221,16 @@ export default function ChatRoomHeader({
                     setIsDropdownOpen(false);
                     onToggleMute();
                   }}
-                  className="w-full px-3 py-2 text-left text-xs font-medium text-navy hover:bg-bg flex items-center gap-2"
+                  className="w-full px-3 py-2 text-left text-xs font-medium text-navy-internity hover:bg-slate-50 flex items-center gap-2"
                 >
                   {room.is_muted ? (
                     <>
-                      <Bell size={14} className="text-text-muted" />
+                      <Bell size={14} className="text-slate-500" />
                       <span>Bunyikan Notifikasi</span>
                     </>
                   ) : (
                     <>
-                      <BellOff size={14} className="text-text-muted" />
+                      <BellOff size={14} className="text-slate-500" />
                       <span>Bisukan Notifikasi</span>
                     </>
                   )}
@@ -244,9 +244,9 @@ export default function ChatRoomHeader({
                     setIsDropdownOpen(false);
                     onMarkAsRead();
                   }}
-                  className="w-full px-3 py-2 text-left text-xs font-medium text-navy hover:bg-bg flex items-center gap-2"
+                  className="w-full px-3 py-2 text-left text-xs font-medium text-navy-internity hover:bg-slate-50 flex items-center gap-2"
                 >
-                  <CheckCheck size={14} className="text-text-muted" />
+                  <CheckCheck size={14} className="text-slate-500" />
                   <span>Tandai Sudah Dibaca</span>
                 </button>
               )}
@@ -258,9 +258,9 @@ export default function ChatRoomHeader({
                     setIsDropdownOpen(false);
                     onOpenGroupInfo();
                   }}
-                  className="w-full px-3 py-2 text-left text-xs font-medium text-navy hover:bg-bg flex items-center gap-2 border-t border-border/60"
+                  className="w-full px-3 py-2 text-left text-xs font-medium text-navy-internity hover:bg-slate-50 flex items-center gap-2 border-t border-slate-200/60"
                 >
-                  <Settings size={14} className="text-text-muted" />
+                  <Settings size={14} className="text-slate-500" />
                   <span>Kelola Grup</span>
                 </button>
               )}
@@ -272,7 +272,7 @@ export default function ChatRoomHeader({
                     setIsDropdownOpen(false);
                     setIsAlertOpen(true);
                   }}
-                  className="w-full px-3 py-2 text-left text-xs font-medium text-danger hover:bg-danger/10 flex items-center gap-2 border-t border-border/60"
+                  className="w-full px-3 py-2 text-left text-xs font-medium text-red-600 hover:bg-red-600/10 flex items-center gap-2 border-t border-slate-200/60"
                   disabled={isClearingMessages}
                 >
                   <Trash2 size={14} />

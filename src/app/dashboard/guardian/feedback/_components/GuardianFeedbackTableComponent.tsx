@@ -24,7 +24,7 @@ export default function GuardianFeedbackTableComponent() {
   }, [fResponse, setPaginationMeta]);
 
   return (
-    <div className="rounded-lg border border-border bg-white shadow-sm overflow-hidden">
+    <div className="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
       <div className="overflow-x-auto">
         <Table>
           <TableHeader className="w-auto">
@@ -40,7 +40,7 @@ export default function GuardianFeedbackTableComponent() {
             {isLoading ? (
               <TableRow>
                 <TableCell colSpan={5} className="h-32 text-center">
-                  <div className="flex flex-col items-center justify-center text-text-muted">
+                  <div className="flex flex-col items-center justify-center text-slate-500">
                     <Loader2 className="h-6 w-6 animate-spin mb-2" />
                     <span>Memuat data feedback...</span>
                   </div>
@@ -48,23 +48,23 @@ export default function GuardianFeedbackTableComponent() {
               </TableRow>
             ) : error ? (
               <TableRow>
-                <TableCell colSpan={5} className="h-32 text-center text-danger">
+                <TableCell colSpan={5} className="h-32 text-center text-red-600">
                   Gagal memuat data feedback. Silakan coba kembali.
                 </TableCell>
               </TableRow>
             ) : feedbacks.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="h-32 text-center text-text-muted">
+                <TableCell colSpan={5} className="h-32 text-center text-slate-500">
                   Belum ada feedback atau survei kepuasan yang tersedia untuk Anda.
                 </TableCell>
               </TableRow>
             ) : (
               feedbacks.map((item, idx) => (
                 <TableRow key={item.id}>
-                  <TableCell className="text-center font-mono text-xs text-text-muted font-medium">
+                  <TableCell className="text-center font-mono text-xs text-slate-500 font-medium">
                     {(currentPage - 1) * perPage + idx + 1}
                   </TableCell>
-                  <TableCell className="font-medium text-navy">{item.title}</TableCell>
+                  <TableCell className="font-medium text-navy-internity">{item.title}</TableCell>
                   <TableCell>
                     <Badge variant={item.is_active !== false ? "success" : "neutral"}>
                       {item.is_active !== false ? "Aktif" : "Draft"}
@@ -88,7 +88,7 @@ export default function GuardianFeedbackTableComponent() {
                       }
                       title="Buka Feedback"
                     >
-                      <Edit2 size={13} className="text-amber" />
+                      <Edit2 size={13} className="text-amber-500" />
                     </Button>
                   </TableCell>
                 </TableRow>

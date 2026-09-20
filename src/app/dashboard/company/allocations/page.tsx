@@ -122,16 +122,16 @@ export default function CompanyAllocationsPage() {
   if (isSchoolManagement && !companyId && !authLoading) {
     return (
       <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-        <div className="rounded-lg border border-warning/20 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-500 shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <h3 className="text-base font-bold text-navy">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
-            <p className="text-sm text-text-muted leading-relaxed">
+            <h3 className="text-base font-bold text-navy-internity">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-slate-500 leading-relaxed">
               Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">
               <Button
-                variant="solid"
+                variant="teal-internity"
                 size="sm"
                 onClick={() => router.push("/dashboard/school/companies")}
               >
@@ -147,11 +147,11 @@ export default function CompanyAllocationsPage() {
   if (isCompanyRole && !linkedCompanyId && !authLoading) {
     return (
       <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-500 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-navy">Profil Perusahaan Belum Terhubung</h3>
-            <p className="text-sm text-text-muted leading-relaxed">
+            <h3 className="text-base font-bold text-navy-internity">Profil Perusahaan Belum Terhubung</h3>
+            <p className="text-sm text-slate-500 leading-relaxed">
               Akun Anda belum terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi Admin Sekolah untuk menautkan akun Anda ke instansi perusahaan.
             </p>
           </div>
@@ -183,13 +183,13 @@ export default function CompanyAllocationsPage() {
           icon={UserCheck}
         />
 
-        <div className="rounded-lg border border-border bg-white p-5 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
-              <h4 className="text-sm font-bold text-navy uppercase tracking-wider">
+              <h4 className="text-sm font-bold text-navy-internity uppercase tracking-wider">
                 Filter Status Penempatan
               </h4>
-              <p className="text-sm text-text-muted">
+              <p className="text-sm text-slate-500">
                 Tampilkan data siswa magang berdasarkan status alokasi penempatan.
               </p>
             </div>
@@ -220,7 +220,7 @@ export default function CompanyAllocationsPage() {
               ].map((statusTab) => (
                 <Button
                   key={statusTab.key}
-                  variant={statusFilter === statusTab.key ? "solid" : "outline"}
+                  variant={statusFilter === statusTab.key ? "teal-internity" : "outline"}
                   size="sm"
                   onClick={() => setStatusFilter(statusTab.key)}
                 >
@@ -232,7 +232,7 @@ export default function CompanyAllocationsPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <AllocationsTableComponent
             allocations={allocationsList}
             isLoading={isAllocationsLoading}

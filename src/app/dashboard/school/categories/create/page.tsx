@@ -57,7 +57,7 @@ export default function CreateCategoryPage() {
           icon={Tag}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Input
               label="Nama Kategori Sektor *"
@@ -74,13 +74,13 @@ export default function CreateCategoryPage() {
               rows={3}
             />
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-border">
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/school/categories")} disabled={createCategoryMutation.isPending}>
                 <X size={14} />
                 Batal
               </Button>
               <PermissionGate canAccess={canCreate}>
-                <Button type="submit" variant="solid" isLoading={createCategoryMutation.isPending} className="flex items-center gap-1.5 cursor-pointer">
+                <Button type="submit" variant="teal-internity" isLoading={createCategoryMutation.isPending} className="flex items-center gap-1.5 cursor-pointer">
                   <Save size={14} />
                   Simpan Kategori Baru
                 </Button>

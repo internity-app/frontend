@@ -45,20 +45,20 @@ export default function GuardianTableComponent({
         <TableBody>
           {isLoading ? (
             <TableRow>
-              <TableCell colSpan={6} className="py-8 text-center text-text-muted">
-                <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal border-t-transparent mb-2"></div>
+              <TableCell colSpan={6} className="py-8 text-center text-slate-500">
+                <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal-internity border-t-transparent mb-2"></div>
                 <p className="text-xs font-semibold">Memuat data wali murid...</p>
               </TableCell>
             </TableRow>
           ) : error ? (
             <TableRow>
-              <TableCell colSpan={6} className="text-center py-8 text-danger text-xs font-medium">
+              <TableCell colSpan={6} className="text-center py-8 text-red-600 text-xs font-medium">
                 {error.response?.data?.message || error.message || "Gagal memuat data."}
               </TableCell>
             </TableRow>
           ) : guardians.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={6} className="py-8 text-center text-text-muted italic text-sm">
+              <TableCell colSpan={6} className="py-8 text-center text-slate-500 italic text-sm">
                 Belum ada data wali murid terdaftar.
               </TableCell>
             </TableRow>
@@ -73,36 +73,36 @@ export default function GuardianTableComponent({
 
               return (
                 <TableRow key={guardian.id}>
-                  <TableCell className="text-center font-mono text-xs text-text-muted font-medium">{idx + 1}</TableCell>
+                  <TableCell className="text-center font-mono text-xs text-slate-500 font-medium">{idx + 1}</TableCell>
                   <TableCell>
                     <div className="space-y-0.5">
-                      <div className="font-bold text-navy text-sm">{guardianName}</div>
-                      <div className="text-xs font-mono text-text-muted">{guardianEmail}</div>
+                      <div className="font-bold text-navy-internity text-sm">{guardianName}</div>
+                      <div className="text-xs font-mono text-slate-500">{guardianEmail}</div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="space-y-0.5 text-xs text-navy">
-                      <div className="font-semibold text-teal">{relationship}</div>
-                      <div className="flex items-center gap-1 font-mono text-text-muted">
-                        <Phone size={12} className="text-teal" />
+                    <div className="space-y-0.5 text-xs text-navy-internity">
+                      <div className="font-semibold text-teal-internity">{relationship}</div>
+                      <div className="flex items-center gap-1 font-mono text-slate-500">
+                        <Phone size={12} className="text-teal-internity" />
                         {phone}
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="text-xs text-text-muted max-w-xs truncate">
+                  <TableCell className="text-xs text-slate-500 max-w-xs truncate">
                     <div className="flex items-center gap-1">
-                      <MapPin size={12} className="shrink-0 text-text-muted" />
+                      <MapPin size={12} className="shrink-0 text-slate-500" />
                       <span className="truncate">{address}</span>
                     </div>
                   </TableCell>
                   <TableCell className="text-center">
                     <Button
-                      variant="secondary"
+                      variant="outline"
                       size="sm"
                       onClick={() => onViewStudents(guardian)}
                       className="gap-1.5 font-mono cursor-pointer"
                     >
-                      <UsersIcon size={14} className="text-teal" />
+                      <UsersIcon size={14} className="text-teal-internity" />
                       {studentsCount} Siswa
                     </Button>
                   </TableCell>
@@ -111,7 +111,7 @@ export default function GuardianTableComponent({
                       <PermissionGate canAccess={canEdit}>
                         <Link href={`/dashboard/school/guardians/${guardian.id}/edit`}>
                           <Button variant="outline" size="icon-sm" title="Edit Wali">
-                            <Edit2 size={13} className="text-amber" />
+                            <Edit2 size={13} className="text-amber-500" />
                           </Button>
                         </Link>
                       </PermissionGate>

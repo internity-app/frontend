@@ -50,19 +50,19 @@ export function FollowUpsTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={4} className="text-center py-8 text-text-muted text-xs">
+            <TableCell colSpan={4} className="text-center py-8 text-slate-500 text-xs">
               Memuat daftar catatan pembinaan...
             </TableCell>
           </TableRow>
         ) : error ? (
           <TableRow>
-            <TableCell colSpan={4} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={4} className="text-center py-8 text-red-600 text-xs font-medium">
               {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : followUps.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={4} className="text-center py-8 text-text-muted text-xs">
+            <TableCell colSpan={4} className="text-center py-8 text-slate-500 text-xs">
               Belum ada catatan pembinaan atau tindak lanjut yang dicatat.
             </TableCell>
           </TableRow>
@@ -76,9 +76,9 @@ export function FollowUpsTableComponent({
 
             return (
               <TableRow key={item.id}>
-                <TableCell className="font-bold text-navy">
+                <TableCell className="font-bold text-navy-internity">
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-full bg-bg text-teal shrink-0">
+                    <div className="p-1.5 rounded-full bg-slate-50 text-teal-internity shrink-0">
                       <User size={16} />
                     </div>
                     <div>
@@ -86,11 +86,11 @@ export function FollowUpsTableComponent({
                     </div>
                   </div>
                 </TableCell>
-                <TableCell className="text-xs text-navy max-w-xs">
-                  <span className="inline-block font-semibold text-navy bg-bg px-2 py-0.5 rounded text-xs mb-1">
+                <TableCell className="text-xs text-navy-internity max-w-xs">
+                  <span className="inline-block font-semibold text-navy-internity bg-slate-50 px-2 py-0.5 rounded text-xs mb-1">
                     {categoryText}
                   </span>
-                  <p className="truncate text-text-muted font-normal">{notesText}</p>
+                  <p className="truncate text-slate-500 font-normal">{notesText}</p>
                 </TableCell>
                 <TableCell className="text-xs">
                   {isResolved ? (
@@ -112,7 +112,7 @@ export function FollowUpsTableComponent({
                       title="Lihat Detail"
                       className="cursor-pointer"
                     >
-                      <Eye size={14} className="text-blue" />
+                      <Eye size={14} className="text-blue-700" />
                     </Button>
 
                     <PermissionGate canAccess={canUpdate}>
@@ -123,7 +123,7 @@ export function FollowUpsTableComponent({
                         title="Edit Catatan"
                         className="cursor-pointer"
                       >
-                        <Edit2 size={13} className="text-amber" />
+                        <Edit2 size={13} className="text-amber-500" />
                       </Button>
                     </PermissionGate>
 

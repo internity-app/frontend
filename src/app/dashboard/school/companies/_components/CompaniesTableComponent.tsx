@@ -72,19 +72,19 @@ export function CompaniesTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={isSchoolManagement ? 8 : 7} className="py-20 text-center text-text-muted italic">
+            <TableCell colSpan={isSchoolManagement ? 8 : 7} className="py-20 text-center text-slate-500 italic">
               Memuat data perusahaan...
             </TableCell>
           </TableRow>
         ) : error ? (
           <TableRow>
-            <TableCell colSpan={isSchoolManagement ? 8 : 7} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={isSchoolManagement ? 8 : 7} className="text-center py-8 text-red-600 text-xs font-medium">
               {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : companies.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={isSchoolManagement ? 8 : 7} className="py-20 text-center text-text-muted italic">
+            <TableCell colSpan={isSchoolManagement ? 8 : 7} className="py-20 text-center text-slate-500 italic">
               Belum ada data perusahaan mitra terdaftar.
             </TableCell>
           </TableRow>
@@ -95,17 +95,17 @@ export function CompaniesTableComponent({
 
             return (
               <TableRow key={company.id}>
-                <TableCell className="text-center w-12 font-mono font-medium text-text-muted">
+                <TableCell className="text-center w-12 font-mono font-medium text-slate-500">
                   {rowNumber}
                 </TableCell>
                 
-                <TableCell className="font-semibold text-navy">
+                <TableCell className="font-semibold text-navy-internity">
                   <div className="flex items-center gap-2.5">
-                    <div className="h-8 w-8 rounded-lg bg-blue/10 text-blue border border-blue/20 flex items-center justify-center shrink-0">
+                    <div className="h-8 w-8 rounded-lg bg-blue-700/10 text-blue-700 border border-blue-700/20 flex items-center justify-center shrink-0">
                       <Building2 size={16} />
                     </div>
                     <div className="min-w-0">
-                      <span className="font-bold text-navy block truncate max-w-64" title={company.name}>
+                      <span className="font-bold text-navy-internity block truncate max-w-64" title={company.name}>
                         {company.name}
                       </span>
                     </div>
@@ -120,10 +120,10 @@ export function CompaniesTableComponent({
                           variant="outline"
                           size="sm"
                           onClick={() => onManageBranches(company)}
-                          className="text-xs flex items-center gap-1 py-1 px-2 border-border hover:border-blue/30 hover:bg-blue/10"
+                          className="text-xs flex items-center gap-1 py-1 px-2 border-slate-200 hover:border-blue-700/30 hover:bg-blue-700/10"
                           title="Kelola Cabang Perusahaan"
                         >
-                          <Building size={12} className="text-blue shrink-0" />
+                          <Building size={12} className="text-blue-700 shrink-0" />
                           <span>Cabang</span>
                         </Button>
                       </PermissionGate>
@@ -133,10 +133,10 @@ export function CompaniesTableComponent({
                         variant="outline"
                         size="sm"
                         onClick={() => onManageStaffs(company)}
-                        className="text-xs flex items-center gap-1 py-1 px-2 border-border hover:border-teal/30 hover:bg-teal/10"
+                        className="text-xs flex items-center gap-1 py-1 px-2 border-slate-200 hover:border-teal-internity/30 hover:bg-teal-internity/10"
                         title="Kelola Staf Pembimbing Lapangan"
                       >
-                        <Users size={12} className="text-teal shrink-0" />
+                        <Users size={12} className="text-teal-internity shrink-0" />
                         <span>Staf</span>
                       </Button>
                     </PermissionGate>
@@ -146,10 +146,10 @@ export function CompaniesTableComponent({
                         variant="outline"
                         size="sm"
                         onClick={() => onManageShifts(company)}
-                        className="text-xs flex items-center gap-1 py-1 px-2 border-border hover:border-amber/30 hover:bg-amber/10"
+                        className="text-xs flex items-center gap-1 py-1 px-2 border-slate-200 hover:border-amber-500/30 hover:bg-amber-500/10"
                         title="Kelola Shift Kerja Cabang"
                       >
-                        <Clock size={12} className="text-amber shrink-0" />
+                        <Clock size={12} className="text-amber-500 shrink-0" />
                         <span>Shift</span>
                       </Button>
                     </PermissionGate>
@@ -159,10 +159,10 @@ export function CompaniesTableComponent({
                         variant="outline"
                         size="sm"
                         onClick={() => onManageSchedules(company)}
-                        className="text-xs flex items-center gap-1 py-1 px-2 border-border hover:border-blue/30 hover:bg-blue/10"
+                        className="text-xs flex items-center gap-1 py-1 px-2 border-slate-200 hover:border-blue-700/30 hover:bg-blue-700/10"
                         title="Kelola Kalender & Libur Cabang"
                       >
-                        <Calendar size={12} className="text-blue shrink-0" />
+                        <Calendar size={12} className="text-blue-700 shrink-0" />
                         <span>Jadwal</span>
                       </Button>
                     </PermissionGate>
@@ -172,10 +172,10 @@ export function CompaniesTableComponent({
                         variant="outline"
                         size="sm"
                         onClick={() => onManageAllocations(company)}
-                        className="text-xs flex items-center gap-1 py-1 px-2 border-border hover:border-amber/30 hover:bg-amber/10"
+                        className="text-xs flex items-center gap-1 py-1 px-2 border-slate-200 hover:border-amber-500/30 hover:bg-amber-500/10"
                         title="Plotting Alokasi Siswa PKL"
                       >
-                        <ShieldCheck size={12} className="text-amber shrink-0" />
+                        <ShieldCheck size={12} className="text-amber-500 shrink-0" />
                         <span>Alokasi</span>
                       </Button>
                     </PermissionGate>
@@ -183,7 +183,7 @@ export function CompaniesTableComponent({
                   </TableCell>
                 )}
 
-                <TableCell className="font-mono text-xs text-text-muted">
+                <TableCell className="font-mono text-xs text-slate-500">
                   {company.email || "-"}
                 </TableCell>
 
@@ -193,13 +193,13 @@ export function CompaniesTableComponent({
                       href={company.website.startsWith("http") ? company.website : `https://${company.website}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue hover:underline flex items-center gap-1 font-medium truncate max-w-32"
+                      className="text-blue-700 hover:underline flex items-center gap-1 font-medium truncate max-w-32"
                     >
                       <span>Website</span>
                       <ExternalLink size={11} />
                     </a>
                   ) : (
-                    <span className="text-text-muted italic">-</span>
+                    <span className="text-slate-500 italic">-</span>
                   )}
                 </TableCell>
 
@@ -208,14 +208,14 @@ export function CompaniesTableComponent({
                     variant="outline"
                     size="sm"
                     onClick={() => onManageQuota(company)}
-                    className="font-bold text-navy border-border hover:bg-teal/10 hover:border-teal/30 hover:text-teal flex items-center gap-1 mx-auto"
+                    className="font-bold text-navy-internity border-slate-200 hover:bg-teal-internity/10 hover:border-teal-internity/30 hover:text-teal-internity flex items-center gap-1 mx-auto"
                     title="Ubah Kuota Penerimaan Siswa"
                   >
-                    <GraduationCap size={12} className="text-teal shrink-0" />
+                    <GraduationCap size={12} className="text-teal-internity shrink-0" />
                     <span>
                       {company.available_quota ?? company.student_quota ?? 0} / {company.student_quota || 0} Siswa
                     </span>
-                    <Edit2 size={10} className="text-text-muted ml-0.5" />
+                    <Edit2 size={10} className="text-slate-500 ml-0.5" />
                   </Button>
                 </TableCell>
 
@@ -231,7 +231,7 @@ export function CompaniesTableComponent({
                       onClick={() => onDetail(company)}
                       title="Lihat Detail Profil Perusahaan"
                     >
-                      <Eye size={14} className="text-blue" />
+                      <Eye size={14} className="text-blue-700" />
                     </Button>
 
                     <PermissionGate canAccess={canUpdate}>
@@ -241,7 +241,7 @@ export function CompaniesTableComponent({
                         onClick={() => onEdit(company)}
                         title="Sunting Perusahaan"
                       >
-                        <Edit2 size={13} className="text-amber" />
+                        <Edit2 size={13} className="text-amber-500" />
                       </Button>
                     </PermissionGate>
 

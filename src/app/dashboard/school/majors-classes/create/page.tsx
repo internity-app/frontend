@@ -73,7 +73,7 @@ export default function CreateMajorPage() {
           icon={BookOpen}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <Input
@@ -91,7 +91,7 @@ export default function CreateMajorPage() {
               />
 
               <div className="col-span-1 md:col-span-2">
-                <label className="block text-xs font-bold uppercase tracking-wider text-navy mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-navy-internity mb-1">
                   Ketua Program Keahlian (Kaprog)
                 </label>
                 <AsyncSelect
@@ -117,7 +117,7 @@ export default function CreateMajorPage() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-border">
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button
                 type="button"
                 variant="ghost"
@@ -129,7 +129,7 @@ export default function CreateMajorPage() {
               <PermissionGate canAccess={canCreate}>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   isLoading={createMajorMutation.isPending}
                   className="flex items-center gap-1.5 cursor-pointer"
                 >

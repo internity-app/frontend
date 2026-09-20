@@ -72,19 +72,19 @@ export default function AlertModal({
 
   const iconConfig = {
     success: {
-      colorClass: "text-teal bg-bg border-teal",
+      colorClass: "text-teal-internity bg-slate-50 border-teal-internity",
       icon: <CheckCircle2 size={36} strokeWidth={1.5} />,
     },
     error: {
-      colorClass: "text-danger bg-bg border-danger",
+      colorClass: "text-red-600 bg-slate-50 border-red-600",
       icon: <AlertCircle size={36} strokeWidth={1.5} />,
     },
     warning: {
-      colorClass: "text-amber bg-bg border-amber",
+      colorClass: "text-amber-500 bg-slate-50 border-amber-500",
       icon: <AlertTriangle size={36} strokeWidth={1.5} />,
     },
     info: {
-      colorClass: "text-text-muted bg-bg border-border",
+      colorClass: "text-slate-500 bg-slate-50 border-slate-200",
       icon: <Info size={36} strokeWidth={1.5} />,
     },
   };
@@ -95,13 +95,13 @@ export default function AlertModal({
     <div className="fixed top-0 left-0 right-0 bottom-0 w-100% h-screen min-h-screen z-9999 flex items-center justify-center p-4">
       <div 
         onClick={onClose}
-        className={`absolute top-0 left-0 right-0 bottom-0 w-screen h-screen bg-navy/40 backdrop-blur-sm transition-opacity duration-300 ${
+        className={`absolute top-0 left-0 right-0 bottom-0 w-screen h-screen bg-navy-internity/40 backdrop-blur-sm transition-opacity duration-300 ${
           animate ? "opacity-100" : "opacity-0"
         }`}
       ></div>
 
       <div 
-        className={`relative z-10 w-full max-w-sm overflow-hidden rounded-sm border border-border bg-white p-6 shadow-2xl transition-all duration-300 transform text-center ${
+        className={`relative z-10 w-full max-w-sm overflow-hidden rounded-sm border border-slate-200 bg-white p-6 shadow-2xl transition-all duration-300 transform text-center ${
           animate 
             ? "scale-100 opacity-100 translate-y-0" 
             : "scale-95 opacity-0 translate-y-4"
@@ -112,10 +112,10 @@ export default function AlertModal({
           {icon}
         </div>
 
-        <h3 className="mt-4 text-lg md:text-xl font-bold text-navy tracking-tight">
+        <h3 className="mt-4 text-lg md:text-xl font-bold text-navy-internity tracking-tight">
           {title}
         </h3>
-        <p className="mt-2 text-xs md:text-sm text-text-muted leading-relaxed px-2">
+        <p className="mt-2 text-xs md:text-sm text-slate-500 leading-relaxed px-2">
           {message}
         </p>
 
@@ -131,7 +131,7 @@ export default function AlertModal({
             </Button>
           )}
           <Button 
-            variant="solid" 
+            variant="teal-internity" 
             onClick={handleConfirm} 
             disabled={busy}
             isLoading={busy}
@@ -145,3 +145,4 @@ export default function AlertModal({
     </div>
   );
 }
+

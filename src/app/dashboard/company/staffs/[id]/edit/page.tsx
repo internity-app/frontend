@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useState, use } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -118,8 +118,8 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
 
   if (isDetailLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-text-muted gap-2">
-        <RefreshCw size={24} className="animate-spin text-text-muted/70" />
+      <div className="flex flex-col items-center justify-center py-20 text-slate-500 gap-2">
+        <RefreshCw size={24} className="animate-spin text-slate-500/70" />
         <span className="text-xs font-medium">Memuat data staf pembimbing...</span>
       </div>
     );
@@ -128,15 +128,15 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
   if (isSchoolManagement && !companyId && !authLoading) {
     return (
       <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/company/staffs">
-        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-500 shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <h3 className="text-base font-bold text-navy">Pilih Perusahaan Mitra Terlebih Dahulu</h3>
-            <p className="text-sm text-text-muted leading-relaxed">
+            <h3 className="text-base font-bold text-navy-internity">Pilih Perusahaan Mitra Terlebih Dahulu</h3>
+            <p className="text-sm text-slate-500 leading-relaxed">
               Silakan pilih perusahaan mitra yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">
-              <Button variant="solid" size="sm" onClick={() => router.push("/dashboard/school/companies")}>
+              <Button variant="teal-internity" size="sm" onClick={() => router.push("/dashboard/school/companies")}>
                 Kembali ke Kelola Perusahaan
               </Button>
             </div>
@@ -156,18 +156,18 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
           icon={Users}
         />
 
-        <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
           <form
             noValidate
             onSubmit={handleSubmit(onSubmit)}
             className="space-y-6"
           >
             {companyName && (
-              <div className="p-3.5 rounded-lg border border-border bg-bg flex items-center justify-between">
+              <div className="p-3.5 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-between">
                 <div>
-                  <span className="text-xs text-text-muted font-medium">Perusahaan Mitra:</span>
-                  <p className="text-sm font-bold text-navy flex items-center gap-2 mt-0.5">
-                    <Building2 size={16} className="text-primary" />
+                  <span className="text-xs text-slate-500 font-medium">Perusahaan Mitra:</span>
+                  <p className="text-sm font-bold text-navy-internity flex items-center gap-2 mt-0.5">
+                    <Building2 size={16} className="text-teal-internity" />
                     {companyName}
                   </p>
                 </div>
@@ -175,9 +175,9 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
             )}
 
             <div className="space-y-4 pt-2">
-              <div className="flex items-center justify-between border-b border-border pb-2">
-                <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                  <UserPlus size={16} className="text-primary" />
+              <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                  <UserPlus size={16} className="text-teal-internity" />
                   Informasi Akun Pengguna
                 </h4>
               </div>
@@ -239,9 +239,9 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
               </div>
             </div>
 
-            <div className="space-y-4 pt-4 border-t border-border">
-              <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider border-b border-border pb-2 flex items-center gap-2">
-                <UserCheck size={16} className="text-text-muted" />
+            <div className="space-y-4 pt-4 border-t border-slate-200">
+              <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200 pb-2 flex items-center gap-2">
+                <UserCheck size={16} className="text-slate-500" />
                 Jabatan & Penugasan Cabang
               </h4>
 
@@ -258,18 +258,18 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
 
                 {branches.length > 0 && (
                   <div className="space-y-2 sm:col-span-2">
-                    <label className="text-sm font-bold text-navy flex flex-col">
+                    <label className="text-sm font-bold text-navy-internity flex flex-col">
                       Penugasan Cabang Perusahaan *
                       {errors.company_branch_ids && (
-                        <span className="text-xs text-danger mt-1 font-normal">{errors.company_branch_ids.message}</span>
+                        <span className="text-xs text-red-600 mt-1 font-normal">{errors.company_branch_ids.message}</span>
                       )}
                     </label>
-                    <div className={`grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-lg border ${errors.company_branch_ids ? 'border-danger bg-danger/5' : 'border-border bg-bg'}`}>
+                    <div className={`grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-lg border ${errors.company_branch_ids ? 'border-red-600 bg-red-600/5' : 'border-slate-200 bg-slate-50'}`}>
                       {branches.map((b) => {
                         const bId = Number(b.id);
                         const isChecked = selectedBranchIds.includes(bId);
                         return (
-                          <div key={bId} className="flex items-center gap-2 text-xs font-medium text-navy cursor-pointer">
+                          <div key={bId} className="flex items-center gap-2 text-xs font-medium text-navy-internity cursor-pointer">
                             <Checkbox
                               id={`branch-${bId}`}
                               label={b.name || `Cabang ${bId}`}
@@ -293,7 +293,7 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-6 border-t border-border">
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-slate-200">
               <Button
                 type="button"
                 variant="outline"
@@ -307,7 +307,7 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
               </Button>
               <Button
                 type="submit"
-                variant="solid"
+                variant="teal-internity"
                 size="sm"
                 isLoading={updateStaffMutation.isPending}
                 className="flex items-center gap-1.5 shadow-sm cursor-pointer"

@@ -70,8 +70,8 @@ export default function EditAcademicYearPage({ params }: { params: Promise<{ id:
 
   if (isLoading) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-text-muted">
-        <RefreshCw size={24} className="text-teal animate-spin" />
+      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-slate-500">
+        <RefreshCw size={24} className="text-teal-internity animate-spin" />
         <span className="text-xs font-medium">Memuat data tahun ajaran...</span>
       </div>
     );
@@ -87,7 +87,7 @@ export default function EditAcademicYearPage({ params }: { params: Promise<{ id:
           icon={Calendar}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Input
               label="Nama Tahun Ajaran *"
@@ -105,7 +105,7 @@ export default function EditAcademicYearPage({ params }: { params: Promise<{ id:
               />
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-border">
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button
                 type="button"
                 variant="ghost"
@@ -115,7 +115,7 @@ export default function EditAcademicYearPage({ params }: { params: Promise<{ id:
                 Batal
               </Button>
               <PermissionGate canAccess={canUpdate}>
-                <Button type="submit" variant="solid" isLoading={updateAcademicYearMutation.isPending} className="gap-2 cursor-pointer">
+                <Button type="submit" variant="teal-internity" isLoading={updateAcademicYearMutation.isPending} className="gap-2 cursor-pointer">
                   <Save size={16} />
                   Perbarui Tahun Ajaran
                 </Button>

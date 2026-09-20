@@ -119,7 +119,7 @@ export default function GuardianManagementPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Link href="/dashboard/school/guardians/create">
-                <Button variant="solid" size="md" className="gap-2 shadow-2xs">
+                <Button variant="teal-internity" size="md" className="gap-2 shadow-2xs">
                   <Plus size={16} />
                   Tambah Wali Murid
                 </Button>
@@ -128,7 +128,7 @@ export default function GuardianManagementPage() {
           }
         />
 
-        <div className="bg-white border border-border rounded-lg p-4 shadow-sm w-full mb-4">
+        <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-sm w-full mb-4">
           <SearchInput
             placeholder="Cari nama wali, email, atau no HP..."
             value={searchQuery}
@@ -136,7 +136,7 @@ export default function GuardianManagementPage() {
           />
         </div>
 
-        <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden">
+        <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
           <GuardianTableComponent
             guardians={guardians}
             isLoading={isLoading}

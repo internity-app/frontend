@@ -156,7 +156,7 @@ export default function CreateGeofencePage({ params }: { params: Promise<{ id: s
             <div className="pt-6 border-t border-border flex justify-end">
               <Button
                 type="submit"
-                variant="solid"
+                variant="teal-internity"
                 disabled={isSubmitting || createMutation.isPending || isBranchLoading}
                 isLoading={isSubmitting || createMutation.isPending}
                 className="flex items-center gap-2"

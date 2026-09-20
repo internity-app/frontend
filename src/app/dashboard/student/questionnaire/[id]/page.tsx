@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { use, useState, useEffect } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -138,10 +138,10 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
   if (isSuccess) {
     return (
       <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-        <div className="flex flex-col items-center justify-center py-20 bg-white rounded-lg shadow-sm border border-border">
-          <CheckCircle2 className="w-16 h-16 text-success mb-4" />
-          <h2 className="text-2xl font-bold text-navy mb-2">Terima Kasih!</h2>
-          <p className="text-text-muted mb-6">
+        <div className="flex flex-col items-center justify-center py-20 bg-white rounded-lg shadow-sm border border-slate-200">
+          <CheckCircle2 className="w-16 h-16 text-emerald-500 mb-4" />
+          <h2 className="text-2xl font-bold text-navy-internity mb-2">Terima Kasih!</h2>
+          <p className="text-slate-500 mb-6">
             Jawaban {evalType === "feedback" ? "feedback sekolah" : "kuesioner"} Anda telah berhasil direkam.
           </p>
           <Button onClick={() => router.push("/dashboard/student/questionnaire")}>
@@ -167,7 +167,7 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
 
         {isLoading ? (
           <div className="flex justify-center items-center py-20">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            <Loader2 className="w-8 h-8 animate-spin text-teal-internity" />
           </div>
         ) : evaluationData ? (
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -177,11 +177,11 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
                 const fieldError = errors.answers?.[String(qId)]?.message;
 
                 return (
-                  <div key={qId} className="bg-white border border-border rounded-lg p-5 shadow-xs space-y-4">
-                    <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
-                      <label className="text-sm font-bold text-navy">
+                  <div key={qId} className="bg-white border border-slate-200 rounded-lg p-5 shadow-xs space-y-4">
+                    <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+                      <label className="text-sm font-bold text-navy-internity">
                         {idx + 1}. {q.question}
-                        {q.is_required && <span className="text-danger ml-1">*</span>}
+                        {q.is_required && <span className="text-red-600 ml-1">*</span>}
                       </label>
                       <Badge variant="warning">
                         {q.question_type === "Options"
@@ -235,7 +235,7 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
               })}
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-border mt-8">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 mt-8">
               <Button
                 type="button"
                 variant="outline"
@@ -252,7 +252,7 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
             </div>
           </form>
         ) : (
-          <div className="text-center py-20 text-text-muted">Data evaluasi tidak ditemukan.</div>
+          <div className="text-center py-20 text-slate-500">Data evaluasi tidak ditemukan.</div>
         )}
       </div>
     </PermissionGate>

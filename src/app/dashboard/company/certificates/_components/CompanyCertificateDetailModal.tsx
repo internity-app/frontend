@@ -146,7 +146,7 @@ export function CompanyCertificateDetailModal({
                   </Button>
                 </a>
                 <a href={fileUrl} download>
-                  <Button variant="solid" size="sm">
+                  <Button variant="teal-internity" size="sm">
                     <Download size={13} className="mr-1" /> Unduh
                   </Button>
                 </a>

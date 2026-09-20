@@ -125,12 +125,12 @@ export default function LoginPage() {
       <div className="flex w-full max-w-5xl min-h-160 flex-col md:flex-row rounded-4xl bg-white p-6 overflow-hidden">
 
         {/* LEFT SIDE (Hero / Mascot) */}
-        <div className="relative hidden w-1/2 flex-col rounded-4xl bg-linear-to-br from-navy via-navy to-primary p-12 md:flex overflow-hidden">
+        <div className="relative hidden w-1/2 flex-col rounded-4xl bg-linear-to-br from-navy-internity via-navy-internity to-teal-internity p-12 md:flex overflow-hidden">
           {/* Decorative Circle */}
-          <div className="absolute -bottom-10 -right-10 w-97 h-97 rounded-tl-full bg-teal opacity-40 mix-blend-screen" />
+          <div className="absolute -bottom-10 -right-10 w-97 h-97 rounded-tl-full bg-teal-internity opacity-40 mix-blend-screen" />
 
           {/* Stars */}
-          <svg className="absolute top-1/2 -mt-4 left-20 w-18 h-18 text-teal" viewBox="0 0 24 24" fill="currentColor">
+          <svg className="absolute top-1/2 -mt-4 left-20 w-18 h-18 text-teal-internity" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
           </svg>
           <svg className="absolute top-2/3 left-15 w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
@@ -161,11 +161,11 @@ export default function LoginPage() {
           {/* Logo */}
           <div className="md:absolute md:top-10 flex items-center justify-center gap-2 mb-6 md:mb-0">
             <Image src="/InternityLogoTransparant.svg" alt="Internity Logo" width={36} height={36} className="object-contain" priority />
-            <span className="text-xl font-bold text-navy">Internity</span>
+            <span className="text-xl font-bold text-navy-internity">Internity</span>
           </div>
 
           <div className="w-full max-w-sm text-center md:mt-12 mb-8">
-            <h2 className="text-3xl sm:text-4xl font-bold text-navy tracking-tight">Login</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold text-navy-internity tracking-tight">Login</h2>
             <p className="text-sm text-gray-400 mt-2">Sign to your account to continue</p>
           </div>
 
@@ -175,7 +175,7 @@ export default function LoginPage() {
               {...register("login")}
               error={errors.login?.message}
               placeholder="Email Address"
-              className="rounded-full! px-5! h-14! text-sm border-gray-200 bg-white placeholder:text-gray-400 focus:border-navy focus:ring-navy/10"
+              className="rounded-full! px-5! h-14! text-sm border-gray-200 bg-white placeholder:text-gray-400 focus:border-navy-internity focus:ring-navy-internity/10"
             />
 
             <Input
@@ -183,7 +183,7 @@ export default function LoginPage() {
               {...register("password")}
               error={errors.password?.message}
               placeholder="Password"
-              className="rounded-full! pl-5! pr-12! h-14 text-sm border-gray-200 bg-white placeholder:text-gray-400 focus:border-navy focus:ring-navy/10"
+              className="rounded-full! pl-5! pr-12! h-14 text-sm border-gray-200 bg-white placeholder:text-gray-400 focus:border-navy-internity focus:ring-navy-internity/10"
             />
 
             <div className="flex items-center pl-2">
@@ -191,7 +191,7 @@ export default function LoginPage() {
                 type="checkbox"
                 id="remember_me"
                 {...register("remember_me")}
-                className="h-4 w-4 rounded border-gray-300 text-navy focus:ring-navy cursor-pointer"
+                className="h-4 w-4 rounded border-gray-300 text-navy-internity focus:ring-navy-internity cursor-pointer"
               />
               <label htmlFor="remember_me" className="ml-2 block text-sm text-gray-600 cursor-pointer select-none">
                 Remember me
@@ -200,7 +200,7 @@ export default function LoginPage() {
 
             <Button
               type="submit"
-              variant="navy"
+              variant="navy-internity"
               isLoading={isLoading}
               className="mt-6 w-full rounded-full! py-3.5 h-14 text-sm font-semibold border-0"
             >
@@ -208,7 +208,7 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          <Link href="/forgot-password" className="mt-8 text-sm text-gray-400 hover:text-navy transition-colors font-medium">
+          <Link href="/forgot-password" className="mt-8 text-sm text-gray-400 hover:text-navy-internity transition-colors font-medium">
             Forgot your password?
           </Link>
 

@@ -1,4 +1,5 @@
-﻿"use client";
+ 
+"use client";
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
@@ -8,7 +9,6 @@ import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
-import StatCard from "@/components/ui/StatCard";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -131,19 +131,19 @@ export default function CategoryManagementPage() {
             <div className="flex flex-wrap items-center gap-2.5">
               <PermissionGate canAccess={canCreate}>
                 <Link href="/dashboard/school/categories/map-majors">
-                  <Button variant="outline" size="md" className="gap-2 border-border text-navy bg-white hover:border-teal hover:text-teal transition">
-                    <GitFork size={16} className="text-teal" />
+                  <Button variant="outline" size="md" className="gap-2">
+                    <GitFork size={16} className="text-teal-internity" />
                     Pemetaan Jurusan
                   </Button>
                 </Link>
                 <Link href="/dashboard/school/categories/map-companies">
-                  <Button variant="outline" size="md" className="gap-2 border-border text-navy bg-white hover:border-teal hover:text-teal transition">
-                    <Building2 size={16} className="text-teal" />
+                  <Button variant="outline" size="md" className="gap-2">
+                    <Building2 size={16} className="text-teal-internity" />
                     Pemetaan Perusahaan
                   </Button>
                 </Link>
                 <Link href="/dashboard/school/categories/create">
-                  <Button variant="solid" size="md" className="gap-2">
+                  <Button variant="teal-internity" size="md" className="gap-2">
                     <Plus size={16} />
                     Tambah Kategori
                   </Button>
@@ -154,26 +154,20 @@ export default function CategoryManagementPage() {
         />
 
         {/* Info Callout */}
-        <div className="bg-teal/5 border border-teal/20 rounded-lg p-4 flex items-start gap-3">
-          <Info size={18} className="text-teal mt-0.5 shrink-0" />
-          <div className="text-xs text-navy leading-relaxed">
+        <div className="bg-teal-internity/5 border border-teal-internity/20 rounded-lg p-4 flex items-start gap-3">
+          <Info size={18} className="text-teal-internity mt-0.5 shrink-0" />
+          <div className="text-xs text-navy-internity leading-relaxed">
             <span className="font-bold">Informasi Penempatan PKL:</span> Master Kategori digunakan oleh sistem sebagai jembatan pencocokan (*matching engine*) untuk merekomendasikan perusahaan mitra yang relevan bagi siswa berdasarkan jurusan keahliannya.
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4">
-          <StatCard
-            title="Total Kategori Sektor"
-            value={`${totalCategories} Kategori`}
-            icon={Tag}
-          />
-        </div>
+        
 
         {/* Filter Section */}
-        <div className="bg-white border border-border rounded-lg p-4 shadow-sm w-full space-y-3">
+        <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-sm w-full space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-text-muted mb-1">Cari Kategori</label>
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Cari Kategori</label>
               <SearchInput
                 placeholder="Ketik nama atau deskripsi kategori..."
                 value={searchQuery}
@@ -181,8 +175,8 @@ export default function CategoryManagementPage() {
               />
             </div>
             <div>
-              <label className="flex text-xs font-semibold text-text-muted mb-1 items-center gap-1.5">
-                <BookOpen size={13} className="text-teal" />
+              <label className="flex text-xs font-semibold text-slate-500 mb-1 items-center gap-1.5">
+                <BookOpen size={13} className="text-teal-internity" />
                 Filter Berdasarkan Jurusan
               </label>
               <AsyncSelect
@@ -197,8 +191,8 @@ export default function CategoryManagementPage() {
               />
             </div>
             <div>
-              <label className="flex text-xs font-semibold text-text-muted mb-1 items-center gap-1.5">
-                <Building2 size={13} className="text-teal" />
+              <label className="flex text-xs font-semibold text-slate-500 mb-1 items-center gap-1.5">
+                <Building2 size={13} className="text-teal-internity" />
                 Filter Berdasarkan Perusahaan
               </label>
               <AsyncSelect
@@ -215,8 +209,8 @@ export default function CategoryManagementPage() {
           </div>
 
           {isFiltered && (
-            <div className="flex items-center justify-between pt-2 border-t border-border/60">
-              <span className="text-xs text-text-muted">
+            <div className="flex items-center justify-between pt-2 border-t border-slate-200/60">
+              <span className="text-xs text-slate-500">
                 Menampilkan hasil terfilter ({totalCategories} data)
               </span>
               <Button
@@ -224,7 +218,7 @@ export default function CategoryManagementPage() {
                 variant="ghost"
                 size="sm"
                 onClick={handleResetFilters}
-                className="text-xs text-danger hover:underline gap-1 h-auto p-0"
+                className="text-xs text-red-600 hover:underline gap-1 h-auto p-0"
               >
                 <RotateCcw size={12} />
                 Reset Semua Filter
@@ -233,7 +227,7 @@ export default function CategoryManagementPage() {
           )}
         </div>
 
-        <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden relative">
+        <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden relative">
           <CategoryTableComponent
             categories={categories}
             isLoading={isLoading}

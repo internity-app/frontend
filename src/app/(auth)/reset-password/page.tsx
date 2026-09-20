@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect, Suspense } from "react";
 import Image from "next/image";
@@ -145,12 +145,12 @@ function ResetPasswordForm() {
       <div className="flex w-full max-w-5xl min-h-160 flex-col md:flex-row rounded-4xl bg-white p-6 overflow-hidden">
         
         {/* LEFT SIDE (Hero / Mascot) */}
-        <div className="relative hidden w-1/2 flex-col rounded-4xl bg-linear-to-br from-navy via-navy to-primary p-12 md:flex overflow-hidden">
+        <div className="relative hidden w-1/2 flex-col rounded-4xl bg-linear-to-br from-navy-internity via-navy-internity to-teal-internity p-12 md:flex overflow-hidden">
           {/* Decorative Circle */}
-          <div className="absolute -bottom-10 -right-10 w-97 h-97 rounded-tl-full bg-teal opacity-40 mix-blend-screen" />
+          <div className="absolute -bottom-10 -right-10 w-97 h-97 rounded-tl-full bg-teal-internity opacity-40 mix-blend-screen" />
           
           {/* Stars */}
-          <svg className="absolute top-1/2 -mt-4 left-20 w-18 h-18 text-teal" viewBox="0 0 24 24" fill="currentColor">
+          <svg className="absolute top-1/2 -mt-4 left-20 w-18 h-18 text-teal-internity" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
           </svg>
           <svg className="absolute top-2/3 left-15 w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
@@ -180,11 +180,11 @@ function ResetPasswordForm() {
           {/* Logo */}
           <div className="md:absolute md:top-10 flex items-center justify-center gap-2 mb-6 md:mb-0">
             <Image src="/InternityLogoTransparant.svg" alt="Internity Logo" width={36} height={36} className="object-contain" priority />
-            <span className="text-xl font-bold text-navy">Internity</span>
+            <span className="text-xl font-bold text-navy-internity">Internity</span>
           </div>
 
           <div className="w-full max-w-sm md:mt-8 mb-6 text-center">
-            <h2 className="text-3xl sm:text-4xl font-bold text-navy tracking-tight text-center">Reset Sandi</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold text-navy-internity tracking-tight text-center">Reset Sandi</h2>
             <p className="text-sm text-gray-400 mt-2 text-center">Masukkan kode OTP dan kata sandi baru Anda</p>
           </div>
 
@@ -197,13 +197,13 @@ function ResetPasswordForm() {
                 error={errors.token?.message}
                 placeholder="Kode OTP"
                 maxLength={6}
-                className="rounded-full! px-5! h-14 text-sm font-bold tracking-widest text-center border-gray-200 bg-white placeholder:text-gray-400 focus:border-navy focus:ring-navy/10"
+                className="rounded-full! px-5! h-14 text-sm font-bold tracking-widest text-center border-gray-200 bg-white placeholder:text-gray-400 focus:border-navy-internity focus:ring-navy-internity/10"
               />
               <button
                 type="button"
                 disabled={resendCooldown > 0 || isResending}
                 onClick={handleResendOtp}
-                className="shrink-0 h-14 px-5 rounded-full border border-gray-200 text-sm font-semibold text-navy hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="shrink-0 h-14 px-5 rounded-full border border-gray-200 text-sm font-semibold text-navy-internity hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isResending ? "..." : resendCooldown > 0 ? `Tunggu ${resendCooldown}s` : "Kirim Ulang"}
               </button>
@@ -219,7 +219,7 @@ function ResetPasswordForm() {
               {...register("password")}
               error={errors.password?.message}
               placeholder="Kata Sandi Baru"
-              className="rounded-full! pl-5! pr-12! h-14 text-sm border-gray-200 bg-white placeholder:text-gray-400 focus:border-navy focus:ring-navy/10"
+              className="rounded-full! pl-5! pr-12! h-14 text-sm border-gray-200 bg-white placeholder:text-gray-400 focus:border-navy-internity focus:ring-navy-internity/10"
             />
 
             <Input
@@ -227,11 +227,11 @@ function ResetPasswordForm() {
               {...register("password_confirmation")}
               error={errors.password_confirmation?.message}
               placeholder="Konfirmasi Kata Sandi"
-              className="rounded-full! pl-5! pr-12! h-14 text-sm border-gray-200 bg-white placeholder:text-gray-400 focus:border-navy focus:ring-navy/10"
+              className="rounded-full! pl-5! pr-12! h-14 text-sm border-gray-200 bg-white placeholder:text-gray-400 focus:border-navy-internity focus:ring-navy-internity/10"
             />
 
             <Button
-              variant="navy"
+              variant="navy-internity"
               type="submit"
               isLoading={isLoading}
               className="mt-6 w-full rounded-full! py-3.5 h-14 text-sm font-semibold border-0"

@@ -37,36 +37,36 @@ export function GradeRulesTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={4} className="text-center py-10 text-text-muted italic">
+            <TableCell colSpan={4} className="text-center py-10 text-slate-500 italic">
               Memuat data aturan predikat...
             </TableCell>
           </TableRow>
         ) : error ? (
           <TableRow>
-            <TableCell colSpan={4} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={4} className="text-center py-8 text-red-600 text-xs font-medium">
               {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : rules.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={4} className="text-center py-10 text-text-muted italic">
+            <TableCell colSpan={4} className="text-center py-10 text-slate-500 italic">
               Belum ada aturan predikat yang terdaftar.
             </TableCell>
           </TableRow>
         ) : (
           rules.map((rule) => (
             <TableRow key={rule.id}>
-              <TableCell className="font-bold text-navy">
+              <TableCell className="font-bold text-navy-internity">
                 {rule.predicate}
               </TableCell>
               <TableCell>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-sm bg-bg border border-border px-2 py-0.5 rounded text-navy">{rule.min_score}</span>
-                  <span className="text-text-muted text-xs">sampai</span>
-                  <span className="font-mono text-sm bg-bg border border-border px-2 py-0.5 rounded text-navy">{rule.max_score}</span>
+                  <span className="font-mono text-sm bg-slate-50 border border-slate-200 px-2 py-0.5 rounded text-navy-internity">{rule.min_score}</span>
+                  <span className="text-slate-500 text-xs">sampai</span>
+                  <span className="font-mono text-sm bg-slate-50 border border-slate-200 px-2 py-0.5 rounded text-navy-internity">{rule.max_score}</span>
                 </div>
               </TableCell>
-              <TableCell className="text-text-muted text-sm max-w-sm truncate">
+              <TableCell className="text-slate-500 text-sm max-w-sm truncate">
                 {rule.description || "-"}
               </TableCell>
               <TableCell>
@@ -78,7 +78,7 @@ export function GradeRulesTableComponent({
                       onClick={() => onEdit(rule)}
                       title="Edit Predikat"
                     >
-                      <Edit2 size={13} className="text-amber" />
+                      <Edit2 size={13} className="text-amber-500" />
                     </Button>
                   </PermissionGate>
                   <PermissionGate canAccess={canDelete}>

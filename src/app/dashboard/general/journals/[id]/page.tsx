@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import React, { use, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -36,7 +37,6 @@ import {
   CheckSquare,
   Loader2,
 } from "lucide-react";
-import Image from "next/image";
 
 export default function JournalDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -112,7 +112,7 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
   if (isLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <Loader2 className="h-8 w-8 animate-spin text-teal-internity" />
       </div>
     );
   }
@@ -120,8 +120,8 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
   if (isError || !journal) {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-4">
-        <AlertCircle size={40} className="text-danger" />
-        <p className="text-danger font-semibold">
+        <AlertCircle size={40} className="text-red-600" />
+        <p className="text-red-600 font-semibold">
           {error?.response?.data?.message || "Data jurnal harian tidak ditemukan atau Anda tidak memiliki akses."}
         </p>
         <Button variant="outline" onClick={() => router.push("/dashboard/general/journals")}>
@@ -159,7 +159,7 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
                 <Button
                   variant="outline"
                   onClick={handleDelete}
-                  className="flex items-center gap-1.5 text-xs text-danger hover:bg-danger/10 border-danger/20 cursor-pointer"
+                  className="flex items-center gap-1.5 text-xs text-red-600 hover:bg-red-600/10 border-red-600/20 cursor-pointer"
                   disabled={deleteMutation.isPending}
                 >
                   <Trash2 size={14} />
@@ -168,7 +168,7 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
               )}
               {canVerifyAction && (
                 <Button
-                  variant="solid"
+                  variant="teal-internity"
                   onClick={() => setIsVerifyModalOpen(true)}
                   className="flex items-center gap-1.5 text-xs cursor-pointer"
                 >
@@ -185,63 +185,63 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
           <div className="lg:col-span-2 space-y-6">
             {/* Student & Placement Info Card */}
             {!isStudent && (
-              <div className="rounded-lg border border-border bg-white p-5 shadow-xs space-y-4">
-                <h3 className="text-xs font-bold text-navy uppercase tracking-wider flex items-center gap-2">
-                  <User size={14} className="text-primary" />
+              <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+                <h3 className="text-xs font-bold text-navy-internity uppercase tracking-wider flex items-center gap-2">
+                  <User size={14} className="text-teal-internity" />
                   Identitas Siswa PKL
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                   <div className="space-y-1">
-                    <span className="text-xs text-text-muted">Nama Lengkap</span>
-                    <p className="text-sm font-bold text-navy">{journal.student_name || "-"}</p>
+                    <span className="text-xs text-slate-500">Nama Lengkap</span>
+                    <p className="text-sm font-bold text-navy-internity">{journal.student_name || "-"}</p>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-xs text-text-muted">Nomor Induk Siswa (NIS)</span>
-                    <p className="text-sm font-mono font-medium text-navy">{journal.nis || "-"}</p>
+                    <span className="text-xs text-slate-500">Nomor Induk Siswa (NIS)</span>
+                    <p className="text-sm font-mono font-medium text-navy-internity">{journal.nis || "-"}</p>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-xs text-text-muted flex items-center gap-1">
+                    <span className="text-xs text-slate-500 flex items-center gap-1">
                       <GraduationCap size={12} /> Kelas & Jurusan
                     </span>
-                    <p className="text-sm font-medium text-navy">
+                    <p className="text-sm font-medium text-navy-internity">
                       {journal.class_name || "-"} - {journal.major_name || "-"}
                     </p>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-xs text-text-muted flex items-center gap-1">
+                    <span className="text-xs text-slate-500 flex items-center gap-1">
                       <Building size={12} /> Tempat PKL / Industri
                     </span>
-                    <p className="text-sm font-medium text-navy">{journal.company_name || "-"}</p>
+                    <p className="text-sm font-medium text-navy-internity">{journal.company_name || "-"}</p>
                   </div>
                 </div>
               </div>
             )}
 
             {/* Date & Time Card */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 border border-border rounded-lg bg-white shadow-xs gap-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 border border-slate-200 rounded-lg bg-white shadow-xs gap-4">
               <div>
-                <p className="text-xs text-text-muted mb-1 flex items-center gap-1.5 uppercase font-semibold">
-                  <Calendar size={13} className="text-primary" /> Tanggal Kegiatan
+                <p className="text-xs text-slate-500 mb-1 flex items-center gap-1.5 uppercase font-semibold">
+                  <Calendar size={13} className="text-teal-internity" /> Tanggal Kegiatan
                 </p>
-                <p className="font-bold text-navy text-base sm:text-lg">{formatDate(journal.report_date)}</p>
+                <p className="font-bold text-navy-internity text-base sm:text-lg">{formatDate(journal.report_date)}</p>
               </div>
               <div className="sm:text-right">
-                <p className="text-xs text-text-muted mb-1 flex items-center sm:justify-end gap-1.5 uppercase font-semibold">
-                  <Clock size={13} className="text-primary" /> Jam Kerja
+                <p className="text-xs text-slate-500 mb-1 flex items-center sm:justify-end gap-1.5 uppercase font-semibold">
+                  <Clock size={13} className="text-teal-internity" /> Jam Kerja
                 </p>
-                <p className="font-mono font-semibold text-navy text-sm sm:text-base">
+                <p className="font-mono font-semibold text-navy-internity text-sm sm:text-base">
                   {journal.start_time || "-"} s/d {journal.end_time || "-"}
                 </p>
               </div>
             </div>
 
             {/* Work Description Card */}
-            <div className="p-5 border border-border rounded-lg bg-white shadow-xs space-y-3">
-              <h3 className="text-xs text-text-muted flex items-center gap-1.5 font-semibold uppercase tracking-wider">
-                <FileText size={14} className="text-primary" /> Deskripsi Pekerjaan / Kegiatan
+            <div className="p-5 border border-slate-200 rounded-lg bg-white shadow-xs space-y-3">
+              <h3 className="text-xs text-slate-500 flex items-center gap-1.5 font-semibold uppercase tracking-wider">
+                <FileText size={14} className="text-teal-internity" /> Deskripsi Pekerjaan / Kegiatan
               </h3>
-              <div className="p-4 bg-bg/50 rounded-lg border border-border/40">
-                <p className="text-sm text-navy whitespace-pre-wrap leading-relaxed font-sans">
+              <div className="p-4 bg-slate-50/50 rounded-lg border border-slate-200/40">
+                <p className="text-sm text-navy-internity whitespace-pre-wrap leading-relaxed font-sans">
                   {journal.work_description}
                 </p>
               </div>
@@ -249,19 +249,19 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
 
             {/* Tools & Skills Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-5 border border-border rounded-lg bg-white shadow-xs space-y-2">
-                <h4 className="text-xs text-text-muted flex items-center gap-1.5 font-semibold uppercase tracking-wider">
-                  <Wrench size={13} className="text-primary" /> Alat & Teknologi
+              <div className="p-5 border border-slate-200 rounded-lg bg-white shadow-xs space-y-2">
+                <h4 className="text-xs text-slate-500 flex items-center gap-1.5 font-semibold uppercase tracking-wider">
+                  <Wrench size={13} className="text-teal-internity" /> Alat & Teknologi
                 </h4>
-                <p className="text-sm text-navy font-mono bg-bg/40 p-3 rounded border border-border/30">
+                <p className="text-sm text-navy-internity font-mono bg-slate-50/40 p-3 rounded border border-slate-200/30">
                   {journal.tools || "-"}
                 </p>
               </div>
-              <div className="p-5 border border-border rounded-lg bg-white shadow-xs space-y-2">
-                <h4 className="text-xs text-text-muted flex items-center gap-1.5 font-semibold uppercase tracking-wider">
-                  <Lightbulb size={13} className="text-primary" /> Keterampilan yang Dipelajari
+              <div className="p-5 border border-slate-200 rounded-lg bg-white shadow-xs space-y-2">
+                <h4 className="text-xs text-slate-500 flex items-center gap-1.5 font-semibold uppercase tracking-wider">
+                  <Lightbulb size={13} className="text-teal-internity" /> Keterampilan yang Dipelajari
                 </h4>
-                <p className="text-sm text-navy font-sans bg-bg/40 p-3 rounded border border-border/30">
+                <p className="text-sm text-navy-internity font-sans bg-slate-50/40 p-3 rounded border border-slate-200/30">
                   {journal.skills || "-"}
                 </p>
               </div>
@@ -269,27 +269,27 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
 
             {/* Obstacles & Solutions Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-5 border border-danger/20 rounded-lg bg-danger/5 shadow-xs space-y-2">
-                <h4 className="text-xs text-danger flex items-center gap-1.5 font-semibold uppercase tracking-wider">
+              <div className="p-5 border border-red-600/20 rounded-lg bg-red-600/5 shadow-xs space-y-2">
+                <h4 className="text-xs text-red-600 flex items-center gap-1.5 font-semibold uppercase tracking-wider">
                   <AlertCircle size={13} /> Kendala yang Dihadapi
                 </h4>
-                <p className="text-sm text-danger/90 leading-relaxed">
+                <p className="text-sm text-red-600/90 leading-relaxed">
                   {journal.obstacles || "Tidak ada kendala yang dilaporkan."}
                 </p>
               </div>
-              <div className="p-5 border border-success/20 rounded-lg bg-success/5 shadow-xs space-y-2">
-                <h4 className="text-xs text-success flex items-center gap-1.5 font-semibold uppercase tracking-wider">
+              <div className="p-5 border border-emerald-500/20 rounded-lg bg-emerald-500/5 shadow-xs space-y-2">
+                <h4 className="text-xs text-emerald-500 flex items-center gap-1.5 font-semibold uppercase tracking-wider">
                   <CheckCircle2 size={13} /> Solusi & Penanganan
                 </h4>
-                <p className="text-sm text-success/90 leading-relaxed">
+                <p className="text-sm text-emerald-500/90 leading-relaxed">
                   {journal.solutions || "Tidak ada kendala / penanganan khusus."}
                 </p>
               </div>
             </div>
 
             {/* Attachments Gallery */}
-            <div className="p-5 border border-border rounded-lg bg-white shadow-xs space-y-3">
-              <h3 className="text-xs text-text-muted font-semibold uppercase tracking-wider">
+            <div className="p-5 border border-slate-200 rounded-lg bg-white shadow-xs space-y-3">
+              <h3 className="text-xs text-slate-500 font-semibold uppercase tracking-wider">
                 Dokumentasi / Foto Kegiatan & Lampiran
               </h3>
               {journal.attachments && journal.attachments.length > 0 ? (
@@ -310,7 +310,7 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
                   })}
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center p-8 bg-bg/40 rounded-lg border border-dashed border-border text-text-muted">
+                <div className="flex flex-col items-center justify-center p-8 bg-slate-50/40 rounded-lg border border-dashed border-slate-200 text-slate-500">
                   <FileText size={28} className="mb-1 opacity-40" />
                   <span className="text-xs">Tidak ada lampiran foto/dokumen pada laporan ini.</span>
                 </div>
@@ -321,9 +321,9 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
           {/* Sidebar / Status Column (Right 1 col) */}
           <div className="space-y-6">
             {/* Verification Status Card */}
-            <div className="p-5 border border-border rounded-lg bg-white shadow-xs space-y-4">
+            <div className="p-5 border border-slate-200 rounded-lg bg-white shadow-xs space-y-4">
               <div>
-                <p className="text-xs text-text-muted mb-2 font-semibold uppercase tracking-wider">
+                <p className="text-xs text-slate-500 mb-2 font-semibold uppercase tracking-wider">
                   Status Validasi Jurnal
                 </p>
                 <div className="flex items-center justify-start">
@@ -332,11 +332,11 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
               </div>
 
               {journal.verifier && (
-                <div className="pt-3 border-t border-border/50 space-y-2">
-                  <p className="text-xs text-text-muted font-semibold uppercase tracking-wider">Divalidasi Oleh</p>
-                  <p className="text-sm font-bold text-navy">{journal.verifier.full_name}</p>
+                <div className="pt-3 border-t border-slate-200/50 space-y-2">
+                  <p className="text-xs text-slate-500 font-semibold uppercase tracking-wider">Divalidasi Oleh</p>
+                  <p className="text-sm font-bold text-navy-internity">{journal.verifier.full_name}</p>
                   {journal.verified_at && (
-                    <p className="text-xs text-text-muted font-mono">
+                    <p className="text-xs text-slate-500 font-mono">
                       Waktu: {new Date(journal.verified_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}
                     </p>
                   )}
@@ -344,10 +344,12 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
                   {/* Verifier Signature Preview */}
                   {journal.verifier.signature?.file_path && (
                     <div className="pt-2">
-                      <p className="text-[11px] text-text-muted mb-1">Tanda Tangan Digital:</p>
-                      <div className="border border-border/60 rounded p-1.5 bg-white inline-block">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
+                      <p className="text-[11px] text-slate-500 mb-1">Tanda Tangan Digital:</p>
+                      <div className="border border-slate-200/60 rounded p-1.5 bg-white inline-block">
+                        <Image
+                          width={200}
+                          height={64}
+                          unoptimized
                           src={getStorageUrl(journal.verifier.signature.file_path)}
                           alt="Tanda Tangan Verifikator"
                           className="h-16 w-auto object-contain"
@@ -359,26 +361,26 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
               )}
 
               {/* Feedback Section */}
-              <div className="pt-3 border-t border-border/50 space-y-2">
-                <p className="text-xs text-text-muted font-semibold uppercase tracking-wider">
+              <div className="pt-3 border-t border-slate-200/50 space-y-2">
+                <p className="text-xs text-slate-500 font-semibold uppercase tracking-wider">
                   Catatan / Feedback Pembimbing
                 </p>
                 {journal.feedback ? (
-                  <div className="p-3 bg-bg/60 rounded-lg border border-border/50">
-                    <p className="text-sm text-navy italic font-medium leading-relaxed">
+                  <div className="p-3 bg-slate-50/60 rounded-lg border border-slate-200/50">
+                    <p className="text-sm text-navy-internity italic font-medium leading-relaxed">
                       &quot;{journal.feedback}&quot;
                     </p>
                   </div>
                 ) : (
-                  <p className="text-xs text-text-muted italic">Belum ada catatan evaluasi.</p>
+                  <p className="text-xs text-slate-500 italic">Belum ada catatan evaluasi.</p>
                 )}
               </div>
 
               {/* Action for supervisor */}
               {canVerifyAction && (
-                <div className="pt-3 border-t border-border/50">
+                <div className="pt-3 border-t border-slate-200/50">
                   <Button
-                    variant="solid"
+                    variant="teal-internity"
                     onClick={() => setIsVerifyModalOpen(true)}
                     className="w-full flex items-center justify-center gap-1.5 text-xs cursor-pointer py-2.5"
                   >
@@ -431,7 +433,7 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
                 />
               </div>
             ) : (
-              <span className="text-sm text-text-muted">Gagal memuat gambar</span>
+              <span className="text-sm text-slate-500">Gagal memuat gambar</span>
             )}
           </div>
         </Modal>

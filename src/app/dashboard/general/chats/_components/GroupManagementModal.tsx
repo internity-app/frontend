@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
@@ -178,19 +178,19 @@ export default function GroupManagementModal({
     <>
       <Modal isOpen={isOpen} onClose={onClose} title="Informasi & Kelola Grup" size="lg">
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-16 text-text-muted gap-2">
-            <RefreshCw size={24} className="animate-spin text-teal" />
+          <div className="flex flex-col items-center justify-center py-16 text-slate-500 gap-2">
+            <RefreshCw size={24} className="animate-spin text-teal-internity" />
             <span className="text-xs font-medium">Memuat detail grup...</span>
           </div>
         ) : !roomDetail ? (
-          <div className="text-center py-12 text-xs text-text-muted">
+          <div className="text-center py-12 text-xs text-slate-500">
             Grup tidak ditemukan atau Anda tidak memiliki akses.
           </div>
         ) : (
           <div className="space-y-5">
-            {/* Header info card */}
-            <div className="flex items-center gap-4 p-4 rounded-lg bg-bg/50 border border-border">
-              <div className="w-14 h-14 rounded-full shrink-0 bg-amber/15 text-amber flex items-center justify-center font-bold text-lg overflow-hidden relative">
+            {/* Header blue-700 card */}
+            <div className="flex items-center gap-4 p-4 rounded-lg bg-slate-50/50 border border-slate-200">
+              <div className="w-14 h-14 rounded-full shrink-0 bg-amber-500/15 text-amber-500 flex items-center justify-center font-bold text-lg overflow-hidden relative">
                 {avatarPreview ? (
                   <Image
                     src={avatarPreview}
@@ -206,25 +206,25 @@ export default function GroupManagementModal({
               </div>
 
               <div className="min-w-0 flex-1">
-                <h3 className="text-base font-bold text-navy truncate leading-tight">
+                <h3 className="text-base font-bold text-navy-internity truncate leading-tight">
                   {roomDetail.name || "Grup Percakapan"}
                 </h3>
-                <p className="text-xs text-text-muted mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   {roomDetail.members_count || roomDetail.members?.length || 0} Anggota â€¢ Dibuat oleh{" "}
-                  <span className="font-semibold text-navy">{roomDetail.creator_name || "Admin"}</span>
+                  <span className="font-semibold text-navy-internity">{roomDetail.creator_name || "Admin"}</span>
                 </p>
               </div>
             </div>
 
             {/* Navigation Tabs */}
-            <div className="flex items-center gap-2 border-b border-border">
+            <div className="flex items-center gap-2 border-b border-slate-200">
               <button
                 type="button"
                 onClick={() => setActiveTab("members")}
                 className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
                   activeTab === "members"
-                    ? "border-teal text-teal"
-                    : "border-transparent text-text-muted hover:text-navy"
+                    ? "border-teal-internity text-teal-internity"
+                    : "border-transparent text-slate-500 hover:text-navy-internity"
                 }`}
               >
                 <Users size={14} />
@@ -237,8 +237,8 @@ export default function GroupManagementModal({
                   onClick={() => setActiveTab("add")}
                   className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
                     activeTab === "add"
-                      ? "border-teal text-teal"
-                      : "border-transparent text-text-muted hover:text-navy"
+                      ? "border-teal-internity text-teal-internity"
+                      : "border-transparent text-slate-500 hover:text-navy-internity"
                   }`}
                 >
                   <UserPlus size={14} />
@@ -252,8 +252,8 @@ export default function GroupManagementModal({
                   onClick={() => setActiveTab("settings")}
                   className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
                     activeTab === "settings"
-                      ? "border-teal text-teal"
-                      : "border-transparent text-text-muted hover:text-navy"
+                      ? "border-teal-internity text-teal-internity"
+                      : "border-transparent text-slate-500 hover:text-navy-internity"
                   }`}
                 >
                   <Edit2 size={14} />
@@ -269,19 +269,19 @@ export default function GroupManagementModal({
                 <div className="relative">
                   <Search
                     size={14}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"
                   />
                   <input
                     type="text"
                     value={memberSearchTerm}
                     onChange={(e) => setMemberSearchTerm(e.target.value)}
                     placeholder="Cari anggota grup..."
-                    className="w-full bg-white rounded pl-8 pr-3 py-1.5 text-xs text-navy placeholder:text-text-muted border border-border focus:outline-none focus:ring-2 focus:ring-teal/30 focus:border-teal"
+                    className="w-full bg-white rounded pl-8 pr-3 py-1.5 text-xs text-navy-internity placeholder:text-slate-500 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-internity/30 focus:border-teal-internity"
                   />
                 </div>
 
                 {/* Member list */}
-                <div className="max-h-64 overflow-y-auto divide-y divide-border/60 scrollbar-thin border border-border rounded-lg bg-white">
+                <div className="max-h-64 overflow-y-auto divide-y divide-border/60 scrollbar-thin border border-slate-200 rounded-lg bg-white">
                   {filteredMembers.map((member) => {
                     const isSelf = member.id === currentUser?.id;
                     const isCreator = member.id === roomDetail.created_by;
@@ -289,10 +289,10 @@ export default function GroupManagementModal({
                     return (
                       <div
                         key={member.id}
-                        className="p-3 flex items-center justify-between gap-3 hover:bg-bg/40 transition-colors"
+                        className="p-3 flex items-center justify-between gap-3 hover:bg-slate-50/40 transition-colors"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-9 h-9 rounded-full bg-teal/10 text-teal font-semibold text-xs flex items-center justify-center shrink-0 overflow-hidden">
+                          <div className="w-9 h-9 rounded-full bg-teal-internity/10 text-teal-internity font-semibold text-xs flex items-center justify-center shrink-0 overflow-hidden">
                             {member.avatar ? (
                               <Image
                                 src={member.avatar}
@@ -309,23 +309,23 @@ export default function GroupManagementModal({
 
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <span className="text-xs font-semibold text-navy truncate">
+                              <span className="text-xs font-semibold text-navy-internity truncate">
                                 {member.full_name}
                               </span>
                               {isSelf && (
-                                <span className="text-[10px] text-text-muted font-normal">(Anda)</span>
+                                <span className="text-[10px] text-slate-500 font-normal">(Anda)</span>
                               )}
                             </div>
 
                             <div className="flex items-center gap-1.5 mt-0.5">
                               {renderRoleBadge(member.role_type)}
                               {isCreator && (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber/15 text-amber">
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-500">
                                   Pembuat Grup
                                 </span>
                               )}
                               {!isCreator && member.is_admin && (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue/15 text-blue flex items-center gap-0.5">
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-700/15 text-blue-700 flex items-center gap-0.5">
                                   <Shield size={10} />
                                   Admin
                                 </span>
@@ -358,7 +358,7 @@ export default function GroupManagementModal({
                                       }),
                                   });
                                 }}
-                                className="text-text-muted hover:text-teal hover:bg-teal/10"
+                                className="text-slate-500 hover:text-teal-internity hover:bg-teal-internity/10"
                                 title={member.is_admin ? "Cabut Hak Admin" : "Jadikan Admin"}
                                 disabled={setRoleMutation.isPending}
                               >
@@ -381,7 +381,7 @@ export default function GroupManagementModal({
                                     onConfirm: () => kickMemberMutation.mutate(member.id),
                                   });
                                 }}
-                                className="text-text-muted hover:text-danger hover:bg-danger/10"
+                                className="text-slate-500 hover:text-red-600 hover:bg-red-600/10"
                                 title="Keluarkan dari Grup"
                                 disabled={kickMemberMutation.isPending}
                               >
@@ -403,22 +403,22 @@ export default function GroupManagementModal({
                 <div className="relative">
                   <Search
                     size={14}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"
                   />
                   <input
                     type="text"
                     value={contactSearchTerm}
                     onChange={(e) => setContactSearchTerm(e.target.value)}
                     placeholder="Cari kontak untuk ditambahkan..."
-                    className="w-full bg-white rounded pl-8 pr-3 py-1.5 text-xs text-navy placeholder:text-text-muted border border-border focus:outline-none focus:ring-2 focus:ring-teal/30 focus:border-teal"
+                    className="w-full bg-white rounded pl-8 pr-3 py-1.5 text-xs text-navy-internity placeholder:text-slate-500 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-internity/30 focus:border-teal-internity"
                   />
                 </div>
 
-                <div className="max-h-60 overflow-y-auto divide-y divide-border/60 scrollbar-thin border border-border rounded-lg bg-white">
+                <div className="max-h-60 overflow-y-auto divide-y divide-border/60 scrollbar-thin border border-slate-200 rounded-lg bg-white">
                   {isLoadingContacts ? (
-                    <div className="p-4 text-center text-xs text-text-muted">Memuat kontak...</div>
+                    <div className="p-4 text-center text-xs text-slate-500">Memuat kontak...</div>
                   ) : availableContacts.length === 0 ? (
-                    <div className="p-4 text-center text-xs text-text-muted">
+                    <div className="p-4 text-center text-xs text-slate-500">
                       Tidak ada kontak baru yang dapat ditambahkan.
                     </div>
                   ) : (
@@ -430,18 +430,18 @@ export default function GroupManagementModal({
                           type="button"
                           onClick={() => handleToggleMemberSelection(contact.id)}
                           className={`w-full p-2.5 flex items-center justify-between text-left transition-colors ${
-                            isSelected ? "bg-teal/10" : "hover:bg-bg/40"
+                            isSelected ? "bg-teal-internity/10" : "hover:bg-slate-50/40"
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-8 h-8 rounded-full bg-teal/10 text-teal font-semibold text-xs flex items-center justify-center shrink-0">
+                            <div className="w-8 h-8 rounded-full bg-teal-internity/10 text-teal-internity font-semibold text-xs flex items-center justify-center shrink-0">
                               {contact.full_name?.charAt(0).toUpperCase() || "U"}
                             </div>
                             <div className="min-w-0">
-                              <p className="text-xs font-semibold text-navy truncate">
+                              <p className="text-xs font-semibold text-navy-internity truncate">
                                 {contact.full_name}
                               </p>
-                              <p className="text-[10px] text-text-muted">
+                              <p className="text-[10px] text-slate-500">
                                 {contact.role_name ||
                                   (typeof contact.roles?.[0] === "object" && contact.roles[0] !== null
                                     ? contact.roles[0].name
@@ -455,8 +455,8 @@ export default function GroupManagementModal({
                           <div
                             className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors ${
                               isSelected
-                                ? "bg-teal border-teal text-white"
-                                : "border-border bg-white"
+                                ? "bg-teal-internity border-teal-internity text-white"
+                                : "border-slate-200 bg-white"
                             }`}
                           >
                             {isSelected && <Check size={12} />}
@@ -468,12 +468,12 @@ export default function GroupManagementModal({
                 </div>
 
                 <div className="flex items-center justify-between pt-2">
-                  <span className="text-xs text-text-muted">
+                  <span className="text-xs text-slate-500">
                     {selectedMemberIds.length} kontak dipilih
                   </span>
                   <Button
                     type="button"
-                    variant="solid"
+                    variant="teal-internity"
                     size="sm"
                     onClick={handleAddMembers}
                     disabled={selectedMemberIds.length === 0 || addMembersMutation.isPending}
@@ -489,7 +489,7 @@ export default function GroupManagementModal({
             {activeTab === "settings" && permissions.can_edit_group && (
               <form onSubmit={handleSaveSettings} className="space-y-4">
                 <div className="flex items-center gap-4">
-                  <div className="relative w-16 h-16 rounded-full bg-amber/15 text-amber flex items-center justify-center font-bold text-lg overflow-hidden border border-border shrink-0">
+                  <div className="relative w-16 h-16 rounded-full bg-amber-500/15 text-amber-500 flex items-center justify-center font-bold text-lg overflow-hidden border border-slate-200 shrink-0">
                     {avatarPreview ? (
                       <Image
                         src={avatarPreview}
@@ -504,7 +504,7 @@ export default function GroupManagementModal({
                     )}
                     <label
                       htmlFor="group-avatar-file"
-                      className="absolute inset-0 bg-navy/40 text-white opacity-0 hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity"
+                      className="absolute inset-0 bg-navy-internity/40 text-white opacity-0 hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity"
                       title="Ganti Foto Avatar"
                     >
                       <Camera size={18} />
@@ -532,7 +532,7 @@ export default function GroupManagementModal({
                 <div className="flex justify-end pt-2">
                   <Button
                     type="submit"
-                    variant="solid"
+                    variant="teal-internity"
                     size="sm"
                     disabled={!groupName.trim() || updateGroupMutation.isPending}
                     isLoading={updateGroupMutation.isPending}
@@ -543,8 +543,8 @@ export default function GroupManagementModal({
               </form>
             )}
 
-            {/* Bottom danger actions: Keluar & Bubarkan */}
-            <div className="pt-4 border-t border-border flex items-center justify-between gap-3">
+            {/* Bottom red-600 actions: Keluar & Bubarkan */}
+            <div className="pt-4 border-t border-slate-200 flex items-center justify-between gap-3">
               {permissions.can_leave && (
                 <Button
                   type="button"
@@ -560,7 +560,7 @@ export default function GroupManagementModal({
                       onConfirm: () => leaveGroupMutation.mutate(),
                     });
                   }}
-                  className="text-danger border-danger/30 hover:bg-danger/10 text-xs flex items-center gap-1.5"
+                  className="text-red-600 border-red-600/30 hover:bg-red-600/10 text-xs flex items-center gap-1.5"
                   disabled={leaveGroupMutation.isPending}
                 >
                   <LogOut size={13} />

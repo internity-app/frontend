@@ -74,8 +74,8 @@ export default function CompanyProfilePage() {
 
   if (isCompanyLoading && !authLoading) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center text-text-muted gap-2">
-        <RefreshCw size={24} className="animate-spin text-text-muted/70" />
+      <div className="flex h-[50vh] flex-col items-center justify-center text-slate-500 gap-2">
+        <RefreshCw size={24} className="animate-spin text-slate-500/70" />
         <span className="text-xs font-medium">Memuat profil perusahaan...</span>
       </div>
     );
@@ -84,11 +84,11 @@ export default function CompanyProfilePage() {
   if (!companyId && !authLoading) {
     return (
       <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-500 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-navy">Profil Perusahaan Belum Terhubung</h3>
-            <p className="text-sm text-text-muted leading-relaxed">
+            <h3 className="text-base font-bold text-navy-internity">Profil Perusahaan Belum Terhubung</h3>
+            <p className="text-sm text-slate-500 leading-relaxed">
               Akun Anda belum terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi Admin Sekolah untuk menautkan akun Anda ke instansi perusahaan.
             </p>
           </div>
@@ -108,17 +108,17 @@ export default function CompanyProfilePage() {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="lg:col-span-4 space-y-6">
-            <div className="rounded-lg border border-border bg-white overflow-hidden shadow-sm flex flex-col items-center">
-              <div className="w-full h-24 bg-linear-to-r from-primary to-navy relative"></div>
+            <div className="rounded-lg border border-slate-200 bg-white overflow-hidden shadow-sm flex flex-col items-center">
+              <div className="w-full h-24 bg-linear-to-r from-teal-internity to-navy-internity relative"></div>
 
               <div className="relative -mt-12 mb-4">
-                <div className="h-24 w-24 rounded-lg border-4 border-white bg-bg flex items-center justify-center shadow-md overflow-hidden">
-                  <Building2 size={40} className="text-primary" />
+                <div className="h-24 w-24 rounded-lg border-4 border-white bg-slate-50 flex items-center justify-center shadow-md overflow-hidden">
+                  <Building2 size={40} className="text-teal-internity" />
                 </div>
               </div>
 
               <div className="space-y-1.5 text-center px-6 pb-5 w-full">
-                <h2 className="text-lg font-bold text-navy tracking-tight line-clamp-2">
+                <h2 className="text-lg font-bold text-navy-internity tracking-tight line-clamp-2">
                   {company?.name}
                 </h2>
                 <Badge variant="neutral">
@@ -126,40 +126,40 @@ export default function CompanyProfilePage() {
                 </Badge>
               </div>
 
-              <div className="w-full px-6 py-4 border-t border-border bg-bg/50 space-y-3 text-sm">
+              <div className="w-full px-6 py-4 border-t border-slate-200 bg-slate-50/50 space-y-3 text-sm">
                 <div className="flex justify-between items-center">
-                  <span className="text-text-muted font-semibold flex items-center gap-1.5">
-                    <Mail size={14} className="text-text-muted" />
+                  <span className="text-slate-500 font-semibold flex items-center gap-1.5">
+                    <Mail size={14} className="text-slate-500" />
                     Email Kantor:
                   </span>
-                  <span className="text-navy truncate max-w-45" title={company?.email || undefined}>
+                  <span className="text-navy-internity truncate max-w-45" title={company?.email || undefined}>
                     {company?.email}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-text-muted font-semibold flex items-center gap-1.5">
-                    <Globe size={14} className="text-text-muted" />
+                  <span className="text-slate-500 font-semibold flex items-center gap-1.5">
+                    <Globe size={14} className="text-slate-500" />
                     Website:
                   </span>
-                  <span className="text-navy truncate max-w-45" title={company?.website || undefined}>
+                  <span className="text-navy-internity truncate max-w-45" title={company?.website || undefined}>
                     {company?.website}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-text-muted font-semibold flex items-center gap-1.5">
-                    <Users size={14} className="text-text-muted" />
+                  <span className="text-slate-500 font-semibold flex items-center gap-1.5">
+                    <Users size={14} className="text-slate-500" />
                     Kuota Total:
                   </span>
-                  <span className="font-bold text-navy">
+                  <span className="font-bold text-navy-internity">
                     {company?.student_quota ?? 0} Siswa
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-text-muted font-semibold flex items-center gap-1.5">
-                    <Users size={14} className="text-text-muted" />
+                  <span className="text-slate-500 font-semibold flex items-center gap-1.5">
+                    <Users size={14} className="text-slate-500" />
                     Kuota Tersedia:
                   </span>
-                  <span className="font-bold text-teal">
+                  <span className="font-bold text-teal-internity">
                     {company?.available_quota ?? company?.student_quota ?? 0} Siswa
                   </span>
                 </div>
@@ -168,10 +168,10 @@ export default function CompanyProfilePage() {
           </div>
 
           <div className="lg:col-span-8 space-y-6">
-            <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
-              <div className="border-b border-border pb-3 flex items-center gap-2">
-                <Building2 size={18} className="text-navy" />
-                <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
+            <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm space-y-6">
+              <div className="border-b border-slate-200 pb-3 flex items-center gap-2">
+                <Building2 size={18} className="text-navy-internity" />
+                <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider">
                   Informasi & Identitas Mitra
                 </h3>
               </div>
@@ -229,11 +229,11 @@ export default function CompanyProfilePage() {
                   />
                 </div>
 
-                <div className="flex justify-end pt-4 border-t border-border">
+                <div className="flex justify-end pt-4 border-t border-slate-200">
                   <PermissionGate canAccess={canUpdate}>
                     <Button
                       type="submit"
-                      variant="solid"
+                      variant="teal-internity"
                       size="sm"
                       isLoading={updateCompanyMutation.isPending}
                       className="flex items-center gap-1.5 cursor-pointer shadow-sm"

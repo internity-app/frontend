@@ -119,8 +119,8 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
 
   if (isDetailLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-text-muted gap-2">
-        <RefreshCw size={24} className="animate-spin text-teal" />
+      <div className="flex flex-col items-center justify-center py-20 text-slate-500 gap-2">
+        <RefreshCw size={24} className="animate-spin text-teal-internity" />
         <span className="text-xs font-medium">Memuat data mitra perusahaan...</span>
       </div>
     );
@@ -136,10 +136,10 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
           icon={Building2}
         />
 
-        <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-4">
-              <h4 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-2">
+              <h4 className="text-sm font-bold text-navy-internity uppercase tracking-wider border-b border-slate-200 pb-2">
                 Profil Instansi & Perusahaan
               </h4>
 
@@ -184,8 +184,8 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-sm font-bold text-navy">
-                    Status Kemitraan <span className="text-danger">*</span>
+                  <label className="text-sm font-bold text-navy-internity">
+                    Status Kemitraan <span className="text-red-600">*</span>
                   </label>
                   <Select
                     value={partnershipStatus}
@@ -202,8 +202,8 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
               </div>
             </div>
 
-            <div className="space-y-4 pt-4 border-t border-border">
-              <h4 className="text-sm font-bold text-navy uppercase tracking-wider pb-2 border-b border-border">
+            <div className="space-y-4 pt-4 border-t border-slate-200">
+              <h4 className="text-sm font-bold text-navy-internity uppercase tracking-wider pb-2 border-b border-slate-200">
                 Pengaturan Admin Perusahaan
               </h4>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -219,14 +219,14 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
                     }}
                     fetchOptions={fetchAdminOptions}
                   />
-                  <p className="text-xs text-text-muted mt-1">
+                  <p className="text-xs text-slate-500 mt-1">
                     Hanya staf yang memiliki peran &quot;Admin Perusahaan&quot; yang akan muncul di pilihan ini.
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-6 border-t border-border">
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-slate-200">
               <Button
                 type="button"
                 variant="outline"
@@ -241,7 +241,7 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
               <PermissionGate canAccess={canUpdate}>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   size="sm"
                   isLoading={updateCompanyMutation.isPending}
                   className="flex items-center gap-1.5 shadow-sm cursor-pointer"

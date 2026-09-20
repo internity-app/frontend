@@ -147,8 +147,8 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
   if (isLoadingPage) {
     return (
       <div className="flex h-[50vh] flex-col items-center justify-center space-y-3">
-        <RefreshCw size={32} className="text-teal animate-spin" />
-        <span className="text-sm font-semibold text-text-muted">Memuat data siswa...</span>
+        <RefreshCw size={32} className="text-teal-internity animate-spin" />
+        <span className="text-sm font-semibold text-slate-500">Memuat data siswa...</span>
       </div>
     );
   }
@@ -163,7 +163,7 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
           icon={Users}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-2xs">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-2xs">
           <form
             noValidate
             onSubmit={handleSubmit(onSubmit)}
@@ -259,7 +259,7 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
             </div>
 
             <div>
-              <label className="block text-xs font-medium uppercase tracking-wider text-text-muted mb-1">
+              <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1">
                 Wali Murid / Orang Tua (Opsional)
               </label>
               <AsyncSelect
@@ -274,12 +274,12 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
               />
             </div>
 
-            <div className="flex justify-end gap-3 border-t border-border pt-5">
+            <div className="flex justify-end gap-3 border-t border-slate-200 pt-5">
               <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/school/students")} disabled={updateStudentMutation.isPending}>
                 Batal
               </Button>
               <PermissionGate canAccess={canUpdate}>
-                <Button type="submit" variant="solid" isLoading={updateStudentMutation.isPending} className="gap-2 cursor-pointer">
+                <Button type="submit" variant="teal-internity" isLoading={updateStudentMutation.isPending} className="gap-2 cursor-pointer">
                   <Save size={16} />
                   Perbarui Data Siswa
                 </Button>

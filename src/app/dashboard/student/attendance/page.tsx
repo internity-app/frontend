@@ -29,7 +29,6 @@ export default function StudentAttendancePage() {
   const checkOutMutation = useCheckOutMutation();
 
   const [locationType, setLocationType] = useState("Office");
-  const [notes, setNotes] = useState("");
 
   const isCheckedIn = !!todayData?.attendance?.check_in_at;
   const isCheckedOut = !!todayData?.attendance?.check_out_at;
@@ -48,44 +47,44 @@ export default function StudentAttendancePage() {
         />
 
         {isMobile === null ? (
-          <div className="flex justify-center p-20"><Loader2 className="animate-spin text-text-muted w-8 h-8" /></div>
+          <div className="flex justify-center p-20"><Loader2 className="animate-spin text-slate-500 w-8 h-8" /></div>
         ) : isMobile === false ? (
-          <div className="flex flex-col items-center justify-center p-12 bg-white rounded-lg border border-border shadow-sm text-center">
+          <div className="flex flex-col items-center justify-center p-12 bg-white rounded-lg border border-slate-200 shadow-sm text-center">
             <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mb-4">
               <Smartphone size={32} />
             </div>
-            <h2 className="text-xl font-bold text-navy mb-2">Akses Ditolak (Khusus Mobile)</h2>
-            <p className="text-text-muted max-w-md mx-auto">
+            <h2 className="text-xl font-bold text-navy-internity mb-2">Akses Ditolak (Khusus Mobile)</h2>
+            <p className="text-slate-500 max-w-md mx-auto">
               Demi keamanan dan akurasi presensi, fitur Smart Camera hanya dapat diakses melalui perangkat <strong>Mobile (HP / Tablet)</strong> yang memiliki sensor GPS dan kamera depan aktif.
             </p>
           </div>
         ) : (
           <div className="w-full flex flex-col gap-6">
           <div className="flex flex-col gap-4">
-            <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
-              <h2 className="text-lg font-semibold text-navy mb-4">Status Hari Ini</h2>
+            <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="text-lg font-semibold text-navy-internity mb-4">Status Hari Ini</h2>
               {isLoadingToday ? (
-                <div className="flex justify-center p-4"><Loader2 className="animate-spin text-text-muted" /></div>
+                <div className="flex justify-center p-4"><Loader2 className="animate-spin text-slate-500" /></div>
               ) : (
                 <div className="space-y-3 text-sm">
-                  <div className="flex justify-between border-b border-border pb-2">
-                    <span className="text-text-muted">Tipe Penempatan</span>
-                    <span className="font-medium text-navy">{todayData?.placement_type || "-"}</span>
+                  <div className="flex justify-between border-b border-slate-200 pb-2">
+                    <span className="text-slate-500">Tipe Penempatan</span>
+                    <span className="font-medium text-navy-internity">{todayData?.placement_type || "-"}</span>
                   </div>
-                  <div className="flex justify-between border-b border-border pb-2">
-                    <span className="text-text-muted">Jam Masuk</span>
-                    <span className="font-medium text-navy">{todayData?.work_schedule?.work_start_time || "-"}</span>
+                  <div className="flex justify-between border-b border-slate-200 pb-2">
+                    <span className="text-slate-500">Jam Masuk</span>
+                    <span className="font-medium text-navy-internity">{todayData?.work_schedule?.work_start_time || "-"}</span>
                   </div>
-                  <div className="flex justify-between border-b border-border pb-2">
-                    <span className="text-text-muted">Jam Pulang</span>
-                    <span className="font-medium text-navy">{todayData?.work_schedule?.work_end_time || "-"}</span>
+                  <div className="flex justify-between border-b border-slate-200 pb-2">
+                    <span className="text-slate-500">Jam Pulang</span>
+                    <span className="font-medium text-navy-internity">{todayData?.work_schedule?.work_end_time || "-"}</span>
                   </div>
-                  <div className="flex justify-between border-b border-border pb-2">
-                    <span className="text-text-muted">Toleransi Terlambat</span>
-                    <span className="font-medium text-warning font-mono">{todayData?.work_schedule?.late_after || "-"}</span>
+                  <div className="flex justify-between border-b border-slate-200 pb-2">
+                    <span className="text-slate-500">Toleransi Terlambat</span>
+                    <span className="font-medium text-amber-500 font-mono">{todayData?.work_schedule?.late_after || "-"}</span>
                   </div>
                   <div className="flex justify-between pt-2">
-                    <span className="text-text-muted">Status Anda</span>
+                    <span className="text-slate-500">Status Anda</span>
                     {isCheckedOut ? (
                       <Badge variant="success">Selesai</Badge>
                     ) : isCheckedIn ? (
@@ -99,16 +98,16 @@ export default function StudentAttendancePage() {
             </div>
 
             {!isCheckedOut && !isLoadingToday && (
-              <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
-                <h2 className="text-lg font-semibold text-navy mb-4">
+              <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 className="text-lg font-semibold text-navy-internity mb-4">
                   Ambil Foto {isCheckedIn ? "Check-Out" : "Check-In"}
                 </h2>
 
                 <div className="space-y-4 mb-5">
                     <div className="space-y-2">
-                      <label className="text-sm font-semibold text-navy">Lokasi Absen</label>
+                      <label className="text-sm font-semibold text-navy-internity">Lokasi Absen</label>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <label className={`flex items-center justify-center gap-2 p-3 border border-border rounded-lg transition-colors has-checked:bg-primary/5 has-checked:border-primary ${isCheckedIn ? "opacity-70 cursor-not-allowed" : "cursor-pointer hover:bg-bg"}`}>
+                        <label className={`flex items-center justify-center gap-2 p-3 border border-slate-200 rounded-lg transition-colors has-checked:bg-teal-internity/5 has-checked:border-teal-internity ${isCheckedIn ? "opacity-70 cursor-not-allowed" : "cursor-pointer hover:bg-slate-50"}`}>
                           <input 
                             type="radio" 
                             value="Office" 
@@ -119,7 +118,7 @@ export default function StudentAttendancePage() {
                           />
                           <span className="text-sm font-medium">Kantor / Office</span>
                         </label>
-                        <label className={`flex items-center justify-center gap-2 p-3 border border-border rounded-lg transition-colors has-checked:bg-primary/5 has-checked:border-primary ${isCheckedIn ? "opacity-70 cursor-not-allowed" : "cursor-pointer hover:bg-bg"}`}>
+                        <label className={`flex items-center justify-center gap-2 p-3 border border-slate-200 rounded-lg transition-colors has-checked:bg-teal-internity/5 has-checked:border-teal-internity ${isCheckedIn ? "opacity-70 cursor-not-allowed" : "cursor-pointer hover:bg-slate-50"}`}>
                           <input 
                             type="radio" 
                             value="Field" 
@@ -130,7 +129,7 @@ export default function StudentAttendancePage() {
                           />
                           <span className="text-sm font-medium">Lapangan / Field</span>
                         </label>
-                        <label className={`flex items-center justify-center gap-2 p-3 border border-border rounded-lg transition-colors has-checked:bg-primary/5 has-checked:border-primary ${isCheckedIn ? "opacity-70 cursor-not-allowed" : "cursor-pointer hover:bg-bg"}`}>
+                        <label className={`flex items-center justify-center gap-2 p-3 border border-slate-200 rounded-lg transition-colors has-checked:bg-teal-internity/5 has-checked:border-teal-internity ${isCheckedIn ? "opacity-70 cursor-not-allowed" : "cursor-pointer hover:bg-slate-50"}`}>
                           <input 
                             type="radio" 
                             value="Remote" 
@@ -143,27 +142,16 @@ export default function StudentAttendancePage() {
                         </label>
                       </div>
                     </div>
-                  
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-semibold text-navy">Catatan Tambahan (Opsional)</label>
-                    <textarea 
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      placeholder="Contoh: Datang terlambat karena macet, atau Mengerjakan tugas X..."
-                      className="w-full rounded-md border border-border px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary min-h-20 resize-y"
-                      disabled={isSubmitting}
-                    />
                   </div>
-                </div>
 
-                <PermissionGate canAccess={canCreate}>
-                  <Button 
-                    className="w-full h-12 text-base font-medium"
-                    onClick={() => {
-                      router.push(`/dashboard/student/attendance/camera?location=${currentLocationType}&notes=${encodeURIComponent(notes)}`);
-                    }}
-                    disabled={isSubmitting || isCheckedIn}
-                  >
+                  <PermissionGate canAccess={canCreate}>
+                    <Button 
+                      className="w-full h-12 text-base font-medium"
+                      onClick={() => {
+                        router.push(`/dashboard/student/attendance/camera?location=${currentLocationType}`);
+                      }}
+                      disabled={isSubmitting || isCheckedIn}
+                    >
                     Absen Sekarang
                   </Button>
                 </PermissionGate>

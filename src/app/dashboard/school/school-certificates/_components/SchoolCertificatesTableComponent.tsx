@@ -40,19 +40,19 @@ export function SchoolCertificatesTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
+            <TableCell colSpan={5} className="text-center py-8 text-slate-500 text-xs">
               Memuat daftar sertifikat sekolah...
             </TableCell>
           </TableRow>
         ) : error ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={5} className="text-center py-8 text-red-600 text-xs font-medium">
               {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : certificates.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
+            <TableCell colSpan={5} className="text-center py-8 text-slate-500 text-xs">
               Belum ada sertifikat sekolah yang diterbitkan.
             </TableCell>
           </TableRow>
@@ -70,47 +70,47 @@ export function SchoolCertificatesTableComponent({
               <TableRow
                 key={cert.id}
                 onClick={() => onDetail(cert)}
-                className="hover:bg-bg transition-all duration-200 cursor-pointer"
+                className="hover:bg-slate-50 transition-all duration-200 cursor-pointer"
               >
-                <TableCell className="font-bold text-navy">
+                <TableCell className="font-bold text-navy-internity">
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-full bg-info/10 text-info shrink-0">
+                    <div className="p-1.5 rounded-full bg-blue-700/10 text-blue-700 shrink-0">
                       <User size={16} />
                     </div>
                     <div>
                       <span>{studentName}</span>
-                      <span className="block text-xs font-mono font-normal text-text-muted">
+                      <span className="block text-xs font-mono font-normal text-slate-500">
                         NIS: {studentNis}
                       </span>
                       {classNameStr && classNameStr !== "-" && (
-                        <span className="block text-xs font-normal text-text-muted">
+                        <span className="block text-xs font-normal text-slate-500">
                           Kelas: {classNameStr}
                         </span>
                       )}
                       {majorNameStr && majorNameStr !== "-" && (
-                        <span className="block text-xs font-normal text-text-muted">
+                        <span className="block text-xs font-normal text-slate-500">
                           Jurusan: {majorNameStr}
                         </span>
                       )}
                     </div>
                   </div>
                 </TableCell>
-                <TableCell className="text-xs text-navy">
-                  <p className="font-mono font-bold text-navy">{cert.certificate_number || "Draf Belum Terbit"}</p>
-                  <p className="text-xs text-text-muted">{formatDate(cert.issue_date || cert.created_at)}</p>
+                <TableCell className="text-xs text-navy-internity">
+                  <p className="font-mono font-bold text-navy-internity">{cert.certificate_number || "Draf Belum Terbit"}</p>
+                  <p className="text-xs text-slate-500">{formatDate(cert.issue_date || cert.created_at)}</p>
                 </TableCell>
                 <TableCell className="text-xs">
-                  <p className="font-bold text-navy">
+                  <p className="font-bold text-navy-internity">
                     {cert.final_score !== null && cert.final_score !== undefined
                       ? `${Number(cert.final_score).toFixed(1)} / 100`
                       : "-"}
                   </p>
-                  <span className="text-xs text-text-muted">{cert.predicate || "-"}</span>
+                  <span className="text-xs text-slate-500">{cert.predicate || "-"}</span>
                 </TableCell>
                 <TableCell className="text-xs">
                   {isSigned ? (
                     <Badge variant="success" className="inline-flex items-center gap-1">
-                      <CheckCircle2 size={12} /> Valid & TTD
+                      <CheckCircle2 size={12} /> Diverifikasi
                     </Badge>
                   ) : (
                     <Badge variant="warning" className="inline-flex items-center gap-1">
@@ -122,7 +122,7 @@ export function SchoolCertificatesTableComponent({
                   <div className="flex justify-end gap-1.5">
                     {!isSigned && onSign && (
                       <Button
-                        variant="solid"
+                        variant="teal-internity"
                         size="sm"
                         onClick={(e) => {
                           e.stopPropagation();
@@ -145,7 +145,7 @@ export function SchoolCertificatesTableComponent({
                       className="flex items-center gap-1.5 cursor-pointer"
                       title="Detail"
                     >
-                      <Eye size={14} className="text-blue" />
+                      <Eye size={14} className="text-blue-700" />
                     </Button>
                   </div>
                 </TableCell>

@@ -101,7 +101,7 @@ export default function StudentDocumentationsPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Button
-                variant="solid"
+                variant="teal-internity"
                 onClick={() => router.push("/dashboard/student/documentations/create")}
                 className="flex items-center gap-1.5 cursor-pointer"
               >
@@ -112,8 +112,8 @@ export default function StudentDocumentationsPage() {
           }
         />
 
-        <div className="bg-white rounded-lg border border-border shadow-sm">
-          <div className="p-4 border-b border-border flex justify-between items-center gap-4 flex-wrap">
+        <div className="bg-white rounded-lg border border-slate-200 shadow-sm">
+          <div className="p-4 border-b border-slate-200 flex justify-between items-center gap-4 flex-wrap">
             <div className="w-full md:w-80">
               <SearchInput
                 placeholder="Cari dokumentasi..."

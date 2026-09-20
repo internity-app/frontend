@@ -10,6 +10,7 @@ import { Certificate, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { getStorageUrl, formatDate } from "@/lib/utils";
 
+
 interface GradesTableComponentProps {
   certificates: Certificate[];
   isLoading?: boolean;
@@ -28,7 +29,7 @@ export function GradesTableComponent({
   const router = useRouter();
 
   const getPredicateBadge = (predicate?: string | null) => {
-    if (!predicate) return <span className="text-xs text-text-muted font-mono">-</span>;
+    if (!predicate) return <span className="text-xs text-slate-500 font-mono">-</span>;
     const p = predicate.toUpperCase();
     if (p.includes("A") || p.includes("SANGAT BAIK") || p.includes("MEMUASKAN")) {
       return <Badge variant="success">{predicate}</Badge>;
@@ -71,7 +72,7 @@ export function GradesTableComponent({
       <TableBody>
         {error ? (
           <TableRow>
-            <TableCell colSpan={9} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={9} className="text-center py-8 text-red-600 text-xs font-medium">
               {"response" in error && (error as AxiosError<ApiErrorResponse>).response?.data?.message
                 ? (error as AxiosError<ApiErrorResponse>).response?.data?.message
                 : error.message || "Gagal memuat data nilai & sertifikat."}
@@ -80,17 +81,17 @@ export function GradesTableComponent({
         ) : isLoading ? (
           <TableRow>
             <TableCell colSpan={9} className="h-36 text-center">
-              <div className="flex flex-col items-center justify-center text-text-muted space-y-2">
-                <Loader2 className="h-6 w-6 animate-spin text-primary" />
+              <div className="flex flex-col items-center justify-center text-slate-500 space-y-2">
+                <Loader2 className="h-6 w-6 animate-spin text-teal-internity" />
                 <span className="text-xs">Memuat data nilai & sertifikat...</span>
               </div>
             </TableCell>
           </TableRow>
         ) : certificates.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={9} className="py-16 text-center text-text-muted italic text-sm font-medium">
+            <TableCell colSpan={9} className="py-16 text-center text-slate-500 italic text-sm font-medium">
               <div className="flex flex-col items-center justify-center space-y-2">
-                <Award size={28} className="text-text-muted/60" />
+                <Award size={28} className="text-slate-500/60" />
                 <span>Belum ada nilai atau sertifikat yang diterbitkan.</span>
               </div>
             </TableCell>
@@ -108,32 +109,32 @@ export function GradesTableComponent({
 
             return (
               <TableRow key={cert.id}>
-                <TableCell className="text-center font-mono font-medium text-text-muted text-sm">
+                <TableCell className="text-center font-mono font-medium text-slate-500 text-sm">
                   {rowNumber}
                 </TableCell>
 
                 <TableCell>
                   <div className="min-w-0 space-y-0.5">
-                    <span className="font-bold text-navy block truncate max-w-52 text-sm">
+                    <span className="font-bold text-navy-internity block truncate max-w-52 text-sm">
                       {studentName}
                     </span>
-                    <span className="text-xs text-text-muted block font-mono">
+                    <span className="text-xs text-slate-500 block font-mono">
                       NIS: {studentNis}
                     </span>
                     {classNameStr && classNameStr !== "-" && (
-                      <span className="text-xs text-text-muted block">
+                      <span className="text-xs text-slate-500 block">
                         Kelas: {classNameStr}
                       </span>
                     )}
                     {majorNameStr && majorNameStr !== "-" && (
-                      <span className="text-xs text-text-muted block font-sans truncate">
+                      <span className="text-xs text-slate-500 block font-sans truncate">
                         Jurusan: {majorNameStr}
                       </span>
                     )}
                   </div>
                 </TableCell>
 
-                <TableCell className="font-mono text-sm font-bold text-navy">
+                <TableCell className="font-mono text-sm font-bold text-navy-internity">
                   {cert.certificate_number || "-"}
                 </TableCell>
 
@@ -143,11 +144,11 @@ export function GradesTableComponent({
                   </Badge>
                 </TableCell>
 
-                <TableCell className="font-mono text-xs text-navy">
+                <TableCell className="font-mono text-xs text-navy-internity">
                   {formatDate(cert.issue_date || cert.created_at)}
                 </TableCell>
 
-                <TableCell className="text-center font-mono font-extrabold text-base text-navy">
+                <TableCell className="text-center font-mono font-extrabold text-base text-navy-internity">
                   {cert.final_score !== null && cert.final_score !== undefined
                     ? Number(cert.final_score).toFixed(1)
                     : "-"}
@@ -165,7 +166,7 @@ export function GradesTableComponent({
                       onClick={() => router.push(`/dashboard/general/grades/${cert.id}`)}
                       title="Lihat Rincian Nilai & Sertifikat"
                     >
-                      <Eye size={14} className="text-blue" />
+                      <Eye size={14} className="text-blue-700" />
                     </Button>
 
                     {filePath ? (
@@ -175,7 +176,7 @@ export function GradesTableComponent({
                         onClick={() => window.open(getStorageUrl(filePath), "_blank")}
                         title="Unduh Dokumen PDF Sertifikat"
                       >
-                        <Download size={14} className="text-success" />
+                        <Download size={14} className="text-emerald-500" />
                       </Button>
                     ) : null}
                   </div>

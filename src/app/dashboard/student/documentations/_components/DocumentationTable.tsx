@@ -32,8 +32,8 @@ export default function DocumentationTable({
 
   if (isLoading) {
     return (
-      <div className="p-8 text-center text-text-muted">
-        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal border-t-transparent mb-2"></div>
+      <div className="p-8 text-center text-slate-500">
+        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal-internity border-t-transparent mb-2"></div>
         <p className="text-xs font-semibold">Memuat data dokumentasi...</p>
       </div>
     );
@@ -91,14 +91,14 @@ export default function DocumentationTable({
       <TableBody>
         {data.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={7} className="text-center py-8 text-text-muted italic text-xs">
+            <TableCell colSpan={7} className="text-center py-8 text-slate-500 italic text-xs">
               Belum ada berkas dokumentasi terdaftar.
             </TableCell>
           </TableRow>
         ) : (
           data.map((item: Documentation, idx: number) => (
             <TableRow key={item.id}>
-              <TableCell className="text-center w-12 font-mono text-xs text-text-muted font-medium">
+              <TableCell className="text-center w-12 font-mono text-xs text-slate-500 font-medium">
                 {idx + 1}
               </TableCell>
               <TableCell className="w-40">
@@ -106,10 +106,10 @@ export default function DocumentationTable({
                   {getCategoryLabel(item.category)}
                 </Badge>
               </TableCell>
-              <TableCell className="font-semibold text-navy text-sm w-64 max-w-xs truncate" title={item.title}>
+              <TableCell className="font-semibold text-navy-internity text-sm w-64 max-w-xs truncate" title={item.title}>
                 {item.title}
               </TableCell>
-              <TableCell className="text-text-muted text-xs w-auto max-w-sm truncate" title={item.description || ""}>
+              <TableCell className="text-slate-500 text-xs w-auto max-w-sm truncate" title={item.description || ""}>
                 {item.description || "-"}
               </TableCell>
               <TableCell className="w-64">
@@ -124,7 +124,7 @@ export default function DocumentationTable({
                         <span className="max-w-[150px] truncate" title={item.attachment.file_name}>
                           {item.attachment.file_name}
                         </span>
-                        <span className="text-[10px] text-text-muted">
+                        <span className="text-[10px] text-slate-500">
                           ({formatFileSize(item.attachment.file_size)})
                         </span>
                       </>
@@ -134,7 +134,7 @@ export default function DocumentationTable({
                       <button
                         type="button"
                         onClick={() => setPreviewImageUrl(url)}
-                        className="inline-flex items-center gap-1.5 text-xs text-blue hover:underline font-mono text-left"
+                        className="inline-flex items-center gap-1.5 text-xs text-blue-700 hover:underline font-mono text-left"
                       >
                         {LinkContent}
                       </button>
@@ -143,17 +143,17 @@ export default function DocumentationTable({
                         href={url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs text-blue hover:underline font-mono"
+                        className="inline-flex items-center gap-1.5 text-xs text-blue-700 hover:underline font-mono"
                       >
                         {LinkContent}
                       </a>
                     );
                   })()
                 ) : (
-                  <span className="text-text-muted text-xs italic">-</span>
+                  <span className="text-slate-500 text-xs italic">-</span>
                 )}
               </TableCell>
-              <TableCell className="w-36 text-xs text-text-muted font-mono">
+              <TableCell className="w-36 text-xs text-slate-500 font-mono">
                 {item.created_at ? new Date(item.created_at).toLocaleDateString("id-ID", {
                   day: "2-digit",
                   month: "short",
@@ -170,7 +170,7 @@ export default function DocumentationTable({
                       onClick={() => onEdit(item)}
                       title="Sunting"
                     >
-                      <Edit2 size={13} className="text-amber" />
+                      <Edit2 size={13} className="text-amber-500" />
                     </Button>
                   </PermissionGate>
                   <PermissionGate canAccess={canDelete}>
@@ -209,7 +209,7 @@ export default function DocumentationTable({
               />
             </div>
           ) : (
-            <span className="text-sm text-text-muted">Gagal memuat gambar</span>
+            <span className="text-sm text-slate-500">Gagal memuat gambar</span>
           )}
         </div>
       </Modal>

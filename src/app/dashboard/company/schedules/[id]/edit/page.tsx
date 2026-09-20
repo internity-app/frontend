@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { use, useEffect, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -98,7 +98,7 @@ export default function EditBranchCalendarOverridePage({
   if (isLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-navy" />
+        <Loader2 className="h-8 w-8 animate-spin text-navy-internity" />
       </div>
     );
   }
@@ -114,17 +114,17 @@ export default function EditBranchCalendarOverridePage({
         />
 
         {!overrideData ? (
-          <div className="bg-white border border-border rounded-lg p-10 text-center shadow-xs">
-            <p className="text-navy font-bold mb-2">Data Pengecualian Tidak Ditemukan</p>
-            <p className="text-sm text-text-muted mb-4">
+          <div className="bg-white border border-slate-200 rounded-lg p-10 text-center shadow-xs">
+            <p className="text-navy-internity font-bold mb-2">Data Pengecualian Tidak Ditemukan</p>
+            <p className="text-sm text-slate-500 mb-4">
               Pengecualian cabang dengan ID ini tidak dapat ditemukan atau telah dihapus.
             </p>
-            <Button variant="solid" size="sm" onClick={() => router.push(backUrl)}>
+            <Button variant="teal-internity" size="sm" onClick={() => router.push(backUrl)}>
               Kembali ke Daftar
             </Button>
           </div>
         ) : (
-          <div className="bg-white border border-border/80 rounded-lg p-6 shadow-xs">
+          <div className="bg-white border border-slate-200/80 rounded-lg p-6 shadow-xs">
             <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
               <Controller
                 name="company_branch_id"
@@ -202,7 +202,7 @@ export default function EditBranchCalendarOverridePage({
                 )}
               />
 
-              <div className="flex justify-end gap-2 pt-4 border-t border-border">
+              <div className="flex justify-end gap-2 pt-4 border-t border-slate-200">
                 <Button
                   type="button"
                   variant="ghost"
@@ -213,7 +213,7 @@ export default function EditBranchCalendarOverridePage({
                 </Button>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   isLoading={updateMutation.isPending}
                   disabled={updateMutation.isPending}
                 >

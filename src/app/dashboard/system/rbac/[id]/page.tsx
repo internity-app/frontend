@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useMemo } from "react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -168,8 +168,8 @@ export default function RoleDetailPage() {
   if (isRoleLoading) {
     return (
       <div className="flex h-[50vh] flex-col items-center justify-center space-y-2">
-        <RefreshCw size={28} className="text-text-muted animate-spin" />
-        <span className="text-sm font-bold text-text-muted">Memuat detail peran pengguna...</span>
+        <RefreshCw size={28} className="text-slate-500 animate-spin" />
+        <span className="text-sm font-bold text-slate-500">Memuat detail peran pengguna...</span>
       </div>
     );
   }
@@ -186,14 +186,14 @@ export default function RoleDetailPage() {
           icon={Key}
         />
 
-        <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
-          <div className="border-b border-border pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm space-y-6">
+          <div className="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-navy flex items-center gap-2 tracking-wider uppercase">
-                <Key size={14} className="text-text-muted" />
+              <h3 className="text-sm font-bold text-navy-internity flex items-center gap-2 tracking-wider uppercase">
+                <Key size={14} className="text-slate-500" />
                 Matriks Otorisasi
               </h3>
-              <p className="text-sm text-text-muted mt-1">
+              <p className="text-sm text-slate-500 mt-1">
                 Centang fungsionalitas sistem yang diperbolehkan untuk peran ini.
               </p>
             </div>
@@ -203,11 +203,11 @@ export default function RoleDetailPage() {
           </div>
 
           {role?.id === ROLE_IDS.SUPER_ADMIN && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-warning/30 bg-amber-50 p-4 text-sm font-semibold text-warning">
+            <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-50 p-4 text-sm font-semibold text-amber-500">
               <Info className="shrink-0 mt-0.5" size={18} />
               <div className="space-y-1">
                 <span className="block font-bold">Hak Akses Super Admin Bersifat Mutlak</span>
-                <span className="block font-medium leading-relaxed text-text-muted">
+                <span className="block font-medium leading-relaxed text-slate-500">
                   Peran &apos;Super Admin&apos; memiliki hak akses penuh ke seluruh fungsionalitas sistem secara otomatis (bypassed). Hak akses ini tidak disimpan di tabel relasi database fungsional secara manual dan tidak dapat diubah.
                 </span>
               </div>
@@ -216,8 +216,8 @@ export default function RoleDetailPage() {
 
           {isPermsLoading ? (
             <div className="flex flex-col items-center justify-center py-20 space-y-2">
-              <RefreshCw size={28} className="text-text-muted animate-spin" />
-              <span className="text-sm text-text-muted">Memuat hak akses...</span>
+              <RefreshCw size={28} className="text-slate-500 animate-spin" />
+              <span className="text-sm text-slate-500">Memuat hak akses...</span>
             </div>
           ) : (
             <div className="space-y-8">
@@ -232,11 +232,11 @@ export default function RoleDetailPage() {
 
                 return (
                   <div key={group.group} className="space-y-3">
-                    <div className="bg-bg border-y border-border px-4 py-2.5 text-sm font-bold text-navy uppercase tracking-wider rounded-md">
+                    <div className="bg-slate-50 border-y border-slate-200 px-4 py-2.5 text-sm font-bold text-navy-internity uppercase tracking-wider rounded-md">
                       {group.label}
                     </div>
 
-                    <div className="hidden md:grid md:grid-cols-12 items-center px-4 py-2.5 text-xs font-bold text-text-muted uppercase tracking-wider border-b border-border bg-bg/50">
+                    <div className="hidden md:grid md:grid-cols-12 items-center px-4 py-2.5 text-xs font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200 bg-slate-50/50">
                       <div className="col-span-5">Fungsionalitas / Modul</div>
                       <div className="col-span-7 grid grid-cols-7 text-center gap-2">
                         {MATRIX_ACTIONS.map((act) => (
@@ -255,18 +255,18 @@ export default function RoleDetailPage() {
                       </div>
                     </div>
 
-                    <div className="divide-y divide-border border border-border rounded-lg overflow-hidden bg-white">
+                    <div className="divide-y divide-slate-200 border border-slate-200 rounded-lg overflow-hidden bg-white">
                       {filteredModules.map((module) => {
                         const allChecked = module.actions.every((a) => rolePermissions.includes(a.id));
 
                         return (
                           <div
                             key={module.resource}
-                            className="flex flex-col md:grid md:grid-cols-12 items-start md:items-center gap-3 p-4 hover:bg-bg/50 transition"
+                            className="flex flex-col md:grid md:grid-cols-12 items-start md:items-center gap-3 p-4 hover:bg-slate-50/50 transition"
                           >
                             <div className="col-span-12 md:col-span-5 flex justify-between items-start md:block">
                               <div>
-                                <span className="text-sm font-bold text-navy block">{module.label}</span>
+                                <span className="text-sm font-bold text-navy-internity block">{module.label}</span>
                                 <Badge variant="neutral">{module.resource}</Badge>
                               </div>
                               <Button
@@ -290,7 +290,7 @@ export default function RoleDetailPage() {
                                   return (
                                     <div
                                       key={act.key}
-                                      className="hidden md:flex h-8 items-center justify-center text-border text-sm font-medium"
+                                      className="hidden md:flex h-8 items-center justify-center text-slate-200 text-sm font-medium"
                                     >
                                       â€”
                                     </div>
@@ -303,22 +303,22 @@ export default function RoleDetailPage() {
                                   <Button
                                       key={act.key}
                                       type="button"
-                                      variant={isChecked ? "solid" : "outline"}
+                                      variant={isChecked ? "teal-internity" : "outline"}
                                       size="sm"
                                       onClick={() => handleCheckboxChange(matchedAction.id)}
                                       className={`group h-8 flex items-center justify-center gap-2 px-2.5 py-1.5 shadow-sm border transition-all ${
                                         isChecked 
-                                          ? "bg-success border-success text-white hover:bg-success/90 hover:border-success/90" 
-                                          : "bg-white border-border border-dashed text-text-muted hover:border-success hover:border-solid hover:text-success hover:bg-success/5"
+                                          ? "bg-emerald-500 border-emerald-500 text-white hover:bg-emerald-500/90 hover:border-emerald-500/90" 
+                                          : "bg-white border-slate-200 border-dashed text-slate-500 hover:border-emerald-500 hover:border-solid hover:text-emerald-500 hover:bg-emerald-500/5"
                                       }`}
                                       title={`Toggle izin ${act.label}`} >
-                                      <span className={`md:hidden ${isChecked ? "text-white" : "text-text-muted"} font-semibold`}>
+                                      <span className={`md:hidden ${isChecked ? "text-white" : "text-slate-500"} font-semibold`}>
                                         {act.label}
                                       </span>
                                       {isChecked ? (
                                         <Check size={16} strokeWidth={3} className="text-white" />
                                       ) : (
-                                        <div className="hidden md:block w-3.5 h-3.5 border-2 border-text-muted/40 rounded-sm transition-colors group-hover:border-success/70" />
+                                        <div className="hidden md:block w-3.5 h-3.5 border-2 border-slate-500/40 rounded-sm transition-colors group-hover:border-emerald-500/70" />
                                       )}
                                     </Button>
                                 );
@@ -334,14 +334,14 @@ export default function RoleDetailPage() {
             </div>
           )}
 
-          <div className="flex justify-end gap-2 border-t border-border pt-4 mt-6">
+          <div className="flex justify-end gap-2 border-t border-slate-200 pt-4 mt-6">
             <Button type="button" variant="outline" onClick={() => router.push("/dashboard/system/rbac")}>
               Batal
             </Button>
             <PermissionGate canAccess={canUpdate}>
               <Button
                 type="button"
-                variant="solid"
+                variant="teal-internity"
                 onClick={handleSavePermissions}
                 disabled={isPermsLoading || updateRoleMutation.isPending || role?.id === ROLE_IDS.SUPER_ADMIN}
                 isLoading={updateRoleMutation.isPending}

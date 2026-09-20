@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -137,17 +137,17 @@ export function WeeklySignModal({
     >
       <form noValidate onSubmit={handleSubmit(onSubmit)}>
         <div className="p-6 space-y-4">
-          <div className="p-3.5 border border-border bg-bg/50 rounded-lg space-y-1">
-            <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider">
+          <div className="p-3.5 border border-slate-200 bg-slate-50/50 rounded-lg space-y-1">
+            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
               Verifikasi Laporan Siswa
             </h4>
-            <div className="text-sm font-bold text-navy">
+            <div className="text-sm font-bold text-navy-internity">
               {placement?.student?.full_name ?? "-"}
             </div>
-            <div className="text-xs text-text-muted font-medium">
+            <div className="text-xs text-slate-500 font-medium">
               Minggu Ke-{selectedApproval.week_number} ({dateRangeText})
             </div>
-            <div className="text-xs text-text-muted font-mono">
+            <div className="text-xs text-slate-500 font-mono">
               {placement?.company?.name ?? "-"} {placement?.company_branch ? `(${placement.company_branch.name})` : ""}
             </div>
           </div>
@@ -176,15 +176,15 @@ export function WeeklySignModal({
           {statusVal === "Approved" && (
             <>
               <div className="space-y-3 pt-1">
-                <label className="block text-sm font-semibold text-navy">Metode Tanda Tangan / Paraf</label>
+                <label className="block text-sm font-semibold text-navy-internity">Metode Tanda Tangan / Paraf</label>
                 <div className="flex gap-2">
                   <Button
                     type="button"
                     onClick={() => setUseMasterSignature(true)}
                     className={`flex-1 py-2 px-3 border text-xs font-bold rounded-md transition ${
                       useMasterSignature
-                        ? "bg-primary text-white border-primary shadow-sm"
-                        : "bg-white text-text-muted border-border hover:bg-bg"
+                        ? "bg-teal-internity text-white border-teal-internity shadow-sm"
+                        : "bg-white text-slate-500 border-slate-200 hover:bg-slate-50"
                     }`}
                   >
                     Gunakan Master Signature
@@ -194,8 +194,8 @@ export function WeeklySignModal({
                     onClick={() => setUseMasterSignature(false)}
                     className={`flex-1 py-2 px-3 border text-xs font-bold rounded-md transition ${
                       !useMasterSignature
-                        ? "bg-primary text-white border-primary shadow-sm"
-                        : "bg-white text-text-muted border-border hover:bg-bg"
+                        ? "bg-teal-internity text-white border-teal-internity shadow-sm"
+                        : "bg-white text-slate-500 border-slate-200 hover:bg-slate-50"
                     }`}
                   >
                     Tulis Tangan Baru
@@ -226,9 +226,9 @@ export function WeeklySignModal({
                   </div>
                 )
               ) : (
-                <div className="space-y-3 border border-border rounded-lg p-3 bg-bg shadow-inner">
+                <div className="space-y-3 border border-slate-200 rounded-lg p-3 bg-slate-50 shadow-inner">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-bold text-text-muted uppercase tracking-wider">
+                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                       Goreskan Paraf Anda
                     </span>
                     {signatureFile && (
@@ -237,7 +237,7 @@ export function WeeklySignModal({
                       </span>
                     )}
                   </div>
-                  <div className="border border-border rounded overflow-hidden bg-white">
+                  <div className="border border-slate-200 rounded overflow-hidden bg-white">
                     <SignaturePad
                       onSave={(blob) => {
                         if (!blob) {
@@ -250,7 +250,7 @@ export function WeeklySignModal({
                     />
                   </div>
                   {!signatureFile && (
-                    <p className="text-[11px] text-danger font-medium">
+                    <p className="text-[11px] text-red-600 font-medium">
                       * Harap goreskan tanda tangan pada area di atas sebelum melanjutkan.
                     </p>
                   )}
@@ -268,12 +268,12 @@ export function WeeklySignModal({
           )}
         </div>
 
-        <div className="flex items-center justify-end px-5 py-4 border-t border-border bg-bg gap-2">
+        <div className="flex items-center justify-end px-5 py-4 border-t border-slate-200 bg-slate-50 gap-2">
           <Button variant="outline" size="sm" type="button" onClick={handleModalClose} disabled={isSubmitting}>
             Batal
           </Button>
           <Button
-            variant="solid"
+            variant="teal-internity"
             size="sm"
             type="submit"
             disabled={

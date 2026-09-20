@@ -5,7 +5,6 @@ import { useRouter, useParams } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 import Button from "@/components/ui/Button";
-import StatCard from "@/components/ui/StatCard";
 import Badge from "@/components/ui/Badge";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TablePagination } from "@/components/ui/Table";
 import SubpageHeader from "@/components/ui/SubpageHeader";
@@ -16,7 +15,7 @@ import { useFeedbackReportsQuery } from '@/hooks/queries/school/reportsQueries';
 import { useSchoolFeedbackResponsesQuery } from '@/hooks/queries/school/feedbacksQueries';
 import { usePagination } from "@/hooks";
 
-import { FileText, HelpCircle, Users, CheckCircle2, Edit3, Loader2, Eye } from "lucide-react";
+import { FileText, Users, CheckCircle2, Edit3, Loader2, Eye } from "lucide-react";
 
 export default function SchoolFeedbackDetailPage() {
   const { isLoading: authLoading, hasPermission } = useAuthStore();
@@ -66,7 +65,7 @@ export default function SchoolFeedbackDetailPage() {
   if (isLoading || authLoading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 size={28} className="animate-spin text-text-muted" />
+        <Loader2 size={28} className="animate-spin text-slate-500" />
       </div>
     );
   }
@@ -90,29 +89,16 @@ export default function SchoolFeedbackDetailPage() {
       />
 
       {/* Metrics */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <StatCard 
-          title="Target Responden" 
-          value={targetRoleLabel} 
-          icon={Users} 
-          scopeNote="Penerima Feedback"
-        />
-        <StatCard 
-          title="Jumlah Butir Soal" 
-          value={`${questions.length} Pertanyaan`} 
-          icon={HelpCircle} 
-          scopeNote="Butir Evaluasi"
-        />
-      </div>
+      
 
       {/* Tabs */}
-      <div className="flex border-b border-border">
+      <div className="flex border-b border-slate-200">
         <button
           onClick={() => setActiveTab("questions")}
           className={`px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
             activeTab === "questions"
-              ? "border-primary text-primary"
-              : "border-transparent text-text-muted hover:text-navy"
+              ? "border-teal-internity text-teal-internity"
+              : "border-transparent text-slate-500 hover:text-navy-internity"
           }`}
         >
           Pertanyaan ({questions.length})
@@ -121,8 +107,8 @@ export default function SchoolFeedbackDetailPage() {
           onClick={() => setActiveTab("responses")}
           className={`px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
             activeTab === "responses"
-              ? "border-primary text-primary"
-              : "border-transparent text-text-muted hover:text-navy"
+              ? "border-teal-internity text-teal-internity"
+              : "border-transparent text-slate-500 hover:text-navy-internity"
           }`}
         >
           Daftar Tanggapan ({responsesData?.meta?.total ?? 0})
@@ -131,9 +117,9 @@ export default function SchoolFeedbackDetailPage() {
 
       {activeTab === "questions" ? (
         /* Questions & Layout Preview */
-        <div className="bg-white border border-border rounded-lg p-6 shadow-xs space-y-6">
-          <h2 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3 flex items-center gap-2">
-            <CheckCircle2 size={16} className="text-primary" />
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-xs space-y-6">
+          <h2 className="text-sm font-bold text-navy-internity uppercase tracking-wider border-b border-slate-200 pb-3 flex items-center gap-2">
+            <CheckCircle2 size={16} className="text-teal-internity" />
             Daftar Pertanyaan & Butir Soal Formulir
           </h2>
 
@@ -155,7 +141,7 @@ export default function SchoolFeedbackDetailPage() {
                   <TableBody>
                     {questionList.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={5} className="py-6 text-center text-text-muted italic">
+                        <TableCell colSpan={5} className="py-6 text-center text-slate-500 italic">
                           Belum ada butir pertanyaan pada formulir ini.
                         </TableCell>
                       </TableRow>
@@ -169,9 +155,9 @@ export default function SchoolFeedbackDetailPage() {
                         const qId = q.id ?? idx;
                         return (
                           <TableRow key={qId}>
-                            <TableCell className="text-center font-mono font-medium text-text-muted">{idx + 1}</TableCell>
-                            <TableCell className="font-bold text-navy">{qText}</TableCell>
-                            <TableCell className="text-center font-mono text-xs font-bold text-text-muted">
+                            <TableCell className="text-center font-mono font-medium text-slate-500">{idx + 1}</TableCell>
+                            <TableCell className="font-bold text-navy-internity">{qText}</TableCell>
+                            <TableCell className="text-center font-mono text-xs font-bold text-slate-500">
                               {qType === "Options" ? "Pilihan Ganda" : (qType === "Scale" ? "Skala 1-5" : "Essay")}
                             </TableCell>
                             <TableCell className="text-center">
@@ -179,7 +165,7 @@ export default function SchoolFeedbackDetailPage() {
                                 {qIsRequired ? "Wajib" : "Opsional"}
                               </Badge>
                             </TableCell>
-                            <TableCell className="text-xs text-text-muted">
+                            <TableCell className="text-xs text-slate-500">
                               {qType === "Options" && qOptions.length > 0
                                 ? qOptions.join(", ")
                                 : qType === "Scale"
@@ -198,13 +184,13 @@ export default function SchoolFeedbackDetailPage() {
         </div>
       ) : (
         /* Responses List */
-        <div className="bg-white border border-border rounded-lg p-6 shadow-xs space-y-6">
-          <h2 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3 flex items-center gap-2">
-            <Users size={16} className="text-primary" />
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-xs space-y-6">
+          <h2 className="text-sm font-bold text-navy-internity uppercase tracking-wider border-b border-slate-200 pb-3 flex items-center gap-2">
+            <Users size={16} className="text-teal-internity" />
             Daftar Responden Yang Sudah Mengisi
           </h2>
 
-          <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+          <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
             <Table>
               <TableHeader className="w-auto">
                 <TableRow>
@@ -220,7 +206,7 @@ export default function SchoolFeedbackDetailPage() {
                 {isLoadingResponses ? (
                   <TableRow>
                     <TableCell colSpan={6} className="text-center py-8">
-                      <div className="flex flex-col items-center justify-center text-text-muted text-xs">
+                      <div className="flex flex-col items-center justify-center text-slate-500 text-xs">
                         <Loader2 className="h-6 w-6 animate-spin mb-2" />
                         <span>Memuat data tanggapan...</span>
                       </div>
@@ -228,7 +214,7 @@ export default function SchoolFeedbackDetailPage() {
                   </TableRow>
                 ) : !responsesData?.data || responsesData.data.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-text-muted text-xs italic">
+                    <TableCell colSpan={6} className="text-center py-8 text-slate-500 text-xs italic">
                       Belum ada responden yang mengisi feedback ini.
                     </TableCell>
                   </TableRow>
@@ -252,13 +238,13 @@ export default function SchoolFeedbackDetailPage() {
 
                     return (
                       <TableRow key={item.id}>
-                        <TableCell className="text-center font-mono text-xs text-text-muted font-medium">
+                        <TableCell className="text-center font-mono text-xs text-slate-500 font-medium">
                           {(currentPage - 1) * perPage + idx + 1}
                         </TableCell>
-                        <TableCell className="font-bold text-navy">{responderName}</TableCell>
+                        <TableCell className="font-bold text-navy-internity">{responderName}</TableCell>
                         <TableCell className="font-medium">{studentName}</TableCell>
-                        <TableCell className="text-sm text-text-muted">{classLabel}</TableCell>
-                        <TableCell className="font-mono text-sm text-text-muted">{dateLabel}</TableCell>
+                        <TableCell className="text-sm text-slate-500">{classLabel}</TableCell>
+                        <TableCell className="font-mono text-sm text-slate-500">{dateLabel}</TableCell>
                         <TableCell className="text-right">
                           <Button
                             variant="outline"

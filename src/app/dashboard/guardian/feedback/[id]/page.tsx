@@ -136,7 +136,7 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
   if (isLoading || authLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <Loader2 className="h-8 w-8 animate-spin text-teal-internity" />
       </div>
     );
   }
@@ -144,11 +144,11 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
   if (isSuccess) {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center text-center space-y-4">
-        <div className="rounded-full bg-success/15 p-4 text-success">
+        <div className="rounded-full bg-emerald-500/15 p-4 text-emerald-500">
           <CheckCircle2 className="h-12 w-12" />
         </div>
-        <h2 className="text-xl font-bold text-navy">Feedback Berhasil Dikirim</h2>
-        <p className="text-sm text-text-muted max-w-md">
+        <h2 className="text-xl font-bold text-navy-internity">Feedback Berhasil Dikirim</h2>
+        <p className="text-sm text-slate-500 max-w-md">
           Terima kasih atas partisipasi Anda dalam mengisi survei kepuasan program PKL ini.
         </p>
         <Button onClick={() => router.push("/dashboard/guardian/feedback")}>
@@ -172,9 +172,9 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
 
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {studentsWithPlacements.length > 1 && (
-            <div className="bg-white border border-border rounded-lg p-5 shadow-xs space-y-2">
-              <label className="block text-sm font-semibold text-navy">
-                Pilih Anak <span className="text-danger">*</span>
+            <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-xs space-y-2">
+              <label className="block text-sm font-semibold text-navy-internity">
+                Pilih Anak <span className="text-red-600">*</span>
               </label>
               <Select
                 value={watchedPlacementId ? String(watchedPlacementId) : ""}
@@ -195,11 +195,11 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
               const fieldError = errors.answers?.[String(qId)]?.message;
 
               return (
-                <div key={qId} className="bg-white border border-border rounded-lg p-5 shadow-xs space-y-4">
-                  <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
-                    <label className="text-sm font-bold text-navy">
+                <div key={qId} className="bg-white border border-slate-200 rounded-lg p-5 shadow-xs space-y-4">
+                  <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+                    <label className="text-sm font-bold text-navy-internity">
                       {idx + 1}. {q.question}
-                      {isRequired && <span className="text-danger ml-1">*</span>}
+                      {isRequired && <span className="text-red-600 ml-1">*</span>}
                     </label>
                     <Badge variant="warning">
                       {q.question_type === "Options"
@@ -253,7 +253,7 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
             })}
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
             <Button
               type="button"
               variant="outline"

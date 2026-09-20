@@ -33,7 +33,7 @@ export default function RootLayout({
       lang="id"
       className={`${lexend.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-bg font-sans">
+      <body className="min-h-full flex flex-col bg-slate-50 font-sans">
         <QueryProvider>
           <AuthInitializer />
           <LoadingScreen />

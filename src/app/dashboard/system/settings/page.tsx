@@ -225,18 +225,18 @@ export default function PengaturanPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lg:col-span-4 space-y-6">
-          <div className="rounded-lg border border-border bg-white overflow-hidden shadow-sm flex flex-col items-center">
-            <div className="w-full h-24 bg-navy relative"></div>
+          <div className="rounded-lg border border-slate-200 bg-white overflow-hidden shadow-sm flex flex-col items-center">
+            <div className="w-full h-24 bg-navy-internity relative"></div>
 
             <div className="relative -mt-12 mb-4">
               <div
                 onClick={handleAvatarClick}
-                className="relative group h-24 w-24 rounded-full border-4 border-white bg-bg flex items-center justify-center overflow-hidden cursor-pointer select-none shadow-md hover:border-border transition duration-200"
+                className="relative group h-24 w-24 rounded-full border-4 border-white bg-slate-50 flex items-center justify-center overflow-hidden cursor-pointer select-none shadow-md hover:border-slate-200 transition duration-200"
                 title="Klik untuk mengubah foto profil"
               >
                 {uploadAvatarMutation.isPending ? (
                   <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
-                    <RefreshCw size={24} className="text-text-muted animate-spin" />
+                    <RefreshCw size={24} className="text-slate-500 animate-spin" />
                   </div>
                 ) : user?.avatar ? (
                   <Image
@@ -248,7 +248,7 @@ export default function PengaturanPage() {
                     className="h-full w-full object-cover transition duration-200 group-hover:scale-105"
                   />
                 ) : (
-                  <UserIcon size={36} strokeWidth={1.5} className="text-text-muted transition duration-200 group-hover:scale-105" />
+                  <UserIcon size={36} strokeWidth={1.5} className="text-slate-500 transition duration-200 group-hover:scale-105" />
                 )}
 
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition duration-200 flex flex-col items-center justify-center text-white">
@@ -267,7 +267,7 @@ export default function PengaturanPage() {
             </div>
 
             <div className="space-y-1.5 text-center px-6 pb-5 w-full">
-              <h2 className="text-lg font-bold text-navy tracking-tight line-clamp-1">
+              <h2 className="text-lg font-bold text-navy-internity tracking-tight line-clamp-1">
                 {user?.full_name || "Nama Pengguna"}
               </h2>
               <div className="flex items-center justify-center gap-1.5">
@@ -275,38 +275,38 @@ export default function PengaturanPage() {
               </div>
             </div>
 
-            <div className="w-full px-6 py-4 border-t border-border bg-bg/50 space-y-3 text-sm">
+            <div className="w-full px-6 py-4 border-t border-slate-200 bg-slate-50/50 space-y-3 text-sm">
               <div className="flex justify-between items-center">
-                <span className="text-text-muted font-semibold flex items-center gap-1.5">
-                  <UserCheck size={14} className="text-text-muted" />
+                <span className="text-slate-500 font-semibold flex items-center gap-1.5">
+                  <UserCheck size={14} className="text-slate-500" />
                   Role:
                 </span>
-                <span className="font-bold text-navy uppercase tracking-wide text-xs bg-bg px-2 py-0.5 rounded border border-border">
+                <span className="font-bold text-navy-internity uppercase tracking-wide text-xs bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
                   {roleName}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-text-muted font-semibold flex items-center gap-1.5">
-                  <Mail size={14} className="text-text-muted" />
+                <span className="text-slate-500 font-semibold flex items-center gap-1.5">
+                  <Mail size={14} className="text-slate-500" />
                   Email:
                 </span>
-                <span className="font-mono text-navy truncate max-w-42.5" title={user?.email}>
+                <span className="font-mono text-navy-internity truncate max-w-42.5" title={user?.email}>
                   {user?.email}
                 </span>
               </div>
               {user?.phone_number && (
                 <div className="flex justify-between items-center">
-                  <span className="text-text-muted font-semibold flex items-center gap-1.5">
-                    <Phone size={14} className="text-text-muted" />
+                  <span className="text-slate-500 font-semibold flex items-center gap-1.5">
+                    <Phone size={14} className="text-slate-500" />
                     No. Telepon:
                   </span>
-                  <span className="font-mono text-navy">{user.phone_number}</span>
+                  <span className="font-mono text-navy-internity">{user.phone_number}</span>
                 </div>
               )}
             </div>
 
-            <div className="p-4 bg-bg border-t border-border w-full text-xs text-text-muted flex items-start gap-2">
-              <Shield size={16} className="text-text-muted shrink-0 mt-0.5" />
+            <div className="p-4 bg-slate-50 border-t border-slate-200 w-full text-xs text-slate-500 flex items-start gap-2">
+              <Shield size={16} className="text-slate-500 shrink-0 mt-0.5" />
               <p className="leading-relaxed">
                 Keamanan akun diatur standar industri. Hubungi admin sekolah jika memerlukan penyesuaian email atau nama lengkap.
               </p>
@@ -315,10 +315,10 @@ export default function PengaturanPage() {
         </div>
 
         <div className="lg:col-span-8 space-y-6">
-          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
-            <div className="border-b border-border pb-3 flex items-center gap-2">
-              <Settings size={18} className="text-navy" />
-              <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
+          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm space-y-6">
+            <div className="border-b border-slate-200 pb-3 flex items-center gap-2">
+              <Settings size={18} className="text-navy-internity" />
+              <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider">
                 Pengaturan Akun & Kontak
               </h3>
             </div>
@@ -330,7 +330,7 @@ export default function PengaturanPage() {
                   disabled
                   id="full_name"
                   {...registerProfile("full_name")}
-                  className="bg-bg cursor-not-allowed opacity-80"
+                  className="bg-slate-50 cursor-not-allowed opacity-80"
                 />
 
                 <Input
@@ -347,7 +347,7 @@ export default function PengaturanPage() {
                   disabled
                   id="username"
                   value={user?.username ?? ""}
-                  className="bg-bg cursor-not-allowed opacity-80 font-semibold"
+                  className="bg-slate-50 cursor-not-allowed opacity-80 font-semibold"
                 />
 
                 <Input
@@ -355,14 +355,14 @@ export default function PengaturanPage() {
                   disabled
                   id="email"
                   {...registerProfile("email")}
-                  className="bg-bg cursor-not-allowed opacity-80 font-mono"
+                  className="bg-slate-50 cursor-not-allowed opacity-80 font-mono"
                 />
               </div>
 
-              <div className="flex justify-end pt-3 border-t border-border">
+              <div className="flex justify-end pt-3 border-t border-slate-200">
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   disabled={updateProfileMutation.isPending}
                   isLoading={updateProfileMutation.isPending}
                   className="flex items-center gap-1.5 cursor-pointer"
@@ -374,14 +374,14 @@ export default function PengaturanPage() {
             </form>
           </div>
 
-          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
-            <div className="border-b border-border pb-3 flex items-center gap-2">
-              <Lock size={18} className="text-navy" />
+          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm space-y-6">
+            <div className="border-b border-slate-200 pb-3 flex items-center gap-2">
+              <Lock size={18} className="text-navy-internity" />
               <div>
-                <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
+                <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider">
                   Ganti Kata Sandi
                 </h3>
-                <p className="text-xs text-text-muted mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   Perbarui kata sandi Anda secara berkala demi keamanan akun.
                 </p>
               </div>
@@ -420,10 +420,10 @@ export default function PengaturanPage() {
                 />
               </div>
 
-              <div className="flex justify-end pt-3 border-t border-border">
+              <div className="flex justify-end pt-3 border-t border-slate-200">
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   disabled={changePasswordMutation.isPending}
                   isLoading={changePasswordMutation.isPending}
                   className="flex items-center gap-1.5 cursor-pointer"
@@ -435,24 +435,24 @@ export default function PengaturanPage() {
             </form>
           </div>
 
-          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
-            <div className="border-b border-border pb-3 flex items-center gap-2">
-              <PenTool size={18} className="text-navy" />
-              <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
+          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm space-y-6">
+            <div className="border-b border-slate-200 pb-3 flex items-center gap-2">
+              <PenTool size={18} className="text-navy-internity" />
+              <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider">
                 Tanda Tangan Digital
               </h3>
             </div>
 
             {isFetchingSignature ? (
               <div className="flex justify-center py-6">
-                <RefreshCw size={24} className="text-text-muted animate-spin" />
+                <RefreshCw size={24} className="text-slate-500 animate-spin" />
               </div>
             ) : signatureUrl ? (
               <div className="space-y-4">
-                <p className="text-sm text-text-muted">
+                <p className="text-sm text-slate-500">
                   Tanda tangan Anda telah didaftarkan di sistem. Tanda tangan ini akan ditempelkan pada dokumen persetujuan laporan mingguan siswa secara otomatis.
                 </p>
-                <div className="flex flex-col items-center justify-center p-6 border border-border rounded-lg bg-bg space-y-3">
+                <div className="flex flex-col items-center justify-center p-6 border border-slate-200 rounded-lg bg-slate-50 space-y-3">
                   <FileViewer
                     fileUrl={getStorageUrl(signatureUrl)}
                     fileName="signature.png"
@@ -461,7 +461,7 @@ export default function PengaturanPage() {
                     label="Preview Master Tanda Tangan"
                   />
                 </div>
-                <div className="flex justify-end pt-3 border-t border-border">
+                <div className="flex justify-end pt-3 border-t border-slate-200">
                   <Button
                     type="button"
                     variant="danger"
@@ -477,7 +477,7 @@ export default function PengaturanPage() {
               </div>
             ) : (
               <div className="space-y-4 animate-in fade-in duration-150">
-                <p className="text-sm text-text-muted">
+                <p className="text-sm text-slate-500">
                   Gambarkan tanda tangan Anda di kotak berikut. Tanda tangan ini akan ditempelkan saat memberikan persetujuan jurnal mingguan siswa secara otomatis.
                 </p>
 
@@ -492,7 +492,7 @@ export default function PengaturanPage() {
                 {signatureBlob && (
                   <div className="mt-4 flex flex-col items-center gap-3">
                     <Button 
-                      variant="solid" 
+                      variant="teal-internity" 
                       onClick={handleUploadSignatureFile}
                       isLoading={uploadSignatureMutation.isPending}
                       className="gap-2 cursor-pointer shadow-sm"
@@ -506,78 +506,78 @@ export default function PengaturanPage() {
           </div>
 
           {Object.keys(profileMeta).length > 0 && (
-            <div className="rounded-lg border border-border bg-white p-4 shadow-sm space-y-4">
-              <div className="border-b border-border pb-3 flex items-center gap-2">
-                <GraduationCap size={18} className="text-navy" />
-                <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
+            <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm space-y-4">
+              <div className="border-b border-slate-200 pb-3 flex items-center gap-2">
+                <GraduationCap size={18} className="text-navy-internity" />
+                <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider">
                   Informasi Akademik & PKL
                 </h3>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {Boolean(profileMeta.nis) && (
-                  <div className="rounded-lg border border-border bg-bg/50 p-4 space-y-1">
-                    <span className="text-xs font-semibold text-text-muted uppercase tracking-wider block">NIS (Nomor Induk Siswa)</span>
-                    <span className="text-navy font-bold font-mono text-sm block">{String(profileMeta.nis)}</span>
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 space-y-1">
+                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">NIS (Nomor Induk Siswa)</span>
+                    <span className="text-navy-internity font-bold font-mono text-sm block">{String(profileMeta.nis)}</span>
                   </div>
                 )}
 
                 {Boolean(profileMeta.nip) && (
-                  <div className="rounded-lg border border-border bg-bg/50 p-4 space-y-1">
-                    <span className="text-xs font-semibold text-text-muted uppercase tracking-wider block">NIP (Nomor Induk Pegawai)</span>
-                    <span className="text-navy font-bold font-mono text-sm block">{String(profileMeta.nip)}</span>
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 space-y-1">
+                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">NIP (Nomor Induk Pegawai)</span>
+                    <span className="text-navy-internity font-bold font-mono text-sm block">{String(profileMeta.nip)}</span>
                   </div>
                 )}
 
                 {Boolean(profileMeta.class_name) && (
-                  <div className="rounded-lg border border-border bg-bg/50 p-4 space-y-1">
-                    <span className="text-xs font-semibold text-text-muted uppercase tracking-wider block">Kelas Terdaftar</span>
-                    <span className="text-navy font-bold text-sm block">{String(profileMeta.class_name)}</span>
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 space-y-1">
+                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Kelas Terdaftar</span>
+                    <span className="text-navy-internity font-bold text-sm block">{String(profileMeta.class_name)}</span>
                   </div>
                 )}
 
                 {Boolean(profileMeta.major_name) && (
-                  <div className="rounded-lg border border-border bg-bg/50 p-4 space-y-1">
-                    <span className="text-xs font-semibold text-text-muted uppercase tracking-wider block">Jurusan / Keahlian</span>
-                    <span className="text-navy font-bold text-sm block">{String(profileMeta.major_name)}</span>
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 space-y-1">
+                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Jurusan / Keahlian</span>
+                    <span className="text-navy-internity font-bold text-sm block">{String(profileMeta.major_name)}</span>
                   </div>
                 )}
 
                 {Boolean(profileMeta.company_name) && (
-                  <div className="rounded-lg border border-border bg-bg/50 p-4 space-y-1 flex items-start gap-3 col-span-2">
-                    <div className="rounded-md bg-bg p-2 text-navy shrink-0 border border-border">
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 space-y-1 flex items-start gap-3 col-span-2">
+                    <div className="rounded-md bg-slate-50 p-2 text-navy-internity shrink-0 border border-slate-200">
                       <Building size={20} />
                     </div>
                     <div className="space-y-0.5">
-                      <span className="text-xs font-semibold text-text-muted uppercase tracking-wider block">Perusahaan Mitra PKL</span>
-                      <span className="text-navy font-bold text-sm block">{String(profileMeta.company_name)}</span>
+                      <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Perusahaan Mitra PKL</span>
+                      <span className="text-navy-internity font-bold text-sm block">{String(profileMeta.company_name)}</span>
                     </div>
                   </div>
                 )}
 
                 {Boolean(profileMeta.position) && (
-                  <div className="rounded-lg border border-border bg-bg/50 p-4 space-y-1 flex items-start gap-3">
-                    <div className="rounded-md bg-bg p-2 text-navy shrink-0 border border-border">
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 space-y-1 flex items-start gap-3">
+                    <div className="rounded-md bg-slate-50 p-2 text-navy-internity shrink-0 border border-slate-200">
                       <Briefcase size={20} />
                     </div>
                     <div className="space-y-0.5">
-                      <span className="text-xs font-semibold text-text-muted uppercase tracking-wider block">Jabatan Kerja</span>
-                      <span className="text-navy font-bold text-sm block">{String(profileMeta.position)}</span>
+                      <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Jabatan Kerja</span>
+                      <span className="text-navy-internity font-bold text-sm block">{String(profileMeta.position)}</span>
                     </div>
                   </div>
                 )}
 
                 {Boolean(profileMeta.relationship) && (
-                  <div className="rounded-lg border border-border bg-bg/50 p-4 space-y-1">
-                    <span className="text-xs font-semibold text-text-muted uppercase tracking-wider block">Hubungan Wali Murid</span>
-                    <span className="text-navy font-bold text-sm block">{String(profileMeta.relationship)}</span>
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 space-y-1">
+                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Hubungan Wali Murid</span>
+                    <span className="text-navy-internity font-bold text-sm block">{String(profileMeta.relationship)}</span>
                   </div>
                 )}
 
                 {Boolean(profileMeta.status) && (
-                  <div className="rounded-lg border border-border bg-bg/50 p-4 space-y-1 flex items-center justify-between">
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 space-y-1 flex items-center justify-between">
                     <div>
-                      <span className="text-xs font-semibold text-text-muted uppercase tracking-wider block">Status PKL</span>
+                      <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Status PKL</span>
                       <span className="mt-1 block">
                         <Badge variant="success">{String(profileMeta.status)}</Badge>
                       </span>

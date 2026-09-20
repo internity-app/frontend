@@ -67,7 +67,7 @@ export default function SchoolDefenseAssessmentDetailPage({
           action={
             canUpdate && (
               <Link href={`/dashboard/school/assessments/${id}/edit`}>
-                <Button variant="solid" className="flex items-center gap-1.5 shrink-0 cursor-pointer">
+                <Button variant="teal-internity" className="flex items-center gap-1.5 shrink-0 cursor-pointer">
                   <Edit3 size={15} />
                   Edit Nilai Sekolah
                 </Button>
@@ -77,15 +77,15 @@ export default function SchoolDefenseAssessmentDetailPage({
         />
 
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center p-16 bg-white border border-border rounded-xl shadow-2xs">
-            <Loader2 className="animate-spin text-teal h-9 w-9 mb-3" />
-            <p className="text-sm font-medium text-text-muted">Memuat rincian evaluasi penilaian...</p>
+          <div className="flex flex-col items-center justify-center p-16 bg-white border border-slate-200 rounded-xl shadow-2xs">
+            <Loader2 className="animate-spin text-teal-internity h-9 w-9 mb-3" />
+            <p className="text-sm font-medium text-slate-500">Memuat rincian evaluasi penilaian...</p>
           </div>
         ) : error || !detailData ? (
-          <div className="p-8 text-center bg-white border border-border rounded-xl shadow-2xs space-y-3">
-            <Award size={36} className="text-danger mx-auto opacity-70" />
-            <h3 className="text-base font-bold text-navy">Data Penilaian Tidak Ditemukan</h3>
-            <p className="text-xs text-text-muted max-w-md mx-auto">
+          <div className="p-8 text-center bg-white border border-slate-200 rounded-xl shadow-2xs space-y-3">
+            <Award size={36} className="text-red-600 mx-auto opacity-70" />
+            <h3 className="text-base font-bold text-navy-internity">Data Penilaian Tidak Ditemukan</h3>
+            <p className="text-xs text-slate-500 max-w-md mx-auto">
               penilaian dengan ID ini tidak dapat diakses atau telah dihapus.
             </p>
             <Link href="/dashboard/school/assessments">
@@ -99,81 +99,81 @@ export default function SchoolDefenseAssessmentDetailPage({
             {/* Header Profil Siswa & Skor Utama */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Info Siswa */}
-              <div className="md:col-span-2 bg-white border border-border rounded-xl p-5 shadow-2xs space-y-4">
+              <div className="md:col-span-2 bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="p-3 bg-teal/10 text-teal rounded-xl shrink-0">
+                  <div className="p-3 bg-teal-internity/10 text-teal-internity rounded-xl shrink-0">
                     <User size={22} />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-navy">{studentName}</h3>
-                    <p className="text-xs text-text-muted font-mono">
+                    <h3 className="text-lg font-bold text-navy-internity">{studentName}</h3>
+                    <p className="text-xs text-slate-500 font-mono">
                       NIS: {studentNis}
                     </p>
-                    <p className="text-xs text-text-muted font-mono">
+                    <p className="text-xs text-slate-500 font-mono">
                       Kelas: {studentClass}
                     </p>
-                    <p className="text-xs text-text-muted font-mono">
+                    <p className="text-xs text-slate-500 font-mono">
                       Jurusan: {studentMajor}
                     </p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border text-xs">
-                  <div className="flex items-center gap-2 text-text-muted">
-                    <Layers size={15} className="text-teal shrink-0" />
-                    <span>Rubrik: <strong className="text-navy">{templateName}</strong></span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200 text-xs">
+                  <div className="flex items-center gap-2 text-slate-500">
+                    <Layers size={15} className="text-teal-internity shrink-0" />
+                    <span>Rubrik: <strong className="text-navy-internity">{templateName}</strong></span>
                   </div>
-                  <div className="flex items-center gap-2 text-text-muted">
-                    <Calendar size={15} className="text-teal shrink-0" />
-                    <span>Tanggal Penilaian: <strong className="text-navy">{formatDate(detailData.created_at)}</strong></span>
+                  <div className="flex items-center gap-2 text-slate-500">
+                    <Calendar size={15} className="text-teal-internity shrink-0" />
+                    <span>Tanggal Penilaian: <strong className="text-navy-internity">{formatDate(detailData.created_at)}</strong></span>
                   </div>
                 </div>
               </div>
 
               {/* Skor Total Card */}
-              <div className="bg-white border border-border rounded-xl p-5 shadow-2xs space-y-4 flex flex-col justify-between">
+              <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-4 flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase tracking-wider font-semibold text-text-muted">
+                  <span className="text-xs uppercase tracking-wider font-semibold text-slate-500">
                     Total Skor Sekolah
                   </span>
-                  <Award size={20} className="text-teal" />
+                  <Award size={20} className="text-teal-internity" />
                 </div>
 
                 <div>
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-4xl font-extrabold font-mono tracking-tight text-navy">
+                    <span className="text-4xl font-extrabold font-mono tracking-tight text-navy-internity">
                       {totalScore.toFixed(1)}
                     </span>
-                    <span className="text-sm font-semibold text-text-muted">/ 100</span>
+                    <span className="text-sm font-semibold text-slate-500">/ 100</span>
                   </div>
                   <div className="mt-2">
                     {getScoreBadge(totalScore)}
                   </div>
                 </div>
 
-                <div className="text-[11px] text-text-muted flex items-center gap-1.5 pt-2 border-t border-border">
-                  <CheckCircle2 size={13} className="text-teal shrink-0" />
+                <div className="text-[11px] text-slate-500 flex items-center gap-1.5 pt-2 border-t border-slate-200">
+                  <CheckCircle2 size={13} className="text-teal-internity shrink-0" />
                   <span>Kalkulasi akumulasi berbobot resmi</span>
                 </div>
               </div>
             </div>
 
             {/* Rincian Aspek Kriteria Penilaian */}
-            <div className="bg-white border border-border rounded-xl shadow-2xs overflow-hidden">
-              <div className="px-5 py-4 border-b border-border bg-bg/40 flex items-center justify-between">
+            <div className="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
+              <div className="px-5 py-4 border-b border-slate-200 bg-slate-50/40 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <GraduationCap size={18} className="text-teal" />
-                  <h4 className="text-sm font-bold text-navy">
+                  <GraduationCap size={18} className="text-teal-internity" />
+                  <h4 className="text-sm font-bold text-navy-internity">
                     Rincian Kriteria & Pembobotan Nilai
                   </h4>
                 </div>
-                <span className="text-xs text-text-muted font-medium">
+                <span className="text-xs text-slate-500 font-medium">
                   {scoresList.length} Aspek Dinilai
                 </span>
               </div>
 
               {scoresList.length === 0 ? (
-                <div className="p-8 text-center text-xs text-text-muted">
+                <div className="p-8 text-center text-xs text-slate-500">
                   Rincian aspek kriteria penilaian belum tersedia.
                 </div>
               ) : (
@@ -197,28 +197,28 @@ export default function SchoolDefenseAssessmentDetailPage({
 
                         return (
                           <TableRow key={item.id ?? index}>
-                            <TableCell className="text-center font-mono text-xs text-text-muted">
+                            <TableCell className="text-center font-mono text-xs text-slate-500">
                               {index + 1}
                             </TableCell>
-                            <TableCell className="font-semibold text-navy text-xs">
+                            <TableCell className="font-semibold text-navy-internity text-xs">
                               {item.component_name ?? `Aspek #${index + 1}`}
                             </TableCell>
-                            <TableCell className="text-center font-mono text-xs text-text-muted">
+                            <TableCell className="text-center font-mono text-xs text-slate-500">
                               {weightNum > 0 ? `${weightNum}%` : "-"}
                             </TableCell>
-                            <TableCell className="text-right font-mono font-bold text-xs text-navy">
+                            <TableCell className="text-right font-mono font-bold text-xs text-navy-internity">
                               {scoreNum.toFixed(1)}
                             </TableCell>
-                            <TableCell className="text-right font-mono font-bold text-xs text-teal">
+                            <TableCell className="text-right font-mono font-bold text-xs text-teal-internity">
                               {weightNum > 0 ? weightedScore.toFixed(2) : scoreNum.toFixed(1)}
                             </TableCell>
-                            <TableCell className="text-xs text-text-muted">
+                            <TableCell className="text-xs text-slate-500">
                               {item.notes ? (
-                                <div className="p-2 rounded bg-bg border border-border/70 text-navy/90 text-xs">
+                                <div className="p-2 rounded bg-slate-50 border border-slate-200/70 text-navy-internity/90 text-xs">
                                   {item.notes}
                                 </div>
                               ) : (
-                                <span className="italic text-text-muted/60">-</span>
+                                <span className="italic text-slate-500/60">-</span>
                               )}
                             </TableCell>
                           </TableRow>
@@ -232,12 +232,12 @@ export default function SchoolDefenseAssessmentDetailPage({
 
             {/* Catatan Kesimpulan Dewan Penguji */}
             {detailData.notes && (
-              <div className="bg-white border border-border rounded-xl p-5 shadow-2xs space-y-2">
-                <div className="flex items-center gap-2 text-navy font-bold text-sm">
-                  <MessageSquare size={16} className="text-teal" />
+              <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs space-y-2">
+                <div className="flex items-center gap-2 text-navy-internity font-bold text-sm">
+                  <MessageSquare size={16} className="text-teal-internity" />
                   <span>Catatan & Evaluasi Dewan Penguji</span>
                 </div>
-                <div className="bg-bg border border-border rounded-lg p-3.5 text-xs text-navy leading-relaxed whitespace-pre-wrap">
+                <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 text-xs text-navy-internity leading-relaxed whitespace-pre-wrap">
                   {detailData.notes}
                 </div>
               </div>

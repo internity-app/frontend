@@ -237,7 +237,7 @@ export default function EditUserPage() {
   if (isMetadataLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
-        <RefreshCw size={28} className="text-text-muted animate-spin" />
+        <RefreshCw size={28} className="text-slate-500 animate-spin" />
       </div>
     );
   }
@@ -252,7 +252,7 @@ export default function EditUserPage() {
           icon={Edit}
         />
 
-        <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <Input
@@ -268,7 +268,7 @@ export default function EditUserPage() {
                 disabled
                 id="username"
                 {...register("username")}
-                className="bg-bg cursor-not-allowed opacity-80 font-semibold"
+                className="bg-slate-50 cursor-not-allowed opacity-80 font-semibold"
               />
 
               <Input
@@ -320,10 +320,10 @@ export default function EditUserPage() {
               </div>
 
               <div className="space-y-2 col-span-1 sm:col-span-2">
-                <label className="block text-sm font-semibold uppercase tracking-wider text-navy">
-                  Pilih Peran Pengguna (Dapat Lebih dari Satu) <span className="text-danger">*</span>
+                <label className="block text-sm font-semibold uppercase tracking-wider text-navy-internity">
+                  Pilih Peran Pengguna (Dapat Lebih dari Satu) <span className="text-red-600">*</span>
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg border border-border bg-bg p-4 max-h-55 overflow-y-auto">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 max-h-55 overflow-y-auto">
                   {assignableRoles.map((role: Role) => {
                     const isChecked = selectedRoleIds.includes(role.id);
                     return (
@@ -354,13 +354,13 @@ export default function EditUserPage() {
                   })}
                 </div>
                 {roleError && (
-                  <p className="text-xs text-danger mt-1">{roleError}</p>
+                  <p className="text-xs text-red-600 mt-1">{roleError}</p>
                 )}
               </div>
 
               {(showNisField || showNipField || showClassField || showMajorField || showCompanyField || isOrangTua) && (
-                <div className="col-span-1 sm:col-span-2 border-t border-border pt-5 space-y-4">
-                  <h4 className="text-sm font-bold text-navy uppercase tracking-wider">
+                <div className="col-span-1 sm:col-span-2 border-t border-slate-200 pt-5 space-y-4">
+                  <h4 className="text-sm font-bold text-navy-internity uppercase tracking-wider">
                     Informasi Relasi Tambahan Sesuai Peran Terpilih
                   </h4>
 
@@ -441,15 +441,15 @@ export default function EditUserPage() {
 
                         {companyIdValue && !isCompanyAdmin && (
                           <div className="col-span-1 sm:col-span-2 space-y-2">
-                            <label className="block text-sm font-semibold uppercase tracking-wider text-navy">
+                            <label className="block text-sm font-semibold uppercase tracking-wider text-navy-internity">
                               Penugasan Cabang Kantor Perusahaan (Pilih Minimal Satu)
                             </label>
                             {companyBranchesList.length === 0 ? (
-                              <div className="rounded-lg border border-border bg-bg p-3 text-sm text-text-muted">
+                              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-500">
                                 Belum ada cabang terdaftar untuk perusahaan ini.
                               </div>
                             ) : (
-                              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-40 overflow-y-auto border border-border rounded-lg p-3 bg-bg">
+                              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 max-h-40 overflow-y-auto border border-slate-200 rounded-lg p-3 bg-slate-50">
                                 {companyBranchesList.map((branch: CompanyBranch) => {
                                   const isChecked = currentBranchIds.includes(branch.id);
                                   return (
@@ -536,14 +536,14 @@ export default function EditUserPage() {
               )}
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-border pt-4 mt-6">
+            <div className="flex justify-end gap-2 border-t border-slate-200 pt-4 mt-6">
               <Button type="button" variant="outline" onClick={() => router.push("/dashboard/system/users")} disabled={updateUserMutation.isPending}>
                 Batal
               </Button>
               <PermissionGate canAccess={canUpdate}>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   disabled={updateUserMutation.isPending}
                   isLoading={updateUserMutation.isPending}
                   className="flex items-center gap-1.5 cursor-pointer"

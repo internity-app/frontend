@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import PageHeader from "@/components/ui/PageHeader";
-import StatCard from "@/components/ui/StatCard";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
@@ -13,7 +12,7 @@ import { usePagination, useDebounce } from "@/hooks";
 import { useStudentCertificatesQuery } from "@/hooks/queries/student/certificatesQueries";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { QueryParams, SchoolCertificate } from "@/types";
-import { Award, CheckCircle2, Star, ShieldCheck } from "lucide-react";
+import { Award } from "lucide-react";
 
 export default function GeneralGradesPage() {
   const { hasPermission } = useAuthStore();
@@ -64,27 +63,7 @@ export default function GeneralGradesPage() {
   }, [response, setPaginationMeta]);
 
   // Overview metrics from current response
-  const metrics = useMemo(() => {
-    const totalCount = response?.meta?.total ?? certificatesList.length;
-    const predicateACount = certificatesList.filter((c) => {
-      const p = (c.predicate || "").toUpperCase();
-      return p.includes("SANGAT BAIK") || p === "A" || p.includes("MEMUASKAN");
-    }).length;
-    const predicateBCount = certificatesList.filter((c) => {
-      const p = (c.predicate || "").toUpperCase();
-      return (p.includes("BAIK") && !p.includes("SANGAT")) || p === "B";
-    }).length;
-    const activeCount = certificatesList.filter(
-      (c) => c.status === "Active" || c.status === "Issued" || c.status === "Signed"
-    ).length;
 
-    return {
-      total: totalCount,
-      predicateA: predicateACount,
-      predicateB: predicateBCount,
-      active: activeCount,
-    };
-  }, [response?.meta?.total, certificatesList]);
 
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
@@ -96,37 +75,12 @@ export default function GeneralGradesPage() {
         />
 
         {/* 4 StatCards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard
-            title="Total Sertifikat"
-            value={metrics.total}
-            icon={Award}
-            variant="primary"
-          />
-          <StatCard
-            title="Predikat Sangat Baik"
-            value={metrics.predicateA}
-            icon={Star}
-            variant="success"
-          />
-          <StatCard
-            title="Predikat Baik"
-            value={metrics.predicateB}
-            icon={CheckCircle2}
-            variant="amber"
-          />
-          <StatCard
-            title="Sertifikat Aktif"
-            value={metrics.active}
-            icon={ShieldCheck}
-            variant="navy"
-          />
-        </div>
+        
 
         {/* Filter Bar */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-navy uppercase tracking-wider block">
+            <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
               Pencarian
             </label>
             <SearchInput
@@ -137,7 +91,7 @@ export default function GeneralGradesPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-navy uppercase tracking-wider block">
+            <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
               Tipe Penerbit
             </label>
             <Select
@@ -152,7 +106,7 @@ export default function GeneralGradesPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-navy uppercase tracking-wider block">
+            <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
               Status Sertifikat
             </label>
             <Select
@@ -168,7 +122,7 @@ export default function GeneralGradesPage() {
         </div>
 
         {/* Table & Pagination */}
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <GradesTableComponent
             certificates={certificatesList}
             isLoading={isLoading}

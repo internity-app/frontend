@@ -98,7 +98,7 @@ export default function AnnouncementsPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Button
-                variant="solid"
+                variant="teal-internity"
                 size="md"
                 onClick={() => router.push("/dashboard/general/announcements/create")}
                 className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-2xs cursor-pointer"
@@ -110,10 +110,10 @@ export default function AnnouncementsPage() {
           }
         />
 
-        <div className="bg-white border border-border p-4 rounded-lg shadow-2xs flex flex-col md:flex-row gap-4 items-center justify-between">
-          <div className="flex bg-bg p-1 rounded-lg border border-border w-full md:w-auto gap-1">
+        <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-2xs flex flex-col md:flex-row gap-4 items-center justify-between">
+          <div className="flex bg-slate-50 p-1 rounded-lg border border-slate-200 w-full md:w-auto gap-1">
             <Button
-              variant={filterType === "" ? "solid" : "ghost"}
+              variant={filterType === "" ? "teal-internity" : "ghost"}
               size="sm"
               onClick={() => { setFilterType(""); setPage(1); }}
               className="cursor-pointer"
@@ -121,7 +121,7 @@ export default function AnnouncementsPage() {
               Semua
             </Button>
             <Button
-              variant={filterType === "announcement" ? "solid" : "ghost"}
+              variant={filterType === "announcement" ? "teal-internity" : "ghost"}
               size="sm"
               onClick={() => { setFilterType("announcement"); setPage(1); }}
               className="cursor-pointer"
@@ -129,7 +129,7 @@ export default function AnnouncementsPage() {
               Pengumuman
             </Button>
             <Button
-              variant={filterType === "vacancy" ? "solid" : "ghost"}
+              variant={filterType === "vacancy" ? "teal-internity" : "ghost"}
               size="sm"
               onClick={() => { setFilterType("vacancy"); setPage(1); }}
               className="cursor-pointer"
@@ -147,11 +147,11 @@ export default function AnnouncementsPage() {
           </div>
         </div>
 
-        <div className="bg-bg border border-border p-4 rounded-lg flex items-start gap-3">
-          <Info size={20} className="text-teal shrink-0 mt-0.5" />
+        <div className="bg-slate-50 border border-slate-200 p-4 rounded-lg flex items-start gap-3">
+          <Info size={20} className="text-teal-internity shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <h4 className="text-xs font-bold text-navy uppercase tracking-wider">Catatan Fitur & Sasaran</h4>
-            <p className="text-xs text-text-muted leading-relaxed">
+            <h4 className="text-xs font-bold text-navy-internity uppercase tracking-wider">Catatan Fitur & Sasaran</h4>
+            <p className="text-xs text-slate-500 leading-relaxed">
               Pengumuman atau lowongan yang diposting akan langsung terbit di dashboard siswa yang jurusannya ditargetkan. 
               Sistem juga otomatis mengirimkan push notification ke device siswa. 
               Staf Hubin dapat mengirimkan pengumuman lintas jurusan, sementara Kaprog dibatasi untuk jurusannya sendiri.
@@ -159,7 +159,7 @@ export default function AnnouncementsPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-2xs relative w-full">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-2xs relative w-full">
           <AnnouncementsTableComponent
             announcements={announcements}
             isLoading={isQueryLoading}

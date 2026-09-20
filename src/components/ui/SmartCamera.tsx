@@ -275,11 +275,21 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
 
   const hasAutoCaptured = useRef(false);
 
+  const [isCountingDown, setIsCountingDown] = useState(false);
+
   useEffect(() => {
+    let timeout: NodeJS.Timeout;
     if (autoCapture && isReadyToCapture && !hasAutoCaptured.current) {
-      hasAutoCaptured.current = true;
-      handleCapture();
+      setIsCountingDown(true);
+      timeout = setTimeout(() => {
+        hasAutoCaptured.current = true;
+        handleCapture();
+        setIsCountingDown(false);
+      }, 2000);
+    } else {
+      setIsCountingDown(false);
     }
+    return () => clearTimeout(timeout);
   }, [autoCapture, isReadyToCapture, handleCapture]);
 
   return (
@@ -330,12 +340,16 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
                   Terdeteksi lebih dari 1 wajah!
                 </div>
               ) : !hasBlinked ? (
-                <div className="bg-blue-500/90 text-white px-3 py-1.5 rounded-full text-xs font-medium shadow-md animate-pulse">
+                <div className="bg-blue-700/90 text-white px-3 py-1.5 rounded-full text-xs font-medium shadow-md animate-pulse">
                   Silakan KEDIPKAN mata Anda
                 </div>
               ) : (
                 <div className="bg-emerald-500/90 text-white px-3 py-1.5 rounded-full text-xs font-medium shadow-md flex items-center gap-1">
-                  <CheckCircle2 size={14} /> Wajah Terverifikasi
+                  {isCountingDown ? (
+                    <><Loader2 size={14} className="animate-spin" /> Mengambil Foto (Tahan 2 Detik)...</>
+                  ) : (
+                    <><CheckCircle2 size={14} /> Wajah Terverifikasi</>
+                  )}
                 </div>
               )
             )}
@@ -357,7 +371,7 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
         <Button 
           onClick={handleCapture} 
           disabled={isLoading}
-          className="w-full h-14 text-base rounded-lg transition-all duration-300 flex items-center justify-center gap-2 bg-navy hover:bg-navy/90 text-white shadow-md hover:shadow-lg"
+          className="w-full h-14 text-base rounded-lg transition-all duration-300 flex items-center justify-center gap-2 bg-navy-internity hover:bg-navy-internity/90 text-white shadow-md hover:shadow-lg"
         >
           {isLoading ? (
             <Loader2 className="animate-spin" size={20} />
@@ -374,3 +388,4 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
     </div>
   );
 }
+

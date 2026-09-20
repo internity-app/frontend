@@ -1,5 +1,5 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
+import Image from "next/image";
 
 import { useEffect, useState, useMemo } from "react";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -7,6 +7,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { Megaphone, Calendar, FileText, Eye, Briefcase, Loader2 } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import Modal from "@/components/ui/Modal";
+import FileViewer from "@/components/ui/FileViewer";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Badge from "@/components/ui/Badge";
@@ -68,10 +69,10 @@ export default function ViewAnnouncementsPage() {
           icon={Megaphone}
         />
 
-        <div className="bg-white border border-border p-4 rounded-lg shadow-2xs flex flex-col md:flex-row gap-4 items-center justify-between">
-          <div className="flex bg-bg p-1 rounded-lg border border-border w-full md:w-auto gap-1">
+        <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-2xs flex flex-col md:flex-row gap-4 items-center justify-between">
+          <div className="flex bg-slate-50 p-1 rounded-lg border border-slate-200 w-full md:w-auto gap-1">
             <Button
-              variant={filterType === "" ? "solid" : "ghost"}
+              variant={filterType === "" ? "teal-internity" : "ghost"}
               size="sm"
               onClick={() => { setFilterType(""); setPage(1); }}
               className="cursor-pointer"
@@ -79,7 +80,7 @@ export default function ViewAnnouncementsPage() {
               Semua
             </Button>
             <Button
-              variant={filterType === "announcement" ? "solid" : "ghost"}
+              variant={filterType === "announcement" ? "teal-internity" : "ghost"}
               size="sm"
               onClick={() => { setFilterType("announcement"); setPage(1); }}
               className="cursor-pointer"
@@ -87,7 +88,7 @@ export default function ViewAnnouncementsPage() {
               Pengumuman
             </Button>
             <Button
-              variant={filterType === "vacancy" ? "solid" : "ghost"}
+              variant={filterType === "vacancy" ? "teal-internity" : "ghost"}
               size="sm"
               onClick={() => { setFilterType("vacancy"); setPage(1); }}
               className="cursor-pointer"
@@ -133,7 +134,7 @@ export default function ViewAnnouncementsPage() {
                 return (
                   <div 
                     key={item.id} 
-                    className="rounded-lg border border-border bg-white p-5 shadow-2xs flex flex-col justify-between hover:border-teal/50 transition duration-200"
+                    className="rounded-lg border border-slate-200 bg-white p-5 shadow-2xs flex flex-col justify-between hover:border-teal-internity/50 transition duration-200"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
@@ -142,51 +143,51 @@ export default function ViewAnnouncementsPage() {
                             {isVacancy ? "Lowongan" : "Pengumuman"}
                           </span>
                         </Badge>
-                        <span className="text-xs text-text-muted font-mono flex items-center gap-1">
-                          <Calendar size={13} className="text-teal" />
+                        <span className="text-xs text-slate-500 font-mono flex items-center gap-1">
+                          <Calendar size={13} className="text-teal-internity" />
                           {publishDate}
                         </span>
                       </div>
 
                       <div className="space-y-1">
-                        <h3 className="text-base font-bold text-navy line-clamp-2" title={item.title}>
+                        <h3 className="text-base font-bold text-navy-internity line-clamp-2" title={item.title}>
                           {item.title}
                         </h3>
                         <div className="flex items-center gap-2 pt-1">
                           {item.creator?.avatar ? (
-                            <img
+                            <Image width={20} height={20} unoptimized
                               src={getStorageUrl(item.creator.avatar)}
                               alt={authorName}
-                              className="w-5 h-5 rounded-full object-cover border border-border"
+                              className="w-5 h-5 rounded-full object-cover border border-slate-200"
                             />
                           ) : (
-                            <div className="w-5 h-5 rounded-full bg-teal/10 text-teal flex items-center justify-center text-[10px] font-bold">
+                            <div className="w-5 h-5 rounded-full bg-teal-internity/10 text-teal-internity flex items-center justify-center text-[10px] font-bold">
                               {authorName.charAt(0).toUpperCase()}
                             </div>
                           )}
-                          <span className="text-xs text-navy font-semibold truncate max-w-[150px]">{authorName}</span>
+                          <span className="text-xs text-navy-internity font-semibold truncate max-w-[150px]">{authorName}</span>
                           {item.creator?.role_name && (
-                            <span className="text-[10px] font-mono bg-bg border border-border px-1.5 py-0.5 rounded text-text-muted shrink-0">
+                            <span className="text-[10px] font-mono bg-slate-50 border border-slate-200 px-1.5 py-0.5 rounded text-slate-500 shrink-0">
                               {item.creator.role_name}
                             </span>
                           )}
                         </div>
                       </div>
 
-                      <p className="text-xs text-navy leading-relaxed line-clamp-3">
+                      <p className="text-xs text-navy-internity leading-relaxed line-clamp-3">
                         {item.content}
                       </p>
 
                       {hasAttachment && (
-                        <div className="pt-1 flex items-center gap-1.5 text-xs text-teal font-mono font-semibold">
+                        <div className="pt-1 flex items-center gap-1.5 text-xs text-teal-internity font-mono font-semibold">
                           <FileText size={14} />
                           <span>Ada Lampiran Dokumen</span>
                         </div>
                       )}
                     </div>
 
-                    <div className="border-t border-border pt-4 mt-4 flex items-center justify-between">
-                      <span className="text-xs font-bold text-text-muted uppercase tracking-wider truncate max-w-45">
+                    <div className="border-t border-slate-200 pt-4 mt-4 flex items-center justify-between">
+                      <span className="text-xs font-bold text-slate-500 uppercase tracking-wider truncate max-w-45">
                         Target: {targetText}
                       </span>
                       
@@ -194,9 +195,9 @@ export default function ViewAnnouncementsPage() {
                         variant="ghost"
                         size="sm"
                         onClick={() => handleOpenDetail(item.id)}
-                        className="flex items-center gap-1 text-blue cursor-pointer"
+                        className="flex items-center gap-1 text-blue-700 cursor-pointer"
                       >
-                        <Eye size={14} className="text-blue" />
+                        <Eye size={14} className="text-blue-700" />
                         Detail
                       </Button>
                     </div>
@@ -206,10 +207,10 @@ export default function ViewAnnouncementsPage() {
             </div>
           ) : (
             !isQueryLoading && (
-              <div className="bg-white border border-border rounded-lg p-12 text-center shadow-2xs w-full">
-                <Megaphone className="mx-auto h-12 w-12 text-text-muted/60" />
-                <h3 className="mt-4 text-base font-bold text-navy">Belum Ada Pengumuman</h3>
-                <p className="mt-2 text-xs text-text-muted leading-normal max-w-sm mx-auto font-medium">
+              <div className="bg-white border border-slate-200 rounded-lg p-12 text-center shadow-2xs w-full">
+                <Megaphone className="mx-auto h-12 w-12 text-slate-500/60" />
+                <h3 className="mt-4 text-base font-bold text-navy-internity">Belum Ada Pengumuman</h3>
+                <p className="mt-2 text-xs text-slate-500 leading-normal max-w-sm mx-auto font-medium">
                   Tidak ada pengumuman yang aktif untuk jurusan Anda saat ini.
                 </p>
               </div>
@@ -237,7 +238,7 @@ export default function ViewAnnouncementsPage() {
           >
             {isDetailLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 size={24} className="animate-spin text-text-muted" />
+                <Loader2 size={24} className="animate-spin text-slate-500" />
               </div>
             ) : selectedAnnouncement ? (
               <div className="space-y-4">
@@ -249,41 +250,41 @@ export default function ViewAnnouncementsPage() {
                         {selectedAnnouncement.type === "vacancy" ? "Lowongan" : "Pengumuman"}
                       </span>
                     </Badge>
-                    <span className="text-xs text-text-muted font-mono flex items-center gap-1">
+                    <span className="text-xs text-slate-500 font-mono flex items-center gap-1">
                       <Calendar size={13} />
                       {selectedAnnouncement.published_at ? new Date(selectedAnnouncement.published_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "Draf"}
                     </span>
                     {selectedAnnouncement.expires_at && (
-                      <span className="text-xs text-danger font-mono flex items-center gap-1">
+                      <span className="text-xs text-red-600 font-mono flex items-center gap-1">
                         S/d: {new Date(selectedAnnouncement.expires_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
                       </span>
                     )}
                   </div>
 
-                  <h2 className="text-base md:text-lg font-bold text-navy leading-snug">
+                  <h2 className="text-base md:text-lg font-bold text-navy-internity leading-snug">
                     {selectedAnnouncement.title}
                   </h2>
 
-                  <div className="flex items-center gap-2.5 border-b border-border pb-3 pt-1">
+                  <div className="flex items-center gap-2.5 border-b border-slate-200 pb-3 pt-1">
                     {selectedAnnouncement.creator?.avatar ? (
-                      <img
+                      <Image width={32} height={32} unoptimized
                         src={getStorageUrl(selectedAnnouncement.creator.avatar)}
                         alt={selectedAnnouncement.creator?.full_name || "Creator"}
-                        className="w-8 h-8 rounded-full object-cover border border-border"
+                        className="w-8 h-8 rounded-full object-cover border border-slate-200"
                       />
                     ) : (
-                      <div className="w-8 h-8 rounded-full bg-teal/10 text-teal flex items-center justify-center text-xs font-bold">
+                      <div className="w-8 h-8 rounded-full bg-teal-internity/10 text-teal-internity flex items-center justify-center text-xs font-bold">
                         {(selectedAnnouncement.creator?.full_name || "S").charAt(0).toUpperCase()}
                       </div>
                     )}
                     <div className="min-w-0">
-                      <div className="text-[11px] text-text-muted">Dipublikasikan oleh:</div>
+                      <div className="text-[11px] text-slate-500">Dipublikasikan oleh:</div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-navy">
+                        <span className="text-sm font-bold text-navy-internity">
                           {selectedAnnouncement.creator?.full_name || "Sekolah"}
                         </span>
                         {selectedAnnouncement.creator?.role_name && (
-                          <span className="text-[11px] font-mono bg-teal/10 text-teal border border-teal/20 px-2 py-0.5 rounded-full font-medium">
+                          <span className="text-[11px] font-mono bg-teal-internity/10 text-teal-internity border border-teal-internity/20 px-2 py-0.5 rounded-full font-medium">
                             {selectedAnnouncement.creator.role_name}
                           </span>
                         )}
@@ -293,29 +294,26 @@ export default function ViewAnnouncementsPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <p className="text-xs md:text-sm text-navy leading-relaxed whitespace-pre-wrap select-all">
+                  <p className="text-xs md:text-sm text-navy-internity leading-relaxed whitespace-pre-wrap select-all">
                     {selectedAnnouncement.content}
                   </p>
                 </div>
 
                 {selectedAnnouncement.attachment && (
-                  <div className="border-t border-border pt-4 space-y-2">
-                    <span className="text-xs font-bold text-navy uppercase tracking-wider block">Lampiran Dokumen:</span>
+                  <div className="border-t border-slate-200 pt-4 space-y-2">
+                    <span className="text-xs font-bold text-navy-internity uppercase tracking-wider block">Lampiran Dokumen:</span>
                     <div className="space-y-1.5">
                       {(() => {
                         const att = selectedAnnouncement.attachment;
                         const rawPath = typeof att === "string" ? att : (att?.file_path || att?.file_url || "");
                         const fileName = typeof att === "object" ? (att.file_name || att.original_name || "Unduh Dokumen Lampiran") : "Unduh Dokumen Lampiran";
                         return (
-                          <a
-                            href={getStorageUrl(rawPath)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-2 p-2 rounded-lg border border-border bg-bg hover:bg-border/40 transition text-xs text-navy font-semibold font-mono"
-                          >
-                            <FileText size={16} className="text-teal shrink-0" />
-                            <span className="truncate">{fileName}</span>
-                          </a>
+                          <FileViewer
+                            fileUrl={getStorageUrl(rawPath)}
+                            fileName={fileName}
+                            variant="button"
+                            label="Lihat Dokumen"
+                          />
                         );
                       })()}
                     </div>
@@ -323,12 +321,12 @@ export default function ViewAnnouncementsPage() {
                 )}
               </div>
             ) : (
-              <div className="py-8 text-center text-sm text-text-muted">
+              <div className="py-8 text-center text-sm text-slate-500">
                 Pengumuman tidak ditemukan atau telah dihapus.
               </div>
             )}
 
-            <div className="pt-4 border-t border-border flex justify-end">
+            <div className="pt-4 border-t border-slate-200 flex justify-end">
               <Button
                 type="button"
                 variant="ghost"

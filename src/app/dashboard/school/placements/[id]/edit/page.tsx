@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useState, use, useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -148,7 +148,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
   if (authLoading || isLoadingMetadata || isDetailLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
-        <RefreshCw size={24} className="text-text-muted animate-spin" />
+        <RefreshCw size={24} className="text-slate-500 animate-spin" />
       </div>
     );
   }
@@ -156,7 +156,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
   if (!placementDetail) {
     return (
       <div className="flex flex-col items-center justify-center h-[50vh] gap-4">
-        <p className="text-text-muted">Gagal memuat data penempatan atau ID tidak ditemukan.</p>
+        <p className="text-slate-500">Gagal memuat data penempatan atau ID tidak ditemukan.</p>
         <Button variant="outline" onClick={() => window.location.reload()} className="flex items-center gap-2">
           <RefreshCw size={14} />
           Coba Lagi
@@ -175,17 +175,17 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
           icon={MapPin}
         />
 
-        <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
           <form
             noValidate
             onSubmit={handleSubmit(onSubmit)}
             className="space-y-6"
           >
-            <div className="rounded-lg bg-bg border border-border p-4 flex gap-3 items-start">
-              <Info size={20} className="text-navy shrink-0 mt-0.5" />
+            <div className="rounded-lg bg-slate-50 border border-slate-200 p-4 flex gap-3 items-start">
+              <Info size={20} className="text-navy-internity shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <span className="text-sm font-bold text-navy">Ketentuan Penempatan Sekolah</span>
-                <p className="text-sm text-text-muted leading-relaxed">
+                <span className="text-sm font-bold text-navy-internity">Ketentuan Penempatan Sekolah</span>
+                <p className="text-sm text-slate-500 leading-relaxed">
                   Sekolah hanya menentukan Perusahaan Mitra induk. Cabang spesifik, pembimbing lapangan, dan jadwal kerja siswa akan dikonfigurasikan kemudian langsung oleh Pembimbing Perusahaan terkait.
                 </p>
               </div>
@@ -321,10 +321,10 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
               </div>
 
               <div>
-                <label className="block text-xs font-medium uppercase tracking-[0.03em] text-text-muted mb-1.5">
+                <label className="block text-xs font-medium uppercase tracking-[0.03em] text-slate-500 mb-1.5">
                   Status Penempatan
                 </label>
-                <div className="h-10 rounded border border-border bg-bg px-3.5 py-2 text-sm text-navy font-semibold flex items-center cursor-not-allowed select-none">
+                <div className="h-10 rounded border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-navy-internity font-semibold flex items-center cursor-not-allowed select-none">
                   {(() => {
                     const statusVal = watchedValues.status;
                     switch (statusVal) {
@@ -343,18 +343,18 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
               </div>
 
               <div className="space-y-1.5 md:col-span-2">
-                <label className="text-sm font-bold text-navy">Catatan / Deskripsi Tambahan</label>
+                <label className="text-sm font-bold text-navy-internity">Catatan / Deskripsi Tambahan</label>
                 <textarea
                   id="notes"
                   {...register("notes")}
                   placeholder="Tuliskan keterangan penempatan jika ada..."
                   rows={3}
-                  className="w-full rounded-md border border-border px-3.5 py-2 text-base text-navy placeholder-text-muted outline-none focus:border-primary transition"
+                  className="w-full rounded-md border border-slate-200 px-3.5 py-2 text-base text-navy-internity placeholder:text-slate-500 outline-none focus:border-teal-internity transition"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-6 border-t border-border">
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-slate-200">
               <Button
                 type="button"
                 variant="ghost"
@@ -366,7 +366,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
               <PermissionGate canAccess={canUpdate}>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   isLoading={updatePlacementMutation.isPending}
                   className="flex items-center gap-1.5 shadow-sm cursor-pointer"
                 >

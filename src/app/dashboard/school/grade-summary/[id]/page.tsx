@@ -43,7 +43,7 @@ export default function GradeSummaryDetailPage() {
   if (isLoadingReport || isLoadingPlacement) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
-        <RefreshCw size={24} className="text-text-muted animate-spin" />
+        <RefreshCw size={24} className="text-slate-500 animate-spin" />
       </div>
     );
   }
@@ -51,7 +51,7 @@ export default function GradeSummaryDetailPage() {
   if (!placement) {
     return (
       <div className="flex flex-col items-center justify-center h-[50vh] gap-4">
-        <p className="text-text-muted">Gagal memuat data rekapitulasi nilai atau data tidak ditemukan.</p>
+        <p className="text-slate-500">Gagal memuat data rekapitulasi nilai atau data tidak ditemukan.</p>
         <Button variant="outline" onClick={() => window.location.reload()} className="flex items-center gap-2">
           <RefreshCw size={14} />
           Coba Lagi
@@ -83,7 +83,7 @@ export default function GradeSummaryDetailPage() {
                 </PermissionGate>
                 <PermissionGate canAccess={hasPermission("sidang-assessments:read")}>
                   <Button
-                    variant="solid"
+                    variant="teal-internity"
                     size="sm"
                     onClick={() => exportStudentSummary(Number(placement?.student?.id))}
                     disabled={isExportingSummary || !placement?.student?.id}
@@ -96,66 +96,66 @@ export default function GradeSummaryDetailPage() {
           }
         />
 
-        <div className="bg-white border border-border rounded-lg shadow-sm p-6 space-y-8">
+        <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-6 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-4">
-              <h3 className="text-sm font-semibold text-text-muted uppercase tracking-wider">Informasi Siswa</h3>
+              <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider">Informasi Siswa</h3>
               <div className="space-y-3">
                 <div>
-                  <p className="text-xs text-text-muted">Nama Siswa</p>
-                  <p className="font-medium text-navy text-base">{placement?.student?.full_name || "-"}</p>
+                  <p className="text-xs text-slate-500">Nama Siswa</p>
+                  <p className="font-medium text-navy-internity text-base">{placement?.student?.full_name || "-"}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-text-muted">NIS</p>
-                  <p className="font-mono text-navy">{placement?.student?.student_number || "-"}</p>
+                  <p className="text-xs text-slate-500">NIS</p>
+                  <p className="font-mono text-navy-internity">{placement?.student?.student_number || "-"}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-text-muted">Kelas / Jurusan</p>
-                  <p className="font-medium text-navy">{placement?.student?.class?.name || "-"} / {placement?.student?.class?.major?.name || "-"}</p>
+                  <p className="text-xs text-slate-500">Kelas / Jurusan</p>
+                  <p className="font-medium text-navy-internity">{placement?.student?.class?.name || "-"} / {placement?.student?.class?.major?.name || "-"}</p>
                 </div>
               </div>
             </div>
 
             <div className="space-y-4">
-              <h3 className="text-sm font-semibold text-text-muted uppercase tracking-wider">Informasi Penempatan</h3>
+              <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider">Informasi Penempatan</h3>
               <div className="space-y-3">
                 <div>
-                  <p className="text-xs text-text-muted">Perusahaan Mitra</p>
-                  <p className="font-medium text-navy text-base">{placement?.company?.name || "-"}</p>
+                  <p className="text-xs text-slate-500">Perusahaan Mitra</p>
+                  <p className="font-medium text-navy-internity text-base">{placement?.company?.name || "-"}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-text-muted">Periode PKL</p>
-                  <p className="font-medium text-navy">
+                  <p className="text-xs text-slate-500">Periode PKL</p>
+                  <p className="font-medium text-navy-internity">
                     {placement?.start_date || "?"} s.d. {placement?.actual_end_date || placement?.end_date || "?"}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-text-muted">Status</p>
-                  <p className="font-medium text-navy">{placement?.status || "-"}</p>
+                  <p className="text-xs text-slate-500">Status</p>
+                  <p className="font-medium text-navy-internity">{placement?.status || "-"}</p>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="border-t border-border pt-8">
-            <h3 className="text-sm font-semibold text-text-muted uppercase tracking-wider mb-6">Rekapitulasi Nilai Akhir</h3>
+          <div className="border-t border-slate-200 pt-8">
+            <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-6">Rekapitulasi Nilai Akhir</h3>
             
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="bg-bg/50 p-4 rounded-lg border border-border text-center">
-                <p className="text-xs text-text-muted mb-1">Nilai Industri</p>
-                <p className="text-3xl font-bold text-blue">{companyScore !== null ? Number(companyScore).toFixed(2) : "-"}</p>
+              <div className="bg-slate-50/50 p-4 rounded-lg border border-slate-200 text-center">
+                <p className="text-xs text-slate-500 mb-1">Nilai Industri</p>
+                <p className="text-3xl font-bold text-blue-700">{companyScore !== null ? Number(companyScore).toFixed(2) : "-"}</p>
               </div>
-              <div className="bg-bg/50 p-4 rounded-lg border border-border text-center">
-                <p className="text-xs text-text-muted mb-1">Nilai Sekolah</p>
-                <p className="text-3xl font-bold text-teal">{schoolScore !== null ? Number(schoolScore).toFixed(2) : "-"}</p>
+              <div className="bg-slate-50/50 p-4 rounded-lg border border-slate-200 text-center">
+                <p className="text-xs text-slate-500 mb-1">Nilai Sekolah</p>
+                <p className="text-3xl font-bold text-teal-internity">{schoolScore !== null ? Number(schoolScore).toFixed(2) : "-"}</p>
               </div>
-              <div className="bg-blue/5 p-4 rounded-lg border border-blue/20 text-center">
-                <p className="text-xs text-blue/80 mb-1 font-medium">NILAI AKHIR</p>
-                <p className="text-3xl font-bold text-blue">{finalScore !== null ? Number(finalScore).toFixed(2) : "-"}</p>
+              <div className="bg-blue-700/5 p-4 rounded-lg border border-blue-700/20 text-center">
+                <p className="text-xs text-blue-700/80 mb-1 font-medium">NILAI AKHIR</p>
+                <p className="text-3xl font-bold text-blue-700">{finalScore !== null ? Number(finalScore).toFixed(2) : "-"}</p>
               </div>
-              <div className="bg-teal/5 p-4 rounded-lg border border-teal/20 text-center">
-                <p className="text-xs text-teal/80 mb-1 font-medium">PREDIKAT</p>
-                <p className="text-2xl font-bold text-teal flex items-center justify-center h-9">{predicate}</p>
+              <div className="bg-teal-internity/5 p-4 rounded-lg border border-teal-internity/20 text-center">
+                <p className="text-xs text-teal-internity/80 mb-1 font-medium">PREDIKAT</p>
+                <p className="text-2xl font-bold text-teal-internity flex items-center justify-center h-9">{predicate}</p>
               </div>
             </div>
           </div>

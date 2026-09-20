@@ -38,33 +38,33 @@ export function MajorDetailModal({ isOpen, onClose, majorId }: MajorDetailModalP
     >
       {isLoading || !detailMajor ? (
         <div className="flex justify-center items-center py-8">
-          <Loader2 className="w-6 h-6 animate-spin text-teal" />
+          <Loader2 className="w-6 h-6 animate-spin text-teal-internity" />
         </div>
       ) : (
         <div className="space-y-4">
-        <div className="flex items-center gap-3 pb-3 border-b border-border">
-          <div className="p-2.5 rounded-full bg-teal/10 text-teal shrink-0">
+        <div className="flex items-center gap-3 pb-3 border-b border-slate-200">
+          <div className="p-2.5 rounded-full bg-teal-internity/10 text-teal-internity shrink-0">
             <Layers size={20} />
           </div>
           <div>
-            <h3 className="font-bold text-navy text-base">{detailMajor.name}</h3>
-            <p className="text-xs text-text-muted font-mono">Kode Singkat: {detailMajor.code || "-"}</p>
+            <h3 className="font-bold text-navy-internity text-base">{detailMajor.name}</h3>
+            <p className="text-xs text-slate-500 font-mono">Kode Singkat: {detailMajor.code || "-"}</p>
           </div>
         </div>
 
         <div className="space-y-3.5 text-sm">
           <div className="space-y-1">
-            <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Kepala Program Keahlian (Kaprog)</span>
-            <span className="font-semibold text-navy flex items-center gap-1.5 mt-0.5">
-              <User size={14} className="text-text-muted shrink-0" />
+            <span className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Kepala Program Keahlian (Kaprog)</span>
+            <span className="font-semibold text-navy-internity flex items-center gap-1.5 mt-0.5">
+              <User size={14} className="text-slate-500 shrink-0" />
               {headOfMajorName ? (
                 <span>{headOfMajorName}</span>
               ) : (
-                <span className="text-xs text-text-muted italic">Belum ditentukan</span>
+                <span className="text-xs text-slate-500 italic">Belum ditentukan</span>
               )}
             </span>
             {headOfMajorNip && (
-              <span className="text-xs text-text-muted font-mono block pl-5">
+              <span className="text-xs text-slate-500 font-mono block pl-5">
                 NIP. {headOfMajorNip}
               </span>
             )}
@@ -72,18 +72,18 @@ export function MajorDetailModal({ isOpen, onClose, majorId }: MajorDetailModalP
 
           <div className="grid grid-cols-2 gap-4 pt-2.5">
             <div>
-              <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Tanggal Dibuat</span>
-              <span className="font-semibold text-navy block mt-1 font-mono text-xs">{formatDate(detailMajor.created_at)}</span>
+              <span className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Tanggal Dibuat</span>
+              <span className="font-semibold text-navy-internity block mt-1 font-mono text-xs">{formatDate(detailMajor.created_at)}</span>
             </div>
             <div>
-              <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">ID Jurusan</span>
-              <span className="font-mono text-navy block mt-1 text-xs">#{detailMajor.id}</span>
+              <span className="block text-xs font-bold text-slate-500 uppercase tracking-wider">ID Jurusan</span>
+              <span className="font-mono text-navy-internity block mt-1 text-xs">#{detailMajor.id}</span>
             </div>
           </div>
         </div>
         </div>
       )}
-      <div className="flex items-center justify-end mt-6 pt-4 border-t border-border gap-2">
+      <div className="flex items-center justify-end mt-6 pt-4 border-t border-slate-200 gap-2">
         <Button variant="outline" size="sm" onClick={onClose} className="cursor-pointer">
           Tutup
         </Button>

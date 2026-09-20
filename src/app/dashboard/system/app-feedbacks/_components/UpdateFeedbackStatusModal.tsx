@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import { AppFeedback, AppFeedbackStatus } from "@/types";
@@ -65,18 +65,18 @@ export default function UpdateFeedbackStatusModal({
     >
       {feedback && (
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="p-3 bg-bg rounded border border-border space-y-1">
-            <p className="text-xs text-text-muted">Masukan ID: #{feedback.id}</p>
-            <p className="text-sm font-semibold text-navy">
+          <div className="p-3 bg-slate-50 rounded border border-slate-200 space-y-1">
+            <p className="text-xs text-slate-500">Masukan ID: #{feedback.id}</p>
+            <p className="text-sm font-semibold text-navy-internity">
               {feedback.title || feedback.description.slice(0, 60) + "..."}
             </p>
-            <p className="text-xs text-text-muted">
+            <p className="text-xs text-slate-500">
               Pelapor: {feedback.user?.full_name || "Anonim"} ({feedback.client_type.toUpperCase()})
             </p>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
               Status Penanganan *
             </label>
             <Select
@@ -95,12 +95,12 @@ export default function UpdateFeedbackStatusModal({
               rows={4}
               maxLength={2000}
             />
-            <p className="text-[11px] text-text-muted text-right mt-1">
+            <p className="text-[11px] text-slate-500 text-right mt-1">
               {adminNotes.length}/2000 karakter
             </p>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
             <Button
               type="button"
               variant="outline"
@@ -112,7 +112,7 @@ export default function UpdateFeedbackStatusModal({
             </Button>
             <Button
               type="submit"
-              variant="solid"
+              variant="teal-internity"
               size="sm"
               isLoading={updateStatusMutation.isPending}
               disabled={updateStatusMutation.isPending}

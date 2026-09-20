@@ -187,11 +187,11 @@ export default function GeneralWeeklyReportsPage() {
   if (isCompanyRole && !linkedCompanyId && !authLoading) {
     return (
       <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-500 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-navy">Profil Perusahaan Belum Terhubung</h3>
-            <p className="text-sm text-text-muted leading-relaxed">
+            <h3 className="text-base font-bold text-navy-internity">Profil Perusahaan Belum Terhubung</h3>
+            <p className="text-sm text-slate-500 leading-relaxed">
               Akun Anda belum terhubung ke instansi perusahaan mitra PKL mana pun. Silakan hubungi Admin
               Sekolah untuk menautkan akun Anda ke industri yang sesuai.
             </p>
@@ -216,7 +216,7 @@ export default function GeneralWeeklyReportsPage() {
             title="Total Laporan"
             value={metrics.total}
             icon={Calendar}
-            variant="primary"
+            variant="teal-internity"
           />
           <StatCard
             title="Disetujui Lengkap"
@@ -234,16 +234,16 @@ export default function GeneralWeeklyReportsPage() {
             title="Perlu Perbaikan / Ditolak"
             value={metrics.rejected}
             icon={AlertTriangle}
-            variant="navy"
+            variant="navy-internity"
           />
         </div>
 
         {/* Filters */}
         <div className="space-y-4">
           {!isStudent && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white border border-border p-4 rounded-lg shadow-sm">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-navy uppercase tracking-wider block">
+                <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
                   Tahun Ajaran
                 </label>
                 <Select
@@ -261,7 +261,7 @@ export default function GeneralWeeklyReportsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-navy uppercase tracking-wider block">
+                <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
                   Periode PKL
                 </label>
                 <Select
@@ -280,11 +280,11 @@ export default function GeneralWeeklyReportsPage() {
           <div
             className={`grid grid-cols-1 ${
               isStudent ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-5"
-            } gap-4 bg-white border border-border p-4 rounded-lg shadow-sm`}
+            } gap-4 bg-white border border-slate-200 p-4 rounded-lg shadow-sm`}
           >
             {!isStudent && (
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-navy uppercase tracking-wider block">
+                <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
                   Cari Siswa
                 </label>
                 <SearchInput
@@ -297,7 +297,7 @@ export default function GeneralWeeklyReportsPage() {
 
             {!isStudent && (
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-navy uppercase tracking-wider block">
+                <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
                   Jurusan
                 </label>
                 <Select
@@ -316,7 +316,7 @@ export default function GeneralWeeklyReportsPage() {
 
             {!isStudent && (
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-navy uppercase tracking-wider block">
+                <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
                   Kelas
                 </label>
                 <Select
@@ -334,7 +334,7 @@ export default function GeneralWeeklyReportsPage() {
             )}
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-navy uppercase tracking-wider block">
+              <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
                 Status Sekolah
               </label>
               <Select
@@ -350,7 +350,7 @@ export default function GeneralWeeklyReportsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-navy uppercase tracking-wider block">
+              <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
                 Status Industri
               </label>
               <Select
@@ -368,7 +368,7 @@ export default function GeneralWeeklyReportsPage() {
         </div>
 
         {/* Table & Pagination */}
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <WeeklyReportsTableComponent
             approvals={approvalsList}
             isLoading={isApprovalsLoading}

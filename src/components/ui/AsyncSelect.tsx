@@ -151,7 +151,7 @@ export default function AsyncSelect<T = unknown>({
   return (
     <div ref={containerRef} className={`space-y-1.5 w-full relative ${className}`}>
       {label && (
-        <label className="block text-xs font-medium uppercase tracking-[0.03em] text-text-muted">
+        <label className="block text-xs font-medium uppercase tracking-[0.03em] text-slate-500">
           {label}
         </label>
       )}
@@ -160,13 +160,13 @@ export default function AsyncSelect<T = unknown>({
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
         className={`flex items-center justify-between w-full h-10 rounded border px-3.5 text-sm transition cursor-pointer bg-white ${
           error
-            ? "border-danger focus:ring-2 focus:ring-danger/20"
+            ? "border-red-600 focus:ring-2 focus:ring-red-600/20"
             : isOpen
-            ? "border-teal ring-2 ring-[rgba(15,131,137,0.15)] shadow-xs"
-            : "border-border hover:border-border shadow-2xs"
-        } ${disabled ? "opacity-50 cursor-not-allowed bg-bg" : ""}`}
+            ? "border-teal-internity ring-2 ring-[rgba(15,131,137,0.15)] shadow-xs"
+            : "border-slate-200 hover:border-slate-200 shadow-2xs"
+        } ${disabled ? "opacity-50 cursor-not-allowed bg-slate-50" : ""}`}
       >
-        <span className={`truncate ${selectedLabel ? "font-bold text-navy" : "text-text-muted"}`}>
+        <span className={`truncate ${selectedLabel ? "font-bold text-navy-internity" : "text-slate-500"}`}>
           {selectedLabel || placeholder}
         </span>
         <div className="flex items-center gap-1 shrink-0 ml-2">
@@ -174,41 +174,41 @@ export default function AsyncSelect<T = unknown>({
             <button
               type="button"
               onClick={handleClear}
-              className="p-1 hover:bg-bg rounded-full text-text-muted hover:text-text-muted transition"
+              className="p-1 hover:bg-slate-50 rounded-full text-slate-500 hover:text-slate-500 transition"
               title="Hapus pilihan"
             >
               <X size={14} />
             </button>
           )}
-          <ChevronDown size={16} className={`text-text-muted transition-transform duration-200 ${isOpen ? "rotate-180 text-teal" : ""}`} />
+          <ChevronDown size={16} className={`text-slate-500 transition-transform duration-200 ${isOpen ? "rotate-180 text-teal-internity" : ""}`} />
         </div>
       </div>
 
-      {error && <p className="text-xs text-danger">{error}</p>}
+      {error && <p className="text-xs text-red-600">{error}</p>}
 
       {isOpen && (
         <div
-          className={`absolute left-0 right-0 z-100 bg-white border border-border rounded-lg shadow-2xl p-2 space-y-2 animate-in fade-in-50 zoom-in-95 duration-100 ${
+          className={`absolute left-0 right-0 z-100 bg-white border border-slate-200 rounded-lg shadow-2xl p-2 space-y-2 animate-in fade-in-50 zoom-in-95 duration-100 ${
             dropUp ? "bottom-full mb-1.5" : "top-full mt-1.5"
           }`}
         >
           <div className="relative">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-teal" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-teal-internity" />
             <input
               ref={searchInputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari nama, NIS, atau kelas..."
-              className="w-full pl-9 pr-8 py-2 border border-border rounded-md text-sm text-navy placeholder:text-text-muted bg-bg/50 outline-none focus:border-teal focus:bg-white focus:ring-2 focus:ring-[rgba(15,131,137,0.12)] transition font-normal"
+              className="w-full pl-9 pr-8 py-2 border border-slate-200 rounded-md text-sm text-navy-internity placeholder:text-slate-500 bg-slate-50/50 outline-none focus:border-teal-internity focus:bg-white focus:ring-2 focus:ring-[rgba(15,131,137,0.12)] transition font-normal"
             />
             {isLoading ? (
-              <Loader2 size={16} className="absolute right-3 top-2.5 text-teal animate-spin" />
+              <Loader2 size={16} className="absolute right-3 top-2.5 text-teal-internity animate-spin" />
             ) : searchQuery ? (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-2.5 text-text-muted hover:text-text-muted"
+                className="absolute right-3 top-2.5 text-slate-500 hover:text-slate-500"
               >
                 <X size={14} />
               </button>
@@ -217,16 +217,16 @@ export default function AsyncSelect<T = unknown>({
 
           <div className="max-h-56 overflow-y-auto space-y-1 custom-scrollbar pr-0.5">
             {fetchError ? (
-              <div className="py-4 px-3 text-center text-xs font-medium text-danger bg-danger/5 rounded-md">
+              <div className="py-4 px-3 text-center text-xs font-medium text-red-600 bg-red-600/5 rounded-md">
                 Gagal memuat opsi: {fetchError}
               </div>
             ) : isLoading && displayedOptions.length === 0 ? (
-              <div className="py-6 text-center text-xs font-medium text-text-muted flex items-center justify-center gap-2">
-                <Loader2 size={14} className="animate-spin text-teal" />
+              <div className="py-6 text-center text-xs font-medium text-slate-500 flex items-center justify-center gap-2">
+                <Loader2 size={14} className="animate-spin text-teal-internity" />
                 Mencari data yang sesuai...
               </div>
             ) : displayedOptions.length === 0 ? (
-              <div className="py-5 text-center text-xs font-medium text-text-muted">
+              <div className="py-5 text-center text-xs font-medium text-slate-500">
                 Tidak ada data aktif yang cocok dengan &quot;{searchQuery}&quot;
               </div>
             ) : (
@@ -238,18 +238,18 @@ export default function AsyncSelect<T = unknown>({
                     onClick={() => handleSelect(opt)}
                     className={`px-3 py-2.5 rounded-md text-sm transition cursor-pointer flex items-center justify-between ${
                       isSelected
-                        ? "bg-teal/10 border-l-4 border-teal text-navy font-bold shadow-2xs"
-                        : "hover:bg-teal/5 text-navy hover:text-navy"
+                        ? "bg-teal-internity/10 border-l-4 border-teal-internity text-navy-internity font-bold shadow-2xs"
+                        : "hover:bg-teal-internity/5 text-navy-internity hover:text-navy-internity"
                     }`}
                   >
                     <div className="flex flex-col min-w-0 pr-2">
-                      <span className="leading-snug font-semibold text-navy truncate">{opt.label}</span>
+                      <span className="leading-snug font-semibold text-navy-internity truncate">{opt.label}</span>
                       {opt.sublabel && (
-                        <span className="text-xs text-text-muted font-mono font-normal mt-0.5 truncate">{opt.sublabel}</span>
+                        <span className="text-xs text-slate-500 font-mono font-normal mt-0.5 truncate">{opt.sublabel}</span>
                       )}
                     </div>
                     {isSelected && (
-                      <Check size={16} className="text-teal shrink-0 ml-2" />
+                      <Check size={16} className="text-teal-internity shrink-0 ml-2" />
                     )}
                   </div>
                 );
@@ -261,3 +261,4 @@ export default function AsyncSelect<T = unknown>({
     </div>
   );
 }
+

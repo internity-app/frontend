@@ -27,15 +27,15 @@ export default function LoginHistoryTable({
 }: LoginHistoryTableProps) {
   if (isLoading) {
     return (
-      <div className="p-8 text-center text-text-muted">
-        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal border-t-transparent mb-2"></div>
+      <div className="p-8 text-center text-slate-500">
+        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal-internity border-t-transparent mb-2"></div>
         <p className="text-xs font-semibold">Memuat riwayat login pengguna...</p>
       </div>
     );
   }
 
   return (
-    <div className="overflow-hidden border border-border rounded-lg bg-white shadow-2xs relative animate-in fade-in duration-200">
+    <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-2xs relative animate-in fade-in duration-200">
       <div className="overflow-x-auto">
         <Table>
           <TableHeader className="w-auto">
@@ -52,9 +52,9 @@ export default function LoginHistoryTable({
           <TableBody>
             {loginHistories.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="py-16 text-center text-text-muted italic">
+                <TableCell colSpan={7} className="py-16 text-center text-slate-500 italic">
                   <div className="flex flex-col items-center justify-center space-y-2">
-                    <Info size={28} className="text-text-muted/60" />
+                    <Info size={28} className="text-slate-500/60" />
                     <span>Belum ada data riwayat login pengguna.</span>
                   </div>
                 </TableCell>
@@ -67,19 +67,19 @@ export default function LoginHistoryTable({
 
                 return (
                   <TableRow key={history.id}>
-                    <TableCell className="text-center w-12 font-mono text-xs text-text-muted font-medium">
+                    <TableCell className="text-center w-12 font-mono text-xs text-slate-500 font-medium">
                       {rowNumber}
                     </TableCell>
-                    <TableCell className="font-bold text-navy text-xs">
+                    <TableCell className="font-bold text-navy-internity text-xs">
                       {history.user?.full_name || "-"}
                     </TableCell>
-                    <TableCell className="font-mono text-text-muted text-xs">
+                    <TableCell className="font-mono text-slate-500 text-xs">
                       {history.user?.email || "-"}
                     </TableCell>
-                    <TableCell className="font-mono text-text-muted text-xs">
+                    <TableCell className="font-mono text-slate-500 text-xs">
                       {history.ip_address || "-"}
                     </TableCell>
-                    <TableCell className="text-text-muted font-mono text-xs">
+                    <TableCell className="text-slate-500 font-mono text-xs">
                       {formatTimestamp(history.login_at)}
                     </TableCell>
                     <TableCell>
@@ -100,7 +100,7 @@ export default function LoginHistoryTable({
                         onClick={() => setSelectedLoginHistory(history)}
                         title="Tinjau Detail Sesi"
                       >
-                        <Eye size={14} className="text-blue" />
+                        <Eye size={14} className="text-blue-700" />
                       </Button>
                     </TableCell>
                   </TableRow>

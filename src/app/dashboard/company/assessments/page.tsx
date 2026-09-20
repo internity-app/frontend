@@ -10,12 +10,11 @@ import { useAuthStore } from "@/stores/useAuthStore";
 
 import Button from "@/components/ui/Button";
 import PageHeader from "@/components/ui/PageHeader";
-import StatCard from "@/components/ui/StatCard";
 import SearchInput from "@/components/ui/SearchInput";
 import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { CheckCircle2, Award, Plus } from "lucide-react";
+import { Award, Plus } from "lucide-react";
 import { CompanyAssessmentTemplate, CompanyAssessment, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
@@ -108,11 +107,6 @@ export default function CompanyAssessmentsPage() {
     }
   }, [queryResult, setPaginationMeta]);
 
-  const totalAssessments = total ?? assessmentsList.length;
-  const avgScore = assessmentsList.length > 0
-    ? (assessmentsList.reduce((acc, curr) => acc + (Number(curr.total_score) || 0), 0) / assessmentsList.length).toFixed(1)
-    : "0";
-
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
@@ -123,7 +117,7 @@ export default function CompanyAssessmentsPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Link href="/dashboard/company/assessments/create">
-                <Button variant="solid" className="flex items-center gap-1.5 shrink-0">
+                <Button variant="teal-internity" className="flex items-center gap-1.5 shrink-0">
                   <Plus size={16} /> Beri Nilai Siswa Baru
                 </Button>
               </Link>
@@ -131,24 +125,13 @@ export default function CompanyAssessmentsPage() {
           }
         />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <StatCard
-            title="Total Penilaian Selesai"
-            value={totalAssessments}
-            icon={CheckCircle2}
-          />
-          <StatCard
-            title="Rata-Rata Skor Industri"
-            value={avgScore}
-            icon={Award}
-          />
-        </div>
+        
 
         {!isLoadingTemplates && templatesList.length === 0 && !hasRoleType("school") && (
-          <div className="p-4 rounded-lg bg-amber/10 border border-amber/20 flex items-start gap-3 text-amber">
-            <Award size={20} className="text-amber shrink-0 mt-0.5" />
+          <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-start gap-3 text-amber-500">
+            <Award size={20} className="text-amber-500 shrink-0 mt-0.5" />
             <div className="text-xs space-y-1">
-              <p className="font-bold text-sm text-navy">
+              <p className="font-bold text-sm text-navy-internity">
                 Perusahaan Anda Belum Mengatur Standar Template Penilaian
               </p>
               <p className="leading-relaxed">
@@ -159,7 +142,7 @@ export default function CompanyAssessmentsPage() {
           </div>
         )}
 
-        <div className="bg-white border border-border p-4 rounded-lg shadow-sm flex flex-col md:flex-row gap-4">
+        <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-sm flex flex-col md:flex-row gap-4">
           <div className="w-full">
             <Select
               value={effectiveYearId}
@@ -185,7 +168,7 @@ export default function CompanyAssessmentsPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <CompanyAssessmentsTableComponent
             assessments={assessmentsList}
             isLoading={isLoadingAssessments}

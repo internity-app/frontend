@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import Button from "./Button";
@@ -22,7 +22,7 @@ export default function FilterContainer({
   footerClassName,
 }: FilterContainerProps) {
   return (
-    <div className={cn("rounded-lg border border-border bg-white p-4 shadow-xs space-y-3 flex flex-col", className)}>
+    <div className={cn("rounded-lg border border-slate-200 bg-white p-4 shadow-xs space-y-3 flex flex-col", className)}>
       <div className="w-full flex flex-col gap-3">
         {children}
       </div>
@@ -33,7 +33,7 @@ export default function FilterContainer({
             variant="outline"
             size="sm"
             onClick={onReset}
-            className="text-xs flex items-center gap-1.5 text-text-muted hover:text-navy cursor-pointer shrink-0"
+            className="text-xs flex items-center gap-1.5 text-slate-500 hover:text-navy-internity cursor-pointer shrink-0"
             title="Reset semua filter"
             type="button"
           >
@@ -45,3 +45,4 @@ export default function FilterContainer({
     </div>
   );
 }
+

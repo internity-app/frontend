@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import dynamic from "next/dynamic";
 
 import { useEffect, useState, useMemo } from "react";
@@ -118,7 +118,7 @@ export default function SchoolUsersPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Button
-                variant="solid"
+                variant="teal-internity"
                 size="md"
                 onClick={() => router.push("/dashboard/school/school-users/create")}
                 className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-2xs"
@@ -162,7 +162,7 @@ export default function SchoolUsersPage() {
           </div>
         </FilterContainer>
 
-        <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden">
+        <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
           <SchoolUsersTableComponent
             users={usersList}
             isLoading={isUsersLoading}

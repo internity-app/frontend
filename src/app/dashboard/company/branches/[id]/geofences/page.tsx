@@ -135,7 +135,7 @@ export default function GeofencesPage({ params }: { params: Promise<{ id: string
           action={
             <PermissionGate canAccess={canCreate}>
               <Button
-                variant="solid"
+                variant="teal-internity"
                 size="md"
                 onClick={() => router.push(isSchoolManagement ? `/dashboard/company/branches/${branchId}/geofences/create?company_id=${queryCompanyId}` : `/dashboard/company/branches/${branchId}/geofences/create`)}
                 className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"

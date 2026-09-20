@@ -48,11 +48,11 @@ export default function GeneralLeavesPage() {
   if (isCompanyRole && !linkedCompanyId && !authLoading) {
     return (
       <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-500 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-navy">Profil Perusahaan Belum Terhubung</h3>
-            <p className="text-sm text-text-muted leading-relaxed">
+            <h3 className="text-base font-bold text-navy-internity">Profil Perusahaan Belum Terhubung</h3>
+            <p className="text-sm text-slate-500 leading-relaxed">
               Akun Anda belum terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi Admin
               Sekolah untuk menautkan akun Anda ke instansi perusahaan.
             </p>
@@ -72,7 +72,7 @@ export default function GeneralLeavesPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Button
-                variant="solid"
+                variant="teal-internity"
                 onClick={() => router.push("/dashboard/general/leaves/create")}
                 className="flex items-center gap-1.5 shrink-0"
               >

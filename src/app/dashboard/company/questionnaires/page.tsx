@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -115,7 +115,7 @@ export default function CompanyQuestionnairesPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Button
-                variant="solid"
+                variant="teal-internity"
                 onClick={() => router.push("/dashboard/company/questionnaires/create")}
                 className="flex items-center gap-1.5 shrink-0"
               >
@@ -126,7 +126,7 @@ export default function CompanyQuestionnairesPage() {
           }
         />
 
-        <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
+        <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
           <div className={`grid grid-cols-1 gap-3 ${isCompany ? "sm:grid-cols-1" : "sm:grid-cols-2"}`}>
             <SearchInput
               placeholder="Cari judul kuesioner..."
@@ -149,7 +149,7 @@ export default function CompanyQuestionnairesPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <QuestionnairesTableComponent
             questionnaires={questionnairesList}
             isLoading={isLoading}

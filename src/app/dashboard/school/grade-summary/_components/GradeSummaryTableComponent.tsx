@@ -36,19 +36,19 @@ export function GradeSummaryTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={6} className="text-center py-10 text-text-muted text-xs">
+            <TableCell colSpan={6} className="text-center py-10 text-slate-500 text-xs">
               Memuat data penempatan siswa...
             </TableCell>
           </TableRow>
         ) : error ? (
           <TableRow>
-            <TableCell colSpan={6} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={6} className="text-center py-8 text-red-600 text-xs font-medium">
               {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : placements.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={6} className="text-center py-10 text-text-muted text-xs">
+            <TableCell colSpan={6} className="text-center py-10 text-slate-500 text-xs">
               Tidak ada data penempatan yang sesuai filter.
             </TableCell>
           </TableRow>
@@ -67,16 +67,16 @@ export function GradeSummaryTableComponent({
 
             return (
               <TableRow key={p.id || idx}>
-                <TableCell className="font-semibold text-text-muted text-center text-xs">{idx + 1 + (page - 1) * perPage}</TableCell>
+                <TableCell className="font-semibold text-slate-500 text-center text-xs">{idx + 1 + (page - 1) * perPage}</TableCell>
                 <TableCell>
-                  <p className="font-bold text-navy text-xs">{p.student?.full_name || "Siswa PKL"}</p>
-                  <p className="text-xs text-text-muted font-mono">NIS: {p.student?.student_number || "-"}</p>
+                  <p className="font-bold text-navy-internity text-xs">{p.student?.full_name || "Siswa PKL"}</p>
+                  <p className="text-xs text-slate-500 font-mono">NIS: {p.student?.student_number || "-"}</p>
                 </TableCell>
                 <TableCell className="text-xs">
-                  <p className="font-medium text-navy">{p.student?.class?.name || "-"}</p>
-                  <p className="text-xs text-text-muted">{p.student?.class?.major?.name || "-"}</p>
+                  <p className="font-medium text-navy-internity">{p.student?.class?.name || "-"}</p>
+                  <p className="text-xs text-slate-500">{p.student?.class?.major?.name || "-"}</p>
                 </TableCell>
-                <TableCell className="text-xs text-navy">{placementName}</TableCell>
+                <TableCell className="text-xs text-navy-internity">{placementName}</TableCell>
                 <TableCell className="text-xs">
                   {isCompleted ? (
                     <Badge variant="neutral" className="inline-flex items-center gap-1">
@@ -92,7 +92,7 @@ export function GradeSummaryTableComponent({
                   <div className="flex justify-center">
                     <Link href={`/dashboard/school/grade-summary/${p.id}`}>
                       <Button variant="ghost" size="icon-sm" title="Lihat Detail">
-                        <Eye size={14} className="text-blue" />
+                        <Eye size={14} className="text-blue-700" />
                       </Button>
                     </Link>
                   </div>

@@ -107,15 +107,15 @@ export default function CreateSchoolFeedbackPage() {
         />
 
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
-            <h3 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
+          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm space-y-6">
+            <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider border-b border-slate-200 pb-3">
               Informasi Umum Feedback
             </h3>
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-navy">
-                  Judul Formulir Feedback <span className="text-danger">*</span>
+                <label className="block text-sm font-semibold text-navy-internity">
+                  Judul Formulir Feedback <span className="text-red-600">*</span>
                 </label>
                 <Input
                   placeholder="Misal: Survei Kepuasan Pelaksanaan PKL Gelombang 1 2026"
@@ -125,8 +125,8 @@ export default function CreateSchoolFeedbackPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-navy">
-                  Target Feedback Responden <span className="text-danger">*</span>
+                <label className="block text-sm font-semibold text-navy-internity">
+                  Target Feedback Responden <span className="text-red-600">*</span>
                 </label>
                 <Select
                   value={watchedTargetRole}
@@ -134,7 +134,7 @@ export default function CreateSchoolFeedbackPage() {
                   options={FEEDBACK_TARGET_ROLE_OPTIONS}
                 />
                 {errors.target_role && (
-                  <p className="text-xs text-danger font-medium mt-1">{errors.target_role.message}</p>
+                  <p className="text-xs text-red-600 font-medium mt-1">{errors.target_role.message}</p>
                 )}
               </div>
             </div>
@@ -148,13 +148,13 @@ export default function CreateSchoolFeedbackPage() {
             </div>
           </div>
 
-          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-3">
+          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-3">
               <div>
-                <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
+                <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider">
                   Daftar Pertanyaan Feedback
                 </h3>
-                <p className="text-xs text-text-muted mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   Tambahkan pertanyaan evaluasi (Essay, Pilihan Ganda, atau Skala Likert).
                 </p>
               </div>
@@ -177,9 +177,9 @@ export default function CreateSchoolFeedbackPage() {
                 const currentOptions = watchQuestions[qIndex]?.options || [""];
 
                 return (
-                  <div key={field.id} className="p-5 rounded-lg border border-border bg-bg space-y-4 relative group">
-                    <div className="flex items-center justify-between border-b border-border pb-2">
-                      <span className="text-xs font-bold text-navy uppercase tracking-wider flex items-center gap-1.5">
+                  <div key={field.id} className="p-5 rounded-lg border border-slate-200 bg-slate-50 space-y-4 relative group">
+                    <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                      <span className="text-xs font-bold text-navy-internity uppercase tracking-wider flex items-center gap-1.5">
                         <HelpCircle size={14} /> Pertanyaan #{qIndex + 1}
                       </span>
                       <Button
@@ -188,7 +188,7 @@ export default function CreateSchoolFeedbackPage() {
                         size="sm"
                         disabled={fields.length <= 1}
                         onClick={() => remove(qIndex)}
-                        className="text-danger disabled:opacity-50 hover:bg-danger/10 p-1.5"
+                        className="text-red-600 disabled:opacity-50 hover:bg-red-600/10 p-1.5"
                         title="Hapus Pertanyaan"
                       >
                         <Trash2 size={16} />
@@ -197,8 +197,8 @@ export default function CreateSchoolFeedbackPage() {
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                       <div className="sm:col-span-2 space-y-1.5">
-                        <label className="block text-xs font-semibold text-navy">
-                          Teks Pertanyaan <span className="text-danger">*</span>
+                        <label className="block text-xs font-semibold text-navy-internity">
+                          Teks Pertanyaan <span className="text-red-600">*</span>
                         </label>
                         <Input
                           placeholder="Tuliskan butir pertanyaan..."
@@ -208,8 +208,8 @@ export default function CreateSchoolFeedbackPage() {
                       </div>
 
                       <div className="space-y-1.5">
-                        <label className="block text-xs font-semibold text-navy">
-                          Tipe Jawaban <span className="text-danger">*</span>
+                        <label className="block text-xs font-semibold text-navy-internity">
+                          Tipe Jawaban <span className="text-red-600">*</span>
                         </label>
                         <Select
                           value={currentType}
@@ -223,8 +223,8 @@ export default function CreateSchoolFeedbackPage() {
                     </div>
 
                     {currentType === "Options" && (
-                      <div className="pl-4 border-l-2 border-navy/30 space-y-3 pt-2">
-                        <label className="block text-xs font-bold text-navy uppercase tracking-wider">
+                      <div className="pl-4 border-l-2 border-navy-internity/30 space-y-3 pt-2">
+                        <label className="block text-xs font-bold text-navy-internity uppercase tracking-wider">
                           Opsi Pilihan Ganda (Minimal 2 Opsi)
                         </label>
                         {currentOptions.map((optVal, optIdx) => (
@@ -239,7 +239,7 @@ export default function CreateSchoolFeedbackPage() {
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleRemoveOption(qIndex, optIdx)}
-                                className="text-danger hover:bg-danger/10 p-1.5"
+                                className="text-red-600 hover:bg-red-600/10 p-1.5"
                               >
                                 <Trash2 size={14} />
                               </Button>
@@ -251,7 +251,7 @@ export default function CreateSchoolFeedbackPage() {
                           variant="ghost"
                           size="sm"
                           onClick={() => handleAddOption(qIndex)}
-                          className="text-xs text-navy hover:bg-navy/5 font-semibold"
+                          className="text-xs text-navy-internity hover:bg-navy-internity/5 font-semibold"
                         >
                           + Tambah Opsi Pilihan
                         </Button>
@@ -280,7 +280,7 @@ export default function CreateSchoolFeedbackPage() {
             >
               Batal
             </Button>
-            <Button type="submit" variant="solid" isLoading={createFeedbackMutation.isPending}>
+            <Button type="submit" variant="teal-internity" isLoading={createFeedbackMutation.isPending}>
               Simpan Feedback Sekolah
             </Button>
           </div>

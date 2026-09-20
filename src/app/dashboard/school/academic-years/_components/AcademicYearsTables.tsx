@@ -28,8 +28,8 @@ export function AcademicYearTable({
 }: AcademicYearTableProps) {
   if (isLoading) {
     return (
-      <div className="p-8 text-center text-text-muted">
-        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal border-t-transparent mb-2"></div>
+      <div className="p-8 text-center text-slate-500">
+        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal-internity border-t-transparent mb-2"></div>
         <p className="text-xs font-semibold">Memuat data tahun ajaran...</p>
       </div>
     );
@@ -48,19 +48,19 @@ export function AcademicYearTable({
       <TableBody>
         {years.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={4} className="text-center py-8 text-text-muted italic text-xs">
+            <TableCell colSpan={4} className="text-center py-8 text-slate-500 italic text-xs">
               Belum ada tahun ajaran terdaftar.
             </TableCell>
           </TableRow>
         ) : (
           years.map((year: AcademicYear, idx: number) => (
             <TableRow key={year.id}>
-              <TableCell className="text-center w-12 font-mono text-xs text-text-muted font-medium">
+              <TableCell className="text-center w-12 font-mono text-xs text-slate-500 font-medium">
                 {idx + 1}
               </TableCell>
-              <TableCell className="font-bold text-navy">
+              <TableCell className="font-bold text-navy-internity">
                 <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-full bg-teal/10 text-teal shrink-0">
+                  <div className="p-1.5 rounded-full bg-teal-internity/10 text-teal-internity shrink-0">
                     <Calendar size={16} />
                   </div>
                   <span className="font-mono text-xs">{year.name}</span>
@@ -74,11 +74,11 @@ export function AcademicYearTable({
               <TableCell className="text-center">
                 <div className="flex justify-center gap-1.5">
                   <Button variant="ghost" size="icon-sm" onClick={() => onDetail(year)} title="Detail & Periode">
-                    <Eye size={14} className="text-blue" />
+                    <Eye size={14} className="text-blue-700" />
                   </Button>
                   <PermissionGate canAccess={canUpdate}>
                     <Button variant="outline" size="icon-sm" onClick={() => onEdit(year)} title="Edit Tahun Ajaran">
-                      <Edit2 size={13} className="text-amber" />
+                      <Edit2 size={13} className="text-amber-500" />
                     </Button>
                   </PermissionGate>
                   <PermissionGate canAccess={canDelete}>
@@ -117,8 +117,8 @@ export function InternshipPeriodTable({
 }: InternshipPeriodTableProps) {
   if (isLoading) {
     return (
-      <div className="p-8 text-center text-text-muted">
-        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal border-t-transparent mb-2"></div>
+      <div className="p-8 text-center text-slate-500">
+        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal-internity border-t-transparent mb-2"></div>
         <p className="text-xs font-semibold">Memuat periode magang...</p>
       </div>
     );
@@ -139,7 +139,7 @@ export function InternshipPeriodTable({
       <TableBody>
         {periods.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={6} className="text-center py-8 text-text-muted italic text-xs">
+            <TableCell colSpan={6} className="text-center py-8 text-slate-500 italic text-xs">
               Belum ada periode magang terdaftar.
             </TableCell>
           </TableRow>
@@ -148,21 +148,21 @@ export function InternshipPeriodTable({
             const titleStr = period.name || "Periode Gelombang";
             return (
               <TableRow key={period.id}>
-                <TableCell className="text-center w-12 font-mono text-xs text-text-muted font-medium">
+                <TableCell className="text-center w-12 font-mono text-xs text-slate-500 font-medium">
                   {idx + 1}
                 </TableCell>
-                <TableCell className="font-bold text-navy">
+                <TableCell className="font-bold text-navy-internity">
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-full bg-teal/10 text-teal shrink-0">
+                    <div className="p-1.5 rounded-full bg-teal-internity/10 text-teal-internity shrink-0">
                       <Clock size={16} />
                     </div>
                     <span className="text-xs">{titleStr}</span>
                   </div>
                 </TableCell>
-                <TableCell className="text-xs text-text-muted font-mono">
+                <TableCell className="text-xs text-slate-500 font-mono">
                   {period.academic_year?.name || "-"}
                 </TableCell>
-                <TableCell className="text-xs text-text-muted font-mono">
+                <TableCell className="text-xs text-slate-500 font-mono">
                   {period.start_date || "-"} s/d {period.end_date || "-"}
                 </TableCell>
                 <TableCell>
@@ -174,12 +174,12 @@ export function InternshipPeriodTable({
                   <div className="flex justify-center gap-1.5">
                     {onDetail && (
                       <Button variant="ghost" size="icon-sm" onClick={() => onDetail(period)} title="Detail Periode">
-                        <Eye size={14} className="text-blue" />
+                        <Eye size={14} className="text-blue-700" />
                       </Button>
                     )}
                     <PermissionGate canAccess={canUpdate}>
                       <Button variant="outline" size="icon-sm" onClick={() => onEdit(period)} title="Edit Periode">
-                        <Edit2 size={13} className="text-amber" />
+                        <Edit2 size={13} className="text-amber-500" />
                       </Button>
                     </PermissionGate>
                     <PermissionGate canAccess={canDelete}>

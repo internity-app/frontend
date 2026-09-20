@@ -98,7 +98,7 @@ export default function GradeRulesPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Button
-                variant="solid"
+                variant="teal-internity"
                 onClick={() => router.push("/dashboard/school/grade-rules/create")}
                 className="flex items-center gap-2"
               >
@@ -109,7 +109,7 @@ export default function GradeRulesPage() {
           }
         />
 
-        <div className="rounded-lg border border-border bg-white p-5 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="w-full sm:w-96">
               <SearchInput
@@ -121,7 +121,7 @@ export default function GradeRulesPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <GradeRulesTableComponent
             rules={rulesList}
             isLoading={isLoading}

@@ -48,45 +48,45 @@ export function BranchesTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={6} className="text-center py-10 text-text-muted italic">
+            <TableCell colSpan={6} className="text-center py-10 text-slate-500 italic">
               Memuat data kantor cabang...
             </TableCell>
           </TableRow>
         ) : error ? (
           <TableRow>
-            <TableCell colSpan={6} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={6} className="text-center py-8 text-red-600 text-xs font-medium">
               {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : branches.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={6} className="text-center py-10 text-text-muted italic">
+            <TableCell colSpan={6} className="text-center py-10 text-slate-500 italic">
               Belum ada data kantor cabang terdaftar.
             </TableCell>
           </TableRow>
         ) : (
           branches.map((branch: CompanyBranch) => (
             <TableRow key={branch.id}>
-              <TableCell className="font-bold text-navy">
+              <TableCell className="font-bold text-navy-internity">
                 <div className="flex items-center gap-2">
-                  <div className="p-1 rounded bg-teal/10 text-teal shrink-0">
+                  <div className="p-1 rounded bg-teal-internity/10 text-teal-internity shrink-0">
                     <MapPin size={16} />
                   </div>
                   <span>{branch.name}</span>
                 </div>
               </TableCell>
-              <TableCell className="text-text-muted max-w-xs truncate" title={branch.address || undefined}>
+              <TableCell className="text-slate-500 max-w-xs truncate" title={branch.address || undefined}>
                 {branch.address || "-"}
               </TableCell>
-              <TableCell className="font-mono text-xs text-text-muted">
+              <TableCell className="font-mono text-xs text-slate-500">
                 {branch.latitude && branch.longitude 
                   ? `${Number(branch.latitude).toFixed(6)}, ${Number(branch.longitude).toFixed(6)}` 
                   : "-"}
               </TableCell>
-              <TableCell className="text-text-muted text-xs font-semibold">
+              <TableCell className="text-slate-500 text-xs font-semibold">
                 {branch.geofence_radius ? `${branch.geofence_radius} meter` : "-"}
               </TableCell>
-              <TableCell className="text-text-muted text-xs">
+              <TableCell className="text-slate-500 text-xs">
                 {getHolidayPolicyLabel(branch.holiday_policy || "")}
               </TableCell>
               <TableCell>
@@ -97,7 +97,7 @@ export function BranchesTableComponent({
                     onClick={() => onGeofence(branch.id)}
                     title="Kelola Titik Geofence"
                   >
-                    <MapPin size={13} className="text-teal" />
+                    <MapPin size={13} className="text-teal-internity" />
                   </Button>
                   <Button
                     variant="ghost"
@@ -105,7 +105,7 @@ export function BranchesTableComponent({
                     onClick={() => onDetail(branch)}
                     title="Detail Kantor"
                   >
-                    <Eye size={14} className="text-blue" />
+                    <Eye size={14} className="text-blue-700" />
                   </Button>
                   <PermissionGate canAccess={canUpdate}>
                     <Button
@@ -114,7 +114,7 @@ export function BranchesTableComponent({
                       onClick={() => onEdit(branch.id)}
                       title="Edit Kantor Cabang"
                     >
-                      <Edit2 size={13} className="text-amber" />
+                      <Edit2 size={13} className="text-amber-500" />
                     </Button>
                   </PermissionGate>
                   <PermissionGate canAccess={canDelete}>

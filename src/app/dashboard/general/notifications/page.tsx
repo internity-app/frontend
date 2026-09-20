@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useMemo, useEffect } from "react";
 import PageHeader from "@/components/ui/PageHeader";
@@ -156,7 +156,7 @@ export default function NotificationsPage() {
                 disabled={isAnyActionPending}
                 className="flex items-center gap-1.5"
               >
-                <CheckCheck size={14} className="text-teal" />
+                <CheckCheck size={14} className="text-teal-internity" />
                 Tandai Semua Dibaca
               </Button>
             )}
@@ -165,7 +165,7 @@ export default function NotificationsPage() {
               size="sm"
               onClick={handleClearRead}
               disabled={isAnyActionPending}
-              className="flex items-center gap-1.5 text-text-muted hover:text-danger"
+              className="flex items-center gap-1.5 text-slate-500 hover:text-red-600"
             >
               <Trash2 size={14} />
               Bersihkan Terbaca
@@ -174,16 +174,16 @@ export default function NotificationsPage() {
         }
       />
 
-      <div className="bg-white border border-border rounded-lg p-4 shadow-xs space-y-4">
+      <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-          <div className="bg-bg p-1 rounded-lg border border-border flex items-center gap-1">
+          <div className="bg-slate-50 p-1 rounded-lg border border-slate-200 flex items-center gap-1">
             <button
               type="button"
               onClick={() => setActiveTab("all")}
               className={`px-4 py-1.5 text-xs font-bold rounded-md transition cursor-pointer ${
                 activeTab === "all"
-                  ? "bg-white text-navy shadow-xs border border-border"
-                  : "text-text-muted hover:text-navy"
+                  ? "bg-white text-navy-internity shadow-xs border border-slate-200"
+                  : "text-slate-500 hover:text-navy-internity"
               }`}
             >
               Semua
@@ -193,13 +193,13 @@ export default function NotificationsPage() {
               onClick={() => setActiveTab("unread")}
               className={`px-4 py-1.5 text-xs font-bold rounded-md transition cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "unread"
-                  ? "bg-white text-navy shadow-xs border border-border"
-                  : "text-text-muted hover:text-navy"
+                  ? "bg-white text-navy-internity shadow-xs border border-slate-200"
+                  : "text-slate-500 hover:text-navy-internity"
               }`}
             >
               Belum Dibaca
               {unreadCount > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-danger text-[10px] font-bold text-white">
+                <span className="px-1.5 py-0.2 rounded-full bg-red-600 text-[10px] font-bold text-white">
                   {unreadCount}
                 </span>
               )}
@@ -209,8 +209,8 @@ export default function NotificationsPage() {
               onClick={() => setActiveTab("read")}
               className={`px-4 py-1.5 text-xs font-bold rounded-md transition cursor-pointer ${
                 activeTab === "read"
-                  ? "bg-white text-navy shadow-xs border border-border"
-                  : "text-text-muted hover:text-navy"
+                  ? "bg-white text-navy-internity shadow-xs border border-slate-200"
+                  : "text-slate-500 hover:text-navy-internity"
               }`}
             >
               Sudah Dibaca
@@ -227,17 +227,17 @@ export default function NotificationsPage() {
         </div>
 
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-16 text-text-muted">
-            <Loader2 size={28} className="animate-spin text-teal mb-2" />
+          <div className="flex flex-col items-center justify-center py-16 text-slate-500">
+            <Loader2 size={28} className="animate-spin text-teal-internity mb-2" />
             <span className="text-xs">Memuat daftar notifikasi...</span>
           </div>
         ) : notifications.length === 0 ? (
-          <div className="bg-bg/40 border border-border rounded-lg p-12 flex flex-col items-center justify-center text-center">
-            <div className="p-3.5 rounded-full bg-bg text-text-muted mb-3 border border-border">
+          <div className="bg-slate-50/40 border border-slate-200 rounded-lg p-12 flex flex-col items-center justify-center text-center">
+            <div className="p-3.5 rounded-full bg-slate-50 text-slate-500 mb-3 border border-slate-200">
               <Inbox size={28} />
             </div>
-            <p className="font-bold text-navy text-sm mb-1">Tidak ada notifikasi</p>
-            <p className="text-xs text-text-muted max-w-sm">
+            <p className="font-bold text-navy-internity text-sm mb-1">Tidak ada notifikasi</p>
+            <p className="text-xs text-slate-500 max-w-sm">
               {activeTab === "unread"
                 ? "Hebat! Semua notifikasi telah Anda baca."
                 : debouncedSearch
@@ -252,31 +252,31 @@ export default function NotificationsPage() {
                 key={item.id}
                 className={`p-4 rounded-lg border transition-all duration-150 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
                   item.is_read
-                    ? "bg-white border-border hover:border-border hover:bg-bg/40"
-                    : "bg-teal/5 border-teal/30 hover:bg-teal/10"
+                    ? "bg-white border-slate-200 hover:border-slate-200 hover:bg-slate-50/40"
+                    : "bg-teal-internity/5 border-teal-internity/30 hover:bg-teal-internity/10"
                 }`}
               >
                 <div className="space-y-1.5 flex-1 min-w-0 pr-2">
                   <div className="flex flex-wrap items-center gap-2">
                     {!item.is_read && (
-                      <span className="h-2 w-2 rounded-full bg-teal shrink-0" title="Belum dibaca" />
+                      <span className="h-2 w-2 rounded-full bg-teal-internity shrink-0" title="Belum dibaca" />
                     )}
-                    <h4 className="font-bold text-navy text-sm tracking-tight">{item.title}</h4>
+                    <h4 className="font-bold text-navy-internity text-sm tracking-tight">{item.title}</h4>
                     {item.type && (
                       <Badge variant="neutral" className="text-[10px] uppercase font-mono py-0 px-1.5">
                         {item.type}
                       </Badge>
                     )}
-                    <span className="text-xs font-mono text-text-muted ml-auto sm:ml-0">
+                    <span className="text-xs font-mono text-slate-500 ml-auto sm:ml-0">
                       {formatNotificationDate(item.created_at)}
                     </span>
                   </div>
-                  <p className="text-xs text-text-muted leading-relaxed wrap-break-words">
+                  <p className="text-xs text-slate-500 leading-relaxed wrap-break-words">
                     {item.content || item.body}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-1 shrink-0 self-end sm:self-center pt-2 sm:pt-0 border-t sm:border-t-0 border-border/60 w-full sm:w-auto justify-end">
+                <div className="flex items-center gap-1 shrink-0 self-end sm:self-center pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/60 w-full sm:w-auto justify-end">
                   {!item.is_read && (
                     <Button
                       variant="ghost"
@@ -285,7 +285,7 @@ export default function NotificationsPage() {
                       disabled={markReadMutation.isPending}
                       title="Tandai dibaca"
                     >
-                      <Check size={14} className="text-teal" />
+                      <Check size={14} className="text-teal-internity" />
                     </Button>
                   )}
                   <Button

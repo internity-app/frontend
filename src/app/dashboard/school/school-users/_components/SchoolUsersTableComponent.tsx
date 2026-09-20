@@ -48,22 +48,22 @@ export function SchoolUsersTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={6} className="text-center py-8 text-text-muted">
-              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-teal mb-2"></div>
+            <TableCell colSpan={6} className="text-center py-8 text-slate-500">
+              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-teal-internity mb-2"></div>
               <p className="text-xs font-medium">Memuat data staf sekolah...</p>
             </TableCell>
           </TableRow>
         ) : error ? (
           <TableRow>
-            <TableCell colSpan={6} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={6} className="text-center py-8 text-red-600 text-xs font-medium">
               {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : users.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={6} className="text-center py-12 text-text-muted">
-              <ShieldCheck size={36} className="mx-auto text-text-muted/60 mb-2" />
-              <p className="text-sm font-semibold text-navy">Tidak Ada Data Staf Sekolah</p>
+            <TableCell colSpan={6} className="text-center py-12 text-slate-500">
+              <ShieldCheck size={36} className="mx-auto text-slate-500/60 mb-2" />
+              <p className="text-sm font-semibold text-navy-internity">Tidak Ada Data Staf Sekolah</p>
               <p className="text-xs">Belum ada pengguna sekolah yang terdaftar atau sesuai dengan filter pencarian.</p>
             </TableCell>
           </TableRow>
@@ -75,17 +75,17 @@ export function SchoolUsersTableComponent({
 
             return (
               <TableRow key={user.id}>
-                <TableCell className="text-center font-mono text-xs text-text-muted">
+                <TableCell className="text-center font-mono text-xs text-slate-500">
                   {rowNumber}
                 </TableCell>
 
                 <TableCell>
                   <div
-                    className="font-bold text-navy text-sm">
+                    className="font-bold text-navy-internity text-sm">
                     {user.full_name || "Tanpa Nama"}
                   </div>
                   {Boolean(nip) && (
-                    <span className="block text-xs font-mono text-text-muted">
+                    <span className="block text-xs font-mono text-slate-500">
                       NIP: {nip}
                     </span>
                   )}
@@ -93,11 +93,11 @@ export function SchoolUsersTableComponent({
 
                 <TableCell>
                   <div className="space-y-0.5 text-xs">
-                    <div className="flex items-center gap-1.5 text-navy font-mono">
-                      <Mail size={12} className="text-text-muted shrink-0" />
+                    <div className="flex items-center gap-1.5 text-navy-internity font-mono">
+                      <Mail size={12} className="text-slate-500 shrink-0" />
                       <span>{user.email || "-"}</span>
                     </div>
-                    <div className="flex items-center gap-1.5 text-text-muted font-mono">
+                    <div className="flex items-center gap-1.5 text-slate-500 font-mono">
                       <Phone size={12} className="shrink-0" />
                       <span>{user.phone_number || `@${user.username}`}</span>
                     </div>
@@ -137,7 +137,7 @@ export function SchoolUsersTableComponent({
                       onClick={() => onDetail(user)}
                       title="Lihat Detail"
                     >
-                      <Eye size={14} className="text-blue" />
+                      <Eye size={14} className="text-blue-700" />
                     </Button>
 
                     <PermissionGate canAccess={canUpdate}>
@@ -147,7 +147,7 @@ export function SchoolUsersTableComponent({
                         onClick={() => onEdit(user)}
                         title="Edit Staf Sekolah"
                       >
-                        <Edit2 size={13} className="text-amber" />
+                        <Edit2 size={13} className="text-amber-500" />
                       </Button>
                     </PermissionGate>
 

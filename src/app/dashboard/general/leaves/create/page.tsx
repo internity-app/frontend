@@ -21,7 +21,7 @@ export default function CreateLeavePage() {
           icon={FileText}
         />
 
-        <div className="w-full bg-white border border-border rounded-lg p-6 shadow-sm">
+        <div className="w-full bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
           <LeaveFormComponent />
         </div>
       </div>

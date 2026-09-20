@@ -104,8 +104,8 @@ export default function EditSchoolAssessmentTemplatePage() {
   if (isTemplateLoading || authLoading) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
-        <div className="flex flex-col items-center justify-center gap-3 text-text-muted">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <div className="flex flex-col items-center justify-center gap-3 text-slate-500">
+          <Loader2 className="h-8 w-8 animate-spin text-teal-internity" />
           <p className="text-sm">Memuat data template penilaian...</p>
         </div>
       </div>
@@ -123,15 +123,15 @@ export default function EditSchoolAssessmentTemplatePage() {
         />
 
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
-            <h3 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
+          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm space-y-6">
+            <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider border-b border-slate-200 pb-3">
               Informasi Umum Template
             </h3>
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-navy">
-                  Nama Template Penilaian <span className="text-danger">*</span>
+                <label className="block text-sm font-semibold text-navy-internity">
+                  Nama Template Penilaian <span className="text-red-600">*</span>
                 </label>
                 <Input
                   placeholder="Misal: Rubrik Ujian Sidang PKL RPL 2026"
@@ -142,8 +142,8 @@ export default function EditSchoolAssessmentTemplatePage() {
 
               {!isKaprog && (
                 <div className="space-y-1.5">
-                  <label className="block text-sm font-semibold text-navy">
-                    Khusus Untuk Jurusan <span className="text-danger">*</span>
+                  <label className="block text-sm font-semibold text-navy-internity">
+                    Khusus Untuk Jurusan <span className="text-red-600">*</span>
                   </label>
                   <Select
                     value={watchedMajorId ? String(watchedMajorId) : ""}
@@ -158,20 +158,20 @@ export default function EditSchoolAssessmentTemplatePage() {
                     ]}
                   />
                   {errors.major_id && (
-                    <p className="text-xs text-danger mt-1 font-medium">{errors.major_id.message}</p>
+                    <p className="text-xs text-red-600 mt-1 font-medium">{errors.major_id.message}</p>
                   )}
                 </div>
               )}
             </div>
           </div>
 
-          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-3">
+          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-3">
               <div>
-                <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
+                <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider">
                   Kriteria & Aspek Penilaian
                 </h3>
-                <p className="text-xs text-text-muted mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   Tentukan komponen penilaian beserta bobot persentasenya. Total bobot WAJIB 100%.
                 </p>
               </div>
@@ -180,8 +180,8 @@ export default function EditSchoolAssessmentTemplatePage() {
                 <div
                   className={`text-xs font-bold px-3 py-1.5 rounded-full border ${
                     totalWeight === 100
-                      ? "bg-teal/10 text-teal border-teal/20"
-                      : "bg-danger/10 text-danger border-danger/20 animate-pulse"
+                      ? "bg-teal-internity/10 text-teal-internity border-teal-internity/20"
+                      : "bg-red-600/10 text-red-600 border-red-600/20 animate-pulse"
                   }`}
                 >
                   Total Bobot: {totalWeight}% / 100%
@@ -204,10 +204,10 @@ export default function EditSchoolAssessmentTemplatePage() {
               {fields.map((field, index) => (
                 <div
                   key={field.id}
-                  className="p-4 rounded-lg border border-border bg-bg flex flex-col sm:flex-row items-start sm:items-center gap-4 relative group"
+                  className="p-4 rounded-lg border border-slate-200 bg-slate-50 flex flex-col sm:flex-row items-start sm:items-center gap-4 relative group"
                 >
                   <div className="flex-1 w-full">
-                    <label className="block text-xs font-semibold text-text-muted mb-1">
+                    <label className="block text-xs font-semibold text-slate-500 mb-1">
                       Komponen / Aspek #{index + 1}
                     </label>
                     <Input
@@ -218,7 +218,7 @@ export default function EditSchoolAssessmentTemplatePage() {
                   </div>
 
                   <div className="w-full sm:w-36">
-                    <label className="block text-xs font-semibold text-text-muted mb-1">
+                    <label className="block text-xs font-semibold text-slate-500 mb-1">
                       Bobot (%)
                     </label>
                     <Input
@@ -236,7 +236,7 @@ export default function EditSchoolAssessmentTemplatePage() {
                       size="sm"
                       disabled={fields.length <= 1}
                       onClick={() => remove(index)}
-                      className="text-danger disabled:opacity-50 hover:text-danger hover:bg-danger/10 p-2"
+                      className="text-red-600 disabled:opacity-50 hover:text-red-600 hover:bg-red-600/10 p-2"
                       title="Hapus Aspek Ini"
                     >
                       <Trash2 size={16} />
@@ -245,7 +245,7 @@ export default function EditSchoolAssessmentTemplatePage() {
                 </div>
               ))}
               {errors.items?.root && (
-                <p className="text-xs text-danger font-medium">{errors.items.root.message}</p>
+                <p className="text-xs text-red-600 font-medium">{errors.items.root.message}</p>
               )}
             </div>
           </div>
@@ -261,7 +261,7 @@ export default function EditSchoolAssessmentTemplatePage() {
             </Button>
             <Button
               type="submit"
-              variant="solid"
+              variant="teal-internity"
               isLoading={updateSchoolTemplateMutation.isPending}
               disabled={totalWeight !== 100}
             >

@@ -12,7 +12,7 @@ export default function Checkbox({ label, id, ...props }: CheckboxProps) {
       <input
         id={id}
         type="checkbox"
-        className="h-4 w-4 rounded border-border text-navy focus:ring-navy cursor-pointer accent-navy"
+        className="h-4 w-4 rounded border-slate-200 text-navy-internity focus:ring-navy-internity cursor-pointer accent-navy-internity"
         {...props}
       />
       {label && (

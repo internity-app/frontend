@@ -9,11 +9,10 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
-import StatCard from "@/components/ui/StatCard";
 import AlertModal from "@/components/ui/AlertModal";
 import { useAlertModal } from "@/hooks/useAlertModal";
 import { TablePagination } from "@/components/ui/Table";
-import { Plus, CheckCircle2, ShieldCheck, Award } from "lucide-react";
+import { Plus, Award } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { SchoolCertificatesTableComponent } from "./_components/SchoolCertificatesTableComponent";
@@ -116,15 +115,6 @@ export default function SertifikatPage() {
     }
   }, [certsQueryResult, setPaginationMeta]);
 
-  const signedCount = useMemo(
-    () => certificates.filter((c) => c.status === "Active" || c.status === "Signed" || c.status === "Issued").length,
-    [certificates]
-  );
-  const draftCount = useMemo(
-    () => certificates.filter((c) => c.status === "Draft").length,
-    [certificates]
-  );
-
   const handleSignCertificate = async (certId: number) => {
     try {
       await signCertificateMutation.mutateAsync(certId);
@@ -182,7 +172,7 @@ export default function SertifikatPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Button
-                variant="solid"
+                variant="teal-internity"
                 className="flex items-center gap-2 cursor-pointer"
                 onClick={() => router.push("/dashboard/school/school-certificates/create")}
               >
@@ -192,25 +182,9 @@ export default function SertifikatPage() {
           }
         />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <StatCard
-            title="Total Sertifikat Diterbitkan"
-            value={total}
-            icon={Award}
-          />
-          <StatCard
-            title="Sertifikat Ttd Digital"
-            value={signedCount}
-            icon={ShieldCheck}
-          />
-          <StatCard
-            title="Draf Menunggu Ttd"
-            value={draftCount}
-            icon={CheckCircle2}
-          />
-        </div>
+        
 
-        <div className="bg-white border border-border p-4 rounded-lg shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4 w-full">
+        <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4 w-full">
           <div className="w-full">
             <Select
               value={effectiveYearId}
@@ -248,7 +222,7 @@ export default function SertifikatPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <SchoolCertificatesTableComponent
             certificates={certificates}
             isLoading={isLoadingCerts}

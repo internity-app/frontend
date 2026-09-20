@@ -1,13 +1,12 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useMemo } from "react";
 import PageHeader from "@/components/ui/PageHeader";
-import StatCard from "@/components/ui/StatCard";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useGuardianChildScheduleQuery } from '@/hooks/queries/school/guardiansQueries';
 import { useDashboardQuery } from "@/hooks/queries/global/dashboardQueries";
-import { Calendar as CalendarIcon, Clock, ShieldCheck, AlertTriangle } from "lucide-react";
+import { Calendar as CalendarIcon } from "lucide-react";
 import { ScheduleDay, GuardianDashboardData } from "@/types";
 import { StudentScheduleCalendarView } from "@/components/ui/StudentScheduleCalendarView";
 import GuardianStudentSelectorPills from "@/app/dashboard/guardian/_components/GuardianStudentSelectorPills";
@@ -126,15 +125,6 @@ export default function GuardianSchedulePage() {
     return days;
   }, [scheduleData, selectedMonth, selectedYear]);
 
-  const metrics = useMemo(() => {
-    const totalDays = daysList.length;
-    const workDays = daysList.filter((d) => d.is_working_day && !d.leave_info).length;
-    const holidays = daysList.filter((d) => !d.is_working_day && !d.leave_info).length;
-    const leavesOrOverrides = daysList.filter((d) => d.leave_info || d.override_source).length;
-
-    return { totalDays, workDays, holidays, leavesOrOverrides };
-  }, [daysList]);
-
   return (
     <PermissionGate canAccess={canAccess} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
@@ -154,12 +144,7 @@ export default function GuardianSchedulePage() {
         )}
 
         {/* 4 Stat Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard title="Total Hari Bulan Ini" value={metrics.totalDays} icon={CalendarIcon} variant="primary" />
-          <StatCard title="Hari Kerja Efektif" value={metrics.workDays} icon={ShieldCheck} variant="success" />
-          <StatCard title="Hari Libur / Non-Kerja" value={metrics.holidays} icon={Clock} variant="navy" />
-          <StatCard title="Izin & Override" value={metrics.leavesOrOverrides} icon={AlertTriangle} variant="amber" />
-        </div>
+        
 
         {/* Dedicated Calendar Component */}
         <StudentScheduleCalendarView

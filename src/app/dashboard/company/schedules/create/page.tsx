@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -80,7 +80,7 @@ export default function CreateBranchCalendarOverridePage() {
           icon={Calendar}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm w-full">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm w-full">
           <form noValidate onSubmit={handleSubmit(onFormSubmit)} className="space-y-5">
             <Controller
               name="company_branch_id"
@@ -157,7 +157,7 @@ export default function CreateBranchCalendarOverridePage() {
               )}
             />
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-border">
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button
                 type="button"
                 variant="ghost"
@@ -169,7 +169,7 @@ export default function CreateBranchCalendarOverridePage() {
               <PermissionGate canAccess={canCreate}>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   isLoading={createMutation.isPending}
                   className="gap-2 cursor-pointer"
                 >

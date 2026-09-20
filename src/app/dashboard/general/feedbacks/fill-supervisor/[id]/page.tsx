@@ -106,14 +106,14 @@ export default function FillSupervisorFeedbackDetailPage() {
   if (authLoading || isLoadingFeedback) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 size={28} className="animate-spin text-text-muted" />
+        <Loader2 size={28} className="animate-spin text-slate-500" />
       </div>
     );
   }
 
   if (!activeFeedback) {
     return (
-      <div className="text-center py-24 text-text-muted text-sm">
+      <div className="text-center py-24 text-slate-500 text-sm">
         Formulir feedback tidak ditemukan atau telah dinonaktifkan.
       </div>
     );
@@ -130,8 +130,8 @@ export default function FillSupervisorFeedbackDetailPage() {
         />
 
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div className="bg-white border border-border rounded-lg p-6 shadow-xs space-y-4">
-            <h2 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3 flex items-center gap-2">
+          <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-xs space-y-4">
+            <h2 className="text-sm font-bold text-navy-internity uppercase tracking-wider border-b border-slate-200 pb-3 flex items-center gap-2">
               <UserIcon size={16} />
               Pilih Siswa PKL Binaan
             </h2>
@@ -146,10 +146,10 @@ export default function FillSupervisorFeedbackDetailPage() {
               fetchOptions={fetchPlacementsOptions}
             />
             {errors.internship_placement_id && (
-              <p className="text-xs text-danger font-medium">{errors.internship_placement_id.message}</p>
+              <p className="text-xs text-red-600 font-medium">{errors.internship_placement_id.message}</p>
             )}
             {selectedPlacementId && (
-              <div className="flex items-center gap-2 text-sm text-text-muted">
+              <div className="flex items-center gap-2 text-sm text-slate-500">
                 <Badge variant="success">Aktif</Badge>
                 <span>{placementLabel.split(" — ")[0]}</span>
                 <span>—</span>
@@ -160,19 +160,19 @@ export default function FillSupervisorFeedbackDetailPage() {
           </div>
 
           {activeFeedback?.is_submitted && (
-            <div className="p-4 bg-blue/10 border border-blue/20 rounded-lg flex items-center gap-3 text-blue text-sm font-medium">
-              <CheckCircle2 size={18} className="shrink-0 text-blue" />
+            <div className="p-4 bg-blue-700/10 border border-blue-700/20 rounded-lg flex items-center gap-3 text-blue-700 text-sm font-medium">
+              <CheckCircle2 size={18} className="shrink-0 text-blue-700" />
               <span>Anda telah mengisi dan mengirim feedback ini untuk siswa yang dipilih. Formulir ini dalam mode hanya-baca (tidak dapat diubah kembali).</span>
             </div>
           )}
 
           <div className="space-y-4">
             {(activeFeedback.questions || []).map((q: FeedbackQuestion, idx: number) => (
-              <div key={q.id} className="bg-white border border-border rounded-lg p-5 shadow-xs space-y-4">
-                <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
-                  <label className="text-sm font-bold text-navy">
+              <div key={q.id} className="bg-white border border-slate-200 rounded-lg p-5 shadow-xs space-y-4">
+                <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+                  <label className="text-sm font-bold text-navy-internity">
                     {idx + 1}. {q.question}
-                    {q.is_required && <span className="text-danger ml-1">*</span>}
+                    {q.is_required && <span className="text-red-600 ml-1">*</span>}
                   </label>
                   <Badge variant="warning">
                     {q.question_type === "Options"
@@ -222,7 +222,7 @@ export default function FillSupervisorFeedbackDetailPage() {
             ))}
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
             <Button
               type="button"
               variant="outline"

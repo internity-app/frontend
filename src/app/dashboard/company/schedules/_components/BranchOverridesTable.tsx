@@ -25,20 +25,20 @@ export function BranchOverridesTable({
 }: Props) {
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center p-8 bg-white border border-border rounded-lg shadow-sm">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal"></div>
+      <div className="flex justify-center items-center p-8 bg-white border border-slate-200 rounded-lg shadow-sm">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-internity"></div>
       </div>
     );
   }
 
   if (data.length === 0) {
     return (
-      <div className="bg-white border border-border rounded-lg p-10 flex flex-col items-center justify-center text-center shadow-sm">
-        <div className="bg-bg p-4 rounded-full mb-4">
-          <CalendarX2 className="text-text-muted" size={32} />
+      <div className="bg-white border border-slate-200 rounded-lg p-10 flex flex-col items-center justify-center text-center shadow-sm">
+        <div className="bg-slate-50 p-4 rounded-full mb-4">
+          <CalendarX2 className="text-slate-500" size={32} />
         </div>
-        <p className="text-navy font-bold mb-1">Belum ada pengecualian jadwal</p>
-        <p className="text-sm text-text-muted">
+        <p className="text-navy-internity font-bold mb-1">Belum ada pengecualian jadwal</p>
+        <p className="text-sm text-slate-500">
           Tambahkan libur atau hari kerja khusus untuk cabang perusahaan.
         </p>
       </div>
@@ -46,7 +46,7 @@ export function BranchOverridesTable({
   }
 
   return (
-    <div className="bg-white rounded-lg border border-border shadow-sm overflow-hidden">
+    <div className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
       <Table>
         <TableHeader className="w-auto">
           <TableRow>
@@ -62,8 +62,8 @@ export function BranchOverridesTable({
         <TableBody>
           {data.map((item, idx) => (
             <TableRow key={item.id}>
-              <TableCell className="text-center text-text-muted font-mono">{idx + 1}</TableCell>
-              <TableCell className="font-medium text-navy">{item.branch_name}</TableCell>
+              <TableCell className="text-center text-slate-500 font-mono">{idx + 1}</TableCell>
+              <TableCell className="font-medium text-navy-internity">{item.branch_name}</TableCell>
               <TableCell className="font-mono text-xs">{formatDateWithDay(item.start_date)}</TableCell>
               <TableCell className="font-mono text-xs">{formatDateWithDay(item.end_date)}</TableCell>
               <TableCell>
@@ -71,7 +71,7 @@ export function BranchOverridesTable({
                   {item.override_type === "Holiday" ? "Libur" : "Hari Kerja"}
                 </Badge>
               </TableCell>
-              <TableCell className="max-w-50 truncate text-text-muted" title={item.notes || "-"}>
+              <TableCell className="max-w-50 truncate text-slate-500" title={item.notes || "-"}>
                 {item.notes || "-"}
               </TableCell>
               {(canUpdate || canDelete) && (
@@ -79,7 +79,7 @@ export function BranchOverridesTable({
                   <div className="flex justify-end gap-1">
                     {canUpdate && (
                       <Button variant="outline" size="icon-sm" onClick={() => onEdit(item)} title="Edit Pengecualian">
-                        <Edit2 size={13} className="text-amber" />
+                        <Edit2 size={13} className="text-amber-500" />
                       </Button>
                     )}
                     {canDelete && (

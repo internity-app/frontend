@@ -159,16 +159,16 @@ export default function CompanyShiftsPage() {
   if (isSchoolManagement && !companyId) {
     return (
       <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-500 shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <h3 className="text-base font-bold text-navy">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
-            <p className="text-sm text-text-muted leading-relaxed">
+            <h3 className="text-base font-bold text-navy-internity">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-slate-500 leading-relaxed">
               Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">
               <Button
-                variant="solid"
+                variant="teal-internity"
                 size="sm"
                 onClick={() => router.push("/dashboard/school/companies")}
               >
@@ -184,11 +184,11 @@ export default function CompanyShiftsPage() {
   if (isCompanyRole && !linkedCompanyId && !authLoading) {
     return (
       <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-500 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-navy">Profil Perusahaan Belum Terhubung</h3>
-            <p className="text-sm text-text-muted leading-relaxed">
+            <h3 className="text-base font-bold text-navy-internity">Profil Perusahaan Belum Terhubung</h3>
+            <p className="text-sm text-slate-500 leading-relaxed">
               Akun Anda belum terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi Admin Sekolah untuk menautkan akun Anda ke instansi perusahaan.
             </p>
           </div>
@@ -215,7 +215,7 @@ export default function CompanyShiftsPage() {
         )}
 
         {branches.length === 0 && !isBranchesLoading && (
-          <div className="rounded-lg border border-warning/30 bg-warning/10 p-4 text-warning text-sm font-semibold">
+          <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-amber-500 text-sm font-semibold">
             Belum ada kantor cabang terdaftar untuk perusahaan ini. Anda harus mendaftarkan kantor cabang terlebih dahulu sebelum dapat mengkonfigurasi shift kerja.
           </div>
         )}
@@ -240,7 +240,7 @@ export default function CompanyShiftsPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Button
-                variant="solid"
+                variant="teal-internity"
                 size="md"
                 onClick={() => router.push(isSchoolManagement ? `/dashboard/company/shifts/create?company_id=${companyId}` : "/dashboard/company/shifts/create")}
                 className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
@@ -252,7 +252,7 @@ export default function CompanyShiftsPage() {
           }
         />
 
-        <div className="rounded-lg border border-border bg-white p-5 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="w-full">
               <SearchInput
@@ -280,7 +280,7 @@ export default function CompanyShiftsPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <ShiftsTableComponent
             shifts={shiftsList}
             isLoading={isShiftsLoading}
@@ -315,33 +315,33 @@ export default function CompanyShiftsPage() {
             size="md"
           >
             {isShiftDetailLoading ? (
-              <div className="flex flex-col items-center justify-center py-12 text-text-muted gap-2">
-                <RefreshCw size={24} className="animate-spin text-teal" />
+              <div className="flex flex-col items-center justify-center py-12 text-slate-500 gap-2">
+                <RefreshCw size={24} className="animate-spin text-teal-internity" />
                 <span className="text-xs font-medium">Memuat detail shift...</span>
               </div>
             ) : shiftDetail ? (
-              <div className="space-y-4 text-sm text-navy">
+              <div className="space-y-4 text-sm text-navy-internity">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Nama Shift</span>
-                    <span className="text-navy font-bold text-base block">{shiftDetail.name}</span>
+                    <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider block">Nama Shift</span>
+                    <span className="text-navy-internity font-bold text-base block">{shiftDetail.name}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Kantor Cabang</span>
-                    <span className="text-navy block">{getBranchName(shiftDetail.company_branch_id)}</span>
+                    <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider block">Kantor Cabang</span>
+                    <span className="text-navy-internity block">{getBranchName(shiftDetail.company_branch_id)}</span>
                   </div>
                 </div>
 
-                <div className="border-t border-border pt-3 grid grid-cols-2 gap-4">
+                <div className="border-t border-slate-200 pt-3 grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Jam Masuk Resmi</span>
-                    <span className="text-navy font-mono font-semibold block">
+                    <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider block">Jam Masuk Resmi</span>
+                    <span className="text-navy-internity font-mono font-semibold block">
                       {formatTime(shiftDetail.work_start_time)}
                     </span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Jam Pulang Resmi</span>
-                    <span className="text-navy font-mono font-semibold block">
+                    <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider block">Jam Pulang Resmi</span>
+                    <span className="text-navy-internity font-mono font-semibold block">
                       {formatTime(shiftDetail.work_end_time)}
                     </span>
                   </div>
@@ -349,17 +349,17 @@ export default function CompanyShiftsPage() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Batas Toleransi Terlambat</span>
-                    <span className="text-warning font-bold font-mono block">{formatTime(shiftDetail.late_after)}</span>
+                    <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider block">Batas Toleransi Terlambat</span>
+                    <span className="text-amber-500 font-bold font-mono block">{formatTime(shiftDetail.late_after)}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Status Keaktifan</span>
+                    <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider block">Status Keaktifan</span>
                     <Badge variant={shiftDetail.is_active ? "success" : "neutral"}>{shiftDetail.is_active ? "Aktif" : "Non-aktif"}</Badge>
                   </div>
                 </div>
 
-                <div className="border-t border-border pt-3 space-y-1">
-                  <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Hari Kerja Aktif</span>
+                <div className="border-t border-slate-200 pt-3 space-y-1">
+                  <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider block">Hari Kerja Aktif</span>
                   <div className="grid grid-cols-7 gap-1 mt-1 text-center font-bold">
                     {["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((day, idx) => {
                       const keys = ["is_monday", "is_tuesday", "is_wednesday", "is_thursday", "is_friday", "is_saturday", "is_sunday"];
@@ -369,8 +369,8 @@ export default function CompanyShiftsPage() {
                           key={day}
                           className={`rounded py-1 text-sm border ${
                             isActive
-                              ? "bg-teal/10 text-teal border-teal/20"
-                              : "bg-bg text-text-muted border-border"
+                              ? "bg-teal-internity/10 text-teal-internity border-teal-internity/20"
+                              : "bg-slate-50 text-slate-500 border-slate-200"
                           }`}
                         >
                           {day}
@@ -381,7 +381,7 @@ export default function CompanyShiftsPage() {
                 </div>
               </div>
             ) : (
-              <div className="py-8 text-center text-sm text-text-muted">Data shift tidak ditemukan.</div>
+              <div className="py-8 text-center text-sm text-slate-500">Data shift tidak ditemukan.</div>
             )}
           </Modal>
         )}

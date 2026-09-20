@@ -136,7 +136,7 @@ export default function CompanyAttendanceReportPage() {
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
-              <label className="text-xs font-semibold text-text-muted mb-1 block">Tahun Ajaran</label>
+              <label className="text-xs font-semibold text-slate-500 mb-1 block">Tahun Ajaran</label>
               <Select
                 value={effectiveYearId}
                 onChange={(e) => handleYearChange(e.target.value)}
@@ -146,7 +146,7 @@ export default function CompanyAttendanceReportPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-text-muted mb-1 block">Periode PKL</label>
+              <label className="text-xs font-semibold text-slate-500 mb-1 block">Periode PKL</label>
               <Select
                 value={effectivePeriodId}
                 onChange={(e) => setSelectedPeriodId(e.target.value)}
@@ -156,7 +156,7 @@ export default function CompanyAttendanceReportPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-text-muted mb-1 block">Dari Tanggal</label>
+              <label className="text-xs font-semibold text-slate-500 mb-1 block">Dari Tanggal</label>
               <Input
                 type="date"
                 value={startDate}
@@ -165,7 +165,7 @@ export default function CompanyAttendanceReportPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-text-muted mb-1 block">Sampai Tanggal</label>
+              <label className="text-xs font-semibold text-slate-500 mb-1 block">Sampai Tanggal</label>
               <Input
                 type="date"
                 value={endDate}
@@ -184,7 +184,7 @@ export default function CompanyAttendanceReportPage() {
         </FilterContainer>
 
         {/* Table Card */}
-        <div className="overflow-hidden border border-border rounded-sm bg-white shadow-sm">
+        <div className="overflow-hidden border border-slate-200 rounded-sm bg-white shadow-sm">
           <Table>
             <TableHeader className="w-auto">
               <TableRow>
@@ -202,22 +202,22 @@ export default function CompanyAttendanceReportPage() {
             <TableBody>
               {isLoadingReports ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-10 text-xs text-text-muted">
+                  <TableCell colSpan={9} className="text-center py-10 text-xs text-slate-500">
                     <div className="flex items-center justify-center gap-2">
-                      <RefreshCw size={16} className="animate-spin text-teal" />
+                      <RefreshCw size={16} className="animate-spin text-teal-internity" />
                       <span>Memuat data laporan kehadiran...</span>
                     </div>
                   </TableCell>
                 </TableRow>
               ) : reportsError ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-8 text-danger text-xs font-medium">
+                  <TableCell colSpan={9} className="text-center py-8 text-red-600 text-xs font-medium">
                     Gagal memuat data laporan. Pastikan akun memiliki izin akses.
                   </TableCell>
                 </TableRow>
               ) : reports.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-10 text-text-muted text-xs">
+                  <TableCell colSpan={9} className="text-center py-10 text-slate-500 text-xs">
                     Tidak ada data laporan kehadiran siswa untuk filter yang dipilih.
                   </TableCell>
                 </TableRow>
@@ -235,16 +235,16 @@ export default function CompanyAttendanceReportPage() {
                   const totalHadir = Number(summary.present || 0) + Number(summary.late || 0);
 
                   return (
-                    <TableRow key={row.id || row.student_id || index} className="hover:bg-bg/50">
-                      <TableCell className="text-center text-xs text-text-muted font-mono">
+                    <TableRow key={row.id || row.student_id || index} className="hover:bg-slate-50/50">
+                      <TableCell className="text-center text-xs text-slate-500 font-mono">
                         {(page - 1) * perPage + index + 1}
                       </TableCell>
                       <TableCell>
                         <div className="space-y-0.5">
-                          <p className="text-xs font-bold text-navy">{row.student_name || "Siswa PKL"}</p>
-                          <p className="text-[11px] text-text-muted font-mono">NIS: {row.nis || "-"}</p>
-                          {row.class_name && <p className="text-[11px] text-text-muted">Kelas: {row.class_name}</p>}
-                          {row.major_name && <p className="text-[11px] text-text-muted">Jurusan: {row.major_name}</p>}
+                          <p className="text-xs font-bold text-navy-internity">{row.student_name || "Siswa PKL"}</p>
+                          <p className="text-[11px] text-slate-500 font-mono">NIS: {row.nis || "-"}</p>
+                          {row.class_name && <p className="text-[11px] text-slate-500">Kelas: {row.class_name}</p>}
+                          {row.major_name && <p className="text-[11px] text-slate-500">Jurusan: {row.major_name}</p>}
                         </div>
                       </TableCell>
                       <TableCell className="text-center">
@@ -258,7 +258,7 @@ export default function CompanyAttendanceReportPage() {
                         </span>
                       </TableCell>
                       <TableCell className="text-center">
-                        <span className="inline-block px-2 py-0.5 rounded-sm bg-blue-50 text-blue font-bold text-xs border border-blue/20">
+                        <span className="inline-block px-2 py-0.5 rounded-sm bg-blue-50 text-blue-700 font-bold text-xs border border-blue-700/20">
                           {summary.sick ?? 0}
                         </span>
                       </TableCell>
@@ -273,12 +273,12 @@ export default function CompanyAttendanceReportPage() {
                         </span>
                       </TableCell>
                       <TableCell className="text-center">
-                        <span className="inline-block px-2 py-0.5 rounded-sm bg-rose-50 text-danger font-bold text-xs border border-rose-200">
+                        <span className="inline-block px-2 py-0.5 rounded-sm bg-rose-50 text-red-600 font-bold text-xs border border-rose-200">
                           {summary.alfa ?? 0}
                         </span>
                       </TableCell>
                       <TableCell className="text-center">
-                        <span className="font-bold text-xs text-navy font-mono">
+                        <span className="font-bold text-xs text-navy-internity font-mono">
                           {totalHadir} hari
                         </span>
                       </TableCell>

@@ -1,4 +1,4 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -41,7 +41,7 @@ export default function UserDetailModal({ userId, onClose }: UserDetailModalProp
     return (
       <Modal isOpen={!!userId} onClose={onClose} title="Detail Pengguna Sistem" size="md">
         <div className="flex items-center justify-center p-8">
-          <Loader2 className="animate-spin text-teal h-8 w-8" />
+          <Loader2 className="animate-spin text-teal-internity h-8 w-8" />
         </div>
       </Modal>
     );
@@ -64,31 +64,31 @@ export default function UserDetailModal({ userId, onClose }: UserDetailModalProp
       size="md"
     >
       <div className="space-y-4">
-        <div className="flex items-center gap-4 border-b border-border pb-4">
+        <div className="flex items-center gap-4 border-b border-slate-200 pb-4">
           {user.avatar ? (
-            <Image src={user.avatar} alt={user.full_name} unoptimized width={64} height={64} className="h-16 w-16 rounded-full border border-border object-cover" />
+            <Image src={user.avatar} alt={user.full_name} unoptimized width={64} height={64} className="h-16 w-16 rounded-full border border-slate-200 object-cover" />
           ) : (
-            <div className="h-16 w-16 rounded-full bg-bg border border-border text-navy flex items-center justify-center font-bold text-lg select-none">
+            <div className="h-16 w-16 rounded-full bg-slate-50 border border-slate-200 text-navy-internity flex items-center justify-center font-bold text-lg select-none">
               {getInitials(user.full_name)}
             </div>
           )}
           <div>
-            <h3 className="text-lg font-bold text-navy">{user.full_name}</h3>
-            <span className="text-sm text-text-muted font-mono">@{user.username}</span>
+            <h3 className="text-lg font-bold text-navy-internity">{user.full_name}</h3>
+            <span className="text-sm text-slate-500 font-mono">@{user.username}</span>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-y-3.5 gap-x-4 text-sm">
           <div>
-            <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Email</span>
-            <span className="font-semibold text-navy font-mono truncate block" title={user.email}>{user.email}</span>
+            <span className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Email</span>
+            <span className="font-semibold text-navy-internity font-mono truncate block" title={user.email}>{user.email}</span>
           </div>
           <div>
-            <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Nomor Telepon</span>
-            <span className="font-semibold text-navy">{user.phone_number || "-"}</span>
+            <span className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Nomor Telepon</span>
+            <span className="font-semibold text-navy-internity">{user.phone_number || "-"}</span>
           </div>
           <div>
-            <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Status Akun</span>
+            <span className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Status Akun</span>
             <span className="mt-0.5 block">
               {user.is_active ? (
                 <Badge variant="success">Aktif</Badge>
@@ -98,7 +98,7 @@ export default function UserDetailModal({ userId, onClose }: UserDetailModalProp
             </span>
           </div>
           <div className="col-span-2">
-            <span className="block text-xs font-bold text-text-muted uppercase tracking-wider">Daftar Peran (Roles)</span>
+            <span className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Daftar Peran (Roles)</span>
             <div className="flex flex-wrap gap-1 mt-1">
               {user.roles?.map((rObj) => {
                 const rName = typeof rObj === "string" ? rObj : rObj.name;
@@ -112,7 +112,7 @@ export default function UserDetailModal({ userId, onClose }: UserDetailModalProp
           </div>
         </div>
 
-        <div className="pt-4 border-t border-border flex justify-end">
+        <div className="pt-4 border-t border-slate-200 flex justify-end">
           <Button
             type="button"
             variant="outline"

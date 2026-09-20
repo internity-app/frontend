@@ -113,7 +113,7 @@ export default function SchoolAssessmentTemplatesPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Button
-                variant="solid"
+                variant="teal-internity"
                 onClick={() => router.push("/dashboard/school/assessment-templates/create")}
                 className="flex items-center gap-1.5 shrink-0"
               >
@@ -124,7 +124,7 @@ export default function SchoolAssessmentTemplatesPage() {
           }
         />
 
-        <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
+        <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <SearchInput
               placeholder="Cari nama rubrik atau kriteria..."
@@ -148,7 +148,7 @@ export default function SchoolAssessmentTemplatesPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <SchoolTemplatesTableComponent
             templates={templatesList}
             isLoading={isLoading}

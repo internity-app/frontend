@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import dynamic from "next/dynamic";
 
 import { useEffect, useState, useMemo } from "react";
@@ -8,9 +8,8 @@ import { AuditLog, LoginHistory, QueryParams } from "@/types";
 import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
-import StatCard from "@/components/ui/StatCard";
 import Button from "@/components/ui/Button";
-import { ClipboardList, RefreshCw, Server, UserCheck, Activity } from "lucide-react";
+import { ClipboardList, RefreshCw, Server, UserCheck } from "lucide-react";
 const AuditLogDetailModal = dynamic(() => import("./_components/AuditLogDetailModal"), { ssr: false });
 const LoginHistoryDetailModal = dynamic(() => import("./_components/LoginHistoryDetailModal"), { ssr: false });
 import AuditLogTable from "./_components/AuditLogTable";
@@ -107,7 +106,6 @@ export default function AuditLogsPage() {
   };
 
   const isLoading = activeTab === "audit" ? isAuditLoading : isLoginLoading;
-  const currentTotal = activeTab === "audit" ? auditPagination.total : loginPagination.total;
 
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
@@ -118,13 +116,11 @@ export default function AuditLogsPage() {
           icon={ClipboardList}
         />
 
-        <div className="grid grid-cols-1 gap-4">
-          <StatCard title="Total Jejak Log" value={`${currentTotal} Logs`} icon={Activity} />
-        </div>
+        
 
-        <div className="flex border-b border-border bg-white rounded-lg p-1.5 shadow-2xs gap-1">
+        <div className="flex border-b border-slate-200 bg-white rounded-lg p-1.5 shadow-2xs gap-1">
           <Button
-            variant={activeTab === "audit" ? "solid" : "ghost"}
+            variant={activeTab === "audit" ? "teal-internity" : "ghost"}
             onClick={() => {
               setActiveTab("audit");
               setSearchValue("");
@@ -135,7 +131,7 @@ export default function AuditLogsPage() {
             Jejak Audit Database
           </Button>
           <Button
-            variant={activeTab === "login" ? "solid" : "ghost"}
+            variant={activeTab === "login" ? "teal-internity" : "ghost"}
             onClick={() => {
               setActiveTab("login");
               setSearchValue("");
@@ -147,7 +143,7 @@ export default function AuditLogsPage() {
           </Button>
         </div>
 
-        <div className="flex flex-col md:flex-row gap-3 items-center justify-between bg-white border border-border p-4 rounded-lg shadow-2xs">
+        <div className="flex flex-col md:flex-row gap-3 items-center justify-between bg-white border border-slate-200 p-4 rounded-lg shadow-2xs">
           <div className="w-full md:flex-1">
             <SearchInput
               placeholder={

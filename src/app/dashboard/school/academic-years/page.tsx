@@ -163,9 +163,9 @@ export default function AcademicYearPage() {
           <StatCard title="Total Tahun Ajaran" value={`${yearsPagination.total} Angkatan`} icon={Calendar} />
         </div>
 
-        <div className="bg-white p-1 rounded-lg border border-border flex max-w-md w-full shadow-sm gap-1">
+        <div className="bg-white p-1 rounded-lg border border-slate-200 flex max-w-md w-full shadow-sm gap-1">
           <Button
-            variant={activeTab === "year" ? "solid" : "ghost"}
+            variant={activeTab === "year" ? "teal-internity" : "ghost"}
             className="flex-1 py-2 text-xs md:text-sm font-bold rounded-md flex items-center justify-center gap-2 cursor-pointer"
             onClick={() => setActiveTab("year")}
           >
@@ -173,7 +173,7 @@ export default function AcademicYearPage() {
             1. Tahun Ajaran
           </Button>
           <Button
-            variant={activeTab === "period" ? "solid" : "ghost"}
+            variant={activeTab === "period" ? "teal-internity" : "ghost"}
             className="flex-1 py-2 text-xs md:text-sm font-bold rounded-md flex items-center justify-center gap-2 cursor-pointer"
             onClick={() => setActiveTab("period")}
           >
@@ -184,8 +184,8 @@ export default function AcademicYearPage() {
 
         {activeTab === "year" && (
           <>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-border p-4 rounded-lg shadow-sm">
-              <h3 className="text-xs font-bold text-navy uppercase tracking-wider">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
+              <h3 className="text-xs font-bold text-navy-internity uppercase tracking-wider">
                 Daftar Tahun Ajaran
               </h3>
 
@@ -200,7 +200,7 @@ export default function AcademicYearPage() {
 
                 <PermissionGate canAccess={canCreate}>
                   <Button
-                    variant="solid"
+                    variant="teal-internity"
                     onClick={handleOpenYearCreate}
                     className="flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
                   >
@@ -211,7 +211,7 @@ export default function AcademicYearPage() {
               </div>
             </div>
 
-            <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+            <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
               <AcademicYearTable
                 years={academicYears}
                 isLoading={isYearsLoading}
@@ -238,8 +238,8 @@ export default function AcademicYearPage() {
 
         {activeTab === "period" && (
           <>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-border p-4 rounded-lg shadow-sm">
-              <h3 className="text-xs font-bold text-navy uppercase tracking-wider">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
+              <h3 className="text-xs font-bold text-navy-internity uppercase tracking-wider">
                 Daftar Periode PKL
               </h3>
 
@@ -254,7 +254,7 @@ export default function AcademicYearPage() {
 
                 <PermissionGate canAccess={canCreate}>
                   <Button
-                    variant="solid"
+                    variant="teal-internity"
                     onClick={() => router.push("/dashboard/school/academic-years/period/create")}
                     className="flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
                   >
@@ -265,7 +265,7 @@ export default function AcademicYearPage() {
               </div>
             </div>
 
-            <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+            <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
               <InternshipPeriodTable
                 periods={internshipPeriods}
                 isLoading={isPeriodsLoading}

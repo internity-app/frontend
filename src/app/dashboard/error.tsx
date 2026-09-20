@@ -28,7 +28,7 @@ export default function DashboardError({
         <Button onClick={() => window.location.reload()} variant="outline">
           Muat Ulang Layar
         </Button>
-        <Button onClick={() => reset()} variant="solid">
+        <Button onClick={() => reset()} variant="teal-internity">
           Coba Lagi
         </Button>
       </div>

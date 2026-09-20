@@ -86,8 +86,8 @@ export default function EditPeriodPage({ params }: { params: Promise<{ id: strin
 
   if (isLoading) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-text-muted">
-        <RefreshCw size={24} className="text-teal animate-spin" />
+      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-slate-500">
+        <RefreshCw size={24} className="text-teal-internity animate-spin" />
         <span className="text-xs font-medium">Memuat data periode PKL...</span>
       </div>
     );
@@ -103,7 +103,7 @@ export default function EditPeriodPage({ params }: { params: Promise<{ id: strin
           icon={Clock}
         />
 
-        <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <Select
               label="Tahun Ajaran *"
@@ -150,12 +150,12 @@ export default function EditPeriodPage({ params }: { params: Promise<{ id: strin
                 checked={watchedIsActive}
                 onChange={(e) => setValue("is_active", e.target.checked)}
               />
-              <p className="text-xs text-text-muted font-medium leading-relaxed">
+              <p className="text-xs text-slate-500 font-medium leading-relaxed">
                 * Menyetel ini sebagai aktif akan otomatis menonaktifkan periode aktif lainnya saat ini di database.
               </p>
             </div>
 
-            <div className="flex gap-2 pt-4 border-t border-border justify-end">
+            <div className="flex gap-2 pt-4 border-t border-slate-200 justify-end">
               <Button
                 type="button"
                 variant="ghost"
@@ -168,7 +168,7 @@ export default function EditPeriodPage({ params }: { params: Promise<{ id: strin
               <PermissionGate canAccess={canUpdate}>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   isLoading={updateInternshipPeriodMutation.isPending}
                   className="flex justify-center items-center gap-1.5 cursor-pointer"
                 >

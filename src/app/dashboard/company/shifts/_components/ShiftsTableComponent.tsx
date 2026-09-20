@@ -53,44 +53,44 @@ export function ShiftsTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={8} className="text-center py-10 text-text-muted italic">
+            <TableCell colSpan={8} className="text-center py-10 text-slate-500 italic">
               Memuat data shift kerja...
             </TableCell>
           </TableRow>
         ) : error ? (
           <TableRow>
-            <TableCell colSpan={8} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={8} className="text-center py-8 text-red-600 text-xs font-medium">
               {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : shifts.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={8} className="text-center py-10 text-text-muted italic">
+            <TableCell colSpan={8} className="text-center py-10 text-slate-500 italic">
               Belum ada data shift kerja dikonfigurasi.
             </TableCell>
           </TableRow>
         ) : (
           shifts.map((shift: WorkSchedule) => (
             <TableRow key={shift.id}>
-              <TableCell className="font-bold text-navy">
+              <TableCell className="font-bold text-navy-internity">
                 <div className="flex items-center gap-2">
-                  <div className="p-1 rounded bg-teal/10 text-teal shrink-0">
+                  <div className="p-1 rounded bg-teal-internity/10 text-teal-internity shrink-0">
                     <Clock size={16} />
                   </div>
                   <span>{shift.name}</span>
                 </div>
               </TableCell>
-              <TableCell className="text-text-muted">{getBranchName(shift.company_branch_id)}</TableCell>
-              <TableCell className="font-mono text-navy text-xs font-semibold">
+              <TableCell className="text-slate-500">{getBranchName(shift.company_branch_id)}</TableCell>
+              <TableCell className="font-mono text-navy-internity text-xs font-semibold">
                 {formatTime(shift.work_start_time)}
               </TableCell>
-              <TableCell className="font-mono text-navy text-xs font-semibold">
+              <TableCell className="font-mono text-navy-internity text-xs font-semibold">
                 {formatTime(shift.work_end_time)}
               </TableCell>
-              <TableCell className="font-mono text-warning font-bold text-xs">
+              <TableCell className="font-mono text-amber-500 font-bold text-xs">
                 {formatTime(shift.late_after)}
               </TableCell>
-              <TableCell className="text-text-muted text-xs">{getActiveDaysLabel(shift)}</TableCell>
+              <TableCell className="text-slate-500 text-xs">{getActiveDaysLabel(shift)}</TableCell>
               <TableCell>
                 <Badge variant={shift.is_active ? "success" : "neutral"}>
                   {shift.is_active ? "Aktif" : "Non-aktif"}
@@ -104,7 +104,7 @@ export function ShiftsTableComponent({
                     onClick={() => onDetail(shift)}
                     title="Detail Shift"
                   >
-                    <Eye size={14} className="text-blue" />
+                    <Eye size={14} className="text-blue-700" />
                   </Button>
                   <PermissionGate canAccess={canUpdate}>
                     <Button
@@ -113,7 +113,7 @@ export function ShiftsTableComponent({
                       onClick={() => onEdit(shift.id)}
                       title="Edit Shift Kerja"
                     >
-                      <Edit2 size={13} className="text-amber" />
+                      <Edit2 size={13} className="text-amber-500" />
                     </Button>
                   </PermissionGate>
                   <PermissionGate canAccess={canDelete}>

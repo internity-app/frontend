@@ -35,7 +35,7 @@ export default function FillIndustryFeedbackListPage() {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 size={28} className="animate-spin text-text-muted" />
+        <Loader2 size={28} className="animate-spin text-slate-500" />
       </div>
     );
   }
@@ -52,25 +52,25 @@ export default function FillIndustryFeedbackListPage() {
       <SearchInput placeholder="Cari feedback..." value={searchFeedback} onChange={setSearchFeedback} />
 
       {isLoadingFeedbacks ? (
-        <div className="flex flex-col items-center justify-center py-24 text-text-muted gap-2">
+        <div className="flex flex-col items-center justify-center py-24 text-slate-500 gap-2">
           <Loader2 size={24} className="animate-spin" />
           <span className="text-sm">Memuat feedback...</span>
         </div>
       ) : filteredFeedbacks.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-24 text-text-muted gap-3 bg-white border border-border rounded-lg p-8 shadow-xs">
-          <ClipboardList size={48} className="text-text-muted" />
-          <p className="text-base font-bold text-navy">Belum ada feedback aktif</p>
-          <p className="text-xs text-text-muted max-w-sm text-center">Saat ini belum ada formulir feedback industri yang berstatus aktif untuk diisi.</p>
+        <div className="flex flex-col items-center justify-center py-24 text-slate-500 gap-3 bg-white border border-slate-200 rounded-lg p-8 shadow-xs">
+          <ClipboardList size={48} className="text-slate-500" />
+          <p className="text-base font-bold text-navy-internity">Belum ada feedback aktif</p>
+          <p className="text-xs text-slate-500 max-w-sm text-center">Saat ini belum ada formulir feedback industri yang berstatus aktif untuk diisi.</p>
         </div>
       ) : (
         <div className="space-y-3">
           {filteredFeedbacks.map((fb) => (
-            <div key={fb.id} className="bg-white border border-border rounded-lg p-5 shadow-xs flex items-center justify-between gap-4 hover:border-border transition">
+            <div key={fb.id} className="bg-white border border-slate-200 rounded-lg p-5 shadow-xs flex items-center justify-between gap-4 hover:border-slate-200 transition">
               <div className="min-w-0 flex-1">
-                <h3 className="font-bold text-navy text-base">{fb.title}</h3>
-                <p className="text-xs text-text-muted mt-1">{fb.questions?.length || 0} Pertanyaan Evaluasi</p>
+                <h3 className="font-bold text-navy-internity text-base">{fb.title}</h3>
+                <p className="text-xs text-slate-500 mt-1">{fb.questions?.length || 0} Pertanyaan Evaluasi</p>
               </div>
-              <Button variant="solid" size="sm" onClick={() => router.push(`/dashboard/general/feedbacks/fill-industry/${fb.id}`)}>
+              <Button variant="teal-internity" size="sm" onClick={() => router.push(`/dashboard/general/feedbacks/fill-industry/${fb.id}`)}>
                 Isi Sekarang
               </Button>
             </div>

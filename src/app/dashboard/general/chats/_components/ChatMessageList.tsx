@@ -110,7 +110,7 @@ export default function ChatMessageList({
   }, [messages.length, isLoading]);
 
   return (
-    <div className="relative flex-1 h-full min-h-0 bg-bg/20">
+    <div className="relative flex-1 h-full min-h-0 bg-slate-50/20">
       <div
         ref={scrollContainerRef}
         onScroll={handleScroll}
@@ -133,10 +133,10 @@ export default function ChatMessageList({
           </div>
         ) : messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center py-12">
-            <div className="w-12 h-12 rounded-full bg-white shadow-xs border border-border flex items-center justify-center text-muted mb-2">
+            <div className="w-12 h-12 rounded-full bg-white shadow-xs border border-slate-200 flex items-center justify-center text-slate-500 mb-2">
               <MessageSquare size={22} />
             </div>
-            <p className="text-sm font-semibold text-navy">Belum ada pesan</p>
+            <p className="text-sm font-semibold text-navy-internity">Belum ada pesan</p>
             <p className="text-xs text-muted max-w-xs mt-1">
               Kirim sapaan atau pesan pertama untuk memulai percakapan ini.
             </p>
@@ -147,7 +147,7 @@ export default function ChatMessageList({
               <div key={groupIdx} className="space-y-2">
                 {/* Date Divider */}
                 <div className="flex items-center justify-center my-3">
-                  <span className="px-3 py-1 rounded-full bg-white text-muted text-[11px] font-medium border border-border shadow-xs select-none">
+                  <span className="px-3 py-1 rounded-full bg-white text-muted text-[11px] font-medium border border-slate-200 shadow-xs select-none">
                     {group.date}
                   </span>
                 </div>
@@ -180,7 +180,7 @@ export default function ChatMessageList({
         <button
           type="button"
           onClick={() => scrollToBottom("smooth")}
-          className="absolute bottom-4 right-4 z-10 w-9 h-9 rounded-full bg-white text-navy border border-border shadow-md flex items-center justify-center hover:bg-bg hover:text-teal transition-all animate-fade-in"
+          className="absolute bottom-4 right-4 z-10 w-9 h-9 rounded-full bg-white text-navy-internity border border-slate-200 shadow-md flex items-center justify-center hover:bg-slate-50 hover:text-teal-internity transition-all animate-fade-in"
           title="Ke pesan terbaru"
         >
           <ArrowDown size={16} />

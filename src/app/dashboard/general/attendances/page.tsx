@@ -260,7 +260,7 @@ export default function AttendancesPage() {
           action={
             canManual ? (
               <Button
-                variant="solid"
+                variant="teal-internity"
                 size="sm"
                 onClick={() => setIsManualModalOpen(true)}
               >
@@ -277,7 +277,7 @@ export default function AttendancesPage() {
             title="Total Presensi"
             value={metrics.total}
             icon={Clock}
-            variant="primary"
+            variant="teal-internity"
           />
           <StatCard
             title="Hadir Tepat Waktu"
@@ -295,7 +295,7 @@ export default function AttendancesPage() {
             title="Izin / Sakit / Alpa"
             value={metrics.other}
             icon={FileText}
-            variant="navy"
+            variant="navy-internity"
           />
         </div>
 
@@ -318,7 +318,7 @@ export default function AttendancesPage() {
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-navy uppercase tracking-wider block">
+              <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
                 Pencarian
               </label>
               <SearchInput
@@ -331,7 +331,7 @@ export default function AttendancesPage() {
             {!isStudent && (
               <>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-navy uppercase tracking-wider block">
+                  <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
                     Tahun Ajaran
                   </label>
                   <Select
@@ -348,7 +348,7 @@ export default function AttendancesPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-navy uppercase tracking-wider block">
+                  <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
                     Periode PKL
                   </label>
                   <Select
@@ -364,7 +364,7 @@ export default function AttendancesPage() {
             )}
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-navy uppercase tracking-wider block">
+              <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
                 Status Kehadiran
               </label>
               <Select
@@ -381,7 +381,7 @@ export default function AttendancesPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-navy uppercase tracking-wider block">
+              <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
                 Status Validasi
               </label>
               <Select
@@ -397,7 +397,7 @@ export default function AttendancesPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-navy uppercase tracking-wider block">
+              <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
                 Dari Tanggal
               </label>
               <Input
@@ -408,7 +408,7 @@ export default function AttendancesPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-navy uppercase tracking-wider block">
+              <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
                 Sampai Tanggal
               </label>
               <Input
@@ -421,7 +421,7 @@ export default function AttendancesPage() {
         </FilterContainer>
 
         {/* Table Component */}
-        <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden">
+        <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
           <AttendancesTableComponent
             attendances={attendancesList}
             isLoading={isLoading}

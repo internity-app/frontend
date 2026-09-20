@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState, useMemo, use } from "react";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -63,8 +63,8 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
 
   if (isClassLoading) {
     return (
-      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-text-muted">
-        <RefreshCw size={24} className="text-teal animate-spin" />
+      <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-slate-500">
+        <RefreshCw size={24} className="text-teal-internity animate-spin" />
         <span className="text-xs font-medium">Memuat rincian kelas...</span>
       </div>
     );
@@ -73,7 +73,7 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
   if (!targetClass) {
     return (
       <div className="flex flex-col items-center justify-center h-[50vh] gap-4">
-        <p className="text-text-muted font-semibold text-xs">Kelas tidak ditemukan atau telah dihapus.</p>
+        <p className="text-slate-500 font-semibold text-xs">Kelas tidak ditemukan atau telah dihapus.</p>
         <Button variant="outline" onClick={() => router.push("/dashboard/school/majors-classes")}>
           Kembali ke Setup Kelas
         </Button>
@@ -93,35 +93,35 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
         />
 
         {/* Info Ringkas Rombel Kelas */}
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
-            <span className="text-xs font-bold text-text-muted uppercase tracking-wider block">Tingkat & Kelompok Kelas</span>
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Tingkat & Kelompok Kelas</span>
             <div className="flex items-center gap-2 mt-1">
-              <span className="text-lg font-bold text-navy">{targetClass.name}</span>
+              <span className="text-lg font-bold text-navy-internity">{targetClass.name}</span>
               <Badge variant="neutral">Tingkat {String(targetClass.level || "-")}</Badge>
             </div>
           </div>
 
           <div>
-            <span className="text-xs font-bold text-text-muted uppercase tracking-wider block">Jurusan Penampung</span>
-            <span className="text-sm font-bold text-teal mt-1 block">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Jurusan Penampung</span>
+            <span className="text-sm font-bold text-teal-internity mt-1 block">
               {targetClass.major?.name ? `${targetClass.major.name} (${targetClass.major.code || "-"})` : "-"}
             </span>
           </div>
 
           <div>
-            <span className="text-xs font-bold text-text-muted uppercase tracking-wider block">Wali Kelas / Guru Pembimbing</span>
-            <span className="text-sm font-bold text-navy mt-1 block">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Wali Kelas / Guru Pembimbing</span>
+            <span className="text-sm font-bold text-navy-internity mt-1 block">
               {targetClass.homeroom_teacher?.full_name || "-"}
             </span>
           </div>
         </div>
 
         {/* Tabel Daftar Siswa di Kelas Ini */}
-        <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden space-y-4 p-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
-            <h3 className="text-sm font-bold text-navy uppercase tracking-wider flex items-center gap-2">
-              <User size={16} className="text-teal" />
+        <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden space-y-4 p-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+            <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider flex items-center gap-2">
+              <User size={16} className="text-teal-internity" />
               Daftar Siswa Terdaftar ({classStudentsResult?.meta.total || studentsList.length})
             </h3>
             <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
@@ -147,7 +147,7 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
             </div>
           </div>
 
-          <div className="overflow-x-auto border border-border rounded-lg">
+          <div className="overflow-x-auto border border-slate-200 rounded-lg">
             <Table>
               <TableHeader className="w-auto">
                 <TableRow>
@@ -162,15 +162,15 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
               <TableBody>
                 {isStudentsLoading ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-text-muted text-xs font-semibold">
+                    <TableCell colSpan={6} className="text-center py-8 text-slate-500 text-xs font-semibold">
                       Memuat daftar siswa...
                     </TableCell>
                   </TableRow>
                 ) : studentsList.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center py-12 text-text-muted text-xs italic">
+                    <TableCell colSpan={6} className="text-center py-12 text-slate-500 text-xs italic">
                       <div className="flex flex-col items-center justify-center gap-2">
-                        <Info size={24} className="text-text-muted/50" />
+                        <Info size={24} className="text-slate-500/50" />
                         <span>Belum ada siswa terdaftar pada Rombel Kelas {targetClass.name}.</span>
                       </div>
                     </TableCell>
@@ -178,24 +178,24 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
                 ) : (
                   studentsList.map((student: Student, idx: number) => (
                     <TableRow key={student.id}>
-                      <TableCell className="text-center font-mono text-xs text-text-muted font-medium">
+                      <TableCell className="text-center font-mono text-xs text-slate-500 font-medium">
                         {(studentsPage - 1) * perPage + idx + 1}
                       </TableCell>
-                      <TableCell className="font-mono font-bold text-xs text-navy">
+                      <TableCell className="font-mono font-bold text-xs text-navy-internity">
                         {student.student_number || "-"}
                       </TableCell>
-                      <TableCell className="font-bold text-navy text-xs">
+                      <TableCell className="font-bold text-navy-internity text-xs">
                         {student.full_name || student.user?.full_name || "-"}
                       </TableCell>
-                      <TableCell className="text-xs text-navy font-mono">
+                      <TableCell className="text-xs text-navy-internity font-mono">
                         <div className="flex items-center gap-1.5">
-                          <Phone size={12} className="text-teal" />
+                          <Phone size={12} className="text-teal-internity" />
                           {student.phone_number || student.user?.phone_number || "-"}
                         </div>
                       </TableCell>
-                      <TableCell className="text-xs text-navy font-mono">
+                      <TableCell className="text-xs text-navy-internity font-mono">
                         <div className="flex items-center gap-1.5">
-                          <Mail size={12} className="text-text-muted" />
+                          <Mail size={12} className="text-slate-500" />
                           {student.email || student.user?.email || "-"}
                         </div>
                       </TableCell>

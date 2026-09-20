@@ -41,15 +41,15 @@ export default function AuditLogTable({
 
   if (isLoading) {
     return (
-      <div className="p-8 text-center text-text-muted">
-        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal border-t-transparent mb-2"></div>
+      <div className="p-8 text-center text-slate-500">
+        <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-teal-internity border-t-transparent mb-2"></div>
         <p className="text-xs font-semibold">Memuat data jejak audit database...</p>
       </div>
     );
   }
 
   return (
-    <div className="overflow-hidden border border-border rounded-lg bg-white shadow-2xs relative animate-in fade-in duration-200">
+    <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-2xs relative animate-in fade-in duration-200">
       <div className="overflow-x-auto">
         <Table>
           <TableHeader className="w-auto">
@@ -66,9 +66,9 @@ export default function AuditLogTable({
           <TableBody>
             {logs.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="py-16 text-center text-text-muted italic">
+                <TableCell colSpan={7} className="py-16 text-center text-slate-500 italic">
                   <div className="flex flex-col items-center justify-center space-y-2">
-                    <Info size={28} className="text-text-muted/60" />
+                    <Info size={28} className="text-slate-500/60" />
                     <span>Belum ada data jejak audit database.</span>
                   </div>
                 </TableCell>
@@ -81,22 +81,22 @@ export default function AuditLogTable({
 
                 return (
                   <TableRow key={log.id}>
-                    <TableCell className="text-center w-12 font-mono text-xs text-text-muted font-medium">
+                    <TableCell className="text-center w-12 font-mono text-xs text-slate-500 font-medium">
                       {rowNumber}
                     </TableCell>
-                    <TableCell className="font-bold text-navy font-mono text-xs">
+                    <TableCell className="font-bold text-navy-internity font-mono text-xs">
                       {log.table_name || "-"}
                     </TableCell>
                     <TableCell>
                       {getActionBadge(log.action)}
                     </TableCell>
-                    <TableCell className="font-semibold text-navy text-xs">
+                    <TableCell className="font-semibold text-navy-internity text-xs">
                       {executorName}
                     </TableCell>
-                    <TableCell className="font-mono text-text-muted text-xs">
+                    <TableCell className="font-mono text-slate-500 text-xs">
                       {log.ip_address || "-"}
                     </TableCell>
-                    <TableCell className="text-text-muted font-mono text-xs">
+                    <TableCell className="text-slate-500 font-mono text-xs">
                       {formatTimestamp(log.created_at)}
                     </TableCell>
                     <TableCell className="text-center w-20">
@@ -106,7 +106,7 @@ export default function AuditLogTable({
                         onClick={() => setSelectedLog(log)}
                         title="Tinjau Detail Log"
                       >
-                        <Eye size={14} className="text-blue" />
+                        <Eye size={14} className="text-blue-700" />
                       </Button>
                     </TableCell>
                   </TableRow>

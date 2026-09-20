@@ -39,19 +39,19 @@ export function GraduationTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={4} className="text-center py-8 text-text-muted text-xs">
+            <TableCell colSpan={4} className="text-center py-8 text-slate-500 text-xs">
               Memuat data penempatan siswa...
             </TableCell>
           </TableRow>
         ) : error ? (
           <TableRow>
-            <TableCell colSpan={4} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={4} className="text-center py-8 text-red-600 text-xs font-medium">
               {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : placements.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={4} className="text-center py-8 text-text-muted text-xs">
+            <TableCell colSpan={4} className="text-center py-8 text-slate-500 text-xs">
               Belum ada data penempatan siswa yang sesuai.
             </TableCell>
           </TableRow>
@@ -72,24 +72,24 @@ export function GraduationTableComponent({
               <TableRow
                 key={p.id}
                 onClick={() => onSelectPlacement(p)}
-                className="hover:bg-bg/80 transition-all duration-200 cursor-pointer"
+                className="hover:bg-slate-50/80 transition-all duration-200 cursor-pointer"
               >
-                <TableCell className="font-bold text-navy">
+                <TableCell className="font-bold text-navy-internity">
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-full bg-blue/10 text-blue shrink-0">
+                    <div className="p-1.5 rounded-full bg-blue-700/10 text-blue-700 shrink-0">
                       <User size={16} />
                     </div>
                     <div>
                       <span>{p.student?.full_name || `Siswa #${p.student_id}`}</span>
-                      <span className="block text-xs font-mono font-normal text-text-muted">
+                      <span className="block text-xs font-mono font-normal text-slate-500">
                         NIS: {p.student?.student_number || "-"}
                       </span>
                     </div>
                   </div>
                 </TableCell>
-                <TableCell className="text-xs text-navy">
-                  <p className="font-bold text-navy">{placementName}</p>
-                  <p className="text-xs text-text-muted">
+                <TableCell className="text-xs text-navy-internity">
+                  <p className="font-bold text-navy-internity">{placementName}</p>
+                  <p className="text-xs text-slate-500">
                     {p.start_date || "-"} s.d. {p.end_date || "-"}
                   </p>
                 </TableCell>
@@ -108,7 +108,7 @@ export function GraduationTableComponent({
                   <div className="flex justify-end">
                     <PermissionGate canAccess={canUpdate}>
                       <Button
-                        variant={isCompleted ? "ghost" : "solid"}
+                        variant={isCompleted ? "ghost" : "teal-internity"}
                         size={isCompleted ? "icon-sm" : "sm"}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -121,7 +121,7 @@ export function GraduationTableComponent({
                         className="flex items-center gap-1.5 cursor-pointer"
                         title={isCompleted ? "Lihat Detail" : "Finalisasi Kelulusan"}
                       >
-                        {isCompleted ? <Eye size={14} className="text-blue" /> : <Archive size={14} />}
+                        {isCompleted ? <Eye size={14} className="text-blue-700" /> : <Archive size={14} />}
                       </Button>
                     </PermissionGate>
                   </div>

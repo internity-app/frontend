@@ -91,15 +91,15 @@ export default function CreateCompanyAssessmentTemplatePage() {
         />
 
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
-            <h3 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
+          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm space-y-6">
+            <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider border-b border-slate-200 pb-3">
               Informasi Umum Template
             </h3>
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-navy">
-                  Nama Template Penilaian <span className="text-danger">*</span>
+                <label className="block text-sm font-semibold text-navy-internity">
+                  Nama Template Penilaian <span className="text-red-600">*</span>
                 </label>
                 <Input
                   placeholder="Misal: Evaluasi Kinerja Industri PT Telekomunikasi"
@@ -110,8 +110,8 @@ export default function CreateCompanyAssessmentTemplatePage() {
 
               {!isCompany && (
                 <div className="space-y-1.5">
-                  <label className="block text-sm font-semibold text-navy">
-                    Perusahaan <span className="text-danger">*</span>
+                  <label className="block text-sm font-semibold text-navy-internity">
+                    Perusahaan <span className="text-red-600">*</span>
                   </label>
                   <AsyncSelect
                     placeholder="Cari & pilih perusahaan..."
@@ -124,20 +124,20 @@ export default function CreateCompanyAssessmentTemplatePage() {
                     fetchOptions={fetchCompanyOptions}
                   />
                   {errors.company_id && (
-                    <p className="text-xs text-danger mt-1 font-medium">{errors.company_id.message}</p>
+                    <p className="text-xs text-red-600 mt-1 font-medium">{errors.company_id.message}</p>
                   )}
                 </div>
               )}
             </div>
           </div>
 
-          <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-3">
+          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-3">
               <div>
-                <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
+                <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider">
                   Kriteria & Aspek Penilaian Industri
                 </h3>
-                <p className="text-xs text-text-muted mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   Tentukan komponen penilaian beserta bobot persentasenya. Total bobot WAJIB 100%.
                 </p>
               </div>
@@ -146,8 +146,8 @@ export default function CreateCompanyAssessmentTemplatePage() {
                 <div
                   className={`text-xs font-bold px-3 py-1.5 rounded-full border ${
                     totalWeight === 100
-                      ? "bg-success/10 text-success border-success/20"
-                      : "bg-danger/10 text-danger border-danger/20 animate-pulse"
+                      ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
+                      : "bg-danger/10 text-red-600 border-danger/20 animate-pulse"
                   }`}
                 >
                   Total Bobot: {totalWeight}% / 100%
@@ -170,10 +170,10 @@ export default function CreateCompanyAssessmentTemplatePage() {
               {fields.map((field, index) => (
                 <div
                   key={field.id}
-                  className="p-4 rounded-lg border border-border bg-bg flex flex-col sm:flex-row items-start sm:items-center gap-4 relative group"
+                  className="p-4 rounded-lg border border-slate-200 bg-slate-50 flex flex-col sm:flex-row items-start sm:items-center gap-4 relative group"
                 >
                   <div className="flex-1 w-full">
-                    <label className="block text-xs font-semibold text-text-muted mb-1">
+                    <label className="block text-xs font-semibold text-slate-500 mb-1">
                       Komponen / Indikator Kinerja #{index + 1}
                     </label>
                     <Input
@@ -184,7 +184,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
                   </div>
 
                   <div className="w-full sm:w-36">
-                    <label className="block text-xs font-semibold text-text-muted mb-1">
+                    <label className="block text-xs font-semibold text-slate-500 mb-1">
                       Bobot (%)
                     </label>
                     <Input
@@ -202,7 +202,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
                       size="sm"
                       disabled={fields.length <= 1}
                       onClick={() => remove(index)}
-                      className="text-danger disabled:opacity-50 hover:text-danger hover:bg-danger/10 p-2"
+                      className="text-red-600 disabled:opacity-50 hover:text-red-600 hover:bg-danger/10 p-2"
                       title="Hapus Aspek Ini"
                     >
                       <Trash2 size={16} />
@@ -211,7 +211,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
                 </div>
               ))}
               {errors.items?.root && (
-                <p className="text-xs text-danger font-medium">{errors.items.root.message}</p>
+                <p className="text-xs text-red-600 font-medium">{errors.items.root.message}</p>
               )}
             </div>
           </div>
@@ -227,7 +227,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
             </Button>
             <Button
               type="submit"
-              variant="solid"
+              variant="teal-internity"
               isLoading={createCompanyTemplateMutation.isPending}
               disabled={totalWeight !== 100}
             >

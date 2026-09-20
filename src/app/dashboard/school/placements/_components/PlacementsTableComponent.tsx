@@ -67,15 +67,15 @@ export function PlacementsTableComponent({
       <TableBody>
         {error ? (
           <TableRow>
-            <TableCell colSpan={9} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={9} className="text-center py-8 text-red-600 text-xs font-medium">
               {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : placements.length === 0 && !isLoading ? (
           <TableRow>
-            <TableCell colSpan={9} className="py-20 text-center text-text-muted italic">
+            <TableCell colSpan={9} className="py-20 text-center text-slate-500 italic">
               <div className="flex flex-col items-center justify-center space-y-2">
-                <Info size={28} className="text-text-muted" />
+                <Info size={28} className="text-slate-500" />
                 <span>Belum ada plotting penempatan siswa yang diinisialisasi.</span>
               </div>
             </TableCell>
@@ -86,13 +86,13 @@ export function PlacementsTableComponent({
 
             return (
               <TableRow key={p.id}>
-                <TableCell className="text-center w-12 font-mono font-medium text-text-muted">
+                <TableCell className="text-center w-12 font-mono font-medium text-slate-500">
                   {rowNumber}
                 </TableCell>
 
-                <TableCell className="font-bold text-navy">
+                <TableCell className="font-bold text-navy-internity">
                   <div>{p.student?.full_name || "Siswa"}</div>
-                  <div className="text-sm font-medium text-text-muted font-mono mt-0.5">{p.student?.student_number}</div>
+                  <div className="text-sm font-medium text-slate-500 font-mono mt-0.5">{p.student?.student_number}</div>
                 </TableCell>
 
                 <TableCell className="font-semibold text-sm">
@@ -101,12 +101,12 @@ export function PlacementsTableComponent({
                   </Badge>
                 </TableCell>
 
-                <TableCell className="font-bold text-navy">
+                <TableCell className="font-bold text-navy-internity">
                   {p.company ? (
                     <div>
                       <div>{p.company.name}</div>
                       {p.company_branch && (
-                        <div className="text-sm font-medium text-text-muted mt-0.5">Cabang: {p.company_branch.name}</div>
+                        <div className="text-sm font-medium text-slate-500 mt-0.5">Cabang: {p.company_branch.name}</div>
                       )}
                     </div>
                   ) : p.placement_type === "School" ? (
@@ -114,19 +114,19 @@ export function PlacementsTableComponent({
                   ) : p.placement_type === "Entrepreneurship" ? (
                     <span>Usaha/Wirausaha</span>
                   ) : (
-                    <span className="text-text-muted italic font-medium">-</span>
+                    <span className="text-slate-500 italic font-medium">-</span>
                   )}
                 </TableCell>
 
-                <TableCell className="font-semibold text-navy">
+                <TableCell className="font-semibold text-navy-internity">
                   {p.school_supervisor?.full_name ?? "-"}
                 </TableCell>
 
-                <TableCell className="font-semibold text-navy text-sm">
+                <TableCell className="font-semibold text-navy-internity text-sm">
                   {p.school_assessment_template?.name || "-"}
                 </TableCell>
 
-                <TableCell className="text-sm font-mono text-text-muted">
+                <TableCell className="text-sm font-mono text-slate-500">
                   {formatDate(p.start_date)} - {formatDate(p.end_date)}
                 </TableCell>
 
@@ -144,7 +144,7 @@ export function PlacementsTableComponent({
                       onClick={() => onDetail(p)}
                       title="Lihat Detail"
                     >
-                      <Eye size={14} className="text-blue" />
+                      <Eye size={14} className="text-blue-700" />
                     </Button>
 
                     <PermissionGate canAccess={canUpdate}>
@@ -154,7 +154,7 @@ export function PlacementsTableComponent({
                         onClick={() => onEdit(p)}
                         title="Edit Penempatan"
                       >
-                        <Edit2 size={13} className="text-amber" />
+                        <Edit2 size={13} className="text-amber-500" />
                       </Button>
                     </PermissionGate>
 

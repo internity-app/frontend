@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useRef, useState } from "react";
 import { MapContainer, TileLayer, Marker, Circle, useMapEvents, useMap } from "react-leaflet";
@@ -67,7 +67,7 @@ export default function MapPicker({ latitude, longitude, radius, onLocationSelec
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <label className="block text-xs font-medium uppercase tracking-wide text-text-muted">
+        <label className="block text-xs font-medium uppercase tracking-wide text-slate-500">
           <MapPin size={13} className="inline mr-1" />
           Pilih Lokasi di Peta
         </label>
@@ -75,13 +75,13 @@ export default function MapPicker({ latitude, longitude, radius, onLocationSelec
           type="button"
           onClick={handleGetCurrentLocation}
           disabled={isLocating}
-          className="flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary/80 transition cursor-pointer disabled:opacity-50"
+          className="flex items-center gap-1.5 text-xs font-medium text-teal-internity hover:text-teal-internity/80 transition cursor-pointer disabled:opacity-50"
         >
           <Navigation size={13} className={isLocating ? "animate-pulse" : ""} />
           {isLocating ? "Mendeteksi..." : "Lokasi Saat Ini"}
         </button>
       </div>
-      <div className="rounded-lg overflow-hidden border border-border shadow-sm">
+      <div className="rounded-lg overflow-hidden border border-slate-200 shadow-sm">
         <MapContainer
           center={center}
           zoom={hasValidCoords ? 16 : DEFAULT_ZOOM}
@@ -113,9 +113,10 @@ export default function MapPicker({ latitude, longitude, radius, onLocationSelec
           )}
         </MapContainer>
       </div>
-      <p className="text-xs text-text-muted italic">
+      <p className="text-xs text-slate-500 italic">
         Klik pada peta untuk memilih titik koordinat, atau gunakan tombol &ldquo;Lokasi Saat Ini&rdquo;.
       </p>
     </div>
   );
 }
+

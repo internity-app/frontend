@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -116,8 +116,8 @@ export default function DashboardLayout({
 
   if (isLoading) {
     return (
-      <div className="flex h-screen w-screen flex-col items-center justify-center bg-bg font-sans gap-2 text-text-muted">
-        <Loader2 className="animate-spin text-navy" size={24} />
+      <div className="flex h-screen w-screen flex-col items-center justify-center bg-slate-50 font-sans gap-2 text-slate-500">
+        <Loader2 className="animate-spin text-navy-internity" size={24} />
         <span className="text-xs">Memvalidasi sesi masuk...</span>
       </div>
     );
@@ -128,7 +128,7 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-bg font-sans relative">
+    <div className="flex h-screen w-screen overflow-hidden bg-slate-50 font-sans relative">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <div className="flex flex-1 flex-col overflow-hidden">

@@ -72,11 +72,11 @@ export default function CreateCompanyPage() {
           icon={Building2}
         />
 
-        <div className="rounded-lg border border-border bg-white p-6 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-4">
-              <h4 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-2 flex items-center gap-2">
-                <Building2 size={16} className="text-text-muted" />
+              <h4 className="text-sm font-bold text-navy-internity uppercase tracking-wider border-b border-slate-200 pb-2 flex items-center gap-2">
+                <Building2 size={16} className="text-slate-500" />
                 Profil Instansi & Perusahaan
               </h4>
 
@@ -138,7 +138,7 @@ export default function CreateCompanyPage() {
 
 
 
-            <div className="flex items-center justify-end gap-3 pt-6 border-t border-border">
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-slate-200">
               <Button
                 type="button"
                 variant="outline"
@@ -153,7 +153,7 @@ export default function CreateCompanyPage() {
               <PermissionGate canAccess={canCreate}>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   size="sm"
                   isLoading={isSubmitting}
                   className="flex items-center gap-1.5 shadow-sm cursor-pointer"

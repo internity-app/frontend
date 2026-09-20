@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect, useMemo } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -7,7 +7,6 @@ import { TrashedFile, QueryParams } from "@/types";
 import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
-import StatCard from "@/components/ui/StatCard";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import AlertModal from "@/components/ui/AlertModal";
@@ -20,7 +19,7 @@ import {
   TableCell,
   TablePagination,
 } from "@/components/ui/Table";
-import { Trash2, RotateCcw, FileText, HardDrive, RefreshCw } from "lucide-react";
+import { Trash2, RotateCcw, RefreshCw } from "lucide-react";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
 import {
   useFileTrashQuery,
@@ -123,20 +122,9 @@ export default function FileTrashPage() {
           icon={Trash2}
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <StatCard
-            title="Total Berkas di Tempat Sampah"
-            value={`${pagination.total} Berkas`}
-            icon={HardDrive}
-          />
-          <StatCard
-            title="Masa Retensi Otomatis"
-            value="30 Hari"
-            icon={FileText}
-          />
-        </div>
+        
 
-        <div className="flex flex-col md:flex-row gap-3 items-center justify-between bg-white border border-border p-4 rounded-lg shadow-2xs">
+        <div className="flex flex-col md:flex-row gap-3 items-center justify-between bg-white border border-slate-200 p-4 rounded-lg shadow-2xs">
           <div className="w-full md:flex-1">
             <SearchInput
               placeholder="Cari nama berkas terhapus..."
@@ -171,7 +159,7 @@ export default function FileTrashPage() {
           </Button>
         </div>
 
-        <div className="bg-white border border-border rounded-lg shadow-2xs overflow-hidden">
+        <div className="bg-white border border-slate-200 rounded-lg shadow-2xs overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -187,13 +175,13 @@ export default function FileTrashPage() {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8 text-text-muted">
+                  <TableCell colSpan={7} className="text-center py-8 text-slate-500">
                     Memuat data tempat sampah...
                   </TableCell>
                 </TableRow>
               ) : trashedFiles.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8 text-text-muted">
+                  <TableCell colSpan={7} className="text-center py-8 text-slate-500">
                     Tidak ada berkas di tempat sampah.
                   </TableCell>
                 </TableRow>
@@ -203,11 +191,11 @@ export default function FileTrashPage() {
                     <TableCell className="font-mono text-xs">
                       {(pagination.currentPage - 1) * pagination.perPage + idx + 1}
                     </TableCell>
-                    <TableCell className="font-medium text-navy">
+                    <TableCell className="font-medium text-navy-internity">
                       <div className="flex flex-col">
                         <span className="truncate max-w-xs">{file.original_name}</span>
                         {file.uploader && (
-                          <span className="text-xs text-text-muted">
+                          <span className="text-xs text-slate-500">
                             Pengunggah: {file.uploader.full_name}
                           </span>
                         )}
@@ -242,7 +230,7 @@ export default function FileTrashPage() {
                           title="Pulihkan Berkas"
                           className="cursor-pointer"
                         >
-                          <RotateCcw size={13} className="text-teal" />
+                          <RotateCcw size={13} className="text-teal-internity" />
                         </Button>
                         <Button
                           variant="danger"

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useState } from "react";
 import Button from "@/components/ui/Button";
@@ -13,6 +13,7 @@ import { Leave } from "@/types";
 import { useRouter } from "next/navigation";
 import { FileText, Calendar, Clock, AlertCircle, ExternalLink } from "lucide-react";
 import { getStorageUrl } from "@/lib/utils";
+
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { usePlacementOptionsFetcher } from '@/hooks/queries/school/placementsQueries';
@@ -159,8 +160,8 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
       <div className="space-y-4">
         {!isStudent && (
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
-              Penempatan Siswa <span className="text-danger">*</span>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+              Penempatan Siswa <span className="text-red-600">*</span>
             </label>
             <AsyncSelect
               placeholder="Cari & pilih penempatan siswa..."
@@ -173,12 +174,12 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
               fetchOptions={fetchPlacementOptions}
               error={errors.internship_placement_id?.message}
             />
-            <p className="text-[11px] text-text-muted mt-1">Wajib diisi karena Anda bukan pemohon langsung (siswa).</p>
+            <p className="text-[11px] text-slate-500 mt-1">Wajib diisi karena Anda bukan pemohon langsung (siswa).</p>
           </div>
         )}
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
             Tipe Izin / Dispensasi
           </label>
           <Select
@@ -191,12 +192,12 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
               Tanggal Mulai
             </label>
             <Input
               type="date"
-              icon={<Calendar size={16} className="text-text-muted" />}
+              icon={<Calendar size={16} className="text-slate-500" />}
               {...register("start_date")}
               error={errors.start_date?.message}
               disabled={isPending}
@@ -204,18 +205,18 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
               Tanggal Selesai
             </label>
             <Input
               type="date"
-              icon={<Calendar size={16} className="text-text-muted" />}
+              icon={<Calendar size={16} className="text-slate-500" />}
               {...register("end_date")}
               error={errors.end_date?.message}
               disabled={isPending || isSingleDay}
             />
             {isSingleDay && (
-              <p className="text-xs text-text-muted mt-1">
+              <p className="text-xs text-slate-500 mt-1">
                 Otomatis sama dengan tanggal mulai untuk tipe izin ini.
               </p>
             )}
@@ -223,14 +224,14 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
         </div>
 
         {isTimed && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-lg bg-bg border border-border">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-lg bg-slate-50 border border-slate-200">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
                 Jam Mulai
               </label>
               <Input
                 type="time"
-                icon={<Clock size={16} className="text-text-muted" />}
+                icon={<Clock size={16} className="text-slate-500" />}
                 {...register("start_time")}
                 error={errors.start_time?.message}
                 disabled={isPending}
@@ -238,12 +239,12 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
                 Jam Selesai
               </label>
               <Input
                 type="time"
-                icon={<Clock size={16} className="text-text-muted" />}
+                icon={<Clock size={16} className="text-slate-500" />}
                 {...register("end_time")}
                 error={errors.end_time?.message}
                 disabled={isPending}
@@ -253,7 +254,7 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
         )}
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
             Alasan / Keterangan Izin
           </label>
           <Textarea
@@ -266,14 +267,14 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
             Unggah Berkas Bukti / Surat Dokter (Opsional)
           </label>
           {isEdit && initialData?.attachment && (
-            <div className="mb-3 p-3 bg-bg border border-border rounded-md flex items-center justify-between">
+            <div className="mb-3 p-3 bg-slate-50 border border-slate-200 rounded-md flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs">
-                <FileText size={16} className="text-primary shrink-0" />
-                <span className="font-medium text-navy truncate max-w-xs">
+                <FileText size={16} className="text-teal-internity shrink-0" />
+                <span className="font-medium text-navy-internity truncate max-w-xs">
                   {initialData.attachment.file_name}
                 </span>
               </div>
@@ -281,7 +282,7 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
                 href={getStorageUrl(initialData.attachment.file_path)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs text-primary hover:underline flex items-center gap-1 font-medium"
+                className="text-xs text-teal-internity hover:underline flex items-center gap-1 font-medium"
               >
                 Lihat Berkas <ExternalLink size={12} />
               </a>
@@ -291,12 +292,12 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
             <Input
               type="file"
               accept=".pdf,.png,.jpg,.jpeg"
-              icon={<FileText size={16} className="text-text-muted" />}
+              icon={<FileText size={16} className="text-slate-500" />}
               {...register("attachment_file")}
               error={errors.attachment_file?.message}
               disabled={isPending}
             />
-            <p className="text-xs text-text-muted flex items-center gap-1">
+            <p className="text-xs text-slate-500 flex items-center gap-1">
               <AlertCircle size={13} />
               {isEdit && initialData?.attachment
                 ? "Pilih berkas baru jika ingin mengganti bukti lampiran sebelumnya (PDF, PNG, JPG, JPEG maks. 5 MB)."
@@ -306,7 +307,7 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
         </div>
       </div>
 
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
         <Button
           type="button"
           variant="outline"
@@ -315,7 +316,7 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
         >
           Batal
         </Button>
-        <Button type="submit" variant="solid" isLoading={isPending} disabled={isPending}>
+        <Button type="submit" variant="teal-internity" isLoading={isPending} disabled={isPending}>
           {isEdit ? "Simpan Perubahan" : "Kirim Pengajuan Izin"}
         </Button>
       </div>

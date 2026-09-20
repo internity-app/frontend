@@ -1,20 +1,15 @@
-﻿"use client";
+"use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
   Bug,
   Plus,
-  Clock,
-  CheckCircle2,
-  AlertTriangle,
-  HelpCircle,
 } from "lucide-react";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { usePagination, useDebounce } from "@/hooks";
 import PageHeader from "@/components/ui/PageHeader";
-import StatCard from "@/components/ui/StatCard";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
@@ -100,20 +95,6 @@ export default function AppFeedbacksPage() {
     }
   }, [feedbackData, setPaginationMeta]);
 
-  // Calculated Stats
-  const pendingCount = useMemo(
-    () => feedbacks.filter((f) => f.status === "pending").length,
-    [feedbacks]
-  );
-  const inInvestigationCount = useMemo(
-    () => feedbacks.filter((f) => f.status === "in_investigation").length,
-    [feedbacks]
-  );
-  const resolvedCount = useMemo(
-    () => feedbacks.filter((f) => f.status === "resolved").length,
-    [feedbacks]
-  );
-
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
@@ -123,7 +104,7 @@ export default function AppFeedbacksPage() {
           icon={Bug}
           action={
             <Button
-              variant="solid"
+              variant="teal-internity"
               size="md"
               onClick={() => router.push("/dashboard/system/app-feedbacks/create")}
               className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
@@ -135,31 +116,10 @@ export default function AppFeedbacksPage() {
         />
 
         {/* Stat Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard
-            title="Total Laporan"
-            value={total ? `${total} Masukan` : `${feedbacks.length} Masukan`}
-            icon={HelpCircle}
-          />
-          <StatCard
-            title="Menunggu Tindak Lanjut"
-            value={`${pendingCount} Laporan`}
-            icon={Clock}
-          />
-          <StatCard
-            title="Sedang Diinvestigasi"
-            value={`${inInvestigationCount} Laporan`}
-            icon={AlertTriangle}
-          />
-          <StatCard
-            title="Telah Diselesaikan"
-            value={`${resolvedCount} Laporan`}
-            icon={CheckCircle2}
-          />
-        </div>
+        
 
         {/* Filter Bar */}
-        <div className="flex flex-col gap-3 bg-white border border-border p-4 rounded-lg shadow-sm">
+        <div className="flex flex-col gap-3 bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <SearchInput
               placeholder="Cari judul, deskripsi, pelapor..."
@@ -203,7 +163,7 @@ export default function AppFeedbacksPage() {
         </div>
 
         {/* Table View */}
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <AppFeedbacksTableComponent
             feedbacks={feedbacks}
             isLoading={isLoading}

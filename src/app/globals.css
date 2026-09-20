@@ -1,54 +1,38 @@
 @import "tailwindcss";
 
 :root {
-  --background: #F3F6F7;
+  --background: #F8FAFC;
   --foreground: #06182B;
 }
 
 @theme {
-  /* === Primary Palette === */
-  --color-primary: #0F8389;
-  --color-primary-hover: #0b6e73;
-  --color-navy: #06182B;
-  --color-navy-hover: #030c16;
-  --color-blue: #0C49C9;
-  --color-teal: #0F8389;
-  --color-amber: #E0A82E;
+  /* === Internity Brand Palette === */
+  --color-navy-internity: #06182B;
+  --color-navy-hover-internity: #051627;
+  --color-navy-active-internity: #051322;
 
-  /* === Neutral / Surface === */
-  --color-bg: #F3F6F7;
-  --color-surface: #FFFFFF;
-  --color-border: #E6EAF0;
-  --color-text-muted: #5D6B80;
+  --color-navy-dark-internity: #051220;
+  --color-navy-dark-hover-internity: #040E1A;
+  --color-navy-dark-active-internity: #030B13;
+  --color-navy-darker-internity: #02080F;
 
-  /* === Semantic Status === */
-  --color-success: #1FA971;
-  --color-warning: #E0A82E;
-  --color-danger: #D64545;
-  --color-info: #0C49C9;
+  --color-teal-internity: #0F8389;
+  --color-teal-hover-internity: #0E767B;
+  --color-teal-active-internity: #0C696E;
 
-  /* === Zinc remap (for Tailwind utility compat) === */
-  --color-zinc-50: #F3F6F7;
-  --color-zinc-100: #E6EAF0;
-  --color-zinc-200: #E6EAF0;
-  --color-zinc-300: #BCC8D6;
-  --color-zinc-400: #5D6B80;
-  --color-zinc-500: #5D6B80;
-  --color-zinc-600: #4C596A;
-  --color-zinc-700: #5D6B80;
-  --color-zinc-800: #06182B;
-  --color-zinc-900: #06182B;
-  --color-zinc-950: #06182B;
+  --color-teal-dark-internity: #0B6267;
+  --color-teal-dark-hover-internity: #094F52;
+  --color-teal-dark-active-internity: #073B3E;
+  --color-teal-darker-internity: #052E30;
 
   /* === Radius (Aturan Mutlak: Maksimal radius di seluruh sistem adalah --radius-sm (4px)) === */
-  --radius-xs: 2px;
+  /* --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 4px;
   --radius-lg: 4px;
   --radius-xl: 4px;
   --radius-2xl: 4px;
   --radius-3xl: 4px;
-  --radius-full: 999px;
 
   /* === Shadow (navy-based, not pure black) === */
   --shadow-sm: 0 1px 2px rgba(6, 24, 43, 0.06);

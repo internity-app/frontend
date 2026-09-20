@@ -61,7 +61,7 @@ export default function ManualAttendanceModal({
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="space-y-5">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase tracking-[0.03em] text-text-muted block">
+            <label className="text-xs font-semibold uppercase tracking-[0.03em] text-slate-500 block">
               Cari & Pilih Siswa PKL Aktif *
             </label>
             <Controller
@@ -101,28 +101,28 @@ export default function ManualAttendanceModal({
           </div>
 
           {selectedStudentMeta && (
-            <div className="p-3.5 border border-teal/30 bg-teal/5 rounded-lg flex items-center gap-3 animate-in fade-in duration-200">
-              <CheckCircle2 size={20} className="text-teal shrink-0" />
+            <div className="p-3.5 border border-teal-internity/30 bg-teal-internity/5 rounded-lg flex items-center gap-3 animate-in fade-in duration-200">
+              <CheckCircle2 size={20} className="text-teal-internity shrink-0" />
               <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold text-teal uppercase tracking-wider">Siswa Terpilih</div>
-                <div className="text-sm font-bold text-navy truncate">{selectedStudentMeta.label}</div>
-                <div className="text-xs text-text-muted font-mono truncate">{selectedStudentMeta.sublabel}</div>
+                <div className="text-xs font-bold text-teal-internity uppercase tracking-wider">Siswa Terpilih</div>
+                <div className="text-sm font-bold text-navy-internity truncate">{selectedStudentMeta.label}</div>
+                <div className="text-xs text-slate-500 font-mono truncate">{selectedStudentMeta.sublabel}</div>
               </div>
             </div>
           )}
 
-          <div className="bg-bg border border-border rounded-lg p-3.5 text-xs text-text-muted space-y-2 leading-relaxed">
-            <div className="font-bold text-navy flex items-center gap-1.5">
-              <Info size={14} className="text-teal shrink-0" />
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 text-xs text-slate-500 space-y-2 leading-relaxed">
+            <div className="font-bold text-navy-internity flex items-center gap-1.5">
+              <Info size={14} className="text-teal-internity shrink-0" />
               Ketentuan Presensi Manual:
             </div>
-            <p className="text-text-muted">
+            <p className="text-slate-500">
               Sistem akan mencatat presensi manual secara otomatis pada tanggal <strong>{manualDate}</strong>. Waktu jam masuk diset 10 menit sebelum jadwal shift siswa, dan waktu jam pulang diset 10 menit setelah jadwal pulang. Status presensi otomatis disetujui.
             </p>
           </div>
         </div>
 
-        <div className="pt-4 border-t border-border flex justify-end gap-2 mt-6">
+        <div className="pt-4 border-t border-slate-200 flex justify-end gap-2 mt-6">
           <Button
             type="button"
             variant="outline"
@@ -133,7 +133,7 @@ export default function ManualAttendanceModal({
           </Button>
           <Button
             type="submit"
-            variant="solid"
+            variant="teal-internity"
             disabled={isPending || !selectedStudentId}
             isLoading={isPending}
             className="cursor-pointer"

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect } from "react";
 import { UploadCloud, Download, CheckCircle2, RefreshCw, FileText } from "lucide-react";
@@ -100,13 +100,13 @@ export default function ImportStudentModal({
       isSubmitting={isUploading || isPolling}
     >
       <div className="space-y-5">
-        <div className="rounded-md border border-border bg-bg p-4 flex items-center justify-between gap-4">
+        <div className="rounded-md border border-slate-200 bg-slate-50 p-4 flex items-center justify-between gap-4">
           <div className="space-y-0.5">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-navy flex items-center gap-1.5">
-              <FileText size={16} className="text-teal" />
+            <h4 className="text-xs font-bold uppercase tracking-wider text-navy-internity flex items-center gap-1.5">
+              <FileText size={16} className="text-teal-internity" />
               Template Format Impor
             </h4>
-            <p className="text-xs text-text-muted">
+            <p className="text-xs text-slate-500">
               Unduh template Excel resmi untuk mengisi data NIS, Nama, Email, Password, dan Kelas siswa.
             </p>
           </div>
@@ -123,25 +123,25 @@ export default function ImportStudentModal({
         </div>
 
         {activeBatch ? (
-          <div className="space-y-4 rounded-md border border-border p-5 bg-white">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-navy flex items-center gap-2">
-                {isPolling && <RefreshCw size={14} className="animate-spin text-teal" />}
-                Status Impor: <span className="font-mono text-teal">{activeBatch.status}</span>
+          <div className="space-y-4 rounded-md border border-slate-200 p-5 bg-white">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-navy-internity flex items-center gap-2">
+                {isPolling && <RefreshCw size={14} className="animate-spin text-teal-internity" />}
+                Status Impor: <span className="font-mono text-teal-internity">{activeBatch.status}</span>
               </span>
-              <span className="text-xs text-text-muted font-mono" title={activeBatch.file_path || "File"}>
+              <span className="text-xs text-slate-500 font-mono" title={activeBatch.file_path || "File"}>
                 {activeBatch.file_path ? activeBatch.file_path.split("/").pop() : "File"}
               </span>
             </div>
 
             <div className="space-y-2">
-              <div className="flex justify-between text-xs font-semibold text-navy">
+              <div className="flex justify-between text-xs font-semibold text-navy-internity">
                 <span>Progress Pengolahan Data</span>
                 <span className="font-mono">{activeBatch.processed_rows} / {activeBatch.total_rows || "?"} Baris</span>
               </div>
-              <div className="w-full bg-bg rounded-full h-2.5 overflow-hidden">
+              <div className="w-full bg-slate-50 rounded-full h-2.5 overflow-hidden">
                 <div 
-                  className="bg-teal h-2.5 rounded-full transition-all duration-300"
+                  className="bg-teal-internity h-2.5 rounded-full transition-all duration-300"
                   style={{
                     width: `${activeBatch.total_rows > 0 ? Math.round((activeBatch.processed_rows / activeBatch.total_rows) * 100) : 10}%`
                   }}
@@ -150,18 +150,18 @@ export default function ImportStudentModal({
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="rounded bg-teal/10 p-2.5 border border-teal/20">
-                <span className="block font-medium text-teal">Berhasil Diimpor</span>
-                <span className="text-lg font-bold font-mono text-teal">{activeBatch.success_count} Siswa</span>
+              <div className="rounded bg-teal-internity/10 p-2.5 border border-teal-internity/20">
+                <span className="block font-medium text-teal-internity">Berhasil Diimpor</span>
+                <span className="text-lg font-bold font-mono text-teal-internity">{activeBatch.success_count} Siswa</span>
               </div>
-              <div className="rounded bg-danger/10 p-2.5 border border-danger/20">
-                <span className="block font-medium text-danger">Gagal / Error</span>
-                <span className="text-lg font-bold font-mono text-danger">{activeBatch.failed_count} Baris</span>
+              <div className="rounded bg-red-600/10 p-2.5 border border-red-600/20">
+                <span className="block font-medium text-red-600">Gagal / Error</span>
+                <span className="text-lg font-bold font-mono text-red-600">{activeBatch.failed_count} Baris</span>
               </div>
             </div>
 
             {activeBatch.status === "completed" && (
-              <div className="flex items-center gap-2 text-xs font-bold text-teal pt-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-teal-internity pt-2">
                 <CheckCircle2 size={16} />
                 Proses impor data siswa selesai sepenuhnya!
               </div>
@@ -169,18 +169,18 @@ export default function ImportStudentModal({
 
             {activeBatch.error_logs && activeBatch.error_logs.length > 0 && (
               <div className="space-y-2 pt-2">
-                <span className="text-xs font-bold text-danger">Log Gagal (Maksimal 10 Baris Tampil):</span>
-                  <div className="max-h-40 overflow-y-auto rounded border border-danger/20 bg-danger/5 text-xs text-danger">
+                <span className="text-xs font-bold text-red-600">Log Gagal (Maksimal 10 Baris Tampil):</span>
+                  <div className="max-h-40 overflow-y-auto rounded border border-red-600/20 bg-red-600/5 text-xs text-red-600">
                     <Table>
-                      <TableHeader className="bg-danger/10 sticky top-0">
-                        <TableRow className="border-danger/20 hover:bg-transparent">
-                          <TableHead className="p-2 font-medium w-16 text-danger h-auto">Baris</TableHead>
-                          <TableHead className="p-2 font-medium text-danger h-auto">Alasan Gagal</TableHead>
+                      <TableHeader className="bg-red-600/10 sticky top-0">
+                        <TableRow className="border-red-600/20 hover:bg-transparent">
+                          <TableHead className="p-2 font-medium w-16 text-red-600 h-auto">Baris</TableHead>
+                          <TableHead className="p-2 font-medium text-red-600 h-auto">Alasan Gagal</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {activeBatch.error_logs.slice(0, 10).map((log, idx) => (
-                          <TableRow key={idx} className="border-t border-danger/10 hover:bg-danger/10">
+                          <TableRow key={idx} className="border-t border-red-600/10 hover:bg-red-600/10">
                             <TableCell className="p-2 font-mono align-top">#{log.row}</TableCell>
                             <TableCell className="p-2 align-top">{log.error}</TableCell>
                           </TableRow>
@@ -188,7 +188,7 @@ export default function ImportStudentModal({
                       </TableBody>
                     </Table>
                     {activeBatch.error_logs.length > 10 && (
-                    <div className="p-2 text-center border-t border-danger/10 italic opacity-75">
+                    <div className="p-2 text-center border-t border-red-600/10 italic opacity-75">
                       ...dan {activeBatch.error_logs.length - 10} baris lainnya gagal.
                     </div>
                   )}
@@ -198,10 +198,10 @@ export default function ImportStudentModal({
           </div>
         ) : (
           <div className="space-y-3">
-            <label className="block text-xs font-medium uppercase tracking-wider text-text-muted">
+            <label className="block text-xs font-medium uppercase tracking-wider text-slate-500">
               Pilih Berkas Excel / CSV (.xlsx, .xls, .csv)
             </label>
-            <div className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-teal transition bg-white">
+            <div className="border-2 border-dashed border-slate-200 rounded-lg p-6 text-center hover:border-teal-internity transition bg-white">
               <Input
                 type="file"
                 accept=".xlsx,.xls,.csv"
@@ -210,11 +210,11 @@ export default function ImportStudentModal({
                 id="student-import-input"
               />
               <label htmlFor="student-import-input" className="cursor-pointer block space-y-2">
-                <UploadCloud size={32} className="mx-auto text-teal" />
-                <span className="block text-sm font-bold text-navy">
+                <UploadCloud size={32} className="mx-auto text-teal-internity" />
+                <span className="block text-sm font-bold text-navy-internity">
                   {selectedFile ? selectedFile.name : "Klik untuk memilih file Excel data siswa"}
                 </span>
-                <span className="block text-xs text-text-muted">
+                <span className="block text-xs text-slate-500">
                   Ukuran maksimal berkas: 10MB
                 </span>
               </label>
@@ -222,13 +222,13 @@ export default function ImportStudentModal({
           </div>
         )}
 
-        <div className="flex justify-end gap-3 border-t border-border pt-4">
+        <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">
           <Button variant="ghost" onClick={onClose} disabled={isUploading || isPolling}>
             {activeBatch?.status === "completed" ? "Tutup" : "Batal"}
           </Button>
           {!activeBatch && (
             <Button
-              variant="solid"
+              variant="teal-internity"
               onClick={handleUploadSubmit}
               isLoading={isUploading}
               disabled={!selectedFile}

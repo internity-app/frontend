@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -75,14 +75,14 @@ export default function CreateFollowUpPage() {
         />
 
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div className="bg-white border border-border rounded-lg p-6 shadow-xs space-y-5">
-            <h2 className="text-sm font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
+          <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-xs space-y-5">
+            <h2 className="text-sm font-bold text-navy-internity uppercase tracking-wider border-b border-slate-200 pb-3">
               Informasi Penempatan & Pembinaan
             </h2>
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-navy">
-                Penempatan Siswa <span className="text-danger">*</span>
+              <label className="block text-sm font-semibold text-navy-internity">
+                Penempatan Siswa <span className="text-red-600">*</span>
               </label>
               <AsyncSelect
                 placeholder="Cari & pilih penempatan siswa..."
@@ -99,8 +99,8 @@ export default function CreateFollowUpPage() {
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-navy">
-                  Kategori Pembinaan <span className="text-danger">*</span>
+                <label className="block text-sm font-semibold text-navy-internity">
+                  Kategori Pembinaan <span className="text-red-600">*</span>
                 </label>
                 <Select
                   value={category}
@@ -116,8 +116,8 @@ export default function CreateFollowUpPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-navy">
-                  Status Pembinaan <span className="text-danger">*</span>
+                <label className="block text-sm font-semibold text-navy-internity">
+                  Status Pembinaan <span className="text-red-600">*</span>
                 </label>
                 <Select
                   value={status}
@@ -132,8 +132,8 @@ export default function CreateFollowUpPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-navy">
-                Rincian Catatan / Evaluasi <span className="text-danger">*</span>
+              <label className="block text-sm font-semibold text-navy-internity">
+                Rincian Catatan / Evaluasi <span className="text-red-600">*</span>
               </label>
               <Textarea
                 rows={5}
@@ -153,7 +153,7 @@ export default function CreateFollowUpPage() {
             >
               Batal
             </Button>
-            <Button type="submit" variant="solid" isLoading={createFollowUpMutation.isPending}>
+            <Button type="submit" variant="teal-internity" isLoading={createFollowUpMutation.isPending}>
               Simpan Catatan Pembinaan
             </Button>
           </div>

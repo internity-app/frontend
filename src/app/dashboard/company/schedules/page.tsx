@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState, useMemo } from "react";
 import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
@@ -220,16 +220,16 @@ export default function SchedulesPage() {
   if (isSchoolManagement && !companyId) {
     return (
       <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row animate-in fade-in">
-          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-6 flex items-start gap-4 flex-col sm:flex-row animate-in fade-in">
+          <ShieldAlert size={24} className="text-amber-500 shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <h3 className="text-base font-bold text-navy">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
-            <p className="text-sm text-text-muted leading-relaxed">
+            <h3 className="text-base font-bold text-navy-internity">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-slate-500 leading-relaxed">
               Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">
               <Button
-                variant="solid"
+                variant="teal-internity"
                 size="sm"
                 onClick={() => router.push("/dashboard/school/companies")}
               >
@@ -245,11 +245,11 @@ export default function SchedulesPage() {
   if (isCompanyRole && !linkedCompanyId && !authLoading) {
     return (
       <PermissionGate canAccess={canRead} redirectTo="/dashboard">
-        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row animate-in fade-in">
-          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-6 flex items-start gap-4 flex-col sm:flex-row animate-in fade-in">
+          <ShieldAlert size={24} className="text-amber-500 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-navy">Profil Perusahaan Belum Terhubung</h3>
-            <p className="text-sm text-text-muted leading-relaxed">
+            <h3 className="text-base font-bold text-navy-internity">Profil Perusahaan Belum Terhubung</h3>
+            <p className="text-sm text-slate-500 leading-relaxed">
               Akun Anda belum terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi Admin Sekolah untuk menautkan akun Anda ke instansi perusahaan.
             </p>
           </div>
@@ -262,7 +262,7 @@ export default function SchedulesPage() {
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200 w-full">
         {branches.length === 0 && !isBranchesLoading && (
-          <div className="rounded-lg border border-warning/30 bg-warning/10 p-4 text-warning text-sm font-semibold">
+          <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-amber-500 text-sm font-semibold">
             Belum ada kantor cabang terdaftar untuk perusahaan ini. Anda harus mendaftarkan kantor cabang terlebih dahulu sebelum dapat mengkonfigurasi pengecualian jadwal.
           </div>
         )}
@@ -302,7 +302,7 @@ export default function SchedulesPage() {
             activeTab === "branch" ? (
               <PermissionGate canAccess={canCreate}>
                 <Button
-                  variant="solid"
+                  variant="teal-internity"
                   size="md"
                   onClick={() => {
                     const createUrl = companyId
@@ -320,7 +320,7 @@ export default function SchedulesPage() {
           }
         />
 
-        <div className="bg-white border border-border/80 p-4 rounded-lg shadow-xs space-y-4">
+        <div className="bg-white border border-slate-200/80 p-4 rounded-lg shadow-xs space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Select
               label="Tahun Ajaran"
@@ -338,30 +338,30 @@ export default function SchedulesPage() {
             />
           </div>
 
-          <div className="border-t border-border pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="bg-bg/80 p-1.5 rounded-lg border border-border flex w-full sm:w-auto shadow-2xs gap-1">
+          <div className="border-t border-slate-200 pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="bg-slate-50/80 p-1.5 rounded-lg border border-slate-200 flex w-full sm:w-auto shadow-2xs gap-1">
               <button
                 type="button"
                 className={`flex-1 sm:flex-initial px-5 py-2 text-xs md:text-sm font-bold rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer ${
                   activeTab === "branch"
-                    ? "bg-white text-navy shadow-xs border border-border"
-                    : "text-text-muted hover:text-navy"
+                    ? "bg-white text-navy-internity shadow-xs border border-slate-200"
+                    : "text-slate-500 hover:text-navy-internity"
                 }`}
                 onClick={() => setActiveTab("branch")}
               >
-                <Calendar size={16} className={activeTab === "branch" ? "text-teal" : ""} />
+                <Calendar size={16} className={activeTab === "branch" ? "text-teal-internity" : ""} />
                 1. Pengecualian Cabang
               </button>
               <button
                 type="button"
                 className={`flex-1 sm:flex-initial px-5 py-2 text-xs md:text-sm font-bold rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer ${
                   activeTab === "student"
-                    ? "bg-white text-navy shadow-xs border border-border"
-                    : "text-text-muted hover:text-navy"
+                    ? "bg-white text-navy-internity shadow-xs border border-slate-200"
+                    : "text-slate-500 hover:text-navy-internity"
                 }`}
                 onClick={() => setActiveTab("student")}
               >
-                <UserCheck size={16} className={activeTab === "student" ? "text-teal" : ""} />
+                <UserCheck size={16} className={activeTab === "student" ? "text-teal-internity" : ""} />
                 2. Jadwal Siswa
               </button>
             </div>
@@ -381,8 +381,8 @@ export default function SchedulesPage() {
 
         {activeTab === "branch" && (
           <div className="space-y-4">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-border p-4 rounded-lg shadow-sm">
-              <h3 className="text-xs font-bold text-navy uppercase tracking-wider">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
+              <h3 className="text-xs font-bold text-navy-internity uppercase tracking-wider">
                 Daftar Pengecualian Cabang
               </h3>
               <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center w-full sm:w-auto">

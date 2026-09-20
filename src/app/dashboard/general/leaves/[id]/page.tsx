@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { use, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -7,8 +7,8 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
-import Modal from "@/components/ui/Modal";
-import Image from "next/image";
+
+
 
 import { useLeaveDetailQuery } from "@/hooks/queries/student/leavesQueries";
 import { useVerifyLeaveMutation } from "@/hooks/mutations/student/leavesMutations";
@@ -17,6 +17,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { ROLE_IDS } from "@/constants/roles";
 import { VerificationStatus } from "@/types";
 import { getStorageUrl, formatDate, formatFileSize } from "@/lib/utils";
+
 
 import {
   FileText,
@@ -48,7 +49,7 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
   const id = resolvedParams.id;
   const router = useRouter();
 
-  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
+  
 
   const { hasPermission, hasRoleType, hasRole } = useAuthStore();
   const isSuperAdmin = hasRole(ROLE_IDS.SUPER_ADMIN);
@@ -117,8 +118,8 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
   if (isLoading) {
     return (
       <div className="flex h-[60vh] flex-col items-center justify-center gap-3">
-        <Loader2 className="h-8 w-8 animate-spin text-teal" />
-        <span className="text-xs text-text-muted">Memuat rincian izin siswa...</span>
+        <Loader2 className="h-8 w-8 animate-spin text-teal-internity" />
+        <span className="text-xs text-slate-500">Memuat rincian izin siswa...</span>
       </div>
     );
   }
@@ -132,7 +133,7 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
           backUrl="/dashboard/general/leaves"
           icon={FileText}
         />
-        <div className="p-12 text-center bg-white border border-border rounded-lg text-text-muted text-sm">
+        <div className="p-12 text-center bg-white border border-slate-200 rounded-lg text-slate-500 text-sm">
           {error?.response?.data?.message || "Data perizinan tidak ditemukan atau Anda tidak memiliki akses."}
         </div>
       </div>
@@ -163,7 +164,7 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
                 onClick={() => router.push(`/dashboard/general/leaves/${leave.id}/edit`)}
                 className="flex items-center gap-1.5"
               >
-                <Edit2 size={14} className="text-amber" />
+                <Edit2 size={14} className="text-amber-500" />
                 Sunting Izin
               </Button>
             ) : undefined
@@ -171,13 +172,13 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
         />
 
         {/* Top Profile Card */}
-        <div className="rounded-lg border border-border bg-white p-6 shadow-sm space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-border pb-4">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 pb-4">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-text-muted block">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 block">
                 Pemohon Izin
               </span>
-              <h2 className="text-lg font-bold text-navy mt-0.5">
+              <h2 className="text-lg font-bold text-navy-internity mt-0.5">
                 {leave.internship_placement?.student?.full_name || leave.student_name || "Siswa PKL"}
               </h2>
             </div>
@@ -188,30 +189,30 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
             <div className="flex items-start gap-2.5">
-              <User size={16} className="text-text-muted mt-0.5 shrink-0" />
+              <User size={16} className="text-slate-500 mt-0.5 shrink-0" />
               <div>
-                <span className="text-xs text-text-muted block">Nomor Induk Siswa (NIS)</span>
-                <span className="font-mono font-medium text-navy">
+                <span className="text-xs text-slate-500 block">Nomor Induk Siswa (NIS)</span>
+                <span className="font-mono font-medium text-navy-internity">
                   {leave.internship_placement?.student?.student_number || "-"}
                 </span>
               </div>
             </div>
 
             <div className="flex items-start gap-2.5">
-              <GraduationCap size={16} className="text-text-muted mt-0.5 shrink-0" />
+              <GraduationCap size={16} className="text-slate-500 mt-0.5 shrink-0" />
               <div>
-                <span className="text-xs text-text-muted block">Kelas / Rombel</span>
-                <span className="font-medium text-navy">
+                <span className="text-xs text-slate-500 block">Kelas / Rombel</span>
+                <span className="font-medium text-navy-internity">
                   {leave.internship_placement?.student?.class?.name || "-"}
                 </span>
               </div>
             </div>
 
             <div className="flex items-start gap-2.5">
-              <Building size={16} className="text-text-muted mt-0.5 shrink-0" />
+              <Building size={16} className="text-slate-500 mt-0.5 shrink-0" />
               <div>
-                <span className="text-xs text-text-muted block">Instansi Perusahaan Mitra</span>
-                <span className="font-medium text-navy">
+                <span className="text-xs text-slate-500 block">Instansi Perusahaan Mitra</span>
+                <span className="font-medium text-navy-internity">
                   {leave.internship_placement?.company?.name || "-"}
                   {leave.internship_placement?.company_branch?.name
                     ? ` (${leave.internship_placement.company_branch.name})`
@@ -224,18 +225,18 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
 
         {/* Dual Verification Status Card */}
         <div className="space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-navy">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-navy-internity">
             Status Verifikasi Persetujuan Ganda (Dual-Approval)
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* School Verification Card */}
-            <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
+            <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-text-muted block">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 block">
                     Pihak Sekolah
                   </span>
-                  <span className="text-sm font-bold text-navy">Pembimbing / Wali Kelas</span>
+                  <span className="text-sm font-bold text-navy-internity">Pembimbing / Wali Kelas</span>
                 </div>
                 <Badge variant={getStatusBadgeVariant(leave.school_approval_status)}>
                   {getStatusText(leave.school_approval_status)}
@@ -243,10 +244,10 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
               </div>
 
               {leave.school_verified_by ? (
-                <div className="pt-3 border-t border-border text-xs text-text-muted space-y-1">
+                <div className="pt-3 border-t border-slate-200 text-xs text-slate-500 space-y-1">
                   {/* <p>
                     Diverifikasi oleh:{" "}
-                    <span className="font-semibold text-navy">
+                    <span className="font-semibold text-navy-internity">
                       {leave.school_verified_by}
                     </span>
                   </p> */}
@@ -257,7 +258,7 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
                   )}
                 </div>
               ) : (
-                <p className="pt-3 border-t border-border text-xs text-text-muted italic">
+                <p className="pt-3 border-t border-slate-200 text-xs text-slate-500 italic">
                   Belum diverifikasi oleh pihak sekolah.
                 </p>
               )}
@@ -265,7 +266,7 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
               {canSchoolVerify && (
                 <div className="flex items-center gap-2 pt-2">
                   <Button
-                    variant="solid"
+                    variant="teal-internity"
                     size="sm"
                     className="flex-1 flex items-center justify-center gap-1.5"
                     onClick={() => handleVerifyPrompt("Approved")}
@@ -287,13 +288,13 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
             </div>
 
             {/* Company Verification Card */}
-            <div className="bg-white border border-border rounded-lg p-5 shadow-sm space-y-4">
+            <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-text-muted block">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 block">
                     Pihak Industri
                   </span>
-                  <span className="text-sm font-bold text-navy">Pembimbing Perusahaan</span>
+                  <span className="text-sm font-bold text-navy-internity">Pembimbing Perusahaan</span>
                 </div>
                 <Badge variant={getStatusBadgeVariant(leave.company_approval_status)}>
                   {getStatusText(leave.company_approval_status)}
@@ -301,10 +302,10 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
               </div>
 
               {leave.company_verified_by ? (
-                <div className="pt-3 border-t border-border text-xs text-text-muted space-y-1">
+                <div className="pt-3 border-t border-slate-200 text-xs text-slate-500 space-y-1">
                   {/* <p>
                     Diverifikasi oleh:{" "}
-                    <span className="font-semibold text-navy">
+                    <span className="font-semibold text-navy-internity">
                       {leave.company_verified_by}
                     </span>
                   </p> */}
@@ -315,7 +316,7 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
                   )}
                 </div>
               ) : (
-                <p className="pt-3 border-t border-border text-xs text-text-muted italic">
+                <p className="pt-3 border-t border-slate-200 text-xs text-slate-500 italic">
                   Belum diverifikasi oleh pihak perusahaan.
                 </p>
               )}
@@ -323,7 +324,7 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
               {canCompanyVerify && (
                 <div className="flex items-center gap-2 pt-2">
                   <Button
-                    variant="solid"
+                    variant="teal-internity"
                     size="sm"
                     className="flex-1 flex items-center justify-center gap-1.5"
                     onClick={() => handleVerifyPrompt("Approved")}
@@ -347,23 +348,23 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
         </div>
 
         {/* Leave Data Details */}
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm space-y-5">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-navy">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm space-y-5">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-navy-internity">
             Rincian Pengajuan Izin
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             <div>
-              <span className="text-xs text-text-muted block mb-1">Tipe Izin</span>
+              <span className="text-xs text-slate-500 block mb-1">Tipe Izin</span>
               <Badge variant="neutral" className="text-xs font-semibold">
                 {LEAVE_TYPE_LABELS[leave.leave_type] || leave.leave_type}
               </Badge>
             </div>
 
             <div>
-              <span className="text-xs text-text-muted block mb-1">Rentang Tanggal</span>
-              <div className="flex items-center gap-1.5 text-sm font-mono font-medium text-navy">
-                <Calendar size={14} className="text-teal" />
+              <span className="text-xs text-slate-500 block mb-1">Rentang Tanggal</span>
+              <div className="flex items-center gap-1.5 text-sm font-mono font-medium text-navy-internity">
+                <Calendar size={14} className="text-teal-internity" />
                 {leave.start_date === leave.end_date
                   ? formatDate(leave.start_date)
                   : `${formatDate(leave.start_date)} s/d ${formatDate(leave.end_date)}`}
@@ -372,9 +373,9 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
 
             {(leave.start_time || leave.end_time) && (
               <div>
-                <span className="text-xs text-text-muted block mb-1">Jam Parsial</span>
-                <div className="flex items-center gap-1.5 text-sm font-mono font-medium text-navy">
-                  <Clock size={14} className="text-teal" />
+                <span className="text-xs text-slate-500 block mb-1">Jam Parsial</span>
+                <div className="flex items-center gap-1.5 text-sm font-mono font-medium text-navy-internity">
+                  <Clock size={14} className="text-teal-internity" />
                   {leave.start_time?.slice(0, 5) || "-"} s/d {leave.end_time?.slice(0, 5) || "-"}
                 </div>
               </div>
@@ -382,26 +383,26 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
           </div>
 
           <div>
-            <span className="text-xs text-text-muted block mb-1.5">Alasan / Keterangan</span>
-            <div className="p-4 rounded-lg bg-bg border border-border text-sm text-navy whitespace-pre-wrap leading-relaxed">
+            <span className="text-xs text-slate-500 block mb-1.5">Alasan / Keterangan</span>
+            <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 text-sm text-navy-internity whitespace-pre-wrap leading-relaxed">
               {leave.reason}
             </div>
           </div>
 
           <div>
-            <span className="text-xs text-text-muted block mb-1.5">Berkas Bukti / Surat Lampiran</span>
+            <span className="text-xs text-slate-500 block mb-1.5">Berkas Bukti / Surat Lampiran</span>
             {leave.attachment_url || leave.attachment?.file_path ? (
-              <div className="flex items-center justify-between p-4 rounded-lg border border-border bg-bg">
+              <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 bg-slate-50">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-lg bg-teal/10 flex items-center justify-center shrink-0 text-teal">
+                  <div className="w-10 h-10 rounded-lg bg-teal-internity/10 flex items-center justify-center shrink-0 text-teal-internity">
                     <FileText size={20} />
                   </div>
                   <div className="truncate">
-                    <p className="text-sm font-semibold text-navy truncate">
+                    <p className="text-sm font-semibold text-navy-internity truncate">
                       {leave.attachment?.file_name || "Berkas Dokumen Lampiran"}
                     </p>
                     {leave.attachment?.file_size ? (
-                      <p className="text-xs text-text-muted font-mono">
+                      <p className="text-xs text-slate-500 font-mono">
                         {formatFileSize(leave.attachment.file_size)}
                       </p>
                     ) : null}
@@ -416,8 +417,8 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
                   return isImage ? (
                     <button
                       type="button"
-                      onClick={() => setPreviewImageUrl(url)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border rounded-lg text-xs font-medium text-teal hover:bg-white transition-colors shrink-0"
+                      
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-medium text-teal-internity hover:bg-white transition-colors shrink-0"
                     >
                       <ExternalLink size={14} />
                       Buka Gambar
@@ -427,7 +428,7 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
                       href={url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border rounded-lg text-xs font-medium text-teal hover:bg-white transition-colors shrink-0"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-medium text-teal-internity hover:bg-white transition-colors shrink-0"
                     >
                       <ExternalLink size={14} />
                       Buka Berkas
@@ -436,7 +437,7 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
                 })()}
               </div>
             ) : (
-              <p className="text-sm text-text-muted italic">Tidak ada berkas bukti yang dilampirkan.</p>
+              <p className="text-sm text-slate-500 italic">Tidak ada berkas bukti yang dilampirkan.</p>
             )}
           </div>
         </div>
@@ -456,26 +457,7 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
         />
 
         {/* Image Preview Modal */}
-        <Modal
-          isOpen={!!previewImageUrl}
-          onClose={() => setPreviewImageUrl(null)}
-          title="Berkas Bukti / Lampiran"
-        >
-          <div className="flex flex-col items-center justify-center p-4 min-h-[300px]">
-            {previewImageUrl ? (
-              <div className="relative w-full max-w-2xl aspect-auto min-h-[400px]">
-                <Image
-                  src={previewImageUrl}
-                  alt="Bukti Lampiran"
-                  fill
-                  className="object-contain rounded-lg"
-                />
-              </div>
-            ) : (
-              <span className="text-sm text-text-muted">Gagal memuat gambar</span>
-            )}
-          </div>
-        </Modal>
+        
       </div>
     </PermissionGate>
   );

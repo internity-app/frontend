@@ -97,16 +97,16 @@ export default function ChatRoomList({
   }, [rooms, filters, selectedTab, searchTerm, currentUser]);
 
   return (
-    <div className="flex flex-col h-full bg-white border-r border-border select-none">
+    <div className="flex flex-col h-full bg-white border-r border-slate-200 select-none">
       {/* Sidebar Header */}
-      <div className="p-4 border-b border-border flex items-center justify-between gap-2">
+      <div className="p-4 border-b border-slate-200 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded bg-teal/10 text-teal flex items-center justify-center">
+          <div className="w-9 h-9 rounded bg-teal-internity/10 text-teal-internity flex items-center justify-center">
             <MessageSquare size={18} />
           </div>
           <div>
-            <h2 className="text-base font-bold text-navy leading-tight">Pesan</h2>
-            <p className="text-xs text-text-muted">Obrolan & Diskusi PKL</p>
+            <h2 className="text-base font-bold text-navy-internity leading-tight">Pesan</h2>
+            <p className="text-xs text-slate-500">Obrolan & Diskusi PKL</p>
           </div>
         </div>
 
@@ -117,7 +117,7 @@ export default function ChatRoomList({
               variant="ghost"
               size="icon-sm"
               onClick={onManageFilters}
-              className="text-text-muted hover:text-navy hover:bg-bg"
+              className="text-slate-500 hover:text-navy-internity hover:bg-slate-50"
               title="Kelola Folder & Kategori Chat"
             >
               <FolderPlus size={16} />
@@ -127,7 +127,7 @@ export default function ChatRoomList({
           {!isReadOnly && (
             <Button
               type="button"
-              variant="solid"
+              variant="teal-internity"
               size="sm"
               onClick={onNewChat}
               className="flex items-center gap-1.5 shadow-sm text-xs px-2.5 py-1.5"
@@ -141,31 +141,31 @@ export default function ChatRoomList({
       </div>
 
       {/* Search Input */}
-      <div className="p-3 border-b border-border/60 bg-bg/40">
+      <div className="p-3 border-b border-slate-200/60 bg-slate-50/40">
         <div className="relative">
           <Search
             size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"
           />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Cari obrolan..."
-            className="w-full bg-white rounded pl-9 pr-3 py-2 text-xs text-navy placeholder:text-text-muted border border-border focus:outline-none focus:ring-2 focus:ring-teal/30 focus:border-teal transition-all"
+            className="w-full bg-white rounded pl-9 pr-3 py-2 text-xs text-navy-internity placeholder:text-slate-500 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-internity/30 focus:border-teal-internity transition-all"
           />
         </div>
       </div>
 
       {/* Filter Tabs Bar */}
-      <div className="flex items-center gap-1.5 px-3 py-2 border-b border-border/60 overflow-x-auto scrollbar-none bg-white">
+      <div className="flex items-center gap-1.5 px-3 py-2 border-b border-slate-200/60 overflow-x-auto scrollbar-none bg-white">
         <button
           type="button"
           onClick={() => setSelectedTab("all")}
           className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap transition-colors ${
             selectedTab === "all"
-              ? "bg-teal text-white shadow-xs"
-              : "bg-bg text-text-muted hover:bg-border/60 hover:text-navy"
+              ? "bg-teal-internity text-white shadow-xs"
+              : "bg-slate-50 text-slate-500 hover:bg-border/60 hover:text-navy-internity"
           }`}
         >
           Semua
@@ -176,13 +176,13 @@ export default function ChatRoomList({
           onClick={() => setSelectedTab("unread")}
           className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1 ${
             selectedTab === "unread"
-              ? "bg-teal text-white shadow-xs"
-              : "bg-bg text-text-muted hover:bg-border/60 hover:text-navy"
+              ? "bg-teal-internity text-white shadow-xs"
+              : "bg-slate-50 text-slate-500 hover:bg-border/60 hover:text-navy-internity"
           }`}
         >
           <span>Belum Dibaca</span>
           {rooms.some((r) => (r.unread_count || 0) > 0) && (
-            <span className="w-2 h-2 rounded-full bg-danger" />
+            <span className="w-2 h-2 rounded-full bg-red-600" />
           )}
         </button>
 
@@ -191,8 +191,8 @@ export default function ChatRoomList({
           onClick={() => setSelectedTab("group")}
           className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap transition-colors ${
             selectedTab === "group"
-              ? "bg-teal text-white shadow-xs"
-              : "bg-bg text-text-muted hover:bg-border/60 hover:text-navy"
+              ? "bg-teal-internity text-white shadow-xs"
+              : "bg-slate-50 text-slate-500 hover:bg-border/60 hover:text-navy-internity"
           }`}
         >
           Grup
@@ -203,8 +203,8 @@ export default function ChatRoomList({
           onClick={() => setSelectedTab("private")}
           className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap transition-colors ${
             selectedTab === "private"
-              ? "bg-teal text-white shadow-xs"
-              : "bg-bg text-text-muted hover:bg-border/60 hover:text-navy"
+              ? "bg-teal-internity text-white shadow-xs"
+              : "bg-slate-50 text-slate-500 hover:bg-border/60 hover:text-navy-internity"
           }`}
         >
           Pribadi
@@ -217,8 +217,8 @@ export default function ChatRoomList({
             onClick={() => setSelectedTab(`filter_${filter.id}`)}
             className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap transition-colors ${
               selectedTab === `filter_${filter.id}`
-                ? "bg-teal text-white shadow-xs"
-                : "bg-bg text-text-muted hover:bg-border/60 hover:text-navy"
+                ? "bg-teal-internity text-white shadow-xs"
+                : "bg-slate-50 text-slate-500 hover:bg-border/60 hover:text-navy-internity"
             }`}
           >
             {filter.name}
@@ -242,11 +242,11 @@ export default function ChatRoomList({
           </div>
         ) : filteredRooms.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-48 px-4 text-center">
-            <div className="w-12 h-12 rounded-full bg-bg flex items-center justify-center text-text-muted mb-2">
+            <div className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center text-slate-500 mb-2">
               <MessageSquare size={22} />
             </div>
-            <p className="text-sm font-medium text-navy">Tidak ada obrolan</p>
-            <p className="text-xs text-text-muted mt-1">
+            <p className="text-sm font-medium text-navy-internity">Tidak ada obrolan</p>
+            <p className="text-xs text-slate-500 mt-1">
               {searchTerm
                 ? "Tidak ada hasil yang sesuai dengan kata kunci."
                 : "Mulai percakapan baru dengan menekan tombol 'Baru'."}
@@ -277,8 +277,8 @@ export default function ChatRoomList({
                 onClick={() => onSelectRoom(room.id)}
                 className={`w-full text-left p-3.5 flex items-center gap-3 transition-colors relative ${
                   isSelected
-                    ? "bg-teal/10 border-l-4 border-l-teal"
-                    : "hover:bg-bg/60 border-l-4 border-l-transparent"
+                    ? "bg-teal-internity/10 border-l-4 border-l-teal-internity"
+                    : "hover:bg-slate-50/60 border-l-4 border-l-transparent"
                 }`}
               >
                 {/* Avatar with Online indicator */}
@@ -286,8 +286,8 @@ export default function ChatRoomList({
                   <div
                     className={`w-11 h-11 rounded-full shrink-0 flex items-center justify-center font-semibold text-xs transition-transform overflow-hidden ${
                       isGroup
-                        ? "bg-amber/15 text-amber"
-                        : "bg-teal/15 text-teal"
+                        ? "bg-amber-500/15 text-amber-500"
+                        : "bg-teal-internity/15 text-teal-internity"
                     }`}
                   >
                     {avatarUrl ? (
@@ -309,7 +309,7 @@ export default function ChatRoomList({
                   {/* Online Dot */}
                   {!isGroup && isOnline && (
                     <span
-                      className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-success ring-2 ring-white"
+                      className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white"
                       title="Sedang Online"
                     />
                   )}
@@ -321,45 +321,45 @@ export default function ChatRoomList({
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span
                         className={`text-xs font-semibold truncate ${
-                          isSelected ? "text-teal" : "text-navy"
+                          isSelected ? "text-teal-internity" : "text-navy-internity"
                         }`}
                       >
                         {displayName}
                       </span>
                       {room.is_pinned && (
-                        <Pin size={12} className="text-teal shrink-0" fill="currentColor" />
+                        <Pin size={12} className="text-teal-internity shrink-0" fill="currentColor" />
                       )}
                       {room.is_muted && (
-                        <BellOff size={12} className="text-text-muted shrink-0" />
+                        <BellOff size={12} className="text-slate-500 shrink-0" />
                       )}
                     </div>
 
                     {lastMsg?.created_at && (
-                      <span className="text-[10px] text-text-muted shrink-0">
+                      <span className="text-[10px] text-slate-500 shrink-0">
                         {formatMessageTime(lastMsg.created_at)}
                       </span>
                     )}
                   </div>
 
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs text-text-muted truncate max-w-[150px] sm:max-w-[180px]">
+                    <p className="text-xs text-slate-500 truncate max-w-[150px] sm:max-w-[180px]">
                       {lastMsg ? (
                         <>
                           {isGroup && lastMsg.sender_name && (
-                            <span className="font-medium text-navy/70">
+                            <span className="font-medium text-navy-internity/70">
                               {lastMsg.sender_name.split(" ")[0]}:{" "}
                             </span>
                           )}
                           {lastMsg.message || (lastMsg.attachment ? "📎 Lampiran berkas" : "Pesan baru")}
                         </>
                       ) : (
-                        <span className="italic text-text-muted/80">Belum ada pesan</span>
+                        <span className="italic text-slate-500/80">Belum ada pesan</span>
                       )}
                     </p>
 
                     <div className="flex items-center gap-1 shrink-0">
                       {unreadCount > 0 && (
-                        <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-teal text-white text-[10px] font-bold flex items-center justify-center">
+                        <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-teal-internity text-white text-[10px] font-bold flex items-center justify-center">
                           {unreadCount > 99 ? "99+" : unreadCount}
                         </span>
                       )}

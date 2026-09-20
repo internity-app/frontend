@@ -133,13 +133,13 @@ export default function CompanyBranchesPage() {
         <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
           <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <h3 className="text-base font-bold text-navy">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
-            <p className="text-sm text-text-muted leading-relaxed">
+            <h3 className="text-base font-bold text-navy-internity">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-slate-500 leading-relaxed">
               Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">
               <Button
-                variant="solid"
+                variant="teal-internity"
                 size="sm"
                 onClick={() => router.push("/dashboard/school/companies")}
               >
@@ -158,8 +158,8 @@ export default function CompanyBranchesPage() {
         <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
           <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-navy">Profil Perusahaan Belum Terhubung</h3>
-            <p className="text-sm text-text-muted leading-relaxed">
+            <h3 className="text-base font-bold text-navy-internity">Profil Perusahaan Belum Terhubung</h3>
+            <p className="text-sm text-slate-500 leading-relaxed">
               Akun Anda belum terhubung ke data Perusahaan Mitra PKL mana pun. Silakan hubungi Admin Sekolah untuk menautkan akun Anda ke instansi perusahaan.
             </p>
           </div>
@@ -205,7 +205,7 @@ export default function CompanyBranchesPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Button
-                variant="solid"
+                variant="teal-internity"
                 size="md"
                 onClick={() => router.push(isSchoolManagement ? `/dashboard/company/branches/create?company_id=${companyId}` : "/dashboard/company/branches/create")}
                 className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
@@ -217,7 +217,7 @@ export default function CompanyBranchesPage() {
           }
         />
 
-        <div className="rounded-lg border border-border bg-white p-5 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="w-full">
               <SearchInput
@@ -229,7 +229,7 @@ export default function CompanyBranchesPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <BranchesTableComponent
             branches={branchesList}
             isLoading={isBranchesLoading}
@@ -263,41 +263,41 @@ export default function CompanyBranchesPage() {
             size="lg"
           >
             {isBranchDetailLoading ? (
-              <div className="flex flex-col items-center justify-center py-12 text-text-muted gap-2">
+              <div className="flex flex-col items-center justify-center py-12 text-slate-500 gap-2">
                 <RefreshCw size={24} className="animate-spin text-teal" />
                 <span className="text-xs font-medium">Memuat detail kantor cabang...</span>
               </div>
             ) : branchDetail ? (
               <div className="space-y-4">
                 <div className="space-y-1">
-                  <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Nama Kantor Cabang</span>
-                  <span className="text-navy font-bold text-base block">{branchDetail.name}</span>
+                  <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider block">Nama Kantor Cabang</span>
+                  <span className="text-navy-internity font-bold text-base block">{branchDetail.name}</span>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Alamat Lengkap</span>
-                  <span className="text-navy leading-relaxed block">{branchDetail.address || "-"}</span>
+                  <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider block">Alamat Lengkap</span>
+                  <span className="text-navy-internity leading-relaxed block">{branchDetail.address || "-"}</span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Koordinat Latitude</span>
-                    <span className="text-navy font-mono block">{branchDetail.latitude || "-"}</span>
+                    <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider block">Koordinat Latitude</span>
+                    <span className="text-navy-internity font-mono block">{branchDetail.latitude || "-"}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Koordinat Longitude</span>
-                    <span className="text-navy font-mono block">{branchDetail.longitude || "-"}</span>
+                    <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider block">Koordinat Longitude</span>
+                    <span className="text-navy-internity font-mono block">{branchDetail.longitude || "-"}</span>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Radius Geofence</span>
-                    <span className="text-navy font-bold block">{branchDetail.geofence_radius ? `${branchDetail.geofence_radius} meter` : "-"}</span>
+                    <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider block">Radius Geofence</span>
+                    <span className="text-navy-internity font-bold block">{branchDetail.geofence_radius ? `${branchDetail.geofence_radius} meter` : "-"}</span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-sm font-semibold text-text-muted uppercase tracking-wider block">Kebijakan Hari Libur</span>
-                    <span className="text-navy block">{getHolidayPolicyLabel(branchDetail.holiday_policy || "")}</span>
+                    <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider block">Kebijakan Hari Libur</span>
+                    <span className="text-navy-internity block">{getHolidayPolicyLabel(branchDetail.holiday_policy || "")}</span>
                   </div>
                 </div>
 
@@ -307,7 +307,7 @@ export default function CompanyBranchesPage() {
                       href={`https://www.google.com/maps/search/?api=1&query=${branchDetail.latitude},${branchDetail.longitude}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 text-primary hover:text-navy font-semibold transition underline text-sm"
+                      className="inline-flex items-center gap-1.5 text-primary hover:text-navy-internity font-semibold transition underline text-sm"
                     >
                       <MapPin size={14} />
                       Buka Titik Koordinat di Google Maps
@@ -316,10 +316,10 @@ export default function CompanyBranchesPage() {
                 )}
               </div>
             ) : (
-              <div className="py-8 text-center text-sm text-text-muted">Data kantor cabang tidak ditemukan.</div>
+              <div className="py-8 text-center text-sm text-slate-500">Data kantor cabang tidak ditemukan.</div>
             )}
 
-            <div className="mt-6 flex justify-end pt-4 border-t border-border">
+            <div className="mt-6 flex justify-end pt-4 border-t border-slate-200">
               <Button
                 variant="outline"
                 size="sm"

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -100,19 +100,19 @@ export function JournalVerifyModal({
     <Modal isOpen={isOpen} onClose={handleClose} title="Validasi Jurnal Harian" size="md">
       <form noValidate onSubmit={handleSubmit(handleFormSubmit)}>
         <div className="space-y-4">
-          <div className="bg-bg border border-border rounded-lg p-3 space-y-1">
-            <div className="text-xs font-semibold text-text-muted uppercase tracking-wide">Nama Siswa</div>
-            <div className="text-base font-bold text-navy font-sans">
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1">
+            <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Nama Siswa</div>
+            <div className="text-base font-bold text-navy-internity font-sans">
               {selectedJournal.student_name ?? "Siswa"}
             </div>
-            <div className="text-xs text-text-muted max-h-16 overflow-y-auto italic">
+            <div className="text-xs text-slate-500 max-h-16 overflow-y-auto italic">
               &quot;{selectedJournal.work_description}&quot;
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="verify_status_select" className="text-sm font-semibold text-navy block">
-              Status Validasi <span className="text-danger">*</span>
+            <label htmlFor="verify_status_select" className="text-sm font-semibold text-navy-internity block">
+              Status Validasi <span className="text-red-600">*</span>
             </label>
             <Select
               id="verify_status_select"
@@ -161,7 +161,7 @@ export function JournalVerifyModal({
                   </span>
                 </div>
               </div>
-              <div className="flex justify-center bg-white border border-border rounded p-1.5 shadow-2xs">
+              <div className="flex justify-center bg-white border border-slate-200 rounded p-1.5 shadow-2xs">
                 <SignaturePad
                   width={350}
                   height={140}
@@ -172,13 +172,13 @@ export function JournalVerifyModal({
           )}
         </div>
 
-        <div className="pt-4 border-t border-border flex justify-end gap-2 mt-6">
+        <div className="pt-4 border-t border-slate-200 flex justify-end gap-2 mt-6">
           <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
             Batal
           </Button>
           <Button
             type="submit"
-            variant="solid"
+            variant="teal-internity"
             disabled={isSubmitting || (statusVal === "Approved" && !hasSignature && !signatureBlob)}
             isLoading={isSubmitting}
             className="cursor-pointer"

@@ -109,10 +109,10 @@ export default function CreateCompanyAssessmentPage() {
           icon={Award}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-4">
-              <h3 className="text-base font-bold text-navy border-b border-border pb-3">
+              <h3 className="text-base font-bold text-navy-internity border-b border-slate-200 pb-3">
                 1. Informasi Siswa & Rubrik Penilaian
               </h3>
 
@@ -151,17 +151,17 @@ export default function CreateCompanyAssessmentPage() {
 
             {templateId && (
               <div className="space-y-4 pt-2">
-                <h3 className="text-base font-bold text-navy border-b border-border pb-3 flex items-center justify-between">
+                <h3 className="text-base font-bold text-navy-internity border-b border-slate-200 pb-3 flex items-center justify-between">
                   <span>2. Pengisian Skor Kriteria Penilaian</span>
                   {selectedTemplate && (
-                    <span className="text-xs font-normal text-text-muted">
+                    <span className="text-xs font-normal text-slate-500">
                       Template: <strong>{selectedTemplate.name}</strong>
                     </span>
                   )}
                 </h3>
 
                 {isLoadingTemplateDetail ? (
-                  <div className="flex items-center justify-center py-8 text-text-muted text-sm">
+                  <div className="flex items-center justify-center py-8 text-slate-500 text-sm">
                     <Loader2 className="animate-spin mr-2 h-5 w-5" /> Memuat kriteria aspek...
                   </div>
                 ) : fields.length > 0 && selectedTemplate?.items ? (
@@ -173,13 +173,13 @@ export default function CreateCompanyAssessmentPage() {
                       return (
                         <div
                           key={field.id}
-                          className="p-4 rounded-lg border border-border bg-bg flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                          className="p-4 rounded-lg border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                         >
                           <div>
-                            <p className="text-sm font-semibold text-navy">
+                            <p className="text-sm font-semibold text-navy-internity">
                               {idx + 1}. {aspectName}
                             </p>
-                            <p className="text-xs text-text-muted">Bobot Nilai: {weight}%</p>
+                            <p className="text-xs text-slate-500">Bobot Nilai: {weight}%</p>
                           </div>
 
                           <div className="w-full sm:w-36">
@@ -198,18 +198,18 @@ export default function CreateCompanyAssessmentPage() {
                     })}
                   </div>
                 ) : (
-                  <div className="text-center py-6 text-text-muted text-sm">
+                  <div className="text-center py-6 text-slate-500 text-sm">
                     Template tidak memiliki aspek kriteria penilaian.
                   </div>
                 )}
                 {errors.scores?.root && (
-                  <p className="text-danger text-xs font-semibold">{errors.scores.root.message}</p>
+                  <p className="text-red-600 text-xs font-semibold">{errors.scores.root.message}</p>
                 )}
               </div>
             )}
 
             <div className="space-y-4 pt-2">
-              <h3 className="text-base font-bold text-navy border-b border-border pb-3">
+              <h3 className="text-base font-bold text-navy-internity border-b border-slate-200 pb-3">
                 3. Catatan Kesimpulan
               </h3>
               <Textarea
@@ -221,7 +221,7 @@ export default function CreateCompanyAssessmentPage() {
               />
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-border">
+            <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button
                 type="button"
                 variant="ghost"
@@ -233,7 +233,7 @@ export default function CreateCompanyAssessmentPage() {
               <PermissionGate canAccess={canCreate}>
                 <Button
                   type="submit"
-                  variant="solid"
+                  variant="teal-internity"
                   disabled={createAssessmentMutation.isPending || !placementId || !templateId}
                   isLoading={createAssessmentMutation.isPending}
                 >

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import { Users, User as UserIcon, CheckSquare, Square, Loader2 } from "lucide-react";
@@ -103,14 +103,14 @@ export default function CreateChatModal({
     >
       <div className="space-y-4">
         {/* Tab Switching */}
-        <div className="flex rounded-lg bg-bg p-1 border border-border">
+        <div className="flex rounded-lg bg-slate-50 p-1 border border-slate-200">
           <button
             type="button"
             onClick={() => setActiveTab("private")}
             className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-semibold rounded-lg transition-all ${
               activeTab === "private"
-                ? "bg-white text-teal shadow-xs"
-                : "text-muted hover:text-navy"
+                ? "bg-white text-teal-internity shadow-xs"
+                : "text-muted hover:text-navy-internity"
             }`}
           >
             <UserIcon size={14} />
@@ -121,8 +121,8 @@ export default function CreateChatModal({
             onClick={() => setActiveTab("group")}
             className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-semibold rounded-lg transition-all ${
               activeTab === "group"
-                ? "bg-white text-teal shadow-xs"
-                : "text-muted hover:text-navy"
+                ? "bg-white text-teal-internity shadow-xs"
+                : "text-muted hover:text-navy-internity"
             }`}
           >
             <Users size={14} />
@@ -143,16 +143,16 @@ export default function CreateChatModal({
             </div>
 
             {/* Contacts list */}
-            <div className="max-h-72 overflow-y-auto divide-y divide-border/60 border border-border rounded-lg">
+            <div className="max-h-72 overflow-y-auto divide-y divide-border/60 border border-slate-200 rounded-lg">
               {isLoadingContacts ? (
                 <div className="p-4 flex items-center justify-center gap-2 text-xs text-muted">
-                  <Loader2 size={16} className="animate-spin text-teal" />
+                  <Loader2 size={16} className="animate-spin text-teal-internity" />
                   <span>Memuat kontak...</span>
                 </div>
               ) : contacts.length === 0 ? (
                 <div className="p-8 text-center text-muted text-xs">
                   <UserIcon size={24} className="mx-auto mb-2 text-muted/60" />
-                  <p className="font-medium text-navy">Tidak ada kontak ditemukan</p>
+                  <p className="font-medium text-navy-internity">Tidak ada kontak ditemukan</p>
                   <p className="mt-0.5">Coba cari dengan nama atau kata kunci lain.</p>
                 </div>
               ) : (
@@ -162,10 +162,10 @@ export default function CreateChatModal({
                     type="button"
                     disabled={createPrivateMutation.isPending}
                     onClick={() => handleCreatePrivate(contact)}
-                    className="w-full text-left p-3 flex items-center justify-between gap-3 hover:bg-bg/60 transition-colors disabled:opacity-50"
+                    className="w-full text-left p-3 flex items-center justify-between gap-3 hover:bg-slate-50/60 transition-colors disabled:opacity-50"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-full bg-teal/15 text-teal flex items-center justify-center font-bold text-xs shrink-0">
+                      <div className="w-9 h-9 rounded-full bg-teal-internity/15 text-teal-internity flex items-center justify-center font-bold text-xs shrink-0">
                         {contact.full_name
                           ?.split(" ")
                           .map((w) => w[0])
@@ -174,7 +174,7 @@ export default function CreateChatModal({
                           .toUpperCase() || "U"}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-navy truncate">
+                        <p className="text-xs font-semibold text-navy-internity truncate">
                           {contact.full_name}
                         </p>
                         <p className="text-[11px] text-muted truncate">
@@ -194,8 +194,8 @@ export default function CreateChatModal({
           <form noValidate onSubmit={handleSubmit(onSubmitGroup)} className="space-y-3">
             {/* Group Name */}
             <div>
-              <label className="block text-xs font-semibold text-navy mb-1">
-                Nama Grup <span className="text-danger">*</span>
+              <label className="block text-xs font-semibold text-navy-internity mb-1">
+                Nama Grup <span className="text-red-600">*</span>
               </label>
               <Input
                 {...register("name")}
@@ -206,8 +206,8 @@ export default function CreateChatModal({
 
             {/* Search contacts for group */}
             <div>
-              <label className="block text-xs font-semibold text-navy mb-1">
-                Pilih Anggota ({watchedMemberIds.length} dipilih) <span className="text-danger">*</span>
+              <label className="block text-xs font-semibold text-navy-internity mb-1">
+                Pilih Anggota ({watchedMemberIds.length} dipilih) <span className="text-red-600">*</span>
               </label>
               <Input
                 value={search}
@@ -215,15 +215,15 @@ export default function CreateChatModal({
                 placeholder="Cari anggota untuk ditambahkan..."
               />
               {errors.member_ids?.message && (
-                <p className="text-xs text-danger mt-1">{errors.member_ids.message}</p>
+                <p className="text-xs text-red-600 mt-1">{errors.member_ids.message}</p>
               )}
             </div>
 
             {/* Multi-select contacts */}
-            <div className="max-h-56 overflow-y-auto divide-y divide-border/60 border border-border rounded-lg">
+            <div className="max-h-56 overflow-y-auto divide-y divide-border/60 border border-slate-200 rounded-lg">
               {isLoadingContacts ? (
                 <div className="p-4 flex items-center justify-center gap-2 text-xs text-muted">
-                  <Loader2 size={16} className="animate-spin text-teal" />
+                  <Loader2 size={16} className="animate-spin text-teal-internity" />
                   <span>Memuat kontak...</span>
                 </div>
               ) : contacts.length === 0 ? (
@@ -237,20 +237,20 @@ export default function CreateChatModal({
                     <div
                       key={contact.id}
                       onClick={() => handleToggleMember(contact.id)}
-                      className={`p-2.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-bg/60 transition-colors ${
-                        isChecked ? "bg-teal/5" : ""
+                      className={`p-2.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-50/60 transition-colors ${
+                        isChecked ? "bg-teal-internity/5" : ""
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="text-teal shrink-0">
+                        <div className="text-teal-internity shrink-0">
                           {isChecked ? (
-                            <CheckSquare size={16} className="text-teal" />
+                            <CheckSquare size={16} className="text-teal-internity" />
                           ) : (
                             <Square size={16} className="text-muted" />
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-navy truncate">
+                          <p className="text-xs font-semibold text-navy-internity truncate">
                             {contact.full_name}
                           </p>
                           <p className="text-[10px] text-muted truncate">
@@ -268,7 +268,7 @@ export default function CreateChatModal({
             </div>
 
             {/* Footer Buttons */}
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
               <Button
                 type="button"
                 variant="outline"
@@ -279,7 +279,7 @@ export default function CreateChatModal({
               </Button>
               <Button
                 type="submit"
-                variant="solid"
+                variant="teal-internity"
                 size="sm"
                 isLoading={createGroupMutation.isPending}
                 disabled={createGroupMutation.isPending}

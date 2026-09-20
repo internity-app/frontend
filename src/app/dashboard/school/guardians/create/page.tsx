@@ -80,10 +80,10 @@ export default function CreateGuardianPage() {
           icon={Users}
         />
 
-        <div className="border border-border bg-white rounded-lg p-6 shadow-2xs">
+        <div className="border border-slate-200 bg-white rounded-lg p-6 shadow-2xs">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-5">
-              <h2 className="text-xs font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
+              <h2 className="text-xs font-bold text-navy-internity uppercase tracking-wider border-b border-slate-200 pb-3">
                 Informasi Akun Wali
               </h2>
 
@@ -154,8 +154,8 @@ export default function CreateGuardianPage() {
                 />
             </div>
 
-            <div className="space-y-5 pt-4 border-t border-border">
-              <h2 className="text-xs font-bold text-navy uppercase tracking-wider border-b border-border pb-3">
+            <div className="space-y-5 pt-4 border-t border-slate-200">
+              <h2 className="text-xs font-bold text-navy-internity uppercase tracking-wider border-b border-slate-200 pb-3">
                 Informasi Profil Tambahan (Opsional)
               </h2>
 
@@ -170,12 +170,12 @@ export default function CreateGuardianPage() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 border-t border-border pt-5">
+            <div className="flex justify-end gap-3 border-t border-slate-200 pt-5">
               <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/school/guardians")} disabled={createGuardianMutation.isPending}>
                 Batal
               </Button>
               <PermissionGate canAccess={canCreate}>
-                <Button type="submit" variant="solid" isLoading={createGuardianMutation.isPending} className="gap-2 cursor-pointer">
+                <Button type="submit" variant="teal-internity" isLoading={createGuardianMutation.isPending} className="gap-2 cursor-pointer">
                   <Save size={16} />
                   Simpan Wali Murid
                 </Button>

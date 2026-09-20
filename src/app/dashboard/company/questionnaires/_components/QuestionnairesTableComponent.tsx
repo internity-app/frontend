@@ -42,37 +42,37 @@ export function QuestionnairesTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
+            <TableCell colSpan={5} className="text-center py-8 text-slate-500 text-xs">
               Memuat data kuesioner...
             </TableCell>
           </TableRow>
         ) : error ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={5} className="text-center py-8 text-red-600 text-xs font-medium">
               {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : questionnaires.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-8 text-text-muted text-xs">
+            <TableCell colSpan={5} className="text-center py-8 text-slate-500 text-xs">
               Belum ada kuesioner perusahaan yang terdaftar.
             </TableCell>
           </TableRow>
         ) : (
           questionnaires.map((q) => (
             <TableRow key={q.id}>
-              <TableCell className="font-bold text-navy">
+              <TableCell className="font-bold text-navy-internity">
                 <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-full bg-bg text-blue shrink-0">
+                  <div className="p-1.5 rounded-full bg-slate-50 text-blue-700 shrink-0">
                     <FileText size={16} />
                   </div>
                   <span>{q.title}</span>
                 </div>
               </TableCell>
-              <TableCell className="text-xs text-text-muted">
+              <TableCell className="text-xs text-slate-500">
                 {q.company?.name || "Perusahaan"}
               </TableCell>
-              <TableCell className="text-xs text-navy font-medium">
+              <TableCell className="text-xs text-navy-internity font-medium">
                 {q.questions?.length || 0} Pertanyaan
               </TableCell>
               <TableCell className="text-xs">
@@ -93,7 +93,7 @@ export function QuestionnairesTableComponent({
                       onClick={() => onEdit(q)}
                       title="Sunting Kuesioner"
                     >
-                      <Edit2 size={13} className="text-amber" />
+                      <Edit2 size={13} className="text-amber-500" />
                     </Button>
                   </PermissionGate>
                   <PermissionGate canAccess={canDelete}>

@@ -83,14 +83,14 @@ export default function SchoolSettingsPage() {
         />
 
         {isFetching ? (
-          <div className="flex h-64 w-full items-center justify-center rounded-lg border border-border bg-white shadow-sm">
+          <div className="flex h-64 w-full items-center justify-center rounded-lg border border-slate-200 bg-white shadow-sm">
             <div className="flex flex-col items-center gap-2">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              <p className="text-sm text-text-muted">Memuat data profil sekolah...</p>
+              <Loader2 className="h-8 w-8 animate-spin text-teal-internity" />
+              <p className="text-sm text-slate-500">Memuat data profil sekolah...</p>
             </div>
           </div>
         ) : (
-          <div className="rounded-lg border border-border bg-white p-6 shadow-sm w-full">
+          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm w-full">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <div>
@@ -124,9 +124,9 @@ export default function SchoolSettingsPage() {
                   />
                 </div>
 
-                <div className="sm:col-span-2 border-t border-border pt-6">
-                  <h3 className="text-sm font-semibold text-primary mb-1">Geofence Lokasi Absensi</h3>
-                  <p className="text-xs text-text-muted mb-4">
+                <div className="sm:col-span-2 border-t border-slate-200 pt-6">
+                  <h3 className="text-sm font-semibold text-teal-internity mb-1">Geofence Lokasi Absensi</h3>
+                  <p className="text-xs text-slate-500 mb-4">
                     Konfigurasikan koordinat dan radius geofence aman untuk absensi siswa dengan penempatan di sekolah.
                   </p>
                   
@@ -173,7 +173,7 @@ export default function SchoolSettingsPage() {
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 border-t border-border pt-6">
+              <div className="flex justify-end gap-3 border-t border-slate-200 pt-6">
                 <Button
                   type="submit"
                   disabled={updateMutation.isPending}

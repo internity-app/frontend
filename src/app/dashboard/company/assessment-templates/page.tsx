@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -8,10 +8,9 @@ import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SearchInput from "@/components/ui/SearchInput";
-import StatCard from "@/components/ui/StatCard";
 import { TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
-import { Plus, Layers, Building2 } from "lucide-react";
+import { Plus, Layers } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { AssessmentTemplatesTableComponent as CompanyAssessmentTemplatesTableComponent } from "./_components/AssessmentTemplatesTableComponent";
 import { CompanyAssessmentTemplate, QueryParams, ApiErrorResponse } from "@/types";
@@ -28,7 +27,6 @@ export default function CompanyAssessmentTemplatesPage() {
 
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [templateToDelete, setTemplateToDelete] = useState<CompanyAssessmentTemplate | null>(null);
-
 
   const canRead = hasPermission("company-assessment-templates:read");
   const canCreate = hasPermission("company-assessment-templates:create");
@@ -64,11 +62,6 @@ export default function CompanyAssessmentTemplatesPage() {
   }, [templatesQueryResult, setPaginationMeta]);
 
   const fetchCompanyOptions = useCompanyOptionsFetcher();
-
-  const totalTemplatesCount = total || templatesList.length;
-  const totalCompaniesCount = useMemo(() => {
-    return new Set(templatesList.map((t) => t.company_id || t.company?.id).filter(Boolean)).size;
-  }, [templatesList]);
 
   const handleDeleteRequest = (item: CompanyAssessmentTemplate) => {
     setTemplateToDelete(item);
@@ -116,7 +109,7 @@ export default function CompanyAssessmentTemplatesPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Button
-                variant="solid"
+                variant="teal-internity"
                 onClick={() => router.push("/dashboard/company/assessment-templates/create")}
                 className="flex items-center gap-1.5 shrink-0"
               >
@@ -127,12 +120,9 @@ export default function CompanyAssessmentTemplatesPage() {
           }
         />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <StatCard title="Total Template Industri" value={`${totalTemplatesCount} Template`} icon={Layers} />
-          <StatCard title="Total Perusahaan" value={`${totalCompaniesCount} Perusahaan`} icon={Building2} />
-        </div>
+        
 
-        <div className="bg-white border border-border p-4 rounded-lg shadow-sm">
+        <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <SearchInput
               placeholder="Cari nama template..."
@@ -155,7 +145,7 @@ export default function CompanyAssessmentTemplatesPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <CompanyAssessmentTemplatesTableComponent
             templates={templatesList}
             isLoading={isLoading}

@@ -130,8 +130,8 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
 
   if (authLoading || isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-text-muted gap-2">
-        <RefreshCw size={24} className="animate-spin text-text-muted/70" />
+      <div className="flex flex-col items-center justify-center py-20 text-slate-500 gap-2">
+        <RefreshCw size={24} className="animate-spin text-slate-500/70" />
         <span className="text-xs font-medium">Memuat data shift kerja...</span>
       </div>
     );
@@ -140,15 +140,15 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
   if (isSchoolManagement && !companyId) {
     return (
       <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/company/shifts">
-        <div className="rounded-lg border border-warning/30 bg-warning/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
-          <ShieldAlert size={24} className="text-warning shrink-0 mt-0.5" />
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-6 flex items-start gap-4 flex-col sm:flex-row">
+          <ShieldAlert size={24} className="text-amber-500 shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <h3 className="text-base font-bold text-navy">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
-            <p className="text-sm text-text-muted leading-relaxed">
+            <h3 className="text-base font-bold text-navy-internity">Pilih Mitra Perusahaan Terlebih Dahulu</h3>
+            <p className="text-sm text-slate-500 leading-relaxed">
               Halaman ini membutuhkan konteks Mitra Perusahaan. Silakan pilih perusahaan yang ingin dikelola terlebih dahulu melalui menu Kelola Perusahaan.
             </p>
             <div className="pt-2">
-              <Button variant="solid" size="sm" onClick={() => router.push("/dashboard/school/companies")}>
+              <Button variant="teal-internity" size="sm" onClick={() => router.push("/dashboard/school/companies")}>
                 Kembali ke Kelola Perusahaan
               </Button>
             </div>
@@ -167,10 +167,10 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
           backUrl={isSchoolManagement ? `/dashboard/company/shifts?company_id=${companyId}` : "/dashboard/company/shifts"}
           icon={Clock}
         />
-        <div className="rounded-lg border border-border bg-white p-6 shadow-sm w-full">
-          <div className="border-b border-border pb-3 flex items-center gap-2 mb-6">
-            <Clock size={18} className="text-navy" />
-            <h3 className="text-sm font-bold text-navy uppercase tracking-wider">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm w-full">
+          <div className="border-b border-slate-200 pb-3 flex items-center gap-2 mb-6">
+            <Clock size={18} className="text-navy-internity" />
+            <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider">
               Formulir Edit Shift Kerja
             </h3>
           </div>
@@ -236,8 +236,8 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
                 />
               </div>
 
-              <div className="sm:col-span-2 border-t border-border pt-5 space-y-3">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted">
+              <div className="sm:col-span-2 border-t border-slate-200 pt-5 space-y-3">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Pilih Hari Kerja Aktif
                 </label>
 
@@ -251,7 +251,7 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
                     { label: "Sabtu", key: "is_saturday" },
                     { label: "Minggu", key: "is_sunday" },
                   ].map((item) => (
-                    <div key={item.key} className="p-2 rounded-lg border border-border bg-bg hover:bg-bg transition select-none">
+                    <div key={item.key} className="p-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-50 transition select-none">
                       <Checkbox
                         id={`day-${item.key}`}
                         label={item.label}
@@ -264,7 +264,7 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
               </div>
             </div>
 
-            <div className="border-t border-border pt-4 flex justify-end gap-2">
+            <div className="border-t border-slate-200 pt-4 flex justify-end gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -275,7 +275,7 @@ export default function EditShiftPage({ params }: { params: Promise<{ id: string
               </Button>
               <Button
                 type="submit"
-                variant="solid"
+                variant="teal-internity"
                 className="flex items-center gap-1.5 cursor-pointer"
                 isLoading={updateShiftMutation.isPending}
               >

@@ -1,6 +1,6 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
+import Image from "next/image";
 import { User, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/Table";
@@ -80,21 +80,21 @@ export function UsersTableComponent({
       <TableBody>
         {isLoading ? (
           <TableRow>
-            <TableCell colSpan={6} className="py-20 text-center text-text-muted italic">
+            <TableCell colSpan={6} className="py-20 text-center text-slate-500 italic">
               Memuat data pengguna...
             </TableCell>
           </TableRow>
         ) : error ? (
           <TableRow>
-            <TableCell colSpan={6} className="text-center py-8 text-danger text-xs font-medium">
+            <TableCell colSpan={6} className="text-center py-8 text-red-600 text-xs font-medium">
               {error.response?.data?.message || error.message || "Gagal memuat data."}
             </TableCell>
           </TableRow>
         ) : users.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={6} className="py-20 text-center text-text-muted italic">
+            <TableCell colSpan={6} className="py-20 text-center text-slate-500 italic">
               <div className="flex flex-col items-center justify-center space-y-2">
-                <Info size={28} className="text-text-muted/50" />
+                <Info size={28} className="text-slate-500/50" />
                 <span>Tidak ada pengguna ditemukan. Sesuaikan kriteria pencarian Anda.</span>
               </div>
             </TableCell>
@@ -104,37 +104,37 @@ export function UsersTableComponent({
             const rowNumber = index + 1 + (currentPage - 1) * perPage;
             return (
               <TableRow key={u.id}>
-                <TableCell className="text-center w-12 font-mono font-medium text-text-muted">
+                <TableCell className="text-center w-12 font-mono font-medium text-slate-500">
                   {rowNumber}
                 </TableCell>
 
-                <TableCell className="font-semibold text-navy">
+                <TableCell className="font-semibold text-navy-internity">
                   <div className="flex items-center gap-3 cursor-pointer" onClick={() => onDetail?.(u)}>
                     {u.avatar ? (
-                      <div className="h-9 w-9 rounded-full border border-border overflow-hidden shadow-sm shrink-0">
-                        <img
+                      <div className="h-9 w-9 rounded-full border border-slate-200 overflow-hidden shadow-sm shrink-0">
+                        <Image width={36} height={36} unoptimized
                           src={u.avatar}
                           alt={u.full_name}
                           className="h-full w-full object-cover"
                         />
                       </div>
                     ) : (
-                      <div className="h-9 w-9 rounded-full bg-bg border border-border text-navy flex items-center justify-center font-bold text-xs shadow-sm shrink-0 select-none">
+                      <div className="h-9 w-9 rounded-full bg-slate-50 border border-slate-200 text-navy-internity flex items-center justify-center font-bold text-xs shadow-sm shrink-0 select-none">
                         {getInitials(u.full_name)}
                       </div>
                     )}
                     <div className="min-w-0">
-                      <span className="font-bold text-navy block truncate max-w-44 hover:underline" title={u.full_name}>
+                      <span className="font-bold text-navy-internity block truncate max-w-44 hover:underline" title={u.full_name}>
                         {u.full_name}
                       </span>
-                      <span className="text-xs text-text-muted block font-mono">
+                      <span className="text-xs text-slate-500 block font-mono">
                         @{u.username}
                       </span>
                     </div>
                   </div>
                 </TableCell>
 
-                <TableCell className="font-mono text-navy text-sm">
+                <TableCell className="font-mono text-navy-internity text-sm">
                   {u.email}
                 </TableCell>
 
@@ -150,7 +150,7 @@ export function UsersTableComponent({
                         );
                       })
                     ) : (
-                      <span className="text-xs text-text-muted italic font-medium">No role</span>
+                      <span className="text-xs text-slate-500 italic font-medium">No role</span>
                     )}
                   </div>
                 </TableCell>
@@ -172,7 +172,7 @@ export function UsersTableComponent({
                         onClick={() => onDetail(u)}
                         title="Lihat Detail Pengguna"
                       >
-                        <Eye size={14} className="text-blue" />
+                        <Eye size={14} className="text-blue-700" />
                       </Button>
                     )}
                     <PermissionGate canAccess={canUpdate}>
@@ -182,7 +182,7 @@ export function UsersTableComponent({
                         onClick={() => onEdit(u)}
                         title="Sunting Pengguna"
                       >
-                        <Edit2 size={13} className="text-amber" />
+                        <Edit2 size={13} className="text-amber-500" />
                       </Button>
                     </PermissionGate>
                     <PermissionGate canAccess={canDelete}>

@@ -12,6 +12,7 @@ import { useExportStudentSummaryMutation } from '@/hooks/mutations/school/report
 import { useExportDocumentationsMutation } from '@/hooks/mutations/school/reportsMutations';
 
 import { getStorageUrl, formatDate, formatDateTime, formatFileSize } from "@/lib/utils";
+
 import {
   Award,
   Download,
@@ -45,7 +46,7 @@ export default function GradeDetailPage({ params }: { params: Promise<{ id: stri
 
 
   const getPredicateBadge = (predicate?: string | null) => {
-    if (!predicate) return <span className="text-xs text-text-muted font-mono">-</span>;
+    if (!predicate) return <span className="text-xs text-slate-500 font-mono">-</span>;
     const p = predicate.toUpperCase();
     if (p.includes("A") || p.includes("SANGAT BAIK") || p.includes("MEMUASKAN")) {
       return <Badge variant="success">{predicate}</Badge>;
@@ -79,9 +80,9 @@ export default function GradeDetailPage({ params }: { params: Promise<{ id: stri
           backUrl="/dashboard/general/grades"
           icon={Award}
         />
-        <div className="flex flex-col items-center justify-center p-16 bg-white border border-border rounded-lg shadow-sm">
-          <Loader2 className="h-8 w-8 animate-spin text-teal mb-3" />
-          <p className="text-sm font-medium text-text-muted">Memuat data nilai dan sertifikat...</p>
+        <div className="flex flex-col items-center justify-center p-16 bg-white border border-slate-200 rounded-lg shadow-sm">
+          <Loader2 className="h-8 w-8 animate-spin text-teal-internity mb-3" />
+          <p className="text-sm font-medium text-slate-500">Memuat data nilai dan sertifikat...</p>
         </div>
       </div>
     );
@@ -96,10 +97,10 @@ export default function GradeDetailPage({ params }: { params: Promise<{ id: stri
           backUrl="/dashboard/general/grades"
           icon={Award}
         />
-        <div className="p-8 bg-white border border-border rounded-lg text-center shadow-sm">
-          <Award className="h-12 w-12 text-danger mx-auto mb-3 opacity-60" />
-          <h3 className="text-base font-bold text-navy mb-1">Sertifikat Tidak Ditemukan</h3>
-          <p className="text-sm text-text-muted max-w-md mx-auto mb-4">
+        <div className="p-8 bg-white border border-slate-200 rounded-lg text-center shadow-sm">
+          <Award className="h-12 w-12 text-red-600 mx-auto mb-3 opacity-60" />
+          <h3 className="text-base font-bold text-navy-internity mb-1">Sertifikat Tidak Ditemukan</h3>
+          <p className="text-sm text-slate-500 max-w-md mx-auto mb-4">
             Data sertifikat tidak dapat dimuat atau Anda tidak memiliki akses untuk melihat sertifikat ini.
           </p>
           <Button variant="outline" onClick={() => window.history.back()}>
@@ -145,7 +146,7 @@ export default function GradeDetailPage({ params }: { params: Promise<{ id: stri
                 Dokumentasi (ZIP)
               </Button>
               <Button
-                variant="solid"
+                variant="teal-internity"
                 size="sm"
                 onClick={() => exportStudentSummary(Number(student?.id))}
                 disabled={isExportingSummary || !student?.id}
@@ -155,7 +156,7 @@ export default function GradeDetailPage({ params }: { params: Promise<{ id: stri
 
               {downloadUrl && (
                 <a href={downloadUrl} target="_blank" rel="noreferrer">
-                  <Button variant="solid" size="sm">
+                  <Button variant="teal-internity" size="sm">
                     <Download size={14} className="mr-1.5" />
                     Unduh Sertifikat PDF
                   </Button>
@@ -168,44 +169,44 @@ export default function GradeDetailPage({ params }: { params: Promise<{ id: stri
         {/* Score & Certificate Highlights */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Main Score Card (Redesigned White Standard Card) */}
-          <div className="md:col-span-1 bg-white border border-border rounded-lg p-6 shadow-sm flex flex-col justify-between">
+          <div className="md:col-span-1 bg-white border border-slate-200 rounded-lg p-6 shadow-sm flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between mb-4 border-b border-border pb-3">
-                <span className="text-xs font-bold text-navy uppercase tracking-wider flex items-center gap-1.5">
-                  <Award size={16} className="text-teal" />
+              <div className="flex items-center justify-between mb-4 border-b border-slate-200 pb-3">
+                <span className="text-xs font-bold text-navy-internity uppercase tracking-wider flex items-center gap-1.5">
+                  <Award size={16} className="text-teal-internity" />
                   Nilai Akhir PKL
                 </span>
                 {getStatusBadge(certificate.status)}
               </div>
 
-              <div className="my-4 text-center p-4 bg-bg rounded-lg border border-border">
-                <span className="text-4xl font-extrabold text-navy font-mono tracking-tight block">
+              <div className="my-4 text-center p-4 bg-slate-50 rounded-lg border border-slate-200">
+                <span className="text-4xl font-extrabold text-navy-internity font-mono tracking-tight block">
                   {certificate.final_score !== null && certificate.final_score !== undefined
                     ? Number(certificate.final_score).toFixed(1)
                     : "-"}
                 </span>
-                <span className="text-xs text-text-muted font-bold block mt-1">skala 0 - 100</span>
+                <span className="text-xs text-slate-500 font-bold block mt-1">skala 0 - 100</span>
               </div>
 
-              <div className="mt-4 flex items-center justify-between p-3 bg-bg rounded-lg border border-border">
-                <div className="flex items-center gap-1.5 text-xs text-navy font-medium">
-                  <Star size={16} className="text-amber fill-amber" />
+              <div className="mt-4 flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200">
+                <div className="flex items-center gap-1.5 text-xs text-navy-internity font-medium">
+                  <Star size={16} className="text-amber-500 fill-amber-500" />
                   <span>Predikat Kelulusan:</span>
                 </div>
                 <div>{getPredicateBadge(certificate.predicate)}</div>
               </div>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-border text-xs text-text-muted space-y-2">
+            <div className="mt-6 pt-4 border-t border-slate-200 text-xs text-slate-500 space-y-2">
               <div className="flex justify-between">
                 <span>Tipe Sertifikat:</span>
-                <span className="font-semibold text-navy">
+                <span className="font-semibold text-navy-internity">
                   {certificate.type === "Company" ? "Industri (DUDI)" : "Sekolah"}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Tanggal Terbit:</span>
-                <span className="font-semibold text-navy font-mono">
+                <span className="font-semibold text-navy-internity font-mono">
                   {formatDate(certificate.issue_date || certificate.created_at)}
                 </span>
               </div>
@@ -213,23 +214,23 @@ export default function GradeDetailPage({ params }: { params: Promise<{ id: stri
           </div>
 
           {/* Student & Placement Details */}
-          <div className="md:col-span-2 bg-white border border-border rounded-lg p-6 shadow-sm flex flex-col justify-between">
+          <div className="md:col-span-2 bg-white border border-slate-200 rounded-lg p-6 shadow-sm flex flex-col justify-between">
             <div>
-              <h3 className="text-sm font-bold text-navy uppercase tracking-wider mb-4 flex items-center gap-2 border-b border-border pb-3">
-                <GraduationCap size={18} className="text-teal" />
+              <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider mb-4 flex items-center gap-2 border-b border-slate-200 pb-3">
+                <GraduationCap size={18} className="text-teal-internity" />
                 Informasi Penempatan & Peserta Siswa
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-3.5 bg-bg border border-border rounded-lg">
-                  <div className="flex items-center gap-2 text-xs font-bold text-navy uppercase mb-1.5">
-                    <User size={14} className="text-teal" />
+                <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg">
+                  <div className="flex items-center gap-2 text-xs font-bold text-navy-internity uppercase mb-1.5">
+                    <User size={14} className="text-teal-internity" />
                     Identitas Siswa
                   </div>
-                  <p className="font-bold text-navy text-base">
+                  <p className="font-bold text-navy-internity text-base">
                     {studentName}
                   </p>
-                  <p className="text-xs text-text-muted font-mono mt-0.5">
+                  <p className="text-xs text-slate-500 font-mono mt-0.5">
                     NIS / NISN: {studentNis}
                   </p>
                   <p className="text-xs text-slate-600 mt-1">
@@ -237,33 +238,33 @@ export default function GradeDetailPage({ params }: { params: Promise<{ id: stri
                   </p>
                 </div>
 
-                <div className="p-3.5 bg-bg border border-border rounded-lg">
-                  <div className="flex items-center gap-2 text-xs font-bold text-navy uppercase mb-1.5">
-                    <Building size={14} className="text-teal" />
+                <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg">
+                  <div className="flex items-center gap-2 text-xs font-bold text-navy-internity uppercase mb-1.5">
+                    <Building size={14} className="text-teal-internity" />
                     Tempat Magang (DUDI)
                   </div>
-                  <p className="font-bold text-navy text-base">
+                  <p className="font-bold text-navy-internity text-base">
                     {companyNameStr}
                   </p>
                   {companyBranchStr && (
-                    <p className="text-xs text-text-muted mt-0.5">
+                    <p className="text-xs text-slate-500 mt-0.5">
                       Cabang: {companyBranchStr}
                     </p>
                   )}
                 </div>
 
-                <div className="p-3.5 bg-bg border border-border rounded-lg sm:col-span-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-navy uppercase mb-1.5">
-                    <Calendar size={14} className="text-teal" />
+                <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg sm:col-span-2">
+                  <div className="flex items-center gap-2 text-xs font-bold text-navy-internity uppercase mb-1.5">
+                    <Calendar size={14} className="text-teal-internity" />
                     Periode Pelaksanaan PKL
                   </div>
-                  <p className="font-bold text-navy text-sm font-mono">
+                  <p className="font-bold text-navy-internity text-sm font-mono">
                     {effectivePlacement?.start_date && effectivePlacement?.end_date
                       ? `${formatDate(effectivePlacement.start_date)} - ${formatDate(effectivePlacement.end_date)}`
                       : "-"}
                   </p>
                   {effectivePlacement?.actual_end_date && (
-                    <p className="text-xs text-text-muted mt-1 font-mono">
+                    <p className="text-xs text-slate-500 mt-1 font-mono">
                       Selesai Aktual: {formatDate(effectivePlacement.actual_end_date)}
                     </p>
                   )}
@@ -271,7 +272,7 @@ export default function GradeDetailPage({ params }: { params: Promise<{ id: stri
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted font-mono">
+            <div className="mt-4 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 font-mono">
               <span>ID Penempatan: #{effectivePlacement?.id || certificate.internship_placement_id}</span>
               <span>ID Sertifikat: #{certificate.id}</span>
             </div>
@@ -279,9 +280,9 @@ export default function GradeDetailPage({ params }: { params: Promise<{ id: stri
         </div>
 
         {/* Digital Signatures & Validation Status */}
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
-          <h3 className="text-sm font-bold text-navy uppercase tracking-wider mb-4 flex items-center gap-2">
-            <ShieldCheck size={18} className="text-teal" />
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
+          <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider mb-4 flex items-center gap-2">
+            <ShieldCheck size={18} className="text-teal-internity" />
             Tanda Tangan Digital & Verifikasi Resmi
           </h3>
 
@@ -297,7 +298,7 @@ export default function GradeDetailPage({ params }: { params: Promise<{ id: stri
                   </div>
                   <div className="min-w-0 space-y-0.5">
                     <p className="text-xs font-bold text-emerald-900 uppercase">Tanda Tangan Sah</p>
-                    <p className="text-sm font-semibold text-navy truncate">
+                    <p className="text-sm font-semibold text-navy-internity truncate">
                       {sig.signer_name || `Penandatangan #${sig.id}`}
                     </p>
                     {sig.signer_nip && (
@@ -306,17 +307,17 @@ export default function GradeDetailPage({ params }: { params: Promise<{ id: stri
                       </p>
                     )}
                     {sig.provider && (
-                      <p className="text-xs text-text-muted">
+                      <p className="text-xs text-slate-500">
                         Provider: {sig.provider}
                       </p>
                     )}
                     {sig.signed_at && (
-                      <p className="text-xs text-text-muted font-mono pt-1">
+                      <p className="text-xs text-slate-500 font-mono pt-1">
                         {formatDateTime(sig.signed_at)}
                       </p>
                     )}
                     {sig.signature_hash && (
-                      <p className="text-[10px] text-text-muted font-mono truncate max-w-full" title={sig.signature_hash}>
+                      <p className="text-[10px] text-slate-500 font-mono truncate max-w-full" title={sig.signature_hash}>
                         Hash: {sig.signature_hash.substring(0, 16)}...
                       </p>
                     )}
@@ -325,11 +326,11 @@ export default function GradeDetailPage({ params }: { params: Promise<{ id: stri
               ))}
             </div>
           ) : (
-            <div className="flex items-center gap-3 p-4 bg-bg border border-border rounded-lg text-sm text-text-muted">
-              <FileCheck size={20} className="text-teal shrink-0" />
+            <div className="flex items-center gap-3 p-4 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-500">
+              <FileCheck size={20} className="text-teal-internity shrink-0" />
               <span>
                 Sertifikat ini terdaftar resmi dengan nomor{" "}
-                <span className="font-mono font-bold text-navy">
+                <span className="font-mono font-bold text-navy-internity">
                   {certificate.certificate_number || "-"}
                 </span>{" "}
                 dan terverifikasi pada sistem terpadu PKL.
@@ -339,15 +340,15 @@ export default function GradeDetailPage({ params }: { params: Promise<{ id: stri
         </div>
 
         {/* Certificate File Preview / Download Box */}
-        <div className="bg-white border border-border rounded-lg p-6 shadow-sm">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-teal/10 text-teal rounded-lg">
+              <div className="p-3 bg-teal-internity/10 text-teal-internity rounded-lg">
                 <FileText size={24} />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-navy">Dokumen Berkas Sertifikat (PDF)</h4>
-                <p className="text-xs text-text-muted font-mono">
+                <h4 className="text-sm font-bold text-navy-internity">Dokumen Berkas Sertifikat (PDF)</h4>
+                <p className="text-xs text-slate-500 font-mono">
                   {certificate.file?.file_name || `CERT-${certificate.certificate_number || certificate.id}.pdf`}
                   {certificate.file?.file_size ? ` (${formatFileSize(certificate.file.file_size)})` : ""}
                 </p>
@@ -363,7 +364,7 @@ export default function GradeDetailPage({ params }: { params: Promise<{ id: stri
                   </Button>
                 </a>
                 <a href={downloadUrl} download>
-                  <Button variant="solid" size="sm">
+                  <Button variant="teal-internity" size="sm">
                     <Download size={14} className="mr-1.5" />
                     Unduh PDF
                   </Button>
@@ -376,7 +377,7 @@ export default function GradeDetailPage({ params }: { params: Promise<{ id: stri
 
           {/* Embedded PDF iframe preview */}
           {downloadUrl && (
-            <div className="mt-6 border border-border rounded-lg overflow-hidden bg-bg">
+            <div className="mt-6 border border-slate-200 rounded-lg overflow-hidden bg-slate-50">
               <div className="bg-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 flex justify-between items-center">
                 <span>Pratinjau Dokumen Sertifikat</span>
                 <span className="font-mono text-[11px] text-slate-500 truncate max-w-xs">{certificate.file?.file_name}</span>

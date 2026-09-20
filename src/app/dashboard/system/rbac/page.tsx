@@ -1,12 +1,11 @@
-﻿"use client";
+"use client";
 
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
-import StatCard from "@/components/ui/StatCard";
 import AlertModal from "@/components/ui/AlertModal";
-import { Shield, Users, Plus, KeyRound } from "lucide-react";
+import { Shield, Plus } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { RbacTableComponent } from "./_components/RbacTableComponent";
 import { RoleAdmin, ApiErrorResponse } from "@/types";
@@ -74,7 +73,7 @@ export default function RbacPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Button
-                variant="solid"
+                variant="teal-internity"
                 size="md"
                 onClick={() => router.push("/dashboard/system/rbac/create")}
                 className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
@@ -86,13 +85,9 @@ export default function RbacPage() {
           }
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <StatCard title="Total Peran" value={`${roles.length} Peran`} icon={Shield} />
-          <StatCard title="Modul Sistem" value="36 Modul" icon={KeyRound} />
-          <StatCard title="Proteksi Sesi" value="Aktif (RBAC)" icon={Users} />
-        </div>
+        
 
-        <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden relative">
+        <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden relative">
           <RbacTableComponent
             roles={roles}
             isLoading={isLoadingRoles}

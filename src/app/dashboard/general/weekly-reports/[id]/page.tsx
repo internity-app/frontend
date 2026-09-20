@@ -118,7 +118,7 @@ export default function WeeklyReportDetailPage() {
           action={
             canSignThisApproval ? (
               <Button
-                variant="solid"
+                variant="teal-internity"
                 size="sm"
                 onClick={() => setSignModalOpen(true)}
                 className="flex items-center gap-1.5"
@@ -131,16 +131,16 @@ export default function WeeklyReportDetailPage() {
         />
 
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center p-16 space-y-3 bg-white border border-border rounded-lg shadow-sm">
-            <Loader2 size={32} className="text-primary animate-spin" />
-            <p className="text-sm text-text-muted">Memuat detail laporan mingguan...</p>
+          <div className="flex flex-col items-center justify-center p-16 space-y-3 bg-white border border-slate-200 rounded-lg shadow-sm">
+            <Loader2 size={32} className="text-teal-internity animate-spin" />
+            <p className="text-sm text-slate-500">Memuat detail laporan mingguan...</p>
           </div>
         ) : error || !approval ? (
-          <div className="p-8 text-center bg-white border border-border rounded-lg shadow-sm space-y-4">
-            <AlertCircle size={40} className="text-danger mx-auto" />
+          <div className="p-8 text-center bg-white border border-slate-200 rounded-lg shadow-sm space-y-4">
+            <AlertCircle size={40} className="text-red-600 mx-auto" />
             <div className="space-y-1">
-              <h3 className="text-base font-bold text-navy">Data Tidak Ditemukan</h3>
-              <p className="text-sm text-text-muted">
+              <h3 className="text-base font-bold text-navy-internity">Data Tidak Ditemukan</h3>
+              <p className="text-sm text-slate-500">
                 Data laporan mingguan tidak ditemukan atau Anda tidak memiliki hak akses untuk melihatnya.
               </p>
             </div>
@@ -151,16 +151,16 @@ export default function WeeklyReportDetailPage() {
         ) : (
           <div className="space-y-6">
             {/* Student & Placement Overview Card */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 bg-white border border-border p-4 md:p-6 rounded-lg shadow-sm">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 bg-white border border-slate-200 p-4 md:p-6 rounded-lg shadow-sm">
               <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4 md:col-span-2">
-                <div className="p-3 rounded-full bg-primary/10 text-primary shrink-0">
+                <div className="p-3 rounded-full bg-teal-internity/10 text-teal-internity shrink-0">
                   <User size={24} className="sm:w-6 sm:h-6" />
                 </div>
                 <div className="space-y-2 w-full">
-                  <h3 className="font-bold text-navy text-base sm:text-lg leading-tight break-words">
+                  <h3 className="font-bold text-navy-internity text-base sm:text-lg leading-tight break-words">
                     {student?.full_name ?? "-"}
                   </h3>
-                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1 sm:gap-x-3 text-xs text-text-muted font-mono">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1 sm:gap-x-3 text-xs text-slate-500 font-mono">
                     <span>NIS: {student?.student_number ?? "-"}</span>
                     <span className="hidden sm:inline">•</span>
                     <span>{student?.class?.name ?? "-"}</span>
@@ -171,27 +171,27 @@ export default function WeeklyReportDetailPage() {
                       </>
                     )}
                   </div>
-                  <div className="flex items-start sm:items-center gap-2 pt-1 text-xs text-text-muted">
-                    <Building2 size={14} className="text-primary shrink-0 mt-0.5 sm:mt-0" />
-                    <span className="font-semibold text-navy break-words">{company?.name ?? "-"}</span>
+                  <div className="flex items-start sm:items-center gap-2 pt-1 text-xs text-slate-500">
+                    <Building2 size={14} className="text-teal-internity shrink-0 mt-0.5 sm:mt-0" />
+                    <span className="font-semibold text-navy-internity break-words">{company?.name ?? "-"}</span>
                     {branch?.name && <span className="break-words">({branch.name})</span>}
                   </div>
                 </div>
               </div>
 
-              <div className="border-t md:border-t-0 md:border-l border-border pt-4 md:pt-0 md:pl-6 flex flex-col justify-between space-y-4">
+              <div className="border-t md:border-t-0 md:border-l border-slate-200 pt-4 md:pt-0 md:pl-6 flex flex-col justify-between space-y-4">
                 <div className="space-y-1.5">
-                  <span className="text-[10px] sm:text-xs font-bold text-text-muted uppercase tracking-wider block">
+                  <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider block">
                     Minggu Pelaksanaan
                   </span>
-                  <div className="text-xl sm:text-2xl font-extrabold text-navy font-mono">
+                  <div className="text-xl sm:text-2xl font-extrabold text-navy-internity font-mono">
                     Minggu Ke-{approval.week_number}
                   </div>
-                  <div className="text-xs text-text-muted font-mono">{dateRange.text}</div>
+                  <div className="text-xs text-slate-500 font-mono">{dateRange.text}</div>
                 </div>
 
                 <div className="flex items-center gap-2 pt-1">
-                  <span className="text-xs font-semibold text-text-muted">Status:</span>
+                  <span className="text-xs font-semibold text-slate-500">Status:</span>
                   {approval.school_status === "Approved" && approval.company_status === "Approved" ? (
                     <Badge variant="success">Lengkap Disetujui</Badge>
                   ) : approval.school_status === "Rejected" || approval.company_status === "Rejected" ? (
@@ -204,25 +204,25 @@ export default function WeeklyReportDetailPage() {
             </div>
 
             {/* Bottom Section: Digital Signatures & Validation Status */}
-            <div className="bg-white border border-border rounded-lg shadow-sm p-6 space-y-4">
-              <div className="flex items-center gap-2 border-b border-border pb-3">
-                <FileCheck size={20} className="text-primary" />
-                <h4 className="font-bold text-navy text-base">
+            <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-6 space-y-4">
+              <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
+                <FileCheck size={20} className="text-teal-internity" />
+                <h4 className="font-bold text-navy-internity text-base">
                   Status Pengesahan & Paraf Digital
                 </h4>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                 {/* School Approval Card */}
-                <div className="p-5 border border-border rounded-lg bg-bg/30 space-y-3">
+                <div className="p-5 border border-slate-200 rounded-lg bg-slate-50/30 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-navy uppercase tracking-wider">
+                    <span className="text-xs font-bold text-navy-internity uppercase tracking-wider">
                       Pembimbing Sekolah
                     </span>
                     {getStatusBadge(approval.school_status)}
                   </div>
 
-                  <div className="min-h-[120px] flex flex-col items-center justify-center p-3 border border-dashed border-border rounded bg-white">
+                  <div className="min-h-[120px] flex flex-col items-center justify-center p-3 border border-dashed border-slate-200 rounded bg-white">
                     {approval.school_signature?.file_path ? (
                       <div className="space-y-1 text-center">
                         <div className="relative h-20 w-48 mx-auto">
@@ -234,26 +234,26 @@ export default function WeeklyReportDetailPage() {
                             unoptimized
                           />
                         </div>
-                        <span className="text-[11px] text-text-muted font-mono block">
+                        <span className="text-[11px] text-slate-500 font-mono block">
                           Tanda Tangan Terverifikasi
                         </span>
                       </div>
                     ) : approval.school_status === "Approved" ? (
-                      <div className="flex flex-col items-center justify-center text-success space-y-1">
+                      <div className="flex flex-col items-center justify-center text-emerald-500 space-y-1">
                         <CheckCircle2 size={24} />
                         <span className="text-xs font-semibold">Telah Disahkan</span>
                       </div>
                     ) : (
-                      <div className="flex flex-col items-center justify-center text-text-muted space-y-1">
-                        <ShieldAlert size={20} className="text-text-muted/60" />
+                      <div className="flex flex-col items-center justify-center text-slate-500 space-y-1">
+                        <ShieldAlert size={20} className="text-slate-500/60" />
                         <span className="text-xs italic">Belum ada paraf pembimbing sekolah</span>
                       </div>
                     )}
                   </div>
 
-                  <div className="text-xs text-text-muted font-mono flex justify-between">
+                  <div className="text-xs text-slate-500 font-mono flex justify-between">
                     <span>Waktu Pengesahan:</span>
-                    <span className="font-semibold text-navy">
+                    <span className="font-semibold text-navy-internity">
                       {approval.school_status === "Approved" && approval.approved_at
                         ? formatDate(approval.approved_at)
                         : "-"}
@@ -262,15 +262,15 @@ export default function WeeklyReportDetailPage() {
                 </div>
 
                 {/* Company Approval Card */}
-                <div className="p-5 border border-border rounded-lg bg-bg/30 space-y-3">
+                <div className="p-5 border border-slate-200 rounded-lg bg-slate-50/30 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-navy uppercase tracking-wider">
+                    <span className="text-xs font-bold text-navy-internity uppercase tracking-wider">
                       Pembimbing Industri (DUDI)
                     </span>
                     {getStatusBadge(approval.company_status)}
                   </div>
 
-                  <div className="min-h-[120px] flex flex-col items-center justify-center p-3 border border-dashed border-border rounded bg-white">
+                  <div className="min-h-[120px] flex flex-col items-center justify-center p-3 border border-dashed border-slate-200 rounded bg-white">
                     {approval.company_signature?.file_path ? (
                       <div className="space-y-1 text-center">
                         <div className="relative h-20 w-48 mx-auto">
@@ -282,26 +282,26 @@ export default function WeeklyReportDetailPage() {
                             unoptimized
                           />
                         </div>
-                        <span className="text-[11px] text-text-muted font-mono block">
+                        <span className="text-[11px] text-slate-500 font-mono block">
                           Tanda Tangan Terverifikasi
                         </span>
                       </div>
                     ) : approval.company_status === "Approved" ? (
-                      <div className="flex flex-col items-center justify-center text-success space-y-1">
+                      <div className="flex flex-col items-center justify-center text-emerald-500 space-y-1">
                         <CheckCircle2 size={24} />
                         <span className="text-xs font-semibold">Telah Disahkan</span>
                       </div>
                     ) : (
-                      <div className="flex flex-col items-center justify-center text-text-muted space-y-1">
-                        <ShieldAlert size={20} className="text-text-muted/60" />
+                      <div className="flex flex-col items-center justify-center text-slate-500 space-y-1">
+                        <ShieldAlert size={20} className="text-slate-500/60" />
                         <span className="text-xs italic">Belum ada paraf pembimbing industri</span>
                       </div>
                     )}
                   </div>
 
-                  <div className="text-xs text-text-muted font-mono flex justify-between">
+                  <div className="text-xs text-slate-500 font-mono flex justify-between">
                     <span>Waktu Pengesahan:</span>
-                    <span className="font-semibold text-navy">
+                    <span className="font-semibold text-navy-internity">
                       {approval.company_status === "Approved" && approval.approved_at
                         ? formatDate(approval.approved_at)
                         : "-"}

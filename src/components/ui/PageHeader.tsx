@@ -143,6 +143,7 @@ export default function PageHeader({ title, subtitle, icon: Icon, action, badge 
           className="object-contain drop-shadow-xl" 
           width={320}
           height={320}
+          style={{ width: 'auto', height: 'auto' }}
         />
       </div>
 

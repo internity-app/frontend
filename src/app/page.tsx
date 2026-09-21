@@ -1,15 +1,15 @@
-import { Metadata } from "next";
+﻿import { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { MapPin, Book, Check, ArrowUpRight } from "lucide-react";
 import { LandingHeroCTA, LandingNavAuth } from "./_components/LandingAuth";
 
 export const metadata: Metadata = {
-   title: "Internity — Unleash Your PKL Potential",
+   title: "Internity â€” Unleash Your PKL Potential",
    description:
       "Pantau kehadiran, jurnal harian, dan evaluasi siswa secara real-time dalam satu platform terpadu.",
    openGraph: {
-      title: "Internity — Platform Manajemen PKL",
+      title: "Internity â€” Platform Manajemen PKL",
       description: "Platform manajemen PKL terintegrasi untuk sekolah dan DUDI.",
       type: "website",
    },
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function LandingPage() {
    return (
-      <div className="flex min-h-screen flex-col font-sans bg-slate-50 selection:bg-teal-internity/20 selection:text-navy-internity text-navy-internity overflow-x-hidden pb-32">
+      <div className="flex min-h-screen flex-col font-sans bg-background selection:bg-teal-internity/20 selection:text-navy-internity text-navy-internity overflow-x-hidden pb-32">
          {/* Navigation */}
          <header className="w-full relative z-50">
             <div className="mx-auto container flex h-24 items-center justify-between px-6 lg:px-10">
@@ -51,14 +51,14 @@ export default function LandingPage() {
             {/* Hero Section */}
             <section className="relative w-full bg-navy-internity rounded-3xl overflow-hidden flex flex-col lg:flex-row items-center p-8 md:p-16 lg:p-20 gap-12 lg:gap-20 shadow-2xl shadow-navy-internity/20">
                {/* Abstract Glows inside Hero */}
-               <div className="absolute -top-1/4 -left-1/4 w-full max-w-xl aspect-square bg-teal-500/20 blur-3xl rounded-full pointer-events-none"></div>
+               <div className="absolute -top-1/4 -left-1/4 w-full max-w-xl aspect-square bg-teal-internity/20 blur-3xl rounded-full pointer-events-none"></div>
                <div className="absolute -bottom-1/4 -right-1/4 w-full max-w-lg aspect-square bg-blue-500/20 blur-3xl rounded-full pointer-events-none"></div>
 
                {/* Left: Typography */}
                <div className="relative z-10 w-full lg:w-1/2 flex flex-col items-start gap-8">
                   <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tighter text-white leading-none">
                      Unlock Your <br />
-                     <span className="text-transparent bg-clip-text bg-linear-to-r from-teal-300 to-teal-500">
+                     <span className="text-transparent bg-clip-text bg-linear-to-r from-teal-internity to-teal-dark-internity">
                         School Potential.
                      </span>
                   </h1>
@@ -93,11 +93,11 @@ export default function LandingPage() {
                         <div className="flex justify-between items-center mb-6">
                            <div className="font-bold text-lg tracking-tight">Hari Ini</div>
                            <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-md">
-                              <div className="w-2 h-2 rounded-full bg-teal-300"></div>
+                              <div className="w-2 h-2 rounded-full bg-teal-internity"></div>
                            </div>
                         </div>
                         <div className="text-3xl font-extrabold mb-1 tracking-tight">07:45 AM</div>
-                        <div className="text-teal-100 text-sm font-medium">Radius 50m • Valid</div>
+                        <div className="text-teal-100 text-sm font-medium">Radius 50m Valid</div>
                      </div>
                      {/* App Content */}
                      <div className="p-6 space-y-4">
@@ -157,7 +157,7 @@ export default function LandingPage() {
                   <div className="lg:col-span-7 bg-navy-internity rounded-3xl p-8 sm:p-10 lg:p-14 text-white flex flex-col justify-between overflow-hidden relative group shadow-xl min-h-96">
                      <div className="relative z-10 max-w-lg mb-12">
                         <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center mb-8 backdrop-blur-md">
-                           <MapPin className="text-teal-400" size={28} />
+                           <MapPin className="text-teal-internity" size={28} />
                         </div>
                         <h3 className="text-3xl lg:text-4xl font-extrabold tracking-tight mb-4 leading-tight">
                            Absensi Presisi<br />dengan Geofencing
@@ -170,10 +170,10 @@ export default function LandingPage() {
                      {/* Graphics inside left card */}
                      <div className="absolute right-0 bottom-0 w-3/4 h-2/3 translate-x-10 translate-y-10 group-hover:translate-x-4 group-hover:translate-y-4 transition-transform duration-700">
                         <div className="w-full h-full bg-slate-800 rounded-tl-3xl border-t-8 border-l-8 border-slate-700/50 p-6 flex flex-col gap-4 shadow-2xl relative overflow-hidden">
-                           <div className="absolute top-0 right-0 w-32 h-32 bg-teal-500/20 blur-3xl rounded-full"></div>
+                           <div className="absolute top-0 right-0 w-32 h-32 bg-teal-internity/20 blur-3xl rounded-full"></div>
                            <div className="w-full h-32 bg-slate-900 rounded-xl relative overflow-hidden shrink-0">
-                              <div className="absolute top-1/2 left-1/2 w-32 h-32 bg-teal-500/30 rounded-full -translate-x-1/2 -translate-y-1/2 border border-teal-400/50 flex items-center justify-center">
-                                 <div className="w-4 h-4 bg-teal-400 rounded-full shadow-lg shadow-teal-400"></div>
+                              <div className="absolute top-1/2 left-1/2 w-32 h-32 bg-teal-internity/30 rounded-full -translate-x-1/2 -translate-y-1/2 border border-teal-internity/50 flex items-center justify-center">
+                                 <div className="w-4 h-4 bg-teal-internity rounded-full shadow-lg shadow-teal-internity"></div>
                               </div>
                            </div>
                            <div className="w-3/4 h-6 bg-slate-700 rounded-md"></div>
@@ -195,11 +195,11 @@ export default function LandingPage() {
                      <div className="mt-auto space-y-4 relative z-10 w-full transform group-hover:-translate-y-2 transition-transform duration-500">
                         <div className="w-full bg-slate-50 rounded-2xl p-4 border border-slate-100 flex items-center justify-between">
                            <span className="font-bold text-navy-internity text-sm">Disiplin Kerja</span>
-                           <div className="flex gap-1"><span className="w-3 h-3 bg-teal-400 rounded-full"></span><span className="w-3 h-3 bg-teal-400 rounded-full"></span><span className="w-3 h-3 bg-teal-400 rounded-full"></span><span className="w-3 h-3 bg-teal-400 rounded-full"></span><span className="w-3 h-3 bg-slate-200 rounded-full"></span></div>
+                           <div className="flex gap-1"><span className="w-3 h-3 bg-teal-internity rounded-full"></span><span className="w-3 h-3 bg-teal-internity rounded-full"></span><span className="w-3 h-3 bg-teal-internity rounded-full"></span><span className="w-3 h-3 bg-teal-internity rounded-full"></span><span className="w-3 h-3 bg-slate-200 rounded-full"></span></div>
                         </div>
                         <div className="w-full bg-slate-50 rounded-2xl p-4 border border-slate-100 flex items-center justify-between">
                            <span className="font-bold text-navy-internity text-sm">Pemecahan Masalah</span>
-                           <div className="flex gap-1"><span className="w-3 h-3 bg-teal-400 rounded-full"></span><span className="w-3 h-3 bg-teal-400 rounded-full"></span><span className="w-3 h-3 bg-teal-400 rounded-full"></span><span className="w-3 h-3 bg-slate-200 rounded-full"></span><span className="w-3 h-3 bg-slate-200 rounded-full"></span></div>
+                           <div className="flex gap-1"><span className="w-3 h-3 bg-teal-internity rounded-full"></span><span className="w-3 h-3 bg-teal-internity rounded-full"></span><span className="w-3 h-3 bg-teal-internity rounded-full"></span><span className="w-3 h-3 bg-slate-200 rounded-full"></span><span className="w-3 h-3 bg-slate-200 rounded-full"></span></div>
                         </div>
                      </div>
                   </div>
@@ -213,7 +213,7 @@ export default function LandingPage() {
                         <p className="text-slate-500 text-lg font-medium leading-relaxed mb-8">
                            Siswa melapor. Guru memantau. DUDI memvalidasi. Alur komunikasi 3 arah yang mulus memastikan kompetensi siswa terpantau setiap harinya.
                         </p>
-                        <Link href="#fitur" className="inline-flex items-center gap-2 font-bold text-teal-600 hover:text-teal-700 transition-colors">
+                        <Link href="#fitur" className="inline-flex items-center gap-2 font-bold text-teal-internity hover:text-teal-dark-internity transition-colors">
                            Eksplorasi Jurnal <ArrowUpRight size={20} />
                         </Link>
                      </div>
@@ -224,22 +224,22 @@ export default function LandingPage() {
                         </div>
                         {/* Item 1 */}
                         <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-start gap-4">
-                           <div className="w-12 h-12 bg-teal-50 text-teal-600 rounded-xl flex items-center justify-center shrink-0">
+                           <div className="w-12 h-12 bg-teal-internity/10 text-teal-internity rounded-xl flex items-center justify-center shrink-0">
                               <Check size={24} strokeWidth={2.5} />
                            </div>
                            <div>
                               <p className="font-bold text-navy-internity">Maintenance Server</p>
-                              <p className="text-sm text-slate-500 mt-1 font-medium">Disetujui oleh Supervisor • 2 jam lalu</p>
+                              <p className="text-sm text-slate-500 mt-1 font-medium">Disetujui oleh Supervisor â€¢ 2 jam lalu</p>
                            </div>
                         </div>
                         {/* Item 2 */}
                         <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-start gap-4">
-                           <div className="w-12 h-12 bg-teal-50 text-teal-600 rounded-xl flex items-center justify-center shrink-0">
+                           <div className="w-12 h-12 bg-teal-internity/10 text-teal-internity rounded-xl flex items-center justify-center shrink-0">
                               <Check size={24} strokeWidth={2.5} />
                            </div>
                            <div>
                               <p className="font-bold text-navy-internity">Setup Jaringan LAN</p>
-                              <p className="text-sm text-slate-500 mt-1 font-medium">Disetujui oleh Supervisor • Kemarin</p>
+                              <p className="text-sm text-slate-500 mt-1 font-medium">Disetujui oleh Supervisor â€¢ Kemarin</p>
                            </div>
                         </div>
                      </div>
@@ -290,13 +290,13 @@ export default function LandingPage() {
                   <div className="flex gap-8">
                      <div className="flex flex-col gap-4">
                         <div className="font-bold text-navy-internity">Platform</div>
-                        <Link href="#fitur" className="text-sm font-medium text-slate-500 hover:text-teal-600">Fitur</Link>
-                        <Link href="#" className="text-sm font-medium text-slate-500 hover:text-teal-600">Panduan</Link>
+                        <Link href="#fitur" className="text-sm font-medium text-slate-500 hover:text-teal-internity">Fitur</Link>
+                        <Link href="#" className="text-sm font-medium text-slate-500 hover:text-teal-internity">Panduan</Link>
                      </div>
                      <div className="flex flex-col gap-4">
                         <div className="font-bold text-navy-internity">Legal</div>
-                        <Link href="#" className="text-sm font-medium text-slate-500 hover:text-teal-600">Privasi</Link>
-                        <Link href="#" className="text-sm font-medium text-slate-500 hover:text-teal-600">Ketentuan</Link>
+                        <Link href="#" className="text-sm font-medium text-slate-500 hover:text-teal-internity">Privasi</Link>
+                        <Link href="#" className="text-sm font-medium text-slate-500 hover:text-teal-internity">Ketentuan</Link>
                      </div>
                   </div>
                </div>
@@ -314,3 +314,4 @@ export default function LandingPage() {
       </div>
    );
 }
+

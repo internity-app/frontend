@@ -1,11 +1,13 @@
 ﻿"use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useEffect, useState } from "react";
+import Button from "@/components/ui/Button";
 
 export function LandingHeroCTA() {
+  const router = useRouter();
   const { isAuthenticated } = useAuthStore();
   const [mounted, setMounted] = useState(false);
 
@@ -17,29 +19,32 @@ export function LandingHeroCTA() {
   if (!mounted) return <div className="h-16 w-56 bg-white/10 animate-pulse rounded-full"></div>;
 
   return isAuthenticated ? (
-    <Link
-      href="/dashboard"
-      className="group relative inline-flex h-16 items-center justify-center gap-3 px-8 font-bold bg-teal-400 text-navy-internity rounded-full hover:bg-teal-300 hover:scale-105 transition-all duration-300 shadow-xl shadow-teal-400/30"
+    <Button
+      onClick={() => router.push("/dashboard")}
+      variant="teal-internity"
+      className="group relative inline-flex h-16 items-center justify-center gap-3 px-8 font-bold rounded-full! hover:scale-105 transition-all duration-300 shadow-xl shadow-teal-internity/30"
     >
       <span className="text-lg tracking-tight">Buka Dashboard</span> 
-      <div className="w-8 h-8 rounded-full bg-navy-internity/10 flex items-center justify-center group-hover:translate-x-1 transition-transform">
-        <ArrowRight size={18} className="text-navy-internity" />
+      <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:translate-x-1 transition-transform">
+        <ArrowRight size={18} className="text-white" />
       </div>
-    </Link>
+    </Button>
   ) : (
-    <Link
-      href="/login"
-      className="group relative inline-flex h-16 items-center justify-center gap-3 px-8 font-bold bg-teal-400 text-navy-internity rounded-full hover:bg-teal-300 hover:scale-105 transition-all duration-300 shadow-xl shadow-teal-400/30"
+    <Button
+      onClick={() => router.push("/login")}
+      variant="teal-internity"
+      className="group relative inline-flex h-16 items-center justify-center gap-3 px-8 font-bold rounded-full! hover:scale-105 transition-all duration-300 shadow-xl shadow-teal-internity/30"
     >
       <span className="text-lg tracking-tight">Mulai Sekarang</span>
-      <div className="w-8 h-8 rounded-full bg-navy-internity/10 flex items-center justify-center group-hover:translate-x-1 transition-transform">
-        <ArrowRight size={18} className="text-navy-internity" />
+      <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:translate-x-1 transition-transform">
+        <ArrowRight size={18} className="text-white" />
       </div>
-    </Link>
+    </Button>
   );
 }
 
 export function LandingNavAuth() {
+  const router = useRouter();
   const { isAuthenticated } = useAuthStore();
   const [mounted, setMounted] = useState(false);
 
@@ -51,18 +56,20 @@ export function LandingNavAuth() {
   if (!mounted) return <div className="h-12 w-32 bg-slate-200 animate-pulse rounded-full"></div>;
 
   return isAuthenticated ? (
-    <Link
-      href="/dashboard"
-      className="inline-flex h-12 items-center justify-center px-6 text-sm font-bold bg-navy-internity text-white rounded-full hover:bg-navy-hover-internity hover:scale-105 transition-all duration-300"
+    <Button
+      onClick={() => router.push("/dashboard")}
+      variant="gradient"
+      className="inline-flex h-12 items-center justify-center px-6 rounded-full! hover:scale-105 transition-all duration-300"
     >
-      Dashboard
-    </Link>
+      Buka Dashboard
+    </Button>
   ) : (
-    <Link
-      href="/login"
-      className="inline-flex h-12 items-center justify-center px-6 text-sm font-bold bg-navy-internity text-white rounded-full hover:bg-navy-hover-internity hover:scale-105 transition-all duration-300"
+    <Button
+      onClick={() => router.push("/login")}
+      variant="gradient"
+      className="inline-flex h-12 items-center justify-center px-6 rounded-full! hover:scale-105 transition-all duration-300"
     >
-      Masuk Portal
-    </Link>
+      Mulai Sekarang
+    </Button>
   );
 }

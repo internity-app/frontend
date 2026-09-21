@@ -261,7 +261,13 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     
+    // Membalikkan (mirror) canvas secara horizontal agar hasil tangkapan 
+    // sama dengan yang dilihat pengguna di layar (karena video preview di-mirror)
+    ctx.save();
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    ctx.restore();
     
     canvas.toBlob((blob) => {
       if (blob) {

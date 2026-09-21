@@ -1,7 +1,7 @@
 import React from "react";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "teal-internity" | "navy-internity" | "outline" | "ghost" | "danger";
+  variant?: "teal-internity" | "navy-internity" | "outline" | "ghost" | "danger" | "gradient";
   size?: "sm" | "md" | "lg" | "icon" | "icon-sm";
   isLoading?: boolean;
 }
@@ -23,6 +23,7 @@ export default function Button({
     outline: "border border-slate-200 bg-white text-navy-internity hover:bg-slate-50",
     ghost: "text-slate-500 hover:bg-slate-50 hover:text-navy-internity",
     danger: "bg-red-600 text-white hover:opacity-90",
+    gradient: "bg-gradient-to-r from-[#06182B] to-[#145191] text-white hover:opacity-90 shadow-sm border border-transparent",
   };
 
   const sizes = {

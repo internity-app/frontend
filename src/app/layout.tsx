@@ -31,7 +31,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${lexend.variable} h-full antialiased`}
+      className={`${lexend.variable} h-full antialiased scroll-smooth`}
     >
       <body className="min-h-full flex flex-col bg-slate-50 font-sans">
         <QueryProvider>

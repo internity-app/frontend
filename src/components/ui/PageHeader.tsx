@@ -17,7 +17,7 @@ export default function PageHeader({ title, subtitle, icon: Icon, action, badge 
 
   return (
     <div 
-      className="relative overflow-hidden rounded-3xl w-full flex items-center shadow-sm h-40 md:h-50 lg:h-55 bg-[#DEEFF4]"
+      className="relative overflow-hidden rounded-3xl w-full flex items-center shadow-sm h-40 md:h-50 lg:h-55 bg-[#E7EDFA]-alt"
       // style={{ 
       //   background: 'linear-gradient(to right, #F0F8FA, #DEEFF4)' 
       // }}

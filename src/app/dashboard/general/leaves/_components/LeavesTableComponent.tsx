@@ -18,7 +18,7 @@ import AlertModal from "@/components/ui/AlertModal";
 import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
 import PermissionGate from "@/components/auth/PermissionGate";
-
+import FileViewer from "@/components/ui/FileViewer";
 
 import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
 import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
@@ -31,7 +31,7 @@ import { Leave, QueryParams, VerificationStatus } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { getStorageUrl, formatDate } from "@/lib/utils";
 
-import { Eye, Edit2, Trash2, Check, X, FileText, Loader2 } from "lucide-react";
+import { Eye, Edit2, Trash2, Check, X, Loader2 } from "lucide-react";
 
 const LEAVE_TYPE_LABELS: Record<string, string> = {
   Sick: "Sakit",
@@ -440,31 +440,11 @@ export default function LeavesTableComponent() {
 
                       <TableCell>
                         {leave.attachment_url || leave.attachment?.file_path ? (
-                          (() => {
-                            const rawPath = leave.attachment_url || leave.attachment?.file_path || "";
-                            const url = getStorageUrl(rawPath);
-                            const isImage = /\.(jpg|jpeg|png)$/i.test(rawPath);
-                            return isImage ? (
-                              <button
-                                type="button"
-                                
-                                className="text-blue-700 hover:underline text-xs flex items-center gap-1 font-medium"
-                              >
-                                <FileText size={13} />
-                                Lihat
-                              </button>
-                            ) : (
-                              <a
-                                href={url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-blue-700 hover:underline text-xs flex items-center gap-1 font-medium"
-                              >
-                                <FileText size={13} />
-                                Lihat
-                              </a>
-                            );
-                          })()
+                          <FileViewer
+                            fileUrl={getStorageUrl(leave.attachment_url || leave.attachment?.file_path || "")}
+                            fileName={leave.attachment?.file_name || "Lampiran Izin"}
+                            variant="icon-link"
+                          />
                         ) : (
                           <span className="text-xs text-slate-500">-</span>
                         )}

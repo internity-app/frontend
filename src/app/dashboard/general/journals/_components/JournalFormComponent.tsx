@@ -13,8 +13,8 @@ import { DailyReport } from "@/types";
 import { useRouter } from "next/navigation";
 import { Loader2, BookOpen, AlertTriangle } from "lucide-react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import Image from "next/image";
 import { getStorageUrl } from "@/lib/utils";
+import FileViewer from "@/components/ui/FileViewer";
 
 
 interface JournalFormComponentProps {
@@ -244,33 +244,14 @@ export function JournalFormComponent({ initialData, placementId }: JournalFormCo
                       const fileUrl = getStorageUrl(file.file_path);
 
                       return (
-                        <a
+                        <FileViewer
                           key={file.id}
-                          href={fileUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="relative border border-slate-200 rounded-lg p-2 bg-white hover:border-teal-internity transition-all flex flex-col items-center justify-center text-center cursor-pointer group shadow-xs"
-                          title="Klik untuk melihat berkas"
-                        >
-                          <Image
-                            src={fileUrl}
-                            alt={file.file_name}
-                            width={120}
-                            height={80}
-                            className="h-20 w-full object-cover rounded-md mb-1.5"
-                            onError={(e) => {
-                              (e.target as HTMLElement).style.display = 'none';
-                              const sibling = (e.target as HTMLElement).nextElementSibling;
-                              if (sibling) (sibling as HTMLElement).style.display = 'flex';
-                            }}
-                          />
-                          <div className="hidden h-20 w-full items-center justify-center bg-teal-internity/10 text-teal-internity rounded-md mb-1.5">
-                            <BookOpen size={24} />
-                          </div>
-                          <span className="text-[11px] font-medium text-navy-internity truncate w-full px-1" title={file.file_name}>
-                            {file.file_name}
-                          </span>
-                        </a>
+                          fileUrl={fileUrl}
+                          fileName={file.file_name}
+                          mimeType={file.mime_type}
+                          fileSize={file.file_size}
+                          variant="button"
+                        />
                       );
                     })}
                   </div>

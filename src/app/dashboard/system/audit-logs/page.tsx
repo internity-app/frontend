@@ -116,27 +116,27 @@ export default function AuditLogsPage() {
           icon={ClipboardList}
         />
 
-        
-
         <div className="flex border-b border-slate-200 bg-white rounded-lg p-1.5 shadow-2xs gap-1">
           <Button
-            variant={activeTab === "audit" ? "teal-internity" : "ghost"}
+            variant={activeTab === "audit" ? "gradient" : "ghost"}
             onClick={() => {
               setActiveTab("audit");
               setSearchValue("");
             }}
-            className="px-4 py-2 font-bold text-xs md:text-sm rounded-md transition flex items-center gap-2 cursor-pointer"
+            size="lg"
+            className="rounded-full! flex items-center gap-2"
           >
             <Server size={16} />
             Jejak Audit Database
           </Button>
           <Button
-            variant={activeTab === "login" ? "teal-internity" : "ghost"}
+            variant={activeTab === "login" ? "gradient" : "ghost"}
             onClick={() => {
               setActiveTab("login");
               setSearchValue("");
             }}
-            className="px-4 py-2 font-bold text-xs md:text-sm rounded-md transition flex items-center gap-2 cursor-pointer"
+            size="lg"
+            className="rounded-full! flex items-center gap-2"
           >
             <UserCheck size={16} />
             Riwayat Login Pengguna

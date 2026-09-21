@@ -8,7 +8,6 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
-import Modal from "@/components/ui/Modal";
 
 import { useDailyReportDetailQuery } from '@/hooks/queries/school/reportsQueries';
 import { useDeleteDailyReportMutation } from '@/hooks/mutations/school/reportsMutations';
@@ -42,8 +41,6 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
   const resolvedParams = use(params);
   const id = resolvedParams.id;
   const router = useRouter();
-
-  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
 
   const { hasPermission, hasRoleType } = useAuthStore();
   const isStudent = hasRoleType("student");
@@ -416,27 +413,6 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
           isLoading={deleteMutation.isPending}
         />
 
-        {/* Image Preview Modal */}
-        <Modal
-          isOpen={!!previewImageUrl}
-          onClose={() => setPreviewImageUrl(null)}
-          title="Dokumentasi / Foto Kegiatan"
-        >
-          <div className="flex flex-col items-center justify-center p-4 min-h-75">
-            {previewImageUrl ? (
-              <div className="relative w-full max-w-2xl aspect-auto min-h-100">
-                <Image
-                  src={previewImageUrl}
-                  alt="Dokumentasi Jurnal"
-                  fill
-                  className="object-contain rounded-lg"
-                />
-              </div>
-            ) : (
-              <span className="text-sm text-slate-500">Gagal memuat gambar</span>
-            )}
-          </div>
-        </Modal>
       </div>
     </PermissionGate>
   );

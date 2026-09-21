@@ -163,19 +163,21 @@ export default function AcademicYearPage() {
           <StatCard title="Total Tahun Ajaran" value={`${yearsPagination.total} Angkatan`} icon={Calendar} />
         </div>
 
-        <div className="bg-white p-1 rounded-lg border border-slate-200 flex max-w-md w-full shadow-sm gap-1">
+        <div className="bg-white p-1 rounded-lg border border-slate-200 flex w-full shadow-sm gap-1">
           <Button
-            variant={activeTab === "year" ? "teal-internity" : "ghost"}
-            className="flex-1 py-2 text-xs md:text-sm font-bold rounded-md flex items-center justify-center gap-2 cursor-pointer"
+            variant={activeTab === "year" ? "gradient" : "ghost"}
+            className="rounded-full! flex items-center justify-center gap-2 cursor-pointer"
             onClick={() => setActiveTab("year")}
+            size="lg"
           >
             <Calendar size={16} />
             1. Tahun Ajaran
           </Button>
           <Button
-            variant={activeTab === "period" ? "teal-internity" : "ghost"}
-            className="flex-1 py-2 text-xs md:text-sm font-bold rounded-md flex items-center justify-center gap-2 cursor-pointer"
+            variant={activeTab === "period" ? "gradient" : "ghost"}
+            className="rounded-full! flex items-center justify-center gap-2 cursor-pointer"
             onClick={() => setActiveTab("period")}
+            size="lg"
           >
             <Clock size={16} />
             2. Periode PKL

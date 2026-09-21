@@ -213,7 +213,7 @@ export function AttendancesTableComponent({
                       />
                     )}
                     {att.check_in_notes && (
-                      <p className="text-[11px] text-teal-internity-900 bg-teal-internity/10 p-1 rounded border border-teal-internity/20 whitespace-normal break-words max-w-64" title={att.check_in_notes}>
+                      <p className="text-[11px] text-teal-internity-900 bg-teal-internity/10 p-1 rounded border border-teal-internity/20 whitespace-normal wrap-wrap-break-words max-w-64" title={att.check_in_notes}>
                         &quot;{att.check_in_notes}&quot;
                       </p>
                     )}
@@ -236,7 +236,7 @@ export function AttendancesTableComponent({
                       />
                     )}
                     {att.check_out_notes && (
-                      <p className="text-[11px] text-amber-500-900 bg-amber-500/10 p-1 rounded border border-amber-500/20 whitespace-normal break-words max-w-64" title={att.check_out_notes}>
+                      <p className="text-[11px] text-amber-500-900 bg-amber-500/10 p-1 rounded border border-amber-500/20 whitespace-normal wrap-break-words max-w-64" title={att.check_out_notes}>
                         &quot;{att.check_out_notes}&quot;
                       </p>
                     )}
@@ -263,7 +263,7 @@ export function AttendancesTableComponent({
                       </span>
                     )}
                     {att.notes && (
-                      <p className="text-[11px] text-slate-500 italic line-clamp-1 max-w-36" title={att.notes}>
+                      <p className="text-[11px] text-slate-500 italic whitespace-normal wrap-break-words max-w-56" title={att.notes}>
                         {att.notes}
                       </p>
                     )}

@@ -16,8 +16,8 @@ import { useAlertModal } from "@/hooks";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { ROLE_IDS } from "@/constants/roles";
 import { VerificationStatus } from "@/types";
-import { getStorageUrl, formatDate, formatFileSize } from "@/lib/utils";
-
+import { getStorageUrl, formatDate } from "@/lib/utils";
+import FileViewer from "@/components/ui/FileViewer";
 
 import {
   FileText,
@@ -25,7 +25,6 @@ import {
   Building,
   Calendar,
   Clock,
-  ExternalLink,
   Loader2,
   Check,
   X,
@@ -392,50 +391,12 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
           <div>
             <span className="text-xs text-slate-500 block mb-1.5">Berkas Bukti / Surat Lampiran</span>
             {leave.attachment_url || leave.attachment?.file_path ? (
-              <div className="flex items-center justify-between p-4 rounded-lg border border-slate-200 bg-slate-50">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-lg bg-teal-internity/10 flex items-center justify-center shrink-0 text-teal-internity">
-                    <FileText size={20} />
-                  </div>
-                  <div className="truncate">
-                    <p className="text-sm font-semibold text-navy-internity truncate">
-                      {leave.attachment?.file_name || "Berkas Dokumen Lampiran"}
-                    </p>
-                    {leave.attachment?.file_size ? (
-                      <p className="text-xs text-slate-500 font-mono">
-                        {formatFileSize(leave.attachment.file_size)}
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
-
-                {(() => {
-                  const rawPath = leave.attachment_url || leave.attachment?.file_path || "";
-                  const url = getStorageUrl(rawPath);
-                  const isImage = /\.(jpg|jpeg|png)$/i.test(rawPath);
-
-                  return isImage ? (
-                    <button
-                      type="button"
-                      
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-medium text-teal-internity hover:bg-white transition-colors shrink-0"
-                    >
-                      <ExternalLink size={14} />
-                      Buka Gambar
-                    </button>
-                  ) : (
-                    <a
-                      href={url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-medium text-teal-internity hover:bg-white transition-colors shrink-0"
-                    >
-                      <ExternalLink size={14} />
-                      Buka Berkas
-                    </a>
-                  );
-                })()}
-              </div>
+              <FileViewer
+                fileUrl={getStorageUrl(leave.attachment_url || leave.attachment?.file_path || "")}
+                fileName={leave.attachment?.file_name || "Berkas Dokumen Lampiran"}
+                fileSize={leave.attachment?.file_size}
+                variant="button"
+              />
             ) : (
               <p className="text-sm text-slate-500 italic">Tidak ada berkas bukti yang dilampirkan.</p>
             )}

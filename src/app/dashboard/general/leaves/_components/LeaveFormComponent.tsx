@@ -11,8 +11,9 @@ import { leaveSchema, LeaveFormData } from "@/schemas/student/leaveSchema";
 import { useCreateLeaveMutation, useUpdateLeaveMutation } from "@/hooks/mutations/student/leavesMutations";
 import { Leave } from "@/types";
 import { useRouter } from "next/navigation";
-import { FileText, Calendar, Clock, AlertCircle, ExternalLink } from "lucide-react";
+import { FileText, Calendar, Clock, AlertCircle } from "lucide-react";
 import { getStorageUrl } from "@/lib/utils";
+import FileViewer from "@/components/ui/FileViewer";
 
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -271,21 +272,13 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
             Unggah Berkas Bukti / Surat Dokter (Opsional)
           </label>
           {isEdit && initialData?.attachment && (
-            <div className="mb-3 p-3 bg-slate-50 border border-slate-200 rounded-md flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs">
-                <FileText size={16} className="text-teal-internity shrink-0" />
-                <span className="font-medium text-navy-internity truncate max-w-xs">
-                  {initialData.attachment.file_name}
-                </span>
-              </div>
-              <a
-                href={getStorageUrl(initialData.attachment.file_path)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs text-teal-internity hover:underline flex items-center gap-1 font-medium"
-              >
-                Lihat Berkas <ExternalLink size={12} />
-              </a>
+            <div className="mb-3">
+              <FileViewer
+                fileUrl={getStorageUrl(initialData.attachment.file_path)}
+                fileName={initialData.attachment.file_name}
+                fileSize={initialData.attachment.file_size}
+                variant="button"
+              />
             </div>
           )}
           <div className="flex flex-col gap-2">

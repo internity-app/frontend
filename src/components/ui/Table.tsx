@@ -7,12 +7,14 @@ export const Table = React.forwardRef<
   HTMLTableElement,
   React.HTMLAttributes<HTMLTableElement>
 >(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-x-auto rounded-sm border border-slate-200/80 bg-white shadow-xs custom-scrollbar">
-    <table
-      ref={ref}
-      className={cn("w-full caption-bottom text-[11px] sm:text-xs md:text-sm border-collapse", className)}
-      {...props}
-    />
+  <div className="relative w-full overflow-hidden rounded-sm border border-slate-200/80 bg-white shadow-xs">
+    <div className="overflow-x-auto custom-scrollbar">
+      <table
+        ref={ref}
+        className={cn("w-full caption-bottom text-[11px] sm:text-xs md:text-sm border-collapse", className)}
+        {...props}
+      />
+    </div>
   </div>
 ));
 Table.displayName = "Table";
@@ -23,7 +25,11 @@ export const TableHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <thead
     ref={ref}
-    className={cn("bg-slate-50/90 backdrop-blur-xs border-b border-slate-200/80 [&_tr]:border-b sticky top-0 z-10", className)}
+    className={cn(
+      "bg-teal-internity/8 border-b border-slate-200/80 [&_tr]:border-b sticky top-0 z-10",
+      "[&_tr:first-child_th:first-child]:rounded-tl-sm [&_tr:first-child_th:last-child]:rounded-tr-sm",
+      className
+    )}
     {...props}
   />
 ));
@@ -48,7 +54,7 @@ export const TableRow = React.forwardRef<
   <tr
     ref={ref}
     className={cn(
-      "border-b border-slate-200/60 transition-colors duration-150 hover:bg-teal-internity/5 data-[state=selected]:bg-teal-internity/10",
+      "border-b border-slate-200/60 transition-colors duration-150 hover:bg-teal-internity/8 data-[state=selected]:bg-teal-internity/15",
       className
     )}
     {...props}

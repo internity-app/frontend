@@ -339,31 +339,25 @@ export default function SchedulesPage() {
           </div>
 
           <div className="border-t border-slate-200 pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="bg-slate-50/80 p-1.5 rounded-lg border border-slate-200 flex w-full sm:w-auto shadow-2xs gap-1">
-              <button
-                type="button"
-                className={`flex-1 sm:flex-initial px-5 py-2 text-xs md:text-sm font-bold rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                  activeTab === "branch"
-                    ? "bg-white text-navy-internity shadow-xs border border-slate-200"
-                    : "text-slate-500 hover:text-navy-internity"
-                }`}
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <Button
+                variant={activeTab === "branch" ? "gradient" : "ghost"}
                 onClick={() => setActiveTab("branch")}
+                className="rounded-full! flex items-center justify-center gap-2"
+                size="lg"
               >
-                <Calendar size={16} className={activeTab === "branch" ? "text-teal-internity" : ""} />
+                <Calendar size={16} />
                 1. Pengecualian Cabang
-              </button>
-              <button
-                type="button"
-                className={`flex-1 sm:flex-initial px-5 py-2 text-xs md:text-sm font-bold rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                  activeTab === "student"
-                    ? "bg-white text-navy-internity shadow-xs border border-slate-200"
-                    : "text-slate-500 hover:text-navy-internity"
-                }`}
+              </Button>
+              <Button
+                variant={activeTab === "student" ? "gradient" : "ghost"}
                 onClick={() => setActiveTab("student")}
+                className="rounded-full! flex items-center justify-center gap-2"
+                size="lg"
               >
-                <UserCheck size={16} className={activeTab === "student" ? "text-teal-internity" : ""} />
+                <UserCheck size={16} />
                 2. Jadwal Siswa
-              </button>
+              </Button>
             </div>
 
             {activeTab === "student" && (

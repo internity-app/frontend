@@ -178,8 +178,10 @@ api.interceptors.response.use(
     }
 
     const isLogin = originalRequest?.url?.includes("/login") ?? false;
+    const isRefresh = originalRequest?.url?.includes("/refresh") ?? false;
     const isGetRequest = originalRequest?.method?.toLowerCase() === "get";
     const is401 = error.response?.status === 401;
+    const isNetworkError = !error.response;
     const showToastForGet = Boolean(
       originalRequest?.headers && originalRequest.headers["x-show-toast-on-error"] === "true"
     );
@@ -195,7 +197,10 @@ api.interceptors.response.use(
     }
 
     if (resolved.shouldToast && typeof window !== "undefined") {
-      if (!is401 || isLogin) {
+      // Sembunyikan toast timeout/network error jika ini adalah request background refresh token (misal saat di halaman utama / landing page)
+      if (isNetworkError && isRefresh) {
+        // do nothing
+      } else if (!is401 || isLogin) {
         if (!isGetRequest || showToastForGet) {
           window.dispatchEvent(
             new CustomEvent("api-toast", {

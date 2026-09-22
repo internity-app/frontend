@@ -29,8 +29,8 @@ export default function KelulusanPage() {
 
   const router = useRouter();
 
-  const canRead = hasPermission("alumni-archive:read");
-  const canUpdate = hasPermission("alumni-archive:update");
+  const canRead = hasPermission("alumni-archive:read") || hasPermission("placements:read");
+  const canUpdate = hasPermission("alumni-archive:update") || hasPermission("placements:update") || hasPermission("placements:approve");
 
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [search, setSearch] = useState("");

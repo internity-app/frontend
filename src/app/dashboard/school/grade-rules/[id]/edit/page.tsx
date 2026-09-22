@@ -21,7 +21,7 @@ export default function EditGradeRulePage({ params }: { params: Promise<{ id: st
   const ruleId = resolvedParams.id;
   const router = useRouter();
   const { hasPermission } = useAuthStore();
-  const canUpdate = hasPermission("assessment-templates:update");
+  const canUpdate = hasPermission("grade-rules:update");
 
   const { data: gradeRule, isLoading } = useGradeRuleDetailQuery(ruleId);
   const updateMutation = useUpdateGradeRuleMutation();

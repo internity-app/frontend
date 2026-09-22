@@ -34,7 +34,7 @@ export default function SchoolFeedbacksPage() {
   const canRead = hasPermission("feedbacks:read");
   const canCreate = hasPermission("feedbacks:create");
   const canUpdate = hasPermission("feedbacks:create");
-  const canDelete = hasPermission("feedbacks:delete");
+  const canDelete = hasPermission("feedbacks:create");
 
   const { currentPage: page, perPage, total, lastPage, setPerPage, goToPage: setPage, setPaginationMeta } = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [search, setSearch] = useState("");

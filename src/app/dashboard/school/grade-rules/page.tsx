@@ -22,10 +22,10 @@ export default function GradeRulesPage() {
   const router = useRouter();
   const { hasPermission } = useAuthStore();
   
-  const canRead = hasPermission("assessment-templates:read");
-  const canCreate = hasPermission("assessment-templates:create");
-  const canUpdate = hasPermission("assessment-templates:update");
-  const canDelete = hasPermission("assessment-templates:delete");
+  const canRead = hasPermission("grade-rules:read");
+  const canCreate = hasPermission("grade-rules:create");
+  const canUpdate = hasPermission("grade-rules:update");
+  const canDelete = hasPermission("grade-rules:delete");
 
   const { currentPage, perPage, total, lastPage, setPerPage, setPaginationMeta, goToPage: setCurrentPage } = usePagination({ initialPerPage: 10 });
   const [searchTerm, setSearchTerm] = useState("");

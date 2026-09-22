@@ -19,7 +19,7 @@ export default function GraduationArchiveDetailPage() {
 
   const { hasPermission } = useAuthStore();
 
-  const canRead = hasPermission("alumni-archive:read");
+  const canRead = hasPermission("placements:read");
 
   const { data: report, isLoading: isLoadingReport } = useAssessmentReportQuery(id, canRead);
   const { data: placementResult, isLoading: isLoadingPlacement } = usePlacementDetailQuery(id, canRead);

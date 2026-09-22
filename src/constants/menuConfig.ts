@@ -66,7 +66,7 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
       {
         name: "Aturan & Bobot Nilai",
         href: "/dashboard/school/grade-rules",
-        show: (isSA, _, checkPerm) => isSA || checkPerm("assessment-templates:read"),
+        show: (isSA, _, checkPerm) => isSA || checkPerm("grade-rules:read"),
       }
     ]
   },
@@ -250,11 +250,11 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
         href: "/dashboard/school/grade-summary",
         show: (isSA, _, checkPerm, checkRoleType) => isSA || (checkPerm("final-scores:read") && !!(checkRoleType && checkRoleType("school"))),
       },
-      {
-        name: "Kelulusan & Arsip",
-        href: "/dashboard/school/graduation",
-        show: (isSA, _, checkPerm, checkRoleType) => isSA || (checkPerm("alumni-archive:read") && !!(checkRoleType && checkRoleType("school"))),
-      },
+        {
+          name: "Kelulusan & Arsip",
+          href: "/dashboard/school/graduation",
+          show: (isSA, _, checkPerm, checkRoleType) => isSA || ((checkPerm("alumni-archive:read") || checkPerm("placements:read")) && !!(checkRoleType && checkRoleType("school"))),
+        },
     ]
   },
   {

@@ -18,7 +18,7 @@ import { useCreateGradeRuleMutation } from '@/hooks/mutations/school/assessmentT
 export default function CreateGradeRulePage() {
   const router = useRouter();
   const { hasPermission } = useAuthStore();
-  const canCreate = hasPermission("assessment-templates:create");
+  const canCreate = hasPermission("grade-rules:create");
 
   const createMutation = useCreateGradeRuleMutation();
 

@@ -211,22 +211,17 @@ export default function CompanyAllocationsPage() {
                   disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
                 />
               </div>
-              <div className="flex flex-wrap gap-1.5">
-              {[
-                { key: "Pending", label: "Menunggu Persetujuan Perusahaan" },
-                { key: "Active", label: "Aktif PKL" },
-                { key: "Done", label: "Selesai Magang" },
-                { key: "Terminated", label: "Diberhentikan" },
-              ].map((statusTab) => (
-                <Button
-                  key={statusTab.key}
-                  variant={statusFilter === statusTab.key ? "teal-internity" : "outline"}
-                  size="sm"
-                  onClick={() => setStatusFilter(statusTab.key)}
-                >
-                  {statusTab.label}
-                </Button>
-              ))}
+              <div className="w-full sm:w-64">
+                <Select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  options={[
+                    { value: "Pending", label: "Menunggu Persetujuan Perusahaan" },
+                    { value: "Active", label: "Aktif PKL" },
+                    { value: "Done", label: "Selesai Magang" },
+                    { value: "Terminated", label: "Diberhentikan" },
+                  ]}
+                />
               </div>
             </div>
           </div>

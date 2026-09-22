@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, use, useMemo } from "react";
+import { useEffect, use, useMemo } from "react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";

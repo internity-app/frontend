@@ -105,7 +105,7 @@ export default function EditBranchCalendarOverridePage({
 
   return (
     <PermissionGate canAccess={canUpdate} redirectTo={backUrl}>
-      <div className="max-w-2xl mx-auto space-y-6 animate-in fade-in duration-200">
+      <div className="mx-auto space-y-6 animate-in fade-in duration-200">
         <SubpageHeader
           title="Edit Pengecualian Cabang"
           subtitle="Perbarui konfigurasi hari libur atau hari kerja khusus untuk kantor cabang."

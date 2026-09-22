@@ -19,16 +19,18 @@ import { useCompanyStaffsQuery } from "@/hooks/queries/company/supervisorsQuerie
 import { useCompanyShiftsQuery } from "@/hooks/queries/company/workSchedulesQueries";
 import { usePlacementDetailQuery } from '@/hooks/queries/school/placementsQueries';
 
+import { ROLE_IDS } from "@/constants/roles";
+
 export default function EditAllocationPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
   const placementId = resolvedParams.id ? Number(resolvedParams.id) : null;
 
-  const { hasPermission, hasRoleType, user, isLoading: authLoading } = useAuthStore();
+  const { hasPermission, hasRoleType, hasRole, user, isLoading: authLoading } = useAuthStore();
 
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryCompanyId = searchParams.get("company_id");
-  const isSchoolManagement = hasRoleType("school");
+  const isSchoolManagement = hasRoleType("school") || hasRole(ROLE_IDS.SUPER_ADMIN);
 
   const companyId = isSchoolManagement && queryCompanyId
     ? Number(queryCompanyId)
@@ -92,9 +94,6 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
   const filteredSchedules = useMemo(() => {
     return schedules.filter((s: WorkSchedule) => Number(s.company_branch_id) === Number(branchId));
   }, [schedules, branchId]);
-
-  const supervisorId = useWatch({ control, name: "company_supervisor_id" });
-  const scheduleId = useWatch({ control, name: "default_work_schedule_id" });
 
   const isDataLoading = placementLoading || branchesLoading || supervisorsLoading || schedulesLoading;
 

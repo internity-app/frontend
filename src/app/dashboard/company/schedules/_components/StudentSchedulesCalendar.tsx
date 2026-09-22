@@ -268,9 +268,9 @@ export function StudentSchedulesCalendar({
             </div>
 
             {/* Calendar Grid */}
-            <div className="grid grid-cols-7 bg-white divide-x divide-y divide-border/60">
+            <div className="grid grid-cols-7 bg-white border-l border-slate-200/60">
               {emptyCellsBefore.map((_, i) => (
-                <div key={`empty-${i}`} className="min-h-20 sm:min-h-24 lg:min-h-28 bg-slate-50/40 p-1.5 sm:p-2" />
+                <div key={`empty-${i}`} className="min-h-20 sm:min-h-24 lg:min-h-28 bg-slate-50/40 p-1.5 sm:p-2 border-r border-b border-slate-200/60" />
               ))}
 
               {data.map((dayItem) => {
@@ -293,7 +293,7 @@ export function StudentSchedulesCalendar({
                   <div
                     key={dayItem.date}
                     onClick={() => canUpdate && !leaveInfo && onEdit(dayItem)}
-                    className={`min-h-20 sm:min-h-24 lg:min-h-28 p-1.5 sm:p-2.5 relative flex flex-col justify-between transition-all duration-150 group ${
+                    className={`min-h-20 sm:min-h-24 lg:min-h-28 p-1.5 sm:p-2.5 relative flex flex-col justify-between transition-all duration-150 group border-r border-b border-slate-200/60 ${
                       canUpdate && !leaveInfo ? "cursor-pointer hover:bg-teal-internity/5 hover:shadow-xs" : ""
                     } ${cellBg}`}
                   >
@@ -346,7 +346,7 @@ export function StudentSchedulesCalendar({
               {Array.from({
                 length: (7 - ((data.length + emptyCellsBefore.length) % 7)) % 7,
               }).map((_, i) => (
-                <div key={`empty-end-${i}`} className="min-h-20 sm:min-h-24 lg:min-h-28 bg-slate-50/40 p-1.5 sm:p-2" />
+                <div key={`empty-end-${i}`} className="min-h-20 sm:min-h-24 lg:min-h-28 bg-slate-50/40 p-1.5 sm:p-2 border-r border-b border-slate-200/60" />
               ))}
             </div>
           </div>

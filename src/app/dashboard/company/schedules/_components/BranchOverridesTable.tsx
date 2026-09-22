@@ -48,14 +48,14 @@ export function BranchOverridesTable({
   return (
     <div className="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
       <Table>
-        <TableHeader className="w-auto">
+        <TableHeader>
           <TableRow>
             <TableHead className="w-12 text-center">No</TableHead>
-            <TableHead className="w-auto">Cabang</TableHead>
-            <TableHead className="w-auto">Tanggal Mulai</TableHead>
-            <TableHead className="w-auto">Tanggal Selesai</TableHead>
-            <TableHead className="w-auto">Tipe</TableHead>
-            <TableHead className="w-auto">Catatan</TableHead>
+            <TableHead>Cabang</TableHead>
+            <TableHead>Tanggal Mulai</TableHead>
+            <TableHead>Tanggal Selesai</TableHead>
+            <TableHead>Tipe</TableHead>
+            <TableHead>Catatan</TableHead>
             {(canUpdate || canDelete) && <TableHead className="text-right w-24">Aksi</TableHead>}
           </TableRow>
         </TableHeader>

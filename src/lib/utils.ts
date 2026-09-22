@@ -31,9 +31,16 @@ export function getStorageUrl(path?: string | null): string {
   return `/${storagePath}`;
 }
 
+export function parseLaravelDate(dateString: string): Date {
+  if (typeof dateString === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(dateString.trim())) {
+    return new Date(dateString.trim().replace(' ', 'T') + 'Z');
+  }
+  return new Date(dateString);
+}
+
 export function formatDate(dateString?: string | null): string {
   if (!dateString) return "-";
-  return new Date(dateString).toLocaleDateString("id-ID", {
+  return parseLaravelDate(dateString).toLocaleDateString("id-ID", {
     day: "numeric",
     month: "short",
     year: "numeric"
@@ -42,7 +49,7 @@ export function formatDate(dateString?: string | null): string {
 
 export function formatDateWithDay(dateString?: string | null): string {
   if (!dateString) return "-";
-  return new Date(dateString).toLocaleDateString("id-ID", {
+  return parseLaravelDate(dateString).toLocaleDateString("id-ID", {
     weekday: "long",
     day: "numeric",
     month: "short",
@@ -55,7 +62,7 @@ export function formatTime(dateString?: string | null): string {
   if (dateString.match(/^\d{2}:\d{2}:\d{2}$/)) {
     return dateString.substring(0, 5);
   }
-  return new Date(dateString).toLocaleTimeString("id-ID", {
+  return parseLaravelDate(dateString).toLocaleTimeString("id-ID", {
     hour: "2-digit",
     minute: "2-digit"
   });
@@ -63,7 +70,7 @@ export function formatTime(dateString?: string | null): string {
 
 export function formatDateTime(dateString?: string | null): string {
   if (!dateString) return "-";
-  return new Date(dateString).toLocaleString("id-ID", {
+  return parseLaravelDate(dateString).toLocaleString("id-ID", {
     day: "numeric",
     month: "short",
     year: "numeric",

@@ -5,11 +5,11 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@/hooks/useDebounce";
-import PageHeader from "@/components/ui/PageHeader";
+import SubpageHeader from "@/components/ui/SubpageHeader";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
-import { ArrowLeft, MapPin, PlusCircle } from "lucide-react";
+import { MapPin, PlusCircle } from "lucide-react";
 import { GeofencesTableComponent } from "./_components/GeofencesTableComponent";
 import { Geofence, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
@@ -103,18 +103,6 @@ export default function GeofencesPage({ params }: { params: Promise<{ id: string
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200">
-        <div className="flex items-center gap-2 mb-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => router.push(isSchoolManagement ? `/dashboard/company/branches?company_id=${queryCompanyId}` : "/dashboard/company/branches")}
-            className="flex items-center gap-1.5"
-          >
-            <ArrowLeft size={14} />
-            Kembali ke Daftar Cabang
-          </Button>
-        </div>
-
         <AlertModal
           isOpen={alertConfig.isOpen}
           onClose={closeAlert}
@@ -128,15 +116,16 @@ export default function GeofencesPage({ params }: { params: Promise<{ id: string
           isLoading={deleteGeofenceMutation.isPending}
         />
 
-        <PageHeader
+        <SubpageHeader
           title={`Geofence Cabang: ${branchDetail?.name || "Memuat..."}`}
           subtitle="Kelola titik koordinat dan radius (geofence) presensi untuk cabang ini. Siswa magang hanya bisa presensi di dalam area radius yang Anda tentukan."
           icon={MapPin}
+          backUrl={isSchoolManagement ? `/dashboard/company/branches?company_id=${queryCompanyId}` : "/dashboard/company/branches"}
           action={
             <PermissionGate canAccess={canCreate}>
               <Button
                 variant="teal-internity"
-                size="md"
+                size="sm"
                 onClick={() => router.push(isSchoolManagement ? `/dashboard/company/branches/${branchId}/geofences/create?company_id=${queryCompanyId}` : `/dashboard/company/branches/${branchId}/geofences/create`)}
                 className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
               >

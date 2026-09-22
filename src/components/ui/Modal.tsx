@@ -68,8 +68,8 @@ export default function Modal({
         className="absolute inset-0 w-full h-full cursor-pointer"
       ></div>
 
-      <div className={`relative z-10 w-full overflow-hidden rounded-sm border border-slate-200 bg-white p-6 shadow-lg transition-all animate-in zoom-in-95 duration-200 ${sizeClasses[size]} ${className}`}>
-        <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+      <div className={`relative z-10 w-full max-h-[95vh] flex flex-col overflow-hidden rounded-sm border border-slate-200 bg-white shadow-lg transition-all animate-in zoom-in-95 duration-200 ${sizeClasses[size]} ${className}`}>
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 p-6 pb-4">
           <h3 className="text-lg md:text-xl font-bold text-navy-internity tracking-tight">{title}</h3>
           <button 
             onClick={() => !isSubmitting && onClose()}
@@ -80,7 +80,7 @@ export default function Modal({
           </button>
         </div>
 
-        <div className="mt-4">
+        <div className="overflow-y-auto p-6 pt-4">
           {children}
         </div>
       </div>

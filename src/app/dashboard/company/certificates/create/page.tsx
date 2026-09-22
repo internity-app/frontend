@@ -17,16 +17,19 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { Award, Plus, Upload } from "lucide-react";
 
 import { useCreateCompanyCertificateMutation } from "@/hooks/mutations/company/certificatesMutations";
-import { useCompanyAllocationOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
+import { useCompanyAllocationOptionsFetcher, useCompanyOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
 
 export default function CreateCompanyCertificatePage() {
   const router = useRouter();
-  const { hasPermission } = useAuthStore();
+  const { hasPermission, hasRoleType } = useAuthStore();
 
 
 
   const canCreate = hasPermission("industry-certificates:create");
+  const isSchoolManagement = hasRoleType("school") || hasRoleType("super_admin");
 
+  const [companyId, setCompanyId] = useState("");
+  const [companyLabel, setCompanyLabel] = useState("");
   const [placementId, setPlacementId] = useState("");
   const [placementLabel, setPlacementLabel] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -44,7 +47,12 @@ export default function CreateCompanyCertificatePage() {
 
   const createCertificateMutation = useCreateCompanyCertificateMutation();
 
-  const fetchPlacementOptions = useCompanyAllocationOptionsFetcher({ status: "Active" });
+  const fetchCompanyOptions = useCompanyOptionsFetcher();
+
+  const fetchPlacementOptions = useCompanyAllocationOptionsFetcher({ 
+    status: "Active", 
+    company_id: isSchoolManagement ? companyId : undefined 
+  });
 
   const onSubmit = async (data: CompanyCertificateInput) => {
     if (!selectedFile) {
@@ -75,9 +83,27 @@ export default function CreateCompanyCertificatePage() {
         <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-4">
+              {isSchoolManagement && (
+                <AsyncSelect
+                  label="Pilih Perusahaan *"
+                  placeholder="Ketik nama perusahaan..."
+                  value={companyId}
+                  initialLabel={companyLabel}
+                  onChange={(val, opt) => {
+                    setCompanyId(val);
+                    setCompanyLabel(opt?.label || "");
+                    // Reset student selection when company changes
+                    setPlacementId("");
+                    setPlacementLabel("");
+                    setValue("internship_placement_id", "", { shouldValidate: true });
+                  }}
+                  fetchOptions={fetchCompanyOptions}
+                />
+              )}
+
               <AsyncSelect
                 label="Pilih Siswa Magang *"
-                placeholder="Ketik nama siswa atau NIS..."
+                placeholder={isSchoolManagement && !companyId ? "Pilih perusahaan terlebih dahulu..." : "Ketik nama siswa atau NIS..."}
                 value={placementId}
                 initialLabel={placementLabel}
                 onChange={(val, opt) => {
@@ -86,6 +112,7 @@ export default function CreateCompanyCertificatePage() {
                   setValue("internship_placement_id", val || "", { shouldValidate: true });
                 }}
                 fetchOptions={fetchPlacementOptions}
+                disabled={isSchoolManagement && !companyId}
                 error={errors.internship_placement_id?.message}
               />
 

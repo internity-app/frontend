@@ -1,4 +1,4 @@
-﻿import { create } from "zustand";
+import { create } from "zustand";
 import { User, LoginResponse } from "@/types";
 import { LoginInput } from "@/schemas/global/authSchema";
 import { api, ensureTokenRefreshed } from "@/lib/api";
@@ -258,11 +258,22 @@ export const useAuthStore = create<AuthState>((set, get) => {
 
     hasRoleType: (roleType: string) => {
       const user = get().user;
+      if (!user) return false;
+      
+      const target = roleType.toLowerCase();
+      
+      if (user.role_type && typeof user.role_type === 'string') {
+        if (user.role_type.toLowerCase() === target) return true;
+      }
+      
+      if (user.profile && typeof user.profile === 'object' && 'type' in user.profile) {
+        if (typeof user.profile.type === 'string' && user.profile.type.toLowerCase() === target) return true;
+      }
+
       const roleMap = get().roleMap;
-      if (!user || !user.roles || user.roles.length === 0) return false;
+      if (!user.roles || user.roles.length === 0) return false;
       if (roleMap.size === 0) return false;
 
-      const target = roleType.toLowerCase();
       const roleNames = getUserRoleNames(user.roles);
 
       return roleNames.some((name) => {

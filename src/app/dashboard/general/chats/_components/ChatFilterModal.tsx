@@ -173,7 +173,7 @@ export default function ChatFilterModal({
                       </Button>
                       <Button
                         type="button"
-                        variant="ghost"
+                        variant="danger"
                         size="icon-sm"
                         onClick={() =>
                           setAlertConfig({
@@ -182,7 +182,6 @@ export default function ChatFilterModal({
                             filterName: filter.name,
                           })
                         }
-                        className="text-slate-500 hover:text-red-600 hover:bg-red-600/10"
                         title="Hapus Folder"
                       >
                         <Trash2 size={13} />
@@ -226,7 +225,7 @@ export default function ChatFilterModal({
                   Pilih Obrolan untuk Dimasukkan:
                 </label>
 
-                <div className="max-h-48 overflow-y-auto divide-y divide-border/60 scrollbar-thin border border-slate-200 rounded bg-white">
+                <div className="max-h-48 overflow-y-auto divide-y divide-slate-200/60 scrollbar-thin border border-slate-200 rounded bg-white">
                   {rooms.length === 0 ? (
                     <div className="p-4 text-center text-xs text-slate-500">Tidak ada obrolan aktif.</div>
                   ) : (

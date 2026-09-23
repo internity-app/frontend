@@ -137,7 +137,7 @@ export default function ChatMessageList({
               <MessageSquare size={22} />
             </div>
             <p className="text-sm font-semibold text-navy-internity">Belum ada pesan</p>
-            <p className="text-xs text-muted max-w-xs mt-1">
+            <p className="text-xs text-slate-500 max-w-xs mt-1">
               Kirim sapaan atau pesan pertama untuk memulai percakapan ini.
             </p>
           </div>
@@ -147,7 +147,7 @@ export default function ChatMessageList({
               <div key={groupIdx} className="space-y-2">
                 {/* Date Divider */}
                 <div className="flex items-center justify-center my-3">
-                  <span className="px-3 py-1 rounded-full bg-white text-muted text-[11px] font-medium border border-slate-200 shadow-xs select-none">
+                  <span className="px-3 py-1 rounded-full bg-white text-slate-500 text-[11px] font-medium border border-slate-200 shadow-xs select-none">
                     {group.date}
                   </span>
                 </div>

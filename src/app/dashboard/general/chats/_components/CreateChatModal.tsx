@@ -110,7 +110,7 @@ export default function CreateChatModal({
             className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-semibold rounded-lg transition-all ${
               activeTab === "private"
                 ? "bg-white text-teal-internity shadow-xs"
-                : "text-muted hover:text-navy-internity"
+                : "text-slate-500 hover:text-navy-internity"
             }`}
           >
             <UserIcon size={14} />
@@ -122,7 +122,7 @@ export default function CreateChatModal({
             className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-semibold rounded-lg transition-all ${
               activeTab === "group"
                 ? "bg-white text-teal-internity shadow-xs"
-                : "text-muted hover:text-navy-internity"
+                : "text-slate-500 hover:text-navy-internity"
             }`}
           >
             <Users size={14} />
@@ -143,15 +143,15 @@ export default function CreateChatModal({
             </div>
 
             {/* Contacts list */}
-            <div className="max-h-72 overflow-y-auto divide-y divide-border/60 border border-slate-200 rounded-lg">
+            <div className="max-h-72 overflow-y-auto divide-y divide-slate-200/60 border border-slate-200 rounded-lg">
               {isLoadingContacts ? (
-                <div className="p-4 flex items-center justify-center gap-2 text-xs text-muted">
+                <div className="p-4 flex items-center justify-center gap-2 text-xs text-slate-500">
                   <Loader2 size={16} className="animate-spin text-teal-internity" />
                   <span>Memuat kontak...</span>
                 </div>
               ) : contacts.length === 0 ? (
-                <div className="p-8 text-center text-muted text-xs">
-                  <UserIcon size={24} className="mx-auto mb-2 text-muted/60" />
+                <div className="p-8 text-center text-slate-500 text-xs">
+                  <UserIcon size={24} className="mx-auto mb-2 text-slate-500/60" />
                   <p className="font-medium text-navy-internity">Tidak ada kontak ditemukan</p>
                   <p className="mt-0.5">Coba cari dengan nama atau kata kunci lain.</p>
                 </div>
@@ -177,7 +177,7 @@ export default function CreateChatModal({
                         <p className="text-xs font-semibold text-navy-internity truncate">
                           {contact.full_name}
                         </p>
-                        <p className="text-[11px] text-muted truncate">
+                        <p className="text-[11px] text-slate-500 truncate">
                           {contact.email}
                         </p>
                       </div>
@@ -220,14 +220,14 @@ export default function CreateChatModal({
             </div>
 
             {/* Multi-select contacts */}
-            <div className="max-h-56 overflow-y-auto divide-y divide-border/60 border border-slate-200 rounded-lg">
+            <div className="max-h-56 overflow-y-auto divide-y divide-slate-200/60 border border-slate-200 rounded-lg">
               {isLoadingContacts ? (
-                <div className="p-4 flex items-center justify-center gap-2 text-xs text-muted">
+                <div className="p-4 flex items-center justify-center gap-2 text-xs text-slate-500">
                   <Loader2 size={16} className="animate-spin text-teal-internity" />
                   <span>Memuat kontak...</span>
                 </div>
               ) : contacts.length === 0 ? (
-                <div className="p-6 text-center text-muted text-xs">
+                <div className="p-6 text-center text-slate-500 text-xs">
                   Tidak ada kontak yang dapat dipilih.
                 </div>
               ) : (
@@ -246,14 +246,14 @@ export default function CreateChatModal({
                           {isChecked ? (
                             <CheckSquare size={16} className="text-teal-internity" />
                           ) : (
-                            <Square size={16} className="text-muted" />
+                            <Square size={16} className="text-slate-500" />
                           )}
                         </div>
                         <div className="min-w-0">
                           <p className="text-xs font-semibold text-navy-internity truncate">
                             {contact.full_name}
                           </p>
-                          <p className="text-[10px] text-muted truncate">
+                          <p className="text-[10px] text-slate-500 truncate">
                             {contact.email}
                           </p>
                         </div>

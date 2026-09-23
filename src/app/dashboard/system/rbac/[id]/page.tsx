@@ -292,7 +292,7 @@ export default function RoleDetailPage() {
                                       key={act.key}
                                       className="hidden md:flex h-8 items-center justify-center text-slate-200 text-sm font-medium"
                                     >
-                                      â€”
+                                      --
                                     </div>
                                   );
                                 }

@@ -66,7 +66,7 @@ export default function ChatMessageItem({
             <button
               type="button"
               onClick={() => setShowMenu((prev) => !prev)}
-              className="p-1 rounded-full text-muted hover:text-navy-internity hover:bg-slate-50 transition-colors"
+              className="p-1 rounded-full text-slate-500 hover:text-navy-internity hover:bg-slate-50 transition-colors"
               title="Pilihan pesan"
             >
               <MoreVertical size={14} />
@@ -145,7 +145,7 @@ export default function ChatMessageItem({
           {/* Timestamp + Read/Edited Status */}
           <div
             className={`flex items-center justify-end gap-1 mt-1 text-[10px] select-none ${
-              isOwn ? "text-white/80" : "text-muted"
+              isOwn ? "text-white/80" : "text-slate-500"
             }`}
           >
             {message.is_edited && (

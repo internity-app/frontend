@@ -1,5 +1,6 @@
 import React from "react";
 import { ChatRoom, ChatMember, User } from "@/types";
+import Badge from "@/components/ui/Badge";
 
 export function getRecipientInfo(
   room: ChatRoom,
@@ -67,49 +68,47 @@ export function renderRoleBadge(
   const roleStr = typeof roleType === "string" ? roleType : roleType.name;
   if (!roleStr) return null;
 
-  let colorClass = "bg-bg text-navy border-border";
+  let variant: "neutral" | "success" | "danger" | "warning" | "info" = "neutral";
   let displayName = roleStr;
 
   switch (roleStr.toLowerCase()) {
     case "siswa":
     case "student":
-      colorClass = "bg-info/10 text-info border-info/20";
+      variant = "info";
       displayName = "Siswa";
       break;
     case "pembimbing perusahaan":
     case "mentor":
     case "admin perusahaan":
     case "company":
-      colorClass = "bg-success/10 text-success border-success/20";
+      variant = "success";
       displayName = "Industri";
       break;
     case "pembimbing sekolah":
     case "guru pembimbing":
     case "school":
-      colorClass = "bg-primary/10 text-primary border-primary/20";
+      variant = "neutral";
       displayName = "Guru";
       break;
     case "wali kelas":
     case "guardian":
-      colorClass = "bg-purple-500/10 text-purple-600 border-purple-500/20";
+      variant = "warning";
       displayName = "Wali Kelas";
       break;
     case "super admin":
     case "admin":
-      colorClass = "bg-danger/10 text-danger border-danger/20";
+      variant = "danger";
       displayName = "Admin";
       break;
     case "group":
-      colorClass = "bg-warning/10 text-warning border-warning/20";
+      variant = "warning";
       displayName = "Grup";
       break;
   }
 
   return (
-    <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs uppercase font-bold tracking-wider ${colorClass}`}
-    >
+    <Badge variant={variant} className="uppercase font-bold tracking-wider rounded-full text-[9px] px-1.5 py-0.5">
       {displayName}
-    </span>
+    </Badge>
   );
 }

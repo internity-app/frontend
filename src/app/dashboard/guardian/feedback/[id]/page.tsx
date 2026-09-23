@@ -229,11 +229,11 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
                       error={fieldError}
                       options={[
                         { value: "", label: "-- Pilih Skala 1-5 --" },
-                        { value: "1", label: "1 â€” Sangat Kurang" },
-                        { value: "2", label: "2 â€” Kurang" },
-                        { value: "3", label: "3 â€” Cukup" },
-                        { value: "4", label: "4 â€” Baik" },
-                        { value: "5", label: "5 â€” Sangat Baik" },
+                        { value: "1", label: "1 -” Sangat Kurang" },
+                        { value: "2", label: "2 -” Kurang" },
+                        { value: "3", label: "3 -” Cukup" },
+                        { value: "4", label: "4 -” Baik" },
+                        { value: "5", label: "5 -” Sangat Baik" },
                       ]}
                     />
                   ) : (

@@ -116,72 +116,77 @@ export default function AuditLogsPage() {
           icon={ClipboardList}
         />
 
-        <div className="flex border-b border-slate-200 bg-white rounded-lg p-1.5 shadow-2xs gap-1">
-          <Button
-            variant={activeTab === "audit" ? "gradient" : "ghost"}
-            onClick={() => {
-              setActiveTab("audit");
-              setSearchValue("");
-            }}
-            size="lg"
-            className="rounded-full! flex items-center gap-2"
-          >
-            <Server size={16} />
-            Jejak Audit Database
-          </Button>
-          <Button
-            variant={activeTab === "login" ? "gradient" : "ghost"}
-            onClick={() => {
-              setActiveTab("login");
-              setSearchValue("");
-            }}
-            size="lg"
-            className="rounded-full! flex items-center gap-2"
-          >
-            <UserCheck size={16} />
-            Riwayat Login Pengguna
-          </Button>
-        </div>
-
-        <div className="flex flex-col md:flex-row gap-3 items-center justify-between bg-white border border-slate-200 p-4 rounded-lg shadow-2xs">
-          <div className="w-full md:flex-1">
-            <SearchInput
-              placeholder={
-                activeTab === "audit"
-                  ? "Cari User ID (Angka) atau Nama Tabel..."
-                  : "Cari nama, email, username pengguna..."
-              }
-              value={searchValue}
-              onChange={setSearchValue}
-            />
+        {/* Controls Bar */}
+        <div className="flex flex-col lg:flex-row gap-4 lg:items-center justify-between bg-white border border-slate-200 p-3 rounded-lg shadow-2xs">
+          {/* Tab Navigation */}
+          <div className="flex-1 gap-1">
+            <Button
+              variant={activeTab === "audit" ? "gradient" : "ghost"}
+              onClick={() => {
+                setActiveTab("audit");
+                setSearchValue("");
+              }}
+              size="md"
+              className="rounded-full! flex items-center gap-2 whitespace-nowrap px-4"
+            >
+              <Server size={16} />
+              Jejak Audit Database
+            </Button>
+            <Button
+              variant={activeTab === "login" ? "gradient" : "ghost"}
+              onClick={() => {
+                setActiveTab("login");
+                setSearchValue("");
+              }}
+              size="md"
+              className="rounded-full! flex items-center gap-2 whitespace-nowrap px-4"
+            >
+              <UserCheck size={16} />
+              Riwayat Login Pengguna
+            </Button>
           </div>
 
-          {activeTab === "audit" && (
-            <div className="w-full md:w-56">
-              <Select
-                value={filterAction}
-                onChange={(e) => setFilterAction(e.target.value)}
-                options={[
-                  { value: "", label: "Semua Aktivitas" },
-                  { value: "LOGIN", label: "Login" },
-                  { value: "LOGOUT", label: "Logout" },
-                  { value: "CREATE", label: "Create (Tambah)" },
-                  { value: "UPDATE", label: "Update (Ubah)" },
-                  { value: "DELETE", label: "Delete (Hapus)" },
-                ]}
+          {/* Search and Filter */}
+          <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto flex-1 lg:justify-end">
+            <div className="w-full sm:max-w-xs xl:max-w-sm">
+              <SearchInput
+                placeholder={
+                  activeTab === "audit"
+                    ? "Cari User ID (Angka) atau Nama Tabel..."
+                    : "Cari nama, email, username..."
+                }
+                value={searchValue}
+                onChange={setSearchValue}
               />
             </div>
-          )}
 
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => (activeTab === "audit" ? refetchAudit() : refetchLogin())}
-            title="Refresh Data"
-            className="cursor-pointer"
-          >
-            <RefreshCw size={16} />
-          </Button>
+            {activeTab === "audit" && (
+              <div className="w-full sm:w-48">
+                <Select
+                  value={filterAction}
+                  onChange={(e) => setFilterAction(e.target.value)}
+                  options={[
+                    { value: "", label: "Semua Aktivitas" },
+                    { value: "LOGIN", label: "Login" },
+                    { value: "LOGOUT", label: "Logout" },
+                    { value: "CREATE", label: "Create (Tambah)" },
+                    { value: "UPDATE", label: "Update (Ubah)" },
+                    { value: "DELETE", label: "Delete (Hapus)" },
+                  ]}
+                />
+              </div>
+            )}
+
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => (activeTab === "audit" ? refetchAudit() : refetchLogin())}
+              title="Refresh Data"
+              className="cursor-pointer shrink-0 hidden sm:inline-flex"
+            >
+              <RefreshCw size={16} />
+            </Button>
+          </div>
         </div>
 
         {activeTab === "audit" && (

@@ -5,11 +5,11 @@ import { MapPin, Book, Check, ArrowUpRight } from "lucide-react";
 import { LandingHeroCTA, LandingNavAuth } from "./_components/LandingAuth";
 
 export const metadata: Metadata = {
-   title: "Internity â€” Unleash Your PKL Potential",
+   title: "Internity Unleash Your PKL Potential",
    description:
       "Pantau kehadiran, jurnal harian, dan evaluasi siswa secara real-time dalam satu platform terpadu.",
    openGraph: {
-      title: "Internity â€” Platform Manajemen PKL",
+      title: "Internity Platform Manajemen PKL",
       description: "Platform manajemen PKL terintegrasi untuk sekolah dan DUDI.",
       type: "website",
    },
@@ -229,7 +229,7 @@ export default function LandingPage() {
                            </div>
                            <div>
                               <p className="font-bold text-navy-internity">Maintenance Server</p>
-                              <p className="text-sm text-slate-500 mt-1 font-medium">Disetujui oleh Supervisor â€¢ 2 jam lalu</p>
+                              <p className="text-sm text-slate-500 mt-1 font-medium">Disetujui oleh Supervisor 2 jam lalu</p>
                            </div>
                         </div>
                         {/* Item 2 */}
@@ -239,7 +239,7 @@ export default function LandingPage() {
                            </div>
                            <div>
                               <p className="font-bold text-navy-internity">Setup Jaringan LAN</p>
-                              <p className="text-sm text-slate-500 mt-1 font-medium">Disetujui oleh Supervisor â€¢ Kemarin</p>
+                              <p className="text-sm text-slate-500 mt-1 font-medium">Disetujui oleh Supervisor Kemarin</p>
                            </div>
                         </div>
                      </div>

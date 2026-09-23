@@ -210,7 +210,7 @@ export default function GroupManagementModal({
                   {roomDetail.name || "Grup Percakapan"}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  {roomDetail.members_count || roomDetail.members?.length || 0} Anggota â€¢ Dibuat oleh{" "}
+                  {roomDetail.members_count || roomDetail.members?.length || 0} Anggota Dibuat oleh{" "}
                   <span className="font-semibold text-navy-internity">{roomDetail.creator_name || "Admin"}</span>
                 </p>
               </div>
@@ -281,7 +281,7 @@ export default function GroupManagementModal({
                 </div>
 
                 {/* Member list */}
-                <div className="max-h-64 overflow-y-auto divide-y divide-border/60 scrollbar-thin border border-slate-200 rounded-lg bg-white">
+                <div className="max-h-64 overflow-y-auto divide-y divide-slate-200/60 scrollbar-thin border border-slate-200 rounded-lg bg-white">
                   {filteredMembers.map((member) => {
                     const isSelf = member.id === currentUser?.id;
                     const isCreator = member.id === roomDetail.created_by;
@@ -369,7 +369,7 @@ export default function GroupManagementModal({
                             {permissions.can_kick_members && !isCreator && (
                               <Button
                                 type="button"
-                                variant="ghost"
+                                variant="danger"
                                 size="icon-sm"
                                 onClick={() => {
                                   setAlertConfig({
@@ -381,7 +381,6 @@ export default function GroupManagementModal({
                                     onConfirm: () => kickMemberMutation.mutate(member.id),
                                   });
                                 }}
-                                className="text-slate-500 hover:text-red-600 hover:bg-red-600/10"
                                 title="Keluarkan dari Grup"
                                 disabled={kickMemberMutation.isPending}
                               >
@@ -414,7 +413,7 @@ export default function GroupManagementModal({
                   />
                 </div>
 
-                <div className="max-h-60 overflow-y-auto divide-y divide-border/60 scrollbar-thin border border-slate-200 rounded-lg bg-white">
+                <div className="max-h-60 overflow-y-auto divide-y divide-slate-200/60 scrollbar-thin border border-slate-200 rounded-lg bg-white">
                   {isLoadingContacts ? (
                     <div className="p-4 text-center text-xs text-slate-500">Memuat kontak...</div>
                   ) : availableContacts.length === 0 ? (
@@ -548,19 +547,19 @@ export default function GroupManagementModal({
               {permissions.can_leave && (
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="danger"
                   size="sm"
                   onClick={() => {
                     setAlertConfig({
                       isOpen: true,
                       title: "Keluar dari Grup",
                       message: "Apakah Anda yakin ingin keluar dari obrolan grup ini?",
-                      type: "warning",
+                      type: "error",
                       confirmText: "Keluar",
                       onConfirm: () => leaveGroupMutation.mutate(),
                     });
                   }}
-                  className="text-red-600 border-red-600/30 hover:bg-red-600/10 text-xs flex items-center gap-1.5"
+                  className="text-xs flex items-center gap-1.5"
                   disabled={leaveGroupMutation.isPending}
                 >
                   <LogOut size={13} />

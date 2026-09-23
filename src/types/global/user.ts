@@ -32,6 +32,7 @@ export interface User {
   permissions: string[];
   role_name?: string | null;
   role_types?: string[];
+  role_type?: string;
   is_active?: boolean;
   locale?: "id" | "en";
   position?: string;

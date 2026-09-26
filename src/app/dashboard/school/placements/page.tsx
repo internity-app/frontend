@@ -225,7 +225,7 @@ export default function PlacementsPage() {
                   variant="outline"
                   size="md"
                   onClick={() => setIsImportModalOpen(true)}
-                  className="flex items-center gap-1.5 shadow-sm text-xs border-dashed border-teal-internity text-teal-internity hover:bg-teal-internity/10"
+                  className="flex items-center gap-1.5 shadow-sm text-xs border-dashed"
                 >
                   <PlusCircle size={14} />
                   Import Massal
@@ -237,7 +237,7 @@ export default function PlacementsPage() {
                   size="md"
                   onClick={() => handleExport("excel")}
                   disabled={exportPlacementsMutation.isPending || isPlacementsLoading}
-                  className="flex items-center gap-2 shadow-sm bg-emerald-500 hover:bg-emerald-500/90 border-none"
+                  className="flex items-center gap-2 shadow-sm border-none"
                 >
                   {exportPlacementsMutation.isPending ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
                   Ekspor Excel

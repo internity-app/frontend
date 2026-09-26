@@ -146,7 +146,8 @@ export default function StudentAttendancePage() {
 
                   <PermissionGate canAccess={canCreate}>
                     <Button 
-                      className="w-full h-12 text-base font-medium"
+                      size="lg"
+                      className="w-full font-medium"
                       onClick={() => {
                         router.push(`/dashboard/student/attendance/camera?location=${currentLocationType}`);
                       }}

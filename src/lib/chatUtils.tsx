@@ -107,7 +107,7 @@ export function renderRoleBadge(
   }
 
   return (
-    <Badge variant={variant} className="uppercase font-bold tracking-wider rounded-full text-[9px] px-1.5 py-0.5">
+    <Badge variant={variant} className="uppercase font-bold tracking-wider">
       {displayName}
     </Badge>
   );

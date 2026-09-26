@@ -218,7 +218,7 @@ export default function CategoryManagementPage() {
                 variant="ghost"
                 size="sm"
                 onClick={handleResetFilters}
-                className="text-xs text-red-600 hover:underline gap-1 h-auto p-0"
+                className="hover:underline gap-1"
               >
                 <RotateCcw size={12} />
                 Reset Semua Filter

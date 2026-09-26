@@ -5,7 +5,6 @@ import React, { useState, useRef, useEffect } from "react";
 import { Send, Paperclip, X, FileText, Loader2 } from "lucide-react";
 import { ChatMessage } from "@/types";
 import { toast } from "@/lib/toast";
-import Button from "@/components/ui/Button";
 
 interface ChatMessageInputProps {
   onSendMessage: (formData: FormData) => Promise<void> | void;
@@ -49,14 +48,12 @@ export default function ChatMessageInput({
     }
   }
 
-  // Focus textarea when editingMessage changes
   useEffect(() => {
     if (editingMessage) {
       textareaRef.current?.focus();
     }
   }, [editingMessage]);
 
-  // Adjust textarea height
   useEffect(() => {
     const textarea = textareaRef.current;
     if (!textarea) return;
@@ -64,7 +61,6 @@ export default function ChatMessageInput({
     textarea.style.height = `${Math.min(textarea.scrollHeight, 120)}px`;
   }, [text]);
 
-  // Clean up object URLs on unmount
   useEffect(() => {
     return () => {
       selectedFiles.forEach((item) => {
@@ -76,7 +72,6 @@ export default function ChatMessageInput({
   const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setText(e.target.value);
 
-    // Throttle typing event (once every 1.5 seconds)
     const now = Date.now();
     if (now - lastTypingCallRef.current > 1500) {
       lastTypingCallRef.current = now;
@@ -103,7 +98,6 @@ export default function ChatMessageInput({
         break;
       }
 
-      // Max 10MB check
       if (file.size > 10 * 1024 * 1024) {
         oversizedFiles.push(file.name);
         continue;
@@ -182,12 +176,9 @@ export default function ChatMessageInput({
     }
 
     if (selectedFiles.length > 0) {
-      // Append all files as attachments[] array for multi-file support
       selectedFiles.forEach(({ file }) => {
         formData.append("attachments[]", file);
       });
-      // Append first file as attachment_file for fallback compatibility
-      formData.append("attachment_file", selectedFiles[0].file);
     }
 
     await onSendMessage(formData);
@@ -206,38 +197,36 @@ export default function ChatMessageInput({
   };
 
   return (
-    <div className="bg-white border-t border-slate-200 p-3 shrink-0">
-      {/* Editing Message Banner */}
+    <div className="bg-white border-t border-slate-200 px-4 py-3 shrink-0 flex flex-col gap-2">
       {editingMessage && (
-        <div className="flex items-center justify-between gap-2 px-3 py-1.5 mb-2 bg-amber-500/10 border border-amber-500/20 rounded-sm text-xs text-navy-internity">
-          <div className="truncate">
-            <span className="font-semibold text-amber-500">Mengedit pesan: </span>
-            <span className="truncate italic text-slate-500">
+        <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-slate-50 border-l-4 border-amber-500 rounded-md shadow-sm text-xs text-navy-internity">
+          <div className="truncate flex-1">
+            <span className="font-semibold text-amber-500 block mb-0.5">Edit Pesan</span>
+            <span className="truncate text-slate-500 block">
               {editingMessage.message}
             </span>
           </div>
           <button
             type="button"
             onClick={onCancelEdit}
-            className="text-slate-500 hover:text-navy-internity p-1 cursor-pointer"
+            className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
             title="Batal edit"
           >
-            <X size={14} />
+            <X size={16} />
           </button>
         </div>
       )}
 
-      {/* Multiple Attachments Preview List */}
       {selectedFiles.length > 0 && (
-        <div className="mb-2.5 space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] text-slate-500 px-0.5">
+        <div className="bg-white rounded-xl shadow-sm p-3 border border-slate-100">
+          <div className="flex items-center justify-between text-[11px] text-slate-500 mb-2">
             <span className="font-medium">
               Lampiran ({selectedFiles.length}/5)
             </span>
             <button
               type="button"
               onClick={clearAllFiles}
-              className="text-red-600 hover:underline cursor-pointer font-medium"
+              className="text-red-500 hover:text-red-600 cursor-pointer font-medium"
             >
               Hapus semua
             </button>
@@ -247,111 +236,96 @@ export default function ChatMessageInput({
             {selectedFiles.map((item, index) => (
               <div
                 key={`${item.file.name}-${index}`}
-                className="flex items-center gap-2 p-1.5 bg-slate-50 rounded-sm border border-slate-200 shrink-0 max-w-[210px]"
+                className="flex flex-col gap-1 p-2 bg-slate-50 rounded-lg border border-slate-200 shrink-0 max-w-30 relative group"
               >
-                  {item.preview ? (
-                    <Image width={36} height={36} unoptimized
-                      src={item.preview}
-                    alt={item.file.name}
-                    className="w-9 h-9 object-cover rounded-xs shrink-0 border border-slate-200"
-                  />
-                ) : (
-                  <div className="w-9 h-9 rounded-xs bg-teal-internity/10 text-teal-internity flex items-center justify-center shrink-0">
-                    <FileText size={18} />
-                  </div>
-                )}
-                <div className="min-w-0 flex-1 text-xs">
-                  <p className="font-medium text-navy-internity truncate leading-tight">
-                    {item.file.name}
-                  </p>
-                  <p className="text-[10px] text-slate-500 mt-0.5">
-                    {(item.file.size / 1024).toFixed(0)} KB
-                  </p>
-                </div>
                 <button
                   type="button"
                   onClick={() => removeFile(index)}
-                  className="p-1 text-slate-500 hover:text-red-600 rounded-xs transition-colors shrink-0 cursor-pointer"
-                  title="Hapus berkas ini"
+                  className="absolute -top-1.5 -right-1.5 bg-white border border-slate-200 text-slate-500 hover:text-red-500 rounded-full p-0.5 z-10 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                  title="Hapus lampiran"
                 >
-                  <X size={14} />
+                  <X size={12} />
                 </button>
+
+                <div className="w-full aspect-square bg-white rounded-md flex items-center justify-center overflow-hidden border border-slate-100">
+                  {item.preview ? (
+                    <Image
+                      src={item.preview}
+                      alt={item.file.name}
+                      width={100}
+                      height={100}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <FileText size={24} className="text-slate-400" />
+                  )}
+                </div>
+                <span
+                  className="text-[10px] text-slate-600 truncate text-center w-full"
+                  title={item.file.name}
+                >
+                  {item.file.name}
+                </span>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      {/* Input Row */}
-      <form onSubmit={handleSubmit} className="flex items-end gap-2">
-        {/* Attachment Button */}
+      <form onSubmit={handleSubmit} className="flex items-end gap-2 relative">
         {!editingMessage && (
           <>
             <input
-              ref={fileInputRef}
               type="file"
               multiple
-              onChange={handleFileSelect}
               className="hidden"
-              accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.zip,.txt"
+              ref={fileInputRef}
+              onChange={handleFileSelect}
+              disabled={disabled || isSending}
             />
-            <Button
+            <button
               type="button"
-              variant="ghost"
-              size="icon-sm"
+              disabled={disabled || isSending}
               onClick={() => fileInputRef.current?.click()}
-              disabled={disabled || isSending || selectedFiles.length >= 5}
-              className="text-slate-500 hover:text-navy-internity hover:bg-slate-50 mb-0.5 shrink-0 rounded-sm cursor-pointer"
-              title={
-                selectedFiles.length >= 5
-                  ? "Batas maksimal 5 berkas tercapai"
-                  : "Lampirkan berkas / foto (bisa hingga 5 berkas)"
-              }
+              className="w-11 h-11 flex items-center justify-center text-slate-500 hover:text-navy-internity hover:bg-slate-100 rounded-full transition-colors disabled:opacity-50 shrink-0"
+              title="Lampirkan berkas"
             >
-              <Paperclip size={18} />
-            </Button>
+              <Paperclip size={22} className="-rotate-45" />
+            </button>
           </>
         )}
 
-        {/* Text Input */}
-        <div className="flex-1 bg-slate-50/50 rounded-sm border border-slate-200 focus-within:border-teal-internity focus-within:ring-1 focus-within:ring-teal-internity/20 transition-all p-1 flex items-center">
+        <div className="flex-1 bg-slate-100 flex items-end rounded-2xl relative border border-transparent focus-within:border-teal-internity focus-within:bg-white focus-within:shadow-sm transition-all">
           <textarea
             ref={textareaRef}
-            rows={1}
             value={text}
             onChange={handleTextChange}
             onKeyDown={handleKeyDown}
             disabled={disabled || isSending}
             placeholder={
               disabled
-                ? "Mode hanya lihat (tidak dapat mengirim pesan)"
-                : selectedFiles.length > 0
-                ? "Tambahkan keterangan untuk berkas (opsional)..."
-                : "Ketik pesan... (Tekan Enter untuk kirim, Shift+Enter untuk baris baru)"
+                ? "Anda tidak memiliki akses..."
+                : editingMessage
+                ? "Edit pesan Anda..."
+                : "Ketik pesan..."
             }
-            className="w-full bg-transparent resize-none border-none outline-none text-xs text-navy-internity placeholder:text-slate-500 px-2 py-1 max-h-28 overflow-y-auto scrollbar-thin"
+            className="w-full bg-transparent border-none rounded-2xl focus:ring-0 resize-none px-4 py-3 text-[15px] leading-5.5 text-navy-internity disabled:text-slate-400 max-h-30 scrollbar-thin scrollbar-thumb-slate-300"
+            rows={1}
           />
         </div>
 
-        {/* Submit Button */}
-        <Button
+        <button
           type="submit"
-          variant="teal-internity"
-          size="icon-sm"
-          disabled={
-            disabled ||
-            isSending ||
-            (!text.trim() && selectedFiles.length === 0)
-          }
-          className="mb-0.5 shrink-0 rounded-sm bg-teal-internity hover:bg-teal-hover-internity text-white cursor-pointer disabled:opacity-50"
+          disabled={(!text.trim() && selectedFiles.length === 0) || disabled || isSending}
+          className="w-11 h-11 flex items-center justify-center bg-teal-internity text-white rounded-full hover:bg-teal-hover-internity transition-colors disabled:bg-slate-200 disabled:text-slate-400 shrink-0 shadow-sm"
           title="Kirim pesan"
         >
           {isSending ? (
-            <Loader2 size={16} className="animate-spin" />
+            <Loader2 size={20} className="animate-spin" />
           ) : (
-            <Send size={16} />
+            <Send size={20} />
           )}
-        </Button>
+        </button>
       </form>
     </div>
   );

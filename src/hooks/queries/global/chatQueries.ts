@@ -1,4 +1,4 @@
-﻿import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { chatService } from "@/services/global/chatService";
 import { queryKeys } from "@/constants/queryKeys";
@@ -33,7 +33,19 @@ export function useChatMessagesQuery(
         per_page: perPage,
         ...(beforeId ? { before_id: beforeId } : {}),
       });
-      return res.data?.items || [];
+      const items = res.data?.items || [];
+      const lastReadId = res.data?.meta?.last_read_message_id;
+      
+      if (lastReadId !== undefined && lastReadId !== null) {
+        return items.map(msg => {
+          if (msg.id <= lastReadId && !msg.read_at && msg.status !== 'read') {
+            return { ...msg, status: 'read' as const };
+          }
+          return msg;
+        });
+      }
+      
+      return items;
     },
     enabled: !!roomId,
     refetchInterval: isWsActive ? false : 15000,
@@ -74,4 +86,16 @@ export function useChatFiltersQuery(enabled = true) {
   });
 }
 
+
+
+export function useGetRoomMediaQuery(roomId: number | string | null, perPage = 20, enabled = true) {
+  return useQuery<ChatMessage[], AxiosError<ApiErrorResponse>>({
+    queryKey: [...queryKeys.chats(), roomId, 'media', perPage],
+    queryFn: async () => {
+      const res = await chatService.getRoomMedia(roomId!, { per_page: perPage });
+      return res.data?.items || [];
+    },
+    enabled: !!roomId && enabled,
+  });
+}
 

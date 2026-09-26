@@ -343,7 +343,7 @@ export default function SchedulesPage() {
               <Button
                 variant={activeTab === "branch" ? "gradient" : "ghost"}
                 onClick={() => setActiveTab("branch")}
-                className="rounded-full! flex items-center justify-center gap-2"
+                className="flex items-center justify-center gap-2"
                 size="lg"
               >
                 <Calendar size={16} />
@@ -352,7 +352,7 @@ export default function SchedulesPage() {
               <Button
                 variant={activeTab === "student" ? "gradient" : "ghost"}
                 onClick={() => setActiveTab("student")}
-                className="rounded-full! flex items-center justify-center gap-2"
+                className="flex items-center justify-center gap-2"
                 size="lg"
               >
                 <UserCheck size={16} />

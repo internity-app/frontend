@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -11,11 +11,21 @@ import Input from "@/components/ui/Input";
 import AlertModal from "@/components/ui/AlertModal";
 import { ArrowLeft } from "lucide-react";
 import { useForgotPasswordMutation } from "@/hooks/mutations/global/authMutations";
+import { AxiosError } from "axios";
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
   const forgotPasswordMutation = useForgotPasswordMutation();
   const isLoading = forgotPasswordMutation.isPending;
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (cooldown > 0) {
+      timer = setTimeout(() => setCooldown((prev) => prev - 1), 1000);
+    }
+    return () => clearTimeout(timer);
+  }, [cooldown]);
 
   const {
     register,
@@ -59,7 +69,7 @@ export default function ForgotPasswordPage() {
   };
 
   const onSubmit = async (data: ForgotPasswordInput) => {
-    if (isLoading) return;
+    if (isLoading || cooldown > 0) return;
 
     try {
       await forgotPasswordMutation.mutateAsync({ email: data.email.trim() });
@@ -73,7 +83,14 @@ export default function ForgotPasswordPage() {
           router.push(`/reset-password?email=${encodeURIComponent(data.email.trim())}`);
         }
       );
-    } catch (error) {
+    } catch (error: unknown) {
+      const axiosError = error as AxiosError;
+      if (axiosError?.response?.status === 429) {
+        const retryAfter = axiosError.response.headers?.['retry-after'];
+        setCooldown(retryAfter ? parseInt(retryAfter as string, 10) : 60);
+        triggerAlert("Terlalu Banyak Percobaan", "Tunggu beberapa saat lagi untuk mengirim ulang kode OTP.", "error");
+        return;
+      }
       console.error(error);
     }
   };
@@ -135,7 +152,7 @@ export default function ForgotPasswordPage() {
               variant="ghost"
               size="sm"
               onClick={() => router.push("/login")}
-              className="flex items-center gap-2 -ml-3 mb-4 text-gray-400 hover:text-navy-internity hover:bg-transparent rounded-full px-3 py-1"
+              className="flex items-center gap-2 -ml-3 mb-4"
             >
               <ArrowLeft size={16} />
               <span className="text-sm font-medium">Back to login</span>
@@ -150,16 +167,17 @@ export default function ForgotPasswordPage() {
               {...register("email")}
               error={errors.email?.message}
               placeholder="Email Address"
-              className="rounded-full! px-5! h-14! text-sm border-gray-200 bg-white placeholder:text-gray-400 focus:border-navy-internity focus:ring-navy-internity/10"
+
             />
 
             <Button
               type="submit"
               variant="navy-internity"
-              isLoading={isLoading}
-              className="mt-6 w-full rounded-full! py-3.5 h-14 text-sm font-semibold border-0"
+              isLoading={isLoading || cooldown > 0}
+              size="lg"
+              className="mt-6 w-full border-0"
             >
-              {isLoading ? "Mengirim OTP..." : "Send OTP"}
+              {isLoading ? "Mengirim OTP..." : cooldown > 0 ? `Tunggu ${cooldown} detik...` : "Send OTP"}
             </Button>
           </form>
 

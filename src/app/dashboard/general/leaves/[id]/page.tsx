@@ -181,7 +181,7 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
                 {leave.internship_placement?.student?.full_name || leave.student_name || "Siswa PKL"}
               </h2>
             </div>
-            <Badge variant="neutral" className="w-fit text-xs font-mono">
+            <Badge variant="neutral" className="w-fit font-mono">
               ID Izin: #{leave.id}
             </Badge>
           </div>
@@ -355,7 +355,7 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             <div>
               <span className="text-xs text-slate-500 block mb-1">Tipe Izin</span>
-              <Badge variant="neutral" className="text-xs font-semibold">
+              <Badge variant="neutral">
                 {LEAVE_TYPE_LABELS[leave.leave_type] || leave.leave_type}
               </Badge>
             </div>

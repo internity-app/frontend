@@ -44,6 +44,9 @@ export const chatService = {
   },
 
   updateGroup: async (roomId: number | string, data: FormData) => {
+    if (!data.has("_method")) {
+      data.append("_method", "PUT");
+    }
     return await api.post<ChatRoomDetail>(`/v1/chats/rooms/${roomId}`, data, {
       headers: {
         "Content-Type": "multipart/form-data",
@@ -77,6 +80,14 @@ export const chatService = {
 
   markRoomAsRead: async (roomId: number | string) => {
     return await api.post<{ message: string }>(`/v1/chats/rooms/${roomId}/read`);
+  },
+
+  markRoomAsDelivered: async (roomId: number | string) => {
+    return await api.post<{ message: string }>(`/v1/chats/rooms/${roomId}/delivered`);
+  },
+
+  getRoomMedia: async (roomId: number | string, params?: { page?: number; per_page?: number }) => {
+    return await api.get<ChatMessagesResponse>(`/v1/chats/rooms/${roomId}/media`, { params });
   },
 
   clearChat: async (roomId: number | string) => {

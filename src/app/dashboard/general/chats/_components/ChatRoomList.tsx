@@ -41,13 +41,11 @@ export default function ChatRoomList({
   isUserOnline,
 }: ChatRoomListProps) {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedTab, setSelectedTab] = useState<string>("all"); // "all" | "unread" | "group" | "private" | `filter_${id}`
+  const [selectedTab, setSelectedTab] = useState<string>("all");
 
-  // Filter and sort rooms
   const filteredRooms = useMemo(() => {
     let result = [...rooms];
 
-    // Apply tab filter
     if (selectedTab === "unread") {
       result = result.filter((r) => (r.unread_count || 0) > 0);
     } else if (selectedTab === "group") {
@@ -62,7 +60,6 @@ export default function ChatRoomList({
       }
     }
 
-    // Apply search filter
     if (searchTerm.trim()) {
       const term = searchTerm.toLowerCase();
       result = result.filter((room) => {
@@ -80,7 +77,6 @@ export default function ChatRoomList({
       });
     }
 
-    // Sort: Pinned first, then newest message
     return result.sort((a, b) => {
       if (a.is_pinned && !b.is_pinned) return -1;
       if (!a.is_pinned && b.is_pinned) return 1;
@@ -117,7 +113,6 @@ export default function ChatRoomList({
               variant="ghost"
               size="icon-sm"
               onClick={onManageFilters}
-              className="text-slate-500 hover:text-navy-internity hover:bg-slate-50"
               title="Kelola Folder & Kategori Chat"
             >
               <FolderPlus size={16} />
@@ -130,7 +125,6 @@ export default function ChatRoomList({
               variant="teal-internity"
               size="sm"
               onClick={onNewChat}
-              className="flex items-center gap-1.5 shadow-sm text-xs px-2.5 py-1.5"
               title="Mulai Percakapan Baru"
             >
               <MessageSquarePlus size={15} />
@@ -164,7 +158,7 @@ export default function ChatRoomList({
           variant={selectedTab === "all" ? "teal-internity" : "ghost"}
           size="sm"
           onClick={() => setSelectedTab("all")}
-          className="px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap h-auto"
+          className="whitespace-nowrap"
         >
           Semua
         </Button>
@@ -174,7 +168,7 @@ export default function ChatRoomList({
           variant={selectedTab === "unread" ? "teal-internity" : "ghost"}
           size="sm"
           onClick={() => setSelectedTab("unread")}
-          className="px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap flex items-center gap-1 h-auto"
+          className="whitespace-nowrap"
         >
           <span>Belum Dibaca</span>
           {rooms.some((r) => (r.unread_count || 0) > 0) && (
@@ -187,7 +181,7 @@ export default function ChatRoomList({
           variant={selectedTab === "group" ? "teal-internity" : "ghost"}
           size="sm"
           onClick={() => setSelectedTab("group")}
-          className="px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap h-auto"
+          className="whitespace-nowrap"
         >
           Grup
         </Button>
@@ -197,7 +191,7 @@ export default function ChatRoomList({
           variant={selectedTab === "private" ? "teal-internity" : "ghost"}
           size="sm"
           onClick={() => setSelectedTab("private")}
-          className="px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap h-auto"
+          className="whitespace-nowrap"
         >
           Pribadi
         </Button>
@@ -209,7 +203,7 @@ export default function ChatRoomList({
             variant={selectedTab === `filter_${filter.id}` ? "teal-internity" : "ghost"}
             size="sm"
             onClick={() => setSelectedTab(`filter_${filter.id}`)}
-            className="px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap h-auto"
+            className="whitespace-nowrap"
           >
             {filter.name}
           </Button>

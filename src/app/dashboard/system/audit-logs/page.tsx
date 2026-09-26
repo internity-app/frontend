@@ -127,7 +127,7 @@ export default function AuditLogsPage() {
                 setSearchValue("");
               }}
               size="md"
-              className="rounded-full! flex items-center gap-2 whitespace-nowrap px-4"
+              className="flex items-center gap-2 whitespace-nowrap"
             >
               <Server size={16} />
               Jejak Audit Database
@@ -139,7 +139,7 @@ export default function AuditLogsPage() {
                 setSearchValue("");
               }}
               size="md"
-              className="rounded-full! flex items-center gap-2 whitespace-nowrap px-4"
+              className="flex items-center gap-2 whitespace-nowrap"
             >
               <UserCheck size={16} />
               Riwayat Login Pengguna

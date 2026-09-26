@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { Eye, ExternalLink, Download, FileText, Image as ImageIcon } from "lucide-react";
 import FilePreviewModal from "@/components/ui/FilePreviewModal";
+import { cn } from "@/lib/utils";
 
 export interface FileViewerProps {
   fileUrl?: string | null;
@@ -71,7 +72,7 @@ export default function FileViewer({
         <button
           type="button"
           onClick={handleClick}
-          className={`group relative h-10 w-10 shrink-0 overflow-hidden rounded border border-slate-200 bg-slate-50 hover:opacity-90 transition-opacity ${className}`}
+          className={cn("group relative h-10 w-10 shrink-0 overflow-hidden rounded border border-slate-200 bg-slate-50 hover:opacity-90 transition-opacity", className)}
           title={`Lihat ${safeFileName}`}
         >
           <Image fill unoptimized src={fileUrl} alt={safeFileName} className="object-cover" />
@@ -85,7 +86,7 @@ export default function FileViewer({
         <button
           type="button"
           onClick={handleClick}
-          className={`inline-flex items-center gap-1.5 rounded bg-slate-50 px-2.5 py-1 text-xs font-mono text-teal-internity border border-slate-200 hover:bg-white hover:text-blue-700 transition-colors ${className}`}
+          className={cn("inline-flex items-center gap-1.5 rounded bg-slate-50 px-2.5 py-1 text-xs font-mono text-teal-internity border border-slate-200 hover:bg-white hover:text-blue-700 transition-colors", className)}
           title={isImage ? "Preview Gambar" : isPdf ? "Buka PDF di Tab Baru" : "Unduh Berkas"}
         >
           {isImage ? (
@@ -103,7 +104,7 @@ export default function FileViewer({
         <button
           type="button"
           onClick={handleClick}
-          className={`inline-flex items-center justify-center h-7 w-7 rounded border border-slate-200 text-navy-internity hover:bg-slate-50 hover:text-teal-internity transition-colors ${className}`}
+          className={cn("inline-flex items-center justify-center h-7 w-7 rounded border border-slate-200 text-navy-internity hover:bg-slate-50 hover:text-teal-internity transition-colors", className)}
           title={isImage ? `Preview ${safeFileName}` : isPdf ? `Buka PDF ${safeFileName}` : `Unduh ${safeFileName}`}
         >
           {isImage ? (
@@ -120,7 +121,7 @@ export default function FileViewer({
         <button
           type="button"
           onClick={handleClick}
-          className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-md border border-slate-200 bg-white text-navy-internity hover:bg-slate-50 transition-colors ${className}`}
+          className={cn("inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-md border border-slate-200 bg-white text-navy-internity hover:bg-slate-50 transition-colors", className)}
         >
           {isImage ? (
             <>

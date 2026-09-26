@@ -40,133 +40,129 @@ export default function ChatMessageItem({
   return (
     <>
       <div
-      className={`group flex flex-col mb-3 ${
-        isOwn ? "items-end" : "items-start"
-      }`}
-    >
-      {/* Sender Header for Group Chats */}
-      {isGroup && !isOwn && message.sender && (
-        <div className="flex items-center gap-1.5 mb-1 ml-2 text-xs">
-          <span className="font-semibold text-navy-internity">
-            {message.sender.full_name}
-          </span>
-          {renderRoleBadge(message.sender.role_type)}
-        </div>
-      )}
-
-      {/* Message Row: Bubble + Action Button */}
-      <div
-        className={`flex items-end gap-1 max-w-[85%] sm:max-w-[75%] md:max-w-[65%] ${
-          isOwn ? "flex-row" : "flex-row-reverse"
+        className={`group flex flex-col mb-2 ${
+          isOwn ? "items-end" : "items-start"
         }`}
       >
-        {/* Action Menu (Edit / Delete) */}
-        {(canEdit || canDelete) && (
-          <div className="relative opacity-0 group-hover:opacity-100 transition-opacity mb-1 shrink-0">
-            <button
-              type="button"
-              onClick={() => setShowMenu((prev) => !prev)}
-              className="p-1 rounded-full text-slate-500 hover:text-navy-internity hover:bg-slate-50 transition-colors"
-              title="Pilihan pesan"
-            >
-              <MoreVertical size={14} />
-            </button>
-
-            {showMenu && (
-              <>
-                <div
-                  className="fixed inset-0 z-20"
-                  onClick={() => setShowMenu(false)}
-                />
-                <div
-                  className={`absolute z-30 bottom-full mb-1 py-1 w-28 bg-white rounded-sm shadow-lg border border-slate-200 text-xs ${
-                    isOwn ? "right-0" : "left-0"
-                  }`}
-                >
-                  {canEdit && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowMenu(false);
-                        onEdit?.(message);
-                      }}
-                      className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-navy-internity hover:bg-slate-50 cursor-pointer"
-                    >
-                      <Edit2 size={13} className="text-amber-500" />
-                      <span>Edit</span>
-                    </button>
-                  )}
-                  {canDelete && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowMenu(false);
-                        onDelete?.(message.id);
-                      }}
-                      className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-red-600 hover:bg-red-600/10 cursor-pointer"
-                    >
-                      <Trash2 size={13} />
-                      <span>Hapus</span>
-                    </button>
-                  )}
-                </div>
-              </>
-            )}
+        {isGroup && !isOwn && message.sender && (
+          <div className="flex items-center gap-1.5 mb-0.5 ml-2 text-xs">
+            <span className="font-semibold text-navy-internity">
+              {message.sender.full_name}
+            </span>
+            {renderRoleBadge(message.sender.role_type)}
           </div>
         )}
 
-        {/* Bubble */}
         <div
-          className={`relative px-4 py-2.5 rounded-sm text-xs break-words shadow-xs ${
-            isOwn
-              ? "bg-teal-internity text-white rounded-br-none"
-              : "bg-white text-navy-internity border border-slate-200/80 rounded-bl-none"
+          className={`flex items-end gap-1 max-w-[85%] sm:max-w-[75%] md:max-w-[65%] ${
+            isOwn ? "flex-row" : "flex-row-reverse"
           }`}
         >
-          {/* Attachment Preview */}
-          {message.attachment && attachmentUrl && (
-            <div className="mb-2">
-              <FileViewer
-                fileUrl={attachmentUrl}
-                fileName={message.attachment.file_name}
-                fileSize={message.attachment.file_size}
-                variant="button"
-              />
+          {(canEdit || canDelete) && (
+            <div className="relative opacity-0 group-hover:opacity-100 transition-opacity shrink-0 pb-1">
+              <button
+                type="button"
+                onClick={() => setShowMenu((prev) => !prev)}
+                className="p-1 rounded-full text-slate-400 hover:text-navy-internity hover:bg-slate-100 transition-colors"
+                title="Pilihan pesan"
+              >
+                <MoreVertical size={14} />
+              </button>
+
+              {showMenu && (
+                <>
+                  <div
+                    className="fixed inset-0 z-20"
+                    onClick={() => setShowMenu(false)}
+                  />
+                  <div
+                    className={`absolute z-30 bottom-full mb-1 py-1 w-28 bg-white rounded-md shadow-lg border border-slate-200 text-xs ${
+                      isOwn ? "right-0" : "left-0"
+                    }`}
+                  >
+                    {canEdit && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowMenu(false);
+                          onEdit?.(message);
+                        }}
+                        className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-navy-internity hover:bg-slate-50 cursor-pointer"
+                      >
+                        <Edit2 size={13} className="text-amber-500" />
+                        <span>Edit</span>
+                      </button>
+                    )}
+                    {canDelete && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowMenu(false);
+                          onDelete?.(message.id);
+                        }}
+                        className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-red-600 hover:bg-red-50 cursor-pointer"
+                      >
+                        <Trash2 size={13} />
+                        <span>Hapus</span>
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           )}
 
-          {/* Text Message */}
-          {message.message && (
-            <p className="whitespace-pre-wrap leading-relaxed">
-              {message.message}
-            </p>
-          )}
-
-          {/* Timestamp + Read/Edited Status */}
           <div
-            className={`flex items-center justify-end gap-1 mt-1 text-[10px] select-none ${
-              isOwn ? "text-white/80" : "text-slate-500"
+            className={`relative px-3 py-2 text-[13px] break-words shadow-sm ${
+              isOwn
+                ? "bg-teal-internity text-white rounded-2xl rounded-tr-none"
+                : "bg-white text-navy-internity rounded-2xl rounded-tl-none border border-slate-200"
             }`}
           >
-            {message.is_edited && (
-              <span className="italic mr-0.5">(diedit)</span>
+            {message.attachment && attachmentUrl && (
+              <div className="mb-1 mt-1">
+                <FileViewer
+                  fileUrl={attachmentUrl}
+                  fileName={message.attachment.file_name}
+                  fileSize={message.attachment.file_size}
+                  variant="button"
+                />
+              </div>
             )}
-            <span>{formatMessageTime(message.created_at)}</span>
-            {isOwn && (
-              <span title={message.read_at ? "Dibaca" : "Terkirim"}>
-                {message.read_at ? (
-                  <CheckCheck size={12} className="text-white" />
-                ) : (
-                  <Check size={12} className="text-white/80" />
+
+            <div className="flex flex-col sm:flex-row sm:items-end sm:gap-3">
+              {message.message && (
+                <p className="whitespace-pre-wrap leading-relaxed pb-1 sm:pb-0">
+                  {message.message}
+                </p>
+              )}
+
+              <div
+                className={`flex items-center justify-end gap-1 mt-auto pt-1 text-[10px] select-none shrink-0 ${
+                  isOwn ? "text-white/80" : "text-slate-400"
+                }`}
+              >
+                {message.is_edited && (
+                  <span className="italic mr-0.5">(diedit)</span>
                 )}
-              </span>
-            )}
+                <span>{formatMessageTime(message.created_at)}</span>
+                {isOwn && (
+                  <span title={message.read_at ? "Dibaca" : message.delivered_at ? "Terkirim" : "Terkirim ke Server"}>
+                    {message.read_at || message.status === 'read' ? (
+                      <CheckCheck size={14} className="text-white drop-shadow-sm" />
+                    ) : message.delivered_at || message.status === 'delivered' ? (
+                      <CheckCheck size={14} className="text-white/60" />
+                    ) : (
+                      <Check size={14} className="text-white/60" />
+                    )}
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-      
-      {/* Image Preview Modal */}
+
       <Modal
         isOpen={!!previewImageUrl}
         onClose={() => setPreviewImageUrl(null)}

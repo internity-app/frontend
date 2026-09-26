@@ -50,8 +50,7 @@ export default function AcademicYearPage() {
   useEffect(() => {
     periodsPagination.goToPage(1);
   }, [periodsDebouncedSearch, periodsPagination]);
-
-  const canRead = hasPermission("academic-years:read");
+  const canAccessPage = hasPermission("academic-years:create");
   const canCreate = hasPermission("academic-years:create");
   const canUpdate = hasPermission("academic-years:update");
   const canDelete = hasPermission("academic-years:delete");
@@ -137,7 +136,7 @@ export default function AcademicYearPage() {
   const activePeriodName = internshipPeriods.find((p: InternshipPeriod) => p.is_active)?.name || "-";
 
   return (
-    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
+    <PermissionGate canAccess={canAccessPage} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200 w-full">
         <AlertModal
           isOpen={alertConfig.isOpen}
@@ -166,7 +165,7 @@ export default function AcademicYearPage() {
         <div className="bg-white p-1 rounded-lg border border-slate-200 flex w-full shadow-sm gap-1">
           <Button
             variant={activeTab === "year" ? "gradient" : "ghost"}
-            className="rounded-full! flex items-center justify-center gap-2 cursor-pointer"
+            className="flex items-center justify-center gap-2 cursor-pointer"
             onClick={() => setActiveTab("year")}
             size="lg"
           >
@@ -175,7 +174,7 @@ export default function AcademicYearPage() {
           </Button>
           <Button
             variant={activeTab === "period" ? "gradient" : "ghost"}
-            className="rounded-full! flex items-center justify-center gap-2 cursor-pointer"
+            className="flex items-center justify-center gap-2 cursor-pointer"
             onClick={() => setActiveTab("period")}
             size="lg"
           >

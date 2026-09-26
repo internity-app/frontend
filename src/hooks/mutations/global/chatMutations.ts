@@ -9,9 +9,8 @@ import {
   ChatRoomDetail,
   ChatFilter,
   ChatFilterPayload,
-  BatchDeleteMessagesResponse,
 } from "@/types";
-import { CreatePrivateRoomPayload, BatchDeleteMessagesPayload, CreateGroupRoomPayload } from "@/schemas/global/chatSchema";
+import { CreatePrivateRoomPayload, CreateGroupRoomPayload } from "@/schemas/global/chatSchema";
 
 export function useSendMessageMutation(activeRoomId: number | string | null) {
   const queryClient = useQueryClient();
@@ -21,9 +20,28 @@ export function useSendMessageMutation(activeRoomId: number | string | null) {
       if (!activeRoomId) throw new Error("No active room");
       return await chatService.sendMessage(activeRoomId, data);
     },
-    onSuccess: () => {
+    onSuccess: (response) => {
       if (activeRoomId) {
-        queryClient.invalidateQueries({ queryKey: queryKeys.chatMessages(activeRoomId) });
+        const newMsg = response.data;
+        queryClient.setQueriesData<ChatMessage[]>(
+          {
+            predicate: (query) => {
+              const key = query.queryKey;
+              return (
+                Array.isArray(key) &&
+                key[1] === "chat-messages" &&
+                Number(key[2]) === Number(activeRoomId)
+              );
+            },
+          },
+          (oldData) => {
+            if (!oldData) return [newMsg];
+            if (oldData.some((m) => m.id === newMsg.id)) {
+              return oldData.map((m) => (m.id === newMsg.id ? newMsg : m));
+            }
+            return [newMsg, ...oldData];
+          }
+        );
       }
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
     },
@@ -74,29 +92,6 @@ export function useDeleteMessageMutation(
   });
 }
 
-export function useBatchDeleteMessagesMutation(
-  activeRoomId: number | string | null,
-  onSuccessCallback?: () => void
-) {
-  const queryClient = useQueryClient();
-
-  return useMutation<
-    AxiosResponse<BatchDeleteMessagesResponse>,
-    AxiosError<ApiErrorResponse>,
-    BatchDeleteMessagesPayload | number[]
-  >({
-    mutationFn: async (payload: BatchDeleteMessagesPayload | number[]) => {
-      return await chatService.batchDeleteMessages(payload);
-    },
-    onSuccess: () => {
-      if (activeRoomId) {
-        queryClient.invalidateQueries({ queryKey: queryKeys.chatMessages(activeRoomId) });
-      }
-      queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-      if (onSuccessCallback) onSuccessCallback();
-    },
-  });
-}
 
 export function useCreatePrivateRoomMutation(onSuccessCallback?: (room: ChatRoom) => void) {
   const queryClient = useQueryClient();
@@ -123,7 +118,6 @@ export function useCreateGroupRoomMutation(onSuccessCallback?: (room: ChatRoom) 
     },
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.chatRooms() });
       if (res.data && onSuccessCallback) {
         onSuccessCallback(res.data);
       }
@@ -141,7 +135,6 @@ export function useUpdateGroupMutation(roomId: number | string, onSuccessCallbac
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chatRoomDetail(roomId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.chatRooms() });
       if (onSuccessCallback) onSuccessCallback();
     },
   });
@@ -157,7 +150,6 @@ export function useAddGroupMembersMutation(roomId: number | string, onSuccessCal
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chatRoomDetail(roomId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.chatRooms() });
       if (onSuccessCallback) onSuccessCallback();
     },
   });
@@ -173,7 +165,6 @@ export function useKickMemberMutation(roomId: number | string, onSuccessCallback
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chatRoomDetail(roomId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.chatRooms() });
       if (onSuccessCallback) onSuccessCallback();
     },
   });
@@ -188,7 +179,6 @@ export function useLeaveGroupMutation(roomId: number | string, onSuccessCallback
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.chatRooms() });
       if (onSuccessCallback) onSuccessCallback();
     },
   });
@@ -208,7 +198,6 @@ export function useSetMemberRoleMutation(roomId: number | string, onSuccessCallb
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chatRoomDetail(roomId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.chatRooms() });
       if (onSuccessCallback) onSuccessCallback();
     },
   });
@@ -223,7 +212,6 @@ export function useDisbandGroupMutation(roomId: number | string, onSuccessCallba
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.chatRooms() });
       if (onSuccessCallback) onSuccessCallback();
     },
   });
@@ -238,8 +226,15 @@ export function useMarkRoomAsReadMutation(roomId: number | string) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.chatRooms() });
     },
+  });
+}
+
+export function useMarkRoomAsDeliveredMutation(roomId: number | string) {
+  return useMutation<AxiosResponse<{ message: string }>, AxiosError<ApiErrorResponse>, void>({
+    mutationFn: async () => {
+      return await chatService.markRoomAsDelivered(roomId);
+    }
   });
 }
 
@@ -253,7 +248,6 @@ export function useClearChatMutation(roomId: number | string, onSuccessCallback?
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chatMessages(roomId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.chatRooms() });
       if (onSuccessCallback) onSuccessCallback();
     },
   });
@@ -268,7 +262,6 @@ export function useTogglePinMutation(roomId: number | string, onSuccessCallback?
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.chatRooms() });
       if (onSuccessCallback) onSuccessCallback();
     },
   });
@@ -283,7 +276,6 @@ export function useMuteRoomMutation(roomId: number | string, onSuccessCallback?:
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.chatRooms() });
       if (onSuccessCallback) onSuccessCallback();
     },
   });

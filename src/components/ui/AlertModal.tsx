@@ -125,7 +125,7 @@ export default function AlertModal({
               variant="outline" 
               onClick={() => !busy && onClose()} 
               disabled={busy}
-              className="flex-1 px-5 py-2.5 text-xs md:text-sm font-bold"
+              className="flex-1 font-bold"
             >
               {cancelText}
             </Button>
@@ -135,7 +135,7 @@ export default function AlertModal({
             onClick={handleConfirm} 
             disabled={busy}
             isLoading={busy}
-            className="flex-1 px-5 py-2.5 text-xs md:text-sm font-bold"
+            className="flex-1 font-bold"
           >
             {confirmText}
           </Button>

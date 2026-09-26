@@ -120,7 +120,7 @@ export function CompaniesTableComponent({
                           variant="outline"
                           size="sm"
                           onClick={() => onManageBranches(company)}
-                          className="text-xs flex items-center gap-1 py-1 px-2 border-slate-200 hover:border-blue-700/30 hover:bg-blue-700/10"
+                          className="text-xs flex items-center gap-1 py-1 px-2 border-slate-200"
                           title="Kelola Cabang Perusahaan"
                         >
                           <Building size={12} className="text-blue-700 shrink-0" />
@@ -133,7 +133,7 @@ export function CompaniesTableComponent({
                         variant="outline"
                         size="sm"
                         onClick={() => onManageStaffs(company)}
-                        className="text-xs flex items-center gap-1 py-1 px-2 border-slate-200 hover:border-teal-internity/30 hover:bg-teal-internity/10"
+                        className="text-xs flex items-center gap-1 py-1 px-2 border-slate-200"
                         title="Kelola Staf Pembimbing Lapangan"
                       >
                         <Users size={12} className="text-teal-internity shrink-0" />
@@ -146,7 +146,7 @@ export function CompaniesTableComponent({
                         variant="outline"
                         size="sm"
                         onClick={() => onManageShifts(company)}
-                        className="text-xs flex items-center gap-1 py-1 px-2 border-slate-200 hover:border-amber-500/30 hover:bg-amber-500/10"
+                        className="text-xs flex items-center gap-1 py-1 px-2 border-slate-200"
                         title="Kelola Shift Kerja Cabang"
                       >
                         <Clock size={12} className="text-amber-500 shrink-0" />
@@ -172,7 +172,7 @@ export function CompaniesTableComponent({
                         variant="outline"
                         size="sm"
                         onClick={() => onManageAllocations(company)}
-                        className="text-xs flex items-center gap-1 py-1 px-2 border-slate-200 hover:border-amber-500/30 hover:bg-amber-500/10"
+                        className="text-xs flex items-center gap-1 py-1 px-2 border-slate-200"
                         title="Plotting Alokasi Siswa PKL"
                       >
                         <ShieldCheck size={12} className="text-amber-500 shrink-0" />
@@ -208,7 +208,7 @@ export function CompaniesTableComponent({
                     variant="outline"
                     size="sm"
                     onClick={() => onManageQuota(company)}
-                    className="font-bold text-navy-internity border-slate-200 hover:bg-teal-internity/10 hover:border-teal-internity/30 hover:text-teal-internity flex items-center gap-1 mx-auto"
+                    className="font-bold border-slate-200 flex items-center gap-1 mx-auto"
                     title="Ubah Kuota Penerimaan Siswa"
                   >
                     <GraduationCap size={12} className="text-teal-internity shrink-0" />

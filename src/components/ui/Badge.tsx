@@ -1,4 +1,5 @@
 import React from "react";
+import { cn } from "@/lib/utils";
 
 interface BadgeProps {
   children: React.ReactNode;
@@ -16,7 +17,7 @@ export default function Badge({ children, variant = "neutral", className = "" }:
   };
 
   return (
-    <span className={`inline-flex items-center rounded-sm border px-2.5 py-0.5 text-xs font-semibold ${styles[variant]} ${className}`}>
+    <span className={cn("inline-flex items-center rounded-sm border px-2.5 py-0.5 text-xs font-semibold", styles[variant], className)}>
       {children}
     </span>
   );

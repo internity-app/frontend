@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import Button from "./Button";
@@ -33,7 +33,7 @@ export default function FilterContainer({
             variant="outline"
             size="sm"
             onClick={onReset}
-            className="text-xs flex items-center gap-1.5 text-slate-500 hover:text-navy-internity cursor-pointer shrink-0"
+            className="flex items-center gap-1.5 cursor-pointer shrink-0"
             title="Reset semua filter"
             type="button"
           >

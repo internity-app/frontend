@@ -85,8 +85,8 @@ export default function ForceCheckoutModal({
           </Button>
           <Button
             type="submit"
-            variant="teal-internity"
-            className="bg-red-600 hover:bg-red-600/90 text-white border-red-600 cursor-pointer"
+            variant="danger"
+            className="cursor-pointer"
             disabled={isPending}
             isLoading={isPending}
           >

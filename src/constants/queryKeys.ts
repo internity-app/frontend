@@ -87,7 +87,6 @@ export const queryKeys = {
   feedbacks: (params?: QueryParams) => params ? (["general", "feedbacks", params] as const) : (["general", "feedbacks"] as const),
   feedbackDetail: (id: number | string) => ["general", "feedbacks", String(id)] as const,
   chats: (params?: QueryParams) => params ? (["general", "chats", params] as const) : (["general", "chats"] as const),
-  chatRooms: (params?: QueryParams) => params ? (["general", "chat-rooms", params] as const) : (["general", "chat-rooms"] as const),
   chatRoomDetail: (roomId: number | string) => ["general", "chat-rooms", String(roomId)] as const,
   chatFilters: () => ["general", "chat-filters"] as const,
   chatMessages: (roomId: number | string, params?: QueryParams) => params ? (["general", "chat-messages", String(roomId), params] as const) : (["general", "chat-messages", String(roomId)] as const),

@@ -293,10 +293,8 @@ export default function CreateRolePage() {
                                       variant={isChecked ? "teal-internity" : "outline"}
                                       size="sm"
                                       onClick={() => handleCheckboxChange(matchedAction.id)}
-                                      className={`group h-8 flex items-center justify-center gap-2 px-2.5 py-1.5 shadow-sm border transition-all ${
-                                        isChecked 
-                                          ? "bg-emerald-500 border-emerald-500 text-white hover:bg-emerald-500/90 hover:border-emerald-500/90" 
-                                          : "bg-white border-slate-200 border-dashed text-slate-500 hover:border-emerald-500 hover:border-solid hover:text-emerald-500 hover:bg-emerald-500/5"
+                                      className={`group h-8 flex items-center justify-center gap-2 px-2.5 py-1.5 transition-all ${
+                                        !isChecked ? "border-dashed text-slate-500" : ""
                                       }`}
                                       title={`Toggle izin ${act.label}`}
                                     >

@@ -128,7 +128,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       ></div>
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-slate-950 transition-all duration-300 ease-in-out md:translate-x-0 overflow-hidden h-[100dvh] ${
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-slate-950 transition-all duration-300 ease-in-out md:translate-x-0 overflow-hidden h-dvh ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         } ${
           isCollapsed 
@@ -205,8 +205,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
               const isExpandedOrActive = isSubOpen || isAnySubActive;
 
               const parentBtnClasses = isExpandedOrActive
-                ? `bg-gradient-to-r from-teal-internity to-teal-darker-internity text-white shadow-md rounded-2xl`
-                : `text-white/70 hover:bg-white/10 hover:text-white rounded-2xl`;
+                ? `bg-gradient-to-r from-teal-internity to-teal-darker-internity text-white shadow-md rounded-xl`
+                : `text-white/70 hover:bg-white/10 hover:text-white rounded-xl`;
 
               return (
                 <div key={item.name} className={`flex flex-col relative transition-all duration-300 ease-in-out ${isExpandedOrActive && isSubOpen ? 'mb-2' : ''}`}>
@@ -247,7 +247,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                       const linkClasses = `flex items-center px-4 py-2 mx-2 rounded-xl text-xs md:text-sm transition-colors duration-200 ${
                         isSubActive 
                           ? 'text-navy-internity font-extrabold' 
-                          : 'text-slate-500 hover:text-navy-internity hover:bg-black/5 font-bold'
+                          : 'text-slate-500 hover:text-navy-internity font-bold'
                       }`;
 
                       return (

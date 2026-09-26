@@ -325,7 +325,6 @@ export default function CompanyJournalReportPage() {
                             e.stopPropagation();
                             setSelectedReport(row);
                           }}
-                          className="p-1.5 text-blue-700 hover:bg-blue-700/10 rounded-sm cursor-pointer"
                           title="Lihat Detail Jurnal"
                         >
                           <Eye size={15} />

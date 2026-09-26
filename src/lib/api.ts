@@ -101,8 +101,9 @@ api.interceptors.response.use(
       const isAuthTransition = url.includes('/login') || url.includes('/logout');
       const isHeartbeat = url.includes('/heartbeat');
       const isDeviceToken = url.includes('/device-token');
+      const isChatRead = url.includes('/read') || url.includes('/delivered');
 
-      if (data && data.status === "success" && data.message && !isRefresh && !isAuthTransition && !isHeartbeat && !isDeviceToken && typeof window !== "undefined") {
+      if (data && data.status === "success" && data.message && !isRefresh && !isAuthTransition && !isHeartbeat && !isDeviceToken && !isChatRead && typeof window !== "undefined") {
         window.dispatchEvent(
           new CustomEvent("api-toast", {
             detail: {

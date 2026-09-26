@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getEcho } from "@/lib/echo";
 import { useChatStore } from "@/stores/useChatStore";
@@ -23,10 +23,16 @@ export function useChatRealtime(
   currentUser: User | null
 ) {
   const queryClient = useQueryClient();
+  const roomIdsStr = rooms.map((r) => r.id).sort().join(",");
   const setIsWsActive = useChatStore((state) => state.setIsWsActive);
   const [typingUsers, setTypingUsers] = useState<Record<number, string>>({});
   const [onlineUserIds, setOnlineUserIds] = useState<Set<number>>(new Set());
   const typingTimeoutRef = useRef<Record<number, NodeJS.Timeout>>({});
+  const activeRoomIdRef = useRef<number | null>(activeRoomId);
+
+  useEffect(() => {
+    activeRoomIdRef.current = activeRoomId;
+  }, [activeRoomId]);
 
   // 1. Monitor Pusher connection state
   useEffect(() => {
@@ -79,16 +85,16 @@ export function useChatRealtime(
 
       presenceChannel
         .here((users: Array<{ id: number; full_name?: string }>) => {
-          const ids = new Set<number>(users.map((u) => u.id));
+          const ids = new Set<number>(users.map((u) => Number(u.id)));
           setOnlineUserIds(ids);
         })
         .joining((user: { id: number; full_name?: string }) => {
-          setOnlineUserIds((prev) => new Set([...prev, user.id]));
+          setOnlineUserIds((prev) => new Set([...prev, Number(user.id)]));
         })
         .leaving((user: { id: number; full_name?: string }) => {
           setOnlineUserIds((prev) => {
             const next = new Set(prev);
-            next.delete(user.id);
+            next.delete(Number(user.id));
             return next;
           });
         });
@@ -104,10 +110,10 @@ export function useChatRealtime(
   // 4. Subscribe to rooms for MessageSent, MessagesBatchDeleted, MessageRead, RoomUpdated
   useEffect(() => {
     const echo = getEcho();
-    if (!echo || rooms.length === 0) return;
+    if (!echo || roomIdsStr === '') return;
 
-    const subscriptions = rooms.map((room) => {
-      const channelName = `chat.room.${room.id}`;
+    const subscriptions = roomIdsStr.split(',').filter(Boolean).map(Number).map((roomId) => {
+      const channelName = `chat.room.${roomId}`;
       const channel = echo.private(channelName);
 
       const handleNewMessage = (payload: { message?: ChatMessage } | ChatMessage) => {
@@ -120,6 +126,14 @@ export function useChatRealtime(
 
         if (!newMsg || !newMsg.id) return;
 
+        if (currentUser && newMsg.sender?.id !== currentUser.id) {
+          if (roomId === activeRoomIdRef.current && typeof document !== 'undefined' && document.visibilityState === 'visible') {
+            chatService.markRoomAsRead(roomId).catch(() => {});
+          } else {
+            chatService.markRoomAsDelivered(roomId).catch(() => {});
+          }
+        }
+
         // Update messages query cache
         queryClient.setQueriesData<ChatMessage[]>(
           {
@@ -127,8 +141,8 @@ export function useChatRealtime(
               const key = query.queryKey;
               return (
                 Array.isArray(key) &&
-                key[0] === "chat-messages" &&
-                Number(key[1]) === room.id
+                key[1] === "chat-messages" &&
+                Number(key[2]) === roomId
               );
             },
           },
@@ -146,19 +160,19 @@ export function useChatRealtime(
           {
             predicate: (query) => {
               const key = query.queryKey;
-              return Array.isArray(key) && key[0] === "chats";
+              return Array.isArray(key) && key[0] === "general" && key[1] === "chats";
             },
           },
           (oldRooms) => {
             if (!oldRooms) return oldRooms;
 
-            const roomIndex = oldRooms.findIndex((r) => r.id === room.id);
+            const roomIndex = oldRooms.findIndex((r) => r.id === roomId);
             if (roomIndex === -1) return oldRooms;
 
             const updatedRoom: ChatRoom = {
               ...oldRooms[roomIndex],
               unread_count:
-                newMsg?.sender?.id !== currentUser?.id
+                newMsg?.sender?.id !== currentUser?.id && !(roomId === activeRoomIdRef.current && typeof document !== 'undefined' && document.visibilityState === 'visible')
                   ? (oldRooms[roomIndex].unread_count || 0) + 1
                   : oldRooms[roomIndex].unread_count,
               last_message: newMsg
@@ -180,7 +194,7 @@ export function useChatRealtime(
           }
         );
 
-        queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+        // optimistic update is sufficient
       };
 
       const handleBatchDeleted = (payload: MessagesBatchDeletedEvent | { message_ids: number[] }) => {
@@ -197,8 +211,8 @@ export function useChatRealtime(
               const key = query.queryKey;
               return (
                 Array.isArray(key) &&
-                key[0] === "chat-messages" &&
-                Number(key[1]) === room.id
+                key[1] === "chat-messages" &&
+                Number(key[2]) === roomId
               );
             },
           },
@@ -208,7 +222,7 @@ export function useChatRealtime(
           }
         );
 
-        queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+        // optimistic update is sufficient
       };
 
       const handleMessageRead = (
@@ -228,8 +242,8 @@ export function useChatRealtime(
               const key = query.queryKey;
               return (
                 Array.isArray(key) &&
-                key[0] === "chat-messages" &&
-                Number(key[1]) === room.id
+                key[1] === "chat-messages" &&
+                Number(key[2]) === roomId
               );
             },
           },
@@ -240,18 +254,39 @@ export function useChatRealtime(
                 ? m.id <= lastReadMessageId
                 : messageIds.includes(m.id);
 
-              return isRead ? { ...m, read_at: readAt } : m;
+              return isRead ? { ...m, read_at: readAt, status: 'read' as const } : m;
             });
           }
         );
 
-        queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+        // optimistic update is sufficient
+      };
+
+      const handleMessageDelivered = (payload: { room_id: number; message_ids: number[]; delivered_at: string; user_id: number }) => {
+        if (!payload.message_ids || payload.message_ids.length === 0) return;
+        queryClient.setQueriesData<ChatMessage[]>(
+          {
+            predicate: (query) => {
+              const key = query.queryKey;
+              return Array.isArray(key) && key[1] === 'chat-messages' && Number(key[2]) === roomId;
+            }
+          },
+          (oldData) => {
+            if (!oldData) return oldData;
+            return oldData.map((msg) => {
+              if (payload.message_ids.includes(msg.id) && !msg.delivered_at) {
+                return { ...msg, delivered_at: payload.delivered_at, status: 'delivered' as const };
+              }
+              return msg;
+            });
+          }
+        );
       };
 
       const handleRoomUpdated = () => {
-        queryClient.invalidateQueries({ queryKey: queryKeys.chatRoomDetail(room.id) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.chatRoomDetail(roomId) });
         queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
-        queryClient.invalidateQueries({ queryKey: queryKeys.chatRooms() });
+        // removed chatRooms invalidation
       };
 
       channel.listen(".App.Events.MessageSent", handleNewMessage);
@@ -261,6 +296,10 @@ export function useChatRealtime(
       channel.listen(".App.Events.MessagesBatchDeleted", handleBatchDeleted);
       channel.listen("MessagesBatchDeleted", handleBatchDeleted);
       channel.listen(".MessagesBatchDeleted", handleBatchDeleted);
+
+      channel.listen(".App.Events.MessageDelivered", handleMessageDelivered);
+      channel.listen("MessageDelivered", handleMessageDelivered);
+      channel.listen(".MessageDelivered", handleMessageDelivered);
 
       channel.listen(".App.Events.MessageRead", handleMessageRead);
       channel.listen("MessageRead", handleMessageRead);
@@ -278,7 +317,7 @@ export function useChatRealtime(
         if (echo) echo.leave(name);
       });
     };
-  }, [rooms, queryClient, currentUser?.id]);
+  }, [roomIdsStr, queryClient, currentUser]);
 
   // 5. Typing indicator for active room
   useEffect(() => {
@@ -338,12 +377,25 @@ export function useChatRealtime(
   const isUserOnline = useCallback(
     (userId?: number | null) => {
       if (!userId) return false;
-      return onlineUserIds.has(userId);
+      return onlineUserIds.has(Number(userId));
     },
     [onlineUserIds]
   );
 
   const typingUserNames = activeRoomId ? Object.values(typingUsers) : [];
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible' && activeRoomId) {
+        chatService.markRoomAsRead(activeRoomId).catch(() => {});
+      }
+    };
+    
+    if (typeof document !== 'undefined') {
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+      return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+    }
+  }, [activeRoomId]);
 
   return {
     sendTypingWhisper,
@@ -352,3 +404,4 @@ export function useChatRealtime(
     isUserOnline,
   };
 }
+

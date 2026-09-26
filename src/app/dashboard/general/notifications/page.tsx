@@ -165,7 +165,7 @@ export default function NotificationsPage() {
               size="sm"
               onClick={handleClearRead}
               disabled={isAnyActionPending}
-              className="flex items-center gap-1.5 text-slate-500 hover:text-red-600"
+              className="flex items-center gap-1.5"
             >
               <Trash2 size={14} />
               Bersihkan Terbaca
@@ -263,7 +263,7 @@ export default function NotificationsPage() {
                     )}
                     <h4 className="font-bold text-navy-internity text-sm tracking-tight">{item.title}</h4>
                     {item.type && (
-                      <Badge variant="neutral" className="text-[10px] uppercase font-mono py-0 px-1.5">
+                      <Badge variant="neutral" className="uppercase font-mono">
                         {item.type}
                       </Badge>
                     )}

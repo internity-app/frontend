@@ -2,6 +2,115 @@
 
 Panduan wajib bagi AI agent (Claude, Codex, Copilot, dll) saat mengerjakan proyek ini.
 
+Role of This Directory
+
+The frontend/ directory contains the frontend application.
+
+The frontend should be tested against the backend configuration defined in:
+
+frontend/.env.local
+API Configuration
+
+Before testing API-related functionality:
+
+Inspect frontend/.env.local.
+Identify the configured API base URL.
+Use the configured backend endpoint for frontend testing.
+
+The deployed backend API is:
+
+https://api.internity.id
+
+Do not invent or hardcode a different API base URL when the configuration already exists.
+
+Backend Reference
+
+The local:
+
+backend/
+
+directory is source code/reference only.
+
+Use it when you need to understand:
+
+available endpoints
+request format
+response format
+authentication
+validation
+backend behavior
+
+Do not assume the local backend is the runtime backend used by the frontend.
+
+API Testing
+
+When independently testing API endpoints with curl or another HTTP client, use:
+
+https://api.internity.id
+
+Example:
+
+curl https://api.internity.id/api/...
+
+Do not use a local backend such as:
+
+http://localhost:8000
+
+unless explicitly instructed.
+
+Frontend Testing Workflow
+
+For API-dependent frontend features:
+
+Inspect the frontend implementation.
+Check frontend/.env.local.
+Confirm the API base URL.
+Inspect backend/ if endpoint behavior needs clarification.
+Test the actual deployed API.
+Test the frontend against the configured backend.
+Verify the frontend behavior using the real API response.
+Debugging API Issues
+
+If the frontend receives an unexpected API response:
+
+Check the frontend request.
+Check the API configuration in .env.local.
+Inspect the corresponding backend source code.
+Test the endpoint directly against:
+https://api.internity.id
+Determine whether the issue originates from:
+frontend request construction
+authentication
+deployed API behavior
+response handling
+frontend state/UI logic
+
+Do not immediately modify the frontend or backend without identifying which layer is responsible.
+
+Important Restrictions
+Do not switch API requests to localhost merely for convenience.
+Do not assume local backend behavior equals deployed backend behavior.
+Do not claim an API issue is fixed based only on local backend testing.
+Do not modify unrelated frontend code.
+Do not hardcode API URLs if the project already provides them through environment configuration.
+Testing Principle
+
+The goal of frontend testing is to verify the frontend against the actual backend environment, not a separately running local backend.
+
+Use:
+
+backend/
+    ↓
+source-code reference
+
+frontend/.env.local
+    ↓
+frontend environment configuration
+
+https://api.internity.id
+    ↓
+actual deployed API for testing
+
 ## 1. Pengeditan File — Manual, Satu per Satu
 
 - Setiap perubahan pada file **wajib dilakukan secara manual**, file demi file.

@@ -1,4 +1,5 @@
 import React from "react";
+import { cn } from "@/lib/utils";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "teal-internity" | "navy-internity" | "outline" | "ghost" | "danger" | "gradient";
@@ -15,7 +16,7 @@ export default function Button({
   disabled,
   ...props
 }: ButtonProps) {
-  const baseStyles = "inline-flex items-center justify-center font-semibold rounded-sm transition duration-200 outline-none focus:ring-2 focus:ring-[rgba(12,73,201,0.3)] focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer";
+  const baseStyles = "inline-flex items-center justify-center font-semibold transition duration-200 outline-none focus:ring-2 focus:ring-[rgba(12,73,201,0.3)] focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer";
   
   const variants = {
     "teal-internity": "bg-teal-internity text-white hover:bg-teal-hover-internity hover:shadow-sm",
@@ -27,17 +28,17 @@ export default function Button({
   };
 
   const sizes = {
-    sm: "h-8 px-3 py-1.5 text-xs",
-    md: "h-10 px-4 py-2 text-sm",
-    lg: "h-11 px-5 py-2.5 text-base",
-    icon: "h-10 w-10 p-2 text-sm",
-    "icon-sm": "h-8 w-8 p-1.5 text-xs",
+    sm: "h-8 px-3 py-1.5 text-xs rounded-full",
+    md: "h-10 px-6 py-2.5 text-sm rounded-full",
+    lg: "h-11 px-9 py-3.5 text-base rounded-full",
+    icon: "h-10 w-10 p-2 text-sm rounded-md",
+    "icon-sm": "h-8 w-8 p-1.5 text-xs rounded-md",
   };
 
   return (
     <button
       disabled={disabled || isLoading}
-      className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${className}`}
+      className={cn(baseStyles, variants[variant], sizes[size], className)}
       {...props}
     >
       {isLoading ? (

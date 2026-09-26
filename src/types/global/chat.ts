@@ -26,7 +26,9 @@ export interface ChatMessage {
   sender_source: "web" | "mobile";
   message: string | null;
   attachment: ChatAttachment | null;
+  delivered_at?: string | null;
   read_at: string | null;
+  status?: 'sent' | 'delivered' | 'read';
   created_at: string;
   updated_at: string;
   is_edited: boolean;

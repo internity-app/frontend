@@ -14,7 +14,7 @@ import {
   useSendMessageMutation,
   useUpdateMessageMutation,
   useDeleteMessageMutation,
-  useBatchDeleteMessagesMutation,
+  useClearChatMutation,
   useTogglePinMutation,
   useMuteRoomMutation,
   useMarkRoomAsReadMutation,
@@ -36,6 +36,11 @@ const CreateChatModal = dynamic(() => import("./_components/CreateChatModal"), {
 
 const GroupManagementModal = dynamic(
   () => import("./_components/GroupManagementModal"),
+  { ssr: false }
+);
+
+const ContactInfoModal = dynamic(
+  () => import("./_components/ContactInfoModal"),
   { ssr: false }
 );
 
@@ -64,8 +69,6 @@ export default function ChatsPage() {
     if (hasRole(ROLE_IDS.SUPER_ADMIN)) return true;
     return !canCreate;
   }, [hasRole, canCreate]);
-
-  // Store states
   const activeRoomId = useChatStore((state) => state.activeRoomId);
   const isWsActive = useChatStore((state) => state.isWsActive);
   const sidebarOpen = useChatStore((state) => state.sidebarOpen);
@@ -73,13 +76,10 @@ export default function ChatsPage() {
   const setIsNewChatModalOpen = useChatStore((state) => state.setIsNewChatModalOpen);
   const setActiveRoomId = useChatStore((state) => state.setActiveRoomId);
   const setSidebarOpen = useChatStore((state) => state.setSidebarOpen);
-
-  // Local modal states
   const [isGroupInfoModalOpen, setIsGroupInfoModalOpen] = useState(false);
+  const [isContactInfoModalOpen, setIsContactInfoModalOpen] = useState(false);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [editingMessage, setEditingMessage] = useState<ChatMessage | null>(null);
-
-  // Queries
   const { data: rooms = [], isLoading: isLoadingRooms } = useChatRoomsQuery(
     DEFAULT_PAGE_SIZE,
     !authLoading && !!currentUser
@@ -94,38 +94,28 @@ export default function ChatsPage() {
     50,
     isWsActive
   );
-
-  // Active room data
   const activeRoom = useMemo(() => {
     return rooms.find((r) => r.id === activeRoomId) || null;
   }, [rooms, activeRoomId]);
-
-  // Chronological messages (oldest first, newest at the bottom)
   const chronologicalMessages = useMemo(() => {
     return [...rawMessages].sort(
       (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
     );
   }, [rawMessages]);
-
-  // Realtime hook (WebSocket subscriptions, message reception, online status & typing indicator)
   const { sendTypingWhisper, typingUserNames, isUserOnline } = useChatRealtime(
     rooms,
     activeRoomId,
     currentUser
   );
-
-  // Mutations
   const sendMessageMutation = useSendMessageMutation(activeRoomId);
   const updateMessageMutation = useUpdateMessageMutation(activeRoomId, () => {
     setEditingMessage(null);
   });
   const deleteMessageMutation = useDeleteMessageMutation(activeRoomId);
-  const batchDeleteMessagesMutation = useBatchDeleteMessagesMutation(activeRoomId);
+  const clearChatMutation = useClearChatMutation(activeRoomId || 0);
   const togglePinMutation = useTogglePinMutation(activeRoomId || 0);
   const muteRoomMutation = useMuteRoomMutation(activeRoomId || 0);
   const markRoomAsReadMutation = useMarkRoomAsReadMutation(activeRoomId || 0);
-
-  // Handlers
   const handleSelectRoom = useCallback(
     (roomId: number) => {
       setActiveRoomId(roomId);
@@ -168,10 +158,9 @@ export default function ChatsPage() {
   );
 
   const handleClearRoomMessages = useCallback(() => {
-    if (!activeRoomId || chronologicalMessages.length === 0) return;
-    const ids = chronologicalMessages.map((m) => m.id);
-    batchDeleteMessagesMutation.mutate(ids);
-  }, [activeRoomId, chronologicalMessages, batchDeleteMessagesMutation]);
+    if (!activeRoomId) return;
+    clearChatMutation.mutate();
+  }, [activeRoomId, clearChatMutation]);
 
   const handleTogglePin = useCallback(() => {
     if (!activeRoom) return;
@@ -185,10 +174,17 @@ export default function ChatsPage() {
     );
   }, [activeRoom, muteRoomMutation]);
 
+  const { mutate: markRoomAsRead } = markRoomAsReadMutation;
+
   const handleMarkAsRead = useCallback(() => {
     if (!activeRoom) return;
-    markRoomAsReadMutation.mutate();
-  }, [activeRoom, markRoomAsReadMutation]);
+    markRoomAsRead();
+  }, [activeRoom, markRoomAsRead]);
+  React.useEffect(() => {
+    if (activeRoom && activeRoom.unread_count > 0) {
+      markRoomAsRead();
+    }
+  }, [activeRoom, markRoomAsRead]);
 
   const isCounterpartOnline = useMemo(() => {
     if (!activeRoom || activeRoom.type === "group") return false;
@@ -199,7 +195,7 @@ export default function ChatsPage() {
   return (
     <PermissionGate canAccess={isAllowed}>
       <div className="flex h-[calc(100vh-120px)] w-full overflow-hidden rounded-lg bg-white shadow-sm border border-slate-200 relative">
-        {/* Sidebar / Room List Pane */}
+        
         <div
           className={`absolute md:relative z-20 h-full w-full md:w-80 lg:w-96 transition-transform duration-300 bg-white shrink-0 ${
             sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
@@ -219,11 +215,11 @@ export default function ChatsPage() {
           />
         </div>
 
-        {/* Active Chat Conversation Area */}
-        <div className="flex-1 flex flex-col h-full min-w-0 bg-slate-50/20 relative z-10">
+        
+        <div className="flex-1 flex flex-col h-full min-w-0 bg-slate-50/30 relative z-10">
           {activeRoom ? (
             <>
-              {/* Active Room Header */}
+              
               <ChatRoomHeader
                 room={activeRoom}
                 currentUser={currentUser}
@@ -232,19 +228,18 @@ export default function ChatsPage() {
                 isOnline={isCounterpartOnline}
                 onBack={handleBackToSidebar}
                 onClearRoomMessages={handleClearRoomMessages}
-                isClearingMessages={batchDeleteMessagesMutation.isPending}
+                isClearingMessages={clearChatMutation.isPending}
                 canDeleteMessage={canDelete || !isReadOnly}
                 onTogglePin={handleTogglePin}
                 onToggleMute={handleToggleMute}
                 onMarkAsRead={handleMarkAsRead}
-                onOpenGroupInfo={
-                  activeRoom.type === "group"
-                    ? () => setIsGroupInfoModalOpen(true)
-                    : undefined
-                }
+                onOpenInfo={() => {
+                  if (activeRoom.type === "group") setIsGroupInfoModalOpen(true);
+                  else setIsContactInfoModalOpen(true);
+                }}
               />
 
-              {/* Message List */}
+              
               <ChatMessageList
                 messages={chronologicalMessages}
                 isLoading={isLoadingMessages}
@@ -255,7 +250,7 @@ export default function ChatsPage() {
                 canDeleteMessage={canDelete}
               />
 
-              {/* Message Input Bar */}
+              
               <ChatMessageInput
                 onSendMessage={handleSendMessage}
                 onUpdateMessage={handleUpdateMessage}
@@ -282,7 +277,7 @@ export default function ChatsPage() {
         </div>
       </div>
 
-      {/* Modal Mulai Chat Baru */}
+      
       {!isReadOnly && currentUser && (
         <CreateChatModal
           isOpen={isNewChatModalOpen}
@@ -294,7 +289,7 @@ export default function ChatsPage() {
         />
       )}
 
-      {/* Modal Kelola Grup */}
+      
       {activeRoom && activeRoom.type === "group" && (
         <GroupManagementModal
           isOpen={isGroupInfoModalOpen}
@@ -304,7 +299,16 @@ export default function ChatsPage() {
         />
       )}
 
-      {/* Modal Kelola Folder Filter */}
+      {activeRoom && activeRoom.type === "private" && (
+        <ContactInfoModal
+          isOpen={isContactInfoModalOpen}
+          onClose={() => setIsContactInfoModalOpen(false)}
+          room={activeRoom}
+          currentUser={currentUser}
+        />
+      )}
+
+      
       {!isReadOnly && (
         <ChatFilterModal
           isOpen={isFilterModalOpen}
@@ -315,3 +319,4 @@ export default function ChatsPage() {
     </PermissionGate>
   );
 }
+

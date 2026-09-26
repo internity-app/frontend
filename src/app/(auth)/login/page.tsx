@@ -175,7 +175,6 @@ export default function LoginPage() {
               {...register("login")}
               error={errors.login?.message}
               placeholder="Email Address"
-              className="rounded-full! px-5! h-14! text-sm border-gray-200 bg-white placeholder:text-gray-400 focus:border-navy-internity focus:ring-navy-internity/10"
             />
 
             <Input
@@ -183,7 +182,6 @@ export default function LoginPage() {
               {...register("password")}
               error={errors.password?.message}
               placeholder="Password"
-              className="rounded-full! pl-5! pr-12! h-14 text-sm border-gray-200 bg-white placeholder:text-gray-400 focus:border-navy-internity focus:ring-navy-internity/10"
             />
 
             <div className="flex items-center pl-2">
@@ -201,8 +199,9 @@ export default function LoginPage() {
             <Button
               type="submit"
               variant="navy-internity"
+              size="lg"
               isLoading={isLoading}
-              className="mt-6 w-full rounded-full! py-3.5 h-14 text-sm font-semibold border-0"
+              className="mt-6 w-full border-0"
             >
               {isLoading ? "Menghubungkan..." : "Log in"}
             </Button>

@@ -130,7 +130,6 @@ export default function StudentQuestionnaireTableComponent() {
                         onClick={() =>
                           router.push(`/dashboard/student/questionnaire/${item.id}?type=${item.type}`)
                         }
-                        className="text-slate-500 hover:bg-slate-50"
                       >
                         Lihat Jawaban
                       </Button>

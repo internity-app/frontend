@@ -159,7 +159,7 @@ export default function MapMajorCategoryPage() {
                       variant="ghost"
                       size="sm"
                       onClick={handleSelectAll}
-                      className="text-xs font-semibold text-teal-internity hover:underline cursor-pointer h-auto px-2 py-1 gap-1"
+                      className="font-semibold hover:underline cursor-pointer gap-1"
                     >
                       <CheckSquare size={12} />
                       Pilih Semua
@@ -170,7 +170,7 @@ export default function MapMajorCategoryPage() {
                         variant="ghost"
                         size="sm"
                         onClick={handleClearAll}
-                        className="text-xs font-semibold text-red-600 hover:underline cursor-pointer h-auto px-2 py-1"
+                        className="font-semibold hover:underline cursor-pointer"
                       >
                         Reset Pilihan
                       </Button>

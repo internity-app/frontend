@@ -234,7 +234,7 @@ export function SchoolCertificateDetailModal({
                   onDelete(cert);
                   onClose();
                 }}
-                className="text-red-600 hover:bg-red-600/10 flex items-center gap-1.5 cursor-pointer"
+                className="flex items-center gap-1.5 cursor-pointer"
               >
                 <Trash2 size={14} /> Batalkan & Hapus Sertifikat
               </Button>

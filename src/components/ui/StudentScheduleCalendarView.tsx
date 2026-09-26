@@ -117,7 +117,7 @@ export function StudentScheduleCalendarView({
               variant="outline"
               size="sm"
               onClick={onToday}
-              className="text-xs font-semibold px-2.5 py-1.5 h-8"
+              className="font-semibold"
             >
               Bulan Ini
             </Button>

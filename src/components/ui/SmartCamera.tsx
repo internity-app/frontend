@@ -377,7 +377,8 @@ export default function SmartCamera({ onCapture, isLoading = false, buttonText =
         <Button 
           onClick={handleCapture} 
           disabled={isLoading}
-          className="w-full h-14 text-base rounded-lg transition-all duration-300 flex items-center justify-center gap-2 bg-navy-internity hover:bg-navy-internity/90 text-white shadow-md hover:shadow-lg"
+          size="lg"
+          className="w-full transition-all duration-300 flex items-center justify-center gap-2"
         >
           {isLoading ? (
             <Loader2 className="animate-spin" size={20} />

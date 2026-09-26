@@ -154,9 +154,10 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
               )}
               {canDelete && (
                 <Button
-                  variant="outline"
+                  variant="danger"
+                  size="sm"
                   onClick={handleDelete}
-                  className="flex items-center gap-1.5 text-xs text-red-600 hover:bg-red-600/10 border-red-600/20 cursor-pointer"
+                  className="flex items-center gap-1.5 cursor-pointer"
                   disabled={deleteMutation.isPending}
                 >
                   <Trash2 size={14} />

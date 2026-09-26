@@ -114,8 +114,7 @@ export function StudentSchedulesCalendar({
             variant="outline"
             size="sm"
             onClick={onToday}
-            className="text-xs font-semibold px-3 py-1.5 rounded-lg shrink-0"
-          >
+            >
             Bulan Ini
           </Button>
 
@@ -155,7 +154,7 @@ export function StudentSchedulesCalendar({
         </div>
       ) : viewMode === "list" ? (
         /* Agenda List View for Mobile & Easy Scanning */
-        <div className="p-3 sm:p-4 space-y-2 max-h-[600px] overflow-y-auto">
+        <div className="p-3 sm:p-4 space-y-2 max-h-150 overflow-y-auto">
           {data.map((dayItem) => {
             const dateObj = new Date(dayItem.date);
             const dayNum = dateObj.getDate();
@@ -253,7 +252,7 @@ export function StudentSchedulesCalendar({
       ) : (
         /* Calendar 7-Day Grid View with Responsive Scroll / Flex */
         <div className="overflow-x-auto">
-          <div className="min-w-[680px] lg:min-w-full">
+          <div className="min-w-170 lg:min-w-full">
             {/* Days Header */}
             <div className="grid grid-cols-7 bg-slate-50/60 border-b border-slate-200/80">
               {DAYS_FULL.map((day, idx) => (
@@ -306,11 +305,11 @@ export function StudentSchedulesCalendar({
                         {dayNum}
                       </span>
                       {leaveInfo ? (
-                        <Badge variant="info" className="text-[9px] sm:text-[10px] px-1 py-0 font-bold uppercase">
+                        <Badge variant="info" className="font-bold uppercase">
                           {leaveInfo.leave_type === "Sick" ? "Sakit" : "Izin"}
                         </Badge>
                       ) : hasOverride && (
-                        <Badge variant="warning" className="text-[9px] sm:text-[10px] px-1 py-0 font-bold uppercase">
+                        <Badge variant="warning" className="font-bold uppercase">
                           Ovr
                         </Badge>
                       )}

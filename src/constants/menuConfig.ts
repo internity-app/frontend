@@ -46,12 +46,12 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
       {
         name: "Profil Sekolah",
         href: "/dashboard/school/settings",
-        show: (isSA, _, checkPerm) => isSA || checkPerm("academic-years:read"),
+        show: (isSA, _, checkPerm) => isSA || checkPerm("academic-years:create"),
       },
       {
         name: "Periode & Tahun Ajaran",
         href: "/dashboard/school/academic-years",
-        show: (isSA, _, checkPerm) => isSA || checkPerm("academic-years:read"),
+        show: (isSA, _, checkPerm) => isSA || checkPerm("academic-years:create"),
       },
       {
         name: "Jurusan & Kelas",

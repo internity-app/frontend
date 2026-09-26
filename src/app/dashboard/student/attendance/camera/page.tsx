@@ -173,16 +173,18 @@ export default function CameraAttendancePage() {
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <Button 
-                      variant="outline" 
-                      className="w-full text-red-600 border-red-600 hover:bg-red-600/10 py-5"
+                      variant="outline"
+                      size="lg" 
+                      className="w-full"
                       onClick={handleRetake}
                       disabled={isSubmitting}
                     >
                       <X size={20} className="mr-2" /> Ulangi
                     </Button>
                     <Button 
-                      variant="teal-internity" 
-                      className="w-full py-5"
+                      variant="teal-internity"
+                      size="lg" 
+                      className="w-full"
                       onClick={handleSubmit}
                       disabled={isSubmitting}
                       isLoading={isSubmitting}

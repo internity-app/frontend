@@ -133,7 +133,6 @@ export function WeeklySignModal({
       onClose={handleModalClose}
       title="Validasi & Paraf Digital Laporan Mingguan"
       size="md"
-      className="p-0"
     >
       <form noValidate onSubmit={handleSubmit(onSubmit)}>
         <div className="p-6 space-y-4">
@@ -180,23 +179,17 @@ export function WeeklySignModal({
                 <div className="flex gap-2">
                   <Button
                     type="button"
+                    variant={useMasterSignature ? "teal-internity" : "outline"}
                     onClick={() => setUseMasterSignature(true)}
-                    className={`flex-1 py-2 px-3 border text-xs font-bold rounded-md transition ${
-                      useMasterSignature
-                        ? "bg-teal-internity text-white border-teal-internity shadow-sm"
-                        : "bg-white text-slate-500 border-slate-200 hover:bg-slate-50"
-                    }`}
+                    className="flex-1 py-2 px-3 text-xs font-bold rounded-md transition"
                   >
                     Gunakan Master Signature
                   </Button>
                   <Button
                     type="button"
+                    variant={!useMasterSignature ? "teal-internity" : "outline"}
                     onClick={() => setUseMasterSignature(false)}
-                    className={`flex-1 py-2 px-3 border text-xs font-bold rounded-md transition ${
-                      !useMasterSignature
-                        ? "bg-teal-internity text-white border-teal-internity shadow-sm"
-                        : "bg-white text-slate-500 border-slate-200 hover:bg-slate-50"
-                    }`}
+                    className="flex-1 py-2 px-3 text-xs font-bold rounded-md transition"
                   >
                     Tulis Tangan Baru
                   </Button>

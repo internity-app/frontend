@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -37,11 +38,13 @@ export default function Input({
         <input
           id={id}
           type={inputType}
-          className={`block w-full h-10 rounded border border-slate-200 bg-white ${icon ? "pl-10" : "pl-3.5"} ${
-            isPassword ? "pr-10" : "pr-3.5"
-          } py-2 text-sm text-navy-internity outline-none transition placeholder:text-slate-500/60 focus:border-blue-700 focus:ring-2 focus:ring-[rgba(12,73,201,0.15)] disabled:opacity-50 ${
-            error ? "border-red-600 focus:border-red-600 focus:ring-red-600/15" : ""
-          } ${className}`}
+          className={cn(
+            "block w-full h-10 rounded border border-slate-200 bg-white py-2 text-sm text-navy-internity outline-none transition placeholder:text-slate-500/60 focus:border-blue-700 focus:ring-2 focus:ring-[rgba(12,73,201,0.15)] disabled:opacity-50",
+            icon ? "pl-10" : "pl-3.5",
+            isPassword ? "pr-10" : "pr-3.5",
+            error && "border-red-600 focus:border-red-600 focus:ring-red-600/15",
+            className
+          )}
           {...props}
         />
         {isPassword && (

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { Search, Loader2, ChevronDown, X, Check } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export interface AsyncSelectOption<T = unknown> {
   value: string | number;
@@ -149,7 +150,7 @@ export default function AsyncSelect<T = unknown>({
   };
 
   return (
-    <div ref={containerRef} className={`space-y-1.5 w-full relative ${className}`}>
+    <div ref={containerRef} className={cn("space-y-1.5 w-full relative", className)}>
       {label && (
         <label className="block text-xs font-medium uppercase tracking-[0.03em] text-slate-500">
           {label}

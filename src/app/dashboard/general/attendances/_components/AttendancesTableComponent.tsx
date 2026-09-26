@@ -178,14 +178,13 @@ export function AttendancesTableComponent({
                       {formatDate(att.attendance_date || att.created_at)}
                     </span>
                     <div className="flex flex-wrap items-center gap-1">
-                      <Badge variant="neutral" className="text-[11px] px-1.5 py-0.5">
+                      <Badge variant="neutral">
                         <MapPin size={10} className="mr-1 text-teal-internity" />
                         {att.attendance_location}
                       </Badge>
                       {att.is_inside_geofence !== null && att.is_inside_geofence !== undefined && (
                         <Badge
                           variant={att.is_inside_geofence ? "success" : "warning"}
-                          className="text-[10px] px-1.5 py-0.5"
                         >
                           {att.is_inside_geofence ? "Dalam Radius" : "Luar Radius"}
                         </Badge>

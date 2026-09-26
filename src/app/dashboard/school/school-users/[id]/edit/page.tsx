@@ -187,7 +187,7 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
                 <Input
                   label="Username *"
                   disabled
-                  className="bg-slate-50 cursor-not-allowed opacity-80 font-semibold"
+                  className="font-semibold"
                   {...register("username")}
                   error={errors.username?.message}
                 />

@@ -15,11 +15,13 @@ import {
   Search,
   Check,
   RefreshCw,
+  Image as ImageIcon,
 } from "lucide-react";
 import { User } from "@/types";
 import {
   useChatRoomDetailQuery,
   useChatContactsQuery,
+  useGetRoomMediaQuery,
 } from "@/hooks/queries/global/chatQueries";
 import {
   useUpdateGroupMutation,
@@ -48,7 +50,8 @@ export default function GroupManagementModal({
   roomId,
   currentUser,
 }: GroupManagementModalProps) {
-  const [activeTab, setActiveTab] = useState<"members" | "add" | "settings">("members");
+  const [activeTab, setActiveTab] = useState<"members" | "add" | "settings" | "media">("members");
+  const { data: mediaMessages = [], isLoading: isLoadingMedia } = useGetRoomMediaQuery(roomId, 50, isOpen && activeTab === "media");
   const [groupName, setGroupName] = useState("");
   const [selectedAvatarFile, setSelectedAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -261,6 +264,55 @@ export default function GroupManagementModal({
                 </button>
               )}
             </div>
+
+            
+              <button
+                type="button"
+                onClick={() => setActiveTab("media")}
+                className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
+                  activeTab === "media"
+                    ? "border-teal-internity text-teal-internity"
+                    : "border-transparent text-slate-500 hover:text-navy-internity"
+                }`}
+              >
+                <ImageIcon size={14} />
+                Media
+              </button>
+
+
+            
+            {/* TAB 4: MEDIA */}
+            {activeTab === "media" && (
+              <div className="space-y-3">
+                {isLoadingMedia ? (
+                  <div className="flex justify-center p-8">
+                    <div className="animate-spin rounded-full h-8 w-8 border-2 border-teal-internity border-t-transparent"></div>
+                  </div>
+                ) : mediaMessages.length > 0 ? (
+                  <div className="grid grid-cols-3 gap-2 max-h-[40vh] overflow-y-auto pr-1 custom-scrollbar">
+                    {mediaMessages.map((msg) => (
+                      <div key={msg.id} className="relative aspect-square rounded-md overflow-hidden bg-slate-100 border border-slate-200">
+                        {msg.attachment?.file_name.match(/\.(jpeg|jpg|gif|png|webp)$/i) ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={msg.attachment.file_path} alt={msg.attachment.file_name} className="object-cover w-full h-full cursor-pointer hover:opacity-90" onClick={() => window.open(msg.attachment!.file_path, '_blank')} />
+                        ) : (
+                          <div className="flex flex-col items-center justify-center h-full p-2 text-center cursor-pointer hover:bg-slate-200" onClick={() => window.open(msg.attachment!.file_path, '_blank')}>
+                            <ImageIcon className="text-slate-400 mb-1" size={24} />
+                            <span className="text-[9px] text-slate-500 truncate w-full">{msg.attachment?.file_name}</span>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8 text-sm text-slate-500">
+                    <ImageIcon size={32} className="mx-auto text-slate-300 mb-2" />
+                    Belum ada media yang dikirim
+                  </div>
+                )}
+              </div>
+            )}
+
 
             {/* TAB 1: DAFTAR ANGGOTA */}
             {activeTab === "members" && (

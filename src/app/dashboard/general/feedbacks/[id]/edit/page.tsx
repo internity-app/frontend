@@ -247,7 +247,7 @@ export default function EditSchoolFeedbackPage() {
                         size="sm"
                         disabled={fields.length <= 1}
                         onClick={() => remove(qIndex)}
-                        className="text-red-600 disabled:opacity-50 hover:bg-red-600/10 p-1.5"
+                        className="disabled:opacity-50 p-1.5"
                         title="Hapus Pertanyaan"
                       >
                         <Trash2 size={16} />
@@ -298,7 +298,7 @@ export default function EditSchoolFeedbackPage() {
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleRemoveOption(qIndex, optIdx)}
-                                className="text-red-600 hover:bg-red-600/10 p-1.5"
+                                className="p-1.5"
                               >
                                 <Trash2 size={14} />
                               </Button>

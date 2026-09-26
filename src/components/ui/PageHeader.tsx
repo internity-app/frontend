@@ -17,10 +17,10 @@ export default function PageHeader({ title, subtitle, icon: Icon, action, badge 
 
   return (
     <div 
-      className="relative overflow-hidden rounded-3xl w-full flex items-center shadow-sm min-h-[160px] md:min-h-[200px] lg:min-h-[220px] h-auto bg-[#E7EDFA]-alt"
-      // style={{ 
-      //   background: 'linear-gradient(to right, #F0F8FA, #DEEFF4)' 
-      // }}
+      className="relative overflow-hidden rounded-3xl w-full flex items-center shadow-sm min-h-40 md:min-h-50 lg:min-h-55 h-auto border border-slate-200"
+      style={{ 
+        background: 'linear-gradient(to right, #F0F8FA, #DEEFF4)' 
+      }}
     >
       {/* 7 Decorative Circles */}
       <div className="absolute inset-0 w-full h-full pointer-events-none z-0">

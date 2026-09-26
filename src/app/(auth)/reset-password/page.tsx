@@ -197,7 +197,7 @@ function ResetPasswordForm() {
                 error={errors.token?.message}
                 placeholder="Kode OTP"
                 maxLength={6}
-                className="rounded-full! px-5! h-14 text-sm font-bold tracking-widest text-center border-gray-200 bg-white placeholder:text-gray-400 focus:border-navy-internity focus:ring-navy-internity/10"
+                className="font-bold tracking-widest text-center"
               />
               <button
                 type="button"
@@ -219,7 +219,7 @@ function ResetPasswordForm() {
               {...register("password")}
               error={errors.password?.message}
               placeholder="Kata Sandi Baru"
-              className="rounded-full! pl-5! pr-12! h-14 text-sm border-gray-200 bg-white placeholder:text-gray-400 focus:border-navy-internity focus:ring-navy-internity/10"
+
             />
 
             <Input
@@ -227,14 +227,15 @@ function ResetPasswordForm() {
               {...register("password_confirmation")}
               error={errors.password_confirmation?.message}
               placeholder="Konfirmasi Kata Sandi"
-              className="rounded-full! pl-5! pr-12! h-14 text-sm border-gray-200 bg-white placeholder:text-gray-400 focus:border-navy-internity focus:ring-navy-internity/10"
+
             />
 
             <Button
               variant="navy-internity"
+              size="lg"
               type="submit"
               isLoading={isLoading}
-              className="mt-6 w-full rounded-full! py-3.5 h-14 text-sm font-semibold border-0"
+              className="mt-6 w-full border-0"
             >
               {isLoading ? "Menyimpan..." : "Simpan Sandi Baru"}
             </Button>
@@ -243,7 +244,8 @@ function ResetPasswordForm() {
               variant="ghost"
               type="button"
               onClick={() => router.push("/login")}
-              className="mt-2 w-full rounded-full! hover:bg-gray-50 py-3.5 h-14 text-sm font-semibold text-gray-500 transition-colors border-0 flex items-center justify-center gap-2"
+              size="lg"
+              className="mt-2 w-full hover:bg-gray-50 font-semibold text-gray-500 transition-colors border-0 flex items-center justify-center gap-2"
             >
               <ArrowLeft size={16} />
               Kembali ke Login

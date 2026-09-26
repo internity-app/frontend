@@ -33,7 +33,6 @@ export default function ChatMessageList({
   const isInitialScrollDoneRef = useRef(false);
   const prevRoomIdRef = useRef<number | null | undefined>(activeRoomId);
 
-  // Group messages by date
   const groupedMessages = useMemo(() => {
     const groups: { date: string; items: ChatMessage[] }[] = [];
     let currentDate = "";
@@ -59,12 +58,17 @@ export default function ChatMessageList({
     return groups;
   }, [messages]);
 
-  // Scroll to bottom
   const scrollToBottom = (behavior: ScrollBehavior = "smooth") => {
-    bottomRef.current?.scrollIntoView({ behavior });
+    const container = scrollContainerRef.current;
+    if (container) {
+      if (behavior === "smooth") {
+        container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+      } else {
+        container.scrollTop = container.scrollHeight;
+      }
+    }
   };
 
-  // Detect scroll position
   const handleScroll = () => {
     const container = scrollContainerRef.current;
     if (!container) return;
@@ -74,7 +78,6 @@ export default function ChatMessageList({
     setShowScrollBottom(distanceFromBottom > 150);
   };
 
-  // Reset initial scroll on room switch
   useEffect(() => {
     if (prevRoomIdRef.current !== activeRoomId) {
       prevRoomIdRef.current = activeRoomId;
@@ -82,108 +85,99 @@ export default function ChatMessageList({
     }
   }, [activeRoomId]);
 
-  // Instant scroll on initial load, smooth scroll on new messages if near bottom
   useEffect(() => {
     if (isLoading) return;
 
     if (!isInitialScrollDoneRef.current) {
       if (messages.length > 0) {
-        // Immediate scroll to bottom without lag
-        requestAnimationFrame(() => {
+        isInitialScrollDoneRef.current = true;
+        // Gunakan timeout kecil untuk memastikan DOM image placeholder sudah terender
+        setTimeout(() => {
           scrollToBottom("auto");
-          isInitialScrollDoneRef.current = true;
-        });
+        }, 50);
       }
       return;
     }
 
     const container = scrollContainerRef.current;
-    if (!container) return;
-
-    const distanceFromBottom =
-      container.scrollHeight - container.scrollTop - container.clientHeight;
-
-    // If user is near bottom, scroll smoothly on new messages
-    if (distanceFromBottom <= 200) {
-      scrollToBottom("smooth");
+    if (container) {
+      const lastMessage = messages[messages.length - 1];
+      const isOwnMessage = lastMessage?.sender?.id === currentUser?.id;
+      
+      // Jika pesan baru dari diri sendiri ATAU posisi scroll sudah dekat bawah (< 500px)
+      const isNearBottom =
+        container.scrollHeight - container.scrollTop - container.clientHeight < 500;
+        
+      if (isNearBottom || isOwnMessage) {
+        scrollToBottom("smooth");
+      }
     }
-  }, [messages.length, isLoading]);
+  }, [messages, isLoading, currentUser]);
+
+  if (isLoading && messages.length === 0) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center min-h-0 bg-transparent opacity-60">
+        <div className="w-6 h-6 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></div>
+        <p className="mt-2 text-sm text-gray-500">Memuat pesan...</p>
+      </div>
+    );
+  }
+
+  if (messages.length === 0) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center min-h-0 bg-transparent p-6 text-center">
+        <div className="w-16 h-16 bg-white/50 rounded-full flex items-center justify-center mb-3 shadow-sm">
+          <MessageSquare size={28} className="text-gray-400" />
+        </div>
+        <h3 className="text-gray-700 font-medium text-sm">Belum ada pesan</h3>
+        <p className="text-gray-500 text-xs mt-1 max-w-xs">
+          Kirim pesan sekarang untuk memulai percakapan.
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <div className="relative flex-1 h-full min-h-0 bg-slate-50/20">
+    <div className="flex-1 min-h-0 relative bg-transparent">
       <div
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        className="h-full overflow-y-auto px-4 py-4 space-y-4 scrollbar-thin"
+        className="absolute inset-0 overflow-y-auto px-4 py-6 scrollbar-thin scrollbar-thumb-gray-300"
       >
-        {isLoading ? (
-          <div className="space-y-4 py-4">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <div
-                key={i}
-                className={`flex ${i % 2 === 0 ? "justify-end" : "justify-start"}`}
-              >
-                <div
-                  className={`h-12 rounded-lg bg-border/40 animate-pulse ${
-                    i % 2 === 0 ? "w-48" : "w-64"
-                  }`}
-                />
-              </div>
-            ))}
-          </div>
-        ) : messages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-center py-12">
-            <div className="w-12 h-12 rounded-full bg-white shadow-xs border border-slate-200 flex items-center justify-center text-slate-500 mb-2">
-              <MessageSquare size={22} />
+        {groupedMessages.map((group, groupIndex) => (
+          <div key={`group-${groupIndex}`} className="mb-4">
+            <div className="flex justify-center mb-4 sticky top-2 z-10">
+              <span className="px-3 py-1 bg-white/90 shadow-sm text-[11px] font-medium text-gray-600 rounded-lg backdrop-blur-sm">
+                {group.date}
+              </span>
             </div>
-            <p className="text-sm font-semibold text-navy-internity">Belum ada pesan</p>
-            <p className="text-xs text-slate-500 max-w-xs mt-1">
-              Kirim sapaan atau pesan pertama untuk memulai percakapan ini.
-            </p>
-          </div>
-        ) : (
-          <>
-            {groupedMessages.map((group, groupIdx) => (
-              <div key={groupIdx} className="space-y-2">
-                {/* Date Divider */}
-                <div className="flex items-center justify-center my-3">
-                  <span className="px-3 py-1 rounded-full bg-white text-slate-500 text-[11px] font-medium border border-slate-200 shadow-xs select-none">
-                    {group.date}
-                  </span>
-                </div>
 
-                {/* Messages in this date group */}
-                {group.items.map((message) => {
-                  const isOwn = message.sender?.id === currentUser?.id;
-                  return (
-                    <ChatMessageItem
-                      key={message.id}
-                      message={message}
-                      isOwn={isOwn}
-                      currentUser={currentUser}
-                      isGroup={isGroup}
-                      onEdit={onEditMessage}
-                      onDelete={onDeleteMessage}
-                      canDeleteMessage={canDeleteMessage}
-                    />
-                  );
-                })}
-              </div>
-            ))}
-            <div ref={bottomRef} className="h-1" />
-          </>
-        )}
+            <div className="flex flex-col gap-0.5">
+              {group.items.map((msg) => (
+                <ChatMessageItem
+                  key={msg.id}
+                  message={msg}
+                  isOwn={msg.sender?.id === currentUser?.id}
+                  currentUser={currentUser}
+                  isGroup={isGroup}
+                  onEdit={onEditMessage}
+                  onDelete={onDeleteMessage}
+                  canDeleteMessage={canDeleteMessage}
+                />
+              ))}
+            </div>
+          </div>
+        ))}
+        <div ref={bottomRef} className="h-1" />
       </div>
 
-      {/* Floating Scroll-to-Bottom Button */}
       {showScrollBottom && (
         <button
           type="button"
-          onClick={() => scrollToBottom("smooth")}
-          className="absolute bottom-4 right-4 z-10 w-9 h-9 rounded-full bg-white text-navy-internity border border-slate-200 shadow-md flex items-center justify-center hover:bg-slate-50 hover:text-teal-internity transition-all animate-fade-in"
-          title="Ke pesan terbaru"
+          onClick={() => scrollToBottom()}
+          className="absolute bottom-4 right-6 p-2 bg-white text-gray-600 rounded-full shadow-md hover:bg-gray-50 transition-all z-10"
         >
-          <ArrowDown size={16} />
+          <ArrowDown size={20} />
         </button>
       )}
     </div>

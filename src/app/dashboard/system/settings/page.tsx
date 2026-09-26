@@ -330,7 +330,7 @@ export default function PengaturanPage() {
                   disabled
                   id="full_name"
                   {...registerProfile("full_name")}
-                  className="bg-slate-50 cursor-not-allowed opacity-80"
+
                 />
 
                 <Input
@@ -347,7 +347,7 @@ export default function PengaturanPage() {
                   disabled
                   id="username"
                   value={user?.username ?? ""}
-                  className="bg-slate-50 cursor-not-allowed opacity-80 font-semibold"
+                  className="font-semibold"
                 />
 
                 <Input
@@ -355,7 +355,7 @@ export default function PengaturanPage() {
                   disabled
                   id="email"
                   {...registerProfile("email")}
-                  className="bg-slate-50 cursor-not-allowed opacity-80 font-mono"
+                  className="font-mono"
                 />
               </div>
 

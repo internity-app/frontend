@@ -268,7 +268,7 @@ export default function EditUserPage() {
                 disabled
                 id="username"
                 {...register("username")}
-                className="bg-slate-50 cursor-not-allowed opacity-80 font-semibold"
+                className="font-semibold"
               />
 
               <Input

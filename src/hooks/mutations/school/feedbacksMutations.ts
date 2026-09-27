@@ -10,6 +10,8 @@ import { ApiErrorResponse, Feedback, FeedbackPayload, FeedbackResponse, Feedback
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { AxiosError } from "axios";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateSchoolFeedbackResponseMutation() {
   const queryClient = useQueryClient();
@@ -20,7 +22,11 @@ export function useCreateSchoolFeedbackResponseMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schoolFeedbackResponses() });
+      toast.success("Tanggapan sekolah berhasil disimpan");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -33,7 +39,11 @@ export function useCreateFeedbackMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.feedbacks() });
+      toast.success("Umpan balik berhasil dibuat");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -47,7 +57,11 @@ export function useUpdateFeedbackMutation() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.feedbacks() });
       queryClient.invalidateQueries({ queryKey: queryKeys.feedbackDetail(variables.id) });
+      toast.success("Umpan balik berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -60,7 +74,11 @@ export function useDeleteFeedbackMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.feedbacks() });
+      toast.success("Umpan balik berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -73,7 +91,11 @@ export function useCreateCompanyFeedbackResponseMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companyFeedbackResponses() });
+      toast.success("Tanggapan perusahaan berhasil disimpan");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -91,7 +113,11 @@ export function useSubmitStudentFeedbackResponseMutation() {
           queryKey: queryKeys.studentFeedbackDetail(variables.school_feedback_id),
         });
       }
+      toast.success("Tanggapan siswa berhasil dikirim");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -105,6 +131,8 @@ export function useExportFeedbacksReportMutation() {
         successMessage: `Berkas rekap feedback (${format.toUpperCase()}) berhasil diunduh.`,
       });
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
-

@@ -7,7 +7,7 @@ export const branchesService = {
     return await api.get<PaginatedResponse<CompanyBranch>>("/v1/company/branches", { params });
   },
   getBranchById: async (id: number | string) => {
-    return await api.get<CompanyBranch>(`/v1/company/branches/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<CompanyBranch>(`/v1/company/branches/${id}`);
   },
   createBranch: async (data: CompanyBranchInput) => {
     return await api.post<CompanyBranch>("/v1/company/branches", data);

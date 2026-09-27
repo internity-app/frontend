@@ -8,7 +8,7 @@ export const followUpsService = {
   },
 
   getSchoolFollowUpById: async (id: number | string) => {
-    return await api.get<FollowUp>(`/v1/school/follow-ups/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<FollowUp>(`/v1/school/follow-ups/${id}`);
   },
 
   createSchoolFollowUp: async (data: FollowUpInput) => {

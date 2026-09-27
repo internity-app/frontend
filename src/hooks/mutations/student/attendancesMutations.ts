@@ -11,6 +11,8 @@ import {
   ForceCheckoutPayload, 
   ManualAttendancePayload 
 } from "@/types";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCheckInMutation() {
   const queryClient = useQueryClient();
@@ -20,7 +22,11 @@ export function useCheckInMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.attendances() });
       queryClient.invalidateQueries({ queryKey: queryKeys.attendanceToday() });
+      toast.success("Absen masuk berhasil");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -32,7 +38,11 @@ export function useCheckOutMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.attendances() });
       queryClient.invalidateQueries({ queryKey: queryKeys.attendanceToday() });
+      toast.success("Absen keluar berhasil");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -49,7 +59,11 @@ export function useVerifyAttendanceMutation() {
       if (variables?.id) {
         queryClient.invalidateQueries({ queryKey: queryKeys.attendanceDetail(variables.id) });
       }
+      toast.success("Absensi berhasil diverifikasi");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -66,7 +80,11 @@ export function useForceCheckoutMutation() {
       if (variables?.id) {
         queryClient.invalidateQueries({ queryKey: queryKeys.attendanceDetail(variables.id) });
       }
+      toast.success("Berhasil melakukan paksa absen keluar");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -80,6 +98,10 @@ export function useManualAttendanceMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.validate() });
       queryClient.invalidateQueries({ queryKey: queryKeys.attendances() });
+      toast.success("Absensi manual berhasil ditambahkan");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }

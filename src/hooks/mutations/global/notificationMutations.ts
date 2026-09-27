@@ -8,6 +8,8 @@ import {
   RegisterDeviceTokenPayload,
 } from "@/schemas/global/notificationSchema";
 import { AxiosError, AxiosResponse } from "axios";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useMarkNotificationReadMutation() {
   const queryClient = useQueryClient();
@@ -19,6 +21,9 @@ export function useMarkNotificationReadMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.notifications() });
       queryClient.invalidateQueries({ queryKey: queryKeys.notificationUnreadCount() });
+    },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
     },
   });
 }
@@ -34,9 +39,13 @@ export function useBatchReadNotificationsMutation() {
     mutationFn: async (payload: BatchReadNotificationPayload) => {
       return await notificationService.batchRead(payload);
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.notifications() });
       queryClient.invalidateQueries({ queryKey: queryKeys.notificationUnreadCount() });
+      toast.success(res.data?.message || "Berhasil menandai dibaca");
+    },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
     },
   });
 }
@@ -52,9 +61,13 @@ export function useBatchDeleteNotificationsMutation() {
     mutationFn: async (payload: BatchDeleteNotificationPayload) => {
       return await notificationService.batchDelete(payload);
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.notifications() });
       queryClient.invalidateQueries({ queryKey: queryKeys.notificationUnreadCount() });
+      toast.success(res.data?.message || "Berhasil menghapus");
+    },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
     },
   });
 }
@@ -66,9 +79,13 @@ export function useDeleteNotificationMutation() {
     mutationFn: async (id: number | string) => {
       return await notificationService.deleteNotification(id);
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.notifications() });
       queryClient.invalidateQueries({ queryKey: queryKeys.notificationUnreadCount() });
+      toast.success(res.data?.message || "Berhasil menghapus");
+    },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
     },
   });
 }
@@ -77,6 +94,9 @@ export function useRegisterDeviceTokenMutation() {
   return useMutation<AxiosResponse<{ message: string }>, AxiosError<ApiErrorResponse>, RegisterDeviceTokenPayload>({
     mutationFn: async (payload: RegisterDeviceTokenPayload) => {
       return await notificationService.registerDeviceToken(payload);
+    },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
     },
   });
 }

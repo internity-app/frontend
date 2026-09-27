@@ -7,7 +7,7 @@ export const assessmentsService = {
   },
 
   getSchoolAssessmentById: async (id: number | string) => {
-    return await api.get<SchoolAssessment>(`/v1/school/assessments/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<SchoolAssessment>(`/v1/school/assessments/${id}`);
   },
 
   createSchoolAssessment: async (data: SchoolAssessmentPayload) => {

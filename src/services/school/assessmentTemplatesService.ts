@@ -7,7 +7,7 @@ export const assessmentTemplatesService = {
   },
 
   getSchoolTemplateById: async (id: number | string) => {
-    return await api.get<SchoolAssessmentTemplate>(`/v1/school/assessment-templates/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<SchoolAssessmentTemplate>(`/v1/school/assessment-templates/${id}`);
   },
 
   createSchoolTemplate: async (data: SchoolAssessmentTemplatePayload) => {
@@ -27,7 +27,7 @@ export const assessmentTemplatesService = {
   },
 
   getGradeRuleById: async (id: number | string) => {
-    return await api.get<GradeRule>(`/v1/school/grade-rules/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<GradeRule>(`/v1/school/grade-rules/${id}`);
   },
 
   createGradeRule: async (data: GradeRulePayload) => {

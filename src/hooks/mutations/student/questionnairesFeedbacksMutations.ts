@@ -3,6 +3,8 @@ import { queryKeys } from "@/constants/queryKeys";
 import { SubmitQuestionnairePayload, ApiErrorResponse, CompanyQuestionnaire, FeedbackResponse, FeedbackResponsePayload } from "@/types";
 import { AxiosError, AxiosResponse } from "axios";
 import { questionnairesFeedbacksService } from "@/services/student/questionnairesFeedbacksService";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useSubmitStudentQuestionnaireMutation() {
   const queryClient = useQueryClient();
@@ -18,7 +20,11 @@ export function useSubmitStudentQuestionnaireMutation() {
           queryKey: queryKeys.studentQuestionnaireDetail(variables.company_questionnaire_id),
         });
       }
+      toast.success("Kuesioner berhasil dikirim");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -36,6 +42,10 @@ export function useSubmitStudentFeedbackResponseMutation() {
           queryKey: queryKeys.studentFeedbackDetail(variables.school_feedback_id),
         });
       }
+      toast.success("Tanggapan umpan balik berhasil dikirim");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }

@@ -8,7 +8,7 @@ export const usersService = {
   },
 
   getUserById: async (id: number | string) => {
-    return await api.get<User>(`/v1/system/users/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<User>(`/v1/system/users/${id}`);
   },
 
   createUser: async (data: UserAccountInput) => {

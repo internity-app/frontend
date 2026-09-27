@@ -8,7 +8,7 @@ export const certificatesService = {
 
   getStudentCertificateDetail: async (id: number | string) => {
     return await api.get<SchoolCertificate>(`/v1/student/certificates/${id}`, {
-      headers: { "X-Show-Toast-On-Error": "true" },
+
     });
   },
 };

@@ -9,7 +9,7 @@ export const documentationsService = {
 
   getDocumentationById: async (id: number | string) => {
     return await api.get<Documentation>(`/v1/student/documentations/${id}`, {
-      headers: { "X-Show-Toast-On-Error": "true" },
+
     });
   },
 

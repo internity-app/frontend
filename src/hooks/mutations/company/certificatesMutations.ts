@@ -3,6 +3,8 @@ import { queryKeys } from "@/constants/queryKeys";
 import { certificatesService } from "@/services/company/certificatesService";
 import { AxiosError, AxiosResponse } from "axios";
 import { CompanyCertificate, ApiErrorResponse } from "@/types";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateCompanyCertificateMutation() {
   const queryClient = useQueryClient();
@@ -13,7 +15,11 @@ export function useCreateCompanyCertificateMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companyCertificates() });
+      toast.success("Sertifikat berhasil dibuat");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -26,6 +32,10 @@ export function useDeleteCompanyCertificateMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companyCertificates() });
+      toast.success("Sertifikat berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }

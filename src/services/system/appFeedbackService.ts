@@ -35,6 +35,16 @@ export const appFeedbackService = {
     return await api.get<AppFeedback>(`/v1/system/app-feedbacks/${id}`);
   },
 
+  getUserFeedbacks: async (params?: AppFeedbackQueryParams) => {
+    return await api.get<{ data: AppFeedback[]; meta?: PaginatedMeta }>("/v1/app-feedbacks", {
+      params,
+    });
+  },
+
+  getUserFeedbackById: async (id: number | string) => {
+    return await api.get<AppFeedback>(`/v1/app-feedbacks/${id}`);
+  },
+
   updateStatus: async (id: number | string, payload: UpdateAppFeedbackStatusInput) => {
     return await api.patch<AppFeedback>(`/v1/system/app-feedbacks/${id}/status`, payload);
   },

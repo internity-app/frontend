@@ -5,6 +5,8 @@ import { AxiosError, AxiosResponse } from "axios";
 import { SchoolAssessment, ApiErrorResponse, SchoolAssessmentPayload, QueryParams } from "@/types";
 import { handleSyncExport, handleAsyncExport } from "@/lib/export";
 import { reportsService } from "@/services/school/reportsService";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateDefenseAssessmentMutation() {
   const queryClient = useQueryClient();
@@ -15,7 +17,11 @@ export function useCreateDefenseAssessmentMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.defenseAssessments() });
+      toast.success("Nilai sidang berhasil ditambahkan");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -28,7 +34,11 @@ export function useUpdateDefenseAssessmentMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.defenseAssessments() });
+      toast.success("Nilai sidang berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -41,6 +51,9 @@ export function useExportAssessmentsReportMutation() {
         successMessage: `Berkas rekap nilai (${format.toUpperCase()}) berhasil diekspor.`,
       });
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -53,10 +66,7 @@ export function useExportStudentSummaryMutation() {
       });
     },
     onError: (error) => {
-      import("@/lib/toast").then(({ toast }) => {
-        toast.error(error.message || "Gagal memulai ekspor rapor siswa.");
-      });
+      toast.error(getErrorMessage(error));
     },
   });
 }
-

@@ -7,7 +7,7 @@ export const guardiansService = {
   },
 
   getGuardianById: async (id: number | string) => {
-    return await api.get<Guardian>(`/v1/school/guardians/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<Guardian>(`/v1/school/guardians/${id}`);
   },
 
   getGuardianStudents: async (id: number | string) => {

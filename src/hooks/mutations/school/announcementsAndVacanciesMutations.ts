@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { AxiosError } from "axios";
 import { announcementsAndVacanciesService } from '@/services';
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateAnnouncementMutation() {
   const queryClient = useQueryClient();
@@ -14,7 +16,11 @@ export function useCreateAnnouncementMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.announcements() });
+      toast.success("Pengumuman berhasil dibuat");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -28,7 +34,11 @@ export function useUpdateAnnouncementMutation() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.announcements() });
       queryClient.invalidateQueries({ queryKey: queryKeys.announcementDetail(variables.id) });
+      toast.success("Pengumuman berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -41,7 +51,10 @@ export function useDeleteAnnouncementMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.announcements() });
+      toast.success("Pengumuman berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
-

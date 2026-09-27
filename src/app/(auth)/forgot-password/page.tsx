@@ -167,7 +167,7 @@ export default function ForgotPasswordPage() {
               {...register("email")}
               error={errors.email?.message}
               placeholder="Email Address"
-
+              className="rounded-full py-6 px-4"
             />
 
             <Button

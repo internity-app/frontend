@@ -3,6 +3,8 @@ import { assessmentTemplatesService } from "@/services/company/assessmentTemplat
 import { queryKeys } from "@/constants/queryKeys";
 import { CompanyAssessmentTemplate, CompanyAssessmentTemplatePayload, ApiErrorResponse } from "@/types";
 import { AxiosError, AxiosResponse } from "axios";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateCompanyTemplateMutation() {
   const queryClient = useQueryClient();
@@ -13,7 +15,11 @@ export function useCreateCompanyTemplateMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companyTemplates() });
+      toast.success("Format penilaian berhasil dibuat");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -27,7 +33,11 @@ export function useUpdateCompanyTemplateMutation() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companyTemplates() });
       queryClient.invalidateQueries({ queryKey: queryKeys.companyTemplateDetail(variables.id) });
+      toast.success("Format penilaian berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -40,6 +50,10 @@ export function useDeleteCompanyTemplateMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companyTemplates() });
+      toast.success("Format penilaian berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }

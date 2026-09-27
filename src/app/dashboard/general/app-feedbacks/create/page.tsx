@@ -18,16 +18,11 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
 import { useSubmitAppFeedbackMutation } from "@/hooks/mutations/system/appFeedbackMutations";
-import { useAuthStore } from "@/stores/useAuthStore";
-import { ROLE_IDS } from "@/constants/roles";
 import { AppFeedbackCategory } from "@/types";
 
 export default function CreateAppFeedbackPage() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  
-  const { hasRole, hasPermission } = useAuthStore();
-  const canReadFeedback = hasRole(ROLE_IDS.SUPER_ADMIN) || hasPermission("audit-logs:read");
 
   const [category, setCategory] = useState<AppFeedbackCategory>("bug");
   const [title, setTitle] = useState("");
@@ -50,11 +45,7 @@ export default function CreateAppFeedbackPage() {
   });
 
   const submitFeedbackMutation = useSubmitAppFeedbackMutation(() => {
-    if (canReadFeedback) {
-      router.push("/dashboard/system/app-feedbacks");
-    } else {
-      router.push("/dashboard");
-    }
+    router.push("/dashboard/general/app-feedbacks");
   });
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -119,7 +110,7 @@ export default function CreateAppFeedbackPage() {
       <SubpageHeader
         title="Kirim Masukan atau Laporan Bug"
         subtitle="Sampaikan kendala sistem, laporan bug, atau usulan fitur baru demi perbaikan aplikasi."
-        backUrl={canReadFeedback ? "/dashboard/system/app-feedbacks" : undefined}
+        backUrl="/dashboard/general/app-feedbacks"
         icon={Bug}
       />
 
@@ -321,17 +312,15 @@ export default function CreateAppFeedbackPage() {
 
         {/* Action Buttons */}
         <div className="flex items-center justify-end gap-3 pt-2">
-          {canReadFeedback && (
-            <Button
-              type="button"
-              variant="outline"
-              size="md"
-              onClick={() => router.push("/dashboard/system/app-feedbacks")}
-              disabled={submitFeedbackMutation.isPending}
-            >
-              Batal
-            </Button>
-          )}
+          <Button
+            type="button"
+            variant="outline"
+            size="md"
+            onClick={() => router.push("/dashboard/general/app-feedbacks")}
+            disabled={submitFeedbackMutation.isPending}
+          >
+            Batal
+          </Button>
 
           <Button
             type="submit"

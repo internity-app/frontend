@@ -4,6 +4,8 @@ import { queryKeys } from "@/constants/queryKeys";
 import { AxiosResponse, AxiosError } from "axios";
 import { ApiErrorResponse, CompanyBranch } from "@/types";
 import { CompanyBranchInput } from "@/schemas/company/companySchema";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateCompanyBranchMutation() {
   const queryClient = useQueryClient();
@@ -11,7 +13,11 @@ export function useCreateCompanyBranchMutation() {
     mutationFn: (data: CompanyBranchInput) => branchesService.createBranch(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.branches() });
+      toast.success("Cabang berhasil dibuat");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -22,7 +28,11 @@ export function useUpdateCompanyBranchMutation() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.branches() });
       queryClient.invalidateQueries({ queryKey: queryKeys.branchDetail(variables.id) });
+      toast.success("Cabang berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -32,8 +42,10 @@ export function useDeleteCompanyBranchMutation() {
     mutationFn: (id: number | string) => branchesService.deleteBranch(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.branches() });
+      toast.success("Cabang berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
-
-

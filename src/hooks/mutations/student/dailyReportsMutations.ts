@@ -4,6 +4,8 @@ import { queryKeys } from "@/constants/queryKeys";
 import { AxiosResponse, AxiosError } from "axios";
 import { ApiErrorResponse, DailyReport } from "@/types";
 import { JournalValidationFormData, DailyReportFormData } from "@/schemas";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateDailyReportMutation() {
   const queryClient = useQueryClient();
@@ -11,7 +13,11 @@ export function useCreateDailyReportMutation() {
     mutationFn: (data: DailyReportFormData) => dailyReportsService.createDailyReport(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.dailyReports() });
+      toast.success("Jurnal berhasil dibuat");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -22,7 +28,11 @@ export function useUpdateDailyReportMutation() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.dailyReports() });
       queryClient.invalidateQueries({ queryKey: queryKeys.dailyReportDetail(variables.id) });
+      toast.success("Jurnal berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -32,7 +42,11 @@ export function useDeleteDailyReportMutation() {
     mutationFn: (id: number | string) => dailyReportsService.deleteDailyReport(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.dailyReports() });
+      toast.success("Jurnal berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -43,6 +57,10 @@ export function useValidateDailyReportMutation() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.dailyReports() });
       queryClient.invalidateQueries({ queryKey: queryKeys.dailyReportDetail(variables.id) });
+      toast.success("Jurnal berhasil divalidasi");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }

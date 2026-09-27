@@ -4,6 +4,8 @@ import { ApiErrorResponse, GradeRule, GradeRulePayload, SchoolAssessmentTemplate
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { AxiosError } from "axios";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateGradeRuleMutation() {
   const queryClient = useQueryClient();
@@ -14,7 +16,11 @@ export function useCreateGradeRuleMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.gradeRules() });
+      toast.success("Aturan penilaian berhasil dibuat");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -28,7 +34,11 @@ export function useUpdateGradeRuleMutation() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.gradeRules() });
       queryClient.invalidateQueries({ queryKey: queryKeys.gradeRuleDetail(variables.id) });
+      toast.success("Aturan penilaian berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -41,7 +51,11 @@ export function useDeleteGradeRuleMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.gradeRules() });
+      toast.success("Aturan penilaian berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -54,7 +68,11 @@ export function useCreateSchoolTemplateMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schoolTemplates() });
+      toast.success("Format penilaian sekolah berhasil dibuat");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -68,7 +86,11 @@ export function useUpdateSchoolTemplateMutation() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schoolTemplates() });
       queryClient.invalidateQueries({ queryKey: queryKeys.schoolTemplateDetail(variables.id) });
+      toast.success("Format penilaian sekolah berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -81,7 +103,10 @@ export function useDeleteSchoolTemplateMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schoolTemplates() });
+      toast.success("Format penilaian sekolah berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
-

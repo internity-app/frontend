@@ -37,16 +37,9 @@ export default function DashboardLayout({
     if (typeof window !== "undefined") {
       const loginMsg = sessionStorage.getItem("login_message");
       if (loginMsg) {
-        window.dispatchEvent(
-          new CustomEvent("api-toast", {
-            detail: {
-              title: "Berhasil Masuk",
-              message: loginMsg,
-              type: "success",
-              id: Math.random().toString(),
-            },
-          })
-        );
+        import("@/lib/toast").then(({ toast }) => {
+          toast.success(loginMsg, "Berhasil Masuk");
+        });
         sessionStorage.removeItem("login_message");
       }
     }

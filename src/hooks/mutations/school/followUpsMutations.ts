@@ -5,6 +5,8 @@ import { queryKeys } from "@/constants/queryKeys";
 import { AxiosError } from "axios";
 import { followUpsService } from '@/services';
 import { FollowUpInput } from "@/schemas/system/followUpSchema";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateFollowUpMutation() {
   const queryClient = useQueryClient();
@@ -15,7 +17,11 @@ export function useCreateFollowUpMutation() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.followUps() });
+      toast.success("Tindak lanjut berhasil ditambahkan");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -29,7 +35,11 @@ export function useUpdateFollowUpMutation() {
     onSuccess: async (_, variables) => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.followUps() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.followUpDetail(variables.id) });
+      toast.success("Tindak lanjut berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -42,6 +52,10 @@ export function useDeleteFollowUpMutation() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.followUps() });
+      toast.success("Tindak lanjut berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }

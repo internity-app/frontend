@@ -7,6 +7,6 @@ export const loginHistoriesService = {
   },
 
   getLoginHistoryById: async (id: number | string) => {
-    return await api.get<LoginHistory>(`/v1/system/login-histories/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<LoginHistory>(`/v1/system/login-histories/${id}`);
   },
 };

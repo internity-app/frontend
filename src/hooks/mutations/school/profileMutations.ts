@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { AxiosError } from "axios";
 import { profileService } from '@/services';
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useUpdateSchoolProfileMutation() {
   const queryClient = useQueryClient();
@@ -14,7 +16,11 @@ export function useUpdateSchoolProfileMutation() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.schoolProfile() });
+      toast.success("Profil sekolah berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -25,7 +31,10 @@ export function useUpdateProfileMutation() {
     mutationFn: (payload: SchoolProfilePayload) => profileService.updateProfile(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.profile() });
+      toast.success("Profil berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
-

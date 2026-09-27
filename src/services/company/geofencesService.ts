@@ -7,7 +7,7 @@ export const geofencesService = {
     return await api.get<PaginatedResponse<Geofence>>("/v1/company/geofences", { params });
   },
   getGeofenceById: async (id: number | string) => {
-    return await api.get<Geofence>(`/v1/company/geofences/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<Geofence>(`/v1/company/geofences/${id}`);
   },
   createGeofence: async (data: GeofenceInput) => {
     return await api.post<Geofence>("/v1/company/geofences", data);

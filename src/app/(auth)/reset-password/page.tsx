@@ -9,7 +9,7 @@ import { resetPasswordSchema, ResetPasswordInput } from "@/schemas";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import AlertModal from "@/components/ui/AlertModal";
-import { useResetPasswordMutation, useForgotPasswordMutation } from "@/hooks/mutations/global/authMutations";
+import { useResetPasswordMutation, useForgotPasswordMutation, useVerifyOtpMutation } from "@/hooks/mutations/global/authMutations";
 import { RefreshCw, ArrowLeft } from "lucide-react";
 import { toast } from "@/lib/toast";
 
@@ -22,7 +22,9 @@ function ResetPasswordForm() {
 
   const resetPasswordMutation = useResetPasswordMutation();
   const forgotPasswordMutation = useForgotPasswordMutation();
-  const isLoading = resetPasswordMutation.isPending;
+  const verifyOtpMutation = useVerifyOtpMutation();
+  
+  const isLoading = resetPasswordMutation.isPending || verifyOtpMutation.isPending;
   const isResending = forgotPasswordMutation.isPending;
   const [resendCooldown, setResendCooldown] = useState(0);
 
@@ -103,7 +105,7 @@ function ResetPasswordForm() {
       await forgotPasswordMutation.mutateAsync({ email: email.trim() });
       setResendCooldown(60);
     } catch {
-      // Error handled by interceptor
+      // Error handled by interceptor/mutation onError
     }
   };
 
@@ -111,9 +113,17 @@ function ResetPasswordForm() {
     if (isLoading) return;
 
     try {
-      await resetPasswordMutation.mutateAsync({
-        token: data.token.trim().toUpperCase(),
+      // 1. Verify OTP to get reset_token
+      const verifyRes = await verifyOtpMutation.mutateAsync({
         email: data.email.trim(),
+        token: data.token.trim().toUpperCase(),
+      });
+      const resetToken = verifyRes.data.data.reset_token;
+
+      // 2. Perform password reset using reset_token
+      await resetPasswordMutation.mutateAsync({
+        email: data.email.trim(),
+        reset_token: resetToken,
         password: data.password,
         password_confirmation: data.password_confirmation,
       });
@@ -129,6 +139,7 @@ function ResetPasswordForm() {
         }
       );
     } catch (error) {
+      // Error is already handled globally by toast inside mutations
       console.error(error);
     }
   };
@@ -197,7 +208,7 @@ function ResetPasswordForm() {
                 error={errors.token?.message}
                 placeholder="Kode OTP"
                 maxLength={6}
-                className="font-bold tracking-widest text-center"
+                className="font-bold tracking-widest text-center rounded-full py-6 px-4"
               />
               <button
                 type="button"
@@ -219,7 +230,7 @@ function ResetPasswordForm() {
               {...register("password")}
               error={errors.password?.message}
               placeholder="Kata Sandi Baru"
-
+              className="rounded-full py-6 px-4"
             />
 
             <Input
@@ -227,7 +238,7 @@ function ResetPasswordForm() {
               {...register("password_confirmation")}
               error={errors.password_confirmation?.message}
               placeholder="Konfirmasi Kata Sandi"
-
+              className="rounded-full py-6 px-4"
             />
 
             <Button

@@ -7,7 +7,7 @@ export const supervisorsService = {
     return await api.get<PaginatedResponse<CompanySupervisor>>("/v1/company/supervisors", { params });
   },
   getStaffById: async (id: number | string) => {
-    return await api.get<CompanySupervisor>(`/v1/company/supervisors/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<CompanySupervisor>(`/v1/company/supervisors/${id}`);
   },
   createSupervisor: async (data: CompanyStaffInput) => {
     return await api.post<CompanySupervisor>("/v1/company/supervisors", data);

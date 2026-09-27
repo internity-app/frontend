@@ -22,7 +22,7 @@ export const leavesService = {
   },
 
   getLeaveById: async (id: number | string) => {
-    return await api.get<Leave>(`/v1/student/leaves/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<Leave>(`/v1/student/leaves/${id}`);
   },
 
   verifyLeave: async (id: number | string, data: VerifyLeaveInput) => {

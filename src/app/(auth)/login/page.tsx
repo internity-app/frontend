@@ -55,16 +55,9 @@ export default function LoginPage() {
     if (typeof window !== "undefined") {
       const logoutMessage = sessionStorage.getItem("logout_message");
       if (logoutMessage) {
-        window.dispatchEvent(
-          new CustomEvent("api-toast", {
-            detail: {
-              title: "Berhasil Keluar",
-              message: logoutMessage,
-              type: "success",
-              id: Math.random().toString(),
-            },
-          })
-        );
+        import("@/lib/toast").then(({ toast }) => {
+          toast.success(logoutMessage, "Berhasil Keluar");
+        });
         sessionStorage.removeItem("logout_message");
       }
 
@@ -175,6 +168,7 @@ export default function LoginPage() {
               {...register("login")}
               error={errors.login?.message}
               placeholder="Email Address"
+              className="rounded-full py-6 px-4"
             />
 
             <Input
@@ -182,6 +176,7 @@ export default function LoginPage() {
               {...register("password")}
               error={errors.password?.message}
               placeholder="Password"
+              className="rounded-full py-6 px-4"
             />
 
             <div className="flex items-center pl-2">

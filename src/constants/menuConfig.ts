@@ -452,8 +452,8 @@ export const MENU_CONFIG: MenuItem[] = [
   ...STUDENT_MENUS,
   ...GUARDIAN_MENUS,
   {
-    name: "Kirim Masukan Aplikasi",
+    name: "Masukan & Bug Saya",
     icon: Bug,
-    href: "/dashboard/system/app-feedbacks/create"
+    href: "/dashboard/general/app-feedbacks"
   }
 ];

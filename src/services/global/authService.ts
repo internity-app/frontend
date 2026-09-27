@@ -1,19 +1,23 @@
 import { api } from "@/lib/api";
 import { User } from "@/types";
-import { ForgotPasswordInput, ResetPasswordInput, ChangePasswordInput } from "@/schemas/global/authSchema";
+import { ForgotPasswordInput, ResetPasswordPayload, ChangePasswordInput, VerifyOtpInput } from "@/schemas/global/authSchema";
 import { ProfileSettingsInput } from "@/schemas/system/userSchema";
 
 export const authService = {
   forgotPassword: async (payload: ForgotPasswordInput) => {
-    return await api.post<null>("/v1/auth/forgot-password", payload);
+    return await api.post<{ message?: string }>("/v1/auth/forgot-password", payload);
   },
 
-  resetPassword: async (payload: ResetPasswordInput) => {
-    return await api.post<null>("/v1/auth/forgot-password/reset", payload);
+  verifyOtp: async (payload: VerifyOtpInput) => {
+    return await api.post<{ data: { reset_token: string }; message?: string }>("/v1/auth/forgot-password/verify-otp", payload);
+  },
+
+  resetPassword: async (payload: ResetPasswordPayload) => {
+    return await api.post<{ message?: string }>("/v1/auth/forgot-password/reset", payload);
   },
 
   changePassword: async (payload: ChangePasswordInput) => {
-    return await api.post<null>("/v1/auth/change-password", payload);
+    return await api.post<{ message?: string }>("/v1/auth/change-password", payload);
   },
 
   updateProfile: async (data: ProfileSettingsInput) => {
@@ -41,6 +45,6 @@ export const authService = {
   },
 
   deleteSignature: async () => {
-    return await api.delete<null>("/v1/auth/signature");
+    return await api.delete<{ message?: string }>("/v1/auth/signature");
   },
 };

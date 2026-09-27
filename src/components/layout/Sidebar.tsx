@@ -241,8 +241,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                       : ""
                   }`}>
                     {item.subItems.map((sub: SubMenuItem) => {
-                      const isFeedbackCreateBug = pathname === "/dashboard/system/app-feedbacks/create" && sub.href === "/dashboard/system/app-feedbacks";
-                      const isSubActive = pathname === sub.href || (sub.href !== "/dashboard" && pathname.startsWith(sub.href + "/") && !isFeedbackCreateBug);
+                      const isSubActive = pathname === sub.href || (sub.href !== "/dashboard" && pathname.startsWith(sub.href + "/"));
                       
                       const linkClasses = `flex items-center px-4 py-2 mx-2 rounded-xl text-xs md:text-sm transition-colors duration-200 ${
                         isSubActive 

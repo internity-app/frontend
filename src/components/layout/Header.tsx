@@ -59,8 +59,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
       if (menu.subItems) {
         const sortedSubs = [...menu.subItems].sort((a, b) => b.href.length - a.href.length);
         for (const sub of sortedSubs) {
-          const isFeedbackCreateBug = pathname === "/dashboard/system/app-feedbacks/create" && sub.href === "/dashboard/system/app-feedbacks";
-          if (pathname.startsWith(sub.href) && !isFeedbackCreateBug) {
+          if (pathname.startsWith(sub.href)) {
             let suffix = "";
             if (pathname.endsWith("/create")) suffix = " / Buat Baru";
             else if (pathname.endsWith("/edit")) suffix = " / Edit";

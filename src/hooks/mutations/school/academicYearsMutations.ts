@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { AxiosError } from "axios";
 import { academicYearsService } from '@/services';
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateAcademicYearMutation() {
   const queryClient = useQueryClient();
@@ -15,7 +17,11 @@ export function useCreateAcademicYearMutation() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.academicYears() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.periods() });
+      toast.success("Tahun ajaran berhasil dibuat");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -30,7 +36,11 @@ export function useUpdateAcademicYearMutation() {
       await queryClient.invalidateQueries({ queryKey: queryKeys.academicYears() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.academicYearDetail(variables.id) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.periods() });
+      toast.success("Tahun ajaran berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -44,7 +54,10 @@ export function useDeleteAcademicYearMutation() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.academicYears() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.periods() });
+      toast.success("Tahun ajaran berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
-

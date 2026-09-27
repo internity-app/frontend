@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { AxiosError } from "axios";
 import { internshipPeriodsService } from '@/services';
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateInternshipPeriodMutation() {
   const queryClient = useQueryClient();
@@ -15,7 +17,11 @@ export function useCreateInternshipPeriodMutation() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.periods() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.academicYears() });
+      toast.success("Periode PKL berhasil dibuat");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -30,7 +36,11 @@ export function useUpdateInternshipPeriodMutation() {
       await queryClient.invalidateQueries({ queryKey: queryKeys.periods() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.periodDetail(variables.id) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.academicYears() });
+      toast.success("Periode PKL berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -44,7 +54,10 @@ export function useDeleteInternshipPeriodMutation() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.periods() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.academicYears() });
+      toast.success("Periode PKL berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
-

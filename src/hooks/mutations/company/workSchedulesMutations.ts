@@ -4,6 +4,8 @@ import { queryKeys } from "@/constants/queryKeys";
 import { AxiosResponse, AxiosError } from "axios";
 import { ApiErrorResponse, WorkSchedule, BranchOverride } from "@/types";
 import { CompanyShiftInput, BranchCalendarOverrideInput } from "@/schemas/company/companySchema";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateCompanyShiftMutation() {
   const queryClient = useQueryClient();
@@ -11,7 +13,11 @@ export function useCreateCompanyShiftMutation() {
     mutationFn: (data: CompanyShiftInput) => workSchedulesService.createShift(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.shifts() });
+      toast.success("Shift berhasil ditambahkan");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -22,7 +28,11 @@ export function useUpdateCompanyShiftMutation() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.shifts() });
       queryClient.invalidateQueries({ queryKey: queryKeys.shiftDetail(variables.id) });
+      toast.success("Shift berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -32,7 +42,11 @@ export function useDeleteCompanyShiftMutation() {
     mutationFn: (id: number | string) => workSchedulesService.deleteShift(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.shifts() });
+      toast.success("Shift berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -42,7 +56,11 @@ export function useCreateCompanyBranchOverrideMutation() {
     mutationFn: (data: BranchCalendarOverrideInput) => workSchedulesService.createBranchCalendarOverride(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schedules() });
+      toast.success("Kalender khusus cabang berhasil ditambahkan");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -53,7 +71,11 @@ export function useUpdateCompanyBranchOverrideMutation() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schedules() });
       queryClient.invalidateQueries({ queryKey: queryKeys.branchOverrideDetail(variables.id) });
+      toast.success("Kalender khusus cabang berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -63,10 +85,10 @@ export function useDeleteCompanyBranchOverrideMutation() {
     mutationFn: (id: number | string) => workSchedulesService.deleteBranchCalendarOverride(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schedules() });
+      toast.success("Kalender khusus cabang berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
-
-
-
-

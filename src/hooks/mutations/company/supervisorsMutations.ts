@@ -4,6 +4,8 @@ import { queryKeys } from "@/constants/queryKeys";
 import { AxiosResponse, AxiosError } from "axios";
 import { ApiErrorResponse, CompanySupervisor } from "@/types";
 import { CompanyStaffInput } from "@/schemas/company/companySchema";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateCompanyStaffMutation() {
   const queryClient = useQueryClient();
@@ -11,7 +13,11 @@ export function useCreateCompanyStaffMutation() {
     mutationFn: (data: CompanyStaffInput) => supervisorsService.createSupervisor(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.staffs() });
+      toast.success("Pembimbing berhasil ditambahkan");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -22,7 +28,11 @@ export function useUpdateCompanyStaffMutation() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.staffs() });
       queryClient.invalidateQueries({ queryKey: queryKeys.staffDetail(variables.id) });
+      toast.success("Pembimbing berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -32,8 +42,10 @@ export function useDeleteCompanyStaffMutation() {
     mutationFn: (id: number | string) => supervisorsService.deleteSupervisor(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.staffs() });
+      toast.success("Pembimbing berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
-
-

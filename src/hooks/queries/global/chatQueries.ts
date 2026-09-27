@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { chatService } from "@/services/global/chatService";
 import { queryKeys } from "@/constants/queryKeys";
-import { ApiErrorResponse, ChatRoom, ChatMessage, User } from "@/types";
+import { ApiErrorResponse, ChatRoom, ChatMessage, User, GetChatMessagesParams } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export function useChatRoomsQuery(perPage = DEFAULT_PAGE_SIZE, enabled = true) {
@@ -16,24 +16,7 @@ export function useChatRoomsQuery(perPage = DEFAULT_PAGE_SIZE, enabled = true) {
   });
 }
 
-export function useChatMessagesQuery(
-  roomId: number | string | null,
-  perPage = 50,
-  isWsActive = false,
-  beforeId?: number | null,
-) {
-  return useQuery<ChatMessage[], AxiosError<ApiErrorResponse>>({
-    queryKey: queryKeys.chatMessages(roomId || 0, {
-      per_page: perPage,
-      ...(beforeId ? { before_id: beforeId } : {}),
-    }),
-    queryFn: async () => {
-      if (!roomId) return [];
-      const res = await chatService.getRoomMessages(roomId, {
-        per_page: perPage,
-        ...(beforeId ? { before_id: beforeId } : {}),
-      });
-      const items = res.data?.items || [];
+export function useChatMessagesQuery(roomId: number | string | null, isWsActive = false, params: GetChatMessagesParams = { per_page: 50 }) { return useQuery<ChatMessage[], AxiosError<ApiErrorResponse>>({ queryKey: queryKeys.chatMessages(roomId || 0, params), queryFn: async () => { if (!roomId) return []; const res = await chatService.getRoomMessages(roomId, params); const items = res.data?.items || [];
       const lastReadId = res.data?.meta?.last_read_message_id;
       
       if (lastReadId !== undefined && lastReadId !== null) {
@@ -98,4 +81,5 @@ export function useGetRoomMediaQuery(roomId: number | string | null, perPage = 2
     enabled: !!roomId && enabled,
   });
 }
+
 

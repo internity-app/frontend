@@ -7,7 +7,7 @@ export const classesService = {
   },
 
   getClassById: async (id: number | string) => {
-    return await api.get<ClassModel>(`/v1/school/classes/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<ClassModel>(`/v1/school/classes/${id}`);
   },
 
   createClass: async (data: ClassPayload) => {

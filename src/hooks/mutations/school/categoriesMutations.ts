@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { AxiosError } from "axios";
 import { categoriesService } from '@/services';
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateCategoryMutation() {
   const queryClient = useQueryClient();
@@ -16,7 +18,11 @@ export function useCreateCategoryMutation() {
       queryClient.invalidateQueries({ queryKey: queryKeys.categories() });
       queryClient.invalidateQueries({ queryKey: queryKeys.majors() });
       queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
+      toast.success("Kategori berhasil dibuat");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -32,7 +38,11 @@ export function useUpdateCategoryMutation() {
       queryClient.invalidateQueries({ queryKey: queryKeys.categoryDetail(variables.id) });
       queryClient.invalidateQueries({ queryKey: queryKeys.majors() });
       queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
+      toast.success("Kategori berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -47,7 +57,11 @@ export function useDeleteCategoryMutation() {
       queryClient.invalidateQueries({ queryKey: queryKeys.categories() });
       queryClient.invalidateQueries({ queryKey: queryKeys.majors() });
       queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
+      toast.success("Kategori berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -61,7 +75,10 @@ export function useMapCompanyCategoriesMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.categories() });
       queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
+      toast.success("Pemetaan kategori berhasil disimpan");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
-

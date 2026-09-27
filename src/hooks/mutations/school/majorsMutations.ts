@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { AxiosError } from "axios";
 import { categoriesService, majorsService } from '@/services';
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useMapMajorCategoriesMutation() {
   const queryClient = useQueryClient();
@@ -15,7 +17,11 @@ export function useMapMajorCategoriesMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.categories() });
       queryClient.invalidateQueries({ queryKey: queryKeys.majors() });
+      toast.success("Pemetaan kategori jurusan berhasil disimpan");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -30,7 +36,11 @@ export function useCreateMajorMutation() {
       await queryClient.invalidateQueries({ queryKey: queryKeys.majors() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.classes() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.categories() });
+      toast.success("Jurusan berhasil ditambahkan");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -46,7 +56,11 @@ export function useUpdateMajorMutation() {
       await queryClient.invalidateQueries({ queryKey: queryKeys.majorDetail(variables.id) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.classes() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.categories() });
+      toast.success("Jurusan berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -61,7 +75,10 @@ export function useDeleteMajorMutation() {
       await queryClient.invalidateQueries({ queryKey: queryKeys.majors() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.classes() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.categories() });
+      toast.success("Jurusan berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
-

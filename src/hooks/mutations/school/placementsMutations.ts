@@ -4,6 +4,8 @@ import { queryKeys } from "@/constants/queryKeys";
 import { AxiosResponse, AxiosError } from "axios";
 import { ApiErrorResponse, InternshipPlacement, ImportBatchItem, QueryParams } from "@/types";
 import { PlacementInput } from "@/schemas/school/placementSchema";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreatePlacementMutation() {
   const queryClient = useQueryClient();
@@ -11,7 +13,11 @@ export function useCreatePlacementMutation() {
     mutationFn: (data: PlacementInput) => placementsService.createPlacement(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.placements() });
+      toast.success("Penempatan siswa berhasil ditambahkan");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -22,7 +28,11 @@ export function useUpdatePlacementMutation() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.placements() });
       queryClient.invalidateQueries({ queryKey: queryKeys.placementDetail(variables.id) });
+      toast.success("Penempatan siswa berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -32,7 +42,11 @@ export function useDeletePlacementMutation() {
     mutationFn: (id: number | string) => placementsService.deletePlacement(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.placements() });
+      toast.success("Penempatan siswa berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -42,7 +56,11 @@ export function useImportPlacementsMutation() {
     mutationFn: (file: File) => placementsService.importPlacements(file),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.placements() });
-          },
+      toast.success("Penempatan siswa berhasil diimpor");
+    },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -53,25 +71,31 @@ export function useFinalizeGraduationMutation() {
     onSuccess: (_, id) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.placements() });
       queryClient.invalidateQueries({ queryKey: queryKeys.placementDetail(id) });
+      toast.success("Kelulusan siswa berhasil difinalisasi");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
-
 
 export function useDownloadPlacementTemplateMutation() {
   return useMutation<AxiosResponse<Blob>, AxiosError<ApiErrorResponse>, void>({
     mutationFn: () => placementsService.downloadImportTemplate(),
     onSuccess: () => {},
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
-
 
 import { reportsService } from '@/services/school/reportsService';
 export function useExportPlacementsMutation() {
   return useMutation<AxiosResponse<Blob>, AxiosError<ApiErrorResponse>, { params: QueryParams }>({
     mutationFn: ({ params }) => reportsService.exportPlacementsReport(params),
     onSuccess: () => {},
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
-
-

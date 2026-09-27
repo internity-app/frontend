@@ -7,7 +7,7 @@ export const feedbacksService = {
   },
 
   getSchoolFeedbackById: async (id: number | string, params?: QueryParams) => {
-    return await api.get<Feedback>(`/v1/school/feedbacks/${id}`, { params, headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<Feedback>(`/v1/school/feedbacks/${id}`, { params });
   },
 
   createSchoolFeedback: async (data: FeedbackPayload) => {

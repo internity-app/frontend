@@ -9,7 +9,7 @@ export const weeklyApprovalsService = {
 
   getWeeklyApprovalById: async (id: number | string) => {
     return await api.get<WeeklyApproval>(`/v1/student/weekly-approvals/${id}`, {
-      headers: { "X-Show-Toast-On-Error": "true" },
+
     });
   },
 

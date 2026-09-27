@@ -5,6 +5,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { AxiosError } from "axios";
 import { GenerateCertificateInput } from "@/schemas";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useGenerateSchoolCertificateMutation() {
   const queryClient = useQueryClient();
@@ -15,7 +17,11 @@ export function useGenerateSchoolCertificateMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schoolCertificates() });
+      toast.success("Sertifikat sekolah berhasil dibuat");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -28,7 +34,11 @@ export function useSignSchoolCertificateMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schoolCertificates() });
+      toast.success("Sertifikat berhasil ditandatangani");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -41,7 +51,10 @@ export function useDeleteSchoolCertificateMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schoolCertificates() });
+      toast.success("Sertifikat berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
-

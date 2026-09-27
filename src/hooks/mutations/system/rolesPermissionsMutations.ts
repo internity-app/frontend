@@ -4,6 +4,8 @@ import { queryKeys } from "@/constants/queryKeys";
 import { AxiosResponse, AxiosError } from "axios";
 import { rolesPermissionsService } from "@/services";
 import { RbacRoleInput } from "@/schemas/system/userSchema";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateRoleMutation() {
   const queryClient = useQueryClient();
@@ -33,7 +35,11 @@ export function useCreateRoleMutation() {
       await queryClient.invalidateQueries({ queryKey: queryKeys.roles() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.users() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.permissions() });
+      toast.success("Peran berhasil dibuat");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -49,7 +55,11 @@ export function useUpdateRoleMutation() {
       await queryClient.invalidateQueries({ queryKey: queryKeys.roleDetail(Number(variables.id)) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.users() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.permissions() });
+      toast.success("Peran berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -62,6 +72,10 @@ export function useDeleteRoleMutation() {
       await queryClient.invalidateQueries({ queryKey: queryKeys.roles() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.users() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.permissions() });
+      toast.success("Peran berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }

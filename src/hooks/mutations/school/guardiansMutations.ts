@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { AxiosError } from "axios";
 import { guardiansService } from '@/services';
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateGuardianMutation() {
   const queryClient = useQueryClient();
@@ -14,7 +16,11 @@ export function useCreateGuardianMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.guardians() });
+      toast.success("Wali siswa berhasil ditambahkan");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -28,7 +34,11 @@ export function useUpdateGuardianMutation() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.guardians() });
       queryClient.invalidateQueries({ queryKey: queryKeys.guardianDetail(variables.id) });
+      toast.success("Data wali siswa berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -42,7 +52,10 @@ export function useDeleteGuardianMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.guardians() });
       queryClient.invalidateQueries({ queryKey: queryKeys.students() });
+      toast.success("Data wali siswa berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
-

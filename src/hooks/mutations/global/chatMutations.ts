@@ -10,7 +10,9 @@ import {
   ChatFilter,
   ChatFilterPayload,
 } from "@/types";
-import { CreatePrivateRoomPayload, CreateGroupRoomPayload } from "@/schemas/global/chatSchema";
+import { CreatePrivateRoomPayload, CreateGroupRoomPayload, LeaveGroupPayload, TransferGroupOwnershipPayload } from "@/schemas/global/chatSchema";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useSendMessageMutation(activeRoomId: number | string | null) {
   const queryClient = useQueryClient();
@@ -45,6 +47,9 @@ export function useSendMessageMutation(activeRoomId: number | string | null) {
       }
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -69,6 +74,9 @@ export function useUpdateMessageMutation(
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
       if (onSuccessCallback) onSuccessCallback();
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -87,8 +95,12 @@ export function useDeleteMessageMutation(
         queryClient.invalidateQueries({ queryKey: queryKeys.chatMessages(activeRoomId) });
       }
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+      toast.success("Pesan dihapus");
       if (onSuccessCallback) onSuccessCallback();
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -102,10 +114,14 @@ export function useCreatePrivateRoomMutation(onSuccessCallback?: (room: ChatRoom
     },
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+      toast.success("Obrolan dimulai");
       if (res.data && onSuccessCallback) {
         onSuccessCallback(res.data);
       }
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -118,10 +134,14 @@ export function useCreateGroupRoomMutation(onSuccessCallback?: (room: ChatRoom) 
     },
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+      toast.success("Grup obrolan dibuat");
       if (res.data && onSuccessCallback) {
         onSuccessCallback(res.data);
       }
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -135,8 +155,12 @@ export function useUpdateGroupMutation(roomId: number | string, onSuccessCallbac
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chatRoomDetail(roomId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+      toast.success("Grup obrolan diperbarui");
       if (onSuccessCallback) onSuccessCallback();
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -150,8 +174,12 @@ export function useAddGroupMembersMutation(roomId: number | string, onSuccessCal
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chatRoomDetail(roomId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+      toast.success("Anggota ditambahkan");
       if (onSuccessCallback) onSuccessCallback();
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -165,22 +193,50 @@ export function useKickMemberMutation(roomId: number | string, onSuccessCallback
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chatRoomDetail(roomId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+      toast.success("Anggota dikeluarkan dari grup");
       if (onSuccessCallback) onSuccessCallback();
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
+
 
 export function useLeaveGroupMutation(roomId: number | string, onSuccessCallback?: () => void) {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<{ message: string }>, AxiosError<ApiErrorResponse>, void>({
-    mutationFn: async () => {
-      return await chatService.leaveGroup(roomId);
+  return useMutation<AxiosResponse<{ message: string }>, AxiosError<ApiErrorResponse>, LeaveGroupPayload | void>({
+    mutationFn: async (payload) => {
+      return await chatService.leaveGroup(roomId, payload || undefined);
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+      toast.success(res.data?.message || "Berhasil keluar dari grup");
       if (onSuccessCallback) onSuccessCallback();
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
+  });
+}
+
+export function useTransferGroupOwnershipMutation(roomId: number | string, onSuccessCallback?: () => void) {
+  const queryClient = useQueryClient();
+
+  return useMutation<AxiosResponse<ChatRoomDetail>, AxiosError<ApiErrorResponse>, TransferGroupOwnershipPayload>({
+    mutationFn: async (payload) => {
+      return await chatService.transferGroupOwnership(roomId, payload);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.chatRoomDetail(roomId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+      toast.success("Kepemilikan dipindah");
+      if (onSuccessCallback) onSuccessCallback();
+    },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -198,8 +254,12 @@ export function useSetMemberRoleMutation(roomId: number | string, onSuccessCallb
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chatRoomDetail(roomId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+      toast.success("Peran anggota diperbarui");
       if (onSuccessCallback) onSuccessCallback();
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -210,10 +270,14 @@ export function useDisbandGroupMutation(roomId: number | string, onSuccessCallba
     mutationFn: async () => {
       return await chatService.disbandGroup(roomId);
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+      toast.success(res.data?.message || "Grup dibubarkan");
       if (onSuccessCallback) onSuccessCallback();
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -227,6 +291,9 @@ export function useMarkRoomAsReadMutation(roomId: number | string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -234,6 +301,9 @@ export function useMarkRoomAsDeliveredMutation(roomId: number | string) {
   return useMutation<AxiosResponse<{ message: string }>, AxiosError<ApiErrorResponse>, void>({
     mutationFn: async () => {
       return await chatService.markRoomAsDelivered(roomId);
+    },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
     }
   });
 }
@@ -245,11 +315,15 @@ export function useClearChatMutation(roomId: number | string, onSuccessCallback?
     mutationFn: async () => {
       return await chatService.clearChat(roomId);
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chatMessages(roomId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+      toast.success(res.data?.message || "Obrolan dibersihkan");
       if (onSuccessCallback) onSuccessCallback();
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -260,10 +334,14 @@ export function useTogglePinMutation(roomId: number | string, onSuccessCallback?
     mutationFn: async (isPinned) => {
       return await chatService.togglePin(roomId, isPinned);
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+      toast.success(res.data?.message || "Status pin diperbarui");
       if (onSuccessCallback) onSuccessCallback();
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -274,10 +352,14 @@ export function useMuteRoomMutation(roomId: number | string, onSuccessCallback?:
     mutationFn: async (mutedUntil) => {
       return await chatService.muteRoom(roomId, mutedUntil);
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chats() });
+      toast.success(res.data?.message || "Status bisu diperbarui");
       if (onSuccessCallback) onSuccessCallback();
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -290,8 +372,12 @@ export function useCreateChatFilterMutation(onSuccessCallback?: () => void) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chatFilters() });
+      toast.success("Filter obrolan dibuat");
       if (onSuccessCallback) onSuccessCallback();
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -308,8 +394,12 @@ export function useUpdateChatFilterMutation(onSuccessCallback?: () => void) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chatFilters() });
+      toast.success("Filter obrolan diperbarui");
       if (onSuccessCallback) onSuccessCallback();
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -320,9 +410,13 @@ export function useDeleteChatFilterMutation(onSuccessCallback?: () => void) {
     mutationFn: async (id) => {
       return await chatService.deleteFilter(id);
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.chatFilters() });
+      toast.success(res.data?.message || "Filter obrolan dihapus");
       if (onSuccessCallback) onSuccessCallback();
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }

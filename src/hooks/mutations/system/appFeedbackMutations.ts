@@ -4,6 +4,8 @@ import { appFeedbackService } from "@/services/system/appFeedbackService";
 import { queryKeys } from "@/constants/queryKeys";
 import { ApiErrorResponse, AppFeedback } from "@/types";
 import { CreateAppFeedbackInput, UpdateAppFeedbackStatusInput } from "@/schemas/system/appFeedbackSchema";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useSubmitAppFeedbackMutation(onSuccessCallback?: (data: AppFeedback) => void) {
   const queryClient = useQueryClient();
@@ -18,10 +20,14 @@ export function useSubmitAppFeedbackMutation(onSuccessCallback?: (data: AppFeedb
     },
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.appFeedbacks() });
+      toast.success("Masukan berhasil dikirim");
       if (res.data && onSuccessCallback) {
         onSuccessCallback(res.data);
       }
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -42,9 +48,13 @@ export function useUpdateAppFeedbackStatusMutation(
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.appFeedbacks() });
       queryClient.invalidateQueries({ queryKey: queryKeys.appFeedbackDetail(id) });
+      toast.success("Status masukan berhasil diperbarui");
       if (res.data && onSuccessCallback) {
         onSuccessCallback(res.data);
       }
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }

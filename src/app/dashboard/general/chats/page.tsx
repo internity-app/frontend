@@ -20,6 +20,7 @@ import {
   useMarkRoomAsReadMutation,
 } from "@/hooks/mutations/global/chatMutations";
 import { useChatRealtime } from "@/hooks/useChatRealtime";
+import { useDebounce } from "@/hooks/useDebounce";
 import PermissionGate from "@/components/auth/PermissionGate";
 import ChatRoomList from "./_components/ChatRoomList";
 import ChatRoomHeader from "./_components/ChatRoomHeader";
@@ -80,6 +81,8 @@ export default function ChatsPage() {
   const [isContactInfoModalOpen, setIsContactInfoModalOpen] = useState(false);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [editingMessage, setEditingMessage] = useState<ChatMessage | null>(null);
+  const [searchMessageQuery, setSearchMessageQuery] = useState("");
+  const debouncedSearch = useDebounce(searchMessageQuery, 500);
   const { data: rooms = [], isLoading: isLoadingRooms } = useChatRoomsQuery(
     DEFAULT_PAGE_SIZE,
     !authLoading && !!currentUser
@@ -91,8 +94,8 @@ export default function ChatsPage() {
 
   const { data: rawMessages = [], isLoading: isLoadingMessages } = useChatMessagesQuery(
     activeRoomId,
-    50,
-    isWsActive
+    isWsActive,
+    { per_page: 50, search: debouncedSearch || undefined }
   );
   const activeRoom = useMemo(() => {
     return rooms.find((r) => r.id === activeRoomId) || null;
@@ -120,6 +123,7 @@ export default function ChatsPage() {
     (roomId: number) => {
       setActiveRoomId(roomId);
       setEditingMessage(null);
+      setSearchMessageQuery("");
       if (typeof window !== "undefined" && window.innerWidth < 768) {
         setSidebarOpen(false);
       }
@@ -131,6 +135,7 @@ export default function ChatsPage() {
     setSidebarOpen(true);
     setActiveRoomId(null);
     setEditingMessage(null);
+    setSearchMessageQuery("");
   }, [setSidebarOpen, setActiveRoomId]);
 
   const handleSendMessage = useCallback(
@@ -237,6 +242,8 @@ export default function ChatsPage() {
                   if (activeRoom.type === "group") setIsGroupInfoModalOpen(true);
                   else setIsContactInfoModalOpen(true);
                 }}
+                searchQuery={searchMessageQuery}
+                onSearchChange={setSearchMessageQuery}
               />
 
               
@@ -319,4 +326,8 @@ export default function ChatsPage() {
     </PermissionGate>
   );
 }
+
+
+
+
 

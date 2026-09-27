@@ -7,7 +7,7 @@ export const internshipPeriodsService = {
   },
 
   getInternshipPeriodById: async (id: number | string) => {
-    return await api.get<InternshipPeriod>(`/v1/school/internship-periods/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<InternshipPeriod>(`/v1/school/internship-periods/${id}`);
   },
 
   createInternshipPeriod: async (data: InternshipPeriodPayload) => {

@@ -5,6 +5,8 @@ import { WeeklyValidationFormData } from "@/schemas";
 import { AxiosError, AxiosResponse } from "axios";
 import { ApiErrorResponse } from "@/types";
 import { weeklyApprovalsService } from "@/services/student/weeklyApprovalsService";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useSignWeeklyApprovalMutation() {
   const queryClient = useQueryClient();
@@ -18,6 +20,10 @@ export function useSignWeeklyApprovalMutation() {
       queryClient.invalidateQueries({ queryKey: queryKeys.weeklyApprovals() });
       queryClient.invalidateQueries({ queryKey: queryKeys.weeklyApprovalDetail(variables.id) });
       queryClient.invalidateQueries({ queryKey: queryKeys.validateWeekly() });
+      toast.success("Jurnal mingguan berhasil ditandatangani");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }

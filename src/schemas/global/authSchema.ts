@@ -37,3 +37,15 @@ export type LoginInput = z.infer<typeof loginSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+export interface VerifyOtpInput {
+  email: string;
+  token: string;
+}
+
+export interface ResetPasswordPayload {
+  email: string;
+  reset_token: string;
+  password: string;
+  password_confirmation: string;
+}

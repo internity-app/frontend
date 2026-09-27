@@ -12,6 +12,8 @@ import {
   Bell,
   CheckCheck,
   Settings,
+  Search,
+  X,
 } from "lucide-react";
 import { ChatRoom, User } from "@/types";
 import { getRecipientInfo } from "@/lib/chatUtils";
@@ -31,6 +33,8 @@ interface ChatRoomHeaderProps {
   onToggleMute?: () => void;
   onMarkAsRead?: () => void;
   onOpenInfo?: () => void;
+  searchQuery?: string;
+  onSearchChange?: (query: string) => void;
 }
 
 export default function ChatRoomHeader({
@@ -46,6 +50,8 @@ export default function ChatRoomHeader({
   onToggleMute,
   onMarkAsRead,
   onOpenInfo,
+  searchQuery = "",
+  onSearchChange,
 }: ChatRoomHeaderProps) {
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -135,6 +141,29 @@ export default function ChatRoomHeader({
         </div>
 
         <div className="flex items-center gap-1 shrink-0 text-slate-500" ref={dropdownRef}>
+          {onSearchChange && (
+            <div className="relative hidden sm:flex items-center">
+              <div className="relative">
+                <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                <input
+                  type="text"
+                  placeholder="Cari pesan..."
+                  value={searchQuery}
+                  onChange={(e) => onSearchChange(e.target.value)}
+                  className="w-40 lg:w-56 h-8 pl-8 pr-7 py-1 text-xs bg-slate-100 border-transparent rounded-full focus:bg-white focus:border-teal-internity focus:ring-1 focus:ring-teal-internity transition-all outline-none text-navy-internity"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => onSearchChange("")}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
           <button
             type="button"
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}

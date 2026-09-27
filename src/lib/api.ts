@@ -97,25 +97,7 @@ api.interceptors.response.use(
     const effectiveMethod = (response.config.headers?.["X-HTTP-Method-Override"] as string) || response.config.method || "";
     if (['post', 'put', 'patch', 'delete'].includes(effectiveMethod.toLowerCase())) {
       const url = response.config.url || "";
-      const isRefresh = url.includes('/refresh');
-      const isAuthTransition = url.includes('/login') || url.includes('/logout');
-      const isHeartbeat = url.includes('/heartbeat');
-      const isDeviceToken = url.includes('/device-token');
-      const isChatRead = url.includes('/read') || url.includes('/delivered');
-
-      if (data && data.status === "success" && data.message && !isRefresh && !isAuthTransition && !isHeartbeat && !isDeviceToken && !isChatRead && typeof window !== "undefined") {
-        window.dispatchEvent(
-          new CustomEvent("api-toast", {
-            detail: {
-              title: "Berhasil",
-              message: data.message,
-              type: "success",
-              id: Math.random().toString()
-            }
-          })
-        );
-      }
-
+      
       if (data && data.status === "success" && data.message && typeof window !== "undefined") {
         if (url.includes('/login')) {
           sessionStorage.setItem("login_message", data.message);
@@ -180,13 +162,6 @@ api.interceptors.response.use(
     }
 
     const isLogin = originalRequest?.url?.includes("/login") ?? false;
-    const isRefresh = originalRequest?.url?.includes("/refresh") ?? false;
-    const isGetRequest = originalRequest?.method?.toLowerCase() === "get";
-    const is401 = error.response?.status === 401;
-    const isNetworkError = !error.response;
-    const showToastForGet = Boolean(
-      originalRequest?.headers && originalRequest.headers["x-show-toast-on-error"] === "true"
-    );
 
     const resolved = resolveApiError(error, { isLogin });
 
@@ -195,26 +170,6 @@ api.interceptors.response.use(
       errData.errorMessage = resolved.message;
       if (errData.status === "error") {
         errData.message = resolved.message;
-      }
-    }
-
-    if (resolved.shouldToast && typeof window !== "undefined") {
-      // Sembunyikan toast timeout/network error jika ini adalah request background refresh token (misal saat di halaman utama / landing page)
-      if (isNetworkError && isRefresh) {
-        // do nothing
-      } else if (!is401 || isLogin) {
-        if (!isGetRequest || showToastForGet) {
-          window.dispatchEvent(
-            new CustomEvent("api-toast", {
-              detail: {
-                title: resolved.title,
-                message: resolved.message,
-                type: resolved.type,
-                id: Math.random().toString(),
-              },
-            })
-          );
-        }
       }
     }
 

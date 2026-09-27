@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
 import { AxiosError } from "axios";
 import { classesService } from '@/services';
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateClassMutation() {
   const queryClient = useQueryClient();
@@ -16,7 +18,11 @@ export function useCreateClassMutation() {
       await queryClient.invalidateQueries({ queryKey: queryKeys.classes() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.majors() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.students() });
+      toast.success("Kelas berhasil ditambahkan");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -32,7 +38,11 @@ export function useUpdateClassMutation() {
       await queryClient.invalidateQueries({ queryKey: queryKeys.classDetail(variables.id) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.majors() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.students() });
+      toast.success("Kelas berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -47,7 +57,10 @@ export function useDeleteClassMutation() {
       await queryClient.invalidateQueries({ queryKey: queryKeys.classes() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.majors() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.students() });
+      toast.success("Kelas berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
-

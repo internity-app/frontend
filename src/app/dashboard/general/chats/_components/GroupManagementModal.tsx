@@ -30,6 +30,7 @@ import {
   useLeaveGroupMutation,
   useSetMemberRoleMutation,
   useDisbandGroupMutation,
+  useTransferGroupOwnershipMutation,
 } from "@/hooks/mutations/global/chatMutations";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
@@ -58,6 +59,9 @@ export default function GroupManagementModal({
   const [selectedMemberIds, setSelectedMemberIds] = useState<number[]>([]);
   const [memberSearchTerm, setMemberSearchTerm] = useState("");
   const [contactSearchTerm, setContactSearchTerm] = useState("");
+
+  const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
+  const [selectedNewCreatorId, setSelectedNewCreatorId] = useState<number | "">("");
 
   // Alert Modal state
   const [alertConfig, setAlertConfig] = useState<{
@@ -99,6 +103,7 @@ export default function GroupManagementModal({
   const disbandGroupMutation = useDisbandGroupMutation(roomId || 0, () => {
     onClose();
   });
+  const transferOwnershipMutation = useTransferGroupOwnershipMutation(roomId || 0);
 
   const [prevRoomId, setPrevRoomId] = useState<number | string | null>(null);
 
@@ -389,6 +394,30 @@ export default function GroupManagementModal({
                         {/* Actions per member */}
                         {!isSelf && (
                           <div className="flex items-center gap-1 shrink-0">
+                            {roomDetail.is_creator && (
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  setAlertConfig({
+                                    isOpen: true,
+                                    title: "Transfer Kepemilikan Grup",
+                                    message: `Apakah Anda yakin ingin memindahkan kepemilikan grup ini kepada ${member.full_name}? Anda akan kehilangan hak sebagai Pembuat Grup.`,
+                                    type: "warning",
+                                    confirmText: "Ya, Jadikan Pemilik",
+                                    onConfirm: () =>
+                                      transferOwnershipMutation.mutate({
+                                        new_owner_id: member.id,
+                                      }),
+                                  });
+                                }}
+                                className="text-amber-500 hover:text-amber-600 hover:bg-amber-500/10 text-[10px] px-2 h-7"
+                              >
+                                Jadikan Pemilik
+                              </Button>
+                            )}
+
                             {permissions.can_change_roles && !isCreator && (
                               <Button
                                 type="button"
@@ -602,14 +631,19 @@ export default function GroupManagementModal({
                   variant="danger"
                   size="sm"
                   onClick={() => {
-                    setAlertConfig({
-                      isOpen: true,
-                      title: "Keluar dari Grup",
-                      message: "Apakah Anda yakin ingin keluar dari obrolan grup ini?",
-                      type: "error",
-                      confirmText: "Keluar",
-                      onConfirm: () => leaveGroupMutation.mutate(),
-                    });
+                    if (roomDetail?.is_creator && (roomDetail.members || []).length > 1) {
+                      setIsLeaveModalOpen(true);
+                      setSelectedNewCreatorId("");
+                    } else {
+                      setAlertConfig({
+                        isOpen: true,
+                        title: "Keluar dari Grup",
+                        message: "Apakah Anda yakin ingin keluar dari obrolan grup ini?",
+                        type: "error",
+                        confirmText: "Keluar",
+                        onConfirm: () => leaveGroupMutation.mutate(undefined),
+                      });
+                    }
                   }}
                   className="text-xs flex items-center gap-1.5"
                   disabled={leaveGroupMutation.isPending}
@@ -662,6 +696,68 @@ export default function GroupManagementModal({
         confirmText={alertConfig.confirmText}
         cancelText="Batal"
       />
+
+      {/* Leave Group (Creator) Modal */}
+      <Modal
+        isOpen={isLeaveModalOpen}
+        onClose={() => setIsLeaveModalOpen(false)}
+        title="Tunjuk Pemilik Baru & Keluar"
+        size="sm"
+      >
+        <div className="space-y-4 pt-2">
+          <p className="text-xs text-slate-600">
+            Sebagai pembuat grup, Anda harus menunjuk pembuat baru sebelum meninggalkan grup.
+          </p>
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-navy-internity">
+              Pilih Pembuat Baru
+            </label>
+            <select
+              value={selectedNewCreatorId}
+              onChange={(e) => setSelectedNewCreatorId(Number(e.target.value))}
+              className="w-full text-xs p-2 border border-slate-300 rounded focus:outline-none focus:border-teal-internity"
+            >
+              <option value="" disabled>-- Pilih Anggota --</option>
+              {(roomDetail?.members || [])
+                .filter((m) => m.id !== currentUser?.id)
+                .map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.full_name}
+                  </option>
+                ))}
+            </select>
+          </div>
+          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setIsLeaveModalOpen(false)}
+            >
+              Batal
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              disabled={!selectedNewCreatorId || leaveGroupMutation.isPending}
+              isLoading={leaveGroupMutation.isPending}
+              onClick={() => {
+                leaveGroupMutation.mutate(
+                  { new_creator_id: Number(selectedNewCreatorId) },
+                  {
+                    onSuccess: () => {
+                      setIsLeaveModalOpen(false);
+                    }
+                  }
+                );
+              }}
+            >
+              Tunjuk & Keluar
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </>
   );
 }

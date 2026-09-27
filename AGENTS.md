@@ -171,7 +171,7 @@ Proyek ini menargetkan **production ready**. Semua modul **HARUS 100% seragam** 
 - Wajib `useMutation` dengan generic eksplisit `<ResponseType, ErrorType, PayloadType>`, payload type dari `@/types`, tanpa `any`.
 - Wajib `queryClient.invalidateQueries({ queryKey: [...] })` ke query key modul sendiri SETELAH sukses, DAN ke query key modul lain yang datanya ikut berubah (mis. update role → invalidate query users juga).
 - Tombol submit/hapus wajib `isLoading={mutation.isPending}` dan `disabled` saat pending.
-- `onSuccess`: tutup modal (kalau ada), reset form, invalidate cache terkait. `onError`: **jangan** panggil `toast.error()` manual dobel di `catch(err)` komponen — error sudah ditangani terpusat oleh `queryClient.ts` & Axios interceptor. `toast.success()`/`toast.info()` boleh untuk feedback custom.
+- `onSuccess`: tutup modal (kalau ada), reset form, invalidate cache terkait, dan wajib panggil `toast.success()`. `onError`: wajib panggil `toast.error(getErrorMessage(err))` secara manual karena error tidak lagi ditangani oleh Axios interceptor global.
 - Proses async panjang (bulk import, generate dokumen, job polling): toast sukses/gagal hanya muncul saat proses benar-benar selesai dari hasil polling status, bukan saat request awal diterima server.
 
 ### E. Paginasi & Search Debounce

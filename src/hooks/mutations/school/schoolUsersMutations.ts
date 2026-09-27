@@ -4,6 +4,8 @@ import { usersService } from "@/services";
 import { AxiosResponse, AxiosError } from "axios";
 import { ApiErrorResponse, User } from "@/types";
 import { UserAccountInput } from "@/schemas/system/userSchema";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateSchoolUserMutation() {
   const queryClient = useQueryClient();
@@ -15,7 +17,11 @@ export function useCreateSchoolUserMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schoolUsers() });
       queryClient.invalidateQueries({ queryKey: queryKeys.users() });
+      toast.success("Pengguna sekolah berhasil ditambahkan");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -30,7 +36,11 @@ export function useUpdateSchoolUserMutation() {
       queryClient.invalidateQueries({ queryKey: queryKeys.schoolUsers() });
       queryClient.invalidateQueries({ queryKey: queryKeys.users() });
       queryClient.invalidateQueries({ queryKey: queryKeys.schoolUserDetail(Number(variables.id)) });
+      toast.success("Data pengguna sekolah berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -44,6 +54,10 @@ export function useDeleteSchoolUserMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schoolUsers() });
       queryClient.invalidateQueries({ queryKey: queryKeys.users() });
+      toast.success("Pengguna sekolah berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }

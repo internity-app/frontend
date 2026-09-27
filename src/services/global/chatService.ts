@@ -22,7 +22,7 @@ export const chatService = {
     return await api.get<ChatRoomDetail>(`/v1/chats/rooms/${roomId}`);
   },
 
-  getRoomMessages: async (roomId: number | string, params?: QueryParams) => {
+  getRoomMessages: async (roomId: number | string, params?: QueryParams & { before_id?: number | null; start_date?: string; end_date?: string; }) => {
     return await api.get<ChatMessagesResponse>(`/v1/chats/rooms/${roomId}/messages`, {
       params,
     });
@@ -64,8 +64,12 @@ export const chatService = {
     return await api.delete<ChatRoomDetail>(`/v1/chats/rooms/${roomId}/members/${memberId}`);
   },
 
-  leaveGroup: async (roomId: number | string) => {
-    return await api.post<{ message: string }>(`/v1/chats/rooms/${roomId}/leave`);
+  leaveGroup: async (roomId: number | string, data?: { new_creator_id?: number }) => {
+    return await api.post<{ message: string }>(`/v1/chats/rooms/${roomId}/leave`, data);
+  },
+
+  transferGroupOwnership: async (roomId: number | string, data: { new_owner_id: number }) => {
+    return await api.post<ChatRoomDetail>(`/v1/chats/rooms/${roomId}/transfer-ownership`, data);
   },
 
   setMemberRole: async (roomId: number | string, memberId: number | string, isAdmin: boolean) => {

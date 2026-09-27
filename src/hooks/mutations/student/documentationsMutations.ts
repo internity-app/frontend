@@ -3,6 +3,8 @@ import { documentationsService } from "@/services/student/documentationsService"
 import { queryKeys } from "@/constants/queryKeys";
 import { ApiErrorResponse, Documentation } from "@/types";
 import { AxiosError } from "axios";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateDocumentationMutation() {
   const queryClient = useQueryClient();
@@ -14,7 +16,11 @@ export function useCreateDocumentationMutation() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.documentations() });
+      toast.success("Dokumentasi berhasil diunggah");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -29,7 +35,11 @@ export function useUpdateDocumentationMutation() {
     onSuccess: async (_, variables) => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.documentations() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.documentationDetail(variables.id) });
+      toast.success("Dokumentasi berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -43,6 +53,10 @@ export function useDeleteDocumentationMutation() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.documentations() });
+      toast.success("Dokumentasi berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }

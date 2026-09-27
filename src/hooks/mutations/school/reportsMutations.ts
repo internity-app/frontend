@@ -7,6 +7,9 @@ import { queryKeys } from "@/constants/queryKeys";
 import { AxiosError } from "axios";
 import { DailyReportFormData, JournalValidationFormData } from "@/schemas/student/journalSchema";
 import { dailyReportsService } from "@/services";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
+
 export function useExportAttendanceReportMutation() {
   return useMutation<void, AxiosError<ApiErrorResponse>, QueryParams>({
     mutationFn: async (params) => {
@@ -14,6 +17,9 @@ export function useExportAttendanceReportMutation() {
         triggerExport: () => reportsService.exportAttendanceReport(params),
       });
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -26,6 +32,9 @@ export function useExportAssessmentsReportMutation() {
         successMessage: `Berkas rekap nilai (${format.toUpperCase()}) berhasil diekspor.`,
       });
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -38,9 +47,7 @@ export function useExportStudentSummaryMutation() {
       });
     },
     onError: (error) => {
-      import("@/lib/toast").then(({ toast }) => {
-        toast.error(error.message || "Gagal memulai ekspor rapor siswa.");
-      });
+      toast.error(getErrorMessage(error));
     },
   });
 }
@@ -55,6 +62,9 @@ export function useExportFeedbacksReportMutation() {
         successMessage: `Berkas rekap feedback (${format.toUpperCase()}) berhasil diunduh.`,
       });
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -65,7 +75,11 @@ export function useCreateDailyReportMutation() {
     mutationFn: (data) => dailyReportsService.createDailyReport(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.dailyReports() });
+      toast.success("Jurnal berhasil dibuat");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -77,7 +91,11 @@ export function useUpdateDailyReportMutation(id: number | string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.dailyReports() });
       queryClient.invalidateQueries({ queryKey: queryKeys.dailyReportDetail(id) });
+      toast.success("Jurnal berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -88,7 +106,11 @@ export function useDeleteDailyReportMutation() {
     mutationFn: (id) => dailyReportsService.deleteDailyReport(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.dailyReports() });
+      toast.success("Jurnal berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -105,7 +127,11 @@ export function useValidateDailyReportMutation() {
       if (variables?.id) {
         queryClient.invalidateQueries({ queryKey: queryKeys.dailyReportDetail(variables.id) });
       }
+      toast.success("Jurnal berhasil divalidasi");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -116,6 +142,9 @@ export function useExportJournalReportMutation() {
         triggerExport: () => reportsService.exportJournalReport(params),
       });
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -128,13 +157,7 @@ export function useExportDocumentationsMutation() {
       });
     },
     onError: (error) => {
-      import("@/lib/toast").then(({ toast }) => {
-        toast.error(error.message || "Gagal memulai ekspor dokumentasi.");
-      });
+      toast.error(getErrorMessage(error));
     },
   });
 }
-
-
-
-

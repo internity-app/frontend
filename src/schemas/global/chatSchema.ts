@@ -83,3 +83,13 @@ export const sendMessageSchema = z.object({
   attachment: z.instanceof(File).optional(),
 });
 export type SendMessagePayload = z.infer<typeof sendMessageSchema>;
+
+export const transferGroupOwnershipSchema = z.object({
+  new_owner_id: z.number().positive("Pilih anggota yang valid"),
+});
+export type TransferGroupOwnershipPayload = z.infer<typeof transferGroupOwnershipSchema>;
+
+export const leaveGroupSchema = z.object({
+  new_creator_id: z.number().positive().optional(),
+});
+export type LeaveGroupPayload = z.infer<typeof leaveGroupSchema>;

@@ -1,5 +1,5 @@
-import { SendMessagePayload } from "@/schemas/global/chatSchema";
-
+import { SendMessagePayload, TransferGroupOwnershipPayload as TransferPayload, LeaveGroupPayload as LeavePayload } from "@/schemas/global/chatSchema";
+import { QueryParams } from "@/types/system/common";
 export interface ChatMember {
   id: number;
   full_name: string;
@@ -181,4 +181,13 @@ export interface RoomUpdatedEvent {
   action: string;
   data: Record<string, unknown>;
   updated_at: string;
+}
+
+export type TransferGroupOwnershipPayload = TransferPayload;
+export type LeaveGroupPayload = LeavePayload;
+
+export interface GetChatMessagesParams extends QueryParams {
+  before_id?: number | null;
+  start_date?: string;
+  end_date?: string;
 }

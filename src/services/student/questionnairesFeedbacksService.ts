@@ -7,7 +7,7 @@ export const questionnairesFeedbacksService = {
   },
 
   getStudentQuestionnaireDetail: async (id: number | string, params?: QueryParams) => {
-    return await api.get<CompanyQuestionnaire>(`/v1/student/questionnaire-responses/${id}`, { params, headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<CompanyQuestionnaire>(`/v1/student/questionnaire-responses/${id}`, { params });
   },
 
   submitStudentQuestionnaire: async (data: SubmitQuestionnairePayload) => {

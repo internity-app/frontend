@@ -6,7 +6,7 @@ export const assessmentTemplatesService = {
     return await api.get<{ data: CompanyAssessmentTemplate[]; meta?: PaginatedMeta }>("/v1/company/assessment-templates", { params });
   },
   getCompanyTemplateById: async (id: number | string) => {
-    return await api.get<CompanyAssessmentTemplate>(`/v1/company/assessment-templates/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<CompanyAssessmentTemplate>(`/v1/company/assessment-templates/${id}`);
   },
   createCompanyTemplate: async (data: CompanyAssessmentTemplatePayload) => {
     return await api.post<CompanyAssessmentTemplate>("/v1/company/assessment-templates", data);

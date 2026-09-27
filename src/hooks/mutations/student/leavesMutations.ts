@@ -4,6 +4,8 @@ import { queryKeys } from "@/constants/queryKeys";
 import { AxiosResponse, AxiosError } from "axios";
 import { ApiErrorResponse, Leave } from "@/types";
 import { LeaveFormData, VerifyLeaveInput } from "@/schemas/student/leaveSchema";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateLeaveMutation() {
   const queryClient = useQueryClient();
@@ -11,7 +13,11 @@ export function useCreateLeaveMutation() {
     mutationFn: (data: FormData | LeaveFormData) => leavesService.createLeave(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.leaves() });
+      toast.success("Izin berhasil diajukan");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -22,7 +28,11 @@ export function useUpdateLeaveMutation() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.leaves() });
       queryClient.invalidateQueries({ queryKey: queryKeys.leaveDetail(variables.id) });
+      toast.success("Izin berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -32,7 +42,11 @@ export function useDeleteLeaveMutation() {
     mutationFn: (id: number | string) => leavesService.deleteLeave(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.leaves() });
+      toast.success("Izin berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -43,6 +57,10 @@ export function useVerifyLeaveMutation() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.leaves() });
       queryClient.invalidateQueries({ queryKey: queryKeys.leaveDetail(variables.id) });
+      toast.success("Izin berhasil diverifikasi");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }

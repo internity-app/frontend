@@ -7,7 +7,7 @@ export const majorsService = {
   },
 
   getMajorById: async (id: number | string) => {
-    return await api.get<Major>(`/v1/school/majors/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<Major>(`/v1/school/majors/${id}`);
   },
 
   createMajor: async (data: MajorPayload) => {

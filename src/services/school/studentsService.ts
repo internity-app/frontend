@@ -7,7 +7,7 @@ export const studentsService = {
   },
 
   getStudentById: async (id: number | string) => {
-    return await api.get<Student>(`/v1/school/students/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<Student>(`/v1/school/students/${id}`);
   },
 
   createStudent: async (data: StudentPayload) => {

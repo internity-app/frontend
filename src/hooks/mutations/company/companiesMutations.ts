@@ -4,6 +4,8 @@ import { queryKeys } from "@/constants/queryKeys";
 import { AxiosResponse, AxiosError } from "axios";
 import { ApiErrorResponse, Company } from "@/types";
 import { CreateSchoolCompanyInput, UpdateSchoolCompanyInput } from "@/schemas/company/companySchema";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateCompanyMutation() {
   const queryClient = useQueryClient();
@@ -11,7 +13,11 @@ export function useCreateCompanyMutation() {
     mutationFn: (data: CreateSchoolCompanyInput) => companiesService.createSchoolCompany(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
+      toast.success("Perusahaan berhasil ditambahkan");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -22,7 +28,11 @@ export function useUpdateCompanyMutation() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
       queryClient.invalidateQueries({ queryKey: queryKeys.companyDetail(variables.id) });
+      toast.success("Perusahaan berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -32,7 +42,10 @@ export function useDeleteCompanyMutation() {
     mutationFn: (id: number | string) => companiesService.deleteSchoolCompany(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companies() });
+      toast.success("Perusahaan berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
-

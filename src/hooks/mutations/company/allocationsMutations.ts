@@ -5,6 +5,8 @@ import { ApiErrorResponse, InternshipPlacement } from "@/types";
 
 import { allocationsService } from "@/services/company/allocationsService";
 import { PlacementInput } from "@/schemas/school/placementSchema";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useUpdateCompanyAllocationMutation() {
   const queryClient = useQueryClient();
@@ -21,7 +23,10 @@ export function useUpdateCompanyAllocationMutation() {
       queryClient.invalidateQueries({ queryKey: queryKeys.placementDetail(variables.id) });
       queryClient.invalidateQueries({ queryKey: queryKeys.supervisors() });
       queryClient.invalidateQueries({ queryKey: queryKeys.staffs() });
+      toast.success("Penugasan berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
-

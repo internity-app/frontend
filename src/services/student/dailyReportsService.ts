@@ -8,7 +8,7 @@ export const dailyReportsService = {
   },
 
   getDailyReportDetail: async (id: number | string) => {
-    return await api.get<DailyReport>(`/v1/student/daily-reports/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<DailyReport>(`/v1/student/daily-reports/${id}`);
   },
 
   validateDailyReport: async (id: number | string, data: JournalValidationFormData) => {

@@ -3,6 +3,8 @@ import { questionnairesService } from "@/services/company/questionnairesService"
 import { queryKeys } from "@/constants/queryKeys";
 import { QuestionnairePayload, ApiErrorResponse, CompanyQuestionnaire } from "@/types";
 import { AxiosError, AxiosResponse } from "axios";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/utils";
 
 export function useCreateCompanyQuestionnaireMutation() {
   const queryClient = useQueryClient();
@@ -13,7 +15,11 @@ export function useCreateCompanyQuestionnaireMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companyQuestionnaires() });
+      toast.success("Kuesioner berhasil dibuat");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -27,7 +33,11 @@ export function useUpdateCompanyQuestionnaireMutation() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companyQuestionnaires() });
       queryClient.invalidateQueries({ queryKey: queryKeys.companyQuestionnaireDetail(variables.id) });
+      toast.success("Kuesioner berhasil diperbarui");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
 
@@ -40,7 +50,10 @@ export function useDeleteCompanyQuestionnaireMutation() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companyQuestionnaires() });
+      toast.success("Kuesioner berhasil dihapus");
     },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
   });
 }
-

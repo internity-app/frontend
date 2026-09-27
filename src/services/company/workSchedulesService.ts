@@ -7,7 +7,7 @@ export const workSchedulesService = {
     return await api.get<{ data: WorkSchedule[]; meta?: PaginatedMeta }>("/v1/company/work-schedules", { params });
   },
   getShiftsById: async (id: number | string) => {
-    return await api.get<WorkSchedule>(`/v1/company/work-schedules/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<WorkSchedule>(`/v1/company/work-schedules/${id}`);
   },
   createShift: async (data: CompanyShiftInput) => {
     return await api.post<WorkSchedule>("/v1/company/work-schedules", data);
@@ -22,7 +22,7 @@ export const workSchedulesService = {
     return await api.get<{ data: BranchOverride[]; meta?: PaginatedMeta }>("/v1/company/branch-calendar-overrides", { params });
   },
   getBranchCalendarOverrideById: async (id: number | string) => {
-    return await api.get<BranchOverride>(`/v1/company/branch-calendar-overrides/${id}`, { headers: { "X-Show-Toast-On-Error": "true" } });
+    return await api.get<BranchOverride>(`/v1/company/branch-calendar-overrides/${id}`);
   },
   createBranchCalendarOverride: async (data: BranchCalendarOverrideInput) => {
     return await api.post<BranchOverride>("/v1/company/branch-calendar-overrides", data);

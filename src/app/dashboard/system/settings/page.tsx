@@ -365,11 +365,11 @@ export default function PengaturanPage() {
                   variant="teal-internity"
                   disabled={updateProfileMutation.isPending}
                   isLoading={updateProfileMutation.isPending}
-                  className="flex items-center gap-1.5 cursor-pointer"
+                  className="cursor-pointer"
                 >
-                  <Save size={14} />
-                  Simpan Profil
-                </Button>
+  <Save size={14} />
+  Simpan Profil
+</Button>
               </div>
             </form>
           </div>
@@ -495,10 +495,11 @@ export default function PengaturanPage() {
                       variant="teal-internity" 
                       onClick={handleUploadSignatureFile}
                       isLoading={uploadSignatureMutation.isPending}
-                      className="gap-2 cursor-pointer shadow-sm"
+                      className="cursor-pointer shadow-sm"
                     >
-                       <Save size={16} /> Simpan Tanda Tangan
-                    </Button>
+  <Save size={14} />
+  Simpan Tanda Tangan
+</Button>
                   </div>
                 )}
               </div>

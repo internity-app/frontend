@@ -171,12 +171,12 @@ export default function CreateGuardianPage() {
             </div>
 
             <div className="flex justify-end gap-3 border-t border-slate-200 pt-5">
-              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/school/guardians")} disabled={createGuardianMutation.isPending}>
+              <Button type="button" variant="outline" onClick={() => router.push("/dashboard/school/guardians")} disabled={createGuardianMutation.isPending}>
                 Batal
               </Button>
               <PermissionGate canAccess={canCreate}>
                 <Button type="submit" variant="teal-internity" isLoading={createGuardianMutation.isPending} className="gap-2 cursor-pointer">
-                  <Save size={16} />
+                  <Save size={14} />
                   Simpan Wali Murid
                 </Button>
               </PermissionGate>

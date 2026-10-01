@@ -2,22 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import {
-  Users,
-  UserPlus,
-  Shield,
-  ShieldAlert,
-  UserMinus,
-  LogOut,
-  Trash2,
-  Edit2,
-  Camera,
-  Search,
-  Check,
-  RefreshCw,
-  Image as ImageIcon,
-} from "lucide-react";
-import { User } from "@/types";
+import { Users, UserPlus, Shield, ShieldAlert, UserMinus, LogOut, Trash2, Edit2, Camera, Search, Check, RefreshCw, Image as ImageIcon, Save } from "lucide-react";
+import { User, ChatMember } from "@/types";
 import {
   useChatRoomDetailQuery,
   useChatContactsQuery,
@@ -123,12 +109,16 @@ export default function GroupManagementModal({
       }
     };
   }, [avatarPreview]);
+  // Safely get members array since backend might return an object when filtered
+  const membersArray: ChatMember[] = roomDetail?.members 
+    ? (Array.isArray(roomDetail.members) ? roomDetail.members : Object.values(roomDetail.members)) 
+    : [];
 
   // Filter existing members
-  const existingMemberIds = (roomDetail?.members || []).map((m) => m.id);
+  const existingMemberIds = membersArray.map((m) => m.id);
   const availableContacts = contacts.filter((c) => !existingMemberIds.includes(c.id));
 
-  const filteredMembers = (roomDetail?.members || []).filter((m) => {
+  const filteredMembers = membersArray.filter((m) => {
     if (!memberSearchTerm.trim()) return true;
     const term = memberSearchTerm.toLowerCase();
     return (
@@ -219,7 +209,7 @@ export default function GroupManagementModal({
                   {roomDetail.name || "Grup Percakapan"}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  {roomDetail.members_count || roomDetail.members?.length || 0} Anggota Dibuat oleh{" "}
+                  {roomDetail.members_count || membersArray.length || 0} Anggota Dibuat oleh{" "}
                   <span className="font-semibold text-navy-internity">{roomDetail.creator_name || "Admin"}</span>
                 </p>
               </div>
@@ -237,7 +227,7 @@ export default function GroupManagementModal({
                 }`}
               >
                 <Users size={14} />
-                <span>Anggota ({roomDetail.members?.length || 0})</span>
+                <span>Anggota ({membersArray.length})</span>
               </button>
 
               {permissions.can_add_members && (
@@ -552,13 +542,13 @@ export default function GroupManagementModal({
                   <Button
                     type="button"
                     variant="teal-internity"
-                    size="sm"
+                    
                     onClick={handleAddMembers}
                     disabled={selectedMemberIds.length === 0 || addMembersMutation.isPending}
                     isLoading={addMembersMutation.isPending}
                   >
-                    Tambahkan ke Grup
-                  </Button>
+                  <Save size={14} /> Tambahkan ke Grup
+                </Button>
                 </div>
               </div>
             )}
@@ -611,12 +601,12 @@ export default function GroupManagementModal({
                   <Button
                     type="submit"
                     variant="teal-internity"
-                    size="sm"
+                    
                     disabled={!groupName.trim() || updateGroupMutation.isPending}
                     isLoading={updateGroupMutation.isPending}
                   >
-                    Simpan Perubahan
-                  </Button>
+                  <Save size={14} /> Simpan Perubahan
+                </Button>
                 </div>
               </form>
             )}
@@ -629,7 +619,7 @@ export default function GroupManagementModal({
                   variant="danger"
                   size="sm"
                   onClick={() => {
-                    if (roomDetail?.is_creator && (roomDetail.members || []).length > 1) {
+                    if (roomDetail?.is_creator && membersArray.length > 1) {
                       setIsLeaveModalOpen(true);
                       setSelectedNewCreatorId("");
                     } else {
@@ -716,7 +706,7 @@ export default function GroupManagementModal({
               className="w-full text-xs p-2 border border-slate-300 rounded focus:outline-none focus:border-teal-internity"
             >
               <option value="" disabled>-- Pilih Anggota --</option>
-              {(roomDetail?.members || [])
+              {membersArray
                 .filter((m) => m.id !== currentUser?.id)
                 .map((m) => (
                   <option key={m.id} value={m.id}>
@@ -729,7 +719,7 @@ export default function GroupManagementModal({
             <Button
               type="button"
               variant="outline"
-              size="sm"
+              
               onClick={() => setIsLeaveModalOpen(false)}
             >
               Batal

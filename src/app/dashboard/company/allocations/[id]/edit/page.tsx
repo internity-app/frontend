@@ -270,9 +270,9 @@ export default function EditAllocationPage({ params }: { params: Promise<{ id: s
                   className="flex items-center gap-1.5 cursor-pointer"
                   isLoading={updateAllocationMutation.isPending}
                 >
-                  <Save size={14} />
-                  Simpan Alokasi
-                </Button>
+                <Save size={14} />
+                Simpan Alokasi
+              </Button>
               </div>
             </div>
           </form>

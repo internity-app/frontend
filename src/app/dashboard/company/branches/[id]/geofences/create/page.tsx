@@ -161,7 +161,7 @@ export default function CreateGeofencePage({ params }: { params: Promise<{ id: s
                 isLoading={isSubmitting || createMutation.isPending}
                 className="flex items-center gap-2"
               >
-                <Save size={16} />
+                <Save size={14} />
                 Simpan Geofence
               </Button>
             </div>

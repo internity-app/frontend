@@ -257,9 +257,9 @@ export default function EditCompanyBranchPage({ params }: { params: Promise<{ id
                   className="flex items-center gap-1.5 cursor-pointer"
                   isLoading={updateBranchMutation.isPending}
                 >
-                  <Save size={14} />
-                  Simpan Perubahan
-                </Button>
+                <Save size={14} />
+                Simpan Perubahan
+              </Button>
               </div>
             </div>
           </form>

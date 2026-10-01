@@ -10,7 +10,7 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Checkbox from "@/components/ui/Checkbox";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { Users, Save, X, ShieldAlert, UserCheck, RefreshCw, UserPlus } from "lucide-react";
+import { Users, Save,  ShieldAlert, UserCheck, RefreshCw, UserPlus } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { CompanySupervisor } from "@/types";
 import { useCompanyBranchesQuery } from "@/hooks/queries/company/branchesQueries";
@@ -281,18 +281,14 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
                 onClick={() => router.push(`/dashboard/company/staffs${companyId ? `?company_id=${companyId}` : ""}`)}
                 disabled={updateStaffMutation.isPending}
-                className="flex items-center gap-1.5 cursor-pointer"
               >
-                <X size={14} />
                 Batal
               </Button>
               <Button
                 type="submit"
                 variant="teal-internity"
-                size="sm"
                 isLoading={updateStaffMutation.isPending}
                 className="flex items-center gap-1.5 shadow-sm cursor-pointer"
               >

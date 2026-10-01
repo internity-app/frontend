@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Users, User as UserIcon, CheckSquare, Square, Loader2 } from "lucide-react";
+import { Users, User as UserIcon, CheckSquare, Square, Loader2, Save } from "lucide-react";
 import { User } from "@/types";
 import { useChatContactsQuery } from "@/hooks/queries/global/chatQueries";
 import {
@@ -274,7 +274,7 @@ export default function CreateChatModal({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                
                 onClick={handleClose}
               >
                 Batal
@@ -282,12 +282,11 @@ export default function CreateChatModal({
               <Button
                 type="submit"
                 variant="teal-internity"
-                size="sm"
                 isLoading={createGroupMutation.isPending}
                 disabled={createGroupMutation.isPending}
               >
-                Buat Grup
-              </Button>
+                  <Save size={14} /> Buat Grup
+                </Button>
             </div>
           </form>
         )}

@@ -14,7 +14,7 @@ import AsyncSelect from "@/components/ui/AsyncSelect";
 import Checkbox from "@/components/ui/Checkbox";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { QUESTION_TYPE_OPTIONS } from "@/constants";
-import { HelpCircle, Plus, Trash2, FileText } from "lucide-react";
+import { Save, HelpCircle, Plus, Trash2, FileText } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useCompanyOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
 import { useCreateCompanyQuestionnaireMutation } from "@/hooks/mutations/company/questionnairesMutations";
@@ -303,8 +303,9 @@ export default function CreateCompanyQuestionnairePage() {
               Batal
             </Button>
             <Button type="submit" variant="teal-internity" isLoading={createQuestionnaireMutation.isPending}>
-              Simpan Kuesioner Industri
-            </Button>
+                <Save size={14} />
+                Simpan Kuesioner Industri
+              </Button>
           </div>
         </form>
       </div>

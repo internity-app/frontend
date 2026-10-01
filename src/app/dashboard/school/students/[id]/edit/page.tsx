@@ -275,12 +275,12 @@ export default function EditStudentPage({ params }: { params: Promise<{ id: stri
             </div>
 
             <div className="flex justify-end gap-3 border-t border-slate-200 pt-5">
-              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/school/students")} disabled={updateStudentMutation.isPending}>
+              <Button type="button" variant="outline" onClick={() => router.push("/dashboard/school/students")} disabled={updateStudentMutation.isPending}>
                 Batal
               </Button>
               <PermissionGate canAccess={canUpdate}>
                 <Button type="submit" variant="teal-internity" isLoading={updateStudentMutation.isPending} className="gap-2 cursor-pointer">
-                  <Save size={16} />
+                  <Save size={14} />
                   Perbarui Data Siswa
                 </Button>
               </PermissionGate>

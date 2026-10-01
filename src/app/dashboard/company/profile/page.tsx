@@ -234,13 +234,12 @@ export default function CompanyProfilePage() {
                     <Button
                       type="submit"
                       variant="teal-internity"
-                      size="sm"
                       isLoading={updateCompanyMutation.isPending}
                       className="flex items-center gap-1.5 cursor-pointer shadow-sm"
                     >
-                      <Save size={14} />
-                      Simpan Perubahan
-                    </Button>
+                <Save size={14} />
+                Simpan Perubahan
+              </Button>
                   </PermissionGate>
                 </div>
               </form>

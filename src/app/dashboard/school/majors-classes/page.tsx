@@ -17,7 +17,7 @@ import { MajorsTable, ClassesTable } from "./_components/MajorsClassesTables";
 import { Major, ClassModel, QueryParams } from "@/types";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
 import { TablePagination } from "@/components/ui/Table";
-import { BookOpen, Layers, GraduationCap, PlusCircle } from "lucide-react";
+import { BookOpen, Layers, GraduationCap,  Save } from "lucide-react";
 import { useMajorsQuery } from '@/hooks/queries/school/majorsQueries';
 import { useClassesQuery } from '@/hooks/queries/school/classesQueries';
 import { useDeleteMajorMutation } from '@/hooks/mutations/school/majorsMutations';
@@ -202,11 +202,10 @@ export default function MajorClassPage() {
                 <PermissionGate canAccess={canCreate}>
                   <Button
                     variant="teal-internity"
-                    size="md"
                     onClick={handleOpenMajorCreate}
                     className="flex items-center gap-1.5 shrink-0 cursor-pointer"
                   >
-                    <PlusCircle size={13} />
+                    <Save size={14} />
                     Tambah Jurusan
                   </Button>
                 </PermissionGate>
@@ -257,12 +256,11 @@ export default function MajorClassPage() {
                 <PermissionGate canAccess={canCreate && selectedMajorId !== null}>
                   <Button
                     variant="teal-internity"
-                    size="md"
                     disabled={selectedMajorId === null}
                     onClick={() => router.push("/dashboard/school/majors-classes/class/create")}
                     className="flex items-center gap-1.5 shrink-0 cursor-pointer"
                   >
-                    <PlusCircle size={13} />
+                    <Save size={14} />
                     Tambah Kelas
                   </Button>
                 </PermissionGate>
@@ -310,3 +308,4 @@ export default function MajorClassPage() {
     </PermissionGate>
   );
 }
+

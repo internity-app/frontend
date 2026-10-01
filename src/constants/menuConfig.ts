@@ -142,12 +142,12 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
       {
         name: "Validasi Kehadiran",
         href: "/dashboard/general/attendances",
-        show: (isSA, _, checkPerm) => isSA || checkPerm("validate-attendances:read"),
+        show: (isSA, _, checkPerm) => isSA || checkPerm("attendances:read"),
       },
       {
         name: "Validasi Jurnal PKL",
         href: "/dashboard/general/journals",
-        show: (isSA, _, checkPerm) => isSA || checkPerm("validate-daily-reports:read"),
+        show: (isSA, _, checkPerm) => isSA || checkPerm("daily-reports:read"),
       },
       {
         name: "Persetujuan Mingguan",

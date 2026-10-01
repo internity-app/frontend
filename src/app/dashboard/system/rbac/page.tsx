@@ -5,7 +5,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
-import { Shield, Plus } from "lucide-react";
+import { Shield,  Save } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { RbacTableComponent } from "./_components/RbacTableComponent";
 import { RoleAdmin, ApiErrorResponse } from "@/types";
@@ -74,11 +74,10 @@ export default function RbacPage() {
             <PermissionGate canAccess={canCreate}>
               <Button
                 variant="teal-internity"
-                size="md"
                 onClick={() => router.push("/dashboard/system/rbac/create")}
-                className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm"
+                className="shrink-0 self-start sm:self-auto shadow-sm"
               >
-                <Plus size={14} />
+                <Save size={14} />
                 Tambah Peran Baru
               </Button>
             </PermissionGate>
@@ -102,3 +101,4 @@ export default function RbacPage() {
     </PermissionGate>
   );
 }
+

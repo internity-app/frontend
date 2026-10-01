@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { Send, Loader2, User as UserIcon, Building2, FileText, CheckCircle2 } from "lucide-react";
+import {  Loader2, User as UserIcon, Building2, FileText, CheckCircle2, Save } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { fillFeedbackFormSchema, FillFeedbackFormInput } from "@/schemas";
@@ -232,16 +232,9 @@ export default function FillSupervisorFeedbackDetailPage() {
               {activeFeedback?.is_submitted ? "Kembali" : "Batal"}
             </Button>
             {!activeFeedback?.is_submitted && (
-              <Button type="submit" disabled={createMutation.isPending || !selectedPlacementId} isLoading={createMutation.isPending}>
-                {createMutation.isPending ? (
-                  <>
-                    <Loader2 size={16} className="animate-spin" /> Mengirim...
-                  </>
-                ) : (
-                  <>
-                    <Send size={16} /> Kirim Feedback
-                  </>
-                )}
+              <Button variant="teal-internity" type="submit" disabled={createMutation.isPending || !selectedPlacementId} isLoading={createMutation.isPending}>
+                  <Save size={14} />
+                  Kirim Feedback
               </Button>
             )}
           </div>

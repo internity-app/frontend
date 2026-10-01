@@ -143,7 +143,7 @@ export default function CreateClassPage() {
             <div className="flex items-center justify-end gap-3 pt-6 border-t border-slate-200">
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 onClick={() => router.push("/dashboard/school/majors-classes")}
                 disabled={createClassMutation.isPending}
               >

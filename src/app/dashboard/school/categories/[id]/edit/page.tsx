@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { Tag, Save, X, RefreshCw } from "lucide-react";
+import { Tag, Save,  RefreshCw } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { categoryFormSchema, CategoryFormInput } from "@/schemas";
@@ -103,8 +103,8 @@ export default function EditCategoryPage() {
             />
 
             <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
-              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/school/categories")} disabled={updateCategoryMutation.isPending}>
-                <X size={14} />
+              <Button type="button" variant="outline" onClick={() => router.push("/dashboard/school/categories")} disabled={updateCategoryMutation.isPending}>
+                
                 Batal
               </Button>
               <PermissionGate canAccess={canUpdate}>

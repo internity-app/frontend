@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Award, Loader2, AlertCircle } from "lucide-react";
+import { Award, Loader2, AlertCircle, Save } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { defenseAssessmentSchema, DefenseAssessmentInput } from "@/schemas";
@@ -259,8 +259,8 @@ export default function CreateDefenseAssessmentPage() {
               isLoading={createDefenseAssessmentMutation.isPending}
               disabled={!selectedTemplate}
             >
-              Simpan Penilaian Sekolah
-            </Button>
+                  <Save size={14} />
+                  Simpan Penilaian Sekolah</Button>
           </div>
         </form>
       </div>

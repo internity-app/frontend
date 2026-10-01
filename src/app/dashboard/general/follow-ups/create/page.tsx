@@ -13,7 +13,7 @@ import AsyncSelect from "@/components/ui/AsyncSelect";
 import Textarea from "@/components/ui/Textarea";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { FileText } from "lucide-react";
+import { FileText, Save } from "lucide-react";
 import { useCreateFollowUpMutation } from '@/hooks/mutations/school/followUpsMutations';
 import { usePlacementOptionsFetcher } from '@/hooks/queries/school/placementsQueries';
 
@@ -154,8 +154,8 @@ export default function CreateFollowUpPage() {
               Batal
             </Button>
             <Button type="submit" variant="teal-internity" isLoading={createFollowUpMutation.isPending}>
-              Simpan Catatan Pembinaan
-            </Button>
+                  <Save size={14} /> Simpan Catatan Pembinaan
+                </Button>
           </div>
         </form>
       </div>

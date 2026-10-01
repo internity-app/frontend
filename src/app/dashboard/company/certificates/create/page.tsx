@@ -14,7 +14,7 @@ import Button from "@/components/ui/Button";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { Award, Plus, Upload } from "lucide-react";
+import { Save, Award,  Upload } from "lucide-react";
 
 import { useCreateCompanyCertificateMutation } from "@/hooks/mutations/company/certificatesMutations";
 import { useCompanyAllocationOptionsFetcher, useCompanyOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
@@ -141,7 +141,7 @@ export default function CreateCompanyCertificatePage() {
             </div>
 
             <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
-              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/company/certificates")} disabled={createCertificateMutation.isPending}>
+              <Button type="button" variant="outline" onClick={() => router.push("/dashboard/company/certificates")} disabled={createCertificateMutation.isPending}>
                 Batal
               </Button>
               <Button
@@ -151,7 +151,8 @@ export default function CreateCompanyCertificatePage() {
                 isLoading={createCertificateMutation.isPending}
                 className="flex items-center gap-2 cursor-pointer"
               >
-                <Plus size={16} /> Unggah Sertifikat
+                <Save size={14} />
+                Unggah Sertifikat
               </Button>
             </div>
           </form>
@@ -160,3 +161,4 @@ export default function CreateCompanyCertificatePage() {
     </PermissionGate>
   );
 }
+

@@ -14,7 +14,7 @@ import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
 import { TablePagination } from "@/components/ui/Table";
-import { Calendar, CalendarCheck2, Clock, PlusCircle } from "lucide-react";
+import { Calendar, CalendarCheck2, Clock,  Save } from "lucide-react";
 import { AcademicYearTable, InternshipPeriodTable } from "./_components/AcademicYearsTables";
 import { AcademicYear, InternshipPeriod, QueryParams } from "@/types";
 import { usePagination, useAlertModal, useModalState } from "@/hooks";
@@ -205,7 +205,7 @@ export default function AcademicYearPage() {
                     onClick={handleOpenYearCreate}
                     className="flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
                   >
-                    <PlusCircle size={16} />
+                    <Save size={14} />
                     Tambah Tahun Ajaran
                   </Button>
                 </PermissionGate>
@@ -259,7 +259,7 @@ export default function AcademicYearPage() {
                     onClick={() => router.push("/dashboard/school/academic-years/period/create")}
                     className="flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
                   >
-                    <PlusCircle size={16} />
+                    <Save size={14} />
                     Tambah Periode PKL
                   </Button>
                 </PermissionGate>
@@ -299,3 +299,4 @@ export default function AcademicYearPage() {
     </PermissionGate>
   );
 }
+

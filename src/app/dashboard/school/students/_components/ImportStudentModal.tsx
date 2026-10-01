@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { UploadCloud, Download, CheckCircle2, RefreshCw, FileText } from "lucide-react";
+import { UploadCloud,   RefreshCw, FileText } from "lucide-react";
 
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
@@ -123,12 +123,11 @@ export default function ImportStudentModal({
           </div>
           <Button
             variant="outline"
-            size="sm"
             onClick={handleDownloadTemplate}
             isLoading={downloadTemplateMutation.isPending}
-            className="shrink-0 gap-1.5"
+            className="shrink-0"
           >
-            <Download size={14} />
+            
             Unduh Template
           </Button>
         </div>
@@ -173,7 +172,7 @@ export default function ImportStudentModal({
 
             {activeBatch.status === "completed" && (
               <div className="flex items-center gap-2 text-xs font-bold text-teal-internity pt-2">
-                <CheckCircle2 size={16} />
+                
                 Proses impor data siswa selesai sepenuhnya!
               </div>
             )}
@@ -234,7 +233,7 @@ export default function ImportStudentModal({
         )}
 
         <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">
-          <Button variant="ghost" onClick={onClose} disabled={isUploading || isPolling}>
+          <Button variant="outline" onClick={onClose} disabled={isUploading || isPolling}>
             {activeBatch?.status === "completed" ? "Tutup" : "Batal"}
           </Button>
           {!activeBatch && (
@@ -252,5 +251,7 @@ export default function ImportStudentModal({
     </Modal>
   );
 }
+
+
 
 

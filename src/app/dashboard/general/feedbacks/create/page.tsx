@@ -15,7 +15,7 @@ import Select from "@/components/ui/Select";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { QUESTION_TYPE_OPTIONS, FEEDBACK_TARGET_ROLE_OPTIONS } from "@/constants";
-import { Plus, Trash2, FileText, HelpCircle } from "lucide-react";
+import {  Trash2, FileText, HelpCircle, Save } from "lucide-react";
 import { useCreateFeedbackMutation } from "@/hooks/mutations/school/feedbacksMutations";
 
 export default function CreateSchoolFeedbackPage() {
@@ -161,12 +161,11 @@ export default function CreateSchoolFeedbackPage() {
 
               <Button
                 type="button"
-                variant="outline"
-                size="sm"
+                variant="teal-internity"
                 onClick={() => append({ question_text: "", type: "Essay", options: [""], is_required: true })}
                 className="flex items-center gap-1.5 shrink-0"
               >
-                <Plus size={14} />
+                <Save size={14} /> 
                 Tambah Pertanyaan
               </Button>
             </div>
@@ -281,11 +280,12 @@ export default function CreateSchoolFeedbackPage() {
               Batal
             </Button>
             <Button type="submit" variant="teal-internity" isLoading={createFeedbackMutation.isPending}>
-              Simpan Feedback Sekolah
-            </Button>
+                  <Save size={14} /> Simpan Feedback Sekolah
+                </Button>
           </div>
         </form>
       </div>
     </PermissionGate>
   );
 }
+

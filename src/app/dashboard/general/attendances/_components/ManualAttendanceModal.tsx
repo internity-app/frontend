@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Info, CheckCircle2 } from "lucide-react";
+import { Info, CheckCircle2, Save } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import Input from "@/components/ui/Input";
@@ -138,8 +138,8 @@ export default function ManualAttendanceModal({
             isLoading={isPending}
             className="cursor-pointer"
           >
-            Konfirmasi Kehadiran
-          </Button>
+                  <Save size={14} /> Konfirmasi Kehadiran
+                </Button>
         </div>
       </form>
     </Modal>

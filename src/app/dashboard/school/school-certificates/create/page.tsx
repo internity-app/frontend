@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { generateCertificateSchema, GenerateCertificateInput } from "@/schemas";
 import Button from "@/components/ui/Button";
 import AsyncSelect from "@/components/ui/AsyncSelect";
-import { Plus, Award } from "lucide-react";
+import {  Award, Save } from "lucide-react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -91,7 +91,7 @@ export default function CreateSchoolCertificatePage() {
                 isLoading={generateCertificateMutation.isPending}
                 className="flex items-center gap-2 cursor-pointer"
               >
-                <Plus size={16} /> Terbitkan Draf
+                <Save size={14} /> Terbitkan Draf
               </Button>
             </div>
           </form>
@@ -100,3 +100,4 @@ export default function CreateSchoolCertificatePage() {
     </PermissionGate>
   );
 }
+

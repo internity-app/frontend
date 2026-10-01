@@ -14,7 +14,7 @@ import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { CompanyBranch, } from "@/types";
-import { Users, Save, X, Building2, UserPlus, UserCheck } from "lucide-react";
+import { Users, Save,  Building2, UserPlus, UserCheck, AlertTriangle } from "lucide-react";
 import { useCreateCompanyStaffMutation } from "@/hooks/mutations/company/supervisorsMutations";
 import { useCompanyBranchesQuery } from "@/hooks/queries/company/branchesQueries";
 import { useCompanyOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
@@ -255,7 +255,7 @@ export default function CreateCompanyStaffPage() {
                   />
                 </div>
 
-                {branches.length > 0 && (
+                {branches.length > 0 ? (
                   <div className="space-y-2 md:col-span-2">
                     <label className="text-sm font-bold text-navy-internity flex flex-col">
                       Penugasan Cabang Perusahaan *
@@ -287,6 +287,16 @@ export default function CreateCompanyStaffPage() {
                       })}
                     </div>
                   </div>
+                ) : (
+                  <div className="space-y-2 md:col-span-2">
+                    <label className="text-sm font-bold text-navy-internity flex flex-col">
+                      Penugasan Cabang Perusahaan *
+                    </label>
+                    <div className="p-3.5 rounded-lg border border-red-200 bg-red-50 text-red-600 text-sm flex flex-col gap-1">
+                      <span className="font-semibold flex items-center gap-1.5"><AlertTriangle size={16} /> Data Cabang Tidak Ditemukan</span>
+                      <span>Perusahaan ini belum memiliki cabang. Anda wajib menambahkan minimal 1 Cabang Perusahaan terlebih dahulu di menu Profil Perusahaan sebelum dapat membuat Staf Pembimbing.</span>
+                    </div>
+                  </div>
                 )}
               </div>
             </div>
@@ -295,18 +305,15 @@ export default function CreateCompanyStaffPage() {
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
                 onClick={() => router.push(`/dashboard/company/staffs${selectedCompanyId ? `?company_id=${selectedCompanyId}` : ""}`)}
                 disabled={createStaffMutation.isPending}
-                className="flex items-center gap-1.5"
               >
-                <X size={14} />
                 Batal
               </Button>
               <Button
                 type="submit"
                 variant="teal-internity"
-                size="sm"
+                disabled={branches.length === 0}
                 isLoading={createStaffMutation.isPending}
                 className="flex items-center gap-1.5 shadow-sm cursor-pointer"
               >
@@ -320,6 +327,7 @@ export default function CreateCompanyStaffPage() {
     </PermissionGate>
   );
 }
+
 
 
 

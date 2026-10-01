@@ -17,7 +17,7 @@ import { UsersTableComponent } from "./_components/UsersTableComponent";
 import { User, Role, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { TablePagination } from "@/components/ui/Table";
-import { Users, UserPlus } from "lucide-react";
+import { Users,  Save } from "lucide-react";
 import { useUsersQuery } from "@/hooks/queries/system/usersQueries";
 import { useAssignableRolesQuery } from "@/hooks/queries/system/rolesPermissionsQueries";
 import { useDeleteUserMutation } from "@/hooks/mutations/system/usersMutations";
@@ -116,11 +116,10 @@ export default function UsersPage() {
             <PermissionGate canAccess={canCreate}>
               <Button
                 variant="teal-internity"
-                size="md"
                 onClick={() => router.push("/dashboard/system/users/create")}
-                className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-sm cursor-pointer"
+                className="shrink-0 self-start sm:self-auto shadow-sm cursor-pointer"
               >
-                <UserPlus size={14} />
+                <Save size={14} />
                 Tambah Pengguna Baru
               </Button>
             </PermissionGate>
@@ -185,3 +184,4 @@ export default function UsersPage() {
     </PermissionGate>
   );
 }
+

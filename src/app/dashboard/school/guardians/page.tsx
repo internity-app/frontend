@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { Users, Plus } from "lucide-react";
+import { Users,  Save } from "lucide-react";
 
 import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
@@ -119,8 +119,8 @@ export default function GuardianManagementPage() {
           action={
             <PermissionGate canAccess={canCreate}>
               <Link href="/dashboard/school/guardians/create">
-                <Button variant="teal-internity" size="md" className="gap-2 shadow-2xs">
-                  <Plus size={16} />
+                <Button variant="teal-internity" className="gap-2 shadow-2xs">
+                  <Save size={14} />
                   Tambah Wali Murid
                 </Button>
               </Link>
@@ -166,3 +166,4 @@ export default function GuardianManagementPage() {
     </PermissionGate>
   );
 }
+

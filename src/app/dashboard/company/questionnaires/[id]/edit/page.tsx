@@ -15,7 +15,7 @@ import Checkbox from "@/components/ui/Checkbox";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { CompanyQuestionnaire } from "@/types";
 import { QUESTION_TYPE_OPTIONS } from "@/constants";
-import { HelpCircle, Plus, Trash2, FileText, Loader2 } from "lucide-react";
+import { Save, HelpCircle, Plus, Trash2, FileText, Loader2 } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useCompanyQuestionnaireDetailQuery } from "@/hooks/queries/company/questionnairesQueries";
 import { useCompanyOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
@@ -363,8 +363,9 @@ export default function EditCompanyQuestionnairePage() {
               Batal
             </Button>
             <Button type="submit" variant="teal-internity" isLoading={updateQuestionnaireMutation.isPending}>
-              Simpan Perubahan
-            </Button>
+                <Save size={14} />
+                Simpan Perubahan
+              </Button>
           </div>
         </form>
       </div>

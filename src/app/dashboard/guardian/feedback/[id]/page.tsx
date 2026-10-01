@@ -12,7 +12,7 @@ import { useSubmitStudentFeedbackResponseMutation } from "@/hooks/mutations/stud
 import { useDashboardQuery } from "@/hooks/queries/global/dashboardQueries";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { GuardianDashboardData, FeedbackQuestion } from "@/types";
-import { Loader2, CheckCircle2, FileText } from "lucide-react";
+import { Loader2, CheckCircle2, FileText, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -263,7 +263,8 @@ export default function FillGuardianFeedbackDetailPage({ params }: { params: Pro
               {feedbackData?.is_submitted ? "Kembali" : "Batal"}
             </Button>
             {!feedbackData?.is_submitted && (
-              <Button type="submit" disabled={isSubmitting || !watchedPlacementId} isLoading={isSubmitting}>
+              <Button type="submit" variant="teal-internity" disabled={isSubmitting || !watchedPlacementId} isLoading={isSubmitting}>
+                <Save size={14} />
                 Kirim Feedback
               </Button>
             )}

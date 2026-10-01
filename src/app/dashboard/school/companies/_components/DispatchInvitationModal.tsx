@@ -3,7 +3,7 @@
 import React from "react";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
-import { Send } from "lucide-react";
+import { Send, Save } from "lucide-react";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useSchoolProfileQuery } from "@/hooks/queries/school/profileQueries";
 import { useDispatchInvitationsMutation } from "@/hooks/mutations/company/companyInvitationsMutations";
@@ -64,7 +64,7 @@ export function DispatchInvitationModal({ isOpen, onClose, onSuccess }: Dispatch
         </div>
 
         <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">
-          <Button variant="ghost" type="button" onClick={onClose} disabled={dispatchMutation.isPending}>
+          <Button variant="outline" type="button" onClick={onClose} disabled={dispatchMutation.isPending}>
             Batal
           </Button>
           <Button
@@ -74,7 +74,7 @@ export function DispatchInvitationModal({ isOpen, onClose, onSuccess }: Dispatch
             disabled={isSuperAdmin && !schoolProfile?.id}
             className="gap-2"
           >
-            <Send size={16} />
+            <Save size={14} />
             Kirim Sekarang
           </Button>
         </div>

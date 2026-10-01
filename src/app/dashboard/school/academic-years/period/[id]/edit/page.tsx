@@ -158,7 +158,7 @@ export default function EditPeriodPage({ params }: { params: Promise<{ id: strin
             <div className="flex gap-2 pt-4 border-t border-slate-200 justify-end">
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 onClick={() => router.push("/dashboard/school/academic-years")}
                 disabled={updateInternshipPeriodMutation.isPending}
               >
@@ -172,7 +172,7 @@ export default function EditPeriodPage({ params }: { params: Promise<{ id: strin
                   isLoading={updateInternshipPeriodMutation.isPending}
                   className="flex justify-center items-center gap-1.5 cursor-pointer"
                 >
-                  <Save size={16} />
+                  <Save size={14} />
                   Simpan Perubahan
                 </Button>
               </PermissionGate>

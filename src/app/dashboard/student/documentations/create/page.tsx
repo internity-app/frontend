@@ -144,7 +144,7 @@ export default function CreateDocumentationPage() {
             <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 onClick={() => router.push("/dashboard/student/documentations")}
                 disabled={createMutation.isPending}
               >
@@ -158,8 +158,7 @@ export default function CreateDocumentationPage() {
                   isLoading={createMutation.isPending}
                   className="gap-2 cursor-pointer"
                 >
-                  <Save size={16} />
-                  Simpan Dokumentasi
+                  <Save size={14} /> Simpan Dokumentasi
                 </Button>
               </PermissionGate>
             </div>

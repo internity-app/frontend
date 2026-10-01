@@ -220,7 +220,7 @@ export default function CreateAnnouncementPage() {
             <div className="flex gap-2 pt-4 border-t border-slate-200 justify-end">
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 onClick={() => router.push("/dashboard/general/announcements")}
                 disabled={createAnnouncementMutation.isPending}
               >
@@ -234,8 +234,7 @@ export default function CreateAnnouncementPage() {
                   isLoading={createAnnouncementMutation.isPending}
                   className="flex justify-center items-center gap-1.5 cursor-pointer"
                 >
-                  <Save size={16} />
-                  Terbitkan Pengumuman
+                  <Save size={14} /> Terbitkan Pengumuman
                 </Button>
               </PermissionGate>
             </div>

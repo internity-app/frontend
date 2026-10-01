@@ -21,7 +21,7 @@ import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useAlertModal, useModalState } from "@/hooks";
 
 import { TablePagination } from "@/components/ui/Table";
-import { Building2, UserPlus } from "lucide-react";
+import { Building2,  Save } from "lucide-react";
 import { useSchoolUsersQuery, useSchoolRolesQuery } from "@/hooks/queries/school/schoolUsersQueries";
 import { useDeleteSchoolUserMutation } from "@/hooks/mutations/school/schoolUsersMutations";
 
@@ -119,11 +119,10 @@ export default function SchoolUsersPage() {
             <PermissionGate canAccess={canCreate}>
               <Button
                 variant="teal-internity"
-                size="md"
                 onClick={() => router.push("/dashboard/school/school-users/create")}
                 className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto shadow-2xs"
               >
-                <UserPlus size={14} />
+                <Save size={14} />
                 Tambah Staf Sekolah
               </Button>
             </PermissionGate>
@@ -196,3 +195,4 @@ export default function SchoolUsersPage() {
     </PermissionGate>
   );
 }
+

@@ -19,7 +19,7 @@ import { TablePagination } from "@/components/ui/Table";
 import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { Plus, MessageSquareWarning, Loader2 } from "lucide-react";
+import {  MessageSquareWarning, Loader2, Save } from "lucide-react";
 import { AxiosError } from "axios";
 import { QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
@@ -184,9 +184,9 @@ export default function FollowUpsPage() {
                 onClick={() => router.push("/dashboard/general/follow-ups/create")}
                 className="flex items-center gap-1.5 shrink-0"
               >
-                <Plus size={16} />
+                <Save size={14} /> 
                 Tambah Catatan Bimbingan
-              </Button>
+                </Button>
             </PermissionGate>
           }
         />
@@ -344,3 +344,4 @@ export default function FollowUpsPage() {
     </PermissionGate>
   );
 }
+

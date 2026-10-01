@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { Tag, Plus, GitFork, Building2, BookOpen, RotateCcw, Info } from "lucide-react";
+import { Tag,  GitFork, Building2, BookOpen, RotateCcw, Info, Save } from "lucide-react";
 
 import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
@@ -143,8 +143,8 @@ export default function CategoryManagementPage() {
                   </Button>
                 </Link>
                 <Link href="/dashboard/school/categories/create">
-                  <Button variant="teal-internity" size="md" className="gap-2">
-                    <Plus size={16} />
+                  <Button variant="teal-internity" className="gap-2">
+                    <Save size={14} />
                     Tambah Kategori
                   </Button>
                 </Link>
@@ -251,4 +251,5 @@ export default function CategoryManagementPage() {
     </PermissionGate>
   );
 }
+
 

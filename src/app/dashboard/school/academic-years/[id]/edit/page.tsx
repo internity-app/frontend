@@ -108,7 +108,7 @@ export default function EditAcademicYearPage({ params }: { params: Promise<{ id:
             <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 onClick={() => router.push("/dashboard/school/academic-years")}
                 disabled={updateAcademicYearMutation.isPending}
               >
@@ -116,7 +116,7 @@ export default function EditAcademicYearPage({ params }: { params: Promise<{ id:
               </Button>
               <PermissionGate canAccess={canUpdate}>
                 <Button type="submit" variant="teal-internity" isLoading={updateAcademicYearMutation.isPending} className="gap-2 cursor-pointer">
-                  <Save size={16} />
+                  <Save size={14} />
                   Perbarui Tahun Ajaran
                 </Button>
               </PermissionGate>

@@ -301,7 +301,7 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
             <div className="flex gap-2 pt-4 border-t border-slate-200 justify-end">
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 onClick={() => router.push("/dashboard/general/announcements")}
                 disabled={updateAnnouncementMutation.isPending}
               >
@@ -315,8 +315,7 @@ export default function EditAnnouncementPage({ params }: { params: Promise<{ id:
                   isLoading={updateAnnouncementMutation.isPending}
                   className="flex justify-center items-center gap-1.5 cursor-pointer"
                 >
-                  <Save size={16} />
-                  Simpan Perubahan
+                  <Save size={14} /> Simpan Perubahan
                 </Button>
               </PermissionGate>
             </div>

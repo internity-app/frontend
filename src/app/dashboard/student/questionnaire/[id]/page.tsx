@@ -13,7 +13,7 @@ import { useSubmitStudentFeedbackResponseMutation } from "@/hooks/mutations/stud
 import { useDashboardQuery } from "@/hooks/queries/global/dashboardQueries";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { StudentDashboardData, FeedbackQuestion } from "@/types";
-import { Loader2, CheckCircle2, FileText } from "lucide-react";
+import { Loader2, CheckCircle2, FileText, Save } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -245,8 +245,8 @@ export default function FillQuestionnairePage({ params }: { params: Promise<{ id
                 {evaluationData?.is_submitted ? "Kembali" : "Batal"}
               </Button>
               {!evaluationData?.is_submitted && (
-                <Button type="submit" disabled={isSubmitting || !questionsList.length} className="min-w-30" isLoading={isSubmitting}>
-                  Kirim Jawaban
+                <Button variant="teal-internity" type="submit" disabled={isSubmitting || !questionsList.length} className="min-w-30" isLoading={isSubmitting}>
+                  <Save size={14} /> Kirim Jawaban
                 </Button>
               )}
             </div>

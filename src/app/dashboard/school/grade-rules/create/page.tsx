@@ -93,7 +93,7 @@ export default function CreateGradeRulePage() {
             <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 onClick={() => router.push("/dashboard/school/grade-rules")}
                 disabled={createMutation.isPending}
               >
@@ -106,7 +106,7 @@ export default function CreateGradeRulePage() {
                   isLoading={createMutation.isPending}
                   className="gap-2 cursor-pointer"
                 >
-                  <Save size={16} />
+                  <Save size={14} />
                   Simpan Predikat
                 </Button>
               </PermissionGate>

@@ -171,7 +171,7 @@ export default function EditGeofencePage({ params }: { params: Promise<{ id: str
                 isLoading={isSubmitting || updateMutation.isPending}
                 className="flex items-center gap-2"
               >
-                <Save size={16} />
+                <Save size={14} />
                 Simpan Perubahan
               </Button>
             </div>

@@ -3,16 +3,7 @@
 import React, { useState, useRef } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import {
-  Bug,
-  Lightbulb,
-  HelpCircle,
-  Upload,
-  X,
-  Send,
-  Info,
-  Laptop,
-} from "lucide-react";
+import { Bug, Lightbulb, HelpCircle, Upload, X,  Info, Laptop, Save } from "lucide-react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -315,7 +306,7 @@ export default function CreateAppFeedbackPage() {
           <Button
             type="button"
             variant="outline"
-            size="md"
+            
             onClick={() => router.push("/dashboard/general/app-feedbacks")}
             disabled={submitFeedbackMutation.isPending}
           >
@@ -325,16 +316,15 @@ export default function CreateAppFeedbackPage() {
           <Button
             type="submit"
             variant="teal-internity"
-            size="md"
             isLoading={submitFeedbackMutation.isPending}
             disabled={submitFeedbackMutation.isPending || description.trim().length < 5}
             className="flex items-center gap-1.5 shadow-sm"
           >
-            <Send size={14} />
-            <span>Kirim Masukan</span>
-          </Button>
+                  <Save size={14} /> <span>Kirim Masukan</span>
+                </Button>
         </div>
       </form>
     </div>
   );
 }
+

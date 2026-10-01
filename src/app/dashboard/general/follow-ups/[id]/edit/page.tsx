@@ -12,7 +12,7 @@ import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { FileText, Loader2 } from "lucide-react";
+import { FileText, Loader2, Save } from "lucide-react";
 import { useFollowUpDetailQuery } from '@/hooks/queries/school/followUpsQueries';
 import { useUpdateFollowUpMutation } from '@/hooks/mutations/school/followUpsMutations';
 
@@ -170,8 +170,8 @@ export default function EditFollowUpPage() {
               Batal
             </Button>
             <Button type="submit" variant="teal-internity" isLoading={updateFollowUpMutation.isPending}>
-              Simpan Perubahan
-            </Button>
+                  <Save size={14} /> Simpan Perubahan
+                </Button>
           </div>
         </form>
       </div>

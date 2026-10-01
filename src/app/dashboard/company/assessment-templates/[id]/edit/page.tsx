@@ -14,7 +14,7 @@ import Button from "@/components/ui/Button";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { CompanyAssessmentTemplate } from "@/types";
-import { Plus, Trash2, Layers, Loader2 } from "lucide-react";
+import { Save, Plus, Trash2, Layers, Loader2 } from "lucide-react";
 import { useCompanyTemplateDetailQuery } from "@/hooks/queries/company/assessmentTemplatesQueries";
 import { useCompanyOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
 import { useUpdateCompanyTemplateMutation } from "@/hooks/mutations/company/assessmentTemplatesMutations";
@@ -264,8 +264,9 @@ export default function EditCompanyAssessmentTemplatePage() {
               isLoading={updateCompanyTemplateMutation.isPending}
               disabled={totalWeight !== 100}
             >
-              Simpan Perubahan
-            </Button>
+                <Save size={14} />
+                Simpan Perubahan
+              </Button>
           </div>
         </form>
       </div>

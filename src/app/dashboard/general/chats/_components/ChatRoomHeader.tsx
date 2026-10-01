@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { ChatRoom, User } from "@/types";
+import { useChatRoomDetailQuery } from "@/hooks/queries/global/chatQueries";
 import { getRecipientInfo } from "@/lib/chatUtils";
 import AlertModal from "@/components/ui/AlertModal";
 import Button from "@/components/ui/Button";
@@ -71,7 +72,8 @@ export default function ChatRoomHeader({
   const isGroup = room.type === "group";
   const recipient = getRecipientInfo(room, currentUser);
   const displayName = isGroup ? room.name || "Grup Chat" : recipient.full_name;
-  const memberCount = room.members?.length || 0;
+  const { data: roomDetail } = useChatRoomDetailQuery(room.id);
+  const memberCount = roomDetail?.members_count ?? (room.members ? (Array.isArray(room.members) ? room.members.length : Object.keys(room.members).length) : 0);
   const avatarUrl = isGroup ? room.avatar : (room.counterpart?.avatar || recipient.avatar);
 
   const initials = displayName

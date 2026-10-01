@@ -145,7 +145,7 @@ export default function EditMajorPage({ params }: { params: Promise<{ id: string
             <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 onClick={() => router.push("/dashboard/school/majors-classes")}
                 disabled={updateMajorMutation.isPending}
               >

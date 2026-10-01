@@ -11,7 +11,7 @@ import { leaveSchema, LeaveFormData } from "@/schemas/student/leaveSchema";
 import { useCreateLeaveMutation, useUpdateLeaveMutation } from "@/hooks/mutations/student/leavesMutations";
 import { Leave } from "@/types";
 import { useRouter } from "next/navigation";
-import { FileText, Calendar, Clock, AlertCircle } from "lucide-react";
+import { FileText, Calendar, Clock, AlertCircle, Save } from "lucide-react";
 import { getStorageUrl } from "@/lib/utils";
 import FileViewer from "@/components/ui/FileViewer";
 
@@ -310,8 +310,8 @@ export function LeaveFormComponent({ initialData }: LeaveFormComponentProps) {
           Batal
         </Button>
         <Button type="submit" variant="teal-internity" isLoading={isPending} disabled={isPending}>
-          {isEdit ? "Simpan Perubahan" : "Kirim Pengajuan Izin"}
-        </Button>
+                  <Save size={14} /> {isEdit ? "Simpan Perubahan" : "Kirim Pengajuan Izin"}
+                </Button>
       </div>
     </form>
   );

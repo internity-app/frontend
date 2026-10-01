@@ -16,7 +16,7 @@ import Modal from "@/components/ui/Modal";
 import SearchInput from "@/components/ui/SearchInput";
 import Badge from "@/components/ui/Badge";
 
-import { Building2, PlusCircle, UserPlus, UploadCloud, Send } from "lucide-react";
+import { Building2, PlusCircle, UserPlus, UploadCloud, Send, Save } from "lucide-react";
 import { CompaniesTableComponent } from "./_components/CompaniesTableComponent";
 import { ImportCompanyModal } from "./_components/ImportCompanyModal";
 const CompanyDetailModal = dynamic(() => import("./_components/CompanyDetailModal").then(mod => mod.CompanyDetailModal), { ssr: false });
@@ -177,7 +177,6 @@ export default function CompaniesPage() {
                   key={val}
                   type="button"
                   variant="outline"
-                  size="sm"
                   onClick={() => setQuotaModal((prev) => ({ ...prev, quota: prev.quota + val }))}
                 >
                   +{val} Kuota
@@ -189,7 +188,6 @@ export default function CompaniesPage() {
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
                 onClick={() => setQuotaModal({ isOpen: false, company: null, quota: 0 })}
                 disabled={updateCompanyMutation.isPending}
               >
@@ -198,11 +196,10 @@ export default function CompaniesPage() {
               <Button
                 type="submit"
                 variant="teal-internity"
-                size="sm"
                 isLoading={updateCompanyMutation.isPending}
               >
-                Simpan Kuota
-              </Button>
+                  <Save size={14} />
+                  Simpan Kuota</Button>
             </div>
           </form>
         </Modal>

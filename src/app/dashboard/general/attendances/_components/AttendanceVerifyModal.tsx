@@ -13,7 +13,7 @@ import { Attendance } from "@/types";
 import { useAuthStore } from "@/stores/useAuthStore";
 import SignaturePad from "@/components/ui/SignaturePad";
 import { useUploadSignatureMutation } from "@/hooks/mutations/global/settingsMutations";
-import { AlertTriangle, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ShieldCheck, Save } from "lucide-react";
 
 interface AttendanceVerifyModalProps {
   isOpen: boolean;
@@ -211,8 +211,8 @@ export default function AttendanceVerifyModal({
               isLoading={isSubmitting} 
               className="cursor-pointer"
             >
-              {isAlreadyApproved ? "Perbarui Validasi" : "Simpan Validasi"}
-            </Button>
+                  <Save size={14} /> {isAlreadyApproved ? "Perbarui Validasi" : "Simpan Validasi"}
+                </Button>
           )}
         </div>
       </form>

@@ -158,7 +158,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
       <div className="flex flex-col items-center justify-center h-[50vh] gap-4">
         <p className="text-slate-500">Gagal memuat data penempatan atau ID tidak ditemukan.</p>
         <Button variant="outline" onClick={() => window.location.reload()} className="flex items-center gap-2">
-          <RefreshCw size={14} />
+          
           Coba Lagi
         </Button>
       </div>
@@ -357,7 +357,7 @@ export default function EditPlacementPage({ params }: { params: Promise<{ id: st
             <div className="flex items-center justify-end gap-3 pt-6 border-t border-slate-200">
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 onClick={() => router.push("/dashboard/school/placements")}
                 disabled={updatePlacementMutation.isPending}
               >

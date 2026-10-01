@@ -15,7 +15,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Major, SchoolAssessmentTemplate } from "@/types";
 import { ROLE_IDS } from "@/constants";
-import { Plus, Trash2, BookOpen, Loader2 } from "lucide-react";
+import {   BookOpen, Loader2, Save } from "lucide-react";
 import { useSchoolTemplateDetailQuery } from '@/hooks/queries/school/assessmentTemplatesQueries';
 import { useUpdateSchoolTemplateMutation } from '@/hooks/mutations/school/assessmentTemplatesMutations';
 import { useMajorsQuery } from '@/hooks/queries/school/majorsQueries';
@@ -189,14 +189,12 @@ export default function EditSchoolAssessmentTemplatePage() {
 
                 <Button
                   type="button"
-                  variant="outline"
-                  size="sm"
+                  variant="teal-internity"
                   onClick={() => append({ component_name: "", weight: 0 })}
                   className="flex items-center gap-1.5 shrink-0"
                 >
-                  <Plus size={14} />
-                  Tambah Aspek
-                </Button>
+                  <Save size={14} />
+                  Tambah Aspek</Button>
               </div>
             </div>
 
@@ -239,7 +237,7 @@ export default function EditSchoolAssessmentTemplatePage() {
                       className="text-red-600 disabled:opacity-50 hover:text-red-600 hover:bg-red-600/10 p-2"
                       title="Hapus Aspek Ini"
                     >
-                      <Trash2 size={16} />
+                      
                     </Button>
                   </div>
                 </div>
@@ -265,8 +263,8 @@ export default function EditSchoolAssessmentTemplatePage() {
               isLoading={updateSchoolTemplateMutation.isPending}
               disabled={totalWeight !== 100}
             >
-              Simpan Perubahan
-            </Button>
+                  <Save size={14} />
+                  Simpan Perubahan</Button>
           </div>
         </form>
       </div>

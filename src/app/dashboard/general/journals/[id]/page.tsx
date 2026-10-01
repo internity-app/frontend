@@ -44,7 +44,7 @@ export default function JournalDetailPage({ params }: { params: Promise<{ id: st
 
   const { hasPermission, hasRoleType } = useAuthStore();
   const isStudent = hasRoleType("student");
-  const canRead = hasPermission("daily-reports:read") || hasPermission("validate-daily-reports:read");
+  const canRead = hasPermission("daily-reports:read");
   const canValidate = hasPermission("validate-daily-reports:approve");
 
   const { data: journal, isLoading, isError, error } = useDailyReportDetailQuery(id);

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { weeklyValidationSchema, WeeklyValidationFormData } from "@/schemas";
-import { CheckCircle2, ShieldCheck, PenTool, AlertTriangle } from "lucide-react";
+import { CheckCircle2, ShieldCheck,  AlertTriangle, Save } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import Select from "@/components/ui/Select";
@@ -262,12 +262,11 @@ export function WeeklySignModal({
         </div>
 
         <div className="flex items-center justify-end px-5 py-4 border-t border-slate-200 bg-slate-50 gap-2">
-          <Button variant="outline" size="sm" type="button" onClick={handleModalClose} disabled={isSubmitting}>
+          <Button variant="outline"  type="button" onClick={handleModalClose} disabled={isSubmitting}>
             Batal
           </Button>
           <Button
             variant="teal-internity"
-            size="sm"
             type="submit"
             disabled={
               isSubmitting ||
@@ -277,20 +276,21 @@ export function WeeklySignModal({
             isLoading={isSubmitting}
             className="flex items-center gap-1.5 cursor-pointer"
           >
-            {statusVal === "Approved" ? (
+                  <Save size={14} /> {statusVal === "Approved" ? (
               <>
-                <PenTool size={14} />
+                
                 <span>Sahkan & Beri Paraf</span>
               </>
             ) : (
               <>
-                <CheckCircle2 size={14} />
+                
                 <span>Simpan Keputusan</span>
               </>
             )}
-          </Button>
+                </Button>
         </div>
       </form>
     </Modal>
   );
 }
+

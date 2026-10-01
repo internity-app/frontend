@@ -7,7 +7,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import PermissionGate from "@/components/auth/PermissionGate";
 import SmartCamera from "@/components/ui/SmartCamera";
 import Button from "@/components/ui/Button";
-import { Check, X, ArrowLeft, Loader2, AlertTriangle } from "lucide-react";
+import {  X, ArrowLeft, Loader2, AlertTriangle, Save } from "lucide-react";
 import { useCheckOutMutation } from "@/hooks/mutations/student/attendancesMutations";
 import { useCheckInMutation } from "@/hooks/mutations/student/attendancesMutations";
 import { useTodayAttendanceQuery } from "@/hooks/queries/student/attendancesQueries";
@@ -183,14 +183,13 @@ export default function CameraAttendancePage() {
                     </Button>
                     <Button 
                       variant="teal-internity"
-                      size="lg" 
                       className="w-full"
                       onClick={handleSubmit}
                       disabled={isSubmitting}
                       isLoading={isSubmitting}
                     >
-                      <Check size={20} className="mr-2" /> Kirim
-                    </Button>
+                  <Save size={14} /> Kirim
+                </Button>
                   </div>
                 </div>
               </div>
@@ -201,3 +200,4 @@ export default function CameraAttendancePage() {
     </PermissionGate>
   );
 }
+

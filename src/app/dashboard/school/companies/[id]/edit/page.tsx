@@ -13,7 +13,7 @@ import AsyncSelect, { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { Building2, Save, X, RefreshCw } from "lucide-react";
+import { Building2, Save,  RefreshCw } from "lucide-react";
 
 import { CompanySupervisor } from "@/types";
 import { useCompanyDetailQuery } from '@/hooks/queries/company/companiesQueries';
@@ -230,19 +230,16 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
                 onClick={() => router.push("/dashboard/school/companies")}
                 disabled={updateCompanyMutation.isPending}
-                className="flex items-center gap-1.5 cursor-pointer"
+                className="cursor-pointer"
               >
-                <X size={14} />
                 Batal
               </Button>
               <PermissionGate canAccess={canUpdate}>
                 <Button
                   type="submit"
                   variant="teal-internity"
-                  size="sm"
                   isLoading={updateCompanyMutation.isPending}
                   className="flex items-center gap-1.5 shadow-sm cursor-pointer"
                 >

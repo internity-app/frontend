@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { Users, Plus, Upload } from "lucide-react";
+import { Users,  Upload, Save } from "lucide-react";
 import { queryKeys } from "@/constants/queryKeys";
 
 import PageHeader from "@/components/ui/PageHeader";
@@ -168,8 +168,8 @@ export default function StudentManagementPage() {
               </PermissionGate>
               <PermissionGate canAccess={canCreate}>
                 <Link href="/dashboard/school/students/create">
-                  <Button variant="teal-internity" size="md" className="gap-2 shadow-2xs">
-                    <Plus size={16} />
+                  <Button variant="teal-internity" className="gap-2 shadow-2xs">
+                    <Save size={14} />
                     Tambah Siswa
                   </Button>
                 </Link>
@@ -240,4 +240,5 @@ export default function StudentManagementPage() {
     </PermissionGate>
   );
 }
+
 

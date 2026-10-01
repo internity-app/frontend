@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, Tag, Check, Save, X, RefreshCw, Info, CheckSquare, Search } from "lucide-react";
+import { Building2, Tag,  Save,  RefreshCw, Info,  Search } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { mapCompanyCategorySchema, MapCompanyCategoryInput } from "@/schemas";
@@ -155,12 +155,11 @@ export default function MapCompanyCategoryPage() {
                   <div className="flex items-center gap-2">
                     <Button
                       type="button"
-                      variant="ghost"
-                      size="sm"
+                      variant="outline"
                       onClick={handleSelectAll}
-                      className="font-semibold hover:underline cursor-pointer gap-1"
+                      className="font-semibold hover:underline cursor-pointer"
                     >
-                      <CheckSquare size={12} />
+                      
                       Pilih Semua
                     </Button>
                     {selectedCategoryIds.length > 0 && (
@@ -224,13 +223,13 @@ export default function MapCompanyCategoryPage() {
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-center gap-2.5">
                             <div className={`p-2 rounded-md ${isChecked ? "bg-teal-internity text-white" : "bg-slate-50 text-slate-500"}`}>
-                              <Tag size={16} />
+                              
                             </div>
                             <div className="text-xs font-bold text-navy-internity">{cat.name}</div>
                           </div>
                           {isChecked && (
                             <div className="rounded-full bg-teal-internity p-1 text-white shrink-0">
-                              <Check size={12} />
+                              
                             </div>
                           )}
                         </div>
@@ -249,12 +248,12 @@ export default function MapCompanyCategoryPage() {
             <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 onClick={() => router.push("/dashboard/school/categories")}
                 disabled={mapCompanyMutation.isPending}
-                className="gap-1.5"
+                
               >
-                <X size={14} />
+                
                 Batal
               </Button>
               <PermissionGate canAccess={canUpdate}>
@@ -276,5 +275,8 @@ export default function MapCompanyCategoryPage() {
     </PermissionGate>
   );
 }
+
+
+
 
 

@@ -12,7 +12,7 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { Building2, Save, X } from "lucide-react";
+import { Building2, Save } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useCreateCompanyMutation } from "@/hooks/mutations/company/companiesMutations";
@@ -142,19 +142,16 @@ export default function CreateCompanyPage() {
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
                 onClick={() => router.push("/dashboard/school/companies")}
                 disabled={isSubmitting}
-                className="flex items-center gap-1.5 cursor-pointer"
+                className="cursor-pointer"
               >
-                <X size={14} />
                 Batal
               </Button>
               <PermissionGate canAccess={canCreate}>
                 <Button
                   type="submit"
                   variant="teal-internity"
-                  size="sm"
                   isLoading={isSubmitting}
                   className="flex items-center gap-1.5 shadow-sm cursor-pointer"
                 >

@@ -77,12 +77,12 @@ export default function CreateAcademicYearPage() {
             </div>
 
             <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
-              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/school/academic-years")} disabled={createAcademicYearMutation.isPending}>
+              <Button type="button" variant="outline" onClick={() => router.push("/dashboard/school/academic-years")} disabled={createAcademicYearMutation.isPending}>
                 Batal
               </Button>
               <PermissionGate canAccess={canCreate}>
                 <Button type="submit" variant="teal-internity" isLoading={createAcademicYearMutation.isPending} className="gap-2 cursor-pointer">
-                  <Save size={16} />
+                  <Save size={14} />
                   Simpan Tahun Ajaran
                 </Button>
               </PermissionGate>

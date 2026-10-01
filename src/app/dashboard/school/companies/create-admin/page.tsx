@@ -17,7 +17,7 @@ import { useCompanyDetailQuery } from "@/hooks/queries/company/companiesQueries"
 import { useCompanyOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
 import { ROLE_IDS } from "@/constants";
 import { UserAccountInput } from "@/schemas";
-import { Building2, UserPlus, Save, X, Info, ShieldAlert } from "lucide-react";
+import { Building2, UserPlus, Save,  Info, ShieldAlert } from "lucide-react";
 
 function CreateCompanyAdminForm() {
   const router = useRouter();
@@ -206,18 +206,15 @@ function CreateCompanyAdminForm() {
           <Button
             type="button"
             variant="outline"
-            size="sm"
             onClick={() => router.push("/dashboard/school/companies")}
             disabled={isSubmitting}
-            className="flex items-center gap-1.5 cursor-pointer"
+            className="cursor-pointer"
           >
-            <X size={14} />
             Batal
           </Button>
           <Button
             type="submit"
             variant="teal-internity"
-            size="sm"
             isLoading={isSubmitting}
             disabled={isSubmitting || isRolesLoading || !adminPerusahaanRole}
             className="flex items-center gap-1.5 shadow-sm cursor-pointer"
@@ -252,5 +249,6 @@ export default function CreateCompanyAdminPage() {
     </PermissionGate>
   );
 }
+
 
 

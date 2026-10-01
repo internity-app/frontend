@@ -10,6 +10,7 @@ import Textarea from "@/components/ui/Textarea";
 import Input from "@/components/ui/Input";
 import Modal from "@/components/ui/Modal";
 import { Attendance } from "@/types";
+import { Save } from "lucide-react";
 
 interface ForceCheckoutModalProps {
   isOpen: boolean;
@@ -85,13 +86,13 @@ export default function ForceCheckoutModal({
           </Button>
           <Button
             type="submit"
-            variant="danger"
+            variant="teal-internity"
             className="cursor-pointer"
             disabled={isPending}
             isLoading={isPending}
           >
-            Force Check-Out
-          </Button>
+                  <Save size={14} /> Force Check-Out
+                </Button>
         </div>
       </form>
     </Modal>

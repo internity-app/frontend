@@ -329,7 +329,7 @@ export default function CreateRolePage() {
                   variant="teal-internity"
                   disabled={createRoleMutation.isPending}
                   isLoading={createRoleMutation.isPending}
-                  className="flex items-center gap-1.5 cursor-pointer"
+                  className="cursor-pointer"
                 >
                   <Save size={14} />
                   Buat Peran Baru

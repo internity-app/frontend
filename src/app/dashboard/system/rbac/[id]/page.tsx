@@ -343,11 +343,11 @@ export default function RoleDetailPage() {
                 onClick={handleSavePermissions}
                 disabled={isPermsLoading || updateRoleMutation.isPending || role?.id === ROLE_IDS.SUPER_ADMIN}
                 isLoading={updateRoleMutation.isPending}
-                className="flex items-center gap-1.5 cursor-pointer"
+                className="cursor-pointer"
               >
-                <Save size={14} />
-                Simpan Perubahan
-              </Button>
+  <Save size={14} />
+  Simpan Perubahan
+</Button>
             </PermissionGate>
           </div>
         </div>

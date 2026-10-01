@@ -7,7 +7,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
-import { PlusCircle, Calculator } from "lucide-react";
+import {  Calculator, Save } from "lucide-react";
 import { GradeRulesTableComponent } from "./_components/GradeRulesTableComponent";
 import { GradeRule, QueryParams, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
@@ -102,7 +102,7 @@ export default function GradeRulesPage() {
                 onClick={() => router.push("/dashboard/school/grade-rules/create")}
                 className="flex items-center gap-2"
               >
-                <PlusCircle size={16} />
+                <Save size={14} />
                 <span>Tambah Predikat</span>
               </Button>
             </PermissionGate>
@@ -146,3 +146,4 @@ export default function GradeRulesPage() {
     </PermissionGate>
   );
 }
+

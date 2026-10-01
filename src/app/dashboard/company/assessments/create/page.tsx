@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Award, Loader2 } from "lucide-react";
+import { Save, Award, Loader2 } from "lucide-react";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
@@ -224,7 +224,7 @@ export default function CreateCompanyAssessmentPage() {
             <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 onClick={() => router.push("/dashboard/company/assessments")}
                 disabled={createAssessmentMutation.isPending}
               >
@@ -237,8 +237,9 @@ export default function CreateCompanyAssessmentPage() {
                   disabled={createAssessmentMutation.isPending || !placementId || !templateId}
                   isLoading={createAssessmentMutation.isPending}
                 >
-                  Simpan Penilaian
-                </Button>
+                <Save size={14} />
+                Simpan Penilaian
+              </Button>
               </PermissionGate>
             </div>
           </form>

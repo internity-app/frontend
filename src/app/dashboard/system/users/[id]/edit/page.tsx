@@ -546,11 +546,11 @@ export default function EditUserPage() {
                   variant="teal-internity"
                   disabled={updateUserMutation.isPending}
                   isLoading={updateUserMutation.isPending}
-                  className="flex items-center gap-1.5 cursor-pointer"
+                  className="cursor-pointer"
                 >
-                  <Save size={14} />
-                  Simpan Perubahan
-                </Button>
+  <Save size={14} />
+  Simpan Perubahan
+</Button>
               </PermissionGate>
             </div>
           </form>

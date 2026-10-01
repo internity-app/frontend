@@ -11,12 +11,12 @@ import {
   Award,
   Calendar,
   CheckCircle2,
-  FileText,
+  
   GraduationCap,
   Hash,
   Loader2,
   ShieldCheck,
-  Trash2,
+  
   User,
   ExternalLink,
   Download,
@@ -180,13 +180,13 @@ export function SchoolCertificateDetailModal({
               </div>
 
               <Button
-                variant="teal-internity"
+                variant="outline"
                 onClick={() => onSign(cert.id)}
                 disabled={isSignPending}
                 isLoading={isSignPending}
                 className="w-full flex items-center justify-center gap-2 cursor-pointer"
               >
-                <ShieldCheck size={16} /> Tandatangani Sertifikat Sekarang
+                 Tandatangani Sertifikat Sekarang
               </Button>
             </div>
           )}
@@ -196,7 +196,7 @@ export function SchoolCertificateDetailModal({
             <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-teal-internity/10 text-teal-internity rounded-md">
-                  <FileText size={20} />
+                  
                 </div>
                 <div>
                   <p className="text-xs font-bold text-navy-internity">
@@ -228,15 +228,14 @@ export function SchoolCertificateDetailModal({
 
             {canDelete && onDelete && (
               <Button
-                variant="ghost"
-                size="sm"
+                variant="outline"
                 onClick={() => {
                   onDelete(cert);
                   onClose();
                 }}
-                className="flex items-center gap-1.5 cursor-pointer"
+                className="cursor-pointer"
               >
-                <Trash2 size={14} /> Batalkan & Hapus Sertifikat
+                 Batalkan & Hapus Sertifikat
               </Button>
             )}
           </div>
@@ -245,3 +244,5 @@ export function SchoolCertificateDetailModal({
     </Modal>
   );
 }
+
+

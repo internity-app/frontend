@@ -12,7 +12,7 @@ import AsyncSelect from "@/components/ui/AsyncSelect";
 import Button from "@/components/ui/Button";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { Plus, Trash2, Layers } from "lucide-react";
+import { Save, Plus, Trash2, Layers } from "lucide-react";
 import { useCompanyOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
 import { useCreateCompanyTemplateMutation } from "@/hooks/mutations/company/assessmentTemplatesMutations";
 
@@ -231,8 +231,9 @@ export default function CreateCompanyAssessmentTemplatePage() {
               isLoading={createCompanyTemplateMutation.isPending}
               disabled={totalWeight !== 100}
             >
-              Simpan Template Penilaian
-            </Button>
+                <Save size={14} />
+                Simpan Template Penilaian
+              </Button>
           </div>
         </form>
       </div>

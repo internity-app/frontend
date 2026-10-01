@@ -224,9 +224,9 @@ export default function CreateCompanyBranchPage() {
                   className="flex items-center gap-1.5 cursor-pointer"
                   isLoading={createBranchMutation.isPending}
                 >
-                  <Save size={14} />
-                  Daftarkan Cabang
-                </Button>
+                <Save size={14} />
+                Daftarkan Cabang
+              </Button>
               </div>
             </div>
           </form>

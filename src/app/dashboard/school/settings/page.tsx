@@ -177,13 +177,10 @@ export default function SchoolSettingsPage() {
                 <Button
                   type="submit"
                   disabled={updateMutation.isPending}
+                  isLoading={updateMutation.isPending}
                   className="flex items-center gap-2"
-                >
-                  {updateMutation.isPending ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Save size={16} />
-                  )}
+                 variant="teal-internity">
+                  <Save size={14} />
                   Simpan Perubahan
                 </Button>
               </div>

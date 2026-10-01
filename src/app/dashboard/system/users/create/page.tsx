@@ -15,7 +15,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { ROLE_IDS } from "@/constants";
 import { Role, ClassModel, Major, CompanyBranch } from "@/types";
-import { UserPlus, RefreshCw, Plus } from "lucide-react";
+import { UserPlus, RefreshCw,  Save } from "lucide-react";
 import Checkbox from "@/components/ui/Checkbox";
 import Textarea from "@/components/ui/Textarea";
 import { useCreateUserMutation } from "@/hooks/mutations/system/usersMutations";
@@ -461,11 +461,11 @@ export default function CreateUserPage() {
                   variant="teal-internity"
                   disabled={createUserMutation.isPending}
                   isLoading={createUserMutation.isPending}
-                  className="flex items-center gap-1.5 cursor-pointer"
+                  className="cursor-pointer"
                 >
-                  <Plus size={14} />
-                  Tambah Akun
-                </Button>
+  <Save size={14} />
+  Tambah Akun
+</Button>
               </PermissionGate>
             </div>
           </form>
@@ -474,6 +474,7 @@ export default function CreateUserPage() {
     </PermissionGate>
   );
 }
+
 
 
 

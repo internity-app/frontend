@@ -11,7 +11,7 @@ import { useUpdateDailyReportMutation } from '@/hooks/mutations/school/reportsMu
 import { useCreateDailyReportMutation } from '@/hooks/mutations/school/reportsMutations';
 import { DailyReport } from "@/types";
 import { useRouter } from "next/navigation";
-import { Loader2, BookOpen, AlertTriangle } from "lucide-react";
+import {  BookOpen, AlertTriangle, Save } from "lucide-react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import { getStorageUrl } from "@/lib/utils";
 import FileViewer from "@/components/ui/FileViewer";
@@ -269,10 +269,10 @@ export function JournalFormComponent({ initialData, placementId }: JournalFormCo
             >
               Batal
             </Button>
-            <Button type="submit" disabled={isPending} isLoading={isPending} className="min-w-32 cursor-pointer">
-              {isPending ? (
+            <Button variant="teal-internity" type="submit" disabled={isPending} isLoading={isPending} className="min-w-32 cursor-pointer">
+                  <Save size={14} /> {isPending ? (
                 <span className="flex items-center gap-2">
-                  <Loader2 size={16} className="animate-spin" />
+                  
                   Menyimpan...
                 </span>
               ) : isEdit ? (
@@ -280,10 +280,11 @@ export function JournalFormComponent({ initialData, placementId }: JournalFormCo
               ) : (
                 "Simpan Jurnal"
               )}
-            </Button>
+                </Button>
           </div>
         </form>
       </div>
     </div>
   );
 }
+

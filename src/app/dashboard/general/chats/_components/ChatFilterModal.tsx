@@ -1,17 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  FolderPlus,
-  Folder,
-  Edit2,
-  Trash2,
-  Check,
-  Plus,
-  RefreshCw,
-  MessageSquare,
-  Users,
-} from "lucide-react";
+import { FolderPlus, Folder, Edit2, Trash2, Check, Plus, RefreshCw, MessageSquare, Users, Save } from "lucide-react";
 import { ChatRoom, ChatFilter } from "@/types";
 import { useChatFiltersQuery } from "@/hooks/queries/global/chatQueries";
 import {
@@ -234,7 +224,7 @@ export default function ChatFilterModal({
                       const isGroup = room.type === "group";
                       const displayName = isGroup
                         ? room.name || "Grup Chat"
-                        : room.counterpart?.full_name || room.members?.[0]?.full_name || "Obrolan";
+                        : room.counterpart?.full_name || (room.members ? Object.values(room.members)[0]?.full_name : "Obrolan");
 
                       return (
                         <button
@@ -267,17 +257,16 @@ export default function ChatFilterModal({
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
-                <Button type="button" variant="outline" size="sm" onClick={resetForm} disabled={isSubmitting}>
+                <Button type="button" variant="outline"  onClick={resetForm} disabled={isSubmitting}>
                   Batal
                 </Button>
                 <Button
                   type="submit"
                   variant="teal-internity"
-                  size="sm"
                   disabled={!filterName.trim() || isSubmitting}
                   isLoading={isSubmitting}
                 >
-                  {editingFilterId ? "Simpan Perubahan" : "Buat Folder"}
+                  <Save size={14} /> {editingFilterId ? "Simpan Perubahan" : "Buat Folder"}
                 </Button>
               </div>
             </form>

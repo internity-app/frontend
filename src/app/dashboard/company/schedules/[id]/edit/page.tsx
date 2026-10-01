@@ -4,7 +4,7 @@ import React, { use, useEffect, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Calendar, Loader2 } from "lucide-react";
+import { Save, Calendar, Loader2 } from "lucide-react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -205,7 +205,7 @@ export default function EditBranchCalendarOverridePage({
               <div className="flex justify-end gap-2 pt-4 border-t border-slate-200">
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="outline"
                   onClick={() => router.push(backUrl)}
                   disabled={updateMutation.isPending}
                 >
@@ -217,8 +217,9 @@ export default function EditBranchCalendarOverridePage({
                   isLoading={updateMutation.isPending}
                   disabled={updateMutation.isPending}
                 >
-                  Simpan Perubahan
-                </Button>
+                <Save size={14} />
+                Simpan Perubahan
+              </Button>
               </div>
             </form>
           </div>

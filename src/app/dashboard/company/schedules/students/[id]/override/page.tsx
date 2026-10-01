@@ -156,7 +156,7 @@ export default function StudentScheduleOverridePage({
             <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 onClick={() => router.push(backUrl)}
                 disabled={overrideMutation.isPending}
               >
@@ -169,9 +169,9 @@ export default function StudentScheduleOverridePage({
                   isLoading={overrideMutation.isPending}
                   className="gap-2 cursor-pointer"
                 >
-                  <Save size={16} />
-                  Simpan Override Jadwal
-                </Button>
+                <Save size={14} />
+                Simpan Override Jadwal
+              </Button>
               </PermissionGate>
             </div>
           </form>

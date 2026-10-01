@@ -126,7 +126,7 @@ export default function CreatePeriodPage() {
             <div className="flex gap-2 pt-4 border-t border-slate-200 justify-end">
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 onClick={() => router.push("/dashboard/school/academic-years")}
                 disabled={createInternshipPeriodMutation.isPending}
               >
@@ -140,7 +140,7 @@ export default function CreatePeriodPage() {
                   isLoading={createInternshipPeriodMutation.isPending}
                   className="flex justify-center items-center gap-1.5 cursor-pointer"
                 >
-                  <Save size={16} />
+                  <Save size={14} />
                   Daftarkan Periode
                 </Button>
               </PermissionGate>

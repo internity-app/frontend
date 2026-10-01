@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
-import { Tag, Save, X } from "lucide-react";
+import { Tag, Save } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { categoryFormSchema, CategoryFormInput } from "@/schemas";
@@ -75,8 +75,8 @@ export default function CreateCategoryPage() {
             />
 
             <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
-              <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/school/categories")} disabled={createCategoryMutation.isPending}>
-                <X size={14} />
+              <Button type="button" variant="outline" onClick={() => router.push("/dashboard/school/categories")} disabled={createCategoryMutation.isPending}>
+                
                 Batal
               </Button>
               <PermissionGate canAccess={canCreate}>
@@ -92,3 +92,4 @@ export default function CreateCategoryPage() {
     </PermissionGate>
   );
 }
+

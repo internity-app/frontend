@@ -310,7 +310,7 @@ export default function EditSchoolUserPage({ params }: { params: Promise<{ id: s
             <div className="flex justify-end gap-3 pt-6 border-t border-slate-200">
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 onClick={() => router.push("/dashboard/school/school-users")}
                 disabled={updateSchoolUserMutation.isPending}
               >

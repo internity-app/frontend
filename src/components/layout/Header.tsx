@@ -250,7 +250,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
                               )}
                             </div>
                             <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                              {lastMsg ? (lastMsg.message || (lastMsg.attachment ? "ðŸ“Ž Lampiran" : "Mulai chat")) : "Mulai chat"}
+                              {lastMsg ? (lastMsg.message || (lastMsg.attachment ? "Lampiran" : "Mulai chat")) : "Mulai chat"}
                             </p>
                           </div>
                         </div>

@@ -12,7 +12,7 @@ import { DailyReport } from "@/types";
 import { useAuthStore } from "@/stores/useAuthStore";
 import SignaturePad from "@/components/ui/SignaturePad";
 import { useUploadSignatureMutation } from "@/hooks/mutations/global/settingsMutations";
-import { AlertTriangle, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ShieldCheck, Save } from "lucide-react";
 
 interface JournalVerifyModalProps {
   isOpen: boolean;
@@ -183,8 +183,8 @@ export function JournalVerifyModal({
             isLoading={isSubmitting}
             className="cursor-pointer"
           >
-            Simpan Validasi
-          </Button>
+                  <Save size={14} /> Simpan Validasi
+                </Button>
         </div>
       </form>
     </Modal>

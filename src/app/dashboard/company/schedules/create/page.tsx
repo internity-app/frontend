@@ -160,7 +160,7 @@ export default function CreateBranchCalendarOverridePage() {
             <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 onClick={() => router.push(backUrl)}
                 disabled={createMutation.isPending}
               >
@@ -173,9 +173,9 @@ export default function CreateBranchCalendarOverridePage() {
                   isLoading={createMutation.isPending}
                   className="gap-2 cursor-pointer"
                 >
-                  <Save size={16} />
-                  Simpan Pengecualian
-                </Button>
+                <Save size={14} />
+                Simpan Pengecualian
+              </Button>
               </PermissionGate>
             </div>
           </form>

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { AppFeedback, AppFeedbackStatus } from "@/types";
 import { useUpdateAppFeedbackStatusMutation } from "@/hooks/mutations/system/appFeedbackMutations";
+import { Save } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
@@ -104,21 +105,20 @@ export default function UpdateFeedbackStatusModal({
             <Button
               type="button"
               variant="outline"
-              size="sm"
               onClick={onClose}
               disabled={updateStatusMutation.isPending}
             >
-              Batal
-            </Button>
+  Batal
+</Button>
             <Button
               type="submit"
               variant="teal-internity"
-              size="sm"
               isLoading={updateStatusMutation.isPending}
               disabled={updateStatusMutation.isPending}
             >
-              Simpan Perubahan
-            </Button>
+  <Save size={14} />
+  Simpan Perubahan
+</Button>
           </div>
         </form>
       )}

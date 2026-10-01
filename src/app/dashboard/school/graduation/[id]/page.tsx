@@ -21,8 +21,6 @@ export default function GraduationArchiveDetailPage() {
   const { hasPermission } = useAuthStore();
 
   const canRead = hasPermission("alumni-archive:read");
-  const canExportZip = hasPermission("sidang-assessments:read");
-  const canExportNilai = hasPermission("placements:export");
 
   const { data: report, isLoading: isLoadingReport } = useAssessmentReportQuery(id, canRead);
   const { data: placementResult, isLoading: isLoadingPlacement } = usePlacementDetailQuery(id, canRead);
@@ -73,26 +71,26 @@ export default function GraduationArchiveDetailPage() {
           backUrl="/dashboard/school/graduation"
           action={
             <div className="flex items-center gap-2 mt-4 sm:mt-0">
-              {canExportZip && (
+              <PermissionGate canAccess={hasPermission("placements:export")}>
                 <Button
                   variant="outline"
-                  size="sm"
+                  size="md"
                   onClick={() => exportDocs({ params: { internship_placement_id: Number(id) } })}
                   disabled={isExportingDocs}
-              >
-                Dokumentasi (ZIP)
-              </Button>
-              )}
-              {canExportNilai && (
+                >
+                  Dokumentasi (ZIP)
+                </Button>
+              </PermissionGate>
+              <PermissionGate canAccess={hasPermission("sidang-assessments:read")}>
                 <Button
                   variant="teal-internity"
-                  size="sm"
+                  size="md"
                   onClick={() => exportStudentSummary(Number(placement?.student?.id))}
                   disabled={isExportingSummary || !placement?.student?.id}
                 >
                   Laporan Nilai (PDF)
-              </Button>
-              )}
+                </Button>
+              </PermissionGate>
             </div>
           }
         />

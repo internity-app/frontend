@@ -36,8 +36,6 @@ export default function GradeSummaryDetailPage() {
   
   const predicate = report?.predicate || (finalScore ? (finalScore >= 90 ? "Sangat Baik (A)" : finalScore >= 80 ? "Baik (B)" : finalScore >= 70 ? "Cukup (C)" : "Kurang (D)") : "-");
 
-
-
   if (isLoadingReport || isLoadingPlacement) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
@@ -72,7 +70,7 @@ export default function GradeSummaryDetailPage() {
                 <PermissionGate canAccess={hasPermission("placements:export")}>
                   <Button
                     variant="outline"
-                    size="sm"
+                    size="md"
                     onClick={() => exportDocs({ params: { internship_placement_id: Number(id) } })}
                     disabled={isExportingDocs}
                   >
@@ -82,7 +80,7 @@ export default function GradeSummaryDetailPage() {
                 <PermissionGate canAccess={hasPermission("sidang-assessments:read")}>
                   <Button
                     variant="teal-internity"
-                    size="sm"
+                    size="md"
                     onClick={() => exportStudentSummary(Number(placement?.student?.id))}
                     disabled={isExportingSummary || !placement?.student?.id}
                   >

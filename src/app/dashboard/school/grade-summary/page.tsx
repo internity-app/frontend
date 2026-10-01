@@ -12,7 +12,7 @@ import AsyncSelect from "@/components/ui/AsyncSelect";
 import SearchInput from "@/components/ui/SearchInput";
 import FilterContainer from "@/components/ui/FilterContainer";
 import { TablePagination } from "@/components/ui/Table";
-import { ClipboardList } from "lucide-react";
+import { ClipboardList, Download } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { GradeSummaryTableComponent } from "./_components/GradeSummaryTableComponent";
 import { QueryParams, ApiErrorResponse } from "@/types";
@@ -119,8 +119,6 @@ export default function RekapNilaiPage() {
     }
   }, [queryResult, setPaginationMeta]);
 
-
-
   return (
     <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="w-full space-y-6 animate-in fade-in duration-200">
@@ -130,26 +128,28 @@ export default function RekapNilaiPage() {
           icon={ClipboardList}
           action={
             <div className="flex items-center gap-2">
-              <PermissionGate canAccess={canExport}>
-                <>
+              <>
+                <PermissionGate canAccess={canExport}>
                   <Button
                     variant="outline"
-                    size="sm"
                     onClick={() => exportReport({ params: queryParams, format: "excel" })}
                     disabled={isExporting}
+                    className="flex items-center gap-2 shadow-sm border-none"
                   >
+                    <Download size={16} />
                     Ekspor Excel
                   </Button>
                   <Button
                     variant="teal-internity"
-                    size="sm"
                     onClick={() => exportReport({ params: queryParams, format: "pdf" })}
                     disabled={isExporting}
+                    className="flex items-center gap-2 shadow-sm border-none"
                   >
+                    <Download size={16} />
                     Ekspor PDF
                   </Button>
-                </>
-              </PermissionGate>
+                </PermissionGate>
+              </>
             </div>
           }
         />

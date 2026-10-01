@@ -183,7 +183,7 @@ export default function CompanyJournalReportPage() {
             setSelectedPeriodId("");
           }}
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="text-xs font-semibold text-slate-500 mb-1 block">Tahun Ajaran</label>
               <Select
@@ -203,7 +203,9 @@ export default function CompanyJournalReportPage() {
                 disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
               />
             </div>
+          </div>
 
+          <div className="grid grid-cols-1 gap-3">
             <div>
               <label className="text-xs font-semibold text-slate-500 mb-1 block">Status Jurnal</label>
               <Select
@@ -212,7 +214,9 @@ export default function CompanyJournalReportPage() {
                 options={statusOptions}
               />
             </div>
-
+          </div>
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="text-xs font-semibold text-slate-500 mb-1 block">Dari Tanggal</label>
               <Input
@@ -230,14 +234,14 @@ export default function CompanyJournalReportPage() {
                 onChange={(e) => setEndDate(e.target.value)}
               />
             </div>
-          </div>
-
-          <div className="w-full sm:w-80">
-            <SearchInput
-              value={search}
-              onChange={(val) => setSearch(val)}
-              placeholder="Cari aktivitas, nama siswa, atau NIS..."
-            />
+            
+            <div className="sm:col-span-2">
+              <SearchInput
+                value={search}
+                onChange={(val) => setSearch(val)}
+                placeholder="Cari aktivitas, nama siswa, atau NIS..."
+              />
+            </div>
           </div>
         </FilterContainer>
 

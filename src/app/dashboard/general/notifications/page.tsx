@@ -5,6 +5,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import AlertModal from "@/components/ui/AlertModal";
 import { TablePagination } from "@/components/ui/Table";
 import { Bell, CheckCheck, Trash2, Check, Loader2, Inbox } from "lucide-react";
@@ -174,50 +175,57 @@ export default function NotificationsPage() {
         }
       />
 
-      <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-          <div className="bg-slate-50 p-1 rounded-lg border border-slate-200 flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setActiveTab("all")}
-              className={`px-4 py-1.5 text-xs font-bold rounded-md transition cursor-pointer ${
-                activeTab === "all"
-                  ? "bg-white text-navy-internity shadow-xs border border-slate-200"
-                  : "text-slate-500 hover:text-navy-internity"
-              }`}
-            >
-              Semua
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("unread")}
-              className={`px-4 py-1.5 text-xs font-bold rounded-md transition cursor-pointer flex items-center gap-1.5 ${
-                activeTab === "unread"
-                  ? "bg-white text-navy-internity shadow-xs border border-slate-200"
-                  : "text-slate-500 hover:text-navy-internity"
-              }`}
-            >
-              Belum Dibaca
-              {unreadCount > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-red-600 text-[10px] font-bold text-white">
-                  {unreadCount}
-                </span>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("read")}
-              className={`px-4 py-1.5 text-xs font-bold rounded-md transition cursor-pointer ${
-                activeTab === "read"
-                  ? "bg-white text-navy-internity shadow-xs border border-slate-200"
-                  : "text-slate-500 hover:text-navy-internity"
-              }`}
-            >
-              Sudah Dibaca
-            </button>
+      <FilterContainer
+        hasActiveFilters={!!search || activeTab !== "all"}
+        onReset={() => {
+          setSearch("");
+          setActiveTab("all");
+        }}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+          <div>
+            <div className="bg-slate-50 p-1 rounded-lg border border-slate-200 flex items-center gap-1 w-fit">
+              <button
+                type="button"
+                onClick={() => setActiveTab("all")}
+                className={`px-4 py-1.5 text-xs font-bold rounded-md transition cursor-pointer ${
+                  activeTab === "all"
+                    ? "bg-white text-navy-internity shadow-xs border border-slate-200"
+                    : "text-slate-500 hover:text-navy-internity"
+                }`}
+              >
+                Semua
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("unread")}
+                className={`px-4 py-1.5 text-xs font-bold rounded-md transition cursor-pointer flex items-center gap-1.5 ${
+                  activeTab === "unread"
+                    ? "bg-white text-navy-internity shadow-xs border border-slate-200"
+                    : "text-slate-500 hover:text-navy-internity"
+                }`}
+              >
+                Belum Dibaca
+                {unreadCount > 0 && (
+                  <span className="px-1.5 py-0.2 rounded-full bg-red-600 text-[10px] font-bold text-white">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("read")}
+                className={`px-4 py-1.5 text-xs font-bold rounded-md transition cursor-pointer ${
+                  activeTab === "read"
+                    ? "bg-white text-navy-internity shadow-xs border border-slate-200"
+                    : "text-slate-500 hover:text-navy-internity"
+                }`}
+              >
+                Sudah Dibaca
+              </button>
+            </div>
           </div>
-
-          <div className="w-full sm:w-72">
+          <div>
             <SearchInput
               placeholder="Cari notifikasi..."
               value={search}
@@ -225,6 +233,9 @@ export default function NotificationsPage() {
             />
           </div>
         </div>
+      </FilterContainer>
+
+      <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-xs space-y-4">
 
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-16 text-slate-500">

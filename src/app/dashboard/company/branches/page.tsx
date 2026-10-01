@@ -11,6 +11,7 @@ import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import { ArrowLeft, Building2, PlusCircle, MapPin, ShieldAlert, RefreshCw } from "lucide-react";
 import { BranchesTableComponent } from "./_components/BranchesTableComponent";
 import { CompanyBranch, QueryParams, ApiErrorResponse } from "@/types";
@@ -217,9 +218,12 @@ export default function CompanyBranchesPage() {
           }
         />
 
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="w-full">
+        <FilterContainer
+          hasActiveFilters={!!searchTerm}
+          onReset={() => setSearchTerm("")}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div className="sm:col-span-2">
               <SearchInput
                 placeholder="Cari nama kantor cabang atau alamat..."
                 value={searchTerm}
@@ -227,7 +231,7 @@ export default function CompanyBranchesPage() {
               />
             </div>
           </div>
-        </div>
+        </FilterContainer>
 
         <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <BranchesTableComponent

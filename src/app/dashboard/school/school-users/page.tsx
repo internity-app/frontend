@@ -139,11 +139,13 @@ export default function SchoolUsersPage() {
           className="mb-4"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-            <SearchInput
-              placeholder="Cari nama, NIP, email staf..."
-              value={searchTerm}
-              onChange={setSearchTerm}
-            />
+            <div>
+              <SearchInput
+                placeholder="Cari nama, NIP, email staf..."
+                value={searchTerm}
+                onChange={setSearchTerm}
+              />
+            </div>
 
             <div>
               <Select

@@ -7,6 +7,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import {  Calculator, Save } from "lucide-react";
 import { GradeRulesTableComponent } from "./_components/GradeRulesTableComponent";
 import { GradeRule, QueryParams, ApiErrorResponse } from "@/types";
@@ -109,9 +110,12 @@ export default function GradeRulesPage() {
           }
         />
 
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="w-full sm:w-96">
+                <FilterContainer
+          hasActiveFilters={searchTerm.length > 0}
+          onReset={() => setSearchTerm("")}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div className="sm:col-span-2">
               <SearchInput
                 placeholder="Cari predikat atau deskripsi..."
                 value={searchTerm}
@@ -119,7 +123,7 @@ export default function GradeRulesPage() {
               />
             </div>
           </div>
-        </div>
+        </FilterContainer>
 
         <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <GradeRulesTableComponent

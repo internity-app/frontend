@@ -10,6 +10,7 @@ import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
 import AlertModal from "@/components/ui/AlertModal";
+import FilterContainer from "@/components/ui/FilterContainer";
 import { useAlertModal } from "@/hooks/useAlertModal";
 import { TablePagination } from "@/components/ui/Table";
 import { Plus, Award } from "lucide-react";
@@ -184,43 +185,52 @@ export default function SertifikatPage() {
 
         
 
-        <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4 w-full">
-          <div className="w-full">
-            <Select
-              value={effectiveYearId}
-              onChange={(e) => handleYearChange(e.target.value)}
-              options={yearOptions}
-              disabled={isLoadingYears}
-            />
+        <FilterContainer
+          hasActiveFilters={Boolean(search || statusFilter || selectedYearId || selectedPeriodId)}
+          onReset={() => {
+            setSearch("");
+            setStatusFilter("");
+            setSelectedYearId("");
+            setSelectedPeriodId("");
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div>
+              <Select
+                value={effectiveYearId}
+                onChange={(e) => handleYearChange(e.target.value)}
+                options={yearOptions}
+                disabled={isLoadingYears}
+              />
+            </div>
+            <div>
+              <Select
+                value={effectivePeriodId}
+                onChange={(e) => setSelectedPeriodId(e.target.value)}
+                options={periodOptions}
+                disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
+              />
+            </div>
+            <div>
+              <SearchInput
+                value={search}
+                onChange={(val) => setSearch(val)}
+                placeholder="Cari nama siswa, NIS, atau nomor sertifikat..."
+              />
+            </div>
+            <div>
+              <Select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                options={[
+                  { value: "", label: "Semua Status" },
+                  { value: "Active", label: "Signed / Aktif" },
+                  { value: "Draft", label: "Draf Menunggu Ttd" },
+                ]}
+              />
+            </div>
           </div>
-          <div className="w-full">
-            <Select
-              value={effectivePeriodId}
-              onChange={(e) => setSelectedPeriodId(e.target.value)}
-              options={periodOptions}
-              disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
-            />
-          </div>
-          <div className="w-full">
-            <SearchInput
-              value={search}
-              onChange={(val) => setSearch(val)}
-              placeholder="Cari nama siswa, NIS, atau nomor sertifikat..."
-            />
-          </div>
-
-          <div className="w-full">
-            <Select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              options={[
-                { value: "", label: "Semua Status" },
-                { value: "Active", label: "Signed / Aktif" },
-                { value: "Draft", label: "Draf Menunggu Ttd" },
-              ]}
-            />
-          </div>
-        </div>
+        </FilterContainer>
 
         <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <SchoolCertificatesTableComponent

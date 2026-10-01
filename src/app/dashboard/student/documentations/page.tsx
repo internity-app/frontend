@@ -9,6 +9,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import { TablePagination } from "@/components/ui/Table";
 import { PlusCircle, FileText } from "lucide-react";
 import DocumentationTable from "./_components/DocumentationTable";
@@ -112,9 +113,12 @@ export default function StudentDocumentationsPage() {
           }
         />
 
-        <div className="bg-white rounded-lg border border-slate-200 shadow-sm">
-          <div className="p-4 border-b border-slate-200 flex justify-between items-center gap-4 flex-wrap">
-            <div className="w-full md:w-80">
+        <FilterContainer
+          hasActiveFilters={Boolean(searchTerm)}
+          onReset={() => setSearchTerm("")}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div className="sm:col-span-2">
               <SearchInput
                 placeholder="Cari dokumentasi..."
                 value={searchTerm}
@@ -122,7 +126,9 @@ export default function StudentDocumentationsPage() {
               />
             </div>
           </div>
+        </FilterContainer>
 
+        <div className="bg-white rounded-lg border border-slate-200 shadow-sm">
           <div className="overflow-x-auto">
             <DocumentationTable
               data={documentations}

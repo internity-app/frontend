@@ -8,6 +8,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import { TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
 import { Plus, Layers } from "lucide-react";
@@ -122,28 +123,39 @@ export default function CompanyAssessmentTemplatesPage() {
 
         
 
-        <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <SearchInput
-              placeholder="Cari nama template..."
-              value={search}
-              onChange={setSearch}
-            />
+        <FilterContainer
+          hasActiveFilters={!!search || !!selectedCompanyId}
+          onReset={() => {
+            setSearch("");
+            setSelectedCompanyId("");
+            setSelectedCompanyLabel("");
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div className={user?.profile?.type !== "company" && !user?.company_id ? "" : "sm:col-span-2"}>
+              <SearchInput
+                placeholder="Cari nama template..."
+                value={search}
+                onChange={setSearch}
+              />
+            </div>
 
             {user?.profile?.type !== "company" && !user?.company_id && (
-              <AsyncSelect
-                placeholder="Filter Berdasarkan Industri..."
-                value={selectedCompanyId}
-                initialLabel={selectedCompanyLabel}
-                onChange={(val, opt) => {
-                  setSelectedCompanyId(val);
-                  setSelectedCompanyLabel(opt?.label || "");
-                }}
-                fetchOptions={fetchCompanyOptions}
-              />
+              <div>
+                <AsyncSelect
+                  placeholder="Filter Berdasarkan Industri..."
+                  value={selectedCompanyId}
+                  initialLabel={selectedCompanyLabel}
+                  onChange={(val, opt) => {
+                    setSelectedCompanyId(val);
+                    setSelectedCompanyLabel(opt?.label || "");
+                  }}
+                  fetchOptions={fetchCompanyOptions}
+                />
+              </div>
             )}
           </div>
-        </div>
+        </FilterContainer>
 
         <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <CompanyAssessmentTemplatesTableComponent

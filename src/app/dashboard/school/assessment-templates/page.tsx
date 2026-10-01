@@ -7,6 +7,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
+import FilterContainer from "@/components/ui/FilterContainer";
 import { TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
 import PageHeader from "@/components/ui/PageHeader";
@@ -124,29 +125,39 @@ export default function SchoolAssessmentTemplatesPage() {
           }
         />
 
-        <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <SearchInput
-              placeholder="Cari nama rubrik atau kriteria..."
-              value={search}
-              onChange={setSearch}
-            />
+        <FilterContainer
+          hasActiveFilters={search.length > 0 || selectedMajorFilter !== ""}
+          onReset={() => {
+            setSearch("");
+            setSelectedMajorFilter("");
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div className={isKaprog ? "sm:col-span-2" : ""}>
+              <SearchInput
+                placeholder="Cari nama rubrik atau kriteria..."
+                value={search}
+                onChange={setSearch}
+              />
+            </div>
 
             {!isKaprog && (
-              <Select
-                value={selectedMajorFilter}
-                onChange={(e) => setSelectedMajorFilter(e.target.value)}
-                options={[
-                  { value: "", label: "Semua Jurusan (Umum)" },
-                  ...majorsList.map((m: Major) => ({
-                    value: String(m.id),
-                    label: m.code ? `${m.name} (${m.code})` : m.name,
-                  })),
-                ]}
-              />
+              <div>
+                <Select
+                  value={selectedMajorFilter}
+                  onChange={(e) => setSelectedMajorFilter(e.target.value)}
+                  options={[
+                    { value: "", label: "Semua Jurusan (Umum)" },
+                    ...majorsList.map((m: Major) => ({
+                      value: String(m.id),
+                      label: m.code ? `${m.name} (${m.code})` : m.name,
+                    })),
+                  ]}
+                />
+              </div>
             )}
           </div>
-        </div>
+        </FilterContainer>
 
         <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <SchoolTemplatesTableComponent

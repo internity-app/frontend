@@ -6,6 +6,7 @@ import StatCard from "@/components/ui/StatCard";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import { TablePagination } from "@/components/ui/Table";
 import { WeeklyReportsTableComponent } from "./_components/WeeklyReportsTableComponent";
 import { WeeklySignModal } from "./_components/WeeklySignModal";
@@ -239,9 +240,39 @@ export default function GeneralWeeklyReportsPage() {
         </div>
 
         {/* Filters */}
-        <div className="space-y-4">
-          {!isStudent && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
+        <FilterContainer
+          hasActiveFilters={
+            !isStudent
+              ? !!(selectedYearId || selectedPeriodId || searchQuery || selectedMajorId || selectedClassId || schoolStatus || companyStatus)
+              : !!(schoolStatus || companyStatus)
+          }
+          onReset={() => {
+            if (!isStudent) {
+              setSelectedYearId("");
+              setSelectedPeriodId("");
+              setSearchQuery("");
+              setSelectedMajorId("");
+              setSelectedClassId("");
+            }
+            setSchoolStatus("");
+            setCompanyStatus("");
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            {!isStudent && (
+              <div className="space-y-1.5 sm:col-span-2">
+                <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
+                  Cari Siswa
+                </label>
+                <SearchInput
+                  placeholder="Cari nama atau NIS..."
+                  value={searchQuery}
+                  onChange={setSearchQuery}
+                />
+              </div>
+            )}
+
+            {!isStudent && (
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
                   Tahun Ajaran
@@ -259,7 +290,9 @@ export default function GeneralWeeklyReportsPage() {
                   ]}
                 />
               </div>
+            )}
 
+            {!isStudent && (
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
                   Periode PKL
@@ -272,25 +305,6 @@ export default function GeneralWeeklyReportsPage() {
                     { value: "", label: "Semua Periode PKL" },
                     ...periods.map((p) => ({ value: String(p.id), label: p.name })),
                   ]}
-                />
-              </div>
-            </div>
-          )}
-
-          <div
-            className={`grid grid-cols-1 ${
-              isStudent ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-5"
-            } gap-4 bg-white border border-slate-200 p-4 rounded-lg shadow-sm`}
-          >
-            {!isStudent && (
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
-                  Cari Siswa
-                </label>
-                <SearchInput
-                  placeholder="Cari nama atau NIS..."
-                  value={searchQuery}
-                  onChange={setSearchQuery}
                 />
               </div>
             )}
@@ -365,7 +379,7 @@ export default function GeneralWeeklyReportsPage() {
               />
             </div>
           </div>
-        </div>
+        </FilterContainer>
 
         {/* Table & Pagination */}
         <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">

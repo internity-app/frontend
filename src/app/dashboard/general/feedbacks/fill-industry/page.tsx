@@ -9,6 +9,7 @@ import { useCompanyFeedbackResponsesQuery } from "@/hooks/queries/company/feedba
 import PermissionGate from "@/components/auth/PermissionGate";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import PageHeader from "@/components/ui/PageHeader";
 
 export default function FillIndustryFeedbackListPage() {
@@ -49,7 +50,16 @@ export default function FillIndustryFeedbackListPage() {
         icon={FileText}
       />
 
-      <SearchInput placeholder="Cari feedback..." value={searchFeedback} onChange={setSearchFeedback} />
+      <FilterContainer
+        hasActiveFilters={!!searchFeedback}
+        onReset={() => setSearchFeedback("")}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+          <div className="sm:col-span-2">
+            <SearchInput placeholder="Cari feedback..." value={searchFeedback} onChange={setSearchFeedback} />
+          </div>
+        </div>
+      </FilterContainer>
 
       {isLoadingFeedbacks ? (
         <div className="flex flex-col items-center justify-center py-24 text-slate-500 gap-2">

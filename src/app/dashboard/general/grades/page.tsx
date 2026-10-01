@@ -5,6 +5,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import { TablePagination } from "@/components/ui/Table";
 import { GradesTableComponent } from "./_components/GradesTableComponent";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -78,48 +79,57 @@ export default function GeneralGradesPage() {
         
 
         {/* Filter Bar */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
-              Pencarian
-            </label>
-            <SearchInput
-              placeholder="Cari nomor sertifikat..."
-              value={searchQuery}
-              onChange={setSearchQuery}
-            />
-          </div>
+        <FilterContainer
+          hasActiveFilters={!!(searchQuery || typeFilter || statusFilter)}
+          onReset={() => {
+            setSearchQuery("");
+            setTypeFilter("");
+            setStatusFilter("");
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div className="space-y-1.5 sm:col-span-2">
+              <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
+                Pencarian
+              </label>
+              <SearchInput
+                placeholder="Cari nomor sertifikat..."
+                value={searchQuery}
+                onChange={setSearchQuery}
+              />
+            </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
-              Tipe Penerbit
-            </label>
-            <Select
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
-              options={[
-                { value: "", label: "Semua Tipe" },
-                { value: "School", label: "Sertifikat Sekolah" },
-                { value: "Company", label: "Sertifikat Industri (DUDI)" },
-              ]}
-            />
-          </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
+                Tipe Penerbit
+              </label>
+              <Select
+                value={typeFilter}
+                onChange={(e) => setTypeFilter(e.target.value)}
+                options={[
+                  { value: "", label: "Semua Tipe" },
+                  { value: "School", label: "Sertifikat Sekolah" },
+                  { value: "Company", label: "Sertifikat Industri (DUDI)" },
+                ]}
+              />
+            </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
-              Status Sertifikat
-            </label>
-            <Select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              options={[
-                { value: "", label: "Semua Status" },
-                { value: "Active", label: "Aktif / Diterbitkan" },
-                { value: "Revoked", label: "Dicabut" },
-              ]}
-            />
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
+                Status Sertifikat
+              </label>
+              <Select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                options={[
+                  { value: "", label: "Semua Status" },
+                  { value: "Active", label: "Aktif / Diterbitkan" },
+                  { value: "Revoked", label: "Dicabut" },
+                ]}
+              />
+            </div>
           </div>
-        </div>
+        </FilterContainer>
 
         {/* Table & Pagination */}
         <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">

@@ -13,6 +13,7 @@ import AlertModal from "@/components/ui/AlertModal";
 import Modal from "@/components/ui/Modal";
 import { ShiftsTableComponent } from "./_components/ShiftsTableComponent";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import { WorkSchedule, CompanyBranch, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { AxiosError } from "axios";
@@ -252,9 +253,19 @@ export default function CompanyShiftsPage() {
           }
         />
 
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="w-full">
+        <FilterContainer
+          hasActiveFilters={!!searchTerm || selectedBranchId !== ""}
+          onReset={() => {
+            setSearchTerm("");
+            if (branches.length > 0) {
+              setSelectedBranchId(branches[0].id);
+            } else {
+              setSelectedBranchId("");
+            }
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div className={branches.length > 0 ? "" : "sm:col-span-2"}>
               <SearchInput
                 placeholder="Cari nama pola shift..."
                 value={searchTerm}
@@ -263,7 +274,7 @@ export default function CompanyShiftsPage() {
             </div>
 
             {branches.length > 0 && (
-              <div className="w-full">
+              <div>
                 <Select
                   value={selectedBranchId.toString()}
                   onChange={(e) => {
@@ -278,7 +289,7 @@ export default function CompanyShiftsPage() {
               </div>
             )}
           </div>
-        </div>
+        </FilterContainer>
 
         <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <ShiftsTableComponent

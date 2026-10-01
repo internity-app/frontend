@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Select from "@/components/ui/Select";
 import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import { TablePagination } from "@/components/ui/Table";
@@ -176,31 +177,40 @@ export default function CompanyCertificatesPage() {
 
         
 
-        <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-sm flex flex-col md:flex-row gap-4">
-          <div className="w-full">
-            <Select
-              value={effectiveYearId}
-              onChange={(e) => handleYearChange(e.target.value)}
-              options={yearOptions}
-              disabled={isLoadingYears}
-            />
+        <FilterContainer
+          hasActiveFilters={!!selectedYearId || !!selectedPeriodId || !!search}
+          onReset={() => {
+            setSelectedYearId("");
+            setSelectedPeriodId("");
+            setSearch("");
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div>
+              <Select
+                value={effectiveYearId}
+                onChange={(e) => handleYearChange(e.target.value)}
+                options={yearOptions}
+                disabled={isLoadingYears}
+              />
+            </div>
+            <div>
+              <Select
+                value={effectivePeriodId}
+                onChange={(e) => setSelectedPeriodId(e.target.value)}
+                options={periodOptions}
+                disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <SearchInput
+                value={search}
+                onChange={(val) => setSearch(val)}
+                placeholder="Cari nama siswa, NIS, atau nomor sertifikat..."
+              />
+            </div>
           </div>
-          <div className="w-full">
-            <Select
-              value={effectivePeriodId}
-              onChange={(e) => setSelectedPeriodId(e.target.value)}
-              options={periodOptions}
-              disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
-            />
-          </div>
-          <div className="w-full">
-            <SearchInput
-              value={search}
-              onChange={(val) => setSearch(val)}
-              placeholder="Cari nama siswa, NIS, atau nomor sertifikat..."
-            />
-          </div>
-        </div>
+        </FilterContainer>
 
         <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <CompanyCertificatesTableComponent

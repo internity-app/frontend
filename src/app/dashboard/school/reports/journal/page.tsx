@@ -213,8 +213,18 @@ export default function JournalReportPage() {
             setSelectedPeriodId("");
           }}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Pencarian</label>
+              <SearchInput
+                placeholder="Cari NIS atau Nama siswa..."
+                value={search}
+                onChange={setSearch}
+              />
+            </div>
+            
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Tahun Ajaran</label>
               <Select
                 value={effectiveYearId}
                 onChange={(e) => handleYearChange(e.target.value)}
@@ -222,7 +232,8 @@ export default function JournalReportPage() {
                 disabled={isLoadingYears}
               />
             </div>
-            <div className="w-full">
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Periode PKL</label>
               <Select
                 value={effectivePeriodId}
                 onChange={(e) => setSelectedPeriodId(e.target.value)}
@@ -230,58 +241,62 @@ export default function JournalReportPage() {
                 disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
               />
             </div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <SearchInput
-              placeholder="Cari NIS atau Nama siswa..."
-              value={search}
-              onChange={setSearch}
-            />
-
-            <Select
-              value={selectedMajorId}
-              onChange={(e) => {
-                setSelectedMajorId(e.target.value);
-                setSelectedClassId("");
-              }}
-              options={[
-                { value: "", label: "Semua Jurusan" },
-                ...allMajors.map((m) => ({ value: String(m.id), label: m.name })),
-              ]}
-            />
-
-            <Select
-              value={selectedClassId}
-              onChange={(e) => setSelectedClassId(e.target.value)}
-              options={[
-                { value: "", label: "Semua Kelas" },
-                ...filteredClassesList.map((c) => ({ value: String(c.id), label: c.name })),
-              ]}
-            />
-
-            <AsyncSelect
-              value={selectedCompanyId}
-              onChange={(val) => setSelectedCompanyId(val)}
-              fetchOptions={fetchCompanyOptions}
-              placeholder="Semua Perusahaan"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Select
-              value={selectedStatus}
-              onChange={(e) => setSelectedStatus(e.target.value)}
-              options={[
-                { value: "", label: "Semua Status Jurnal" },
-                { value: "Draft", label: "Draft" },
-                { value: "Submitted", label: "Menunggu Validasi" },
-                { value: "Approved", label: "Disetujui" },
-                { value: "Revision", label: "Revisi" },
-                { value: "Rejected", label: "Ditolak" },
-              ]}
-            />
 
             <div>
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Jurusan</label>
+              <Select
+                value={selectedMajorId}
+                onChange={(e) => {
+                  setSelectedMajorId(e.target.value);
+                  setSelectedClassId("");
+                }}
+                options={[
+                  { value: "", label: "Semua Jurusan" },
+                  ...allMajors.map((m) => ({ value: String(m.id), label: m.name })),
+                ]}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Kelas</label>
+              <Select
+                value={selectedClassId}
+                onChange={(e) => setSelectedClassId(e.target.value)}
+                options={[
+                  { value: "", label: "Semua Kelas" },
+                  ...filteredClassesList.map((c) => ({ value: String(c.id), label: c.name })),
+                ]}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Perusahaan Mitra</label>
+              <AsyncSelect
+                value={selectedCompanyId}
+                onChange={(val) => setSelectedCompanyId(val)}
+                fetchOptions={fetchCompanyOptions}
+                placeholder="Semua Perusahaan"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Status Jurnal</label>
+              <Select
+                value={selectedStatus}
+                onChange={(e) => setSelectedStatus(e.target.value)}
+                options={[
+                  { value: "", label: "Semua Status Jurnal" },
+                  { value: "Draft", label: "Draft" },
+                  { value: "Submitted", label: "Menunggu Validasi" },
+                  { value: "Approved", label: "Disetujui" },
+                  { value: "Revision", label: "Revisi" },
+                  { value: "Rejected", label: "Ditolak" },
+                ]}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Tanggal Mulai</label>
               <Input
                 type="date"
                 value={startDate}
@@ -290,6 +305,7 @@ export default function JournalReportPage() {
             </div>
 
             <div>
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Tanggal Selesai</label>
               <Input
                 type="date"
                 value={endDate}

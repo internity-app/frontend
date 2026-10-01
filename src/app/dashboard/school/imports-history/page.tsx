@@ -98,22 +98,24 @@ export default function ImportsHistoryPage() {
               goToPage(1);
             }}
           >
-            <Select
-              value={typeFilter}
-              onChange={(e) => {
-                setTypeFilter(e.target.value);
-                goToPage(1);
-              }}
-              options={typeOptions}
-            />
-            <Select
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value);
-                goToPage(1);
-              }}
-              options={statusOptions}
-            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Select
+                value={typeFilter}
+                onChange={(e) => {
+                  setTypeFilter(e.target.value);
+                  goToPage(1);
+                }}
+                options={typeOptions}
+              />
+              <Select
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value);
+                  goToPage(1);
+                }}
+                options={statusOptions}
+              />
+            </div>
           </FilterContainer>
         </div>
 

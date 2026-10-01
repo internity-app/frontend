@@ -17,6 +17,7 @@ import AlertModal from "@/components/ui/AlertModal";
 
 import Select from "@/components/ui/Select";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import PermissionGate from "@/components/auth/PermissionGate";
 import FileViewer from "@/components/ui/FileViewer";
 
@@ -263,32 +264,67 @@ export default function LeavesTableComponent() {
   return (
     <div className="space-y-4">
       {/* Filter Section */}
-      <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
+      <FilterContainer
+        hasActiveFilters={
+          !isStudent
+            ? !!(selectedYearId || selectedPeriodId || search)
+            : !!(startDateFilter || endDateFilter || statusFilter)
+        }
+        onReset={() => {
+          if (!isStudent) {
+            setSelectedYearId("");
+            setSelectedPeriodId("");
+            setSearch("");
+          } else {
+            setStartDateFilter("");
+            setEndDateFilter("");
+            setStatusFilter("");
+          }
+        }}
+      >
         {!isStudent ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <Select
-              value={effectiveYearId}
-              onChange={(e) => {
-                setSelectedYearId(e.target.value);
-                setSelectedPeriodId("");
-              }}
-              options={yearOptions}
-              disabled={isLoadingYears}
-            />
-            <Select
-              value={effectivePeriodId}
-              onChange={(e) => setSelectedPeriodId(e.target.value)}
-              options={periodOptions}
-              disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
-            />
-            <SearchInput
-              placeholder="Cari nama siswa atau alasan..."
-              value={search}
-              onChange={setSearch}
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div className="sm:col-span-2">
+              <SearchInput
+                placeholder="Cari nama siswa atau alasan..."
+                value={search}
+                onChange={setSearch}
+              />
+            </div>
+            <div>
+              <Select
+                value={effectiveYearId}
+                onChange={(e) => {
+                  setSelectedYearId(e.target.value);
+                  setSelectedPeriodId("");
+                }}
+                options={yearOptions}
+                disabled={isLoadingYears}
+              />
+            </div>
+            <div>
+              <Select
+                value={effectivePeriodId}
+                onChange={(e) => setSelectedPeriodId(e.target.value)}
+                options={periodOptions}
+                disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
+              />
+            </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div className="sm:col-span-2">
+              <Select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                options={[
+                  { value: "", label: "Semua Status" },
+                  { value: "Pending", label: "Menunggu" },
+                  { value: "Approved", label: "Disetujui" },
+                  { value: "Rejected", label: "Ditolak" },
+                ]}
+              />
+            </div>
             <div className="flex items-center gap-2">
               <span className="text-xs text-slate-500 whitespace-nowrap">Dari:</span>
               <input
@@ -307,19 +343,9 @@ export default function LeavesTableComponent() {
                 className="w-full text-xs rounded border border-slate-200 p-2 bg-white text-navy-internity focus:outline-none focus:border-teal-internity"
               />
             </div>
-            <Select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              options={[
-                { value: "", label: "Semua Status" },
-                { value: "Pending", label: "Menunggu" },
-                { value: "Approved", label: "Disetujui" },
-                { value: "Rejected", label: "Ditolak" },
-              ]}
-            />
           </div>
         )}
-      </div>
+      </FilterContainer>
 
       {/* Table Section */}
       <div className="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">

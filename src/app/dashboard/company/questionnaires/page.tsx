@@ -8,6 +8,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import AlertModal from "@/components/ui/AlertModal";
 import { TablePagination } from "@/components/ui/Table";
 import { Plus, FileText } from "lucide-react";
@@ -126,28 +127,39 @@ export default function CompanyQuestionnairesPage() {
           }
         />
 
-        <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
-          <div className={`grid grid-cols-1 gap-3 ${isCompany ? "sm:grid-cols-1" : "sm:grid-cols-2"}`}>
-            <SearchInput
-              placeholder="Cari judul kuesioner..."
-              value={search}
-              onChange={setSearch}
-            />
+        <FilterContainer
+          hasActiveFilters={!!search || !!selectedCompanyId}
+          onReset={() => {
+            setSearch("");
+            setSelectedCompanyId("");
+            setSelectedCompanyLabel("");
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div className={isCompany ? "sm:col-span-2" : ""}>
+              <SearchInput
+                placeholder="Cari judul kuesioner..."
+                value={search}
+                onChange={setSearch}
+              />
+            </div>
 
             {!isCompany && (
-              <AsyncSelect
-                placeholder="Filter Perusahaan..."
-                value={selectedCompanyId}
-                initialLabel={selectedCompanyLabel}
-                onChange={(val, opt) => {
-                  setSelectedCompanyId(val);
-                  setSelectedCompanyLabel(opt?.label || "");
-                }}
-                fetchOptions={fetchCompanyOptions}
-              />
+              <div>
+                <AsyncSelect
+                  placeholder="Filter Perusahaan..."
+                  value={selectedCompanyId}
+                  initialLabel={selectedCompanyLabel}
+                  onChange={(val, opt) => {
+                    setSelectedCompanyId(val);
+                    setSelectedCompanyLabel(opt?.label || "");
+                  }}
+                  fetchOptions={fetchCompanyOptions}
+                />
+              </div>
             )}
           </div>
-        </div>
+        </FilterContainer>
 
         <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <QuestionnairesTableComponent

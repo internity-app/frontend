@@ -11,6 +11,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Award, Plus } from "lucide-react";
@@ -125,8 +126,22 @@ export default function SchoolAssessmentsPage() {
 
         
 
-        <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <FilterContainer
+          hasActiveFilters={search.length > 0 || selectedYearId !== "" || selectedPeriodId !== ""}
+          onReset={() => {
+            setSearch("");
+            setSelectedYearId("");
+            setSelectedPeriodId("");
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div className="sm:col-span-2">
+              <SearchInput
+                placeholder="Cari nama siswa atau nomor induk..."
+                value={search}
+                onChange={setSearch}
+              />
+            </div>
             <div className="w-full">
               <Select
                 value={effectiveYearId}
@@ -143,13 +158,8 @@ export default function SchoolAssessmentsPage() {
                 disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
               />
             </div>
-            <SearchInput
-              placeholder="Cari nama siswa atau nomor induk..."
-              value={search}
-              onChange={setSearch}
-            />
           </div>
-        </div>
+        </FilterContainer>
 
         <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <DefenseAssessmentsTableComponent

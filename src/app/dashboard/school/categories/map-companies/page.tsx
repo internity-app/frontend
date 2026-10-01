@@ -11,6 +11,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import Button from "@/components/ui/Button";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -178,13 +179,20 @@ export default function MapCompanyCategoryPage() {
               </div>
 
               {selectedCompanyId && allCategories.length > 6 && (
-                <div className="w-full">
-                  <SearchInput
-                    placeholder="Cari kategori di daftar ini..."
-                    value={inPageSearch}
-                    onChange={setInPageSearch}
-                  />
-                </div>
+                <FilterContainer
+                  hasActiveFilters={inPageSearch.length > 0}
+                  onReset={() => setInPageSearch("")}
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+                    <div className="sm:col-span-2">
+                      <SearchInput
+                        placeholder="Cari kategori di daftar ini..."
+                        value={inPageSearch}
+                        onChange={setInPageSearch}
+                      />
+                    </div>
+                  </div>
+                </FilterContainer>
               )}
 
               {isLoadingCategories ? (

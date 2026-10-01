@@ -28,12 +28,11 @@ export default function FilterContainer({
       </div>
       
       {hasActiveFilters && (
-        <div className={cn("flex justify-end w-full pt-1 animate-in fade-in duration-200", footerClassName)}>
+        <div className={cn("w-full pt-1 animate-in fade-in duration-200", footerClassName)}>
           <Button
             variant="outline"
-            size="sm"
             onClick={onReset}
-            className="flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="flex items-center justify-center gap-1.5 cursor-pointer w-full rounded-md"
             title="Reset semua filter"
             type="button"
           >

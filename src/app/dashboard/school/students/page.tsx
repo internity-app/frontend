@@ -183,27 +183,35 @@ export default function StudentManagementPage() {
           onReset={handleResetFilter}
           className="mb-4"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
-            <SearchInput
-              placeholder="Cari NIS, Nama Siswa, atau Email..."
-              value={searchQuery}
-              onChange={setSearchQuery}
-            />
-            <Select
-              options={majorOptions}
-              value={selectedMajorId}
-              onChange={(e) => handleMajorFilterChange(e.target.value)}
-            />
-            <Select
-              options={classOptions}
-              value={selectedClassId}
-              onChange={(e) => setSelectedClassId(e.target.value)}
-            />
-            <Select
-              options={statusOptions}
-              value={selectedStatus}
-              onChange={(e) => setSelectedStatus(e.target.value)}
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div className="sm:col-span-2">
+              <SearchInput
+                placeholder="Cari NIS, Nama Siswa, atau Email..."
+                value={searchQuery}
+                onChange={setSearchQuery}
+              />
+            </div>
+            <div>
+              <Select
+                options={majorOptions}
+                value={selectedMajorId}
+                onChange={(e) => handleMajorFilterChange(e.target.value)}
+              />
+            </div>
+            <div>
+              <Select
+                options={classOptions}
+                value={selectedClassId}
+                onChange={(e) => setSelectedClassId(e.target.value)}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <Select
+                options={statusOptions}
+                value={selectedStatus}
+                onChange={(e) => setSelectedStatus(e.target.value)}
+              />
+            </div>
           </div>
         </FilterContainer>
 

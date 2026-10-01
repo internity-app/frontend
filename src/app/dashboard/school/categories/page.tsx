@@ -3,13 +3,14 @@
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { Tag,  GitFork, Building2, BookOpen, RotateCcw, Info, Save } from "lucide-react";
+import { Tag,  GitFork, Building2, BookOpen, Info, Save } from "lucide-react";
 
 import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import AsyncSelect from "@/components/ui/AsyncSelect";
+import FilterContainer from "@/components/ui/FilterContainer";
 import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 
@@ -78,7 +79,7 @@ export default function CategoryManagementPage() {
     }
   }, [categoriesQueryResult, setPaginationMeta]);
 
-  const totalCategories = total || categories.length;
+
   const isFiltered = Boolean(debouncedSearch.trim() || selectedMajorId || selectedCompanyId);
 
   const handleResetFilters = () => {
@@ -164,9 +165,12 @@ export default function CategoryManagementPage() {
         
 
         {/* Filter Section */}
-        <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-sm w-full space-y-3">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div>
+        <FilterContainer
+          hasActiveFilters={isFiltered}
+          onReset={handleResetFilters}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div className="sm:col-span-2">
               <label className="block text-xs font-semibold text-slate-500 mb-1">Cari Kategori</label>
               <SearchInput
                 placeholder="Ketik nama atau deskripsi kategori..."
@@ -207,25 +211,7 @@ export default function CategoryManagementPage() {
               />
             </div>
           </div>
-
-          {isFiltered && (
-            <div className="flex items-center justify-between pt-2 border-t border-slate-200/60">
-              <span className="text-xs text-slate-500">
-                Menampilkan hasil terfilter ({totalCategories} data)
-              </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleResetFilters}
-                className="hover:underline gap-1"
-              >
-                <RotateCcw size={12} />
-                Reset Semua Filter
-              </Button>
-            </div>
-          )}
-        </div>
+        </FilterContainer>
 
         <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden relative">
           <CategoryTableComponent

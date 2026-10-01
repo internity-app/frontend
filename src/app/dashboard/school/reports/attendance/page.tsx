@@ -194,8 +194,20 @@ export default function AttendanceReportPage() {
             setSelectedPeriodId("");
           }}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4">
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Pencarian</label>
+              <SearchInput
+                placeholder="Cari NIS atau Nama siswa..."
+                value={search}
+                onChange={setSearch}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="w-full">
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Tahun Ajaran</label>
               <Select
                 value={effectiveYearId}
                 onChange={(e) => handleYearChange(e.target.value)}
@@ -204,6 +216,7 @@ export default function AttendanceReportPage() {
               />
             </div>
             <div className="w-full">
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Periode PKL</label>
               <Select
                 value={effectivePeriodId}
                 onChange={(e) => setSelectedPeriodId(e.target.value)}
@@ -212,43 +225,49 @@ export default function AttendanceReportPage() {
               />
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <SearchInput
-              placeholder="Cari NIS atau Nama siswa..."
-              value={search}
-              onChange={setSearch}
-            />
 
-            <Select
-              value={selectedMajorId}
-              onChange={(e) => {
-                setSelectedMajorId(e.target.value);
-                setSelectedClassId("");
-              }}
-              options={[
-                { value: "", label: "Semua Jurusan" },
-                ...allMajors.map((m) => ({ value: String(m.id), label: m.name })),
-              ]}
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="w-full">
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Jurusan</label>
+              <Select
+                value={selectedMajorId}
+                onChange={(e) => {
+                  setSelectedMajorId(e.target.value);
+                  setSelectedClassId("");
+                }}
+                options={[
+                  { value: "", label: "Semua Jurusan" },
+                  ...allMajors.map((m) => ({ value: String(m.id), label: m.name })),
+                ]}
+              />
+            </div>
 
-            <Select
-              value={selectedClassId}
-              onChange={(e) => setSelectedClassId(e.target.value)}
-              options={[
-                { value: "", label: "Semua Kelas" },
-                ...filteredClassesList.map((c) => ({ value: String(c.id), label: c.name })),
-              ]}
-            />
-
-            <AsyncSelect
-              value={selectedCompanyId}
-              onChange={(val) => setSelectedCompanyId(val)}
-              fetchOptions={fetchCompanyOptions}
-              placeholder="Semua Perusahaan"
-            />
+            <div className="w-full">
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Kelas</label>
+              <Select
+                value={selectedClassId}
+                onChange={(e) => setSelectedClassId(e.target.value)}
+                options={[
+                  { value: "", label: "Semua Kelas" },
+                  ...filteredClassesList.map((c) => ({ value: String(c.id), label: c.name })),
+                ]}
+              />
+            </div>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          
+          <div className="grid grid-cols-1 gap-4">
+            <div className="w-full">
+              <label className="block text-xs font-semibold text-slate-500 mb-1">Perusahaan Mitra</label>
+              <AsyncSelect
+                value={selectedCompanyId}
+                onChange={(val) => setSelectedCompanyId(val)}
+                fetchOptions={fetchCompanyOptions}
+                placeholder="Semua Perusahaan"
+              />
+            </div>
+          </div>
+            
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-500 mb-1">Tanggal Mulai</label>
               <Input

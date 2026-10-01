@@ -15,6 +15,7 @@ import AlertModal from "@/components/ui/AlertModal";
 import Modal from "@/components/ui/Modal";
 import SearchInput from "@/components/ui/SearchInput";
 import Badge from "@/components/ui/Badge";
+import FilterContainer from "@/components/ui/FilterContainer";
 
 import { Building2, PlusCircle, UserPlus, UploadCloud, Send, Save } from "lucide-react";
 import { CompaniesTableComponent } from "./_components/CompaniesTableComponent";
@@ -254,30 +255,41 @@ export default function CompaniesPage() {
 
         
 
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 flex-1">
-            <SearchInput
-              placeholder="Cari nama perusahaan..."
-              value={searchTerm}
-              onChange={setSearchTerm}
-            />
+                <FilterContainer
+          hasActiveFilters={searchTerm.length > 0 || filterStatus !== ""}
+          onReset={() => {
+            setSearchTerm("");
+            setFilterStatus("");
+            setCurrentPage(1);
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div>
+              <SearchInput
+                placeholder="Cari nama perusahaan..."
+                value={searchTerm}
+                onChange={setSearchTerm}
+              />
+            </div>
 
-            <Select
-              value={filterStatus}
-              onChange={(e) => {
-                setFilterStatus(e.target.value);
-                setCurrentPage(1);
-              }}
-              options={[
-                { value: "", label: "Semua Status Kemitraan" },
-                { value: "Active", label: "Perusahaan Aktif" },
-                { value: "Pending", label: "Pending" },
-                { value: "Expired", label: "Expired" },
-                { value: "Suspended", label: "Suspended" },
-              ]}
-            />
+            <div>
+              <Select
+                value={filterStatus}
+                onChange={(e) => {
+                  setFilterStatus(e.target.value);
+                  setCurrentPage(1);
+                }}
+                options={[
+                  { value: "", label: "Semua Status Kemitraan" },
+                  { value: "Active", label: "Perusahaan Aktif" },
+                  { value: "Pending", label: "Pending" },
+                  { value: "Expired", label: "Expired" },
+                  { value: "Suspended", label: "Suspended" },
+                ]}
+              />
+            </div>
           </div>
-        </div>
+        </FilterContainer>
 
         <div className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm">
           <CompaniesTableComponent

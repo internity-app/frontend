@@ -13,6 +13,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
+import FilterContainer from "@/components/ui/FilterContainer";
 import { TablePagination } from "@/components/ui/Table";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { AppFeedbacksTableComponent } from "./_components/AppFeedbacksTableComponent";
@@ -119,14 +120,23 @@ export default function AppFeedbacksPage() {
         
 
         {/* Filter Bar */}
-        <div className="flex flex-col gap-3 bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <SearchInput
-              placeholder="Cari judul, deskripsi, pelapor..."
-              value={searchTerm}
-              onChange={setSearchTerm}
-            />
-
+        <FilterContainer
+          hasActiveFilters={Boolean(searchTerm || categoryFilter || statusFilter || clientTypeFilter)}
+          onReset={() => {
+            setSearchTerm("");
+            setCategoryFilter("");
+            setStatusFilter("");
+            setClientTypeFilter("");
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div>
+              <SearchInput
+                placeholder="Cari judul, deskripsi, pelapor..."
+                value={searchTerm}
+                onChange={setSearchTerm}
+              />
+            </div>
             <div>
               <Select
                 value={categoryFilter}
@@ -137,7 +147,6 @@ export default function AppFeedbacksPage() {
                 options={CATEGORY_OPTIONS}
               />
             </div>
-
             <div>
               <Select
                 value={statusFilter}
@@ -148,7 +157,6 @@ export default function AppFeedbacksPage() {
                 options={STATUS_OPTIONS}
               />
             </div>
-
             <div>
               <Select
                 value={clientTypeFilter}
@@ -160,7 +168,7 @@ export default function AppFeedbacksPage() {
               />
             </div>
           </div>
-        </div>
+        </FilterContainer>
 
         {/* Table View */}
         <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">

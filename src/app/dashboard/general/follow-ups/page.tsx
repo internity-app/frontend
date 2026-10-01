@@ -13,6 +13,7 @@ import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
 import Modal from "@/components/ui/Modal";
+import FilterContainer from "@/components/ui/FilterContainer";
 import Badge from "@/components/ui/Badge";
 import AlertModal from "@/components/ui/AlertModal";
 import { TablePagination } from "@/components/ui/Table";
@@ -193,9 +194,25 @@ export default function FollowUpsPage() {
 
         
 
-        <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 pb-3">
-            <div className="w-full">
+        <FilterContainer
+          hasActiveFilters={!!(selectedYearId || selectedPeriodId || search || categoryFilter || statusFilter)}
+          onReset={() => {
+            setSelectedYearId("");
+            setSelectedPeriodId("");
+            setSearch("");
+            setCategoryFilter("");
+            setStatusFilter("");
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div className="sm:col-span-2">
+              <SearchInput
+                placeholder="Cari siswa atau perihal pembinaan..."
+                value={search}
+                onChange={setSearch}
+              />
+            </div>
+            <div>
               <Select
                 value={effectiveYearId}
                 onChange={(e) => handleYearChange(e.target.value)}
@@ -203,7 +220,7 @@ export default function FollowUpsPage() {
                 disabled={isLoadingYears}
               />
             </div>
-            <div className="w-full">
+            <div>
               <Select
                 value={effectivePeriodId}
                 onChange={(e) => setSelectedPeriodId(e.target.value)}
@@ -211,35 +228,32 @@ export default function FollowUpsPage() {
                 disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
               />
             </div>
+            <div>
+              <Select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                options={[
+                  { value: "", label: "Semua Kategori Pembinaan" },
+                  { value: "Coaching", label: "Pembinaan / Konseling" },
+                  { value: "Recommendation", label: "Rekomendasi Solusi" },
+                  { value: "Evaluation", label: "Evaluasi Lapangan" },
+                  { value: "Note", label: "Catatan Biasa" },
+                ]}
+              />
+            </div>
+            <div>
+              <Select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                options={[
+                  { value: "", label: "Semua Status Pembinaan" },
+                  { value: "Pending", label: "Menunggu Follow-up" },
+                  { value: "Completed", label: "Selesai / Tuntas" },
+                ]}
+              />
+            </div>
           </div>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            <SearchInput
-              placeholder="Cari siswa atau perihal pembinaan..."
-              value={search}
-              onChange={setSearch}
-            />
-            <Select
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-              options={[
-                { value: "", label: "Semua Kategori Pembinaan" },
-                { value: "Coaching", label: "Pembinaan / Konseling" },
-                { value: "Recommendation", label: "Rekomendasi Solusi" },
-                { value: "Evaluation", label: "Evaluasi Lapangan" },
-                { value: "Note", label: "Catatan Biasa" },
-              ]}
-            />
-            <Select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              options={[
-                { value: "", label: "Semua Status Pembinaan" },
-                { value: "Pending", label: "Menunggu Follow-up" },
-                { value: "Completed", label: "Selesai / Tuntas" },
-              ]}
-            />
-          </div>
-        </div>
+        </FilterContainer>
 
         <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <FollowUpsTableComponent

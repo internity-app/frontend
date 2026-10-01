@@ -10,6 +10,7 @@ import Button from "@/components/ui/Button";
 import { TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { AnnouncementsTableComponent } from "./_components/AnnouncementsTableComponent";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
@@ -110,42 +111,53 @@ export default function AnnouncementsPage() {
           }
         />
 
-        <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-2xs flex flex-col md:flex-row gap-4 items-center justify-between">
-          <div className="flex bg-slate-50 p-1 rounded-lg border border-slate-200 w-full md:w-auto gap-1">
-            <Button
-              variant={filterType === "" ? "teal-internity" : "ghost"}
-              size="sm"
-              onClick={() => { setFilterType(""); setPage(1); }}
-              className="cursor-pointer"
-            >
-              Semua
-            </Button>
-            <Button
-              variant={filterType === "announcement" ? "teal-internity" : "ghost"}
-              size="sm"
-              onClick={() => { setFilterType("announcement"); setPage(1); }}
-              className="cursor-pointer"
-            >
-              Pengumuman
-            </Button>
-            <Button
-              variant={filterType === "vacancy" ? "teal-internity" : "ghost"}
-              size="sm"
-              onClick={() => { setFilterType("vacancy"); setPage(1); }}
-              className="cursor-pointer"
-            >
-              Lowongan
-            </Button>
-          </div>
+        <FilterContainer
+          hasActiveFilters={!!search || !!filterType}
+          onReset={() => {
+            setSearch("");
+            setFilterType("");
+            setPage(1);
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div>
+              <div className="flex bg-slate-50 p-1 rounded-lg border border-slate-200 w-full gap-1">
+                <Button
+                  variant={filterType === "" ? "teal-internity" : "ghost"}
+                  size="sm"
+                  onClick={() => { setFilterType(""); setPage(1); }}
+                  className="cursor-pointer flex-1"
+                >
+                  Semua
+                </Button>
+                <Button
+                  variant={filterType === "announcement" ? "teal-internity" : "ghost"}
+                  size="sm"
+                  onClick={() => { setFilterType("announcement"); setPage(1); }}
+                  className="cursor-pointer flex-1"
+                >
+                  Pengumuman
+                </Button>
+                <Button
+                  variant={filterType === "vacancy" ? "teal-internity" : "ghost"}
+                  size="sm"
+                  onClick={() => { setFilterType("vacancy"); setPage(1); }}
+                  className="cursor-pointer flex-1"
+                >
+                  Lowongan
+                </Button>
+              </div>
+            </div>
 
-          <div className="w-full md:w-80">
-            <SearchInput
-              placeholder="Cari pengumuman..."
-              value={search}
-              onChange={(val) => { setSearch(val); setPage(1); }}
-            />
+            <div>
+              <SearchInput
+                placeholder="Cari pengumuman..."
+                value={search}
+                onChange={(val) => { setSearch(val); setPage(1); }}
+              />
+            </div>
           </div>
-        </div>
+        </FilterContainer>
 
         <div className="bg-slate-50 border border-slate-200 p-4 rounded-lg flex items-start gap-3">
           <Info size={20} className="text-teal-internity shrink-0 mt-0.5" />

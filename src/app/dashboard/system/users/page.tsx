@@ -12,6 +12,7 @@ import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 const UserDetailModal = dynamic(() => import("./_components/UserDetailModal"), { ssr: false });
 import { UsersTableComponent } from "./_components/UsersTableComponent";
 import { User, Role, QueryParams, ApiErrorResponse } from "@/types";
@@ -126,14 +127,21 @@ export default function UsersPage() {
           }
         />
 
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 flex-1">
-            <SearchInput
-              placeholder="Cari nama, email, username..."
-              value={searchTerm}
-              onChange={setSearchTerm}
-            />
-
+        <FilterContainer
+          hasActiveFilters={Boolean(searchTerm || filterRoleId)}
+          onReset={() => {
+            setSearchTerm("");
+            setFilterRoleId("");
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div>
+              <SearchInput
+                placeholder="Cari nama, email, username..."
+                value={searchTerm}
+                onChange={setSearchTerm}
+              />
+            </div>
             <div>
               <Select
                 value={filterRoleId}
@@ -148,7 +156,7 @@ export default function UsersPage() {
               />
             </div>
           </div>
-        </div>
+        </FilterContainer>
 
         <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <UsersTableComponent

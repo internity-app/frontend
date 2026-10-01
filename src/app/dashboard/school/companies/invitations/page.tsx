@@ -7,6 +7,7 @@ import { ArrowLeft, Send } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import { TablePagination } from "@/components/ui/Table";
 import { CompanyInvitationsTableComponent } from "../_components/CompanyInvitationsTableComponent";
 import { DispatchInvitationModal } from "../_components/DispatchInvitationModal";
@@ -104,19 +105,24 @@ export default function CompanyInvitationsPage() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col">
-        {/* Toolbar */}
-        <div className="p-4 border-b border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row justify-between gap-4">
-          <div className="w-full sm:max-w-xs">
+            <FilterContainer
+        hasActiveFilters={search.length > 0 || filterStatus !== ""}
+        onReset={() => {
+          setSearch("");
+          setFilterStatus("");
+        }}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+          <div>
             <SearchInput
               placeholder="Cari email perusahaan..."
               value={search}
               onChange={setSearch}
             />
           </div>
-          <div className="flex gap-2">
+          <div>
             <select
-              className="px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-internity/20"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-internity/20 h-[38px]"
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
             >
@@ -127,6 +133,9 @@ export default function CompanyInvitationsPage() {
             </select>
           </div>
         </div>
+      </FilterContainer>
+
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden flex flex-col">
 
         {/* Table Content */}
         <CompanyInvitationsTableComponent

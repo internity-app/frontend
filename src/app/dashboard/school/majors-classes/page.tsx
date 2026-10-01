@@ -13,6 +13,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import { MajorsTable, ClassesTable } from "./_components/MajorsClassesTables";
 import { Major, ClassModel, QueryParams } from "@/types";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
@@ -193,30 +194,37 @@ export default function MajorClassPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-6 space-y-4">
-            <div className="flex flex-col gap-4 bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider flex items-center gap-1.5">
-                  <Layers size={16} className="text-slate-500" />
-                  1. Jurusan
-                </h3>
-                <PermissionGate canAccess={canCreate}>
-                  <Button
-                    variant="teal-internity"
-                    onClick={handleOpenMajorCreate}
-                    className="flex items-center gap-1.5 shrink-0 cursor-pointer"
-                  >
-                    <Save size={14} />
-                    Tambah Jurusan
-                  </Button>
-                </PermissionGate>
-              </div>
-
-              <SearchInput
-                placeholder="Cari kode/nama jurusan..."
-                value={majorsSearch}
-                onChange={setMajorsSearch}
-              />
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+              <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider flex items-center gap-1.5">
+                <Layers size={16} className="text-slate-500" />
+                1. Jurusan
+              </h3>
+              <PermissionGate canAccess={canCreate}>
+                <Button
+                  variant="teal-internity"
+                  onClick={handleOpenMajorCreate}
+                  className="flex items-center gap-1.5 shrink-0 cursor-pointer"
+                >
+                  <Save size={14} />
+                  Tambah Jurusan
+                </Button>
+              </PermissionGate>
             </div>
+
+            <FilterContainer
+              hasActiveFilters={Boolean(majorsSearch)}
+              onReset={() => setMajorsSearch("")}
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+                <div className="sm:col-span-2">
+                  <SearchInput
+                    placeholder="Cari kode/nama jurusan..."
+                    value={majorsSearch}
+                    onChange={setMajorsSearch}
+                  />
+                </div>
+              </div>
+            </FilterContainer>
 
             <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
               <MajorsTable
@@ -245,34 +253,41 @@ export default function MajorClassPage() {
           </div>
 
           <div className="lg:col-span-6 space-y-4">
-            <div className="flex flex-col gap-4 bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider flex items-center gap-1.5 min-w-0">
-                  <GraduationCap size={16} className="text-slate-500 shrink-0" />
-                  <span className="truncate">
-                    2. Kelas: {selectedMajor ? `${selectedMajor.name} (${selectedMajor.code})` : "-"}
-                  </span>
-                </h3>
-                <PermissionGate canAccess={canCreate && selectedMajorId !== null}>
-                  <Button
-                    variant="teal-internity"
-                    disabled={selectedMajorId === null}
-                    onClick={() => router.push("/dashboard/school/majors-classes/class/create")}
-                    className="flex items-center gap-1.5 shrink-0 cursor-pointer"
-                  >
-                    <Save size={14} />
-                    Tambah Kelas
-                  </Button>
-                </PermissionGate>
-              </div>
-
-              <SearchInput
-                placeholder="Cari kelas..."
-                value={classesSearch}
-                onChange={setClassesSearch}
-                disabled={selectedMajorId === null}
-              />
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+              <h3 className="text-sm font-bold text-navy-internity uppercase tracking-wider flex items-center gap-1.5 min-w-0">
+                <GraduationCap size={16} className="text-slate-500 shrink-0" />
+                <span className="truncate">
+                  2. Kelas: {selectedMajor ? `${selectedMajor.name} (${selectedMajor.code})` : "-"}
+                </span>
+              </h3>
+              <PermissionGate canAccess={canCreate && selectedMajorId !== null}>
+                <Button
+                  variant="teal-internity"
+                  disabled={selectedMajorId === null}
+                  onClick={() => router.push("/dashboard/school/majors-classes/class/create")}
+                  className="flex items-center gap-1.5 shrink-0 cursor-pointer"
+                >
+                  <Save size={14} />
+                  Tambah Kelas
+                </Button>
+              </PermissionGate>
             </div>
+
+            <FilterContainer
+              hasActiveFilters={Boolean(classesSearch)}
+              onReset={() => setClassesSearch("")}
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+                <div className="sm:col-span-2">
+                  <SearchInput
+                    placeholder="Cari kelas..."
+                    value={classesSearch}
+                    onChange={setClassesSearch}
+                    disabled={selectedMajorId === null}
+                  />
+                </div>
+              </div>
+            </FilterContainer>
 
             <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
               <ClassesTable

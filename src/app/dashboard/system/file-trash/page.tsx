@@ -10,6 +10,7 @@ import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import AlertModal from "@/components/ui/AlertModal";
+import FilterContainer from "@/components/ui/FilterContainer";
 import {
   Table,
   TableHeader,
@@ -126,30 +127,7 @@ export default function FileTrashPage() {
 
         
 
-        <div className="flex flex-col md:flex-row gap-3 items-center justify-between bg-white border border-slate-200 p-4 rounded-lg shadow-2xs">
-          <div className="w-full md:flex-1">
-            <SearchInput
-              placeholder="Cari nama berkas terhapus..."
-              value={searchValue}
-              onChange={setSearchValue}
-            />
-          </div>
-
-          <div className="w-full md:w-56">
-            <Select
-              value={filterCategory}
-              onChange={(e) => setFilterCategory(e.target.value)}
-              options={[
-                { value: "", label: "Semua Kategori" },
-                { value: "documentations", label: "Dokumentasi PKL" },
-                { value: "daily_reports", label: "Jurnal Harian" },
-                { value: "certificates", label: "Sertifikat" },
-                { value: "leaves", label: "Surat Izin" },
-                { value: "announcements", label: "Pengumuman" },
-              ]}
-            />
-          </div>
-
+        <div className="flex justify-end mb-4">
           <Button
             variant="outline"
             size="icon"
@@ -160,6 +138,39 @@ export default function FileTrashPage() {
             <RefreshCw size={16} />
           </Button>
         </div>
+
+        <FilterContainer
+          hasActiveFilters={Boolean(searchValue || filterCategory)}
+          onReset={() => {
+            setSearchValue("");
+            setFilterCategory("");
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div>
+              <SearchInput
+                placeholder="Cari nama berkas terhapus..."
+                value={searchValue}
+                onChange={setSearchValue}
+              />
+            </div>
+
+            <div>
+              <Select
+                value={filterCategory}
+                onChange={(e) => setFilterCategory(e.target.value)}
+                options={[
+                  { value: "", label: "Semua Kategori" },
+                  { value: "documentations", label: "Dokumentasi PKL" },
+                  { value: "daily_reports", label: "Jurnal Harian" },
+                  { value: "certificates", label: "Sertifikat" },
+                  { value: "leaves", label: "Surat Izin" },
+                  { value: "announcements", label: "Pengumuman" },
+                ]}
+              />
+            </div>
+          </div>
+        </FilterContainer>
 
         <div className="bg-white border border-slate-200 rounded-lg shadow-2xs overflow-hidden">
           <Table>

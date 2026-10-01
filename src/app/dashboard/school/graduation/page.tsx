@@ -12,6 +12,7 @@ import { TablePagination } from "@/components/ui/Table";
 import { Archive, CheckCircle2, GraduationCap } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import PageHeader from "@/components/ui/PageHeader";
+import FilterContainer from "@/components/ui/FilterContainer";
 
 import { GraduationTableComponent } from "./_components/GraduationTableComponent";
 import { InternshipPlacement, QueryParams, ApiErrorResponse } from "@/types";
@@ -182,45 +183,52 @@ export default function KelulusanPage() {
           />
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4 w-full">
-          {/* Pencarian (Lebar penuh di mobile, 2 kolom di md) */}
-          <div className="w-full">
-            <SearchInput
-              value={search}
-              onChange={(val) => setSearch(val)}
-              placeholder="Cari nama siswa, NIS, atau perusahaan..."
-            />
+        <FilterContainer
+          hasActiveFilters={Boolean(search || statusFilter || selectedYearId || selectedPeriodId)}
+          onReset={() => {
+            setSearch("");
+            setStatusFilter("");
+            setSelectedYearId("");
+            setSelectedPeriodId("");
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div>
+              <SearchInput
+                value={search}
+                onChange={(val) => setSearch(val)}
+                placeholder="Cari nama siswa, NIS, atau perusahaan..."
+              />
+            </div>
+            <div>
+              <Select
+                value={effectiveYearId}
+                onChange={(e) => handleYearChange(e.target.value)}
+                options={yearOptions}
+                disabled={isLoadingYears}
+              />
+            </div>
+            <div>
+              <Select
+                value={effectivePeriodId}
+                onChange={(e) => setSelectedPeriodId(e.target.value)}
+                options={periodOptions}
+                disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
+              />
+            </div>
+            <div>
+              <Select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                options={[
+                  { value: "", label: "Semua Status Penempatan" },
+                  { value: "Active", label: "Penempatan Aktif" },
+                  { value: "Completed", label: "Telah Diarsipkan (Alumni)" },
+                ]}
+              />
+            </div>
           </div>
-
-          <div className="w-full">
-            <Select
-              value={effectiveYearId}
-              onChange={(e) => handleYearChange(e.target.value)}
-              options={yearOptions}
-              disabled={isLoadingYears}
-            />
-          </div>
-          <div className="w-full">
-            <Select
-              value={effectivePeriodId}
-              onChange={(e) => setSelectedPeriodId(e.target.value)}
-              options={periodOptions}
-              disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
-            />
-          </div>
-
-          <div className="w-full">
-            <Select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              options={[
-                { value: "", label: "Semua Status Penempatan" },
-                { value: "Active", label: "Penempatan Aktif" },
-                { value: "Completed", label: "Telah Diarsipkan (Alumni)" },
-              ]}
-            />
-          </div>
-        </div>
+        </FilterContainer>
 
         <div className="bg-white rounded-lg border border-slate-200 overflow-hidden shadow-sm relative">
           <GraduationTableComponent

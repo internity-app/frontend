@@ -7,6 +7,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
+import FilterContainer from "@/components/ui/FilterContainer";
 import { TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
 import PageHeader from "@/components/ui/PageHeader";
@@ -150,24 +151,34 @@ export default function SchoolFeedbacksPage() {
           }
         />
 
-        <div className="bg-white border border-slate-200 p-4 rounded-lg shadow-sm">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <SearchInput
-              placeholder="Cari judul feedback..."
-              value={search}
-              onChange={setSearch}
-            />
+        <FilterContainer
+          hasActiveFilters={!!(search || targetRoleFilter)}
+          onReset={() => {
+            setSearch("");
+            setTargetRoleFilter("");
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div>
+              <SearchInput
+                placeholder="Cari judul feedback..."
+                value={search}
+                onChange={setSearch}
+              />
+            </div>
 
-            <Select
-              value={targetRoleFilter}
-              onChange={(e) => setTargetRoleFilter(e.target.value)}
-              options={[
-                { value: "", label: "Semua Target Feedback" },
-                ...FEEDBACK_TARGET_ROLE_OPTIONS,
-              ]}
-            />
+            <div>
+              <Select
+                value={targetRoleFilter}
+                onChange={(e) => setTargetRoleFilter(e.target.value)}
+                options={[
+                  { value: "", label: "Semua Target Feedback" },
+                  ...FEEDBACK_TARGET_ROLE_OPTIONS,
+                ]}
+              />
+            </div>
           </div>
-        </div>
+        </FilterContainer>
 
         <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <FeedbacksTableComponent

@@ -7,6 +7,7 @@ import { Users,  Save } from "lucide-react";
 
 import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import { TablePagination } from "@/components/ui/Table";
@@ -128,13 +129,20 @@ export default function GuardianManagementPage() {
           }
         />
 
-        <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-sm w-full mb-4">
-          <SearchInput
-            placeholder="Cari nama wali, email, atau no HP..."
-            value={searchQuery}
-            onChange={setSearchQuery}
-          />
-        </div>
+        <FilterContainer
+          hasActiveFilters={Boolean(searchQuery)}
+          onReset={() => setSearchQuery("")}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div className="sm:col-span-2">
+              <SearchInput
+                placeholder="Cari nama wali, email, atau no HP..."
+                value={searchQuery}
+                onChange={setSearchQuery}
+              />
+            </div>
+          </div>
+        </FilterContainer>
 
         <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
           <GuardianTableComponent

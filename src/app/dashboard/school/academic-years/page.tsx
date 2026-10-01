@@ -13,6 +13,7 @@ import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import StatCard from "@/components/ui/StatCard";
+import FilterContainer from "@/components/ui/FilterContainer";
 import { TablePagination } from "@/components/ui/Table";
 import { Calendar, CalendarCheck2, Clock,  Save } from "lucide-react";
 import { AcademicYearTable, InternshipPeriodTable } from "./_components/AcademicYearsTables";
@@ -191,14 +192,6 @@ export default function AcademicYearPage() {
               </h3>
 
               <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center w-full sm:w-auto">
-                <div className="w-full sm:w-64">
-                  <SearchInput
-                    placeholder="Cari tahun ajaran..."
-                    value={yearsSearch}
-                    onChange={setYearsSearch}
-                  />
-                </div>
-
                 <PermissionGate canAccess={canCreate}>
                   <Button
                     variant="teal-internity"
@@ -211,6 +204,21 @@ export default function AcademicYearPage() {
                 </PermissionGate>
               </div>
             </div>
+
+            <FilterContainer
+              hasActiveFilters={yearsSearch.length > 0}
+              onReset={() => setYearsSearch("")}
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+                <div className="sm:col-span-2">
+                  <SearchInput
+                    placeholder="Cari tahun ajaran..."
+                    value={yearsSearch}
+                    onChange={setYearsSearch}
+                  />
+                </div>
+              </div>
+            </FilterContainer>
 
             <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
               <AcademicYearTable
@@ -245,14 +253,6 @@ export default function AcademicYearPage() {
               </h3>
 
               <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center w-full sm:w-auto">
-                <div className="w-full sm:w-64">
-                  <SearchInput
-                    placeholder="Cari nama periode..."
-                    value={periodsSearch}
-                    onChange={setPeriodsSearch}
-                  />
-                </div>
-
                 <PermissionGate canAccess={canCreate}>
                   <Button
                     variant="teal-internity"
@@ -265,6 +265,21 @@ export default function AcademicYearPage() {
                 </PermissionGate>
               </div>
             </div>
+
+            <FilterContainer
+              hasActiveFilters={periodsSearch.length > 0}
+              onReset={() => setPeriodsSearch("")}
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+                <div className="sm:col-span-2">
+                  <SearchInput
+                    placeholder="Cari nama periode..."
+                    value={periodsSearch}
+                    onChange={setPeriodsSearch}
+                  />
+                </div>
+              </div>
+            </FilterContainer>
 
             <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
               <InternshipPeriodTable

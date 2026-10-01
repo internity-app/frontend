@@ -9,6 +9,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import SearchInput from "@/components/ui/SearchInput";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
+import FilterContainer from "@/components/ui/FilterContainer";
 import { ClipboardList, RefreshCw, Server, UserCheck } from "lucide-react";
 const AuditLogDetailModal = dynamic(() => import("./_components/AuditLogDetailModal"), { ssr: false });
 const LoginHistoryDetailModal = dynamic(() => import("./_components/LoginHistoryDetailModal"), { ssr: false });
@@ -116,39 +117,54 @@ export default function AuditLogsPage() {
           icon={ClipboardList}
         />
 
-        {/* Controls Bar */}
-        <div className="flex flex-col lg:flex-row gap-4 lg:items-center justify-between bg-white border border-slate-200 p-3 rounded-lg shadow-2xs">
-          {/* Tab Navigation */}
-          <div className="flex-1 gap-1">
-            <Button
-              variant={activeTab === "audit" ? "gradient" : "ghost"}
-              onClick={() => {
-                setActiveTab("audit");
-                setSearchValue("");
-              }}
-              size="md"
-              className="flex items-center gap-2 whitespace-nowrap"
-            >
-              <Server size={16} />
-              Jejak Audit Database
-            </Button>
-            <Button
-              variant={activeTab === "login" ? "gradient" : "ghost"}
-              onClick={() => {
-                setActiveTab("login");
-                setSearchValue("");
-              }}
-              size="md"
-              className="flex items-center gap-2 whitespace-nowrap"
-            >
-              <UserCheck size={16} />
-              Riwayat Login Pengguna
-            </Button>
-          </div>
+        {/* Tab Navigation */}
+        <div className="flex flex-row gap-2 mb-4 bg-white border border-slate-200 p-3 rounded-lg shadow-2xs items-center">
+          <Button
+            variant={activeTab === "audit" ? "gradient" : "ghost"}
+            onClick={() => {
+              setActiveTab("audit");
+              setSearchValue("");
+              setFilterAction("");
+            }}
+            size="md"
+            className="flex items-center gap-2 whitespace-nowrap"
+          >
+            <Server size={16} />
+            Jejak Audit Database
+          </Button>
+          <Button
+            variant={activeTab === "login" ? "gradient" : "ghost"}
+            onClick={() => {
+              setActiveTab("login");
+              setSearchValue("");
+              setFilterAction("");
+            }}
+            size="md"
+            className="flex items-center gap-2 whitespace-nowrap"
+          >
+            <UserCheck size={16} />
+            Riwayat Login Pengguna
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => (activeTab === "audit" ? refetchAudit() : refetchLogin())}
+            title="Refresh Data"
+            className="cursor-pointer shrink-0 ml-auto hidden sm:inline-flex"
+          >
+            <RefreshCw size={16} />
+          </Button>
+        </div>
 
-          {/* Search and Filter */}
-          <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto flex-1 lg:justify-end">
-            <div className="w-full sm:max-w-xs xl:max-w-sm">
+        <FilterContainer
+          hasActiveFilters={Boolean(searchValue || filterAction)}
+          onReset={() => {
+            setSearchValue("");
+            setFilterAction("");
+          }}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div className={activeTab === "audit" ? "" : "sm:col-span-2"}>
               <SearchInput
                 placeholder={
                   activeTab === "audit"
@@ -159,9 +175,8 @@ export default function AuditLogsPage() {
                 onChange={setSearchValue}
               />
             </div>
-
             {activeTab === "audit" && (
-              <div className="w-full sm:w-48">
+              <div>
                 <Select
                   value={filterAction}
                   onChange={(e) => setFilterAction(e.target.value)}
@@ -176,18 +191,8 @@ export default function AuditLogsPage() {
                 />
               </div>
             )}
-
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => (activeTab === "audit" ? refetchAudit() : refetchLogin())}
-              title="Refresh Data"
-              className="cursor-pointer shrink-0 hidden sm:inline-flex"
-            >
-              <RefreshCw size={16} />
-            </Button>
           </div>
-        </div>
+        </FilterContainer>
 
         {activeTab === "audit" && (
           <AuditLogTable

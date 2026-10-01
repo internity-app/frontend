@@ -7,6 +7,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { Users, Plus, ShieldAlert, ArrowLeft } from "lucide-react";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
+import FilterContainer from "@/components/ui/FilterContainer";
 import { TablePagination } from "@/components/ui/Table";
 import AlertModal from "@/components/ui/AlertModal";
 import PermissionGate from "@/components/auth/PermissionGate";
@@ -200,13 +201,20 @@ export default function StaffListPage() {
           }
         />
 
-        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-          <SearchInput
-            placeholder="Cari nama, email, atau jabatan staf pembimbing..."
-            value={searchTerm}
-            onChange={setSearchTerm}
-          />
-        </div>
+        <FilterContainer
+          hasActiveFilters={!!searchTerm}
+          onReset={() => setSearchTerm("")}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div className="sm:col-span-2">
+              <SearchInput
+                placeholder="Cari nama, email, atau jabatan staf pembimbing..."
+                value={searchTerm}
+                onChange={setSearchTerm}
+              />
+            </div>
+          </div>
+        </FilterContainer>
 
         <div className="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
           <StaffsTableComponent

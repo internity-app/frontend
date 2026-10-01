@@ -22,7 +22,7 @@ export default function GraduationArchiveDetailPage() {
 
   const canRead = hasPermission("alumni-archive:read");
 
-  const { data: report, isLoading: isLoadingReport } = useAssessmentReportQuery(id, canRead);
+  const { data: report, isLoading: isLoadingReport } = useAssessmentReportQuery(id, hasPermission("sidang-assessments:read"));
   const { data: placementResult, isLoading: isLoadingPlacement } = usePlacementDetailQuery(id, canRead);
 
   const { mutate: exportDocs, isPending: isExportingDocs } = useExportDocumentationsMutation();

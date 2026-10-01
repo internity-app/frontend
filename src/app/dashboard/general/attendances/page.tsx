@@ -91,6 +91,14 @@ export default function AttendancesPage() {
   );
   const periods = useMemo(() => periodsData?.data || [], [periodsData?.data]);
 
+  const activePeriodId = useMemo(() => {
+    if (periods.length === 0) return "";
+    const active = periods.find((p) => p.is_active);
+    return active ? String(active.id) : String(periods[0].id);
+  }, [periods]);
+
+  const effectivePeriodId = selectedPeriodId || activePeriodId;
+
   // Modals state
   const {
     isOpen: isVerifyModalOpen,
@@ -137,7 +145,7 @@ export default function AttendancesPage() {
       per_page: perPage,
     };
     if (debouncedSearch.trim()) p.search = debouncedSearch.trim();
-    if (selectedPeriodId) p.internship_period_id = selectedPeriodId;
+    if (effectivePeriodId) p.internship_period_id = effectivePeriodId;
     if (startDate) p.start_date = startDate;
     if (endDate) p.end_date = endDate;
     if (statusFilter) p.status = statusFilter;
@@ -147,7 +155,7 @@ export default function AttendancesPage() {
     page,
     perPage,
     debouncedSearch,
-    selectedPeriodId,
+    effectivePeriodId,
     startDate,
     endDate,
     statusFilter,
@@ -287,7 +295,7 @@ export default function AttendancesPage() {
 
         {/* Filter Bar */}
         <FilterContainer
-          hasActiveFilters={Boolean(searchQuery || effectiveYearId || selectedPeriodId || statusFilter || verificationFilter || startDate || endDate)}
+          hasActiveFilters={Boolean(searchQuery || selectedYearId || selectedPeriodId || statusFilter || verificationFilter || startDate || endDate)}
           onReset={() => {
             setSearchQuery("");
             setSelectedPeriodId("");
@@ -295,15 +303,12 @@ export default function AttendancesPage() {
             setVerificationFilter("");
             setStartDate("");
             setEndDate("");
-            if (years.length > 0) {
-              const active = years.find((y) => y.is_active);
-              setSelectedYearId(active ? String(active.id) : "");
-            }
+            setSelectedYearId("");
           }}
           className="mb-4"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
-            <div className="space-y-1.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+            <div className="space-y-1.5 sm:col-span-2">
               <label className="text-xs font-bold text-navy-internity uppercase tracking-wider block">
                 Pencarian
               </label>
@@ -338,7 +343,7 @@ export default function AttendancesPage() {
                     Periode PKL
                   </label>
                   <Select
-                    value={selectedPeriodId}
+                    value={effectivePeriodId}
                     onChange={(e) => setSelectedPeriodId(e.target.value)}
                     options={[
                       { value: "", label: "Semua Periode" },

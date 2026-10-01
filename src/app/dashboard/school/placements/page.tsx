@@ -272,7 +272,15 @@ export default function PlacementsPage() {
           onReset={handleResetFilter}
           className="mb-4"
         >
-          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full pt-1">
+            <div className="sm:col-span-2">
+              <SearchInput
+                placeholder="Cari nama siswa atau perusahaan..."
+                value={searchTerm}
+                onChange={setSearchTerm}
+              />
+            </div>
+            
             <div className="w-full">
               <Select
                 value={effectiveYearId}
@@ -289,15 +297,6 @@ export default function PlacementsPage() {
                 disabled={isLoadingPeriods || !effectiveYearId || periods.length === 0}
               />
             </div>
-          </div>
-          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 pt-1">
-            <div>
-              <SearchInput
-                placeholder="Cari nama siswa atau perusahaan..."
-                value={searchTerm}
-                onChange={setSearchTerm}
-              />
-            </div>
 
             <div>
               <AsyncSelect
@@ -311,10 +310,21 @@ export default function PlacementsPage() {
                 fetchOptions={fetchCompanyOptions}
               />
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 pt-1">
             <div>
+              <AsyncSelect
+                placeholder="Semua Pembimbing Sekolah"
+                value={filterSupervisor}
+                initialLabel={filterSupervisorLabel}
+                onChange={(val, opt) => {
+                  setFilterSupervisor(val);
+                  setFilterSupervisorLabel(opt?.label || "");
+                }}
+                fetchOptions={fetchSupervisorOptions}
+              />
+            </div>
+
+            <div className="sm:col-span-2">
               <Select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
@@ -327,19 +337,6 @@ export default function PlacementsPage() {
                   { value: "Cancelled", label: "Dibatalkan" },
                   { value: "Dropped", label: "Putus PKL" },
                 ]}
-              />
-            </div>
-
-            <div>
-              <AsyncSelect
-                placeholder="Semua Pembimbing Sekolah"
-                value={filterSupervisor}
-                initialLabel={filterSupervisorLabel}
-                onChange={(val, opt) => {
-                  setFilterSupervisor(val);
-                  setFilterSupervisorLabel(opt?.label || "");
-                }}
-                fetchOptions={fetchSupervisorOptions}
               />
             </div>
           </div>

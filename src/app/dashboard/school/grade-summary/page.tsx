@@ -155,7 +155,7 @@ export default function RekapNilaiPage() {
         />
 
         <FilterContainer
-          hasActiveFilters={Boolean(searchTerm || selectedMajorId || selectedClassId || statusFilter || effectiveYearId || effectivePeriodId)}
+          hasActiveFilters={Boolean(searchTerm || selectedMajorId || selectedClassId || statusFilter || selectedYearId || selectedPeriodId)}
           onReset={() => {
             setSearchTerm("");
             setSelectedMajorId("");
@@ -163,12 +163,13 @@ export default function RekapNilaiPage() {
             setSelectedClassId("");
             setSelectedClassLabel("");
             setStatusFilter("");
+            setSelectedYearId("");
             setSelectedPeriodId("");
           }}
           className="mb-4"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-            <div className="w-full">
+            <div>
               <Select
                 value={effectiveYearId}
                 onChange={(e) => handleYearChange(e.target.value)}
@@ -176,7 +177,7 @@ export default function RekapNilaiPage() {
                 disabled={isLoadingYears}
               />
             </div>
-            <div className="w-full">
+            <div>
               <Select
                 value={effectivePeriodId}
                 onChange={(e) => setSelectedPeriodId(e.target.value)}
@@ -185,14 +186,18 @@ export default function RekapNilaiPage() {
               />
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 w-full">
-            <div>
+          
+          <div className="grid grid-cols-1 gap-4 w-full">
+            <div className="sm:col-span-2">
               <SearchInput
                 placeholder="Cari siswa, NIS, perusahaan..."
                 value={searchTerm}
                 onChange={setSearchTerm}
               />
             </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
             <div>
               <AsyncSelect
                 placeholder="Semua Jurusan"
@@ -219,6 +224,9 @@ export default function RekapNilaiPage() {
                 fetchOptions={fetchClassOptions}
               />
             </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 w-full">
             <div>
               <Select
                 value={statusFilter}

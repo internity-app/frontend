@@ -240,9 +240,9 @@ export default function JournalsTableComponent() {
         hasActiveFilters={Boolean(search || startDate || endDate || statusFilter || selectedYearId || selectedPeriodId)}
         onReset={handleResetFilters}
       >
-        <div className="flex flex-col md:flex-row md:items-center gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* Keyword Search */}
-          <div className="flex-1 min-w-50">
+          <div className="sm:col-span-2">
             <SearchInput
               value={search}
               onChange={setSearch}
@@ -253,11 +253,13 @@ export default function JournalsTableComponent() {
               }
             />
           </div>
-
+        </div>
+        
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* Academic Filters for school/company/admin */}
           {shouldFetchAcademic && (
-            <div className="flex flex-col sm:flex-row items-center gap-2 w-full md:w-auto">
-              <div className="w-full sm:w-44">
+            <>
+              <div>
                 <Select
                   value={effectiveYearId}
                   onChange={(e) => handleYearChange(e.target.value)}
@@ -272,7 +274,7 @@ export default function JournalsTableComponent() {
                 />
               </div>
 
-              <div className="w-full sm:w-44">
+              <div>
                 <Select
                   value={effectivePeriodId}
                   onChange={(e) => handlePeriodChange(e.target.value)}
@@ -286,38 +288,43 @@ export default function JournalsTableComponent() {
                   ]}
                 />
               </div>
-            </div>
+            </>
           )}
-        </div>
-
-        {/* Date & Status filters */}
-        <div className="grid grid-cols-2 md:flex md:flex-wrap md:items-center gap-3">
-          <div className="col-span-1 flex flex-col md:flex-row md:items-center gap-1 md:gap-2">
-            <span className="text-xs font-semibold text-slate-500">Dari:</span>
-            <Input
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              className="w-full md:w-38 text-xs py-1.5"
-            />
           </div>
 
-          <div className="col-span-1 flex flex-col md:flex-row md:items-center gap-1 md:gap-2">
-            <span className="text-xs font-semibold text-slate-500">Sampai:</span>
-            <Input
-              type="date"
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-              className="w-full md:w-38 text-xs py-1.5"
-            />
-          </div>
-
-          <div className="col-span-2 md:col-span-1 w-full md:w-44">
+        <div className="grid grid-cols-1 gap-3">
+          <div>
             <Select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               options={statusOptions}
             />
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <div className="flex flex-col gap-1">
+              <span className="text-xs font-semibold text-slate-500">Dari Tanggal:</span>
+              <Input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="text-xs py-1.5"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div className="flex flex-col gap-1">
+              <span className="text-xs font-semibold text-slate-500">Sampai Tanggal:</span>
+              <Input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="text-xs py-1.5"
+              />
+            </div>
           </div>
         </div>
       </FilterContainer>

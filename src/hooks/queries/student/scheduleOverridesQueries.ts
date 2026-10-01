@@ -31,7 +31,7 @@ export function useStudentMonthlySchedulesQuery(
     queryKey: [...queryKeys.schedules(), "monthly", params],
     queryFn: async () => {
       const res = await scheduleOverridesService.getStudentSchedule(params);
-      return (res.data as unknown as StudentMonthlySchedule) || null;
+      return res.data;
     },
     enabled,
   });

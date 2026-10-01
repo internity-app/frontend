@@ -1,6 +1,6 @@
 import { api } from "@/lib/api";
 import { User } from "@/types";
-import { ForgotPasswordInput, ResetPasswordPayload, ChangePasswordInput, VerifyOtpInput } from "@/schemas/global/authSchema";
+import { ForgotPasswordInput, ResetPasswordPayload, ChangePasswordInput, VerifyOtpInput, ActivateCompanyPayload } from "@/schemas/global/authSchema";
 import { ProfileSettingsInput } from "@/schemas/system/userSchema";
 
 export const authService = {
@@ -9,7 +9,7 @@ export const authService = {
   },
 
   verifyOtp: async (payload: VerifyOtpInput) => {
-    return await api.post<{ data: { reset_token: string }; message?: string }>("/v1/auth/forgot-password/verify-otp", payload);
+    return await api.post<{ reset_token: string }>("/v1/auth/forgot-password/verify-otp", payload);
   },
 
   resetPassword: async (payload: ResetPasswordPayload) => {
@@ -46,5 +46,13 @@ export const authService = {
 
   deleteSignature: async () => {
     return await api.delete<{ message?: string }>("/v1/auth/signature");
+  },
+
+  verifyInvitationToken: async (token: string) => {
+    return await api.get(`/v1/auth/invitations/${token}/verify`);
+  },
+  
+  activateCompany: async (token: string, payload: ActivateCompanyPayload) => {
+    return await api.post(`/v1/auth/invitations/${token}/activate`, payload);
   },
 };

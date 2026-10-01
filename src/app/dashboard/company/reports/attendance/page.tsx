@@ -20,7 +20,7 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 export default function CompanyAttendanceReportPage() {
   const { hasPermission } = useAuthStore();
-  const canRead = hasPermission("validate-attendances:read");
+  const canRead = hasPermission("rekap-attendances:read");
 
   const [selectedYearId, setSelectedYearId] = useState<string>("");
   const [selectedPeriodId, setSelectedPeriodId] = useState<string>("");

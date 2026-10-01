@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { AxiosResponse, AxiosError } from "axios";
 import { ApiErrorResponse } from "@/types";
-import { ForgotPasswordInput, ResetPasswordPayload, ChangePasswordInput, VerifyOtpInput } from "@/schemas/global/authSchema";
+import { ForgotPasswordInput, ResetPasswordPayload, ChangePasswordInput, VerifyOtpInput, ActivateCompanyPayload } from "@/schemas/global/authSchema";
 import { authService } from "@/services";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
@@ -19,7 +19,7 @@ export function useForgotPasswordMutation() {
 }
 
 export function useVerifyOtpMutation() {
-  return useMutation<AxiosResponse<{ data: { reset_token: string }; message?: string }>, AxiosError<ApiErrorResponse>, VerifyOtpInput>({
+  return useMutation<AxiosResponse<{ reset_token: string }>, AxiosError<ApiErrorResponse>, VerifyOtpInput>({
     mutationFn: (payload) => authService.verifyOtp(payload),
     onError: (err) => {
       toast.error(getErrorMessage(err));
@@ -47,6 +47,19 @@ export function useChangePasswordMutation() {
     },
     onError: (err) => {
       toast.error(getErrorMessage(err));
+    },
+  });
+}
+export function useActivateCompanyMutation(token: string) {
+  return useMutation<AxiosResponse<{ message?: string }>, AxiosError<ApiErrorResponse>, ActivateCompanyPayload>({
+    mutationFn: async (payload: ActivateCompanyPayload) => {
+      return await authService.activateCompany(token, payload);
+    },
+    onSuccess: (res) => {
+      toast.success(res.data?.message || "Akun berhasil diaktifkan", "Sukses");
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error, "Gagal mengaktifkan akun"), "Gagal");
     },
   });
 }

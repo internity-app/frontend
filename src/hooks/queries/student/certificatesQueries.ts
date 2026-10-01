@@ -21,7 +21,7 @@ export function useStudentCertificateDetailQuery(
     queryFn: async () => {
       if (!id) return null;
       const res = await certificatesService.getStudentCertificateDetail(id);
-      return (res.data as unknown as SchoolCertificate) || null;
+      return res.data;
     },
     enabled: Boolean(id) && enabled,
   });

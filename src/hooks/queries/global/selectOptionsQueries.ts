@@ -36,7 +36,7 @@ export function useCompanyOptionsFetcher(defaultParams?: QueryParams) {
         staleTime: 30000,
       });
 
-      const list = res.data?.data || [];
+      const list = res.data.data;
       return list.map((c) => ({
         value: String(c.id),
         label: c.name,
@@ -70,11 +70,11 @@ export function useStudentOptionsFetcher(defaultParams?: QueryParams) {
         staleTime: 30000,
       });
 
-      const list = res.data?.data || [];
+      const list = res.data.data;
       return list.map((s) => ({
         value: String(s.id),
         label: s.full_name || "Siswa",
-        sublabel: `NIS: ${s.nis || s.student_number || "-"} ${s.class?.name ? `• ${s.class.name}` : ""}`.trim(),
+        sublabel: `NIS: ${s.student_number || "-"} ${s.class?.name ? `• ${s.class.name}` : ""}`.trim(),
         raw: s,
       }));
     },
@@ -104,7 +104,7 @@ export function useClassOptionsFetcher(defaultParams?: QueryParams) {
         staleTime: 30000,
       });
 
-      const list = res.data?.data || [];
+      const list = res.data.data;
       return list.map((c) => ({
         value: String(c.id),
         label: c.name,
@@ -137,7 +137,7 @@ export function useCompanyTemplateOptionsFetcher(defaultParams?: QueryParams) {
         staleTime: 30000,
       });
 
-      const list = res.data?.data || [];
+      const list = res.data.data;
       return list.map((t: CompanyAssessmentTemplate) => ({
         value: String(t.id),
         label: t.name,
@@ -170,10 +170,10 @@ export function useCompanyBranchOptionsFetcher(defaultParams?: QueryParams) {
         staleTime: 30000,
       });
 
-      const list = res.data?.data || [];
+      const list = res.data.data;
       return list.map((b) => ({
         value: String(b.id),
-        label: b.name || (b as unknown as { branch_name?: string }).branch_name || "Cabang",
+        label: b.name,
         sublabel: b.address || undefined,
         raw: b,
       }));
@@ -203,7 +203,7 @@ export function useCompanyShiftOptionsFetcher(defaultParams?: QueryParams) {
         staleTime: 30000,
       });
 
-      const list = res.data?.data || [];
+      const list = res.data.data;
       return list.map((s) => ({
         value: String(s.id),
         label: s.name,
@@ -236,7 +236,7 @@ export function useCompanyAllocationOptionsFetcher(defaultParams?: QueryParams) 
         staleTime: 30000,
       });
 
-      const list = res.data?.data || [];
+      const list = res.data.data;
       return list.map((p) => ({
         value: String(p.id),
         label: p.student?.full_name || "Siswa",

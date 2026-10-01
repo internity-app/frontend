@@ -23,8 +23,7 @@ export function useSchoolCertificateDetailQuery(id: number | string | null) {
     queryFn: async (): Promise<SchoolCertificate | null> => {
       if (!targetId) return null;
       const res = await certificatesService.getSchoolCertificateById(targetId);
-      const resObj = res.data as unknown as ({ data?: SchoolCertificate } & SchoolCertificate);
-      return resObj?.data ?? (resObj?.id ? resObj : null);
+      return res.data;
     },
     enabled: Boolean(targetId),
   });

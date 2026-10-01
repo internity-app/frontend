@@ -116,7 +116,7 @@ export default function CreateStudentPage() {
           icon={Users}
         />
 
-        <div className="bg-white border border-border rounded-lg p-6 shadow-2xs">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-2xs">
           <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <Input
@@ -224,7 +224,7 @@ export default function CreateStudentPage() {
               />
             </div>
 
-            <div className="flex justify-end gap-3 border-t border-border pt-5">
+            <div className="flex justify-end gap-3 border-t border-slate-200 pt-5">
               <Button type="button" variant="ghost" onClick={() => router.push("/dashboard/school/students")} disabled={createStudentMutation.isPending}>
                 Batal
               </Button>

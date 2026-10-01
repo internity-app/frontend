@@ -49,3 +49,15 @@ export interface ResetPasswordPayload {
   password: string;
   password_confirmation: string;
 }
+export const activateCompanySchema = z.object({
+  password: z.string().min(8, "Sandi minimal 8 karakter"),
+  password_confirmation: z.string(),
+  pic_name: z.string().min(3, "Nama PIC wajib diisi"),
+  position: z.string().min(2, "Jabatan wajib diisi"),
+  phone: z.string().min(10, "Nomor telepon tidak valid"),
+}).refine((data) => data.password === data.password_confirmation, {
+  message: "Konfirmasi sandi tidak cocok",
+  path: ["password_confirmation"],
+});
+
+export type ActivateCompanyPayload = z.infer<typeof activateCompanySchema>;

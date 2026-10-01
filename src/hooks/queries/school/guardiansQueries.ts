@@ -45,7 +45,7 @@ export function useGuardianOptionsFetcher(defaultParams?: QueryParams) {
         staleTime: 30000,
       });
 
-      const list = res.data?.data || [];
+      const list = res.data.data;
       return list.map((g: Guardian) => ({
         value: String(g.id),
         label: g.full_name ? `${g.full_name} (${g.relationship || "Wali"})` : `Wali #${g.id}`,

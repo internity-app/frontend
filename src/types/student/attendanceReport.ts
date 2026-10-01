@@ -1,6 +1,7 @@
 export interface AttendanceReport {
   id: number;
   student_id: number;
+  placement_type: string | null;
   student_name: string;
   nis: string | null;
   class_name: string;

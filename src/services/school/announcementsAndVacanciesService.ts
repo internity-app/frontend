@@ -11,13 +11,13 @@ export const announcementsAndVacanciesService = {
   },
 
   createAnnouncement: async (data: FormData) => {
-    return await api.post<{ data: Announcement }>("/v1/school/announcements", data, {
+    return await api.post<Announcement>("/v1/school/announcements", data, {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },
 
   updateAnnouncement: async (id: number | string, data: FormData) => {
-    return await api.post<{ data: Announcement }>(`/v1/school/announcements/${id}`, data, {
+    return await api.post<Announcement>(`/v1/school/announcements/${id}`, data, {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },

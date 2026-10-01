@@ -2,7 +2,6 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { ROLE_IDS } from "@/constants/roles";
 import { Menu, User, ChevronDown, Settings, LogOut, Megaphone, MessageSquare, ArrowRight, Loader2, Users, User as UserIcon, Bell, CheckCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useChatRoomsQuery } from "@/hooks/queries/global/chatQueries";
@@ -41,7 +40,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const { user, logout, hasPermission, hasRole, hasRoleType } = useAuthStore();
+  const { user, logout, hasPermission, hasRoleType } = useAuthStore();
   const pathname = usePathname();
   const router = useRouter();
   const setActiveRoomId = useChatStore((state) => state.setActiveRoomId);
@@ -99,9 +98,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
   );
   const recentAnnouncements = announcementsData?.data || [];
 
-  const canAccessChat =
-    hasRole(ROLE_IDS.SUPER_ADMIN) ||
-    hasPermission("chat-messenger:read");
+  const canAccessChat = Boolean(user);
 
   const { data: recentRooms = [], isLoading: isLoadingRecentRooms } = useChatRoomsQuery(4, canAccessChat);
   
@@ -563,4 +560,3 @@ export default function Header({ onMenuToggle }: HeaderProps) {
     </header>
   );
 }
-

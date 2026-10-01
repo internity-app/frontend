@@ -21,7 +21,7 @@ export function useWeeklyApprovalDetailQuery(
     queryFn: async () => {
       if (!id) return null;
       const res = await weeklyApprovalsService.getWeeklyApprovalById(id);
-      return (res.data as unknown as WeeklyApproval) || null;
+      return res.data;
     },
     enabled: Boolean(id) && enabled,
   });

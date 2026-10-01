@@ -1,7 +1,21 @@
 import { QueryClient, QueryCache, MutationCache } from "@tanstack/react-query";
+import { resolveApiError } from "@/lib/utils";
+import { toast, ToastType } from "@/lib/toast";
 
 export const queryClient = new QueryClient({
-  queryCache: new QueryCache(),
+  queryCache: new QueryCache({
+    onError: (error) => {
+      const resolved = resolveApiError(error);
+      if (resolved.shouldToast) {
+        const type = resolved.type as ToastType;
+        if (toast[type]) {
+          toast[type](resolved.message, resolved.title);
+        } else {
+          toast.error(resolved.message, resolved.title);
+        }
+      }
+    }
+  }),
   mutationCache: new MutationCache(),
   defaultOptions: {
     queries: {
@@ -11,7 +25,7 @@ export const queryClient = new QueryClient({
       refetchOnReconnect: true,
       retry: (failureCount, error: unknown) => {
         const status = (error as { response?: { status?: number } })?.response?.status;
-        if (status === 401 || status === 403 || status === 404) return false;
+        if (status === 401 || status === 403 || status === 404 || status === 429) return false;
         return failureCount < 2;
       },
     },

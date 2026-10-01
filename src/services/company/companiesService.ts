@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { Company, PaginatedResponse, QueryParams, CompanySupervisor } from "@/types";
+import { Company, PaginatedResponse, QueryParams, CompanySupervisor, ImportBatchItem } from "@/types";
 import { CreateSchoolCompanyInput, UpdateSchoolCompanyInput } from "@/schemas/company/companySchema";
 
 export const companiesService = {
@@ -20,6 +20,23 @@ export const companiesService = {
   },
   getSchoolCompanySupervisors: async (id: number | string, params?: QueryParams) => {
     return await api.get<PaginatedResponse<CompanySupervisor>>(`/v1/company/supervisors`, { params: { company_id: id, ...params } });
+  },
+  downloadImportTemplate: async () => {
+    return await api.get<Blob>("/v1/school/companies/import-template", { responseType: "blob" });
+  },
+  importCompanies: async (file: File, duplicateStrategy: string, schoolId?: string | number) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("duplicate_strategy", duplicateStrategy);
+    if (schoolId) {
+      formData.append("school_id", schoolId.toString());
+    }
+    
+    return await api.post<ImportBatchItem>("/v1/school/companies/import", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
   }
 };
 

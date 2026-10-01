@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
-import { SubmitQuestionnairePayload, ApiErrorResponse, CompanyQuestionnaire, FeedbackResponse, FeedbackResponsePayload } from "@/types";
+import { SubmitQuestionnairePayload, ApiErrorResponse, CompanyQuestionnaireResponse, FeedbackResponse, FeedbackResponsePayload } from "@/types";
 import { AxiosError, AxiosResponse } from "axios";
 import { questionnairesFeedbacksService } from "@/services/student/questionnairesFeedbacksService";
 import { toast } from "@/lib/toast";
@@ -9,7 +9,7 @@ import { getErrorMessage } from "@/lib/utils";
 export function useSubmitStudentQuestionnaireMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<{ data: CompanyQuestionnaire }>, AxiosError<ApiErrorResponse>, SubmitQuestionnairePayload>({
+  return useMutation<AxiosResponse<CompanyQuestionnaireResponse>, AxiosError<ApiErrorResponse>, SubmitQuestionnairePayload>({
     mutationFn: async (payload: SubmitQuestionnairePayload) => {
       return await questionnairesFeedbacksService.submitStudentQuestionnaire(payload);
     },

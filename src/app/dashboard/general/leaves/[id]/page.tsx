@@ -161,7 +161,7 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
               <Button
                 variant="outline"
                 onClick={() => router.push(`/dashboard/general/leaves/${leave.id}/edit`)}
-                className="flex items-center gap-1.5"
+                className="flex items-center gap-1.5 rounded-md"
               >
                 <Edit2 size={14} className="text-amber-500" />
                 Sunting Izin
@@ -178,12 +178,12 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
                 Pemohon Izin
               </span>
               <h2 className="text-lg font-bold text-navy-internity mt-0.5">
-                {leave.internship_placement?.student?.full_name || leave.student_name || "Siswa PKL"}
+                {leave.internship_placement?.student?.full_name || "Siswa PKL"}
               </h2>
             </div>
-            <Badge variant="neutral" className="w-fit font-mono">
+            {/* <Badge variant="neutral" className="w-fit font-mono">
               ID Izin: #{leave.id}
-            </Badge>
+            </Badge> */}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
@@ -390,9 +390,9 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
 
           <div>
             <span className="text-xs text-slate-500 block mb-1.5">Berkas Bukti / Surat Lampiran</span>
-            {leave.attachment_url || leave.attachment?.file_path ? (
+            {leave.attachment?.file_path ? (
               <FileViewer
-                fileUrl={getStorageUrl(leave.attachment_url || leave.attachment?.file_path || "")}
+                fileUrl={getStorageUrl(leave.attachment.file_path)}
                 fileName={leave.attachment?.file_name || "Berkas Dokumen Lampiran"}
                 fileSize={leave.attachment?.file_size}
                 variant="button"
@@ -423,4 +423,3 @@ export default function LeaveDetailPage({ params }: { params: Promise<{ id: stri
     </PermissionGate>
   );
 }
-

@@ -15,7 +15,7 @@ export default function GeneralJournalsPage() {
   const router = useRouter();
   const { hasPermission, hasRoleType, isLoading: authLoading, user } = useAuthStore();
 
-  const canRead = hasPermission("daily-reports:read") || hasPermission("validate-daily-reports:read");
+  const canRead = hasPermission("daily-reports:read") || hasRoleType("student");
   const canCreate = hasPermission("daily-reports:create") && hasRoleType("student");
   const isCompanyRole = hasRoleType("company");
   const linkedCompanyId =

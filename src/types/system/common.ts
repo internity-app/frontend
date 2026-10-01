@@ -33,7 +33,7 @@ export interface ApiErrorResponse {
 export interface FileEntry {
   id: number;
   file_name: string;
-  file_path: string;
+  file_path: string | null;
   file_size?: number | null;
   file_url?: string;
   url?: string;

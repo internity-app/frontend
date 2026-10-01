@@ -12,7 +12,7 @@ import {
   FolderPlus,
 } from "lucide-react";
 import { ChatRoom, ChatFilter, User } from "@/types";
-import { getRecipientInfo, formatMessageTime, renderRoleBadge } from "@/lib/chatUtils";
+import { getRecipientInfo, formatMessageTime } from "@/lib/chatUtils";
 import Button from "@/components/ui/Button";
 
 interface ChatRoomListProps {
@@ -128,7 +128,7 @@ export default function ChatRoomList({
               title="Mulai Percakapan Baru"
             >
               <MessageSquarePlus size={15} />
-              <span>Baru</span>
+              <span className="ml-1">Baru</span>
             </Button>
           )}
         </div>
@@ -168,7 +168,7 @@ export default function ChatRoomList({
           variant={selectedTab === "unread" ? "teal-internity" : "ghost"}
           size="sm"
           onClick={() => setSelectedTab("unread")}
-          className="whitespace-nowrap"
+          className="whitespace-nowrap gap-2"
         >
           <span>Belum Dibaca</span>
           {rooms.some((r) => (r.unread_count || 0) > 0) && (
@@ -259,27 +259,27 @@ export default function ChatRoomList({
                 key={room.id}
                 type="button"
                 onClick={() => onSelectRoom(room.id)}
-                className={`w-full text-left p-3.5 flex items-center gap-3 transition-colors relative ${
+                className={`w-full text-left px-4 py-3 flex items-center gap-3 transition-colors relative ${
                   isSelected
-                    ? "bg-teal-internity/10 border-l-4 border-l-teal-internity"
-                    : "hover:bg-slate-50/60 border-l-4 border-l-transparent"
+                    ? "bg-teal-50 border-l-4 border-teal-600"
+                    : "hover:bg-slate-50 border-l-4 border-transparent"
                 }`}
               >
                 {/* Avatar with Online indicator */}
                 <div className="relative shrink-0">
                   <div
-                    className={`w-11 h-11 rounded-full shrink-0 flex items-center justify-center font-semibold text-xs transition-transform overflow-hidden ${
+                    className={`w-12 h-12 rounded-full shrink-0 flex items-center justify-center font-semibold text-sm transition-transform overflow-hidden ${
                       isGroup
-                        ? "bg-amber-500/15 text-amber-500"
-                        : "bg-teal-internity/15 text-teal-internity"
+                        ? "bg-amber-100 text-amber-600"
+                        : "bg-teal-100 text-teal-600"
                     }`}
                   >
                     {avatarUrl ? (
                       <Image
                         src={avatarUrl}
                         alt={displayName}
-                        width={44}
-                        height={44}
+                        width={48}
+                        height={48}
                         className="w-full h-full object-cover"
                         unoptimized
                       />
@@ -301,55 +301,52 @@ export default function ChatRoomList({
 
                 {/* Details */}
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-1 mb-0.5">
-                    <div className="flex items-center gap-1.5 min-w-0">
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <div className="flex items-center gap-1 min-w-0">
                       <span
-                        className={`text-xs font-semibold truncate ${
-                          isSelected ? "text-teal-internity" : "text-navy-internity"
+                        className={`text-sm font-semibold truncate ${
+                          isSelected ? "text-teal-700" : "text-slate-800"
                         }`}
                       >
                         {displayName}
                       </span>
                       {room.is_pinned && (
-                        <Pin size={12} className="text-teal-internity shrink-0" fill="currentColor" />
+                        <Pin size={14} className="text-teal-600 shrink-0" fill="currentColor" />
                       )}
                       {room.is_muted && (
-                        <BellOff size={12} className="text-slate-500 shrink-0" />
+                        <BellOff size={14} className="text-slate-400 shrink-0" />
                       )}
                     </div>
 
                     {lastMsg?.created_at && (
-                      <span className="text-[10px] text-slate-500 shrink-0">
+                      <span className="text-xs text-slate-400 shrink-0">
                         {formatMessageTime(lastMsg.created_at)}
                       </span>
                     )}
                   </div>
 
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs text-slate-500 truncate max-w-37.5 sm:max-w-45">
+                    <p className="text-xs text-slate-500 truncate">
                       {lastMsg ? (
                         <>
                           {isGroup && lastMsg.sender_name && (
-                            <span className="font-medium text-navy-internity/70">
+                            <span className="font-medium text-slate-700">
                               {lastMsg.sender_name.split(" ")[0]}:{" "}
                             </span>
                           )}
                           {lastMsg.message || (lastMsg.attachment ? "📎 Lampiran berkas" : "Pesan baru")}
                         </>
                       ) : (
-                        <span className="italic text-slate-500/80">Belum ada pesan</span>
+                        <span className="italic text-slate-400">Belum ada pesan</span>
                       )}
                     </p>
 
                     <div className="flex items-center gap-1 shrink-0">
                       {unreadCount > 0 && (
-                        <span className="min-w-4.5 h-4.5 px-1 rounded-full bg-teal-internity text-white text-[10px] font-bold flex items-center justify-center">
+                        <span className="px-2 py-0.5 rounded-full bg-teal-500 text-white text-xs font-bold flex items-center justify-center min-w-5 h-5">
                           {unreadCount > 99 ? "99+" : unreadCount}
                         </span>
                       )}
-                      <div className="hidden sm:block">
-                        {renderRoleBadge(isGroup ? "Grup" : recipient.role_type)}
-                      </div>
                     </div>
                   </div>
                 </div>

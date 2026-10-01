@@ -100,6 +100,9 @@ export default function LoginPage() {
 
       if (!err.response) {
         triggerAlert("Kesalahan Jaringan", "Tidak dapat terhubung ke server backend. Pastikan server aktif.", "error");
+      } else {
+        const message = err.response?.data?.message || "Kredensial yang dimasukkan tidak valid.";
+        triggerAlert("Gagal Masuk", message, "error");
       }
       setIsLoading(false);
     }

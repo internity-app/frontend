@@ -10,7 +10,7 @@ import { getErrorMessage } from "@/lib/utils";
 export function useCreateAnnouncementMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<{ data: Announcement }>, AxiosError<ApiErrorResponse>, FormData>({
+  return useMutation<AxiosResponse<Announcement>, AxiosError<ApiErrorResponse>, FormData>({
     mutationFn: async (payload: FormData) => {
       return await announcementsAndVacanciesService.createAnnouncement(payload);
     },
@@ -27,7 +27,7 @@ export function useCreateAnnouncementMutation() {
 export function useUpdateAnnouncementMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<{ data: Announcement }>, AxiosError<ApiErrorResponse>, { id: number | string; payload: FormData }>({
+  return useMutation<AxiosResponse<Announcement>, AxiosError<ApiErrorResponse>, { id: number | string; payload: FormData }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: FormData }) => {
       return await announcementsAndVacanciesService.updateAnnouncement(id, payload);
     },

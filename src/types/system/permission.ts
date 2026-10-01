@@ -18,6 +18,30 @@ export interface PermissionItem {
   resource?: ResourceItem | null;
 }
 
+export interface PermissionCatalogModule {
+  id: number;
+  code: string;
+  name: string;
+  description: string | null;
+  resources: PermissionCatalogResource[];
+}
+
+export interface PermissionCatalogResource {
+  id: number;
+  code: string;
+  name: string;
+  description: string | null;
+  supported_actions: string[];
+  permissions: PermissionCatalogEntry[];
+}
+
+export interface PermissionCatalogEntry {
+  id: number;
+  action: string;
+  code: string;
+  name: string;
+}
+
 interface PermissionAction {
   id: number;
   code: string;

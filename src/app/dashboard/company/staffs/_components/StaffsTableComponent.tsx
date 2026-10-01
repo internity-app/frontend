@@ -35,7 +35,7 @@ export function StaffsTableComponent({
         <TableRow>
           <TableHead className="w-auto">Nama Staf / User</TableHead>
           <TableHead className="w-auto">Role Hak Akses</TableHead>
-          {showCompanyColumn && <TableHead className="w-auto">Perusahaan</TableHead>}
+          {showCompanyColumn && <TableHead className="w-auto">ID Perusahaan</TableHead>}
           <TableHead className="w-auto">Jabatan / Position</TableHead>
           <TableHead className="w-auto">Email / Kontak</TableHead>
           <TableHead className="w-auto">Cabang Ditugaskan</TableHead>
@@ -68,8 +68,6 @@ export function StaffsTableComponent({
           const name = staff.full_name || staff.username || "-";
           const email = staff.email || "-";
           const position = staff.position || "-";
-          const companyName = staff.company?.name || "-";
-
           const roleName = staff.role?.name || "Pembimbing Perusahaan";
 
           const branches = staff.company_branches || [];
@@ -97,7 +95,7 @@ export function StaffsTableComponent({
                 <TableCell>
                   <div className="flex items-center gap-1 text-slate-500">
                     <Building2 className="w-3.5 h-3.5 text-slate-500/70" />
-                    <span>{companyName}</span>
+                    <span>{staff.company_id}</span>
                   </div>
                 </TableCell>
               )}

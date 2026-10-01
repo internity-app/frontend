@@ -23,9 +23,12 @@ export const placementsService = {
     return await api.delete<void>(`/v1/school/placements/${id}`);
   },
 
-  importPlacements: async (file: File) => {
+  importPlacements: async (file: File, schoolId?: string | number) => {
     const formData = new FormData();
     formData.append("file", file);
+    if (schoolId) {
+      formData.append("school_id", String(schoolId));
+    }
     return await api.post<ImportBatchItem>("/v1/school/placements/import", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });

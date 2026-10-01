@@ -25,8 +25,7 @@ export function useCompanyCertificateDetailQuery(
     queryFn: async (): Promise<CompanyCertificate | null> => {
       if (!id) return null;
       const res = await certificatesService.getCompanyCertificateById(id);
-      const resObj = res.data as unknown as ({ data?: CompanyCertificate } & CompanyCertificate);
-      return resObj?.data ?? (resObj?.id ? resObj : null);
+      return res.data;
     },
     enabled: Boolean(id) && enabled,
   });

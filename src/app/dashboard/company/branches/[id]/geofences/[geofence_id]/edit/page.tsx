@@ -29,7 +29,7 @@ export default function EditGeofencePage({ params }: { params: Promise<{ id: str
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRoleType("school") || !!queryCompanyId;
 
-  const canUpdate = hasPermission("company-branches:update");
+  const canUpdate = hasPermission("geofences:update");
 
   const { data: branchDetail } = useCompanyBranchDetailQuery(branchId, !authLoading);
   const { data: geofenceDetail, isLoading: isGeofenceLoading } = useGeofenceDetailQuery(geofenceId, !authLoading);
@@ -94,7 +94,7 @@ export default function EditGeofencePage({ params }: { params: Promise<{ id: str
           icon={MapPin}
         />
 
-        <div className="border border-border rounded-lg bg-white shadow-sm w-full relative">
+        <div className="border border-slate-200 rounded-lg bg-white shadow-sm w-full relative">
           {isGeofenceLoading && (
             <div className="absolute inset-0 z-10 bg-white/70 backdrop-blur-sm flex items-center justify-center rounded-lg">
               <span className="text-text-muted italic text-sm">Memuat data geofence...</span>
@@ -163,7 +163,7 @@ export default function EditGeofencePage({ params }: { params: Promise<{ id: str
               </div>
             </div>
 
-            <div className="pt-6 border-t border-border flex justify-end">
+            <div className="pt-6 border-t border-slate-200 flex justify-end">
               <Button
                 type="submit"
                 variant="teal-internity"

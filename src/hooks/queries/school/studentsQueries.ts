@@ -10,7 +10,7 @@ export function useGuardianStudentsQuery(id: number | string | null) {
     queryFn: async () => {
       if (!id) return [];
       const res = await guardiansService.getGuardianStudents(id);
-      return res.data?.data || [];
+      return res.data.data;
     },
     enabled: Boolean(id),
   });

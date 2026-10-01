@@ -207,7 +207,7 @@ export default function StudentManagementPage() {
           </div>
         </FilterContainer>
 
-        <div className="bg-white border border-border rounded-lg shadow-sm overflow-hidden">
+        <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
           <StudentTableComponent
             students={students}
             isLoading={isLoading}

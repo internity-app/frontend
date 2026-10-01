@@ -26,7 +26,7 @@ export interface StudentOverride {
 
 export interface InternshipPlacement {
   id: number;
-  student_id: number;
+  student_id?: number;
   student: Student;
   company_id?: number | null;
   company?: Company | null;

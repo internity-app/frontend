@@ -1,6 +1,7 @@
 export interface DailyReport {
   id: number;
   internship_placement_id: number;
+  placement_type: string | null;
   student_name: string | null;
   nis: string | null;
   class_name: string | null;

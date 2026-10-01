@@ -7,8 +7,6 @@ export interface WeeklyApproval {
   week_number: number;
   school_status: "Approved" | "Pending" | "Rejected" | string;
   company_status: "Approved" | "Pending" | "Rejected" | string;
-  school_signature_file_id: number | null;
-  company_signature_file_id: number | null;
   school_signature?: {
     id: number;
     file_path: string;

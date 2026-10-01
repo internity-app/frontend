@@ -10,7 +10,7 @@ import { getErrorMessage } from "@/lib/utils";
 export function useCreateCategoryMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<{ data: Category }>, AxiosError<ApiErrorResponse>, CreateCategoryPayload>({
+  return useMutation<AxiosResponse<Category>, AxiosError<ApiErrorResponse>, CreateCategoryPayload>({
     mutationFn: async (payload) => {
       return await categoriesService.createCategory(payload);
     },
@@ -29,7 +29,7 @@ export function useCreateCategoryMutation() {
 export function useUpdateCategoryMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<{ data: Category }>, AxiosError<ApiErrorResponse>, { id: number | string; payload: UpdateCategoryPayload }>({
+  return useMutation<AxiosResponse<Category>, AxiosError<ApiErrorResponse>, { id: number | string; payload: UpdateCategoryPayload }>({
     mutationFn: async ({ id, payload }) => {
       return await categoriesService.updateCategory(id, payload);
     },

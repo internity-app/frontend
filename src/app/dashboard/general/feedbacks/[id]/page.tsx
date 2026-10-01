@@ -31,7 +31,7 @@ export default function SchoolFeedbackDetailPage() {
   const { currentPage, perPage, setPaginationMeta, goToPage, setPerPage } = usePagination({ initialPerPage: 10 });
 
   const { data: feedbackData, isLoading: isLoadingDetail } = useFeedbackDetailQuery(id, !authLoading && canRead);
-  const { isLoading: isLoadingReport } = useFeedbackReportsQuery({ school_feedback_id: id }, !authLoading && canRead);
+  const { isLoading: isLoadingReport } = useFeedbackReportsQuery(id, !authLoading && canRead);
   
   const { data: responsesData, isLoading: isLoadingResponses } = useSchoolFeedbackResponsesQuery(
     { school_feedback_id: id, page: currentPage, per_page: perPage },

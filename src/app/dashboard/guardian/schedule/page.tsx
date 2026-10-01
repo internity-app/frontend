@@ -7,7 +7,7 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { useGuardianChildScheduleQuery } from '@/hooks/queries/school/guardiansQueries';
 import { useDashboardQuery } from "@/hooks/queries/global/dashboardQueries";
 import { Calendar as CalendarIcon } from "lucide-react";
-import { ScheduleDay, GuardianDashboardData } from "@/types";
+import { GuardianDashboardData } from "@/types";
 import { StudentScheduleCalendarView } from "@/components/ui/StudentScheduleCalendarView";
 import GuardianStudentSelectorPills from "@/app/dashboard/guardian/_components/GuardianStudentSelectorPills";
 
@@ -25,7 +25,7 @@ export default function GuardianSchedulePage() {
   const studentsList = useMemo(() => {
     if (dashboardData?.role === "guardian") {
       const gData = dashboardData as GuardianDashboardData;
-      return gData.students || [];
+      return gData.students;
     }
     return [];
   }, [dashboardData]);
@@ -66,64 +66,7 @@ export default function GuardianSchedulePage() {
     setSelectedYear(now.getFullYear());
   };
 
-  const daysList: ScheduleDay[] = useMemo(() => {
-    if (scheduleData?.days && scheduleData.days.length > 0) {
-      return scheduleData.days;
-    }
-    if (scheduleData?.daily_schedules && scheduleData.daily_schedules.length > 0) {
-      return scheduleData.daily_schedules.map((d) => ({
-        date: d.date,
-        day: d.day_name,
-        is_working_day: d.is_work_day,
-        override_source: d.override_name ? "Branch" : null,
-        override_type: null,
-        work_schedule: d.is_work_day
-          ? {
-              id: 0,
-              company_branch_id: 0,
-              name: "Shift Reguler",
-              work_start_time: d.work_start_time || "08:00",
-              work_end_time: d.work_end_time || "17:00",
-              late_after: d.late_after || "08:15",
-            }
-          : null,
-        notes: d.holiday_name || d.override_name || null,
-        leave_info: null,
-      }));
-    }
-
-    const daysInMonth = new Date(selectedYear, selectedMonth, 0).getDate();
-    const days: ScheduleDay[] = [];
-    const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-    for (let d = 1; d <= daysInMonth; d++) {
-      const dateObj = new Date(selectedYear, selectedMonth - 1, d);
-      const dayIdx = dateObj.getDay();
-      const isWeekend = dayIdx === 0 || dayIdx === 6;
-      const dateStr = `${selectedYear}-${String(selectedMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-
-      days.push({
-        date: dateStr,
-        day: dayNames[dayIdx],
-        is_working_day: !isWeekend,
-        override_source: null,
-        override_type: null,
-        work_schedule: !isWeekend
-          ? {
-              id: 0,
-              company_branch_id: 0,
-              name: "Shift Reguler",
-              work_start_time: "08:00",
-              work_end_time: "17:00",
-              late_after: "08:15",
-            }
-          : null,
-        notes: isWeekend ? "Libur Akhir Pekan" : null,
-        leave_info: null,
-      });
-    }
-    return days;
-  }, [scheduleData, selectedMonth, selectedYear]);
+  const daysList = useMemo(() => scheduleData?.days ?? [], [scheduleData]);
 
   return (
     <PermissionGate canAccess={canAccess} redirectTo="/dashboard">

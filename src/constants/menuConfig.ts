@@ -67,6 +67,11 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
         name: "Aturan & Bobot Nilai",
         href: "/dashboard/school/grade-rules",
         show: (isSA, _, checkPerm) => isSA || checkPerm("grade-rules:read"),
+      },
+      {
+        name: "Riwayat Import Data",
+        href: "/dashboard/school/imports-history",
+        show: (isSA, _, checkPerm) => isSA || checkPerm("students:read") || checkPerm("companies:read"),
       }
     ]
   },
@@ -169,12 +174,12 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
       {
         name: "Laporan Kehadiran (Industri)",
         href: "/dashboard/company/reports/attendance",
-        show: (isSA, _, checkPerm, checkRoleType) => isSA || (checkPerm("validate-attendances:read") && !!(checkRoleType && checkRoleType("company"))),
+        show: (isSA, _, checkPerm, checkRoleType) => isSA || (checkPerm("rekap-attendances:read") && !!(checkRoleType && checkRoleType("company"))),
       },
       {
         name: "Laporan Jurnal (Industri)",
         href: "/dashboard/company/reports/journal",
-        show: (isSA, _, checkPerm, checkRoleType) => isSA || (checkPerm("validate-daily-reports:read") && !!(checkRoleType && checkRoleType("company"))),
+        show: (isSA, _, checkPerm, checkRoleType) => isSA || (checkPerm("rekap-daily-reports:read") && !!(checkRoleType && checkRoleType("company"))),
       },
       {
         name: "Catatan Pembinaan",
@@ -248,12 +253,12 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
       {
         name: "Rekap Nilai Akhir",
         href: "/dashboard/school/grade-summary",
-        show: (isSA, _, checkPerm, checkRoleType) => isSA || (checkPerm("final-scores:read") && !!(checkRoleType && checkRoleType("school"))),
+        show: (isSA, _, checkPerm, checkRoleType) => isSA || (checkPerm("sidang-assessments:read") && !!(checkRoleType && checkRoleType("school"))),
       },
         {
           name: "Kelulusan & Arsip",
           href: "/dashboard/school/graduation",
-          show: (isSA, _, checkPerm, checkRoleType) => isSA || ((checkPerm("alumni-archive:read") || checkPerm("placements:read")) && !!(checkRoleType && checkRoleType("school"))),
+          show: (isSA, _, checkPerm, checkRoleType) => isSA || (checkPerm("alumni-archive:read") && !!(checkRoleType && checkRoleType("school"))),
         },
     ]
   },
@@ -314,7 +319,7 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
       {
         name: "Tempat Sampah File",
         href: "/dashboard/system/file-trash",
-        show: (isSA) => isSA,
+        show: (isSA, _, checkPerm) => isSA || checkPerm("file-trash:read"),
       },
       {
         name: "Masukan & Bug Aplikasi",

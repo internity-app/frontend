@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, use } from "react";
+import React, { useEffect, use } from "react";
 import { useRouter } from "next/navigation";
 import { Award, Loader2, AlertCircle } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
@@ -13,9 +13,9 @@ import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAuthStore } from "@/stores/useAuthStore";
-import { SchoolAssessmentTemplate } from "@/types";
 import { useUpdateDefenseAssessmentMutation } from "@/hooks/mutations/school/assessmentsMutations";
 import { useDefenseAssessmentDetailQuery } from "@/hooks/queries/school/assessmentsQueries";
+import { useSchoolTemplateDetailQuery } from "@/hooks/queries/school/assessmentTemplatesQueries";
 
 export default function EditDefenseAssessmentPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -24,6 +24,11 @@ export default function EditDefenseAssessmentPage({ params }: { params: Promise<
   const { hasPermission } = useAuthStore();
   const updateDefenseAssessmentMutation = useUpdateDefenseAssessmentMutation();
   const { data: assessmentData, isLoading: isLoadingDetail } = useDefenseAssessmentDetailQuery(id);
+  const templateId = assessmentData?.school_assessment_template_id;
+  const { data: selectedTemplate, isLoading: isLoadingTemplate } = useSchoolTemplateDetailQuery(
+    templateId ?? null,
+    Boolean(templateId),
+  );
 
   const canUpdate = hasPermission("sidang-assessments:update");
 
@@ -31,19 +36,6 @@ export default function EditDefenseAssessmentPage({ params }: { params: Promise<
   const placementLabel = student
     ? `${student.full_name || "Siswa"} (NIS: ${student.student_number || "-"})`
     : "Siswa PKL";
-
-  const selectedTemplate = useMemo<SchoolAssessmentTemplate | null>(() => {
-    if (!assessmentData?.school_assessment_template) return null;
-    const template: SchoolAssessmentTemplate = { ...assessmentData.school_assessment_template };
-    if ((!template.items || template.items.length === 0) && assessmentData.scores) {
-      template.items = assessmentData.scores.map((s) => ({
-        id: s.school_assessment_template_item_id,
-        component_name: s.component_name || "",
-        weight: s.weight || 0,
-      }));
-    }
-    return template;
-  }, [assessmentData]);
 
   const {
     register,
@@ -65,7 +57,7 @@ export default function EditDefenseAssessmentPage({ params }: { params: Promise<
   useEffect(() => {
     if (assessmentData) {
       const pId = Number(assessmentData.internship_placement?.id || assessmentData.internship_placement_id) || 0;
-      const templateItems = selectedTemplate?.items || assessmentData.school_assessment_template?.items || [];
+      const templateItems = selectedTemplate?.items ?? [];
 
       const scoreItems: { template_item_id: number; score: number }[] = [];
       templateItems.forEach((tItem: { id: number }) => {
@@ -113,7 +105,7 @@ export default function EditDefenseAssessmentPage({ params }: { params: Promise<
     }
   };
 
-  if (isLoadingDetail) {
+  if (isLoadingDetail || isLoadingTemplate) {
     return (
       <div className="flex items-center justify-center h-64 text-slate-500 text-sm gap-2">
         <Loader2 size={24} className="animate-spin text-teal-internity" />

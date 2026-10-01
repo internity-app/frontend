@@ -10,6 +10,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ImportBatchItem } from "@/types";
 import { useImportPlacementsMutation, useDownloadPlacementTemplateMutation } from '@/hooks/mutations/school/placementsMutations';
 import { useImportStatusQuery } from "@/hooks/queries/system/importsQueries";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { useSchoolProfileQuery } from "@/hooks/queries/school/profileQueries";
+import { ROLE_IDS } from "@/constants";
 
 interface ImportPlacementModalProps {
   isOpen: boolean;
@@ -27,9 +30,13 @@ export default function ImportPlacementModal({
   const [batchId, setBatchId] = useState<number | string | null>(null);
   const [initialBatch, setInitialBatch] = useState<ImportBatchItem | null>(null);
 
+  const { hasRole } = useAuthStore();
+  const isSuperAdmin = hasRole(ROLE_IDS.SUPER_ADMIN);
+  const { data: schoolProfile } = useSchoolProfileQuery();
+
   const downloadTemplateMutation = useDownloadPlacementTemplateMutation();
   const importPlacementsMutation = useImportPlacementsMutation();
-  const { data: polledBatch } = useImportStatusQuery(batchId, Boolean(batchId));
+  const { data: polledBatch } = useImportStatusQuery(batchId, { school_id: isSuperAdmin ? schoolProfile?.id : undefined }, Boolean(batchId));
 
   const activeBatch = polledBatch || initialBatch;
 
@@ -74,7 +81,11 @@ export default function ImportPlacementModal({
 
     try {
       setIsUploading(true);
-      const res = await importPlacementsMutation.mutateAsync(selectedFile);
+      const payload = { 
+        file: selectedFile, 
+        schoolId: isSuperAdmin ? schoolProfile?.id : undefined 
+      };
+      const res = await importPlacementsMutation.mutateAsync(payload);
       const actualBatch = res?.data;
       if (actualBatch && actualBatch.id) {
         setInitialBatch(actualBatch);
@@ -242,4 +253,6 @@ export default function ImportPlacementModal({
     </Modal>
   );
 }
+
+
 

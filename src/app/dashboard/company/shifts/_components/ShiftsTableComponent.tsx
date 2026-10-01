@@ -88,7 +88,7 @@ export function ShiftsTableComponent({
                 {formatTime(shift.work_end_time)}
               </TableCell>
               <TableCell className="font-mono text-amber-500 font-bold text-xs">
-                {formatTime(shift.late_after)}
+                {shift.late_after ? formatTime(shift.late_after) : "-"}
               </TableCell>
               <TableCell className="text-slate-500 text-xs">{getActiveDaysLabel(shift)}</TableCell>
               <TableCell>

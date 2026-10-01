@@ -14,7 +14,10 @@ interface ChatMessageListProps {
   activeRoomId?: number | null;
   onEditMessage?: (message: ChatMessage) => void;
   onDeleteMessage?: (messageId: number) => void;
-  canDeleteMessage: boolean;
+  isSelectionMode?: boolean;
+  selectedMessageIds?: number[];
+  onSelectMessage?: (messageId: number) => void;
+  onLongPressMessage?: (messageId: number) => void;
 }
 
 export default function ChatMessageList({
@@ -25,7 +28,10 @@ export default function ChatMessageList({
   activeRoomId,
   onEditMessage,
   onDeleteMessage,
-  canDeleteMessage,
+  isSelectionMode,
+  selectedMessageIds = [],
+  onSelectMessage,
+  onLongPressMessage,
 }: ChatMessageListProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -138,16 +144,16 @@ export default function ChatMessageList({
   }
 
   return (
-    <div className="flex-1 min-h-0 relative bg-transparent">
+    <div className="flex-1 min-h-0 relative flex flex-col bg-slate-50/30">
       <div
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        className="absolute inset-0 overflow-y-auto px-4 py-6 scrollbar-thin scrollbar-thumb-gray-300"
+        className="flex-1 overflow-y-auto px-4 py-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
       >
         {groupedMessages.map((group, groupIndex) => (
           <div key={`group-${groupIndex}`} className="mb-4">
-            <div className="flex justify-center mb-4 sticky top-2 z-10">
-              <span className="px-3 py-1 bg-white/90 shadow-sm text-[11px] font-medium text-gray-600 rounded-lg backdrop-blur-sm">
+            <div className="flex justify-center mb-6 sticky top-2 z-10">
+              <span className="px-4 py-1.5 bg-white/95 shadow-sm text-xs font-medium text-slate-500 rounded-full backdrop-blur-sm border border-slate-100">
                 {group.date}
               </span>
             </div>
@@ -162,7 +168,10 @@ export default function ChatMessageList({
                   isGroup={isGroup}
                   onEdit={onEditMessage}
                   onDelete={onDeleteMessage}
-                  canDeleteMessage={canDeleteMessage}
+                  isSelectionMode={isSelectionMode}
+                  isSelected={selectedMessageIds.includes(msg.id)}
+                  onSelectToggle={() => onSelectMessage && onSelectMessage(msg.id)}
+                  onLongPress={() => onLongPressMessage && onLongPressMessage(msg.id)}
                 />
               ))}
             </div>

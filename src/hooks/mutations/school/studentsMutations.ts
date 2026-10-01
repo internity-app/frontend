@@ -11,7 +11,7 @@ import { getErrorMessage } from "@/lib/utils";
 export function useCreateStudentMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<{ data: Student }>, AxiosError<ApiErrorResponse>, StudentPayload>({
+  return useMutation<AxiosResponse<Student>, AxiosError<ApiErrorResponse>, StudentPayload>({
     mutationFn: async (payload: StudentPayload) => {
       return await studentsService.createStudent(payload);
     },
@@ -64,9 +64,9 @@ export function useDeleteStudentMutation() {
 }
 
 export function useImportStudentsMutation() {
-  return useMutation<AxiosResponse<ImportBatchItem>, AxiosError<ApiErrorResponse>, File>({
-    mutationFn: async (file: File) => {
-      return await studentsService.importStudents(file);
+  return useMutation<AxiosResponse<ImportBatchItem>, AxiosError<ApiErrorResponse>, { file: File; schoolId?: string | number }>({
+    mutationFn: async (payload) => {
+      return await studentsService.importStudents(payload.file, payload.schoolId);
     },
     onSuccess: () => {
       toast.success("Data siswa berhasil diimpor");
@@ -82,7 +82,6 @@ export function useDownloadStudentTemplateMutation() {
     mutationFn: async () => {
       await handleSyncExport({
         triggerExport: () => studentsService.downloadImportTemplate(),
-        defaultFilename: "student_import_template.xlsx",
         successMessage: "Template impor berhasil diunduh.",
       });
     },

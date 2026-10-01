@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import { createPortal } from "react-dom";
 import Button from "@/components/ui/Button";
 import { AlertCircle, AlertTriangle, CheckCircle2, Info } from "lucide-react";
 
@@ -32,6 +33,11 @@ export default function AlertModal({
   isSubmitting = false,
 }: AlertModalProps) {
   const [animate, setAnimate] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setTimeout(() => setMounted(true), 0);
+  }, []);
   const busy = isLoading || isSubmitting;
   const isConfirmingRef = useRef(false);
 
@@ -68,31 +74,31 @@ export default function AlertModal({
     }
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
   const iconConfig = {
     success: {
-      colorClass: "text-teal-internity bg-slate-50 border-teal-internity",
+      colorClass: "text-teal-internity bg-slate-50",
       icon: <CheckCircle2 size={36} strokeWidth={1.5} />,
     },
     error: {
-      colorClass: "text-red-600 bg-slate-50 border-red-600",
+      colorClass: "text-red-600 bg-slate-50",
       icon: <AlertCircle size={36} strokeWidth={1.5} />,
     },
     warning: {
-      colorClass: "text-amber-500 bg-slate-50 border-amber-500",
+      colorClass: "text-amber-500 bg-slate-50",
       icon: <AlertTriangle size={36} strokeWidth={1.5} />,
     },
     info: {
-      colorClass: "text-slate-500 bg-slate-50 border-slate-200",
+      colorClass: "text-slate-500 bg-slate-50",
       icon: <Info size={36} strokeWidth={1.5} />,
     },
   };
 
   const { colorClass, icon } = iconConfig[type];
 
-  return (
-    <div className="fixed top-0 left-0 right-0 bottom-0 w-100% h-screen min-h-screen z-9999 flex items-center justify-center p-4">
+  return createPortal(
+    <div className="fixed top-0 left-0 right-0 bottom-0 w-100% h-screen min-h-screen z-[9999] flex items-center justify-center p-4">
       <div 
         onClick={onClose}
         className={`absolute top-0 left-0 right-0 bottom-0 w-screen h-screen bg-navy-internity/40 backdrop-blur-sm transition-opacity duration-300 ${
@@ -108,7 +114,7 @@ export default function AlertModal({
         }`}
       >
         
-        <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-sm border ${colorClass}`}>
+        <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-sm ${colorClass}`}>
           {icon}
         </div>
 
@@ -143,6 +149,8 @@ export default function AlertModal({
 
       </div>
     </div>
-  );
+  , document.body);
 }
+
+
 

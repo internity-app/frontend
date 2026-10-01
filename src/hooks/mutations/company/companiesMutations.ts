@@ -2,7 +2,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { companiesService } from "@/services/company/companiesService";
 import { queryKeys } from "@/constants/queryKeys";
 import { AxiosResponse, AxiosError } from "axios";
-import { ApiErrorResponse, Company } from "@/types";
+import { ApiErrorResponse, Company, ImportBatchItem } from "@/types";
+import { handleSyncExport } from "@/lib/export";
 import { CreateSchoolCompanyInput, UpdateSchoolCompanyInput } from "@/schemas/company/companySchema";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
@@ -47,5 +48,33 @@ export function useDeleteCompanyMutation() {
     onError: (err) => {
       toast.error(getErrorMessage(err));
     }
+  });
+}
+
+export function useImportCompaniesMutation() {
+  return useMutation<AxiosResponse<ImportBatchItem>, AxiosError<ApiErrorResponse>, { file: File; duplicateStrategy: string; schoolId?: string | number }>({
+    mutationFn: async (payload) => {
+      return await companiesService.importCompanies(payload.file, payload.duplicateStrategy, payload.schoolId);
+    },
+    onSuccess: () => {
+      toast.success("Proses impor data perusahaan telah dimulai");
+    },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    },
+  });
+}
+
+export function useDownloadCompanyTemplateMutation() {
+  return useMutation<void, AxiosError<ApiErrorResponse>, void>({
+    mutationFn: async () => {
+      await handleSyncExport({
+        triggerExport: () => companiesService.downloadImportTemplate(),
+        successMessage: "Template impor berhasil diunduh.",
+      });
+    },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    },
   });
 }

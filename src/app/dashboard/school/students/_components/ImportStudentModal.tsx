@@ -11,6 +11,9 @@ import { ImportBatchItem } from "@/types";
 import { useDownloadStudentTemplateMutation } from '@/hooks/mutations/school/studentsMutations';
 import { useImportStudentsMutation } from '@/hooks/mutations/school/studentsMutations';
 import { useImportStatusQuery } from "@/hooks/queries/system/importsQueries";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { useSchoolProfileQuery } from "@/hooks/queries/school/profileQueries";
+import { ROLE_IDS } from "@/constants";
 
 interface ImportStudentModalProps {
   isOpen: boolean;
@@ -28,9 +31,13 @@ export default function ImportStudentModal({
   const [batchId, setBatchId] = useState<number | string | null>(null);
   const [initialBatch, setInitialBatch] = useState<ImportBatchItem | null>(null);
 
+  const { hasRole } = useAuthStore();
+  const isSuperAdmin = hasRole(ROLE_IDS.SUPER_ADMIN);
+  const { data: schoolProfile } = useSchoolProfileQuery();
+
   const downloadTemplateMutation = useDownloadStudentTemplateMutation();
   const importStudentsMutation = useImportStudentsMutation();
-  const { data: polledBatch } = useImportStatusQuery(batchId, Boolean(batchId));
+  const { data: polledBatch } = useImportStatusQuery(batchId, { school_id: isSuperAdmin ? schoolProfile?.id : undefined }, Boolean(batchId));
 
   const activeBatch = polledBatch || initialBatch;
 
@@ -76,7 +83,11 @@ export default function ImportStudentModal({
 
     try {
       setIsUploading(true);
-      const res = await importStudentsMutation.mutateAsync(selectedFile);
+      const payload = { 
+        file: selectedFile, 
+        schoolId: isSuperAdmin ? schoolProfile?.id : undefined 
+      };
+      const res = await importStudentsMutation.mutateAsync(payload);
       const actualBatch = res?.data;
       if (actualBatch && actualBatch.id) {
         setInitialBatch(actualBatch);
@@ -241,3 +252,5 @@ export default function ImportStudentModal({
     </Modal>
   );
 }
+
+

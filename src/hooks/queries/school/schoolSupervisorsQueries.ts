@@ -17,7 +17,7 @@ export function useCompanySupervisorsQuery(
     queryFn: async () => {
       if (!companyId) return [];
       const res = await companiesService.getSchoolCompanySupervisors(companyId, params);
-      return res.data?.data || [];
+      return res.data.data;
     },
     enabled: Boolean(companyId) && enabled,
   });
@@ -56,10 +56,10 @@ export function useSupervisorOptionsFetcher(defaultParams?: QueryParams) {
         staleTime: 30000,
       });
 
-      const list = res.data?.data || [];
+      const list = res.data.data;
       return list.map((s: SchoolSupervisor) => ({
         value: String(s.id),
-        label: s.full_name || s.user?.full_name || "Guru",
+        label: s.full_name || "Guru",
         sublabel: s.employee_number ? `NIP: ${s.employee_number}` : undefined,
         raw: s,
       }));

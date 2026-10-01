@@ -1,6 +1,5 @@
-﻿import { exportsService } from "@/services/system/exportsService";
+import { exportsService } from "@/services/system/exportsService";
 import { ExportResponse } from "@/types";
-import { getStorageUrl } from "@/lib/utils";
 import { toast } from "@/lib/toast";
 import { AxiosResponse, AxiosResponseHeaders, RawAxiosResponseHeaders } from "axios";
 
@@ -61,7 +60,7 @@ export async function handleAsyncExport(options: AsyncExportJobOptions): Promise
   const res = await triggerExport();
   const rawData = res.data;
 
-  const batchId = rawData?.id || rawData?.data?.id;
+  const batchId = rawData.id;
 
   if (!batchId) {
     console.error("Export response payload:", res);
@@ -75,21 +74,29 @@ export async function handleAsyncExport(options: AsyncExportJobOptions): Promise
 
     const statusRes = await exportsService.getExportStatus(batchId);
     
-    const statusData = statusRes.data?.status ? statusRes.data : statusRes.data?.data || statusRes.data;
+    const statusData = statusRes.data;
 
-    if (statusData && statusData.status === "completed" && (statusData.download_url || statusData.file_path)) {
-      const rawPath = statusData.download_url || (statusData.file_path ? `/storage/${statusData.file_path}` : "");
-      if (!rawPath) return;
+    if (statusData?.status === "completed" && statusData.download_stream_url) {
+      const downloadResponse = await exportsService.downloadExport(statusData.download_stream_url);
+      const blobData = downloadResponse.data;
+      if (!(blobData instanceof Blob)) {
+        throw new Error("Format respons tidak valid. Gagal mengunduh berkas.");
+      }
 
-      const downloadUrl = getStorageUrl(rawPath);
-
+      const headers = downloadResponse.headers as AxiosResponseHeaders | RawAxiosResponseHeaders | undefined;
+      const contentDisposition = headers ? (headers["content-disposition"] as string | undefined) : undefined;
+      const filename = getFilenameFromContentDisposition(
+        contentDisposition,
+        defaultFilename
+      );
+      const downloadUrl = window.URL.createObjectURL(blobData);
       const link = document.createElement("a");
       link.href = downloadUrl;
-      link.target = "_blank";
-      link.setAttribute("download", statusData.file_name || defaultFilename);
+      link.setAttribute("download", filename);
       document.body.appendChild(link);
       link.click();
       link.remove();
+      setTimeout(() => window.URL.revokeObjectURL(downloadUrl), 1000);
 
       toast.success(successMessage || "Berkas berhasil diekspor dan siap diunduh.", "Ekspor Selesai");
       return;
@@ -168,27 +175,3 @@ export async function handleSyncExport(options: SyncExportJobOptions): Promise<v
   }
 }
 
-/**
- * Helper to download any storage file via clean blob anchor download.
- */
-export async function downloadFileFromUrl(fileUrl: string, fileName?: string): Promise<void> {
-  const safeUrl = getStorageUrl(fileUrl);
-  try {
-    const response = await fetch(safeUrl);
-    if (!response.ok) throw new Error("Gagal mengambil berkas");
-    const blob = await response.blob();
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    if (fileName) link.setAttribute("download", fileName);
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => {
-      window.URL.revokeObjectURL(url);
-    }, 1000);
-  } catch {
-    // Fallback to opening storage URL directly
-    window.open(safeUrl, "_blank");
-  }
-}

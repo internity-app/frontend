@@ -32,17 +32,17 @@ export function useBatchReadNotificationsMutation() {
   const queryClient = useQueryClient();
 
   return useMutation<
-    AxiosResponse<{ data: { affected_count: number }; message: string }>,
+    AxiosResponse<{ affected_count: number }>,
     AxiosError<ApiErrorResponse>,
     BatchReadNotificationPayload
   >({
     mutationFn: async (payload: BatchReadNotificationPayload) => {
       return await notificationService.batchRead(payload);
     },
-    onSuccess: (res) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.notifications() });
       queryClient.invalidateQueries({ queryKey: queryKeys.notificationUnreadCount() });
-      toast.success(res.data?.message || "Berhasil menandai dibaca");
+      toast.success("Berhasil menandai dibaca");
     },
     onError: (err) => {
       toast.error(getErrorMessage(err));
@@ -54,17 +54,17 @@ export function useBatchDeleteNotificationsMutation() {
   const queryClient = useQueryClient();
 
   return useMutation<
-    AxiosResponse<{ data: { affected_count: number }; message: string }>,
+    AxiosResponse<{ affected_count: number }>,
     AxiosError<ApiErrorResponse>,
     BatchDeleteNotificationPayload
   >({
     mutationFn: async (payload: BatchDeleteNotificationPayload) => {
       return await notificationService.batchDelete(payload);
     },
-    onSuccess: (res) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.notifications() });
       queryClient.invalidateQueries({ queryKey: queryKeys.notificationUnreadCount() });
-      toast.success(res.data?.message || "Berhasil menghapus");
+      toast.success("Berhasil menghapus");
     },
     onError: (err) => {
       toast.error(getErrorMessage(err));

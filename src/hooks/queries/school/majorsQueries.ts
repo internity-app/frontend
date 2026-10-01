@@ -14,7 +14,7 @@ export function useCategoriesByMajorQuery(majorId: number | string | null | unde
     queryFn: async () => {
       if (!numId) return [];
       const res = await categoriesService.getCategories({ major_id: numId, per_page: 100 });
-      return res.data?.data || [];
+      return res.data.data;
     },
     enabled: Boolean(numId),
   });
@@ -57,7 +57,7 @@ export function useMajorOptionsFetcher(defaultParams?: QueryParams) {
         staleTime: 30000,
       });
 
-      const list = res.data?.data || [];
+      const list = res.data.data;
       return list.map((m: Major) => ({
         value: String(m.id),
         label: m.code ? `${m.name} (${m.code})` : m.name,

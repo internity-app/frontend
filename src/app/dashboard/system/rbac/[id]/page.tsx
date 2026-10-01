@@ -4,7 +4,7 @@ import { useState, useMemo } from "react";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useParams, useRouter } from "next/navigation";
-import { PermissionGroup, PermissionItem, RoleAdmin } from "@/types";
+import { PermissionGroup, PermissionItem, RoleAdminDetail } from "@/types";
 import { useAuthStore } from "@/stores/useAuthStore";
 import Button from "@/components/ui/Button";
 import SearchInput from "@/components/ui/SearchInput";
@@ -90,12 +90,12 @@ export default function RoleDetailPage() {
   const { data: rawPermissions = [], isLoading: isPermsLoading } = usePermissionsQuery();
   const updateRoleMutation = useUpdateRoleMutation();
 
-  const role: RoleAdmin | null = roleData || null;
+  const role: RoleAdminDetail | null = roleData || null;
 
 
   if (role && role.id !== prevRoleId) {
     setPrevRoleId(role.id);
-    const activeIds = (role.permissions || []).map((p) => p.id);
+    const activeIds = role.permission_ids;
     setRolePermissions(activeIds);
   }
 
@@ -355,4 +355,3 @@ export default function RoleDetailPage() {
     </PermissionGate>
   );
 }
-

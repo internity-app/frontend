@@ -117,7 +117,7 @@ export default function CreateCompanyBranchPage() {
           icon={Building2}
         />
 
-        <div className="rounded-lg border border-border bg-white p-6 shadow-sm w-full">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm w-full">
           <form
             noValidate
             onSubmit={handleSubmit(onSubmit)}
@@ -198,7 +198,7 @@ export default function CreateCompanyBranchPage() {
               </div>
             </div>
 
-            <div className="border-t border-border pt-4 flex items-center justify-between">
+            <div className="border-t border-slate-200 pt-4 flex items-center justify-between">
               <p className="text-sm text-text-muted flex items-center gap-1.5">
                 <MapPin size={16} className="text-text-muted" />
                 Radius menentukan jangkauan absensi siswa di cabang tersebut.

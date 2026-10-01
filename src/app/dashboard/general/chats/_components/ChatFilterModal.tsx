@@ -154,7 +154,7 @@ export default function ChatFilterModal({
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-navy-internity truncate">{filter.name}</p>
-                        <p className="text-[10px] text-slate-500">
+                        <p className="text-xs text-slate-500">
                           {filter.rooms_count || filter.room_ids?.length || 0} Obrolan
                         </p>
                       </div>
@@ -246,7 +246,7 @@ export default function ChatFilterModal({
                           }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <div className="w-6 h-6 rounded-full bg-teal-internity/10 text-teal-internity flex items-center justify-center text-[10px] font-bold shrink-0">
+                            <div className="w-6 h-6 rounded-full bg-teal-internity/10 text-teal-internity flex items-center justify-center text-xs font-bold shrink-0">
                               {isGroup ? <Users size={12} /> : <MessageSquare size={12} />}
                             </div>
                             <span className="text-xs text-navy-internity font-medium truncate">{displayName}</span>

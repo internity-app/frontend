@@ -18,7 +18,7 @@ export function useGeofenceDetailQuery(id: number | string | null, enabled: bool
     queryFn: async () => {
       if (!id) return null;
       const res = await geofencesService.getGeofenceById(id);
-      return (res.data as unknown as Geofence) || null;
+      return res.data;
     },
     enabled: Boolean(id) && enabled,
   });

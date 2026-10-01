@@ -1,20 +1,18 @@
-import { Company } from "@/types/company/company";
-
 interface CompanyAssessmentTemplateItem {
   id: number;
-  company_assessment_template_id?: number;
-  component_name?: string;
+  component_name: string;
   weight: number;
+  maximum_score: number | null;
+  display_order: number | null;
 }
 
 export interface CompanyAssessmentTemplate {
   id: number;
   name: string;
-  company_id?: number | null;
-  company?: Company | null;
-  items?: CompanyAssessmentTemplateItem[];
-  created_at?: string;
-  updated_at?: string;
+  company: { id: number; name: string } | null;
+  major: { id: number; code: string; name: string } | null;
+  items: CompanyAssessmentTemplateItem[];
+  created_at: string | null;
 }
 
 export interface CompanyAssessmentTemplatePayload {

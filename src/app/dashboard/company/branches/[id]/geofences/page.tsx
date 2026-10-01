@@ -38,10 +38,10 @@ export default function GeofencesPage({ params }: { params: Promise<{ id: string
   const { alertConfig, showAlert, closeAlert } = useAlertModal();
   const [geofenceToDelete, setGeofenceToDelete] = useState<Geofence | null>(null);
 
-  const canRead = hasPermission("company-branches:read");
-  const canCreate = hasPermission("company-branches:create");
-  const canUpdate = hasPermission("company-branches:update");
-  const canDelete = hasPermission("company-branches:delete");
+  const canRead = hasPermission("geofences:read");
+  const canCreate = hasPermission("geofences:create");
+  const canUpdate = hasPermission("geofences:update");
+  const canDelete = hasPermission("geofences:delete");
 
   useEffect(() => {
     setCurrentPage(1);
@@ -136,7 +136,7 @@ export default function GeofencesPage({ params }: { params: Promise<{ id: string
           }
         />
 
-        <div className="rounded-lg border border-border bg-white p-5 shadow-sm">
+        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="w-full">
               <SearchInput
@@ -148,7 +148,7 @@ export default function GeofencesPage({ params }: { params: Promise<{ id: string
           </div>
         </div>
 
-        <div className="overflow-hidden border border-border rounded-lg bg-white shadow-sm relative">
+        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
           <GeofencesTableComponent
             geofences={geofencesList}
             isLoading={isGeofencesLoading}

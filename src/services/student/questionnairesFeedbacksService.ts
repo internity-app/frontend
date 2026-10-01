@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { QueryParams, PaginatedMeta, PaginatedResponse, CompanyQuestionnaire, SubmitQuestionnairePayload, Feedback, FeedbackResponsePayload, FeedbackResponse } from "@/types";
+import { QueryParams, PaginatedMeta, PaginatedResponse, CompanyQuestionnaire, CompanyQuestionnaireResponse, SubmitQuestionnairePayload, Feedback, FeedbackResponsePayload, FeedbackResponse } from "@/types";
 
 export const questionnairesFeedbacksService = {
   getStudentQuestionnaires: async (params?: QueryParams) => {
@@ -11,7 +11,7 @@ export const questionnairesFeedbacksService = {
   },
 
   submitStudentQuestionnaire: async (data: SubmitQuestionnairePayload) => {
-    return await api.post<{ data: CompanyQuestionnaire }>("/v1/student/questionnaire-responses", data);
+    return await api.post<CompanyQuestionnaireResponse>("/v1/student/questionnaire-responses", data);
   },
 
   getStudentFeedbacks: async (params?: QueryParams) => {

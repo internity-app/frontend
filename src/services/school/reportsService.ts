@@ -6,8 +6,8 @@ import {
   PaginatedResponse,
   AttendanceReport,
   JournalReport,
-  Feedback,
-  FeedbackResponse
+  FeedbackResponse,
+  FeedbackReport
 } from "@/types";
 
 export const reportsService = {
@@ -41,8 +41,10 @@ export const reportsService = {
     return await api.get<ExportResponse>("/v1/school/reports/daily-reports/export", { params });
   },
 
-  getFeedbackReports: async (params?: QueryParams) => {
-    return await api.get<PaginatedResponse<Feedback>>("/v1/school/reports/feedbacks", { params });
+  getFeedbackReports: async (schoolFeedbackId: number | string) => {
+    return await api.get<FeedbackReport>("/v1/school/reports/feedbacks", {
+      params: { school_feedback_id: schoolFeedbackId },
+    });
   },
 
   exportFeedbacksReport: async (params?: QueryParams) => {

@@ -9,7 +9,7 @@ import { getErrorMessage } from "@/lib/utils";
 export function useCreateCompanyQuestionnaireMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<{ data: CompanyQuestionnaire }>, AxiosError<ApiErrorResponse>, QuestionnairePayload>({
+  return useMutation<AxiosResponse<CompanyQuestionnaire>, AxiosError<ApiErrorResponse>, QuestionnairePayload>({
     mutationFn: async (payload: QuestionnairePayload) => {
       return await questionnairesService.createQuestionnaire(payload);
     },
@@ -26,7 +26,7 @@ export function useCreateCompanyQuestionnaireMutation() {
 export function useUpdateCompanyQuestionnaireMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AxiosResponse<{ data: CompanyQuestionnaire }>, AxiosError<ApiErrorResponse>, { id: number | string; payload: QuestionnairePayload }>({
+  return useMutation<AxiosResponse<CompanyQuestionnaire>, AxiosError<ApiErrorResponse>, { id: number | string; payload: QuestionnairePayload }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: QuestionnairePayload }) => {
       return await questionnairesService.updateQuestionnaire(id, payload);
     },

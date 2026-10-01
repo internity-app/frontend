@@ -12,7 +12,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 
 import { useDashboardQuery } from "@/hooks/queries/global/dashboardQueries";
 import { SchoolDashboardData, CompanyDashboardData, StudentDashboardData, GuardianDashboardData } from "@/types";
-import { useTodayAttendanceQuery } from "@/hooks/queries/student/attendancesQueries";
 import GuardianHeroStatusCard from "./guardian/_components/GuardianHeroStatusCard";
 import GuardianStudentSelectorPills from "./guardian/_components/GuardianStudentSelectorPills";
 import Badge from "@/components/ui/Badge";
@@ -207,7 +206,7 @@ const formatIndonesianDay = (day: string): string => {
 function SchoolAnalyticsPanel({ data }: { data: SchoolDashboardData | null }) {
   const placementsByMajor = useMemo(() => data?.placements_by_major || [], [data?.placements_by_major]);
   const totalPlacementsCount = useMemo(() => 
-    placementsByMajor.reduce((acc, m) => acc + (m.placement_count || m.count || 0), 0),
+    placementsByMajor.reduce((acc, m) => acc + m.placement_count, 0),
   [placementsByMajor]);
 
   const trend = useMemo(() => {
@@ -462,14 +461,13 @@ function CompanyAnalyticsPanel({ data, primaryRole }: { data: CompanyDashboardDa
 }
 function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | GuardianDashboardData | null }) {
   const isGuardian = data?.role === "guardian";
-  const { data: todayData, isLoading: isLoadingToday } = useTodayAttendanceQuery(!isGuardian);
   const [selectedChildIndex, setSelectedChildIndex] = useState(0);
 
   if (!data || (data.role !== 'student' && data.role !== 'guardian')) return null;
 
   if (isGuardian) {
     const guardianData = data as GuardianDashboardData;
-    const studentsList = guardianData.students || [];
+    const studentsList = guardianData.students;
     const activeStudent = studentsList[selectedChildIndex] || studentsList[0];
 
     const activeAtt = activeStudent?.attendance_summary || { present: 0, late: 0, sick: 0, permission: 0, alfa: 0 };
@@ -585,14 +583,14 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
 
   // Murni logic render data untuk peran Siswa
   const studentData = data as StudentDashboardData;
+  const todayData = studentData.today_attendance;
   const att = studentData.attendance_summary || { present: 0, late: 0, sick: 0, permission: 0, alfa: 0 };
   const jour = studentData.journal_summary || { total_submitted: 0, approved: 0, pending: 0, rejected: 0 };
   const hasPlacement = !!studentData.placement;
 
   const isCheckedIn = !!todayData?.attendance?.check_in_at;
   const isCheckedOut = !!todayData?.attendance?.check_out_at;
-  const isHoliday = todayData?.attendance?.attendance_status === "Holiday";
-  const isOnLeave = ["Leave"].includes(todayData?.attendance?.attendance_status || "");
+  const isOnLeave = todayData?.attendance?.attendance_status === "Leave";
 
   const getPlacementName = () => {
     const type = studentData.placement?.placement_type;
@@ -620,7 +618,7 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
     return "Perusahaan / Industri";
   };
 
-  const translatePlacementType = (type?: string) => {
+  const translatePlacementType = (type?: string | null) => {
     if (!type) return "-";
     const types: Record<string, string> = {
       Industry: "Industri / DUDI",
@@ -668,14 +666,11 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
               <CalendarCheck size={18} className="text-teal-internity" />
               Status Hari Ini
             </h3>
-            {isLoadingToday ? (
-              <div className="flex-1 flex justify-center items-center"><RefreshCw className="animate-spin text-slate-500" /></div>
-            ) : (
-              <div className="space-y-3 text-sm flex-1">
+            <div className="space-y-3 text-sm flex-1">
                 <div className="flex justify-between border-b border-slate-200 pb-2">
                   <span className="text-slate-500">Tipe Penempatan</span>
                   <span className="font-medium text-navy-internity">
-                    {translatePlacementType(studentData.placement?.placement_type || todayData?.placement_type)}
+                    {translatePlacementType(todayData?.placement_type)}
                   </span>
                 </div>
                 <div className="flex justify-between border-b border-slate-200 pb-2">
@@ -696,16 +691,13 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
                     <Badge variant="success">Selesai</Badge>
                   ) : isCheckedIn ? (
                     <Badge variant="warning">Sedang Bekerja</Badge>
-                  ) : isHoliday ? (
-                    <Badge variant="neutral">Libur</Badge>
                   ) : isOnLeave ? (
                     <Badge variant="warning">Izin / Sakit</Badge>
                   ) : (
                     <Badge variant="danger">Belum Absen</Badge>
                   )}
                 </div>
-              </div>
-            )}
+            </div>
           </div>
         )}
       </div>
@@ -754,6 +746,3 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
     </div>
   );
 }
-
-
-

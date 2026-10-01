@@ -16,15 +16,13 @@ export default function GradeSummaryDetailPage() {
   const id = params.id as string;
 
   const { hasPermission } = useAuthStore();
-  const canRead = hasPermission("final-scores:read");
+  const canRead = hasPermission("sidang-assessments:read");
 
   const { data: report, isLoading: isLoadingReport } = useAssessmentReportQuery(id, canRead);
   const { data: placementResult, isLoading: isLoadingPlacement } = usePlacementDetailQuery(id, canRead);
 
   const { mutate: exportDocs, isPending: isExportingDocs } = useExportDocumentationsMutation();
   const { mutate: exportStudentSummary, isPending: isExportingSummary } = useExportStudentSummaryMutation();
-
-
 
   const placement = placementResult;
 

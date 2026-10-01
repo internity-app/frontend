@@ -15,7 +15,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { ROLE_IDS } from "@/constants";
 import { Major } from "@/types";
-import { GraduationCap, Save, X, RefreshCw } from "lucide-react";
+import { GraduationCap, Save, RefreshCw } from "lucide-react";
 import { useMajorsQuery } from '@/hooks/queries/school/majorsQueries';
 import { useSupervisorOptionsFetcher } from '@/hooks/queries/school/schoolSupervisorsQueries';
 import { useCreateClassMutation } from '@/hooks/mutations/school/classesMutations';
@@ -147,7 +147,6 @@ export default function CreateClassPage() {
                 onClick={() => router.push("/dashboard/school/majors-classes")}
                 disabled={createClassMutation.isPending}
               >
-                <X size={14} />
                 Batal
               </Button>
               <PermissionGate canAccess={canCreate}>

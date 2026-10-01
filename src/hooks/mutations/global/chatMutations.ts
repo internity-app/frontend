@@ -420,3 +420,17 @@ export function useDeleteChatFilterMutation(onSuccessCallback?: () => void) {
     }
   });
 }
+export function useBatchDeleteMessagesMutation(onSuccessCallback?: () => void) {
+  return useMutation({
+    mutationFn: (messageIds: number[]) => chatService.batchDeleteMessages(messageIds),
+    onSuccess: (res) => {
+      // We can invalidate the active room's messages or manually update cache
+      // The easiest is to just let the component refetch or manually remove
+      toast.success(`${res.data?.affected_count} Pesan berhasil dihapus`, "Sukses");
+      if (onSuccessCallback) onSuccessCallback();
+    },
+    onError: (err) => {
+      toast.error(getErrorMessage(err, "Gagal menghapus pesan"));
+    }
+  });
+}

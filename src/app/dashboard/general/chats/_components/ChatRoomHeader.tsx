@@ -18,6 +18,7 @@ import {
 import { ChatRoom, User } from "@/types";
 import { getRecipientInfo } from "@/lib/chatUtils";
 import AlertModal from "@/components/ui/AlertModal";
+import Button from "@/components/ui/Button";
 
 interface ChatRoomHeaderProps {
   room: ChatRoom;
@@ -35,6 +36,11 @@ interface ChatRoomHeaderProps {
   onOpenInfo?: () => void;
   searchQuery?: string;
   onSearchChange?: (query: string) => void;
+  isSelectionMode?: boolean;
+  selectedCount?: number;
+  onCancelSelection?: () => void;
+  onBatchDelete?: () => void;
+  isBatchDeleting?: boolean;
 }
 
 export default function ChatRoomHeader({
@@ -52,6 +58,11 @@ export default function ChatRoomHeader({
   onOpenInfo,
   searchQuery = "",
   onSearchChange,
+  isSelectionMode,
+  selectedCount,
+  onCancelSelection,
+  onBatchDelete,
+  isBatchDeleting,
 }: ChatRoomHeaderProps) {
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -84,14 +95,47 @@ export default function ChatRoomHeader({
     };
   }, [isDropdownOpen]);
 
+  if (isSelectionMode) {
+    return (
+      <div className="h-16 px-4 bg-teal-50 border-b border-teal-200 flex items-center justify-between gap-3 shrink-0 shadow-xs animate-in fade-in duration-200">
+        <div className="flex items-center gap-3">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={onCancelSelection}
+            className="text-slate-500 hover:text-navy-internity hover:bg-teal-100 rounded-full shrink-0"
+          >
+            <X size={20} />
+          </Button>
+          <span className="font-bold text-navy-internity">{selectedCount} Dipilih</span>
+        </div>
+        <div className="flex items-center gap-2">
+          {selectedCount! > 0 && canDeleteMessage && (
+            <Button
+              variant="danger"
+              size="sm"
+              onClick={onBatchDelete}
+              isLoading={isBatchDeleting}
+              className="flex items-center gap-2"
+            >
+              <Trash2 size={16} />
+              <span className="hidden sm:inline">Hapus</span>
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
-      <div className="h-16 px-4 bg-white border-b border-slate-200 flex items-center justify-between gap-3 shrink-0 shadow-xs">
+      <div className="h-16 px-4 bg-white border-b border-slate-200 flex items-center justify-between gap-3 shrink-0 shadow-sm z-20 relative">
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <button
             type="button"
             onClick={onBack}
-            className="md:hidden p-1.5 text-slate-500 hover:text-navy-internity hover:bg-slate-100 rounded-full shrink-0 transition-colors"
+            className="md:hidden p-1.5 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-full shrink-0 transition-colors"
             title="Kembali"
           >
             <ArrowLeft size={20} />
@@ -99,7 +143,7 @@ export default function ChatRoomHeader({
 
           <div
             className={`relative shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-semibold text-white overflow-hidden ${
-              isGroup ? "bg-amber-500" : "bg-teal-internity"
+              isGroup ? "bg-amber-500" : "bg-teal-600"
             }`}
           >
             {avatarUrl ? (
@@ -118,13 +162,13 @@ export default function ChatRoomHeader({
           </div>
 
           <div className="flex flex-col min-w-0">
-            <h3 className="font-semibold text-navy-internity text-[15px] truncate leading-tight">
+            <h3 className="font-semibold text-slate-800 text-base truncate leading-tight">
               {displayName}
             </h3>
             
             <div className="text-xs truncate h-4 mt-0.5">
               {typingUserNames.length > 0 ? (
-                <span className="text-teal-internity font-medium animate-pulse">
+                <span className="text-teal-600 font-medium animate-pulse">
                   {typingUserNames.join(", ")} sedang mengetik...
                 </span>
               ) : isGroup ? (
@@ -132,7 +176,7 @@ export default function ChatRoomHeader({
                   {memberCount} anggota
                 </span>
               ) : isOnline ? (
-                <span className="text-teal-internity font-medium">Online</span>
+                <span className="text-teal-600 font-medium">Online</span>
               ) : (
                 <span className="text-slate-500">Offline</span>
               )}
@@ -149,6 +193,7 @@ export default function ChatRoomHeader({
                   type="text"
                   placeholder="Cari pesan..."
                   value={searchQuery}
+                  maxLength={100}
                   onChange={(e) => onSearchChange(e.target.value)}
                   className="w-40 lg:w-56 h-8 pl-8 pr-7 py-1 text-xs bg-slate-100 border-transparent rounded-full focus:bg-white focus:border-teal-internity focus:ring-1 focus:ring-teal-internity transition-all outline-none text-navy-internity"
                 />

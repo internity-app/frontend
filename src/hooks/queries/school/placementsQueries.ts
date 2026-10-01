@@ -38,7 +38,7 @@ export function usePlacementDetailQuery(
     queryFn: async (): Promise<InternshipPlacement | null> => {
       if (!id) return null;
       const res = await placementsService.getPlacementById(id);
-      return (res.data as unknown as InternshipPlacement) || null;
+      return res.data;
     },
     enabled: Boolean(id) && enabled,
   });
@@ -61,10 +61,10 @@ export function usePlacementOptionsFetcher(defaultParams?: QueryParams) {
         staleTime: 30000,
       });
 
-      const list = res.data?.data || [];
+      const list = res.data.data;
       return list.map((p: InternshipPlacement) => {
         const studentName = p.student?.full_name || "Siswa";
-        const nis = p.student?.student_number || p.student?.nis ? `NIS: ${p.student?.student_number || p.student?.nis}` : "";
+        const nis = p.student?.student_number ? `NIS: ${p.student.student_number}` : "";
         const companyName = p.company?.name ? `(${p.company.name})` : "";
         const sublabel = [nis, companyName].filter(Boolean).join(" ");
 
@@ -103,8 +103,7 @@ export function useRecommendedCompanyOptionsFetcher(majorId?: number) {
         staleTime: 30000,
       });
 
-      const rawList = res.data?.data || res.data || [];
-      const list: Company[] = Array.isArray(rawList) ? rawList : [];
+      const list = res.data.data;
       return list.map((c) => ({
         value: String(c.id),
         label: c.name,

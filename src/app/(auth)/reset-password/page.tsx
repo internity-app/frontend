@@ -118,7 +118,7 @@ function ResetPasswordForm() {
         email: data.email.trim(),
         token: data.token.trim().toUpperCase(),
       });
-      const resetToken = verifyRes.data.data.reset_token;
+      const resetToken = verifyRes.data.reset_token;
 
       // 2. Perform password reset using reset_token
       await resetPasswordMutation.mutateAsync({

@@ -18,7 +18,7 @@ export function useCompanyBranchDetailQuery(id: number | string | null, enabled:
     queryFn: async () => {
       if (!id) return null;
       const res = await branchesService.getBranchById(id);
-      return (res.data as unknown as CompanyBranch) || null;
+      return res.data;
     },
     enabled: Boolean(id) && enabled,
   });

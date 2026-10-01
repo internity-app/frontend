@@ -2,10 +2,10 @@
 
 import React from "react";
 import { User as UserIcon } from "lucide-react";
-import { StudentDashboardData } from "@/types";
+import { GuardianStudentDashboardData } from "@/types";
 
 interface GuardianStudentSelectorPillsProps {
-  students: StudentDashboardData[];
+  students: GuardianStudentDashboardData[];
   selectedIndex: number;
   onSelected: (index: number) => void;
 }

@@ -44,12 +44,14 @@ export default function ContactInfoModal({
         className="relative aspect-square rounded-md overflow-hidden bg-slate-100 border border-slate-200"
       >
         {isImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={msg.attachment.file_path}
             alt={msg.attachment.file_name}
-            className="object-cover w-full h-full cursor-pointer hover:opacity-90 transition-opacity"
+            fill
+            sizes="(max-width: 768px) 100vw, 33vw"
+            className="object-cover cursor-pointer hover:opacity-90 transition-opacity"
             onClick={() => window.open(msg.attachment!.file_path, "_blank")}
+            unoptimized
           />
         ) : (
           <div
@@ -57,7 +59,7 @@ export default function ContactInfoModal({
             onClick={() => window.open(msg.attachment!.file_path, "_blank")}
           >
             <FileText className="text-slate-400 mb-1" size={24} />
-            <span className="text-[9px] text-slate-500 truncate w-full px-1">
+            <span className="text-xs text-slate-500 truncate w-full px-1">
               {msg.attachment.file_name}
             </span>
           </div>

@@ -1,20 +1,18 @@
-import { Major } from "@/types/school/major";
-
 interface SchoolAssessmentTemplateItem {
   id: number;
-  school_assessment_template_id?: number;
-  component_name?: string;
+  component_name: string;
   weight: number;
+  maximum_score: number | null;
+  display_order: number | null;
 }
 
 export interface SchoolAssessmentTemplate {
   id: number;
   name: string;
-  major_id?: number | null;
-  major?: Major | null;
-  items?: SchoolAssessmentTemplateItem[];
-  created_at?: string;
-  updated_at?: string;
+  major: { id: number; code: string; name: string } | null;
+  company: { id: number; name: string } | null;
+  items: SchoolAssessmentTemplateItem[];
+  created_at: string | null;
 }
 
 export interface SchoolAssessmentTemplatePayload {

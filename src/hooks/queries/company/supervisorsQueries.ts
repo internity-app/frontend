@@ -18,7 +18,7 @@ export function useCompanyStaffDetailQuery(id: number | string | null, enabled: 
     queryFn: async () => {
       if (!id) return null;
       const res = await supervisorsService.getStaffById(id);
-      return (res.data as unknown as CompanySupervisor) || null;
+      return res.data;
     },
     enabled: Boolean(id) && enabled,
   });

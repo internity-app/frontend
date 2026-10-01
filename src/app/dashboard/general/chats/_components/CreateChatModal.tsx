@@ -137,6 +137,7 @@ export default function CreateChatModal({
             <div>
               <Input
                 value={search}
+                maxLength={100}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari nama kontak atau email..."
               />
@@ -177,7 +178,7 @@ export default function CreateChatModal({
                         <p className="text-xs font-semibold text-navy-internity truncate">
                           {contact.full_name}
                         </p>
-                        <p className="text-[11px] text-slate-500 truncate">
+                        <p className="text-xs text-slate-500 truncate">
                           {contact.email}
                         </p>
                       </div>
@@ -211,6 +212,7 @@ export default function CreateChatModal({
               </label>
               <Input
                 value={search}
+                maxLength={100}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari anggota untuk ditambahkan..."
               />
@@ -253,7 +255,7 @@ export default function CreateChatModal({
                           <p className="text-xs font-semibold text-navy-internity truncate">
                             {contact.full_name}
                           </p>
-                          <p className="text-[10px] text-slate-500 truncate">
+                          <p className="text-xs text-slate-500 truncate">
                             {contact.email}
                           </p>
                         </div>

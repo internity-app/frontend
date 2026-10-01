@@ -9,10 +9,10 @@ export const questionnairesService = {
     return await api.get<CompanyQuestionnaire>(`/v1/company/questionnaires/${id}`);
   },
   createQuestionnaire: async (data: QuestionnairePayload) => {
-    return await api.post<{ data: CompanyQuestionnaire }>("/v1/company/questionnaires", data);
+    return await api.post<CompanyQuestionnaire>("/v1/company/questionnaires", data);
   },
   updateQuestionnaire: async (id: number | string, data: QuestionnairePayload) => {
-    return await api.put<{ data: CompanyQuestionnaire }>(`/v1/company/questionnaires/${id}`, data);
+    return await api.put<CompanyQuestionnaire>(`/v1/company/questionnaires/${id}`, data);
   },
   deleteQuestionnaire: async (id: number | string) => {
     return await api.delete(`/v1/company/questionnaires/${id}`);

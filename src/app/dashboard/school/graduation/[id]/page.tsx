@@ -12,6 +12,7 @@ import { usePlacementDetailQuery } from '@/hooks/queries/school/placementsQuerie
 import Button from "@/components/ui/Button";
 import { useExportStudentSummaryMutation } from '@/hooks/mutations/school/reportsMutations';
 import { useExportDocumentationsMutation } from '@/hooks/mutations/school/reportsMutations';
+import Badge from "@/components/ui/Badge";
 
 export default function GraduationArchiveDetailPage() {
   const params = useParams();
@@ -19,7 +20,9 @@ export default function GraduationArchiveDetailPage() {
 
   const { hasPermission } = useAuthStore();
 
-  const canRead = hasPermission("placements:read");
+  const canRead = hasPermission("alumni-archive:read");
+  const canExportZip = hasPermission("sidang-assessments:read");
+  const canExportNilai = hasPermission("placements:export");
 
   const { data: report, isLoading: isLoadingReport } = useAssessmentReportQuery(id, canRead);
   const { data: placementResult, isLoading: isLoadingPlacement } = usePlacementDetailQuery(id, canRead);
@@ -31,12 +34,12 @@ export default function GraduationArchiveDetailPage() {
 
   const schoolScore = report?.school_assessment?.total_score ?? null;
   const companyScore = report?.company_assessment?.total_score ?? null;
-  
+
   let finalScore = report?.final_score !== undefined ? report.final_score : null;
   if (finalScore === null && schoolScore !== null && companyScore !== null) {
-      finalScore = Number(((schoolScore + companyScore) / 2).toFixed(2));
+    finalScore = Number(((schoolScore + companyScore) / 2).toFixed(2));
   }
-  
+
   const predicate = report?.predicate || (finalScore ? (finalScore >= 90 ? "Sangat Baik (A)" : finalScore >= 80 ? "Baik (B)" : finalScore >= 70 ? "Cukup (C)" : "Kurang (D)") : "-");
 
 
@@ -70,29 +73,33 @@ export default function GraduationArchiveDetailPage() {
           backUrl="/dashboard/school/graduation"
           action={
             <div className="flex items-center gap-2 mt-4 sm:mt-0">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => exportDocs({ params: { internship_placement_id: Number(id) } })}
-                disabled={isExportingDocs}
+              {canExportZip && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => exportDocs({ params: { internship_placement_id: Number(id) } })}
+                  disabled={isExportingDocs}
               >
                 Dokumentasi (ZIP)
               </Button>
-              <Button
-                variant="teal-internity"
-                size="sm"
-                onClick={() => exportStudentSummary(Number(placement?.student?.id))}
-                disabled={isExportingSummary || !placement?.student?.id}
-              >
-                Laporan Nilai (PDF)
+              )}
+              {canExportNilai && (
+                <Button
+                  variant="teal-internity"
+                  size="sm"
+                  onClick={() => exportStudentSummary(Number(placement?.student?.id))}
+                  disabled={isExportingSummary || !placement?.student?.id}
+                >
+                  Laporan Nilai (PDF)
               </Button>
+              )}
             </div>
           }
         />
 
         <div className="bg-slate-50/40 border border-slate-200 rounded-lg shadow-sm p-6 space-y-8 relative overflow-hidden">
           <div className="absolute top-0 right-0 p-32 bg-[url('/img/pattern.svg')] bg-repeat opacity-5 pointer-events-none" />
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
             <div className="space-y-4">
               <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider">Informasi Siswa</h3>
@@ -127,10 +134,9 @@ export default function GraduationArchiveDetailPage() {
                 </div>
                 <div>
                   <p className="text-xs text-slate-500">Status Akhir</p>
-                  <p className="font-medium text-teal-internity flex items-center gap-1">
-                    <Archive size={14} className="text-teal-internity" />
-                    Telah Diarsipkan (Alumni)
-                  </p>
+                  <Badge variant={placement?.status === "Active" ? "success" : placement?.status === "Completed" ? "neutral" : placement?.status === "Cancelled" ? "danger" : "warning"}>
+                    {placement?.status === "Active" ? "Aktif PKL" : placement?.status === "Completed" ? "Selesai PKL" : placement?.status === "Pending" ? "Menunggu Persetujuan Perusahaan" : placement?.status === "Cancelled" ? "Dibatalkan" : placement?.status === "Dropped" ? "Putus PKL" : placement?.status === "Draft" ? "Draf" : placement?.status}
+                  </Badge>
                 </div>
               </div>
             </div>
@@ -138,7 +144,7 @@ export default function GraduationArchiveDetailPage() {
 
           <div className="border-t border-slate-200 pt-8 relative z-10">
             <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-6">Rekapitulasi Nilai Akhir</h3>
-            
+
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="bg-white p-4 rounded-lg border border-slate-200 text-center">
                 <p className="text-xs text-slate-500 mb-1">Nilai Industri</p>

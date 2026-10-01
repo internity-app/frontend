@@ -11,7 +11,7 @@ export const studentsService = {
   },
 
   createStudent: async (data: StudentPayload) => {
-    return await api.post<{ data: Student }>("/v1/school/students", data);
+    return await api.post<Student>("/v1/school/students", data);
   },
 
   updateStudent: async (id: number | string, data: StudentPayload) => {
@@ -26,9 +26,12 @@ export const studentsService = {
     return await api.get<Blob>("/v1/school/students/import-template", { responseType: "blob" });
   },
 
-  importStudents: async (file: File) => {
+  importStudents: async (file: File, schoolId?: string | number) => {
     const formData = new FormData();
     formData.append("file", file);
+    if (schoolId) {
+      formData.append("school_id", String(schoolId));
+    }
     return await api.post<ImportBatchItem>("/v1/school/students/import", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });

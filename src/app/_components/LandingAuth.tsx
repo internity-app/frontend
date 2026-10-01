@@ -3,18 +3,23 @@
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import Button from "@/components/ui/Button";
+
+const emptySubscribe = () => () => {};
+
+function useIsMounted() {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+}
 
 export function LandingHeroCTA() {
   const router = useRouter();
   const { isAuthenticated } = useAuthStore();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-  }, []);
+  const mounted = useIsMounted();
 
   if (!mounted) return <div className="h-16 w-56 bg-white/10 animate-pulse rounded-full"></div>;
 
@@ -48,12 +53,7 @@ export function LandingHeroCTA() {
 export function LandingNavAuth() {
   const router = useRouter();
   const { isAuthenticated } = useAuthStore();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-  }, []);
+  const mounted = useIsMounted();
 
   if (!mounted) return <div className="h-12 w-32 bg-slate-200 animate-pulse rounded-full"></div>;
 

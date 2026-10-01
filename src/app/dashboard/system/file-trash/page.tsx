@@ -26,11 +26,13 @@ import {
   useRestoreFileTrashMutation,
   useForceDeleteFileTrashMutation,
 } from "@/hooks/queries/system/fileTrashRetentionQueries";
-import { DEFAULT_PAGE_SIZE, ROLE_IDS } from "@/constants";
+import { DEFAULT_PAGE_SIZE } from "@/constants";
 
 export default function FileTrashPage() {
-  const { hasRole } = useAuthStore();
-  const isSuperAdmin = hasRole(ROLE_IDS.SUPER_ADMIN);
+  const { hasPermission } = useAuthStore();
+  const canRead = hasPermission("file-trash:read");
+  const canUpdate = hasPermission("file-trash:update");
+  const canDelete = hasPermission("file-trash:delete");
 
   const pagination = usePagination({ initialPerPage: DEFAULT_PAGE_SIZE });
   const [searchValue, setSearchValue] = useState("");
@@ -56,7 +58,7 @@ export default function FileTrashPage() {
     return p;
   }, [pagination.currentPage, pagination.perPage, debouncedSearch, filterCategory]);
 
-  const { data: queryResult, isLoading, refetch } = useFileTrashQuery(queryParams, isSuperAdmin);
+  const { data: queryResult, isLoading, refetch } = useFileTrashQuery(queryParams, canRead);
 
   useEffect(() => {
     if (queryResult?.meta) {
@@ -114,7 +116,7 @@ export default function FileTrashPage() {
   };
 
   return (
-    <PermissionGate canAccess={isSuperAdmin} redirectTo="/dashboard">
+    <PermissionGate canAccess={canRead} redirectTo="/dashboard">
       <div className="space-y-6 animate-in fade-in duration-200 w-full">
         <PageHeader
           title="Tempat Sampah File (Storage Trash)"
@@ -223,24 +225,28 @@ export default function FileTrashPage() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1.5">
-                        <Button
-                          variant="outline"
-                          size="icon-sm"
-                          onClick={() => handleOpenRestoreModal(file)}
-                          title="Pulihkan Berkas"
-                          className="cursor-pointer"
-                        >
-                          <RotateCcw size={13} className="text-teal-internity" />
-                        </Button>
-                        <Button
-                          variant="danger"
-                          size="icon-sm"
-                          onClick={() => handleOpenForceDeleteModal(file)}
-                          title="Hapus Permanen"
-                          className="cursor-pointer"
-                        >
-                          <Trash2 size={13} />
-                        </Button>
+                        {canUpdate && (
+                          <Button
+                            variant="outline"
+                            size="icon-sm"
+                            onClick={() => handleOpenRestoreModal(file)}
+                            title="Pulihkan Berkas"
+                            className="cursor-pointer"
+                          >
+                            <RotateCcw size={13} className="text-teal-internity" />
+                          </Button>
+                        )}
+                        {canDelete && (
+                          <Button
+                            variant="danger"
+                            size="icon-sm"
+                            onClick={() => handleOpenForceDeleteModal(file)}
+                            title="Hapus Permanen"
+                            className="cursor-pointer"
+                          >
+                            <Trash2 size={13} />
+                          </Button>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>

@@ -77,7 +77,7 @@ export function CompanyCertificateDetailModal({
 
           {/* Details Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div className="p-3.5 bg-bg rounded-lg border border-border space-y-1">
+            <div className="p-3.5 bg-bg rounded-lg border border-slate-200 space-y-1">
               <div className="flex items-center gap-1.5 font-bold text-navy text-xs uppercase tracking-wider mb-1">
                 <User size={14} className="text-teal" />
                 Informasi Siswa
@@ -92,7 +92,7 @@ export function CompanyCertificateDetailModal({
               </p>
             </div>
 
-            <div className="p-3.5 bg-bg rounded-lg border border-border space-y-1">
+            <div className="p-3.5 bg-bg rounded-lg border border-slate-200 space-y-1">
               <div className="flex items-center gap-1.5 font-bold text-navy text-xs uppercase tracking-wider mb-1">
                 <Building size={14} className="text-teal" />
                 Perusahaan (DUDI)
@@ -108,13 +108,13 @@ export function CompanyCertificateDetailModal({
 
           {/* Metrics summary */}
           <div className="grid grid-cols-2 gap-4 text-xs">
-            <div className="p-3 bg-bg rounded-lg border border-border">
+            <div className="p-3 bg-bg rounded-lg border border-slate-200">
               <span className="text-text-muted block">Tanggal Terbit:</span>
               <span className="font-bold text-navy">
                 {formatDate(cert.issue_date || cert.created_at)}
               </span>
             </div>
-            <div className="p-3 bg-bg rounded-lg border border-border">
+            <div className="p-3 bg-bg rounded-lg border border-slate-200">
               <span className="text-text-muted block">Nilai Akhir / Predikat:</span>
               <span className="font-bold text-teal">
                 {cert.final_score !== null && cert.final_score !== undefined
@@ -127,7 +127,7 @@ export function CompanyCertificateDetailModal({
 
           {/* File Card */}
           {fileUrl ? (
-            <div className="p-4 bg-bg border border-border rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="p-4 bg-bg border border-slate-200 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-teal/10 text-teal rounded-md">
                   <FileText size={20} />
@@ -153,13 +153,13 @@ export function CompanyCertificateDetailModal({
               </div>
             </div>
           ) : (
-            <div className="p-3 bg-bg border border-dashed border-border rounded-lg text-center text-xs text-text-muted">
+            <div className="p-3 bg-bg border border-dashed border-slate-200 rounded-lg text-center text-xs text-text-muted">
               Tidak ada berkas sertifikat PDF yang terlampir.
             </div>
           )}
 
           {/* Footer Actions */}
-          <div className="pt-3 border-t border-border flex items-center justify-between">
+          <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
             <Button variant="outline" size="sm" onClick={onClose}>
               Tutup
             </Button>

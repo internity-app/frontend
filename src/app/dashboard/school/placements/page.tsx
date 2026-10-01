@@ -214,8 +214,7 @@ export default function PlacementsPage() {
           }}
         />
 
-        <PageHeader
-          title="Penempatan Siswa PKL"
+        <PageHeader title="Penempatan Siswa PKL"
           subtitle="Kelola penempatan magang siswa ke perusahaan mitra dan alokasi guru pembimbing sekolah."
           icon={MapPin}
           action={
@@ -267,8 +266,6 @@ export default function PlacementsPage() {
             </div>
           }
         />
-
-        
 
         <FilterContainer
           hasActiveFilters={hasActiveFilter}

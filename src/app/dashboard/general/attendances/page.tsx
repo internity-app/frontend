@@ -22,7 +22,6 @@ import { useVerifyAttendanceMutation, useForceCheckoutMutation, useManualAttenda
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { AttendanceRecord, QueryParams } from "@/types";
 import { VerifyAttendanceFormData, ForceCheckoutFormData, ManualAttendanceFormData } from "@/schemas";
-import { ROLE_IDS } from "@/constants/roles";
 import {
   Clock,
   CheckCircle2,
@@ -45,25 +44,12 @@ const ForceCheckoutModal = dynamic(
 );
 
 export default function AttendancesPage() {
-  const { hasPermission, hasRoleType, hasRole } = useAuthStore();
+  const { hasPermission, hasRoleType } = useAuthStore();
   const isStudent = hasRoleType("student");
-  const isSuperAdmin = hasRole(ROLE_IDS.SUPER_ADMIN);
 
-  const canRead =
-    hasPermission("attendances:read") ||
-    hasPermission("validate-attendances:read") ||
-    isStudent;
-
-  const canValidate =
-    hasPermission("validate-attendances:approve") ||
-    hasRoleType("company") ||
-    isSuperAdmin;
-
-  const canManual =
-    hasPermission("validate-attendances:approve") ||
-    hasRoleType("company") ||
-    hasRoleType("school") ||
-    isSuperAdmin;
+  const canRead = hasPermission("attendances:read") || isStudent;
+  const canValidate = hasPermission("validate-attendances:approve");
+  const canManual = hasPermission("validate-attendances:approve");
 
   // Pagination hook
   const {

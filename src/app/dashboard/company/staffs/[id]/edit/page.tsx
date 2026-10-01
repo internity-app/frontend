@@ -10,7 +10,7 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Checkbox from "@/components/ui/Checkbox";
 import SubpageHeader from "@/components/ui/SubpageHeader";
-import { Users, Save, X, Building2, ShieldAlert, UserCheck, RefreshCw, UserPlus } from "lucide-react";
+import { Users, Save, X, ShieldAlert, UserCheck, RefreshCw, UserPlus } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { CompanySupervisor } from "@/types";
 import { useCompanyBranchesQuery } from "@/hooks/queries/company/branchesQueries";
@@ -29,7 +29,6 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
   const queryCompanyId = searchParams.get("company_id");
 
   const [companyId, setCompanyId] = useState<number | string>(queryCompanyId || "");
-  const [companyName, setCompanyName] = useState("");
   const [staffName, setStaffName] = useState("");
 
   const canUpdate = hasPermission("company-staffs:update");
@@ -69,12 +68,9 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
   useEffect(() => {
     if (staffDetail) {
       const data = staffDetail as CompanySupervisor;
-      const compObj = data.company;
-      const compIdToUse = data.company_id || compObj?.id || queryCompanyId || "";
 
       (async () => {
-        setCompanyId(compIdToUse);
-        setCompanyName(compObj?.name || "");
+        setCompanyId(data.company_id);
         setValue("position", data.position || "");
 
         setValue("full_name", data.full_name || "");
@@ -162,18 +158,6 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
             onSubmit={handleSubmit(onSubmit)}
             className="space-y-6"
           >
-            {companyName && (
-              <div className="p-3.5 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-between">
-                <div>
-                  <span className="text-xs text-slate-500 font-medium">Perusahaan Mitra:</span>
-                  <p className="text-sm font-bold text-navy-internity flex items-center gap-2 mt-0.5">
-                    <Building2 size={16} className="text-teal-internity" />
-                    {companyName}
-                  </p>
-                </div>
-              </div>
-            )}
-
             <div className="space-y-4 pt-2">
               <div className="flex items-center justify-between border-b border-slate-200 pb-2">
                 <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
@@ -322,6 +306,5 @@ export default function EditStaffPage({ params }: { params: Promise<{ id: string
     </PermissionGate>
   );
 }
-
 
 

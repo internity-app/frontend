@@ -1,4 +1,4 @@
-﻿import { Metadata } from "next";
+import { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { MapPin, Book, Check, ArrowUpRight } from "lucide-react";
@@ -71,12 +71,15 @@ export default function LandingPage() {
                      <LandingHeroCTA />
                      <div className="flex items-center gap-3">
                         <div className="flex -space-x-3">
-                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                           <div className="w-10 h-10 rounded-full border-2 border-navy-internity bg-slate-200 overflow-hidden relative"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix&backgroundColor=b6e3f4" alt="user" className="w-full h-full object-cover" /></div>
-                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                           <div className="w-10 h-10 rounded-full border-2 border-navy-internity bg-slate-300 overflow-hidden relative"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka&backgroundColor=c0aede" alt="user" className="w-full h-full object-cover" /></div>
-                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                           <div className="w-10 h-10 rounded-full border-2 border-navy-internity bg-slate-400 overflow-hidden relative"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mimi&backgroundColor=ffd5dc" alt="user" className="w-full h-full object-cover" /></div>
+                           <div className="w-10 h-10 rounded-full border-2 border-navy-internity bg-slate-200 overflow-hidden relative">
+                              <Image src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix&backgroundColor=b6e3f4" alt="user" fill sizes="40px" className="object-cover" unoptimized />
+                           </div>
+                           <div className="w-10 h-10 rounded-full border-2 border-navy-internity bg-slate-300 overflow-hidden relative">
+                              <Image src="https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka&backgroundColor=c0aede" alt="user" fill sizes="40px" className="object-cover" unoptimized />
+                           </div>
+                           <div className="w-10 h-10 rounded-full border-2 border-navy-internity bg-slate-400 overflow-hidden relative">
+                              <Image src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mimi&backgroundColor=ffd5dc" alt="user" fill sizes="40px" className="object-cover" unoptimized />
+                           </div>
                         </div>
                         <span className="text-white/80 text-sm font-medium"><strong className="text-white">10K+</strong> Terhubung</span>
                      </div>

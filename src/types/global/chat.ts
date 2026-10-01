@@ -25,6 +25,8 @@ export interface ChatMessage {
   sender: ChatMember | null;
   sender_source: "web" | "mobile";
   message: string | null;
+  message_type?: "text" | "system" | "attachment" | string;
+  metadata?: Record<string, unknown> | null;
   attachment: ChatAttachment | null;
   delivered_at?: string | null;
   read_at: string | null;
@@ -32,6 +34,7 @@ export interface ChatMessage {
   created_at: string;
   updated_at: string;
   is_edited: boolean;
+  is_deleted?: boolean;
 }
 
 interface ChatMessagesMeta {
@@ -78,6 +81,7 @@ interface ChatRoomPermissions {
   can_kick_members: boolean;
   can_edit_group: boolean;
   can_disband: boolean;
+  can_transfer_ownership: boolean;
   can_leave: boolean;
   can_change_roles: boolean;
 }

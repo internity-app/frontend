@@ -51,20 +51,56 @@ export interface CompanyDashboardData {
   };
   attendance_trend?: { day: string; present: number; late: number; absent: number }[];
   recent_activities?: { id: number; user: string; action: string; time: string }[];
+  announcements: Announcement[];
+  unread_notifications_count: number;
 }
 
 export interface SchoolDashboardData {
-  role: "school" | "admin" | "system";
-  placements_by_major: { major_id?: number; major_name: string; placement_count: number; count?: number }[];
+  role: "school" | "admin";
+  placements_by_major: { major_name: string; placement_count: number }[];
   overall_attendance_rate: number;
   supervision: { assigned_placements: number } | null;
   attendance_trend?: { day: string; present: number; late: number; absent: number }[];
   recent_activities?: { id: number; user: string; action: string; time: string }[];
+  announcements: Announcement[];
+  unread_notifications_count: number;
 }
 
 export interface StudentDashboardData {
-  role: "student" | "guardian";
+  role: "student";
+  student_id: number | null;
   student_name: string;
+  today_attendance: {
+    schedule_date: string;
+    placement_type: string | null;
+    geofences: {
+      id: number;
+      name: string;
+      latitude: number;
+      longitude: number;
+      radius_meter: number;
+    }[];
+    work_schedule: {
+      name: string;
+      work_start_time: string;
+      work_end_time: string;
+      late_after: string | null;
+    } | null;
+    attendance: {
+      id: number;
+      proposed_status: string;
+      attendance_status: string;
+      attendance_location: string;
+      check_in_at: string | null;
+      check_out_at: string | null;
+      is_inside_geofence: boolean;
+      is_mock_location: boolean;
+      distance_meter: number | null;
+      check_in_notes: string | null;
+      check_out_notes: string | null;
+      notes: string | null;
+    } | null;
+  } | null;
   placement: {
     id: number;
     placement_type?: string;
@@ -90,37 +126,34 @@ export interface StudentDashboardData {
     revision: number;
     rejected: number;
   } | null;
+  announcements: Announcement[];
+  unread_notifications_count: number;
+}
+
+export interface GuardianStudentDashboardData extends Omit<StudentDashboardData, "role"> {
+  role: "guardian";
 }
 
 export interface GuardianDashboardData {
   role: "guardian";
-  students: StudentDashboardData[];
+  students: GuardianStudentDashboardData[];
+  today_attendance: null;
+  announcements: Announcement[];
+  unread_notifications_count: number;
 }
 
 export type DashboardData = CompanyDashboardData | SchoolDashboardData | StudentDashboardData | GuardianDashboardData;
 
-interface ExportBatch {
-  id: number;
-  user_id?: number;
-  type?: string;
-  status: "pending" | "processing" | "completed" | "failed";
-  file_name?: string | null;
-  file_path?: string | null;
-  download_url: string | null;
-  error_message?: string | null;
-  created_at?: string;
-  updated_at?: string;
-}
-
 export interface ExportResponse {
-  data?: ExportBatch;
-  message?: string;
-  id?: number;
-  status?: string;
-  file_name?: string | null;
-  file_path?: string | null;
-  download_url?: string;
-  error_message?: string;
+  id: number;
+  user_id: number;
+  type: string;
+  status: "pending" | "processing" | "completed" | "failed";
+  download_url: string | null;
+  download_stream_url: string | null;
+  error_message: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface TrashedFile {
@@ -139,4 +172,3 @@ export interface TrashedFile {
   days_remaining?: number;
   auto_purge_at?: string;
 }
-

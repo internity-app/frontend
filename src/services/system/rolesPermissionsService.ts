@@ -1,5 +1,6 @@
 import { api } from "@/lib/api";
-import { Role, RoleAdmin, PermissionItem } from "@/types";
+import { Role, RoleAdmin } from "@/types";
+import { PermissionCatalogModule } from "@/types/system/permission";
 import { RbacRoleInput } from "@/schemas/system/userSchema";
 
 export const rolesPermissionsService = {
@@ -24,7 +25,7 @@ export const rolesPermissionsService = {
   },
 
   getPermissions: async () => {
-    return await api.get<{ data: PermissionItem[] }>("/v1/system/permissions");
+    return await api.get<{ data: PermissionCatalogModule[] }>("/v1/system/permissions");
   },
 
   getRolePermissions: async (id: number | string) => {

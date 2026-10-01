@@ -394,9 +394,7 @@ export default function LeavesTableComponent() {
                       {!isStudent && (
                         <TableCell>
                           <div className="font-semibold text-navy-internity">
-                            {leave.internship_placement?.student?.full_name ||
-                              leave.student_name ||
-                              "-"}
+                            {leave.internship_placement?.student?.full_name || "-"}
                           </div>
                           <div className="text-xs text-slate-500 font-mono">
                             NIS: {leave.internship_placement?.student?.student_number || "-"}
@@ -439,9 +437,9 @@ export default function LeavesTableComponent() {
                       </TableCell>
 
                       <TableCell>
-                        {leave.attachment_url || leave.attachment?.file_path ? (
+                        {leave.attachment?.file_path ? (
                           <FileViewer
-                            fileUrl={getStorageUrl(leave.attachment_url || leave.attachment?.file_path || "")}
+                            fileUrl={getStorageUrl(leave.attachment.file_path)}
                             fileName={leave.attachment?.file_name || "Lampiran Izin"}
                             variant="icon-link"
                           />

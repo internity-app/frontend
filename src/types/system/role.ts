@@ -2,16 +2,25 @@ export interface Role {
   id: number;
   name: string;
   role_type?: string;
+  description?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+  deleted_at?: string | null;
 }
 
 export interface RoleAdmin {
   id: number;
   name: string;
   role_type?: string;
-  description?: string;
-  users_count: number;
-  permissions_count: number;
-  permissions?: { id: number; code: string; action?: string }[];
+  description?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+  deleted_at?: string | null;
+  permissions: { id: number; code: string; action: string; name: string }[];
+}
+
+export interface RoleAdminDetail extends RoleAdmin {
+  permission_ids: number[];
 }
 
 export interface RolePayload {

@@ -18,11 +18,12 @@ export interface SchoolAssessment {
   internship_placement?: InternshipPlacement;
   school_assessment_template_id: number;
   school_assessment_template?: SchoolAssessmentTemplate;
-  total_score: number;
+  total_score: number | null;
   final_score?: number;
   notes?: string;
   scores?: SchoolAssessmentScore[];
   created_at?: string;
+  updated_at?: string | null;
 }
 
 export interface SchoolAssessmentPayload {

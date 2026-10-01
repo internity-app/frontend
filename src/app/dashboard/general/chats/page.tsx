@@ -14,6 +14,7 @@ import {
   useSendMessageMutation,
   useUpdateMessageMutation,
   useDeleteMessageMutation,
+  useBatchDeleteMessagesMutation,
   useClearChatMutation,
   useTogglePinMutation,
   useMuteRoomMutation,
@@ -22,6 +23,7 @@ import {
 import { useChatRealtime } from "@/hooks/useChatRealtime";
 import { useDebounce } from "@/hooks/useDebounce";
 import PermissionGate from "@/components/auth/PermissionGate";
+import AlertModal from "@/components/ui/AlertModal";
 import ChatRoomList from "./_components/ChatRoomList";
 import ChatRoomHeader from "./_components/ChatRoomHeader";
 import ChatMessageList from "./_components/ChatMessageList";
@@ -29,7 +31,6 @@ import ChatMessageInput from "./_components/ChatMessageInput";
 import { ChatMessage } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { getRecipientInfo } from "@/lib/chatUtils";
-import { ROLE_IDS } from "@/constants/roles";
 
 const CreateChatModal = dynamic(() => import("./_components/CreateChatModal"), {
   ssr: false,
@@ -51,25 +52,10 @@ const ChatFilterModal = dynamic(
 );
 
 export default function ChatsPage() {
-  const { user: currentUser, hasRole, hasPermission, isLoading: authLoading } = useAuthStore();
+  const { user: currentUser, isLoading: authLoading } = useAuthStore();
 
-  const isAllowed = useMemo(() => {
-    if (!currentUser) return false;
-    return hasPermission("chat-messenger:read");
-  }, [currentUser, hasPermission]);
-
-  const canCreate = useMemo(() => {
-    return hasPermission("chat-messenger:create");
-  }, [hasPermission]);
-
-  const canDelete = useMemo(() => {
-    return hasPermission("chat-messenger:delete");
-  }, [hasPermission]);
-
-  const isReadOnly = useMemo(() => {
-    if (hasRole(ROLE_IDS.SUPER_ADMIN)) return true;
-    return !canCreate;
-  }, [hasRole, canCreate]);
+  const isAllowed = Boolean(currentUser);
+  const isReadOnly = !isAllowed;
   const activeRoomId = useChatStore((state) => state.activeRoomId);
   const isWsActive = useChatStore((state) => state.isWsActive);
   const sidebarOpen = useChatStore((state) => state.sidebarOpen);
@@ -81,6 +67,9 @@ export default function ChatsPage() {
   const [isContactInfoModalOpen, setIsContactInfoModalOpen] = useState(false);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [editingMessage, setEditingMessage] = useState<ChatMessage | null>(null);
+  const [isSelectionMode, setIsSelectionMode] = useState(false);
+  const [selectedMessageIds, setSelectedMessageIds] = useState<number[]>([]);
+  const [deleteAlert, setDeleteAlert] = useState<{ isOpen: boolean; type: "single" | "batch"; id?: number }>({ isOpen: false, type: "single" });
   const [searchMessageQuery, setSearchMessageQuery] = useState("");
   const debouncedSearch = useDebounce(searchMessageQuery, 500);
   const { data: rooms = [], isLoading: isLoadingRooms } = useChatRoomsQuery(
@@ -95,7 +84,10 @@ export default function ChatsPage() {
   const { data: rawMessages = [], isLoading: isLoadingMessages } = useChatMessagesQuery(
     activeRoomId,
     isWsActive,
-    { per_page: 50, search: debouncedSearch || undefined }
+    {
+      per_page: 50,
+      search: debouncedSearch.trim().length >= 3 ? debouncedSearch.trim() : undefined,
+    }
   );
   const activeRoom = useMemo(() => {
     return rooms.find((r) => r.id === activeRoomId) || null;
@@ -115,6 +107,10 @@ export default function ChatsPage() {
     setEditingMessage(null);
   });
   const deleteMessageMutation = useDeleteMessageMutation(activeRoomId);
+  const batchDeleteMessagesMutation = useBatchDeleteMessagesMutation(() => {
+    setIsSelectionMode(false);
+    setSelectedMessageIds([]);
+  });
   const clearChatMutation = useClearChatMutation(activeRoomId || 0);
   const togglePinMutation = useTogglePinMutation(activeRoomId || 0);
   const muteRoomMutation = useMuteRoomMutation(activeRoomId || 0);
@@ -136,7 +132,38 @@ export default function ChatsPage() {
     setActiveRoomId(null);
     setEditingMessage(null);
     setSearchMessageQuery("");
+    setIsSelectionMode(false);
+    setSelectedMessageIds([]);
   }, [setSidebarOpen, setActiveRoomId]);
+
+  const handleSelectMessage = useCallback((messageId: number) => {
+    setSelectedMessageIds((prev) => {
+      if (prev.includes(messageId)) {
+        const next = prev.filter((id) => id !== messageId);
+        if (next.length === 0) setIsSelectionMode(false);
+        return next;
+      }
+      return [...prev, messageId];
+    });
+  }, []);
+
+  const handleLongPressMessage = useCallback((messageId: number) => {
+    if (!isSelectionMode) {
+      setIsSelectionMode(true);
+      setSelectedMessageIds([messageId]);
+    }
+  }, [isSelectionMode]);
+
+  const handleBatchDelete = useCallback(() => {
+    if (selectedMessageIds.length > 0) {
+      setDeleteAlert({ isOpen: true, type: "batch" });
+    }
+  }, [selectedMessageIds]);
+
+  const handleCancelSelection = useCallback(() => {
+    setIsSelectionMode(false);
+    setSelectedMessageIds([]);
+  }, []);
 
   const handleSendMessage = useCallback(
     async (formData: FormData) => {
@@ -157,10 +184,22 @@ export default function ChatsPage() {
   const handleDeleteMessage = useCallback(
     (messageId: number) => {
       if (!activeRoomId) return;
-      deleteMessageMutation.mutate(messageId);
+      setDeleteAlert({ isOpen: true, type: "single", id: messageId });
     },
-    [activeRoomId, deleteMessageMutation]
+    [activeRoomId]
   );
+
+  const executeDelete = useCallback(() => {
+    if (deleteAlert.type === "batch" && selectedMessageIds.length > 0) {
+      batchDeleteMessagesMutation.mutate(selectedMessageIds, {
+        onSuccess: () => setDeleteAlert({ isOpen: false, type: "single" })
+      });
+    } else if (deleteAlert.type === "single" && deleteAlert.id) {
+      deleteMessageMutation.mutate(deleteAlert.id, {
+        onSuccess: () => setDeleteAlert({ isOpen: false, type: "single" })
+      });
+    }
+  }, [deleteAlert, selectedMessageIds, batchDeleteMessagesMutation, deleteMessageMutation]);
 
   const handleClearRoomMessages = useCallback(() => {
     if (!activeRoomId) return;
@@ -234,7 +273,7 @@ export default function ChatsPage() {
                 onBack={handleBackToSidebar}
                 onClearRoomMessages={handleClearRoomMessages}
                 isClearingMessages={clearChatMutation.isPending}
-                canDeleteMessage={canDelete || !isReadOnly}
+                canDeleteMessage={!isReadOnly}
                 onTogglePin={handleTogglePin}
                 onToggleMute={handleToggleMute}
                 onMarkAsRead={handleMarkAsRead}
@@ -244,6 +283,11 @@ export default function ChatsPage() {
                 }}
                 searchQuery={searchMessageQuery}
                 onSearchChange={setSearchMessageQuery}
+                isSelectionMode={isSelectionMode}
+                selectedCount={selectedMessageIds.length}
+                onCancelSelection={handleCancelSelection}
+                onBatchDelete={handleBatchDelete}
+                isBatchDeleting={batchDeleteMessagesMutation.isPending}
               />
 
               
@@ -253,8 +297,11 @@ export default function ChatsPage() {
                 currentUser={currentUser}
                 isGroup={activeRoom.type === "group"}
                 onEditMessage={!isReadOnly ? (msg) => setEditingMessage(msg) : undefined}
-                onDeleteMessage={!isReadOnly || canDelete ? handleDeleteMessage : undefined}
-                canDeleteMessage={canDelete}
+                onDeleteMessage={!isReadOnly ? handleDeleteMessage : undefined}
+                isSelectionMode={isSelectionMode}
+                selectedMessageIds={selectedMessageIds}
+                onSelectMessage={handleSelectMessage}
+                onLongPressMessage={!isReadOnly ? handleLongPressMessage : undefined}
               />
 
               
@@ -323,11 +370,25 @@ export default function ChatsPage() {
           rooms={rooms}
         />
       )}
+
+      {/* Delete Confirmation AlertModal */}
+      <AlertModal
+        isOpen={deleteAlert.isOpen}
+        onClose={() => setDeleteAlert({ isOpen: false, type: "single" })}
+        onConfirm={executeDelete}
+        title="Konfirmasi Hapus"
+        message={
+          deleteAlert.type === "batch"
+            ? `Yakin ingin menghapus ${selectedMessageIds.length} pesan terpilih secara permanen? Tindakan ini tidak dapat dibatalkan.`
+            : "Yakin ingin menghapus pesan ini secara permanen? Tindakan ini tidak dapat dibatalkan."
+        }
+        confirmText="Hapus Pesan"
+        cancelText="Batal"
+        type="error"
+        showCancel={true}
+        isLoading={batchDeleteMessagesMutation.isPending || deleteMessageMutation.isPending}
+      />
     </PermissionGate>
   );
 }
-
-
-
-
 

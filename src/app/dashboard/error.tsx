@@ -17,7 +17,7 @@ export default function DashboardError({
 
   return (
     <div className="flex h-[80vh] w-full flex-col items-center justify-center p-8 text-center animate-in fade-in zoom-in duration-300">
-      <div className="rounded-full bg-red-100 p-4 dark:bg-red-900/30 mb-4">
+      <div className="rounded-full p-4 mb-4">
         <AlertCircle className="h-10 w-10 text-red-600 dark:text-red-400" />
       </div>
       <h2 className="text-2xl font-bold tracking-tight mb-2">Terjadi Kesalahan di Modul Ini</h2>

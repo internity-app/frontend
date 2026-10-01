@@ -19,7 +19,7 @@ export function useSchoolRolesQuery() {
     queryKey: queryKeys.schoolRoles(),
     queryFn: async () => {
       const res = await rolesPermissionsService.getRoles();
-      const allRoles: Role[] = res.data?.data || [];
+      const allRoles: Role[] = res.data.data;
       return allRoles.filter(
         (role: Role) =>
           !role.role_type || role.role_type.toLowerCase() === "school",

@@ -27,7 +27,7 @@ export default function CreateGeofencePage({ params }: { params: Promise<{ id: s
   const queryCompanyId = searchParams.get("company_id");
   const isSchoolManagement = hasRoleType("school") || !!queryCompanyId;
 
-  const canCreate = hasPermission("company-branches:create");
+  const canCreate = hasPermission("geofences:create");
 
   const { data: branchDetail, isLoading: isBranchLoading } = useCompanyBranchDetailQuery(branchId, !authLoading);
   
@@ -90,7 +90,7 @@ export default function CreateGeofencePage({ params }: { params: Promise<{ id: s
           icon={MapPin}
         />
 
-        <div className="border border-border rounded-lg bg-white shadow-sm w-full">
+        <div className="border border-slate-200 rounded-lg bg-white shadow-sm w-full">
           <form onSubmit={handleSubmit(onSubmit)} className="p-6 space-y-6">
             
             <div className="space-y-4">
@@ -153,7 +153,7 @@ export default function CreateGeofencePage({ params }: { params: Promise<{ id: s
               </div>
             </div>
 
-            <div className="pt-6 border-t border-border flex justify-end">
+            <div className="pt-6 border-t border-slate-200 flex justify-end">
               <Button
                 type="submit"
                 variant="teal-internity"

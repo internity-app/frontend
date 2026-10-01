@@ -5,7 +5,7 @@ import { dailyReportsService } from "@/services/student/dailyReportsService";
 import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { queryKeys } from "@/constants/queryKeys";
-import { ApiErrorResponse, AssessmentReport, AttendanceReport, DailyReport, Feedback, InternshipPlacement, JournalReport, QueryParams } from '@/types';
+import { ApiErrorResponse, AssessmentReport, AttendanceReport, DailyReport, FeedbackReport, InternshipPlacement, JournalReport, QueryParams } from '@/types';
 import { placementsService } from '@/services';
 
 export function useCompanyAttendanceReportQuery(
@@ -30,12 +30,15 @@ export function useCompanyDailyReportQuery(
   );
 }
 
-export function useFeedbackReportsQuery(params?: QueryParams, enabled = true) {
-  return usePaginatedQuery<Feedback>(
-    queryKeys.feedbackReports(params),
-    () => reportsService.getFeedbackReports(params),
-    { enabled },
-  );
+export function useFeedbackReportsQuery(schoolFeedbackId: number | string, enabled = true) {
+  return useQuery<FeedbackReport>({
+    queryKey: queryKeys.feedbackReports({ school_feedback_id: schoolFeedbackId }),
+    queryFn: async () => {
+      const response = await reportsService.getFeedbackReports(schoolFeedbackId);
+      return response.data;
+    },
+    enabled: enabled && Boolean(schoolFeedbackId),
+  });
 }
 
 export function useAssessmentReportQuery(

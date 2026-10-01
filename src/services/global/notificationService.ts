@@ -26,11 +26,11 @@ export const notificationService = {
   },
 
   batchRead: async (payload: BatchReadNotificationPayload) => {
-    return await api.post<{ data: { affected_count: number }; message: string }>("/v1/notifications/batch-read", payload);
+    return await api.post<{ affected_count: number }>("/v1/notifications/batch-read", payload);
   },
 
   batchDelete: async (payload: BatchDeleteNotificationPayload) => {
-    return await api.post<{ data: { affected_count: number }; message: string }>("/v1/notifications/batch-delete", payload);
+    return await api.post<{ affected_count: number }>("/v1/notifications/batch-delete", payload);
   },
 
   deleteNotification: async (id: number | string) => {

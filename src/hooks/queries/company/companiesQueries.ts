@@ -18,7 +18,7 @@ export function useCompanyDetailQuery(id: number | string | null, enabled: boole
     queryFn: async () => {
       if (!id) return null;
       const res = await companiesService.getSchoolCompanyById(id);
-      return (res.data as unknown as Company) || null;
+      return res.data;
     },
     enabled: Boolean(id) && enabled,
   });
@@ -30,9 +30,8 @@ export function useCompanySupervisorsQuery(companyId: number | string | null, pa
     queryFn: async () => {
       if (!companyId) return [];
       const res = await companiesService.getSchoolCompanySupervisors(companyId, params);
-      return res.data?.data || [];
+      return res.data.data;
     },
     enabled: Boolean(companyId) && enabled,
   });
 }
-

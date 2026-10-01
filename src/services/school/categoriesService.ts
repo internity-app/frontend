@@ -7,15 +7,15 @@ export const categoriesService = {
   },
 
   createCategory: async (data: CreateCategoryPayload) => {
-    return await api.post<{ data: Category }>("/v1/school/categories", data);
+    return await api.post<Category>("/v1/school/categories", data);
   },
 
   getCategoryById: async (id: number | string) => {
-    return await api.get<{ data: Category }>(`/v1/school/categories/${id}`);
+    return await api.get<Category>(`/v1/school/categories/${id}`);
   },
 
   updateCategory: async (id: number | string, data: UpdateCategoryPayload) => {
-    return await api.put<{ data: Category }>(`/v1/school/categories/${id}`, data);
+    return await api.put<Category>(`/v1/school/categories/${id}`, data);
   },
 
   deleteCategory: async (id: number | string) => {

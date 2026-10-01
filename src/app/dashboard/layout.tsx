@@ -24,7 +24,7 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { isAuthenticated, isLoading, hasPermission } = useAuthStore();
+  const { isAuthenticated, isLoading } = useAuthStore();
   const registerDeviceTokenMutation = useRegisterDeviceTokenMutation();
 
   useEffect(() => {
@@ -102,7 +102,7 @@ export default function DashboardLayout({
     };
   }, [isAuthenticated, queryClient]);
 
-  const canAccessChat = hasPermission("chat-messenger:read");
+  const canAccessChat = isAuthenticated;
 
   const isChatPage = pathname === "/dashboard/general/chats";
   const showChatWidget = !isChatPage && canAccessChat;

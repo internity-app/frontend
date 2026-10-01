@@ -67,6 +67,25 @@ export interface FeedbackResponse {
     created_at?: string;
   }[];
 }
+
+export interface FeedbackReport {
+  id: number;
+  title: string;
+  target_role: string;
+  total_responses: number;
+  report: {
+    question_id: number;
+    question_text: string;
+    type: "Options" | "Essay" | "Scale";
+    total_responses: number;
+    summary: {
+      average?: number;
+      distribution?: Record<string, number>;
+      answers?: string[];
+    };
+  }[];
+}
+
 export interface FeedbackPayload {
   title?: string;
   target_role?: string;

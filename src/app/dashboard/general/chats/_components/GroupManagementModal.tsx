@@ -178,6 +178,7 @@ export default function GroupManagementModal({
     can_kick_members: false,
     can_edit_group: false,
     can_disband: false,
+    can_transfer_ownership: false,
     can_leave: true,
     can_change_roles: false,
   };
@@ -268,9 +269,7 @@ export default function GroupManagementModal({
                   <span>Ubah Info Grup</span>
                 </button>
               )}
-            </div>
 
-            
               <button
                 type="button"
                 onClick={() => setActiveTab("media")}
@@ -281,11 +280,10 @@ export default function GroupManagementModal({
                 }`}
               >
                 <ImageIcon size={14} />
-                Media
+                <span>Media</span>
               </button>
+            </div>
 
-
-            
             {/* TAB 4: MEDIA */}
             {activeTab === "media" && (
               <div className="space-y-3">
@@ -298,12 +296,11 @@ export default function GroupManagementModal({
                     {mediaMessages.map((msg) => (
                       <div key={msg.id} className="relative aspect-square rounded-md overflow-hidden bg-slate-100 border border-slate-200">
                         {msg.attachment?.file_name.match(/\.(jpeg|jpg|gif|png|webp)$/i) ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={msg.attachment.file_path} alt={msg.attachment.file_name} className="object-cover w-full h-full cursor-pointer hover:opacity-90" onClick={() => window.open(msg.attachment!.file_path, '_blank')} />
+                          <Image src={msg.attachment.file_path} alt={msg.attachment.file_name} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover cursor-pointer hover:opacity-90" onClick={() => window.open(msg.attachment!.file_path, '_blank')} unoptimized />
                         ) : (
                           <div className="flex flex-col items-center justify-center h-full p-2 text-center cursor-pointer hover:bg-slate-200" onClick={() => window.open(msg.attachment!.file_path, '_blank')}>
                             <ImageIcon className="text-slate-400 mb-1" size={24} />
-                            <span className="text-[9px] text-slate-500 truncate w-full">{msg.attachment?.file_name}</span>
+                            <span className="text-xs text-slate-500 truncate w-full">{msg.attachment?.file_name}</span>
                           </div>
                         )}
                       </div>
@@ -370,19 +367,19 @@ export default function GroupManagementModal({
                                 {member.full_name}
                               </span>
                               {isSelf && (
-                                <span className="text-[10px] text-slate-500 font-normal">(Anda)</span>
+                                <span className="text-xs text-slate-500 font-normal">(Anda)</span>
                               )}
                             </div>
 
                             <div className="flex items-center gap-1.5 mt-0.5">
                               {renderRoleBadge(member.role_type)}
                               {isCreator && (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-500">
+                                <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-amber-500/15 text-amber-500">
                                   Pembuat Grup
                                 </span>
                               )}
                               {!isCreator && member.is_admin && (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-700/15 text-blue-700 flex items-center gap-0.5">
+                                <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-700/15 text-blue-700 flex items-center gap-0.5">
                                   <Shield size={10} />
                                   Admin
                                 </span>
@@ -394,7 +391,7 @@ export default function GroupManagementModal({
                         {/* Actions per member */}
                         {!isSelf && (
                           <div className="flex items-center gap-1 shrink-0">
-                            {roomDetail.is_creator && (
+                            {permissions.can_transfer_ownership && (
                               <Button
                                 type="button"
                                 variant="ghost"
@@ -412,7 +409,7 @@ export default function GroupManagementModal({
                                       }),
                                   });
                                 }}
-                                className="text-amber-500 hover:text-amber-600 hover:bg-amber-500/10 text-[10px] px-2 h-7"
+                                className="text-amber-500 hover:text-amber-600 hover:bg-amber-500/10 text-xs px-2 h-7"
                               >
                                 Jadikan Pemilik
                               </Button>
@@ -488,6 +485,7 @@ export default function GroupManagementModal({
                   <input
                     type="text"
                     value={contactSearchTerm}
+                    maxLength={100}
                     onChange={(e) => setContactSearchTerm(e.target.value)}
                     placeholder="Cari kontak untuk ditambahkan..."
                     className="w-full bg-white rounded pl-8 pr-3 py-1.5 text-xs text-navy-internity placeholder:text-slate-500 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-internity/30 focus:border-teal-internity"
@@ -521,7 +519,7 @@ export default function GroupManagementModal({
                               <p className="text-xs font-semibold text-navy-internity truncate">
                                 {contact.full_name}
                               </p>
-                              <p className="text-[10px] text-slate-500">
+                              <p className="text-xs text-slate-500">
                                 {contact.role_name ||
                                   (typeof contact.roles?.[0] === "object" && contact.roles[0] !== null
                                     ? contact.roles[0].name

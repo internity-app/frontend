@@ -28,7 +28,7 @@ import Select from "@/components/ui/Select";
 export default function RekapNilaiPage() {
   const { hasPermission } = useAuthStore();
 
-  const canRead = hasPermission("final-scores:read");
+  const canRead = hasPermission("sidang-assessments:read");
   const canExport = hasPermission("sidang-assessments:export");
 
   const { mutate: exportReport, isPending: isExporting } = useExportAssessmentsReportMutation();

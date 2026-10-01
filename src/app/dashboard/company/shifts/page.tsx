@@ -350,7 +350,7 @@ export default function CompanyShiftsPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider block">Batas Toleransi Terlambat</span>
-                    <span className="text-amber-500 font-bold font-mono block">{formatTime(shiftDetail.late_after)}</span>
+                    <span className="text-amber-500 font-bold font-mono block">{shiftDetail.late_after ? formatTime(shiftDetail.late_after) : "-"}</span>
                   </div>
                   <div className="space-y-1">
                     <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider block">Status Keaktifan</span>

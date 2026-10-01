@@ -118,7 +118,7 @@ export default function CreatePeriodPage() {
                 checked={useWatch({ control, name: "is_active" })}
                 onChange={(e) => setValue("is_active", e.target.checked)}
               />
-              <p className="text-xs text-slate-500 font-medium leading-relaxed">
+              <p className="text-xs text-slate-500 font-medium leading-relaxed pt-1">
                 * Menyetel ini sebagai aktif akan otomatis menonaktifkan periode aktif lainnya saat ini di database.
               </p>
             </div>

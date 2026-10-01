@@ -24,7 +24,7 @@ import { getStorageUrl, formatDate } from "@/lib/utils";
 
 export default function CompanyJournalReportPage() {
   const { hasPermission } = useAuthStore();
-  const canRead = hasPermission("validate-daily-reports:read");
+  const canRead = hasPermission("rekap-daily-reports:read");
 
   const [selectedYearId, setSelectedYearId] = useState<string>("");
   const [selectedPeriodId, setSelectedPeriodId] = useState<string>("");

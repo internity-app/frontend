@@ -1,11 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { placementsService } from "@/services/school/placementsService";
+import { reportsService } from '@/services/school/reportsService';
 import { queryKeys } from "@/constants/queryKeys";
 import { AxiosResponse, AxiosError } from "axios";
 import { ApiErrorResponse, InternshipPlacement, ImportBatchItem, QueryParams } from "@/types";
 import { PlacementInput } from "@/schemas/school/placementSchema";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
+import { handleSyncExport } from "@/lib/export";
 
 export function useCreatePlacementMutation() {
   const queryClient = useQueryClient();
@@ -52,8 +54,8 @@ export function useDeletePlacementMutation() {
 
 export function useImportPlacementsMutation() {
   const queryClient = useQueryClient();
-  return useMutation<AxiosResponse<ImportBatchItem>, AxiosError<ApiErrorResponse>, File>({
-    mutationFn: (file: File) => placementsService.importPlacements(file),
+  return useMutation<AxiosResponse<ImportBatchItem>, AxiosError<ApiErrorResponse>, { file: File; schoolId?: string | number }>({
+    mutationFn: (payload) => placementsService.importPlacements(payload.file, payload.schoolId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.placements() });
       toast.success("Penempatan siswa berhasil diimpor");
@@ -79,21 +81,31 @@ export function useFinalizeGraduationMutation() {
   });
 }
 
+
 export function useDownloadPlacementTemplateMutation() {
-  return useMutation<AxiosResponse<Blob>, AxiosError<ApiErrorResponse>, void>({
-    mutationFn: () => placementsService.downloadImportTemplate(),
-    onSuccess: () => {},
+  return useMutation<void, AxiosError<ApiErrorResponse>, void>({
+    mutationFn: async () => {
+      await handleSyncExport({
+        triggerExport: () => placementsService.downloadImportTemplate(),
+        successMessage: "Template berhasil diunduh.",
+      });
+    },
     onError: (err) => {
       toast.error(getErrorMessage(err));
     }
   });
 }
 
-import { reportsService } from '@/services/school/reportsService';
 export function useExportPlacementsMutation() {
-  return useMutation<AxiosResponse<Blob>, AxiosError<ApiErrorResponse>, { params: QueryParams }>({
-    mutationFn: ({ params }) => reportsService.exportPlacementsReport(params),
-    onSuccess: () => {},
+  return useMutation<void, AxiosError<ApiErrorResponse>, { params: QueryParams }>({
+    mutationFn: async ({ params }) => {
+      const format = params.format as "excel" | "pdf";
+      await handleSyncExport({
+        triggerExport: () => reportsService.exportPlacementsReport(params),
+        successMessage: `Data penempatan berhasil diekspor ke format ${format ? format.toUpperCase() : 'EXCEL'}.`,
+        action: format === "pdf" ? "preview" : "download",
+      });
+    },
     onError: (err) => {
       toast.error(getErrorMessage(err));
     }

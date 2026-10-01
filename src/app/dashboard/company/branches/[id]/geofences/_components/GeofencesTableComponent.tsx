@@ -4,6 +4,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 import Button from "@/components/ui/Button";
 import { Edit2, Trash2, MapPin } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
+import Badge from "@/components/ui/Badge";
 
 interface GeofencesTableComponentProps {
   geofences: Geofence[];
@@ -77,13 +78,9 @@ export function GeofencesTableComponent({
               </TableCell>
               <TableCell>
                 {gf.is_active ? (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-teal/10 text-teal border border-teal/20">
-                    Aktif
-                  </span>
+                  <Badge variant="success">Aktif</Badge>
                 ) : (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-warning/10 text-warning border border-warning/20">
-                    Nonaktif
-                  </span>
+                  <Badge variant="warning">Nonaktif</Badge>
                 )}
               </TableCell>
               <TableCell>

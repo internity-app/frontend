@@ -92,7 +92,6 @@ export default function AttendanceReportPage() {
   const canRead = hasPermission("rekap-attendances:read");
   const canExport = hasPermission("rekap-attendances:export");
 
-
   useEffect(() => {
     setPage(1);
   }, [startDate, endDate, selectedClassId, selectedMajorId, selectedCompanyId, debouncedSearch, effectivePeriodId, setPage]);

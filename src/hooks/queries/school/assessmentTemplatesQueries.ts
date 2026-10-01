@@ -65,10 +65,10 @@ export function useSchoolTemplateOptionsFetcher(defaultParams?: QueryParams) {
         staleTime: 30000,
       });
 
-      const list = res.data?.data || [];
+      const list = res.data.data;
       return list.map((t: SchoolAssessmentTemplate) => ({
         value: String(t.id),
-        label: t.name || (t as unknown as { title?: string }).title || "Template",
+        label: t.name,
         sublabel: t.major?.name ? `Jurusan: ${t.major.name}` : undefined,
         raw: t,
       }));

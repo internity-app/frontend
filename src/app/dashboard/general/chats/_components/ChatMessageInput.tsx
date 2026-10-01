@@ -197,11 +197,11 @@ export default function ChatMessageInput({
   };
 
   return (
-    <div className="bg-white border-t border-slate-200 px-4 py-3 shrink-0 flex flex-col gap-2">
+    <div className="bg-slate-50 border-t border-slate-200 px-4 py-3 shrink-0 flex flex-col gap-2">
       {editingMessage && (
-        <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-slate-50 border-l-4 border-amber-500 rounded-md shadow-sm text-xs text-navy-internity">
+        <div className="flex items-center justify-between gap-2 px-3 py-2 bg-amber-50 border-l-4 border-amber-500 rounded-lg shadow-sm text-sm text-slate-800">
           <div className="truncate flex-1">
-            <span className="font-semibold text-amber-500 block mb-0.5">Edit Pesan</span>
+            <span className="font-semibold text-amber-600 block mb-1">Edit Pesan</span>
             <span className="truncate text-slate-500 block">
               {editingMessage.message}
             </span>
@@ -209,45 +209,45 @@ export default function ChatMessageInput({
           <button
             type="button"
             onClick={onCancelEdit}
-            className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+            className="text-slate-400 hover:text-slate-600 p-2 cursor-pointer transition-colors"
             title="Batal edit"
           >
-            <X size={16} />
+            <X size={18} />
           </button>
         </div>
       )}
 
       {selectedFiles.length > 0 && (
-        <div className="bg-white rounded-xl shadow-sm p-3 border border-slate-100">
-          <div className="flex items-center justify-between text-[11px] text-slate-500 mb-2">
+        <div className="bg-white rounded-xl shadow-sm p-4 border border-slate-200">
+          <div className="flex items-center justify-between text-xs text-slate-500 mb-3">
             <span className="font-medium">
               Lampiran ({selectedFiles.length}/5)
             </span>
             <button
               type="button"
               onClick={clearAllFiles}
-              className="text-red-500 hover:text-red-600 cursor-pointer font-medium"
+              className="text-red-500 hover:text-red-600 cursor-pointer font-medium transition-colors"
             >
               Hapus semua
             </button>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
+          <div className="flex items-center gap-3 overflow-x-auto pb-2">
             {selectedFiles.map((item, index) => (
               <div
                 key={`${item.file.name}-${index}`}
-                className="flex flex-col gap-1 p-2 bg-slate-50 rounded-lg border border-slate-200 shrink-0 max-w-30 relative group"
+                className="flex flex-col gap-2 p-2 bg-slate-50 rounded-lg border border-slate-200 shrink-0 w-24 sm:w-32 relative group"
               >
                 <button
                   type="button"
                   onClick={() => removeFile(index)}
-                  className="absolute -top-1.5 -right-1.5 bg-white border border-slate-200 text-slate-500 hover:text-red-500 rounded-full p-0.5 z-10 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute -top-2 -right-2 bg-white border border-slate-200 text-slate-500 hover:text-red-500 rounded-full p-1 z-10 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity"
                   title="Hapus lampiran"
                 >
-                  <X size={12} />
+                  <X size={14} />
                 </button>
 
-                <div className="w-full aspect-square bg-white rounded-md flex items-center justify-center overflow-hidden border border-slate-100">
+                <div className="w-full aspect-square bg-white rounded-md flex items-center justify-center overflow-hidden border border-slate-100 shadow-sm">
                   {item.preview ? (
                     <Image
                       src={item.preview}
@@ -257,11 +257,11 @@ export default function ChatMessageInput({
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <FileText size={24} className="text-slate-400" />
+                    <FileText size={28} className="text-slate-400" />
                   )}
                 </div>
                 <span
-                  className="text-[10px] text-slate-600 truncate text-center w-full"
+                  className="text-xs text-slate-600 truncate text-center w-full px-1"
                   title={item.file.name}
                 >
                   {item.file.name}
@@ -287,7 +287,7 @@ export default function ChatMessageInput({
               type="button"
               disabled={disabled || isSending}
               onClick={() => fileInputRef.current?.click()}
-              className="w-11 h-11 flex items-center justify-center text-slate-500 hover:text-navy-internity hover:bg-slate-100 rounded-full transition-colors disabled:opacity-50 shrink-0"
+              className="w-12 h-12 flex items-center justify-center text-slate-500 hover:text-teal-600 hover:bg-slate-200/50 rounded-full transition-colors disabled:opacity-50 shrink-0"
               title="Lampirkan berkas"
             >
               <Paperclip size={22} className="-rotate-45" />
@@ -295,7 +295,7 @@ export default function ChatMessageInput({
           </>
         )}
 
-        <div className="flex-1 bg-slate-100 flex items-end rounded-2xl relative border border-transparent focus-within:border-teal-internity focus-within:bg-white focus-within:shadow-sm transition-all">
+        <div className="flex-1 bg-white flex items-center rounded-3xl relative border border-slate-300 focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20 focus-within:shadow-sm transition-all shadow-sm">
           <textarea
             ref={textareaRef}
             value={text}
@@ -309,7 +309,7 @@ export default function ChatMessageInput({
                 ? "Edit pesan Anda..."
                 : "Ketik pesan..."
             }
-            className="w-full bg-transparent border-none rounded-2xl focus:ring-0 resize-none px-4 py-3 text-[15px] leading-5.5 text-navy-internity disabled:text-slate-400 max-h-30 scrollbar-thin scrollbar-thumb-slate-300"
+            className="w-full bg-transparent border-none rounded-3xl focus:ring-0 resize-none px-5 py-3 text-sm text-slate-800 disabled:text-slate-400 max-h-32"
             rows={1}
           />
         </div>
@@ -317,13 +317,13 @@ export default function ChatMessageInput({
         <button
           type="submit"
           disabled={(!text.trim() && selectedFiles.length === 0) || disabled || isSending}
-          className="w-11 h-11 flex items-center justify-center bg-teal-internity text-white rounded-full hover:bg-teal-hover-internity transition-colors disabled:bg-slate-200 disabled:text-slate-400 shrink-0 shadow-sm"
+          className="w-12 h-12 flex items-center justify-center bg-teal-600 text-white rounded-full hover:bg-teal-700 transition-colors disabled:bg-slate-200 disabled:text-slate-400 shrink-0 shadow-sm ml-1"
           title="Kirim pesan"
         >
           {isSending ? (
             <Loader2 size={20} className="animate-spin" />
           ) : (
-            <Send size={20} />
+            <Send size={20} className="ml-1" />
           )}
         </button>
       </form>

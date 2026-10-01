@@ -16,8 +16,9 @@ import Modal from "@/components/ui/Modal";
 import SearchInput from "@/components/ui/SearchInput";
 import Badge from "@/components/ui/Badge";
 
-import { Building2, PlusCircle, UserPlus } from "lucide-react";
+import { Building2, PlusCircle, UserPlus, UploadCloud, Send } from "lucide-react";
 import { CompaniesTableComponent } from "./_components/CompaniesTableComponent";
+import { ImportCompanyModal } from "./_components/ImportCompanyModal";
 const CompanyDetailModal = dynamic(() => import("./_components/CompanyDetailModal").then(mod => mod.CompanyDetailModal), { ssr: false });
 import PermissionGate from "@/components/auth/PermissionGate";
 import { AxiosError } from "axios";
@@ -80,6 +81,8 @@ export default function CompaniesPage() {
   const updateCompanyMutation = useUpdateCompanyMutation();
 
   const companiesList = companiesQueryResult?.data || [];
+
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
 
   useEffect(() => {
     if (companiesQueryResult?.meta) {
@@ -221,6 +224,24 @@ export default function CompaniesPage() {
                   Buat Akun Admin
                 </Button>
                 <Button
+                  variant="outline"
+                  size="md"
+                  onClick={() => setIsImportModalOpen(true)}
+                  className="flex items-center gap-1.5 shrink-0 w-full sm:w-auto shadow-sm"
+                >
+                  <UploadCloud size={14} className="text-teal-internity" />
+                  Impor Data
+                </Button>
+                <Button
+                  variant="outline"
+                  size="md"
+                  onClick={() => router.push("/dashboard/school/companies/invitations")}
+                  className="flex items-center gap-1.5 shrink-0 w-full sm:w-auto shadow-sm"
+                >
+                  <Send size={14} className="text-teal-internity" />
+                  Kelola Undangan
+                </Button>
+                <Button
                   variant="teal-internity"
                   size="md"
                   onClick={() => router.push("/dashboard/school/companies/create")}
@@ -261,7 +282,7 @@ export default function CompaniesPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm relative">
+        <div className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm">
           <CompaniesTableComponent
             companies={companiesList}
             isLoading={isCompaniesLoading}
@@ -302,6 +323,10 @@ export default function CompaniesPage() {
         <CompanyDetailModal 
           companyId={selectedCompanyDetail ? Number(selectedCompanyDetail.id) : null} 
           onClose={() => setSelectedCompanyDetail(null)} 
+        />
+        <ImportCompanyModal
+          isOpen={isImportModalOpen}
+          onClose={() => setIsImportModalOpen(false)}
         />
       </div>
     </PermissionGate>

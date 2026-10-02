@@ -12,8 +12,8 @@ import { TablePagination } from "@/components/ui/Table";
 import { CompanyInvitationsTableComponent } from "../_components/CompanyInvitationsTableComponent";
 import { DispatchInvitationModal } from "../_components/DispatchInvitationModal";
 
-import { useCompanyInvitationsQuery } from "@/hooks/queries/company/companyInvitationsQueries";
-import { useResendInvitationMutation } from "@/hooks/mutations/company/companyInvitationsMutations";
+import { useSchoolCompanyInvitationsQuery } from "@/hooks/queries/company/companyInvitationsQueries";
+import { useResendSchoolCompanyInvitationMutation } from "@/hooks/mutations/company/companyInvitationsMutations";
 import { CompanyInvitation } from "@/services/company/companyInvitationsService";
 import { useSchoolProfileQuery } from "@/hooks/queries/school/profileQueries";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -54,12 +54,12 @@ export default function CompanyInvitationsPage() {
     return p;
   }, [currentPage, perPage, debouncedSearch, filterStatus, hasRole, schoolProfile]);
 
-  const { data: queryResult, isLoading, error } = useCompanyInvitationsQuery(queryParams, { 
+  const { data: queryResult, isLoading, error } = useSchoolCompanyInvitationsQuery(queryParams, { 
     enabled: !hasRole(ROLE_IDS.SUPER_ADMIN) || Boolean(schoolProfile?.id) 
   });
   const invitationsList = queryResult?.data || [];
 
-  const resendInvitationMutation = useResendInvitationMutation();
+  const resendInvitationMutation = useResendSchoolCompanyInvitationMutation();
 
   const handleResendInvitation = async (invitation: CompanyInvitation) => {
     setIsResendingId(invitation.id);

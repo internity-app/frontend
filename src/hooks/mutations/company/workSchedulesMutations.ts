@@ -10,7 +10,7 @@ import { getErrorMessage } from "@/lib/utils";
 export function useCreateCompanyShiftMutation() {
   const queryClient = useQueryClient();
   return useMutation<AxiosResponse<WorkSchedule>, AxiosError<ApiErrorResponse>, CompanyShiftInput>({
-    mutationFn: (data: CompanyShiftInput) => workSchedulesService.createShift(data),
+    mutationFn: (data: CompanyShiftInput) => workSchedulesService.createCompanyShift(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.shifts() });
       toast.success("Shift berhasil ditambahkan");
@@ -24,7 +24,7 @@ export function useCreateCompanyShiftMutation() {
 export function useUpdateCompanyShiftMutation() {
   const queryClient = useQueryClient();
   return useMutation<AxiosResponse<WorkSchedule>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<CompanyShiftInput> }>({
-    mutationFn: ({ id, payload }) => workSchedulesService.updateShift(id, payload),
+    mutationFn: ({ id, payload }) => workSchedulesService.updateCompanyShift(id, payload),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.shifts() });
       queryClient.invalidateQueries({ queryKey: queryKeys.shiftDetail(variables.id) });
@@ -39,7 +39,7 @@ export function useUpdateCompanyShiftMutation() {
 export function useDeleteCompanyShiftMutation() {
   const queryClient = useQueryClient();
   return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
-    mutationFn: (id: number | string) => workSchedulesService.deleteShift(id),
+    mutationFn: (id: number | string) => workSchedulesService.deleteCompanyShift(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.shifts() });
       toast.success("Shift berhasil dihapus");
@@ -53,7 +53,7 @@ export function useDeleteCompanyShiftMutation() {
 export function useCreateCompanyBranchOverrideMutation() {
   const queryClient = useQueryClient();
   return useMutation<AxiosResponse<BranchOverride>, AxiosError<ApiErrorResponse>, BranchCalendarOverrideInput>({
-    mutationFn: (data: BranchCalendarOverrideInput) => workSchedulesService.createBranchCalendarOverride(data),
+    mutationFn: (data: BranchCalendarOverrideInput) => workSchedulesService.createCompanyBranchOverride(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schedules() });
       toast.success("Kalender khusus cabang berhasil ditambahkan");
@@ -67,7 +67,7 @@ export function useCreateCompanyBranchOverrideMutation() {
 export function useUpdateCompanyBranchOverrideMutation() {
   const queryClient = useQueryClient();
   return useMutation<AxiosResponse<BranchOverride>, AxiosError<ApiErrorResponse>, { id: number | string; payload: BranchCalendarOverrideInput }>({
-    mutationFn: ({ id, payload }) => workSchedulesService.updateBranchCalendarOverride(id, payload),
+    mutationFn: ({ id, payload }) => workSchedulesService.updateCompanyBranchOverride(id, payload),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schedules() });
       queryClient.invalidateQueries({ queryKey: queryKeys.branchOverrideDetail(variables.id) });
@@ -82,7 +82,7 @@ export function useUpdateCompanyBranchOverrideMutation() {
 export function useDeleteCompanyBranchOverrideMutation() {
   const queryClient = useQueryClient();
   return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
-    mutationFn: (id: number | string) => workSchedulesService.deleteBranchCalendarOverride(id),
+    mutationFn: (id: number | string) => workSchedulesService.deleteCompanyBranchOverride(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.schedules() });
       toast.success("Kalender khusus cabang berhasil dihapus");

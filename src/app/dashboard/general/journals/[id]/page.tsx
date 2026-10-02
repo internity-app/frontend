@@ -9,9 +9,9 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import AlertModal from "@/components/ui/AlertModal";
 
-import { useDailyReportDetailQuery } from '@/hooks/queries/school/reportsQueries';
-import { useDeleteDailyReportMutation } from '@/hooks/mutations/school/reportsMutations';
-import { useValidateDailyReportMutation } from '@/hooks/mutations/school/reportsMutations';
+import { useDailyReportDetailQuery } from '@/hooks/queries/student/dailyReportsQueries';
+import { useDeleteDailyReportMutation } from '@/hooks/mutations/student/dailyReportsMutations';
+import { useValidateDailyReportMutation } from '@/hooks/mutations/student/dailyReportsMutations';
 import { useAlertModal } from "@/hooks";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { getStorageUrl, formatDate } from "@/lib/utils";

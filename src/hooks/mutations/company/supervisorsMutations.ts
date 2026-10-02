@@ -10,7 +10,7 @@ import { getErrorMessage } from "@/lib/utils";
 export function useCreateCompanyStaffMutation() {
   const queryClient = useQueryClient();
   return useMutation<AxiosResponse<CompanySupervisor>, AxiosError<ApiErrorResponse>, CompanyStaffInput>({
-    mutationFn: (data: CompanyStaffInput) => supervisorsService.createSupervisor(data),
+    mutationFn: (data: CompanyStaffInput) => supervisorsService.createCompanyStaff(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.staffs() });
       toast.success("Pembimbing berhasil ditambahkan");
@@ -24,7 +24,7 @@ export function useCreateCompanyStaffMutation() {
 export function useUpdateCompanyStaffMutation() {
   const queryClient = useQueryClient();
   return useMutation<AxiosResponse<CompanySupervisor>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<CompanyStaffInput> }>({
-    mutationFn: ({ id, payload }) => supervisorsService.updateSupervisor(id, payload),
+    mutationFn: ({ id, payload }) => supervisorsService.updateCompanyStaff(id, payload),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.staffs() });
       queryClient.invalidateQueries({ queryKey: queryKeys.staffDetail(variables.id) });
@@ -39,7 +39,7 @@ export function useUpdateCompanyStaffMutation() {
 export function useDeleteCompanyStaffMutation() {
   const queryClient = useQueryClient();
   return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
-    mutationFn: (id: number | string) => supervisorsService.deleteSupervisor(id),
+    mutationFn: (id: number | string) => supervisorsService.deleteCompanyStaff(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.staffs() });
       toast.success("Pembimbing berhasil dihapus");

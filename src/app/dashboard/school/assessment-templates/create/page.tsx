@@ -28,7 +28,6 @@ export default function CreateSchoolAssessmentTemplatePage() {
 
   const createSchoolTemplateMutation = useCreateSchoolTemplateMutation();
 
-
   const canCreate = hasPermission("school-assessment-templates:create");
 
   const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: 50 }, canCreate);

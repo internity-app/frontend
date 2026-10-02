@@ -21,7 +21,7 @@ import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce } from "@/hooks";
 import { useCompanyAssessmentsQuery } from "@/hooks/queries/company/assessmentsQueries";
-import { useCompanyTemplatesQuery } from "@/hooks/queries/company/assessmentTemplatesQueries";
+import { useCompanyAssessmentTemplatesQuery } from "@/hooks/queries/company/assessmentTemplatesQueries";
 
 import { CompanyAssessmentsTableComponent } from "./_components/CompanyAssessmentsTableComponent";
 
@@ -97,10 +97,10 @@ export default function CompanyAssessmentsPage() {
   }, [page, perPage, debouncedSearch, effectivePeriodId]);
 
   const { data: queryResult, isLoading: isLoadingAssessments, error } = useCompanyAssessmentsQuery(queryParams, canRead);
-  const { data: templatesQueryResult, isLoading: isLoadingTemplates } = useCompanyTemplatesQuery({ page: 1, per_page: 50 }, canRead);
+  const { data: assessmentTemplatesQueryResult, isLoading: isLoadingTemplates } = useCompanyAssessmentTemplatesQuery({ page: 1, per_page: 50 }, canRead);
 
   const assessmentsList: CompanyAssessment[] = queryResult?.data || [];
-  const templatesList: CompanyAssessmentTemplate[] = templatesQueryResult?.data || [];
+  const templatesList: CompanyAssessmentTemplate[] = assessmentTemplatesQueryResult?.data || [];
 
   useEffect(() => {
     if (queryResult?.meta) {

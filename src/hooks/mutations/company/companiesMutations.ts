@@ -8,7 +8,7 @@ import { CreateSchoolCompanyInput, UpdateSchoolCompanyInput } from "@/schemas/co
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 
-export function useCreateCompanyMutation() {
+export function useCreateSchoolCompanyMutation() {
   const queryClient = useQueryClient();
   return useMutation<AxiosResponse<Company>, AxiosError<ApiErrorResponse>, CreateSchoolCompanyInput>({
     mutationFn: (data: CreateSchoolCompanyInput) => companiesService.createSchoolCompany(data),
@@ -22,7 +22,7 @@ export function useCreateCompanyMutation() {
   });
 }
 
-export function useUpdateCompanyMutation() {
+export function useUpdateSchoolCompanyMutation() {
   const queryClient = useQueryClient();
   return useMutation<AxiosResponse<Company>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<UpdateSchoolCompanyInput> }>({
     mutationFn: ({ id, payload }) => companiesService.updateSchoolCompany(id, payload),
@@ -37,7 +37,7 @@ export function useUpdateCompanyMutation() {
   });
 }
 
-export function useDeleteCompanyMutation() {
+export function useDeleteSchoolCompanyMutation() {
   const queryClient = useQueryClient();
   return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: (id: number | string) => companiesService.deleteSchoolCompany(id),
@@ -51,7 +51,7 @@ export function useDeleteCompanyMutation() {
   });
 }
 
-export function useImportCompaniesMutation() {
+export function useImportSchoolCompaniesMutation() {
   return useMutation<AxiosResponse<ImportBatchItem>, AxiosError<ApiErrorResponse>, { file: File; duplicateStrategy: string; schoolId?: string | number }>({
     mutationFn: async (payload) => {
       return await companiesService.importCompanies(payload.file, payload.duplicateStrategy, payload.schoolId);
@@ -65,7 +65,7 @@ export function useImportCompaniesMutation() {
   });
 }
 
-export function useDownloadCompanyTemplateMutation() {
+export function useDownloadSchoolCompanyTemplateMutation() {
   return useMutation<void, AxiosError<ApiErrorResponse>, void>({
     mutationFn: async () => {
       await handleSyncExport({

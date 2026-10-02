@@ -25,4 +25,3 @@ export function useDailyReportDetailQuery(id: number | string | null, enabled: b
     enabled: Boolean(id) && enabled
   });
 }
-

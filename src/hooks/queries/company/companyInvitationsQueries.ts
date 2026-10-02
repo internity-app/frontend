@@ -4,7 +4,7 @@ import { QueryParams, PaginatedResponse, ApiErrorResponse } from "@/types";
 import { AxiosError } from "axios";
 import { queryKeys } from "@/constants/queryKeys";
 
-export function useCompanyInvitationsQuery(
+export function useSchoolCompanyInvitationsQuery(
   params: QueryParams & { school_id?: string | number },
   options?: Omit<UseQueryOptions<PaginatedResponse<CompanyInvitation>, AxiosError<ApiErrorResponse>>, "queryKey" | "queryFn">
 ) {

@@ -1,4 +1,4 @@
-﻿import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { questionnairesService } from "@/services/company/questionnairesService";
 import { queryKeys } from "@/constants/queryKeys";
@@ -9,7 +9,7 @@ export function useCompanyQuestionnairesQuery(
 ) {
   return usePaginatedQuery<CompanyQuestionnaire>(
     queryKeys.companyQuestionnaires(params),
-    () => questionnairesService.getQuestionnaires(params),
+    () => questionnairesService.getCompanyQuestionnaires(params),
     { enabled, placeholderData: (previousData) => previousData },
   );
 }
@@ -22,7 +22,7 @@ export function useCompanyQuestionnaireDetailQuery(
     queryKey: queryKeys.companyQuestionnaireDetail(id ?? ""),
     queryFn: async () => {
       if (!id) return null;
-      const res = await questionnairesService.getQuestionnaireById(id);
+      const res = await questionnairesService.getCompanyQuestionnaireById(id);
       return res.data || null;
     },
     enabled: enabled && Boolean(id),

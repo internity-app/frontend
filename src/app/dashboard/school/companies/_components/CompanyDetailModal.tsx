@@ -4,7 +4,7 @@ import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import { Globe, UserCog, RefreshCw } from "lucide-react";
 import { CompanyBranch } from "@/types";
-import { useCompanyDetailQuery } from "@/hooks/queries/company/companiesQueries";
+import { useSchoolCompanyDetailQuery } from "@/hooks/queries/company/companiesQueries";
 
 interface CompanyDetailModalProps {
   companyId: number | null;
@@ -12,7 +12,7 @@ interface CompanyDetailModalProps {
 }
 
 export function CompanyDetailModal({ companyId, onClose }: CompanyDetailModalProps) {
-  const { data: company, isLoading } = useCompanyDetailQuery(companyId, Boolean(companyId));
+  const { data: company, isLoading } = useSchoolCompanyDetailQuery(companyId, Boolean(companyId));
 
   const getStatusLabel = (status?: string) => {
     const st = status || "Pending";

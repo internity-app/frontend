@@ -22,9 +22,9 @@ import PermissionGate from "@/components/auth/PermissionGate";
 
 import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
 import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
-import { useDailyReportsQuery } from '@/hooks/queries/school/reportsQueries';
-import { useDeleteDailyReportMutation } from '@/hooks/mutations/school/reportsMutations';
-import { useValidateDailyReportMutation } from '@/hooks/mutations/school/reportsMutations';
+import { useDailyReportsQuery } from '@/hooks/queries/student/dailyReportsQueries';
+import { useDeleteDailyReportMutation } from '@/hooks/mutations/student/dailyReportsMutations';
+import { useValidateDailyReportMutation } from '@/hooks/mutations/student/dailyReportsMutations';
 import { usePagination, useAlertModal, useDebounce } from "@/hooks";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { DailyReport, QueryParams } from "@/types";

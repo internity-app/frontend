@@ -16,9 +16,9 @@ import PermissionGate from "@/components/auth/PermissionGate";
 import { Building2, Save,  RefreshCw } from "lucide-react";
 
 import { CompanySupervisor } from "@/types";
-import { useCompanyDetailQuery } from '@/hooks/queries/company/companiesQueries';
-import { useCompanySupervisorsQuery } from '@/hooks/queries/school/schoolSupervisorsQueries';
-import { useUpdateCompanyMutation } from "@/hooks/mutations/company/companiesMutations";
+import { useSchoolCompanyDetailQuery } from '@/hooks/queries/company/companiesQueries';
+import { useSchoolCompanySupervisorsQuery } from '@/hooks/queries/school/schoolSupervisorsQueries';
+import { useUpdateSchoolCompanyMutation } from "@/hooks/mutations/company/companiesMutations";
 import { updateSchoolCompanySchema, UpdateSchoolCompanyInput } from "@/schemas";
 
 export default function EditCompanyPage({ params }: { params: Promise<{ id: string }> }) {
@@ -30,14 +30,14 @@ export default function EditCompanyPage({ params }: { params: Promise<{ id: stri
   const [selectedAdminSupervisorLabel, setSelectedAdminSupervisorLabel] = useState<string>("");
   const canUpdate = hasPermission("companies:update");
 
-  const { data: companyDetail, isLoading: isDetailLoading } = useCompanyDetailQuery(companyId);
-  const { data: supervisorsQueryResult } = useCompanySupervisorsQuery(
+  const { data: companyDetail, isLoading: isDetailLoading } = useSchoolCompanyDetailQuery(companyId);
+  const { data: supervisorsQueryResult } = useSchoolCompanySupervisorsQuery(
     companyId,
     { per_page: 20 },
     Boolean(companyId)
   );
   const supervisorsList = useMemo(() => supervisorsQueryResult || [], [supervisorsQueryResult]);
-  const updateCompanyMutation = useUpdateCompanyMutation();
+  const updateCompanyMutation = useUpdateSchoolCompanyMutation();
 
   const adminSupervisorLabel =
     selectedAdminSupervisorLabel ||

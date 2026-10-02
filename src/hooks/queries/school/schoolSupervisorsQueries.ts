@@ -1,4 +1,4 @@
-﻿import { AsyncSelectOption } from "@/components/ui/AsyncSelect";
+import { AsyncSelectOption } from "@/components/ui/AsyncSelect";
 import { useQuery } from "@tanstack/react-query";
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
@@ -7,7 +7,7 @@ import { CompanySupervisor, Feedback, QueryParams, SchoolSupervisor } from "@/ty
 import { companiesService, schoolSupervisorsService } from "@/services";
 import { feedbacksService } from "@/services/school/feedbacksService";
 
-export function useCompanySupervisorsQuery(
+export function useSchoolCompanySupervisorsQuery(
   companyId: number | string | null,
   params?: QueryParams,
   enabled: boolean = true,

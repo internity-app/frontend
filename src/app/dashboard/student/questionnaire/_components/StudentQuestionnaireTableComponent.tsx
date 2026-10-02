@@ -8,7 +8,7 @@ import { useStudentFeedbacksQuery } from "@/hooks/queries/student/questionnaires
 import { useStudentQuestionnairesQuery } from "@/hooks/queries/student/questionnairesFeedbacksQueries";
 import { useRouter } from "next/navigation";
 
-export interface EvaluationItem {
+interface EvaluationItem {
   id: number;
   title: string;
   type: "questionnaire" | "feedback";

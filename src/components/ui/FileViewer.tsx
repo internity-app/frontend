@@ -6,7 +6,7 @@ import { Eye, ExternalLink, Download, FileText, Image as ImageIcon } from "lucid
 import FilePreviewModal from "@/components/ui/FilePreviewModal";
 import { cn } from "@/lib/utils";
 
-export interface FileViewerProps {
+interface FileViewerProps {
   fileUrl?: string | null;
   fileName?: string | null;
   mimeType?: string | null;
@@ -16,13 +16,13 @@ export interface FileViewerProps {
   className?: string;
 }
 
-export function isImageFile(url: string, mime?: string | null): boolean {
+function isImageFile(url: string, mime?: string | null): boolean {
   if (mime && mime.toLowerCase().startsWith("image/")) return true;
   const cleanUrl = url.split("?")[0].toLowerCase();
   return /\.(jpg|jpeg|png|webp|gif|svg|bmp)$/.test(cleanUrl);
 }
 
-export function isPdfFile(url: string, mime?: string | null): boolean {
+function isPdfFile(url: string, mime?: string | null): boolean {
   if (mime && mime.toLowerCase() === "application/pdf") return true;
   const cleanUrl = url.split("?")[0].toLowerCase();
   return /\.pdf$/.test(cleanUrl);

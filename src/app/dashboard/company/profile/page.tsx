@@ -11,8 +11,8 @@ import PageHeader from "@/components/ui/PageHeader";
 import { Building2, Mail, Globe, Users, Save, ShieldAlert, RefreshCw } from "lucide-react";
 import Badge from "@/components/ui/Badge";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { useCompanyDetailQuery } from "@/hooks/queries/company/companiesQueries";
-import { useUpdateCompanyMutation } from "@/hooks/mutations/company/companiesMutations";
+import { useSchoolCompanyDetailQuery } from "@/hooks/queries/company/companiesQueries";
+import { useUpdateSchoolCompanyMutation } from "@/hooks/mutations/company/companiesMutations";
 
 export default function CompanyProfilePage() {
   const { user, hasPermission, isLoading: authLoading } = useAuthStore();
@@ -22,12 +22,12 @@ export default function CompanyProfilePage() {
   const canRead = hasPermission("company-profile:read");
   const canUpdate = hasPermission("company-profile:update");
 
-  const { data: company, isLoading: isCompanyLoading } = useCompanyDetailQuery(
+  const { data: company, isLoading: isCompanyLoading } = useSchoolCompanyDetailQuery(
     (companyId as number | string) || null,
     !authLoading && Boolean(companyId)
   );
 
-  const updateCompanyMutation = useUpdateCompanyMutation();
+  const updateCompanyMutation = useUpdateSchoolCompanyMutation();
 
   const {
     register,

@@ -3,21 +3,20 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { userAccountSchema, UserAccountInput } from "@/schemas";
-import { useAuthStore } from "@/stores/useAuthStore";
-
+import { UserPlus, RefreshCw,  Save } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { ROLE_IDS } from "@/constants";
-import { Role, ClassModel, Major, CompanyBranch } from "@/types";
-import { UserPlus, RefreshCw,  Save } from "lucide-react";
 import Checkbox from "@/components/ui/Checkbox";
 import Textarea from "@/components/ui/Textarea";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { userAccountSchema, UserAccountInput } from "@/schemas";
+import { ROLE_IDS } from "@/constants";
+import { Role, ClassModel, Major, CompanyBranch } from "@/types";
 import { useCreateUserMutation } from "@/hooks/mutations/system/usersMutations";
 import { useAssignableRolesQuery } from "@/hooks/queries/system/rolesPermissionsQueries";
 import { useClassesQuery } from '@/hooks/queries/school/classesQueries';
@@ -54,7 +53,6 @@ export default function CreateUserPage() {
   const [guardianLabel, setGuardianLabel] = useState("");
   const [roleError, setRoleError] = useState<string | null>(null);
 
-
   const {
     register,
     control,
@@ -76,7 +74,7 @@ export default function CreateUserPage() {
     },
   });
 
-  const { data: assignableRoles = [], isLoading: isLoadingRoles } = useAssignableRolesQuery(canCreate);
+  const { data: assignableRoles = [], isLoading: isLoadingRoles } = useAssignableRolesQuery();
   const { data: classesData, isLoading: isLoadingClasses } = useClassesQuery({ per_page: 50 });
   const { data: majorsData, isLoading: isLoadingMajors } = useMajorsQuery({ per_page: 50 });
 
@@ -461,11 +459,10 @@ export default function CreateUserPage() {
                   variant="teal-internity"
                   disabled={createUserMutation.isPending}
                   isLoading={createUserMutation.isPending}
-                  className="cursor-pointer"
-                >
-  <Save size={14} />
-  Tambah Akun
-</Button>
+                  className="cursor-pointer">
+                  <Save size={14} />
+                  Tambah Akun
+                </Button>
               </PermissionGate>
             </div>
           </form>

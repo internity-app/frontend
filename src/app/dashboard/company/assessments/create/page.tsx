@@ -16,7 +16,7 @@ import Textarea from "@/components/ui/Textarea";
 import Button from "@/components/ui/Button";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { useCompanyTemplateDetailQuery } from "@/hooks/queries/company/assessmentTemplatesQueries";
+import { useCompanyAssessmentTemplateDetailQuery } from "@/hooks/queries/company/assessmentTemplatesQueries";
 import { useCreateCompanyAssessmentMutation } from "@/hooks/mutations/company/assessmentsMutations";
 import {
   useCompanyAllocationOptionsFetcher,
@@ -56,7 +56,7 @@ export default function CreateCompanyAssessmentPage() {
   const placementId = useWatch({ control, name: "internship_placement_id" });
   const templateId = useWatch({ control, name: "company_assessment_template_id" });
 
-  const { data: selectedTemplate, isLoading: isLoadingTemplateDetail } = useCompanyTemplateDetailQuery(
+  const { data: selectedAssessmentTemplate, isLoading: isLoadingAssessmentTemplateDetail } = useCompanyAssessmentTemplateDetailQuery(
     templateId ? Number(templateId) : null,
     Boolean(templateId)
   );
@@ -69,15 +69,15 @@ export default function CreateCompanyAssessmentPage() {
       replace([]);
       return;
     }
-    if (selectedTemplate?.items) {
+    if (selectedAssessmentTemplate?.items) {
       replace(
-        selectedTemplate.items.map((item: { id: number }) => ({
+        selectedAssessmentTemplate.items.map((item: { id: number }) => ({
           template_item_id: item.id,
           score: 0,
         }))
       );
     }
-  }, [templateId, selectedTemplate, replace]);
+  }, [templateId, selectedAssessmentTemplate, replace]);
 
   const createAssessmentMutation = useCreateCompanyAssessmentMutation();
 
@@ -153,21 +153,21 @@ export default function CreateCompanyAssessmentPage() {
               <div className="space-y-4 pt-2">
                 <h3 className="text-base font-bold text-navy-internity border-b border-slate-200 pb-3 flex items-center justify-between">
                   <span>2. Pengisian Skor Kriteria Penilaian</span>
-                  {selectedTemplate && (
+                  {selectedAssessmentTemplate && (
                     <span className="text-xs font-normal text-slate-500">
-                      Template: <strong>{selectedTemplate.name}</strong>
+                      Template: <strong>{selectedAssessmentTemplate.name}</strong>
                     </span>
                   )}
                 </h3>
 
-                {isLoadingTemplateDetail ? (
+                {isLoadingAssessmentTemplateDetail ? (
                   <div className="flex items-center justify-center py-8 text-slate-500 text-sm">
                     <Loader2 className="animate-spin mr-2 h-5 w-5" /> Memuat kriteria aspek...
                   </div>
-                ) : fields.length > 0 && selectedTemplate?.items ? (
+                ) : fields.length > 0 && selectedAssessmentTemplate?.items ? (
                   <div className="space-y-3">
                     {fields.map((field, idx) => {
-                      const itemData = selectedTemplate.items?.[idx];
+                      const itemData = selectedAssessmentTemplate.items?.[idx];
                       const aspectName = itemData?.component_name || `Aspek #${idx + 1}`;
                       const weight = itemData?.weight || 0;
                       return (

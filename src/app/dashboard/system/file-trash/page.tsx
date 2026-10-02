@@ -59,7 +59,7 @@ export default function FileTrashPage() {
     return p;
   }, [pagination.currentPage, pagination.perPage, debouncedSearch, filterCategory]);
 
-  const { data: queryResult, isLoading, refetch } = useFileTrashQuery(queryParams, canRead);
+  const { data: queryResult, isLoading, refetch } = useFileTrashQuery(queryParams);
 
   useEffect(() => {
     if (queryResult?.meta) {

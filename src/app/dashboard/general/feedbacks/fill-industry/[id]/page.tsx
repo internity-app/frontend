@@ -26,9 +26,6 @@ export default function FillIndustryFeedbackDetailPage() {
   const feedbackId = Number(params.id);
   const { hasPermission, isLoading: authLoading } = useAuthStore();
 
-
-
-
   const canAccess = hasPermission("feedbacks:read");
 
   const {

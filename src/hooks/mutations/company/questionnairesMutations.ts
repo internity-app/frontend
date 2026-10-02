@@ -11,7 +11,7 @@ export function useCreateCompanyQuestionnaireMutation() {
 
   return useMutation<AxiosResponse<CompanyQuestionnaire>, AxiosError<ApiErrorResponse>, QuestionnairePayload>({
     mutationFn: async (payload: QuestionnairePayload) => {
-      return await questionnairesService.createQuestionnaire(payload);
+      return await questionnairesService.createCompanyQuestionnaire(payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companyQuestionnaires() });
@@ -28,7 +28,7 @@ export function useUpdateCompanyQuestionnaireMutation() {
 
   return useMutation<AxiosResponse<CompanyQuestionnaire>, AxiosError<ApiErrorResponse>, { id: number | string; payload: QuestionnairePayload }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: QuestionnairePayload }) => {
-      return await questionnairesService.updateQuestionnaire(id, payload);
+      return await questionnairesService.updateCompanyQuestionnaire(id, payload);
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companyQuestionnaires() });
@@ -46,7 +46,7 @@ export function useDeleteCompanyQuestionnaireMutation() {
 
   return useMutation<AxiosResponse<{ message?: string }>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
-      return await questionnairesService.deleteQuestionnaire(id);
+      return await questionnairesService.deleteCompanyQuestionnaire(id);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companyQuestionnaires() });

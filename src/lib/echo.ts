@@ -5,13 +5,13 @@ import { getAccessToken } from "./authToken";
 declare global {
   interface Window {
     Pusher: typeof Pusher;
-    Echo: Echo<"reverb">;
+    Echo: Echo<"pusher">;
   }
 }
 
-let echoInstance: Echo<"reverb"> | null = null;
+let echoInstance: Echo<"pusher"> | null = null;
 
-export function getEcho(): Echo<"reverb"> | null {
+export function getEcho(): Echo<"pusher"> | null {
   if (typeof window === "undefined") return null;
 
   if (echoInstance) {
@@ -21,12 +21,13 @@ export function getEcho(): Echo<"reverb"> | null {
   window.Pusher = Pusher;
 
   echoInstance = new Echo({
-    broadcaster: "reverb",
-    key: process.env.NEXT_PUBLIC_REVERB_APP_KEY || "",
-    wsHost: process.env.NEXT_PUBLIC_REVERB_HOST || window.location.hostname,
-    wsPort: process.env.NEXT_PUBLIC_REVERB_PORT ? Number(process.env.NEXT_PUBLIC_REVERB_PORT) : undefined,
-    wssPort: process.env.NEXT_PUBLIC_REVERB_PORT ? Number(process.env.NEXT_PUBLIC_REVERB_PORT) : undefined,
-    forceTLS: (process.env.NEXT_PUBLIC_REVERB_SCHEME || "http") === "https",
+    broadcaster: "pusher",
+    key: process.env.NEXT_PUBLIC_PUSHER_APP_KEY || "",
+    wsHost: process.env.NEXT_PUBLIC_PUSHER_HOST || window.location.hostname,
+    wsPort: process.env.NEXT_PUBLIC_PUSHER_PORT ? Number(process.env.NEXT_PUBLIC_PUSHER_PORT) : undefined,
+    wssPort: process.env.NEXT_PUBLIC_PUSHER_PORT ? Number(process.env.NEXT_PUBLIC_PUSHER_PORT) : undefined,
+    forceTLS: (process.env.NEXT_PUBLIC_PUSHER_SCHEME || "http") === "https",
+    cluster: process.env.NEXT_PUBLIC_PUSHER_APP_CLUSTER || "mt1",
     enabledTransports: ["ws", "wss"],
     authorizer: (channel: { name: string }) => {
       return {

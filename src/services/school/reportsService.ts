@@ -12,7 +12,7 @@ import {
 
 export const reportsService = {
   exportAssessmentsReport: async (params?: QueryParams) => {
-    return await api.get<Blob>("/v1/school/reports/assessments/export", { params, responseType: "blob" });
+    return await api.get<ExportResponse>("/v1/school/reports/assessments/export", { params });
   },
 
   exportStudentSummary: async (id: number | string) => {
@@ -48,7 +48,7 @@ export const reportsService = {
   },
 
   exportFeedbacksReport: async (params?: QueryParams) => {
-    return await api.get<Blob>("/v1/school/reports/feedbacks/export", { params, responseType: "blob" });
+    return await api.get<ExportResponse>("/v1/school/reports/feedbacks/export", { params });
   },
 
   getAdminSchoolFeedbackResponses: async (params?: QueryParams) => {
@@ -60,6 +60,6 @@ export const reportsService = {
   },
 
   exportPlacementsReport: async (params?: QueryParams) => {
-    return await api.get<Blob>("/v1/school/reports/placements/export", { params, responseType: "blob" });
+    return await api.get<ExportResponse>("/v1/school/reports/placements/export", { params });
   },
 };

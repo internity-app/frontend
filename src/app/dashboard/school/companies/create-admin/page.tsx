@@ -13,7 +13,7 @@ import Button from "@/components/ui/Button";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import { useCreateUserMutation } from "@/hooks/mutations/system/usersMutations";
 import { useAssignableRolesQuery } from "@/hooks/queries/system/rolesPermissionsQueries";
-import { useCompanyDetailQuery } from "@/hooks/queries/company/companiesQueries";
+import { useSchoolCompanyDetailQuery } from "@/hooks/queries/company/companiesQueries";
 import { useCompanyOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
 import { ROLE_IDS } from "@/constants";
 import { UserAccountInput } from "@/schemas";
@@ -60,7 +60,7 @@ function CreateCompanyAdminForm() {
   });
 
   const initialCompanyId = initialCompanyIdParam ? Number(initialCompanyIdParam) : null;
-  const { data: initialCompany } = useCompanyDetailQuery(initialCompanyId, Boolean(initialCompanyId));
+  const { data: initialCompany } = useSchoolCompanyDetailQuery(initialCompanyId, Boolean(initialCompanyId));
 
   const companyLabel = customCompanyLabel ?? (initialCompany?.name || "");
 

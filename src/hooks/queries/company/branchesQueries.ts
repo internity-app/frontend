@@ -1,4 +1,4 @@
-﻿import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { branchesService } from "@/services/company/branchesService";
 import { queryKeys } from "@/constants/queryKeys";
@@ -7,7 +7,7 @@ import { CompanyBranch, QueryParams } from "@/types";
 export function useCompanyBranchesQuery(params?: QueryParams, enabled: boolean = true) {
   return usePaginatedQuery<CompanyBranch>(
     queryKeys.branches(params),
-    () => branchesService.getBranches(params),
+    () => branchesService.getCompanyBranches(params),
     { enabled, placeholderData: (previousData) => previousData },
   );
 }
@@ -17,7 +17,7 @@ export function useCompanyBranchDetailQuery(id: number | string | null, enabled:
     queryKey: queryKeys.branchDetail(id || 0),
     queryFn: async () => {
       if (!id) return null;
-      const res = await branchesService.getBranchById(id);
+      const res = await branchesService.getCompanyBranchById(id);
       return res.data;
     },
     enabled: Boolean(id) && enabled,

@@ -3,7 +3,7 @@ import { assessmentsService } from "@/services/school/assessmentsService";
 import { queryKeys } from "@/constants/queryKeys";
 import { AxiosError, AxiosResponse } from "axios";
 import { SchoolAssessment, ApiErrorResponse, SchoolAssessmentPayload, QueryParams } from "@/types";
-import { handleSyncExport, handleAsyncExport } from "@/lib/export";
+import { handleAsyncExport } from "@/lib/export";
 import { reportsService } from "@/services/school/reportsService";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
@@ -46,9 +46,10 @@ export function useExportAssessmentsReportMutation() {
   return useMutation<void, AxiosError<ApiErrorResponse>, { params?: QueryParams; format: "excel" | "pdf" }>({
     mutationFn: async ({ params, format }) => {
       const fullParams = { ...params, format };
-      await handleSyncExport({
+      await handleAsyncExport({
         triggerExport: () => reportsService.exportAssessmentsReport(fullParams),
-        successMessage: `Berkas rekap nilai (${format.toUpperCase()}) berhasil diekspor.`,
+        successMessage: `Berkas rekap nilai (${format.toUpperCase()}) berhasil diekspor dan siap diunduh.`,
+        defaultFilename: format === "pdf" ? "rekap-nilai.pdf" : "rekap-nilai.xlsx",
       });
     },
     onError: (err) => {

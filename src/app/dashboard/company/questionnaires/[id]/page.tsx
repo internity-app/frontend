@@ -54,8 +54,6 @@ export default function QuestionnaireDetailPage() {
           icon={HelpCircle}
         />
 
-        {/* Summary Info Cards */}
-        
 
         {/* Questions List */}
         <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs space-y-4">

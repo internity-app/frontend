@@ -27,23 +27,7 @@ import { useMasterSignatureQuery } from "@/hooks/queries/global/settingsQueries"
 import { useChangePasswordMutation } from "@/hooks/mutations/global/authMutations";
 import { useUploadAvatarMutation, useUploadSignatureMutation, useDeleteSignatureMutation } from '@/hooks/mutations/global/settingsMutations';
 import { useUpdateUserProfileMutation as useUpdateProfileMutation } from '@/hooks/mutations/global/settingsMutations';
-import {
-  User as UserIcon,
-  Settings,
-  Lock,
-  Shield,
-  Camera,
-  RefreshCw,
-  Save,
-  Phone,
-  Mail,
-  UserCheck,
-  Building,
-  GraduationCap,
-  Briefcase,
-  Trash2,
-  PenTool,
-} from "lucide-react";
+import { User as UserIcon, Settings, Lock, Shield, Camera, RefreshCw, Save, Phone, Mail, UserCheck, Building, GraduationCap, Briefcase, Trash2, PenTool } from "lucide-react";
 
 export default function PengaturanPage() {
   const { user, refreshProfile } = useAuthStore();

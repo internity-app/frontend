@@ -385,7 +385,7 @@ export default function GradeDetailPage({ params }: { params: Promise<{ id: stri
               <iframe
                 src={downloadUrl}
                 title="Pratinjau Sertifikat"
-                className="w-full h-[600px] border-none bg-white"
+                className="w-full h-150 border-none bg-white"
               />
             </div>
           )}

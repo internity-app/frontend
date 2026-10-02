@@ -18,9 +18,9 @@ import { CompanyAssessmentTemplate, QueryParams, ApiErrorResponse } from "@/type
 import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useDebounce, useAlertModal } from "@/hooks";
-import { useCompanyTemplatesQuery } from "@/hooks/queries/company/assessmentTemplatesQueries";
+import { useCompanyAssessmentTemplatesQuery } from "@/hooks/queries/company/assessmentTemplatesQueries";
 import { useCompanyOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
-import { useDeleteCompanyTemplateMutation } from "@/hooks/mutations/company/assessmentTemplatesMutations";
+import { useDeleteCompanyAssessmentTemplateMutation } from "@/hooks/mutations/company/assessmentTemplatesMutations";
 
 export default function CompanyAssessmentTemplatesPage() {
   const { hasPermission, user } = useAuthStore();
@@ -51,8 +51,8 @@ export default function CompanyAssessmentTemplatesPage() {
     return p;
   }, [page, perPage, debouncedSearch, selectedCompanyId]);
 
-  const { data: templatesQueryResult, isLoading, error } = useCompanyTemplatesQuery(queryParams, canRead);
-  const deleteCompanyTemplateMutation = useDeleteCompanyTemplateMutation();
+  const { data: templatesQueryResult, isLoading, error } = useCompanyAssessmentTemplatesQuery(queryParams);
+  const deleteCompanyTemplateMutation = useDeleteCompanyAssessmentTemplateMutation();
 
   const templatesList = useMemo(() => templatesQueryResult?.data || [], [templatesQueryResult?.data]);
 

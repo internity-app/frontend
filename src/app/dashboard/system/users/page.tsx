@@ -1,27 +1,26 @@
 "use client";
 import dynamic from "next/dynamic";
 
+import { AxiosError } from "axios";
 import { useEffect, useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import { Users,  Save } from "lucide-react";
+import { useDebounce, usePagination, useAlertModal, useModalState } from "@/hooks";
+import { User, Role, QueryParams, ApiErrorResponse } from "@/types";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { useAuthStore } from "@/stores/useAuthStore";
-
-import { useRouter } from "next/navigation";
-import { useDebounce, usePagination, useAlertModal, useModalState } from "@/hooks";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import AlertModal from "@/components/ui/AlertModal";
 import SearchInput from "@/components/ui/SearchInput";
 import FilterContainer from "@/components/ui/FilterContainer";
-const UserDetailModal = dynamic(() => import("./_components/UserDetailModal"), { ssr: false });
 import { UsersTableComponent } from "./_components/UsersTableComponent";
-import { User, Role, QueryParams, ApiErrorResponse } from "@/types";
-import { AxiosError } from "axios";
 import { TablePagination } from "@/components/ui/Table";
-import { Users,  Save } from "lucide-react";
 import { useUsersQuery } from "@/hooks/queries/system/usersQueries";
 import { useAssignableRolesQuery } from "@/hooks/queries/system/rolesPermissionsQueries";
 import { useDeleteUserMutation } from "@/hooks/mutations/system/usersMutations";
+const UserDetailModal = dynamic(() => import("./_components/UserDetailModal"), { ssr: false });
 
 export default function UsersPage() {
   const { hasPermission } = useAuthStore();
@@ -49,7 +48,6 @@ export default function UsersPage() {
   const canUpdate = hasPermission("school-users:update") || hasPermission("companies:update") || hasPermission("rbac:create");
   const canDelete = hasPermission("school-users:delete") || hasPermission("rbac:delete");
   const canRead = canCreate || canUpdate || canDelete || hasPermission("school-users:read") || hasPermission("companies:read") || hasPermission("rbac:read");
-
 
   const queryParams = useMemo(() => {
     const p: QueryParams = { page: currentPage, per_page: perPage };
@@ -192,4 +190,3 @@ export default function UsersPage() {
     </PermissionGate>
   );
 }
-

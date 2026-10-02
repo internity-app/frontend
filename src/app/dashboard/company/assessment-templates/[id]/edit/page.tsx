@@ -6,8 +6,6 @@ import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyAssessmentTemplateSchema, CompanyAssessmentTemplateInput } from "@/schemas";
 import { useAuthStore } from "@/stores/useAuthStore";
-
-
 import Input from "@/components/ui/Input";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import Button from "@/components/ui/Button";
@@ -15,9 +13,9 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { CompanyAssessmentTemplate } from "@/types";
 import { Save, Plus, Trash2, Layers, Loader2 } from "lucide-react";
-import { useCompanyTemplateDetailQuery } from "@/hooks/queries/company/assessmentTemplatesQueries";
+import { useCompanyAssessmentTemplateDetailQuery } from "@/hooks/queries/company/assessmentTemplatesQueries";
 import { useCompanyOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
-import { useUpdateCompanyTemplateMutation } from "@/hooks/mutations/company/assessmentTemplatesMutations";
+import { useUpdateCompanyAssessmentTemplateMutation } from "@/hooks/mutations/company/assessmentTemplatesMutations";
 
 export default function EditCompanyAssessmentTemplatePage() {
   const { hasPermission, hasRoleType, isLoading: authLoading, user } = useAuthStore();
@@ -32,9 +30,9 @@ export default function EditCompanyAssessmentTemplatePage() {
   const canUpdate = hasPermission("company-assessment-templates:update");
 
   const [selectedCompanyLabelState, setSelectedCompanyLabel] = useState("");
-  const { data: templateDetail, isLoading: isTemplateLoading } = useCompanyTemplateDetailQuery(templateId, !authLoading && canUpdate);
-  const selectedCompanyLabel = selectedCompanyLabelState || (templateDetail?.company && typeof templateDetail.company === "object" && "name" in templateDetail.company ? String(templateDetail.company.name) : "");
-  const updateCompanyTemplateMutation = useUpdateCompanyTemplateMutation();
+  const { data: assessmentTemplateDetail, isLoading: isAssessmentTemplateLoading } = useCompanyAssessmentTemplateDetailQuery(templateId);
+  const selectedCompanyLabel = selectedCompanyLabelState || (assessmentTemplateDetail?.company && typeof assessmentTemplateDetail.company === "object" && "name" in assessmentTemplateDetail.company ? String(assessmentTemplateDetail.company.name) : "");
+  const updateCompanyAssessmentTemplateMutation = useUpdateCompanyAssessmentTemplateMutation();
 
   const {
     register,
@@ -62,8 +60,8 @@ export default function EditCompanyAssessmentTemplatePage() {
 
 
   useEffect(() => {
-    if (templateDetail) {
-      const template = templateDetail as CompanyAssessmentTemplate;
+    if (assessmentTemplateDetail) {
+      const template = assessmentTemplateDetail as CompanyAssessmentTemplate;
       setValue("name", template.name || "");
       const cId = template.company?.id ? template.company.id : 0;
       setValue("company_id", cId);
@@ -76,7 +74,7 @@ export default function EditCompanyAssessmentTemplatePage() {
         setValue("items", mapped, { shouldValidate: true });
       }
     }
-  }, [templateDetail, setValue]);
+  }, [assessmentTemplateDetail, setValue]);
 
   const fetchCompanyOptions = useCompanyOptionsFetcher();
 
@@ -95,14 +93,14 @@ export default function EditCompanyAssessmentTemplatePage() {
     };
 
     try {
-      await updateCompanyTemplateMutation.mutateAsync({ id: templateId, payload });
+      await updateCompanyAssessmentTemplateMutation.mutateAsync({ id: templateId, payload });
       router.push("/dashboard/company/assessment-templates");
     } catch {
       // Error handled by global interceptor
     }
   };
 
-  if (isTemplateLoading || authLoading) {
+  if (isAssessmentTemplateLoading || authLoading) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
         <div className="flex flex-col items-center justify-center gap-3 text-slate-500">
@@ -254,14 +252,14 @@ export default function EditCompanyAssessmentTemplatePage() {
               type="button"
               variant="outline"
               onClick={() => router.push("/dashboard/company/assessment-templates")}
-              disabled={updateCompanyTemplateMutation.isPending}
+              disabled={updateCompanyAssessmentTemplateMutation.isPending}
             >
               Batal
             </Button>
             <Button
               type="submit"
               variant="teal-internity"
-              isLoading={updateCompanyTemplateMutation.isPending}
+              isLoading={updateCompanyAssessmentTemplateMutation.isPending}
               disabled={totalWeight !== 100}
             >
                 <Save size={14} />

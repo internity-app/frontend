@@ -16,8 +16,8 @@ import { AxiosError } from "axios";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useAlertModal } from "@/hooks";
 import { TablePagination } from "@/components/ui/Table";
-import { useGeofencesQuery } from "@/hooks/queries/company/geofencesQueries";
-import { useDeleteGeofenceMutation } from "@/hooks/mutations/company/geofencesMutations";
+import { useCompanyGeofencesQuery } from "@/hooks/queries/company/geofencesQueries";
+import { useDeleteCompanyGeofenceMutation } from "@/hooks/mutations/company/geofencesMutations";
 import { useCompanyBranchDetailQuery } from "@/hooks/queries/company/branchesQueries";
 
 export default function GeofencesPage({ params }: { params: Promise<{ id: string }> }) {
@@ -59,12 +59,12 @@ export default function GeofencesPage({ params }: { params: Promise<{ id: string
 
   const { data: branchDetail } = useCompanyBranchDetailQuery(branchId, !authLoading);
   
-  const { data: geofencesQueryResult, isLoading: isGeofencesLoading, error } = useGeofencesQuery(
+  const { data: geofencesQueryResult, isLoading: isGeofencesLoading, error } = useCompanyGeofencesQuery(
     queryParams,
     !authLoading
   );
 
-  const deleteGeofenceMutation = useDeleteGeofenceMutation();
+  const deleteGeofenceMutation = useDeleteCompanyGeofenceMutation();
   const geofencesList = geofencesQueryResult?.data || [];
 
   useEffect(() => {

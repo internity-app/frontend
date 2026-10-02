@@ -7,7 +7,7 @@ import { ApiErrorResponse, InternshipPlacement, ImportBatchItem, QueryParams } f
 import { PlacementInput } from "@/schemas/school/placementSchema";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
-import { handleSyncExport } from "@/lib/export";
+import { handleAsyncExport, handleSyncExport } from "@/lib/export";
 
 export function useCreatePlacementMutation() {
   const queryClient = useQueryClient();
@@ -100,10 +100,10 @@ export function useExportPlacementsMutation() {
   return useMutation<void, AxiosError<ApiErrorResponse>, { params: QueryParams }>({
     mutationFn: async ({ params }) => {
       const format = params.format as "excel" | "pdf";
-      await handleSyncExport({
+      await handleAsyncExport({
         triggerExport: () => reportsService.exportPlacementsReport(params),
-        successMessage: `Data penempatan berhasil diekspor ke format ${format ? format.toUpperCase() : 'EXCEL'}.`,
-        action: format === "pdf" ? "preview" : "download",
+        successMessage: `Data penempatan berhasil diekspor ke format ${format ? format.toUpperCase() : 'EXCEL'} dan siap diunduh.`,
+        defaultFilename: format === "pdf" ? "data-penempatan.pdf" : "data-penempatan.xlsx",
       });
     },
     onError: (err) => {

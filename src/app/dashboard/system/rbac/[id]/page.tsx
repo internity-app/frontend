@@ -83,7 +83,6 @@ export default function RoleDetailPage() {
   const [moduleSearch, setModuleSearch] = useState("");
   const debouncedSearch = useDebounce(moduleSearch, 400);
 
-  const canRead = hasPermission("rbac:read");
   const canUpdate = hasPermission("rbac:update");
 
   const { data: roleData, isLoading: isRoleLoading } = useRoleDetailQuery(roleId);
@@ -177,7 +176,7 @@ export default function RoleDetailPage() {
   const roleTitleName = role?.name || `Peran #${roleId}`;
 
   return (
-    <PermissionGate canAccess={canRead} redirectTo="/dashboard/system/rbac">
+    <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/system/rbac">
       <div className="space-y-6 animate-in fade-in duration-200">
         <SubpageHeader
           title={`Hak Akses Peran: ${roleTitleName}`}
@@ -345,9 +344,9 @@ export default function RoleDetailPage() {
                 isLoading={updateRoleMutation.isPending}
                 className="cursor-pointer"
               >
-  <Save size={14} />
-  Simpan Perubahan
-</Button>
+                <Save size={14} />
+                Simpan Perubahan
+              </Button>
             </PermissionGate>
           </div>
         </div>

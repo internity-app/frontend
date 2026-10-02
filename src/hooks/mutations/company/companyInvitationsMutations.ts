@@ -6,7 +6,7 @@ import { ApiErrorResponse } from "@/types";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 
-export function useDispatchInvitationsMutation() {
+export function useDispatchSchoolCompanyInvitationsMutation() {
   const queryClient = useQueryClient();
   return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { invitationIds?: number[], schoolId?: string | number }>({
     mutationFn: (payload) => companyInvitationsService.dispatchInvitations(payload.invitationIds, payload.schoolId),
@@ -20,7 +20,7 @@ export function useDispatchInvitationsMutation() {
   });
 }
 
-export function useResendInvitationMutation() {
+export function useResendSchoolCompanyInvitationMutation() {
   const queryClient = useQueryClient();
   return useMutation<AxiosResponse<unknown>, AxiosError<ApiErrorResponse>, { id: number | string, schoolId?: string | number }>({
     mutationFn: ({ id, schoolId }) => companyInvitationsService.resendInvitation(id, schoolId),

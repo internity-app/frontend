@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { CheckCircle2, AlertTriangle, XCircle, Info, X } from "lucide-react";
 import { ToastType } from "@/lib/toast";
 
-export interface ToastProps {
+interface ToastProps {
   id?: string;
   isOpen: boolean;
   title: string;

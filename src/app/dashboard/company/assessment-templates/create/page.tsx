@@ -6,7 +6,6 @@ import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { companyAssessmentTemplateSchema, CompanyAssessmentTemplateInput } from "@/schemas";
 import { useAuthStore } from "@/stores/useAuthStore";
-
 import Input from "@/components/ui/Input";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import Button from "@/components/ui/Button";
@@ -14,13 +13,13 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
 import { Save, Plus, Trash2, Layers } from "lucide-react";
 import { useCompanyOptionsFetcher } from "@/hooks/queries/global/selectOptionsQueries";
-import { useCreateCompanyTemplateMutation } from "@/hooks/mutations/company/assessmentTemplatesMutations";
+import { useCreateCompanyAssessmentTemplateMutation } from "@/hooks/mutations/company/assessmentTemplatesMutations";
 
 export default function CreateCompanyAssessmentTemplatePage() {
   const { hasPermission, hasRoleType, user } = useAuthStore();
 
   const router = useRouter();
-  const createCompanyTemplateMutation = useCreateCompanyTemplateMutation();
+  const createCompanyAssessmentTemplateMutation = useCreateCompanyAssessmentTemplateMutation();
 
   const canCreate = hasPermission("company-assessment-templates:create");
 
@@ -74,7 +73,7 @@ export default function CreateCompanyAssessmentTemplatePage() {
     };
 
     try {
-      await createCompanyTemplateMutation.mutateAsync(payload);
+      await createCompanyAssessmentTemplateMutation.mutateAsync(payload);
       router.push("/dashboard/company/assessment-templates");
     } catch {
     }
@@ -221,14 +220,14 @@ export default function CreateCompanyAssessmentTemplatePage() {
               type="button"
               variant="outline"
               onClick={() => router.push("/dashboard/company/assessment-templates")}
-              disabled={createCompanyTemplateMutation.isPending}
+              disabled={createCompanyAssessmentTemplateMutation.isPending}
             >
               Batal
             </Button>
             <Button
               type="submit"
               variant="teal-internity"
-              isLoading={createCompanyTemplateMutation.isPending}
+              isLoading={createCompanyAssessmentTemplateMutation.isPending}
               disabled={totalWeight !== 100}
             >
                 <Save size={14} />

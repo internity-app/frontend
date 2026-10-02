@@ -92,7 +92,7 @@ export const TableCell = React.forwardRef<
 ));
 TableCell.displayName = "TableCell";
 
-export const TableCaption = React.forwardRef<
+const TableCaption = React.forwardRef<
   HTMLTableCaptionElement,
   React.HTMLAttributes<HTMLTableCaptionElement>
 >(({ className, ...props }, ref) => (

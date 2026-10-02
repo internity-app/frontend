@@ -1,10 +1,10 @@
-﻿import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { companiesService } from "@/services/company/companiesService";
 import { queryKeys } from "@/constants/queryKeys";
 import { Company, CompanySupervisor, QueryParams } from "@/types";
 
-export function useCompaniesQuery(params?: QueryParams) {
+export function useSchoolCompaniesQuery(params?: QueryParams) {
   return usePaginatedQuery<Company>(
     queryKeys.companies(params),
     () => companiesService.getSchoolCompanies(params),
@@ -12,7 +12,7 @@ export function useCompaniesQuery(params?: QueryParams) {
   );
 }
 
-export function useCompanyDetailQuery(id: number | string | null, enabled: boolean = true) {
+export function useSchoolCompanyDetailQuery(id: number | string | null, enabled: boolean = true) {
   return useQuery<Company | null>({
     queryKey: queryKeys.companyDetail(id || 0),
     queryFn: async () => {
@@ -24,7 +24,7 @@ export function useCompanyDetailQuery(id: number | string | null, enabled: boole
   });
 }
 
-export function useCompanySupervisorsQuery(companyId: number | string | null, params?: QueryParams, enabled: boolean = true) {
+export function useSchoolCompanySupervisorsQuery(companyId: number | string | null, params?: QueryParams, enabled: boolean = true) {
   return useQuery<CompanySupervisor[]>({
     queryKey: [...queryKeys.staffs(params), "company-supervisors", companyId || 0],
     queryFn: async () => {

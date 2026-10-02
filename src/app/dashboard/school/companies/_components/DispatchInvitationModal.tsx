@@ -6,7 +6,7 @@ import Button from "@/components/ui/Button";
 import { Send, Save } from "lucide-react";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useSchoolProfileQuery } from "@/hooks/queries/school/profileQueries";
-import { useDispatchInvitationsMutation } from "@/hooks/mutations/company/companyInvitationsMutations";
+import { useDispatchSchoolCompanyInvitationsMutation } from "@/hooks/mutations/company/companyInvitationsMutations";
 import { ROLE_IDS } from "@/constants/roles";
 
 interface DispatchInvitationModalProps {
@@ -16,7 +16,7 @@ interface DispatchInvitationModalProps {
 }
 
 export function DispatchInvitationModal({ isOpen, onClose, onSuccess }: DispatchInvitationModalProps) {
-  const dispatchMutation = useDispatchInvitationsMutation();
+  const dispatchMutation = useDispatchSchoolCompanyInvitationsMutation();
 
   const { hasRole } = useAuthStore();
   const isSuperAdmin = hasRole(ROLE_IDS.SUPER_ADMIN);

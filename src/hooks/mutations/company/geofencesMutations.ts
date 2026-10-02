@@ -7,10 +7,10 @@ import { GeofenceInput } from "@/schemas/company/companySchema";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 
-export function useCreateGeofenceMutation() {
+export function useCreateCompanyGeofenceMutation() {
   const queryClient = useQueryClient();
   return useMutation<AxiosResponse<Geofence>, AxiosError<ApiErrorResponse>, GeofenceInput>({
-    mutationFn: (data: GeofenceInput) => geofencesService.createGeofence(data),
+    mutationFn: (data: GeofenceInput) => geofencesService.createCompanyGeofence(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.geofences() });
       toast.success("Area pantauan berhasil dibuat");
@@ -21,10 +21,10 @@ export function useCreateGeofenceMutation() {
   });
 }
 
-export function useUpdateGeofenceMutation() {
+export function useUpdateCompanyGeofenceMutation() {
   const queryClient = useQueryClient();
   return useMutation<AxiosResponse<Geofence>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<GeofenceInput> }>({
-    mutationFn: ({ id, payload }) => geofencesService.updateGeofence(id, payload),
+    mutationFn: ({ id, payload }) => geofencesService.updateCompanyGeofence(id, payload),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.geofences() });
       queryClient.invalidateQueries({ queryKey: queryKeys.geofenceDetail(variables.id) });
@@ -36,10 +36,10 @@ export function useUpdateGeofenceMutation() {
   });
 }
 
-export function useDeleteGeofenceMutation() {
+export function useDeleteCompanyGeofenceMutation() {
   const queryClient = useQueryClient();
   return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
-    mutationFn: (id: number | string) => geofencesService.deleteGeofence(id),
+    mutationFn: (id: number | string) => geofencesService.deleteCompanyGeofence(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.geofences() });
       toast.success("Area pantauan berhasil dihapus");

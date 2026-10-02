@@ -133,7 +133,7 @@ export function useCompanyTemplateOptionsFetcher(defaultParams?: QueryParams) {
 
       const res = await queryClient.fetchQuery({
         queryKey: queryKeys.companyTemplates(params),
-        queryFn: () => assessmentTemplatesService.getCompanyTemplates(params),
+        queryFn: () => assessmentTemplatesService.getCompanyAssessmentTemplates(params),
         staleTime: 30000,
       });
 
@@ -166,7 +166,7 @@ export function useCompanyBranchOptionsFetcher(defaultParams?: QueryParams) {
 
       const res = await queryClient.fetchQuery({
         queryKey: queryKeys.branches(params),
-        queryFn: () => branchesService.getBranches(params),
+        queryFn: () => branchesService.getCompanyBranches(params),
         staleTime: 30000,
       });
 
@@ -199,7 +199,7 @@ export function useCompanyShiftOptionsFetcher(defaultParams?: QueryParams) {
 
       const res = await queryClient.fetchQuery({
         queryKey: queryKeys.shifts(params),
-        queryFn: () => workSchedulesService.getShifts(params),
+        queryFn: () => workSchedulesService.getCompanyShifts(params),
         staleTime: 30000,
       });
 
@@ -232,7 +232,7 @@ export function useCompanyAllocationOptionsFetcher(defaultParams?: QueryParams) 
 
       const res = await queryClient.fetchQuery({
         queryKey: queryKeys.allocations(params),
-        queryFn: () => allocationsService.getAllocations(params),
+        queryFn: () => allocationsService.getCompanyAllocations(params),
         staleTime: 30000,
       });
 

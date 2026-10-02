@@ -6,8 +6,6 @@ import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { schoolAssessmentTemplateSchema, SchoolAssessmentTemplateInput } from "@/schemas";
 import { useAuthStore } from "@/stores/useAuthStore";
-
-
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
@@ -30,7 +28,6 @@ export default function EditSchoolAssessmentTemplatePage() {
   const isKaprog = hasRole(ROLE_IDS.KAPROG);
 
   const canUpdate = hasPermission("school-assessment-templates:update");
-
 
   const { data: majorsQueryResult, isLoading: isMajorsLoading } = useMajorsQuery({ per_page: 50 }, canUpdate);
   const majorsList: Major[] = majorsQueryResult?.data || [];

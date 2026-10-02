@@ -26,8 +26,8 @@ import { AxiosError } from "axios";
 import { Company, QueryParams, ApiErrorResponse } from "@/types";
 import { DEFAULT_PAGE_SIZE } from "@/constants";
 import { usePagination, useModalState, useAlertModal } from "@/hooks";
-import { useCompaniesQuery } from "@/hooks/queries/company/companiesQueries";
-import { useDeleteCompanyMutation, useUpdateCompanyMutation } from "@/hooks/mutations/company/companiesMutations";
+import { useSchoolCompaniesQuery } from "@/hooks/queries/company/companiesQueries";
+import { useDeleteSchoolCompanyMutation, useUpdateSchoolCompanyMutation } from "@/hooks/mutations/company/companiesMutations";
 import { ROLE_IDS } from "@/constants/roles";
 
 export default function CompaniesPage() {
@@ -77,9 +77,9 @@ export default function CompaniesPage() {
     return p;
   }, [currentPage, perPage, debouncedSearch, filterStatus]);
 
-  const { data: companiesQueryResult, isLoading: isCompaniesLoading, error } = useCompaniesQuery(queryParams);
-  const deleteCompanyMutation = useDeleteCompanyMutation();
-  const updateCompanyMutation = useUpdateCompanyMutation();
+  const { data: companiesQueryResult, isLoading: isCompaniesLoading, error } = useSchoolCompaniesQuery(queryParams);
+  const deleteCompanyMutation = useDeleteSchoolCompanyMutation();
+  const updateCompanyMutation = useUpdateSchoolCompanyMutation();
 
   const companiesList = companiesQueryResult?.data || [];
 

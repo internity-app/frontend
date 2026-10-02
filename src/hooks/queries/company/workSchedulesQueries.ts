@@ -7,7 +7,7 @@ import { WorkSchedule, BranchOverride, QueryParams } from "@/types";
 export function useCompanyShiftsQuery(params?: QueryParams, enabled: boolean = true) {
   return usePaginatedQuery<WorkSchedule>(
     queryKeys.shifts(params),
-    () => workSchedulesService.getShifts(params),
+    () => workSchedulesService.getCompanyShifts(params),
     { enabled, placeholderData: (previousData) => previousData },
   );
 }
@@ -17,7 +17,7 @@ export function useCompanyShiftDetailQuery(id: number | string | null, enabled: 
     queryKey: queryKeys.shiftDetail(id || 0),
     queryFn: async () => {
       if (!id) return null;
-      const res = await workSchedulesService.getShiftsById(id);
+      const res = await workSchedulesService.getCompanyShiftById(id);
       return res.data || null;
     },
     enabled: Boolean(id) && enabled,
@@ -27,7 +27,7 @@ export function useCompanyShiftDetailQuery(id: number | string | null, enabled: 
 export function useCompanyBranchOverridesQuery(params?: QueryParams, enabled: boolean = true) {
   return usePaginatedQuery<BranchOverride>(
     queryKeys.schedules(params),
-    () => workSchedulesService.getBranchCalendarOverrides(params),
+    () => workSchedulesService.getCompanyBranchOverrides(params),
     { placeholderData: (previousData) => previousData, enabled },
   );
 }
@@ -37,7 +37,7 @@ export function useCompanyBranchOverrideDetailQuery(id: number | string | null, 
     queryKey: queryKeys.branchOverrideDetail(id || 0),
     queryFn: async () => {
       if (!id) return null;
-      const res = await workSchedulesService.getBranchCalendarOverrideById(id);
+      const res = await workSchedulesService.getCompanyBranchOverrideById(id);
       return res.data || null;
     },
     enabled: Boolean(id) && enabled,

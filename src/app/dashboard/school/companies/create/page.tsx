@@ -15,7 +15,7 @@ import SubpageHeader from "@/components/ui/SubpageHeader";
 import { Building2, Save } from "lucide-react";
 import PermissionGate from "@/components/auth/PermissionGate";
 
-import { useCreateCompanyMutation } from "@/hooks/mutations/company/companiesMutations";
+import { useCreateSchoolCompanyMutation } from "@/hooks/mutations/company/companiesMutations";
 
 export default function CreateCompanyPage() {
   const { hasPermission } = useAuthStore();
@@ -23,7 +23,7 @@ export default function CreateCompanyPage() {
   const router = useRouter();
 
   const canCreate = hasPermission("companies:create");
-  const createCompanyMutation = useCreateCompanyMutation();
+  const createCompanyMutation = useCreateSchoolCompanyMutation();
 
 
   const {

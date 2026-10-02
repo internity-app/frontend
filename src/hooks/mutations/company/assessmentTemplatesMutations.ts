@@ -6,12 +6,12 @@ import { AxiosError, AxiosResponse } from "axios";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 
-export function useCreateCompanyTemplateMutation() {
+export function useCreateCompanyAssessmentTemplateMutation() {
   const queryClient = useQueryClient();
 
   return useMutation<AxiosResponse<CompanyAssessmentTemplate>, AxiosError<ApiErrorResponse>, CompanyAssessmentTemplatePayload>({
     mutationFn: async (payload: CompanyAssessmentTemplatePayload) => {
-      return await assessmentTemplatesService.createCompanyTemplate(payload);
+      return await assessmentTemplatesService.createCompanyAssessmentTemplate(payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companyTemplates() });
@@ -23,12 +23,12 @@ export function useCreateCompanyTemplateMutation() {
   });
 }
 
-export function useUpdateCompanyTemplateMutation() {
+export function useUpdateCompanyAssessmentTemplateMutation() {
   const queryClient = useQueryClient();
 
   return useMutation<AxiosResponse<CompanyAssessmentTemplate>, AxiosError<ApiErrorResponse>, { id: number | string; payload: CompanyAssessmentTemplatePayload }>({
     mutationFn: async ({ id, payload }: { id: number | string; payload: CompanyAssessmentTemplatePayload }) => {
-      return await assessmentTemplatesService.updateCompanyTemplate(id, payload);
+      return await assessmentTemplatesService.updateCompanyAssessmentTemplate(id, payload);
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companyTemplates() });
@@ -41,12 +41,12 @@ export function useUpdateCompanyTemplateMutation() {
   });
 }
 
-export function useDeleteCompanyTemplateMutation() {
+export function useDeleteCompanyAssessmentTemplateMutation() {
   const queryClient = useQueryClient();
 
   return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
     mutationFn: async (id: number | string) => {
-      return await assessmentTemplatesService.deleteCompanyTemplate(id);
+      return await assessmentTemplatesService.deleteCompanyAssessmentTemplate(id);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.companyTemplates() });

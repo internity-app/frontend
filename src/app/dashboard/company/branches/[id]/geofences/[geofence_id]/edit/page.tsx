@@ -12,8 +12,8 @@ import Input from "@/components/ui/Input";
 import Checkbox from "@/components/ui/Checkbox";
 import { MapPin, Save } from "lucide-react";
 import { geofenceSchema, GeofenceInput } from "@/schemas";
-import { useUpdateGeofenceMutation } from "@/hooks/mutations/company/geofencesMutations";
-import { useGeofenceDetailQuery } from "@/hooks/queries/company/geofencesQueries";
+import { useUpdateCompanyGeofenceMutation } from "@/hooks/mutations/company/geofencesMutations";
+import { useCompanyGeofenceDetailQuery } from "@/hooks/queries/company/geofencesQueries";
 import { useCompanyBranchDetailQuery } from "@/hooks/queries/company/branchesQueries";
 import dynamic from "next/dynamic";
 
@@ -32,9 +32,9 @@ export default function EditGeofencePage({ params }: { params: Promise<{ id: str
   const canUpdate = hasPermission("geofences:update");
 
   const { data: branchDetail } = useCompanyBranchDetailQuery(branchId, !authLoading);
-  const { data: geofenceDetail, isLoading: isGeofenceLoading } = useGeofenceDetailQuery(geofenceId, !authLoading);
+  const { data: geofenceDetail, isLoading: isGeofenceLoading } = useCompanyGeofenceDetailQuery(geofenceId, !authLoading);
   
-  const updateMutation = useUpdateGeofenceMutation();
+  const updateMutation = useUpdateCompanyGeofenceMutation();
 
   const {
     register,

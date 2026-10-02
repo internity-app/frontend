@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useAcademicYearsQuery } from '@/hooks/queries/school/academicYearsQueries';
 import { useInternshipPeriodsQuery } from '@/hooks/queries/school/internshipPeriodsQueries';
-import { useCompanyAttendanceReportQuery } from '@/hooks/queries/school/reportsQueries';
+import { useCompanyAttendanceReportQuery } from '@/hooks/queries/company/reportsQueries';
 import { useAuthStore } from "@/stores/useAuthStore";
 import { ClipboardList, RefreshCw } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";

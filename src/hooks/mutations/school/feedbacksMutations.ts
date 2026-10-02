@@ -3,7 +3,7 @@ import { feedbacksService as schoolFeedbacksService } from "@/services/school/fe
 import { feedbacksService as companyFeedbacksService } from "@/services/company/feedbacksService";
 import { questionnairesFeedbacksService as studentFeedbacksService } from "@/services/student/questionnairesFeedbacksService";
 import { reportsService as schoolReportsService } from "@/services/school/reportsService";
-import { handleSyncExport } from "@/lib/export";
+import { handleAsyncExport } from "@/lib/export";
 
 import { AxiosResponse } from 'axios';
 import { ApiErrorResponse, Feedback, FeedbackPayload, FeedbackResponse, FeedbackResponsePayload, QueryParams } from '@/types';
@@ -125,10 +125,10 @@ export function useExportFeedbacksReportMutation() {
   return useMutation<void, AxiosError<ApiErrorResponse>, { params?: QueryParams; format: "excel" | "pdf" }>({
     mutationFn: async ({ params, format }) => {
       const fullParams = { ...params, format };
-      await handleSyncExport({
+      await handleAsyncExport({
         triggerExport: () => schoolReportsService.exportFeedbacksReport(fullParams),
         defaultFilename: format === "pdf" ? "rekap-feedback.pdf" : "rekap-feedback.xlsx",
-        successMessage: `Berkas rekap feedback (${format.toUpperCase()}) berhasil diunduh.`,
+        successMessage: `Berkas rekap feedback (${format.toUpperCase()}) berhasil diekspor dan siap diunduh.`,
       });
     },
     onError: (err) => {

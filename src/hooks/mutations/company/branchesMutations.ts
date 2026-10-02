@@ -10,7 +10,7 @@ import { getErrorMessage } from "@/lib/utils";
 export function useCreateCompanyBranchMutation() {
   const queryClient = useQueryClient();
   return useMutation<AxiosResponse<CompanyBranch>, AxiosError<ApiErrorResponse>, CompanyBranchInput>({
-    mutationFn: (data: CompanyBranchInput) => branchesService.createBranch(data),
+    mutationFn: (data: CompanyBranchInput) => branchesService.createCompanyBranch(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.branches() });
       toast.success("Cabang berhasil dibuat");
@@ -24,7 +24,7 @@ export function useCreateCompanyBranchMutation() {
 export function useUpdateCompanyBranchMutation() {
   const queryClient = useQueryClient();
   return useMutation<AxiosResponse<CompanyBranch>, AxiosError<ApiErrorResponse>, { id: number | string; payload: Partial<CompanyBranchInput> }>({
-    mutationFn: ({ id, payload }) => branchesService.updateBranch(id, payload),
+    mutationFn: ({ id, payload }) => branchesService.updateCompanyBranch(id, payload),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.branches() });
       queryClient.invalidateQueries({ queryKey: queryKeys.branchDetail(variables.id) });
@@ -39,7 +39,7 @@ export function useUpdateCompanyBranchMutation() {
 export function useDeleteCompanyBranchMutation() {
   const queryClient = useQueryClient();
   return useMutation<AxiosResponse<void>, AxiosError<ApiErrorResponse>, number | string>({
-    mutationFn: (id: number | string) => branchesService.deleteBranch(id),
+    mutationFn: (id: number | string) => branchesService.deleteCompanyBranch(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.branches() });
       toast.success("Cabang berhasil dihapus");

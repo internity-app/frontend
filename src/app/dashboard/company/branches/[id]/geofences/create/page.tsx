@@ -12,7 +12,7 @@ import Input from "@/components/ui/Input";
 import Checkbox from "@/components/ui/Checkbox";
 import { MapPin, Save } from "lucide-react";
 import { geofenceSchema, GeofenceInput } from "@/schemas";
-import { useCreateGeofenceMutation } from "@/hooks/mutations/company/geofencesMutations";
+import { useCreateCompanyGeofenceMutation } from "@/hooks/mutations/company/geofencesMutations";
 import { useCompanyBranchDetailQuery } from "@/hooks/queries/company/branchesQueries";
 import dynamic from "next/dynamic";
 
@@ -28,10 +28,9 @@ export default function CreateGeofencePage({ params }: { params: Promise<{ id: s
   const isSchoolManagement = hasRoleType("school") || !!queryCompanyId;
 
   const canCreate = hasPermission("geofences:create");
-
   const { data: branchDetail, isLoading: isBranchLoading } = useCompanyBranchDetailQuery(branchId, !authLoading);
   
-  const createMutation = useCreateGeofenceMutation();
+  const createMutation = useCreateCompanyGeofenceMutation();
 
   const {
     register,

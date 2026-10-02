@@ -3,21 +3,20 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
+import { Edit, RefreshCw, Save } from "lucide-react";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { userAccountSchema, UserAccountInput } from "@/schemas";
-import { useAuthStore } from "@/stores/useAuthStore";
-
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import AsyncSelect from "@/components/ui/AsyncSelect";
 import SubpageHeader from "@/components/ui/SubpageHeader";
 import PermissionGate from "@/components/auth/PermissionGate";
-import { ROLE_IDS } from "@/constants";
-import { User, Role, ClassModel, Major, CompanyBranch } from "@/types";
-import { Edit, RefreshCw, Save } from "lucide-react";
 import Checkbox from "@/components/ui/Checkbox";
 import Textarea from "@/components/ui/Textarea";
+import { ROLE_IDS } from "@/constants";
+import { User, Role, ClassModel, Major, CompanyBranch } from "@/types";
 import { useUpdateUserMutation } from "@/hooks/mutations/system/usersMutations";
 import { useUserDetailQuery } from "@/hooks/queries/system/usersQueries";
 import { useAssignableRolesQuery } from "@/hooks/queries/system/rolesPermissionsQueries";
@@ -81,7 +80,7 @@ export default function EditUserPage() {
   });
 
   const { data: userData, isLoading: isLoadingUser } = useUserDetailQuery(Number(userId));
-  const { data: assignableRoles = [], isLoading: isLoadingRoles } = useAssignableRolesQuery(canUpdate);
+  const { data: assignableRoles = [], isLoading: isLoadingRoles } = useAssignableRolesQuery();
   const { data: classesData, isLoading: isLoadingClasses } = useClassesQuery({ per_page: 50 });
   const { data: majorsData, isLoading: isLoadingMajors } = useMajorsQuery({ per_page: 50 });
 
@@ -548,9 +547,9 @@ export default function EditUserPage() {
                   isLoading={updateUserMutation.isPending}
                   className="cursor-pointer"
                 >
-  <Save size={14} />
-  Simpan Perubahan
-</Button>
+                  <Save size={14} />
+                  Simpan Perubahan
+                </Button>
               </PermissionGate>
             </div>
           </form>

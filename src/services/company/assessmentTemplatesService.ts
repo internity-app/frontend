@@ -2,19 +2,19 @@ import { QueryParams, PaginatedMeta, CompanyAssessmentTemplate, CompanyAssessmen
 import { api } from "@/lib/api";
 
 export const assessmentTemplatesService = {
-  getCompanyTemplates: async (params?: QueryParams) => {
+  getCompanyAssessmentTemplates: async (params?: QueryParams) => {
     return await api.get<{ data: CompanyAssessmentTemplate[]; meta?: PaginatedMeta }>("/v1/company/assessment-templates", { params });
   },
-  getCompanyTemplateById: async (id: number | string) => {
+  getCompanyAssessmentTemplateById: async (id: number | string) => {
     return await api.get<CompanyAssessmentTemplate>(`/v1/company/assessment-templates/${id}`);
   },
-  createCompanyTemplate: async (data: CompanyAssessmentTemplatePayload) => {
+  createCompanyAssessmentTemplate: async (data: CompanyAssessmentTemplatePayload) => {
     return await api.post<CompanyAssessmentTemplate>("/v1/company/assessment-templates", data);
   },
-  updateCompanyTemplate: async (id: number | string, data: CompanyAssessmentTemplatePayload) => {
+  updateCompanyAssessmentTemplate: async (id: number | string, data: CompanyAssessmentTemplatePayload) => {
     return await api.put<CompanyAssessmentTemplate>(`/v1/company/assessment-templates/${id}`, data);
   },
-  deleteCompanyTemplate: async (id: number | string) => {
+  deleteCompanyAssessmentTemplate: async (id: number | string) => {
     return await api.delete<void>(`/v1/company/assessment-templates/${id}`);
   },
 };

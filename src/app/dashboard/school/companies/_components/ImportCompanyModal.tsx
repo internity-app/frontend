@@ -8,7 +8,7 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
 import { ImportBatchItem } from "@/types";
-import { useDownloadCompanyTemplateMutation, useImportCompaniesMutation } from '@/hooks/mutations/company/companiesMutations';
+import { useDownloadSchoolCompanyTemplateMutation, useImportSchoolCompaniesMutation } from '@/hooks/mutations/company/companiesMutations';
 import { useImportStatusQuery } from "@/hooks/queries/system/importsQueries";
 import { useAuthStore } from "@/stores/useAuthStore";
 import Select from "@/components/ui/Select";
@@ -36,8 +36,8 @@ export function ImportCompanyModal({
   const isSuperAdmin = hasRole(ROLE_IDS.SUPER_ADMIN);
   const { data: schoolProfile } = useSchoolProfileQuery();
 
-  const downloadTemplateMutation = useDownloadCompanyTemplateMutation();
-  const importCompaniesMutation = useImportCompaniesMutation();
+  const downloadTemplateMutation = useDownloadSchoolCompanyTemplateMutation();
+  const importCompaniesMutation = useImportSchoolCompaniesMutation();
   const { data: polledBatch } = useImportStatusQuery(batchId, { school_id: isSuperAdmin ? schoolProfile?.id : undefined }, Boolean(batchId));
 
   const activeBatch = polledBatch || initialBatch;

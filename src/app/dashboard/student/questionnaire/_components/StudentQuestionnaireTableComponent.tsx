@@ -136,13 +136,15 @@ export default function StudentQuestionnaireTableComponent() {
                     ) : (
                       <Button
                         variant="outline"
-                        size="icon-sm"
+                        size="sm"
                         onClick={() =>
                           router.push(`/dashboard/student/questionnaire/${item.id}?type=${item.type}`)
                         }
                         title={item.type === "questionnaire" ? "Isi Kuesioner" : "Isi Feedback"}
+                        className="gap-1 "
                       >
                         <Edit2 size={13} className="text-amber-500" />
+                        Isi Sekarang
                       </Button>
                     )}
                   </TableCell>

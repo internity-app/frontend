@@ -136,22 +136,22 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
     subItems: [
       {
         name: "Persetujuan Izin",
-        href: "/dashboard/general/leaves",
+        href: "/dashboard/student/leaves",
         show: (isSA, _, checkPerm) => isSA || checkPerm("leaves:read"),
       },
       {
         name: "Validasi Kehadiran",
-        href: "/dashboard/general/attendances",
+        href: "/dashboard/student/attendances",
         show: (isSA, _, checkPerm) => isSA || checkPerm("attendances:read"),
       },
       {
         name: "Validasi Jurnal PKL",
-        href: "/dashboard/general/journals",
+        href: "/dashboard/student/daily-journals",
         show: (isSA, _, checkPerm) => isSA || checkPerm("daily-reports:read"),
       },
       {
         name: "Persetujuan Mingguan",
-        href: "/dashboard/general/weekly-reports",
+        href: "/dashboard/student/weekly-approvals",
         show: (isSA, _, checkPerm) => isSA || checkPerm("weekly-approvals:read"),
       }
     ]
@@ -183,7 +183,7 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
       },
       {
         name: "Catatan Pembinaan",
-        href: "/dashboard/general/follow-ups",
+        href: "/dashboard/school/follow-ups",
         show: (isSA, _, checkPerm, checkRoleType) => isSA || (checkPerm("follow-ups:read") && !!(checkRoleType && checkRoleType("school"))),
       },
     ]
@@ -220,17 +220,17 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
       },
       {
         name: "Isi Feedback Industri",
-        href: "/dashboard/general/feedbacks/fill-industry",
+        href: "/dashboard/company/fill-feedbacks",
         show: (isSA, checkRole, checkPerm) => isSA || ((checkRole("Pembimbing Perusahaan") || checkRole("Admin Perusahaan")) && checkPerm("feedbacks:read")),
       },
       {
         name: "Isi Feedback Pembimbing",
-        href: "/dashboard/general/feedbacks/fill-supervisor",
+        href: "/dashboard/school/fill-feedbacks",
         show: (isSA, checkRole, checkPerm) => isSA || (checkRole("Pembimbing Sekolah") && checkPerm("feedbacks:read")),
       },
       {
         name: "Feedback & Survei",
-        href: "/dashboard/general/feedbacks",
+        href: "/dashboard/school/feedbacks",
         show: (isSA, _, checkPerm, checkRoleType) => isSA || (checkPerm("feedbacks:create") && !!(checkRoleType && (checkRoleType("school") || checkRoleType("company")))),
       },
     ]
@@ -269,7 +269,7 @@ export const MANAGEMENT_MENUS: MenuItem[] = [
     subItems: [
       {
         name: "Kelola Pengumuman",
-        href: "/dashboard/general/announcements",
+        href: "/dashboard/school/announcements",
         show: (isSA, _, checkPerm) => isSA || checkPerm("announcements:create"),
       }
     ]
@@ -344,7 +344,7 @@ export const STUDENT_MENUS: MenuItem[] = [
   },
   {
     name: "Absensi Muka",
-    href: "/dashboard/student/attendance",
+    href: "/dashboard/student/attendances/view",
     icon: Activity,
     show: (_, __, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("student")) && checkPerm("attendances:read"),
   },
@@ -356,25 +356,25 @@ export const STUDENT_MENUS: MenuItem[] = [
   },
   {
     name: "Riwayat Absensi",
-    href: "/dashboard/general/attendances",
+    href: "/dashboard/student/attendances",
     icon: ClipboardList,
     show: (_, __, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("student")) && checkPerm("attendances:read"),
   },
   {
     name: "Pengajuan Izin",
-    href: "/dashboard/general/leaves",
+    href: "/dashboard/student/leaves",
     icon: FileText,
     show: (_, __, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("student")) && checkPerm("leaves:read"),
   },
   {
     name: "Jurnal Harian",
-    href: "/dashboard/general/journals",
+    href: "/dashboard/student/daily-journals",
     icon: BookOpen,
     show: (_, __, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("student")) && checkPerm("daily-reports:read"),
   },
   {
     name: "Laporan Mingguan",
-    href: "/dashboard/general/weekly-reports",
+    href: "/dashboard/student/weekly-approvals",
     icon: ClipboardList,
     show: (_, __, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("student")) && checkPerm("weekly-approvals:read"),
   },
@@ -386,7 +386,7 @@ export const STUDENT_MENUS: MenuItem[] = [
   },
   {
     name: "Nilai & Sertifikat",
-    href: "/dashboard/general/grades",
+    href: "/dashboard/student/certificates",
     icon: GraduationCap,
     show: (_, __, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("student")) && checkPerm("certificates:read"),
   },
@@ -411,7 +411,7 @@ export const GUARDIAN_MENUS: MenuItem[] = [
   },
   {
     name: "Pantau Kehadiran",
-    href: "/dashboard/general/attendances",
+    href: "/dashboard/student/attendances",
     icon: Activity,
     show: (_, __, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("guardian")) && checkPerm("attendances:read"),
   },
@@ -423,19 +423,19 @@ export const GUARDIAN_MENUS: MenuItem[] = [
   },
   {
     name: "Pantau Izin",
-    href: "/dashboard/general/leaves",
+    href: "/dashboard/student/leaves",
     icon: FileText,
     show: (_, __, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("guardian")) && checkPerm("leaves:read"),
   },
   {
     name: "Pantau Jurnal Harian",
-    href: "/dashboard/general/journals",
+    href: "/dashboard/student/daily-journals",
     icon: BookOpen,
     show: (_, __, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("guardian")) && checkPerm("daily-reports:read"),
   },
   {
     name: "Nilai & Sertifikat",
-    href: "/dashboard/general/grades",
+    href: "/dashboard/student/certificates",
     icon: GraduationCap,
     show: (_, __, checkPerm, checkRoleType) => !!(checkRoleType && checkRoleType("guardian")) && checkPerm("certificates:read"),
   },

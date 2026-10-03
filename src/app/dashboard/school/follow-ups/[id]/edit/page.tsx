@@ -1,0 +1,180 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { useRouter, useParams } from "next/navigation";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { followUpSchema, FollowUpInput } from "@/schemas";
+import { useAuthStore } from "@/stores/useAuthStore";
+
+import Button from "@/components/ui/Button";
+import Select from "@/components/ui/Select";
+import Textarea from "@/components/ui/Textarea";
+import SubpageHeader from "@/components/ui/SubpageHeader";
+import PermissionGate from "@/components/auth/PermissionGate";
+import { FileText, Loader2, Save } from "lucide-react";
+import { useFollowUpDetailQuery } from '@/hooks/queries/school/followUpsQueries';
+import { useUpdateFollowUpMutation } from '@/hooks/mutations/school/followUpsMutations';
+
+export default function EditFollowUpPage() {
+  const { isLoading: authLoading, hasPermission } = useAuthStore();
+  const router = useRouter();
+  const params = useParams();
+  const id = Number(params.id);
+
+
+
+
+  const canUpdate = hasPermission("follow-ups:update");
+  const canRead = hasPermission("follow-ups:read");
+
+  const [studentInfo, setStudentInfo] = useState("");
+
+  const { data: followUpDetail, isLoading: isDetailLoading } = useFollowUpDetailQuery(id, !authLoading && canRead);
+  const updateFollowUpMutation = useUpdateFollowUpMutation();
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    control,
+    formState: { errors },
+  } = useForm<FollowUpInput>({
+    resolver: zodResolver(followUpSchema),
+    defaultValues: {
+      internship_placement_id: "",
+      category: "Coaching",
+      content: "",
+      status: "Pending",
+    },
+  });
+
+  const watchedValues = useWatch({ control });
+  const category = watchedValues.category;
+  const status = watchedValues.status;
+
+  useEffect(() => {
+    if (followUpDetail) {
+      const data = followUpDetail;
+      setValue("internship_placement_id", String(data.internship_placement_id || "1"));
+      setValue("category", data.category);
+      setValue("content", data.content);
+      setValue("status", data.status as "Pending" | "Completed");
+
+      const studentName = data.student_name || "";
+      const className = data.class_name || "";
+      const companyName = data.company_name || "";
+      (async () => setStudentInfo([studentName, className, companyName].filter(Boolean).join(" — ")))();
+    }
+  }, [followUpDetail, setValue]);
+
+  const onSubmit = async (data: FollowUpInput) => {
+    try {
+      await updateFollowUpMutation.mutateAsync({
+        id,
+        payload: {
+          category: data.category,
+          content: data.content.trim(),
+          status: data.status,
+        },
+      });
+      router.push("/dashboard/school/follow-ups");
+    } finally {}
+  };
+
+  if (isDetailLoading || authLoading) {
+    return (
+      <div className="flex h-[50vh] flex-col items-center justify-center text-slate-500 gap-2">
+        <Loader2 size={24} className="animate-spin text-slate-500" />
+        <span className="text-xs font-medium">Memuat data catatan pembinaan...</span>
+      </div>
+    );
+  }
+
+  return (
+    <PermissionGate canAccess={canUpdate} redirectTo="/dashboard/school/follow-ups">
+      <div className="space-y-6 animate-in fade-in duration-200 w-full">
+        <SubpageHeader
+          title="Edit Catatan Pembinaan"
+          subtitle="Perbarui data catatan kasus, evaluasi, atau perihal tindak lanjut bimbingan."
+          backUrl="/dashboard/school/follow-ups"
+          icon={FileText}
+        />
+
+        <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-xs space-y-5">
+            <h2 className="text-sm font-bold text-navy-internity uppercase tracking-wider border-b border-slate-200 pb-3">
+              Informasi Penempatan & Pembinaan
+            </h2>
+
+            {studentInfo && (
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-navy-internity">
+                Data Penempatan: {studentInfo}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label className="block text-sm font-semibold text-navy-internity">
+                  Kategori Pembinaan <span className="text-red-600">*</span>
+                </label>
+                <Select
+                  value={category}
+                  onChange={(e) => setValue("category", e.target.value as FollowUpInput["category"], { shouldValidate: true })}
+                  error={errors.category?.message}
+                  options={[
+                    { value: "Coaching", label: "Pembinaan / Konseling" },
+                    { value: "Recommendation", label: "Rekomendasi Solusi" },
+                    { value: "Evaluation", label: "Evaluasi Lapangan" },
+                    { value: "Note", label: "Catatan Biasa" },
+                  ]}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-sm font-semibold text-navy-internity">
+                  Status Pembinaan <span className="text-red-600">*</span>
+                </label>
+                <Select
+                  value={status}
+                  onChange={(e) => setValue("status", e.target.value as FollowUpInput["status"], { shouldValidate: true })}
+                  error={errors.status?.message}
+                  options={[
+                    { value: "Pending", label: "Menunggu Follow-up" },
+                    { value: "Completed", label: "Selesai / Tuntas" },
+                  ]}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-navy-internity">
+                Rincian Catatan / Evaluasi <span className="text-red-600">*</span>
+              </label>
+              <Textarea
+                rows={5}
+                placeholder="Tuliskan detail temuan kasus, hasil konseling, atau catatan tindak lanjut..."
+                {...register("content")}
+                error={errors.content?.message}
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => router.push("/dashboard/school/follow-ups")}
+              disabled={updateFollowUpMutation.isPending}
+            >
+              Batal
+            </Button>
+            <Button type="submit" variant="teal-internity" isLoading={updateFollowUpMutation.isPending}>
+                  <Save size={14} /> Simpan Perubahan
+                </Button>
+          </div>
+        </form>
+      </div>
+    </PermissionGate>
+  );
+}

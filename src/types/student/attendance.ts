@@ -67,6 +67,7 @@ export interface CheckOutPayload {
 export interface VerifyAttendancePayload {
   verification_status: "Approved" | "Rejected" | "Pending";
   notes?: string;
+  is_overtime?: boolean;
 }
 
 export interface ForceCheckoutPayload {

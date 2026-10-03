@@ -3,8 +3,7 @@ import { reportsService } from "@/services/school/reportsService";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/queryKeys";
-import { AssessmentReport, AttendanceReport, FeedbackReport, InternshipPlacement, JournalReport, QueryParams } from '@/types';
-import { placementsService } from '@/services';
+import { AssessmentReport, AttendanceReport, FeedbackReport, JournalReport, QueryParams } from '@/types';
 
 
 export function useFeedbackReportsQuery(schoolFeedbackId: number | string, enabled = true) {
@@ -33,9 +32,9 @@ export function useAssessmentReportQuery(
 }
 
 export function useGradeSummaryQuery(params?: QueryParams, enabled = true) {
-  return usePaginatedQuery<InternshipPlacement>(
+  return usePaginatedQuery<AssessmentReport>(
     queryKeys.gradeSummary(params),
-    () => placementsService.getPlacements(params),
+    () => reportsService.getAssessmentReports(params),
     { enabled, placeholderData: (previousData) => previousData },
   );
 }

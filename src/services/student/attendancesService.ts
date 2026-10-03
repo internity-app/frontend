@@ -16,6 +16,10 @@ export const attendancesService = {
     return await api.get<PaginatedResponse<AttendanceRecord>>("/v1/student/attendance", { params });
   },
 
+  getAttendanceById: async (id: number | string) => {
+    return await api.get<AttendanceRecord>(`/v1/student/attendance/${id}`);
+  },
+
   checkIn: async (data: FormData | CheckInPayload) => {
     return await api.post<AttendanceRecord>("/v1/student/attendance/check-in", data, {
       headers: { "Content-Type": "multipart/form-data" },

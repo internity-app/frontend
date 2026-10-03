@@ -19,6 +19,10 @@ export const reportsService = {
     return await api.get<ExportResponse>(`/v1/school/reports/students/${id}`);
   },
 
+  getAssessmentReports: async (params?: QueryParams) => {
+    return await api.get<PaginatedResponse<AssessmentReport>>("/v1/school/reports/assessments", { params });
+  },
+
   getAssessmentReport: async (internshipPlacementId: number | string) => {
     return await api.get<AssessmentReport>("/v1/school/reports/assessments", {
       params: { internship_placement_id: internshipPlacementId },

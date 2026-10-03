@@ -703,15 +703,15 @@ function StudentAnalyticsPanel({ data }: { data: StudentDashboardData | Guardian
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Link href="/dashboard/student/attendance" className="bg-teal-internity hover:bg-teal-hover-internity text-white rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm">
+        <Link href="/dashboard/student/attendances/view" className="bg-teal-internity hover:bg-teal-hover-internity text-white rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm">
           <Camera size={24} />
           <span className="font-semibold text-sm">Absen Hari Ini</span>
         </Link>
-        <Link href="/dashboard/general/attendances" className="bg-white border border-slate-200 hover:bg-slate-50 rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy-internity">
+        <Link href="/dashboard/student/attendances" className="bg-white border border-slate-200 hover:bg-slate-50 rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy-internity">
           <IconClipboardList size={24} className="text-teal-internity" />
           <span className="font-semibold text-sm">Riwayat Absen</span>
         </Link>
-        <Link href="/dashboard/general/journals/create" className="bg-white border border-slate-200 hover:bg-slate-50 rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy-internity">
+        <Link href="/dashboard/student/daily-journals/create" className="bg-white border border-slate-200 hover:bg-slate-50 rounded-lg p-4 flex flex-col items-center justify-center gap-2 transition-colors shadow-sm text-navy-internity">
           <PenTool size={24} className="text-teal-internity" />
           <span className="font-semibold text-sm">Tulis Jurnal Sekarang</span>
         </Link>

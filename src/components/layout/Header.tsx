@@ -121,19 +121,19 @@ export default function Header({ onMenuToggle }: HeaderProps) {
 
     switch (notif.type) {
       case "WeeklyApproval":
-        router.push("/dashboard/general/weekly-reports");
+        router.push("/dashboard/student/weekly-approvals");
         break;
       case "DailyReportReminder":
-        router.push("/dashboard/general/journals");
+        router.push("/dashboard/student/daily-journals");
         break;
       case "Attendance":
-        router.push(hasRoleType("student") ? "/dashboard/student/attendance" : "/dashboard/general/attendances");
+        router.push(hasRoleType("student") ? "/dashboard/student/attendances/view" : "/dashboard/student/attendances");
         break;
       case "AttendanceReminder":
-        router.push("/dashboard/student/attendance");
+        router.push("/dashboard/student/attendances/view");
         break;
       case "Announcement":
-        router.push("/dashboard/general/announcements/view");
+        router.push("/dashboard/school/announcements/view");
         break;
       case "Chat":
         router.push("/dashboard/general/chats");
@@ -327,7 +327,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
                     recentAnnouncements.map((item: Announcement) => (
                       <Link
                         key={item.id}
-                        href="/dashboard/general/announcements/view"
+                        href="/dashboard/school/announcements/view"
                         onClick={() => setAnnouncementsOpen(false)}
                         className="block p-2.5 rounded-lg border border-slate-200 hover:border-slate-200 hover:bg-slate-50 transition space-y-1 group cursor-pointer"
                       >
@@ -357,7 +357,7 @@ export default function Header({ onMenuToggle }: HeaderProps) {
 
                 <div className="pt-2 border-t border-slate-200">
                   <Link
-                    href="/dashboard/general/announcements/view"
+                    href="/dashboard/school/announcements/view"
                     onClick={() => setAnnouncementsOpen(false)}
                     className="flex w-full items-center justify-center gap-2 rounded-lg bg-navy-internity px-4 py-2.5 text-xs font-bold text-white hover:bg-navy-internity/90 transition cursor-pointer"
                   >

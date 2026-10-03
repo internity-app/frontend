@@ -3,7 +3,7 @@ import { placementsService } from "@/services/school/placementsService";
 import { reportsService } from '@/services/school/reportsService';
 import { queryKeys } from "@/constants/queryKeys";
 import { AxiosResponse, AxiosError } from "axios";
-import { ApiErrorResponse, InternshipPlacement, ImportBatchItem, QueryParams } from "@/types";
+import { ApiErrorResponse, InternshipPlacement, ImportBatchItem, QueryParams, ApiEnvelope } from "@/types";
 import { PlacementInput } from "@/schemas/school/placementSchema";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
@@ -81,6 +81,19 @@ export function useFinalizeGraduationMutation() {
   });
 }
 
+export function useBatchFinalizeGraduationMutation() {
+  const queryClient = useQueryClient();
+  return useMutation<AxiosResponse<ApiEnvelope>, AxiosError<ApiErrorResponse>, { placement_ids: (number | string)[], exclude_placement_ids?: (number | string)[] }>({
+    mutationFn: (data) => placementsService.batchFinalizeGraduation(data),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.placements() });
+      toast.success(res.data?.message || "Kelulusan siswa berhasil difinalisasi secara massal");
+    },
+    onError: (err) => {
+      toast.error(getErrorMessage(err));
+    }
+  });
+}
 
 export function useDownloadPlacementTemplateMutation() {
   return useMutation<void, AxiosError<ApiErrorResponse>, void>({

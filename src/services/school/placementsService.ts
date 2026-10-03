@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { PaginatedResponse, QueryParams, InternshipPlacement, Company, ImportBatchItem } from "@/types";
+import { PaginatedResponse, QueryParams, InternshipPlacement, Company, ImportBatchItem, ApiEnvelope } from "@/types";
 import { PlacementInput } from "@/schemas/school/placementSchema";
 
 export const placementsService = {
@@ -33,6 +33,7 @@ export const placementsService = {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },
+  
   getRecommendedCompanies: async (params?: QueryParams) => {
     return await api.get<PaginatedResponse<Company>>("/v1/school/placements/recommended-companies", { params });
   },
@@ -43,6 +44,10 @@ export const placementsService = {
 
   finalizeGraduation: async (id: number | string) => {
     return await api.post<InternshipPlacement>(`/v1/school/placements/${id}/finalize`);
+  },
+
+  batchFinalizeGraduation: async (data: { placement_ids: (number | string)[]; exclude_placement_ids?: (number | string)[] }) => {
+    return await api.post<ApiEnvelope>("/v1/school/placements/batch-finalize", data);
   },
 
 };

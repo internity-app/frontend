@@ -8,6 +8,7 @@ import { Loader2, Building2, MailCheck, CalendarClock, Users, TriangleAlert } fr
 import { Button } from '@/components/ui/button'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { useVerifyCompanyInvitationQuery } from '@/hooks/Authentication/companyActivation.queries'
 import { useActivateCompanyMutation } from '@/hooks/Authentication/companyActivation.mutations'
 import type { ActivateCompanyPayload } from '@/types/Authentication/companyActivation'
@@ -188,7 +189,7 @@ const inputClass = 'rounded-full h-12 px-5 bg-white border-slate-200 focus-visib
               <FormItem>
                 <FormLabel>Password</FormLabel>
                 <FormControl>
-                  <Input v-bind="componentField" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" :disabled="isPending" :class="inputClass" />
+                  <PasswordInput v-bind="componentField" autocomplete="new-password" placeholder="Minimal 8 karakter":disabled="isPending" :class="inputClass" />
                 </FormControl>
                 <FormMessage class="ml-4" />
               </FormItem>
@@ -198,7 +199,7 @@ const inputClass = 'rounded-full h-12 px-5 bg-white border-slate-200 focus-visib
               <FormItem>
                 <FormLabel>Konfirmasi Password</FormLabel>
                 <FormControl>
-                  <Input v-bind="componentField" type="password" autocomplete="new-password" placeholder="Ulangi password" :disabled="isPending" :class="inputClass" />
+                  <PasswordInput v-bind="componentField" autocomplete="new-password" placeholder="Ulangi password":disabled="isPending" :class="inputClass" />
                 </FormControl>
                 <FormMessage class="ml-4" />
               </FormItem>

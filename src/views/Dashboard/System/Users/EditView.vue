@@ -4,6 +4,7 @@ import { useRouter, useRoute } from 'vue-router';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from '@/components/ui/select';
@@ -311,7 +312,7 @@ const onSubmit = form.handleSubmit((values) => {
                 <FormItem class="space-y-2 md:col-span-2">
                   <FormLabel>Kata Sandi (Opsional)</FormLabel>
                   <FormControl>
-                    <Input v-bind="componentField" type="password" placeholder="Kosongkan jika tidak ingin mengubah sandi" />
+                    <PasswordInput v-bind="componentField" placeholder="Kosongkan jika tidak ingin mengubah sandi" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

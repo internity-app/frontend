@@ -7,6 +7,7 @@ import * as z from 'zod';
 import { useAuthStore } from '@/stores/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useBranchesQuery, useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
@@ -190,7 +191,7 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
           <FormItem>
             <FormLabel>Password</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" type="password" class="w-full" autocomplete="new-password" placeholder="Minimal 8 karakter" />
+              <PasswordInput v-bind="componentField" class="w-full" autocomplete="new-password" placeholder="Minimal 8 karakter" />
             </FormControl>
             <FormDescription v-if="isEdit">Kosongkan jika tidak ingin mengubah password.</FormDescription>
             <FormMessage />

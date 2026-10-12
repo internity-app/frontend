@@ -12,6 +12,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { useLoginMutation, useGoogleLoginMutation } from '@/hooks/Authentication/auth.mutations'
 import type { LoginPayload } from '@/types/Authentication/Auth'
 import type { CallbackTypes } from 'vue3-google-login'
@@ -124,7 +125,7 @@ const onSubmit = form.handleSubmit(async (values) => {
           <FormField v-slot="{ componentField }" name="password">
             <FormItem>
               <FormControl>
-                <Input type="password" placeholder="Password" v-bind="componentField" :disabled="isLoading" class="rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm" />
+                <PasswordInput placeholder="Password"v-bind="componentField" :disabled="isLoading" class="rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm" />
               </FormControl>
               <FormMessage class="ml-4" />
             </FormItem>

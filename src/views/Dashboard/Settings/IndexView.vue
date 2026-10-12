@@ -6,6 +6,7 @@ import { useUpdateProfileMutation, useChangePasswordMutation, useUploadSignature
 import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
 import { Settings, Lock, Shield, Save, Phone, Mail, UserCheck, Trash2, PenTool, RefreshCw } from 'lucide-vue-next';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -248,17 +249,17 @@ const roleName = computed(() => {
             <form @submit.prevent="onPasswordSubmit" class="space-y-4">
               <div class="space-y-2">
                 <label class="text-sm font-medium leading-none">Kata Sandi Saat Ini</label>
-                <Input v-model="passwordForm.current_password" type="password" required placeholder="Masukkan kata sandi lama Anda" />
+                <PasswordInput v-model="passwordForm.current_password" required placeholder="Masukkan kata sandi lama Anda" />
               </div>
 
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div class="space-y-2">
                   <label class="text-sm font-medium leading-none">Kata Sandi Baru</label>
-                  <Input v-model="passwordForm.password" type="password" required placeholder="Minimal 8 karakter" />
+                  <PasswordInput v-model="passwordForm.password" required placeholder="Minimal 8 karakter" />
                 </div>
                 <div class="space-y-2">
                   <label class="text-sm font-medium leading-none">Konfirmasi Kata Sandi Baru</label>
-                  <Input v-model="passwordForm.password_confirmation" type="password" required placeholder="Ulangi kata sandi baru" />
+                  <PasswordInput v-model="passwordForm.password_confirmation" required placeholder="Ulangi kata sandi baru" />
                 </div>
               </div>
 

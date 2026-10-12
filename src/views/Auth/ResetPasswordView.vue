@@ -14,6 +14,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { useForgotPasswordMutation, useResetPasswordMutation, useVerifyOtpMutation } from '@/hooks/Authentication/auth.mutations'
 import type { ResetPasswordPayload, VerifyOtpPayload } from '@/types/Authentication/Auth'
 import type { AxiosError } from 'axios'
@@ -177,7 +178,7 @@ const onSubmit = form.handleSubmit(async (values) => {
           <FormField v-slot="{ componentField }" name="password">
             <FormItem>
               <FormControl>
-                <Input type="password" placeholder="New Password" v-bind="componentField" :disabled="isLoading" class="rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm" />
+                <PasswordInput placeholder="New Password"v-bind="componentField" :disabled="isLoading" class="rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm" />
               </FormControl>
               <FormMessage class="ml-4" />
             </FormItem>
@@ -186,7 +187,7 @@ const onSubmit = form.handleSubmit(async (values) => {
           <FormField v-slot="{ componentField }" name="confirmPassword">
             <FormItem>
               <FormControl>
-                <Input type="password" placeholder="Confirm Password" v-bind="componentField" :disabled="isLoading" class="rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm" />
+                <PasswordInput placeholder="Confirm Password"v-bind="componentField" :disabled="isLoading" class="rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm" />
               </FormControl>
               <FormMessage class="ml-4" />
             </FormItem>

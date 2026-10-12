@@ -7,6 +7,7 @@ import * as z from 'zod';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import {
   FormControl,
   FormField,
@@ -142,7 +143,7 @@ const onSubmit = handleSubmit((formValues) => {
           <FormItem>
             <FormLabel>Kata Sandi Baru (Opsional)</FormLabel>
             <FormControl>
-              <Input type="password" placeholder="Kosongkan jika tidak diubah..." v-bind="componentField" />
+              <PasswordInput placeholder="Kosongkan jika tidak diubah..."v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>

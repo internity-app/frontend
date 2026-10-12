@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from '@/components/ui/select';
@@ -224,7 +225,7 @@ const onSubmit = form.handleSubmit((values) => {
                 <FormItem class="space-y-2 md:col-span-2">
                   <FormLabel>Kata Sandi <span class="text-red-500">*</span></FormLabel>
                   <FormControl>
-                    <Input v-bind="field" type="password" placeholder="Minimal 8 karakter" />
+                    <PasswordInput v-bind="field" placeholder="Minimal 8 karakter" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

@@ -24,8 +24,10 @@ const props = defineProps<{
   initial?: Questionnaire | null;
   isPending: boolean;
   submitLabel: string;
-  // Backend menolak perubahan pertanyaan bila kuesioner sudah memiliki respon (QuestionnaireService::updateQuestionnaire),
-  // sehingga pada mode edit pertanyaan hanya dikirim jika benar-benar berubah.
+  /**
+   * Backend menolak perubahan pertanyaan bila kuesioner sudah memiliki respon,
+   * sehingga pada mode edit pertanyaan hanya dikirim jika benar-benar berubah.
+   */
   omitUnchangedQuestions?: boolean;
 }>();
 
@@ -37,7 +39,6 @@ const router = useRouter();
 const authStore = useAuthStore();
 
 const isEdit = computed(() => !!props.initial);
-// StoreQuestionnaireRequest: company_id wajib kecuali akun perusahaan (backend mengambilnya dari akun)
 const needsCompanyField = computed(() => !isEdit.value && !authStore.isCompanyUser);
 const canListCompanies = computed(() => needsCompanyField.value && authStore.hasPermission('companies:read'));
 const { data: companiesData } = useCompanyOptionsQuery(canListCompanies);
@@ -56,7 +57,6 @@ const questionSchema = z
   .object({
     question_text: z.string({ required_error: 'Teks pertanyaan wajib diisi' }).trim().min(1, 'Teks pertanyaan wajib diisi'),
     type: z.enum(['Essay', 'Options', 'Scale'], { required_error: 'Tipe wajib dipilih', invalid_type_error: 'Tipe tidak valid' }),
-    // Hanya dipakai untuk tipe Options
     options: z.array(z.string()),
     is_required: z.boolean(),
   })
@@ -71,7 +71,6 @@ const questionSchema = z
     }
   });
 
-// Mengikuti StoreQuestionnaireRequest / UpdateQuestionnaireRequest: pertanyaan opsional di backend
 const schema = toTypedSchema(
   z
     .object({
@@ -154,7 +153,10 @@ const onSubmit = handleSubmit((formValues) => {
   if (questions.length > 0 && !(props.omitUnchangedQuestions && unchanged)) {
     payload.questions = questions;
   } else if (questions.length === 0 && initialQuestions !== null && initialQuestions.length > 0) {
-    // Pertanyaan dikosongkan saat edit: kirim [] agar backend benar-benar menghapusnya (tanpa ini dianggap tidak diubah)
+    /**
+     * Saat pertanyaan dikosongkan di mode edit, [] harus dikirim agar backend menghapusnya;
+     * tanpa field ini backend menganggap pertanyaan tidak diubah.
+     */
     payload.questions = [];
   }
 
@@ -162,7 +164,6 @@ const onSubmit = handleSubmit((formValues) => {
 });
 
 const handleTypeChange = (index: number, value: unknown) => {
-  // Path dinamis array tidak dapat dipetakan tipe vee-validate secara statis
   setFieldValue(`questions[${index}].type` as never, String(value) as QuestionnaireQuestionType as never);
 };
 

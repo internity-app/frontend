@@ -7,6 +7,7 @@ import * as z from 'zod';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import {
   FormControl,
@@ -25,15 +26,12 @@ const route = useRoute();
 const authStore = useAuthStore();
 const assessmentId = computed(() => Number(route.params.id));
 
-// Update memakai SubmitSchoolAssessmentRequest (authorize create) + cek update di controller,
-// dan submitSchoolAssessment() hanya menerima pembimbing sekolah
 const canSubmit = computed(() =>
   authStore.hasPermission('sidang-assessments:create') &&
   authStore.hasPermission('sidang-assessments:update') &&
   authStore.isSchoolSupervisor
 );
 
-// Backend update memakai SubmitSchoolAssessmentRequest: notes max 1000, scores.*.score 0-100 (catatan per komponen tidak disimpan)
 const optionalText = (max: number, label: string) => z.string().max(max, `${label} maksimal ${max} karakter`).nullable().optional()
   .transform((v) => (v && v.trim() !== '' ? v.trim() : null));
 
@@ -73,8 +71,10 @@ watch(detailData, (newVal) => {
   }
 }, { immediate: true });
 
-// Backend mengabaikan {id} dan menentukan penilaian dari internship_placement_id di body,
-// jadi penempatan selalu diambil dari penilaian yang dimuat (GET by id), bukan dari input form
+/**
+ * Backend mengabaikan {id} dan menentukan penilaian dari internship_placement_id di body,
+ * jadi penempatan selalu diambil dari penilaian yang dimuat (GET by id), bukan dari input form.
+ */
 const onSubmit = handleSubmit((formValues) => {
   const placementId = detailData.value?.data?.internship_placement_id;
   if (!placementId) return;
@@ -106,7 +106,6 @@ const onSubmit = handleSubmit((formValues) => {
         <p>Perubahan penilaian hanya dapat disimpan oleh pembimbing sekolah yang memiliki hak akses membuat dan memperbarui penilaian.</p>
       </div>
 
-      <!-- Pemilihan Penempatan (Disabled on Edit to avoid desyncing array) -->
       <div class="grid grid-cols-1 gap-6 pb-6 border-b border-slate-100">
         <div class="space-y-2">
           <Label>Siswa / Penempatan PKL (Tidak dapat diubah pada mode Edit)</Label>
@@ -114,7 +113,6 @@ const onSubmit = handleSubmit((formValues) => {
         </div>
       </div>
 
-      <!-- Dynamic Form FieldArray -->
       <div class="space-y-6">
         <div>
           <h3 class="text-lg font-bold text-slate-800">Komponen Nilai</h3>
@@ -149,12 +147,11 @@ const onSubmit = handleSubmit((formValues) => {
           <FormItem>
             <FormLabel>Catatan Keseluruhan (Opsional)</FormLabel>
             <FormControl>
-              <textarea 
+              <Textarea
                 v-bind="componentField"
                 rows="3"
-                class="flex w-full rounded-md border border-slate-200 bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950"
                 placeholder="Berikan kesimpulan atau catatan akhir penilaian..."
-              ></textarea>
+              />
             </FormControl>
             <FormMessage />
           </FormItem>

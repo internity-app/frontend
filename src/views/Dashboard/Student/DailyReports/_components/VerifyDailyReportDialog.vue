@@ -45,7 +45,6 @@ const { handleSubmit, setFieldValue, resetForm, values } = useForm<VerifyFormVal
 
 const { mutate: verifyReport, isPending } = useVerifyStudentDailyReportMutation();
 
-// Backend mewajibkan tanda tangan tersimpan pada akun pemverifikasi untuk menyetujui jurnal
 const { data: signatureUrl } = useMasterSignatureQuery();
 const missingSignature = computed(() => values.report_status === 'Approved' && !signatureUrl.value);
 

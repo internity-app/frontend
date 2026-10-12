@@ -1,4 +1,3 @@
-// RoleType::cases() di backend; menentukan bentuk respons GET v1/dashboard
 export type RoleType = 'student' | 'guardian' | 'company' | 'school' | 'admin';
 
 export const DASHBOARD_ROLE_OPTIONS: RoleType[] = ['admin', 'school', 'company', 'student', 'guardian'];
@@ -11,7 +10,6 @@ export const DASHBOARD_ROLE_LABELS: Record<RoleType, string> = {
   guardian: 'Wali Murid',
 };
 
-// Query string GET v1/dashboard (DashboardController::index)
 export interface DashboardParams {
   period_id?: number;
   role_type?: RoleType;
@@ -40,7 +38,9 @@ export interface TodayAttendance {
   attendance: TodayAttendanceDetail | null;
 }
 
-// EloquentDashboardRepository::getAttendanceTrend (7 hari terakhir; `day` berupa singkatan hari bahasa Inggris)
+/**
+ * `day` berupa singkatan hari bahasa Inggris (7 hari terakhir).
+ */
 export interface AttendanceTrend {
   day: string;
   present: number;
@@ -48,10 +48,8 @@ export interface AttendanceTrend {
   absent: number;
 }
 
-// ActivityType di backend
 export type DashboardActivityType = 'journal' | 'attendance' | 'leave';
 
-// getCompanyPendingActivities / getSchoolRecentActivities
 export interface RecentActivity {
   id: number;
   type: DashboardActivityType;
@@ -61,7 +59,6 @@ export interface RecentActivity {
   time: string;
 }
 
-// getSchoolPlacementsByMajor
 export interface PlacementByMajor {
   major_name: string;
   placement_count: number;
@@ -129,7 +126,9 @@ export interface CompanyDashboardData extends BaseDashboardResponse {
   recent_activities: RecentActivity[];
 }
 
-// Peran `admin` memakai perhitungan yang sama dengan `school` (DashboardService::getSchoolDashboard)
+/**
+ * Peran `admin` memakai perhitungan yang sama dengan `school`.
+ */
 export interface SchoolDashboardData extends BaseDashboardResponse {
   role: 'school' | 'admin';
   placements_by_major: PlacementByMajor[];
@@ -141,7 +140,6 @@ export interface SchoolDashboardData extends BaseDashboardResponse {
   recent_activities: RecentActivity[];
 }
 
-// Union type for the final response
 export type DashboardResponseData =
   | StudentDashboardData
   | GuardianDashboardData

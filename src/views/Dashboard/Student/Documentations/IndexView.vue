@@ -24,7 +24,6 @@ import {
 } from '@/types/Student/Documentations/documentation';
 import type { Documentation, DocumentationCategory, DocumentationFilters } from '@/types/Student/Documentations/documentation';
 
-// Badge kategori: warna dan ikon khas tiap kategori agar mudah dibedakan sekilas
 const CATEGORY_BADGE: Record<DocumentationCategory, { variant: BadgeVariants['variant']; icon: Component }> = {
   Activity: { variant: 'teal', icon: Camera },
   Presentation: { variant: 'navy', icon: Presentation },

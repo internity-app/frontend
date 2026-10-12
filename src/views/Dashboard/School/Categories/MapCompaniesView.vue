@@ -21,12 +21,12 @@ import { useAuthStore } from '@/stores/auth';
 
 const router = useRouter();
 const authStore = useAuthStore();
-// CompanyController::index butuh companies:read
 const canReadCompanies = computed(() => authStore.hasPermission('companies:read'));
 
-// Queries
 const { data: categoriesData, isLoading: isLoadingCategories } = useSchoolCategoriesListQuery();
-// ponytail: dropdown hanya 100 perusahaan pertama; ganti ke combobox pencarian bila mitra > 100
+/**
+ * Dropdown hanya memuat 100 perusahaan pertama.
+ */
 const { data: companiesData, isLoading: isLoadingCompanies } = useSchoolCompaniesQuery(ref({ per_page: 100 }), canReadCompanies);
 
 const allCategories = computed(() => {
@@ -45,11 +45,9 @@ const companyOptions = computed(() => {
 
 
 
-// Form
 const schema = toTypedSchema(
   z.object({
     company_id: z.string().min(1, 'Perusahaan harus dipilih'),
-    // BE: category_ids required|array → array kosong ditolak 422
     category_ids: z.array(z.number()).min(1, 'Pilih minimal satu kategori'),
   })
 );
@@ -113,7 +111,6 @@ const onSubmit = handleSubmit(async (formValues) => {
     });
     router.push({ name: 'school.categories' });
   } catch (error) {
-    // Handled by mutation
   }
 });
 </script>

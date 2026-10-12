@@ -17,7 +17,6 @@ import type { ApiErrorResponse } from '@/types/api'
 
 const route = useRoute()
 
-// Tautan email: /auth/activate-company?token={token}
 const token = computed(() => (typeof route.query.token === 'string' ? route.query.token : ''))
 
 const { data: invitationData, isLoading: isVerifying, isError, error } = useVerifyCompanyInvitationQuery(token)
@@ -28,7 +27,6 @@ const verifyErrorMessage = computed(() => {
   return (error.value as AxiosError<ApiErrorResponse> | null)?.response?.data?.message || 'Undangan tidak dapat diverifikasi.'
 })
 
-// Mengikuti ActivateCompanyRequest
 const schema = toTypedSchema(z.object({
   pic_name: z.string({ required_error: 'Nama penanggung jawab wajib diisi' }).trim().min(1, 'Nama penanggung jawab wajib diisi').max(100, 'Nama maksimal 100 karakter'),
   position: z.string().max(100, 'Jabatan maksimal 100 karakter').optional(),
@@ -82,7 +80,6 @@ const inputClass = 'rounded-full h-12 px-5 bg-white border-slate-200 focus-visib
   <div class="relative flex min-h-screen items-center justify-center bg-slate-100 font-sans p-4 sm:p-8">
     <div class="flex w-full max-w-5xl min-h-160 flex-col md:flex-row rounded-3xl bg-white p-6 overflow-hidden shadow-2xl shadow-navy-internity/10">
 
-      <!-- LEFT SIDE (Hero / Mascot) -->
       <div class="relative hidden w-1/2 flex-col rounded-3xl bg-linear-to-br from-navy-internity via-navy-internity to-teal-internity p-12 md:flex overflow-hidden">
         <div class="absolute -bottom-10 -right-10 w-96 h-96 rounded-tl-full bg-teal-internity opacity-40 mix-blend-screen" />
 
@@ -107,20 +104,17 @@ const inputClass = 'rounded-full h-12 px-5 bg-white border-slate-200 focus-visib
         </div>
       </div>
 
-      <!-- RIGHT SIDE -->
       <div class="flex w-full md:w-1/2 flex-col items-center justify-center p-6 sm:p-12 relative">
         <div class="md:absolute md:top-10 flex items-center justify-center gap-2 mb-6 md:mb-0">
           <img src="/InternityLogoTransparant.svg" alt="Internity Logo" class="w-9 h-9 object-contain" />
           <span class="text-xl font-bold text-navy-internity tracking-tight">Internity</span>
         </div>
 
-        <!-- Memverifikasi token -->
         <div v-if="isVerifying" class="flex flex-col items-center gap-3 text-slate-500">
           <Loader2 class="h-8 w-8 animate-spin text-navy-internity" />
           <p class="text-sm">Memverifikasi undangan...</p>
         </div>
 
-        <!-- Token tidak valid -->
         <div v-else-if="isError || !invitation" class="w-full max-w-sm text-center space-y-4 md:mt-12">
           <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-600">
             <TriangleAlert class="h-7 w-7" />
@@ -132,7 +126,6 @@ const inputClass = 'rounded-full h-12 px-5 bg-white border-slate-200 focus-visib
           </Button>
         </div>
 
-        <!-- Form aktivasi -->
         <template v-else>
           <div class="w-full max-w-sm text-center md:mt-12 mb-6">
             <h2 class="text-3xl font-bold text-navy-internity tracking-tight">Aktivasi Akun</h2>

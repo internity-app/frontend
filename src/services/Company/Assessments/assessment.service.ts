@@ -19,7 +19,6 @@ export const CompanyAssessmentService = {
     return response.data;
   },
 
-  // Store bersifat updateOrCreate per penempatan (membuat sekaligus memperbarui)
   submitAssessment: async (payload: CompanyAssessmentPayload) => {
     const response = await api.post<ApiResponse<CompanyAssessment>>('v1/company/assessments', payload);
     return response.data;

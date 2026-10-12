@@ -158,3 +158,10 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Lingkaran radius geofence pada peta (Leaflet menggambar SVG, jadi warna diatur lewat CSS dengan token tema) */
+.map-radius-circle {
+  stroke: var(--color-teal-internity);
+  fill: var(--color-teal-internity);
+  fill-opacity: 0.15;
+}

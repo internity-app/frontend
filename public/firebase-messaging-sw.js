@@ -2,6 +2,43 @@
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
 
+const NOTIFICATIONS_PATH = '/dashboard/general/notifications';
+
+/** Push chat dari backend hanya membawa room_id, jadi tujuan klik dibentuk di sini. */
+const resolveTargetUrl = (data) => {
+  if (data?.click_action || data?.url) return data.click_action || data.url;
+  if (String(data?.type ?? '').toLowerCase() === 'chat' && data?.room_id) {
+    return `/dashboard/general/chats/${encodeURIComponent(data.room_id)}`;
+  }
+  return NOTIFICATIONS_PATH;
+};
+
+/**
+ * Harus didaftarkan sebelum firebase.messaging() agar berjalan lebih dulu dari handler klik bawaan SDK,
+ * yang tidak membuka tab bila payload tidak membawa link.
+ */
+self.addEventListener('notificationclick', (event) => {
+  const notificationData = event.notification.data ?? {};
+  const payloadData = notificationData.FCM_MSG?.data ?? notificationData;
+  const targetUrl = notificationData.url || resolveTargetUrl(payloadData);
+
+  event.stopImmediatePropagation();
+  event.notification.close();
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+          return client.focus().then(() => client.navigate(targetUrl));
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(targetUrl);
+      }
+    })
+  );
+});
+
 // Initialize the Firebase app in the service worker
 const firebaseConfig = {
   apiKey: "REDACTED_FIREBASE_API_KEY",
@@ -25,36 +62,18 @@ self.addEventListener('activate', (event) => {
 });
 
 messaging.onBackgroundMessage((payload) => {
-  console.log('[firebase-messaging-sw.js] Received background message:', payload);
-  const notificationTitle = payload.notification?.title || payload.data?.title || 'Internity Notification';
+  // Payload dengan blok `notification` sudah ditampilkan SDK; menampilkannya lagi membuat notifikasi ganda.
+  if (payload.notification) return undefined;
+
   const notificationOptions = {
-    body: payload.notification?.body || payload.data?.body || '',
-    icon: payload.notification?.icon || '/InternityLogoTransparant.svg',
+    body: payload.data?.body || '',
+    icon: '/InternityLogoTransparant.svg',
     badge: '/InternityLogoTransparant.svg',
     data: {
-      url: payload.data?.click_action || payload.data?.url || '/dashboard/general/notifications',
-      ...payload.data
+      ...payload.data,
+      url: resolveTargetUrl(payload.data)
     }
   };
 
-  return self.registration.showNotification(notificationTitle, notificationOptions);
-});
-
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  const targetUrl = event.notification.data?.url || '/dashboard/general/notifications';
-
-  event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-      for (const client of clientList) {
-        if (client.url.includes(self.location.origin) && 'focus' in client) {
-          client.navigate(targetUrl);
-          return client.focus();
-        }
-      }
-      if (clients.openWindow) {
-        return clients.openWindow(targetUrl);
-      }
-    })
-  );
+  return self.registration.showNotification(payload.data?.title || 'Internity Notification', notificationOptions);
 });

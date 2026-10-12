@@ -2,7 +2,8 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
-import AssessmentTemplateForm, { type AssessmentTemplateFormPayload } from './_components/AssessmentTemplateForm.vue';
+import AssessmentTemplateForm from './_components/AssessmentTemplateForm.vue';
+import type { AssessmentTemplateFormPayload } from '@/types/Company/AssessmentTemplates/assessmentTemplate';
 import { useCompanyAssessmentTemplateDetailQuery } from '@/hooks/Company/AssessmentTemplates/assessmentTemplate.queries';
 import { useUpdateCompanyAssessmentTemplateMutation } from '@/hooks/Company/AssessmentTemplates/assessmentTemplate.mutations';
 import { ClipboardList, Loader2 } from 'lucide-vue-next';

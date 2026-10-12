@@ -32,10 +32,6 @@ export const useBranchDetailQuery = (id: Ref<number | null>) => {
   });
 };
 
-/**
- * Opsi perusahaan untuk filter/form (hanya untuk akun non-perusahaan).
- * Memakai GET school/companies yang butuh `companies:read`, sehingga dipanggil hanya saat `enabled` true.
- */
 export const useCompanyOptionsQuery = (enabled: Ref<boolean>) => {
   return useQuery({
     queryKey: ['company-branch-company-options'],

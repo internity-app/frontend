@@ -13,7 +13,6 @@ export const useMasterSignatureQuery = () => {
         return res.data?.signature_url || null;
       } catch (error) {
         const err = error as AxiosError;
-        // Handle 404 naturally since user might not have a signature
         if (err.response?.status === 404) return null;
         throw error;
       }

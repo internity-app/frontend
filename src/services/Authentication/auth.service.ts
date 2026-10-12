@@ -12,57 +12,36 @@ import type {
 } from '@/types/Authentication/Auth';
 
 export const AuthService = {
-  /**
-   * Authenticate user and retrieve access token
-   */
   async login(payload: LoginPayload): Promise<ApiResponse<LoginResponseData>> {
     const response = await api.post<ApiResponse<LoginResponseData>>('/v1/auth/login', payload);
     return response.data;
   },
 
-  /**
-   * Authenticate user via Google OIDC
-   */
   async googleLogin(payload: SocialGoogleAuthPayload): Promise<ApiResponse<LoginResponseData>> {
     const response = await api.post<ApiResponse<LoginResponseData>>('/v1/auth/social/google', payload);
     return response.data;
   },
 
-  /**
-   * Invalidate session and destroy tokens
-   */
-  async logout(): Promise<ApiResponse> {
-    const response = await api.post<ApiResponse>('/v1/auth/logout');
+  async logout(fcmToken?: string | null): Promise<ApiResponse> {
+    const response = await api.post<ApiResponse>('/v1/auth/logout', fcmToken ? { fcm_token: fcmToken } : undefined);
     return response.data;
   },
 
-  /**
-   * Request OTP for password reset
-   */
   async forgotPassword(payload: ForgotPasswordPayload): Promise<ApiResponse> {
     const response = await api.post<ApiResponse>('/v1/auth/forgot-password', payload);
     return response.data;
   },
 
-  /**
-   * Verify OTP and receive reset token
-   */
   async verifyOtp(payload: VerifyOtpPayload): Promise<ApiResponse<{ reset_token: string }>> {
     const response = await api.post<ApiResponse<{ reset_token: string }>>('/v1/auth/forgot-password/verify-otp', payload);
     return response.data;
   },
 
-  /**
-   * Reset user password
-   */
   async resetPassword(payload: ResetPasswordPayload): Promise<ApiResponse> {
     const response = await api.post<ApiResponse>('/v1/auth/forgot-password/reset', payload);
     return response.data;
   },
 
-  /**
-   * Fetch currently authenticated user profile
-   */
   async getProfile(): Promise<ApiResponse<User>> {
     const response = await api.get<ApiResponse<User>>('/v1/user');
     return response.data;

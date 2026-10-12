@@ -19,7 +19,6 @@ export const CompanyCertificateService = {
     return response.data;
   },
 
-  // Multipart: berkas PDF sertifikat dari perusahaan
   uploadCertificate: async (payload: UploadCompanyCertificatePayload) => {
     const formData = new FormData();
     formData.append('internship_placement_id', String(payload.internship_placement_id));

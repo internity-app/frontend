@@ -10,7 +10,6 @@ export type {
   DailyReportStatus,
 } from '@/types/School/Reports/DailyReports/dailyReport';
 
-// DailyReportController::index (student/daily-reports). Perhatikan: filter status bernama `status`, bukan `report_status`.
 export interface DailyReportFilters {
   page?: number;
   per_page?: number;
@@ -23,10 +22,12 @@ export interface DailyReportFilters {
   internship_period_id?: number;
   start_date?: string;
   end_date?: string;
+  /**
+   * Filter status bernama `status`, bukan `report_status`.
+   */
   status?: DailyReportStatus;
 }
 
-/** StoreDailyReportRequest (student_id diisi backend dari akun siswa). Lampiran: gambar jpg/png maks 5 MB. */
 export interface DailyReportPayload {
   report_date: string;
   start_time?: string | null;
@@ -39,16 +40,16 @@ export interface DailyReportPayload {
   attachments?: File[];
 }
 
-/** UpdateDailyReportRequest: seluruh field opsional. `attachments` yang dikirim menggantikan seluruh lampiran lama. */
+/**
+ * `attachments` yang dikirim menggantikan seluruh lampiran lama.
+ */
 export type UpdateDailyReportPayload = Partial<DailyReportPayload>;
 
-/** VerifyDailyReportRequest */
 export interface VerifyDailyReportPayload {
   report_status: DailyReportStatus;
   feedback?: string | null;
 }
 
-// Status yang dapat dipilih pembimbing saat memverifikasi (Draft/Submitted adalah status siswa)
 export const VERIFY_DAILY_REPORT_STATUS_OPTIONS: Array<{ value: DailyReportStatus; label: string; description: string }> = [
   { value: 'Approved', label: 'Setujui', description: 'Jurnal dinyatakan valid. Memerlukan tanda tangan tersimpan di akun Anda.' },
   { value: 'Revision', label: 'Perlu Revisi', description: 'Siswa diminta memperbaiki jurnal lalu mengirim ulang.' },

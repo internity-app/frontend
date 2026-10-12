@@ -16,7 +16,6 @@ const activeTab = ref<'majors' | 'classes'>('majors');
       :icon="GraduationCap"
     />
 
-    <!-- Tabs -->
     <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-4 pt-4 rounded-lg shadow-sm">
       <button
         @click="activeTab = 'majors'"
@@ -32,7 +31,6 @@ const activeTab = ref<'majors' | 'classes'>('majors');
       </button>
     </div>
 
-    <!-- Tab Content -->
     <div v-if="activeTab === 'majors'" class="animate-in fade-in zoom-in-95 duration-300">
       <MajorsTab />
     </div>

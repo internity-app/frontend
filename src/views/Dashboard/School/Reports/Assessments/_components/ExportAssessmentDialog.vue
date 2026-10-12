@@ -13,7 +13,6 @@ import { Download, Loader2 } from 'lucide-vue-next';
 
 const props = defineProps<{
   open: boolean;
-  // Filter aktif pada halaman (tanpa paginasi)
   filters: AssessmentExportParams;
 }>();
 

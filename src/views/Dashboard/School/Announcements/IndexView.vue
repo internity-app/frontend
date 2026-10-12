@@ -33,36 +33,30 @@ const filterType = ref<'all' | 'announcement' | 'vacancy'>('all');
 const filterStatus = ref<'all' | AnnouncementStatus>('all');
 const debouncedSearch = useDebounce(search, 400);
 
-// Backend: status hanya berlaku untuk pengelola (announcements:create/update)
 const STATUS_OPTIONS: { value: AnnouncementStatus; label: string }[] = [
   { value: 'published', label: 'Terbit' },
   { value: 'scheduled', label: 'Terjadwal' },
   { value: 'expired', label: 'Kedaluwarsa' },
-  { value: 'draft', label: 'Draft' },
 ];
 const STATUS_LABELS: Record<AnnouncementStatus, string> = {
   published: 'Terbit',
   scheduled: 'Terjadwal',
   expired: 'Kedaluwarsa',
-  draft: 'Draft',
 };
 const STATUS_VARIANTS: Record<AnnouncementStatus, BadgeVariants['variant']> = {
   published: 'success',
   scheduled: 'warning',
   expired: 'secondary',
-  draft: 'outline',
 };
 
 const queryFilters = computed(() => {
-  // manage=1: tampilkan juga draft, terjadwal, dan kedaluwarsa (khusus pengelola)
-  const f: Record<string, string | number> = { page: currentPage.value, per_page: perPage.value, manage: 1 };
+  const f: Record<string, string | number> = { page: currentPage.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filterType.value !== 'all') f.type = filterType.value;
   if (filterStatus.value !== 'all') f.status = filterStatus.value;
   return f;
 });
 
-// Filter berubah → kembali ke halaman 1
 watch([debouncedSearch, filterType, filterStatus], () => {
   currentPage.value = 1;
 });

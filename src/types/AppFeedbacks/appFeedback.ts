@@ -4,7 +4,6 @@ export type AppFeedbackCategory = 'bug' | 'suggestion' | 'other';
 export type AppFeedbackStatus = 'pending' | 'in_investigation' | 'resolved' | 'rejected';
 export type ClientType = 'web' | 'mobile';
 
-/** Mengikuti AppFeedbackResource.screenshot (FileEntry). */
 export interface AppFeedbackScreenshot {
   id: number;
   url: string;
@@ -13,7 +12,6 @@ export interface AppFeedbackScreenshot {
   file_size: number;
 }
 
-/** StoreAppFeedbackRequest.screenshot: gambar jpeg/png/jpg/webp, maksimal 5 MB. */
 export const APP_FEEDBACK_SCREENSHOT_MAX_SIZE = 5120 * 1024;
 export const APP_FEEDBACK_SCREENSHOT_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 

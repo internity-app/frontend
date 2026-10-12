@@ -5,14 +5,13 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import QuestionAnswerForm, { type AnswerPayload } from '@/components/ui/question/QuestionAnswerForm.vue';
 import { useStudentFeedbackDetailQuery } from '@/hooks/Student/Feedbacks/feedback.queries';
 import { useSubmitStudentFeedbackMutation } from '@/hooks/Student/Feedbacks/feedback.mutations';
-import { useOwnPlacementOptionsQuery } from '@/hooks/Student/Placements/studentPlacement.queries';
+import { useOwnPlacementOptionsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
 import { CheckCircle2, ClipboardCheck, Loader2 } from 'lucide-vue-next';
 
 const route = useRoute();
 const router = useRouter();
 const feedbackId = computed(() => Number(route.params.id));
 
-// Penempatan dari tautan daftar; bila tidak ada, memakai penempatan aktif pertama
 const { options: placementOptions } = useOwnPlacementOptionsQuery();
 const queryPlacement = computed(() => {
   const parsed = Number(Array.isArray(route.query.placement) ? route.query.placement[0] : route.query.placement);

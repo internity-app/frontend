@@ -13,12 +13,12 @@ import { Badge } from '@/components/ui/badge';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Loader2, Link2, CheckCircle2, AlertCircle, GraduationCap, School, LogIn } from 'lucide-vue-next';
 import type { ClaimPairingResult } from '@/types/Pairing/pairing';
+import GuardianRegisterForm from './_components/GuardianRegisterForm.vue';
 
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
 
-// Kode pendek (6 karakter) atau token panjang; backend yang menormalisasi huruf besar/kecil
 const code = computed(() => String(route.params.code ?? '').trim());
 
 const { data: previewData, isLoading, error: previewError } = usePairingPreviewQuery(code);
@@ -28,7 +28,6 @@ const preview = computed(() => previewData.value?.data);
 const previewErrorMessage = computed(() => previewError.value?.response?.data?.message ?? 'Tautan tidak valid atau sudah kedaluwarsa.');
 const claimed = ref<ClaimPairingResult | null>(null);
 
-// ClaimPairingRequest: code required, string, max 64
 const codeSchema = toTypedSchema(z.object({
   code: z.string().trim().min(1, 'Kode pairing wajib diisi').max(64, 'Kode maksimal 64 karakter'),
 }));
@@ -46,7 +45,6 @@ const goToLogin = () => {
 };
 
 const handleClaim = () => {
-  // Profil (role Guardian baru) dimuat ulang di dalam useClaimPairingMutation
   claimPairing({ code: code.value }, {
     onSuccess: (res) => {
       claimed.value = res.data;
@@ -66,7 +64,6 @@ const handleClaim = () => {
         </div>
       </div>
 
-      <!-- Tanpa kode: input kode manual -->
       <form v-if="!code" class="space-y-4" @submit.prevent="onSubmitCode">
         <FormField v-slot="{ componentField }" name="code">
           <FormItem>
@@ -84,12 +81,10 @@ const handleClaim = () => {
         <p class="text-xs text-slate-500">Kode pairing diberikan oleh sekolah dan berlaku 7 hari, hanya untuk satu kali pemakaian.</p>
       </form>
 
-      <!-- Memuat pratinjau -->
       <div v-else-if="isLoading" class="flex justify-center py-10">
         <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
       </div>
 
-      <!-- Berhasil -->
       <div v-else-if="claimed" class="space-y-5 text-center">
         <CheckCircle2 class="w-14 h-14 mx-auto text-teal-internity" />
         <div class="space-y-1">
@@ -103,7 +98,6 @@ const handleClaim = () => {
         <Button variant="navy" class="w-full" @click="router.push('/dashboard')">Buka Dashboard</Button>
       </div>
 
-      <!-- Kode tidak valid -->
       <div v-else-if="previewError || !preview" class="space-y-5 text-center">
         <AlertCircle class="w-14 h-14 mx-auto text-red-500" />
         <div class="space-y-1">
@@ -114,7 +108,6 @@ const handleClaim = () => {
         <Button variant="outline" class="w-full" @click="router.push({ name: 'pairing.claim' })">Masukkan Kode Lain</Button>
       </div>
 
-      <!-- Pratinjau valid -->
       <div v-else class="space-y-5">
         <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
           <div class="flex items-center justify-between">
@@ -146,12 +139,16 @@ const handleClaim = () => {
           </Button>
         </div>
 
-        <div v-else class="space-y-3">
-          <p class="text-sm text-slate-600">Masuk dengan akun Anda untuk menghubungkan ke siswa ini. Belum memiliki akun? Hubungi pihak sekolah.</p>
-          <Button variant="navy" class="w-full" @click="goToLogin">
-            <LogIn class="w-4 h-4" />
-            Masuk untuk Melanjutkan
-          </Button>
+        <div v-else class="space-y-4">
+          <p class="text-sm text-slate-600">Buat akun wali untuk langsung terhubung dengan siswa ini.</p>
+          <GuardianRegisterForm :code="code" @registered="claimed = $event" />
+          <div class="space-y-2 border-t border-slate-200 pt-4">
+            <p class="text-sm text-slate-600">Sudah memiliki akun? Masuk untuk menghubungkan ke siswa ini.</p>
+            <Button variant="outline" class="w-full" @click="goToLogin">
+              <LogIn class="w-4 h-4" />
+              Masuk untuk Melanjutkan
+            </Button>
+          </div>
         </div>
       </div>
     </div>

@@ -1,7 +1,6 @@
 import type { BadgeVariants } from '@/components/ui/badge';
 import type { Placement } from '@/types/School/Placements/placement';
 
-// AttendanceStatus di backend
 export type AttendanceStatus = 'Present' | 'Late' | 'Absent' | 'Leave' | 'Compensation';
 
 export const ATTENDANCE_STATUS_LABELS: Record<AttendanceStatus, string> = {
@@ -20,7 +19,6 @@ export const ATTENDANCE_STATUS_VARIANTS: Record<AttendanceStatus, BadgeVariants[
   Compensation: 'secondary',
 };
 
-// AttendanceLocation di backend
 export type AttendanceLocation = 'Office' | 'Field' | 'Remote';
 
 export const ATTENDANCE_LOCATION_OPTIONS: Array<{ value: AttendanceLocation; label: string; description: string }> = [
@@ -35,7 +33,6 @@ export const ATTENDANCE_LOCATION_LABELS: Record<AttendanceLocation, string> = {
   Remote: 'Remote / WFH',
 };
 
-// VerificationStatus di backend
 export type AttendanceVerificationStatus = 'Pending' | 'Approved' | 'Rejected';
 
 export const ATTENDANCE_VERIFICATION_LABELS: Record<AttendanceVerificationStatus, string> = {
@@ -57,7 +54,6 @@ export interface AttendanceFile {
   file_size: number | null;
 }
 
-/** Mengikuti AttendanceResource. */
 export interface Attendance {
   id: number;
   internship_placement_id: number;
@@ -95,7 +91,6 @@ export interface AttendanceGeofence {
   radius_meter: number;
 }
 
-/** AttendanceService::getTodayAttendanceByStudent (null bila tidak ada penempatan aktif). */
 export interface TodayAttendance {
   schedule_date: string;
   placement_type: string | null;
@@ -122,7 +117,6 @@ export interface TodayAttendance {
   } | null;
 }
 
-// AttendanceController::index (siswa otomatis dibatasi ke datanya sendiri)
 export interface AttendanceFilters {
   page?: number;
   per_page?: number;
@@ -137,7 +131,6 @@ export interface AttendanceFilters {
   end_date?: string;
 }
 
-// AttendanceService::getFilterOptions
 export interface AttendanceFilterOptions {
   academic_years: Array<{ id: number; name: string; is_active: boolean }>;
   internship_periods: Array<{
@@ -155,7 +148,6 @@ export interface AttendanceFilterOptionsParams {
   academic_year_id?: number;
 }
 
-/** CheckInRequest (multipart). Selfie: jpg/png maks 5 MB. */
 export interface CheckInPayload {
   latitude: number;
   longitude: number;
@@ -165,7 +157,6 @@ export interface CheckInPayload {
   selfie_image: File;
 }
 
-/** CheckOutRequest (multipart). */
 export interface CheckOutPayload {
   latitude: number;
   longitude: number;
@@ -174,7 +165,9 @@ export interface CheckOutPayload {
   selfie_image: File;
 }
 
-/** VerifyAttendanceRequest. `check_out_time` (H:i) mengisi jam pulang siswa yang lupa check-out (hanya saat disetujui). */
+/**
+ * `check_out_time` (H:i) mengisi jam pulang siswa yang lupa check-out (hanya saat disetujui).
+ */
 export interface VerifyAttendancePayload {
   verification_status: AttendanceVerificationStatus;
   is_overtime?: boolean;
@@ -182,7 +175,6 @@ export interface VerifyAttendancePayload {
   check_out_time?: string | null;
 }
 
-/** StoreManualAttendanceRequest: jam masuk/pulang diambil backend dari jadwal kerja dan langsung disetujui. */
 export interface ManualAttendancePayload {
   student_id: number;
   date: string;

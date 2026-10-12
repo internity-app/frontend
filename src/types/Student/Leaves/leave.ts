@@ -1,6 +1,5 @@
 import type { Placement } from '@/types/School/Placements/placement';
 
-// LeaveType di backend
 export type LeaveType =
   | 'Sick'
   | 'Permission'
@@ -26,12 +25,12 @@ export const LEAVE_TYPE_LABELS: Record<LeaveType, string> = {
   Dispensation: 'Dispensasi',
 };
 
-// StoreLeaveRequest: tipe berikut hanya berlaku pada satu hari (end_date harus sama dengan start_date)
+/**
+ * Tipe berikut hanya berlaku pada satu hari (end_date harus sama dengan start_date).
+ */
 export const SINGLE_DAY_LEAVE_TYPES: LeaveType[] = ['HalfDay', 'LateArrival', 'EarlyLeave'];
-// Tipe yang mewajibkan jam mulai (dan jam selesai)
 export const TIMED_LEAVE_TYPES: LeaveType[] = ['LateArrival', 'EarlyLeave'];
 
-// VerificationStatus di backend
 export type LeaveApprovalStatus = 'Pending' | 'Approved' | 'Rejected';
 
 export const LEAVE_APPROVAL_STATUS_OPTIONS: LeaveApprovalStatus[] = ['Pending', 'Approved', 'Rejected'];
@@ -49,7 +48,9 @@ export interface LeaveAttachment {
   file_size: number | null;
 }
 
-/** Mengikuti LeaveResource. `internship_placement` hanya ada bila relasinya dimuat backend. */
+/**
+ * `internship_placement` hanya ada bila relasinya dimuat backend.
+ */
 export interface Leave {
   id: number;
   internship_placement_id: number;
@@ -72,7 +73,6 @@ export interface Leave {
   updated_at: string | null;
 }
 
-// LeaveController::index (student/leaves)
 export interface LeaveFilters {
   page?: number;
   per_page?: number;
@@ -89,7 +89,6 @@ export interface LeaveFilters {
   company_approval_status?: LeaveApprovalStatus;
 }
 
-/** StoreLeaveRequest (student_id diisi backend dari akun siswa). Lampiran: jpg/png/pdf maks 5 MB. */
 export interface LeavePayload {
   leave_type: LeaveType;
   start_date: string;
@@ -100,10 +99,8 @@ export interface LeavePayload {
   attachment_file?: File | null;
 }
 
-/** UpdateLeaveRequest: seluruh field opsional. */
 export type UpdateLeavePayload = Partial<LeavePayload>;
 
-/** VerifyLeaveRequest */
 export interface VerifyLeavePayload {
   status: LeaveApprovalStatus;
 }

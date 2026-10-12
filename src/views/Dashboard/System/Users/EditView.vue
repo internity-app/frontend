@@ -35,7 +35,6 @@ const roleTypeOf = (roleId: number | undefined | null) =>
 const roleNameOf = (roleId: number | undefined | null) =>
   formOptions.value?.data?.roles?.find(r => r.id === roleId)?.name.toLowerCase() ?? '';
 
-// Backend hanya mengenal role_type; pembedaan wali kelas/kaprog/admin perusahaan mengikuti nama peran bawaan
 const isHomeroomRole = (roleId: number | undefined | null) =>
   roleTypeOf(roleId) === 'school' && roleNameOf(roleId).includes('wali kelas');
 const isHeadOfMajorRole = (roleId: number | undefined | null) => {
@@ -45,9 +44,6 @@ const isHeadOfMajorRole = (roleId: number | undefined | null) => {
 const isCompanyAdminRole = (roleId: number | undefined | null) =>
   roleTypeOf(roleId) === 'company' && roleNameOf(roleId).includes('admin');
 
-// Aturan wajib mengikuti UpdateUserRequest di backend (berdasarkan role_type):
-// student -> nis & kelas, school -> nip, company -> perusahaan.
-// Tambahan UI: wali kelas -> kelas, kaprog -> jurusan
 const formSchema = toTypedSchema(z.object({
   username: z.string().trim().min(1, 'Username wajib diisi').max(50, 'Username maksimal 50 karakter'),
   full_name: z.string().trim().min(1, 'Nama lengkap wajib diisi').max(100, 'Nama maksimal 100 karakter'),
@@ -89,7 +85,6 @@ const isHomeroom = computed(() => isHomeroomRole(form.values.role_id));
 const isHeadOfMajor = computed(() => isHeadOfMajorRole(form.values.role_id));
 const isCompanyAdmin = computed(() => isCompanyAdminRole(form.values.role_id));
 
-// Nilai awal dari GET detail, dipakai untuk mendeteksi perubahan
 const initial = computed(() => {
   const user = userDetail.value?.data;
   const roleId = user?.role_ids?.[0] ?? null;
@@ -97,7 +92,6 @@ const initial = computed(() => {
     roleId,
     roleType: roleTypeOf(roleId),
     class_id: user?.profile?.class_id ?? null,
-    // Jurusan yang benar-benar dikepalai (bukan jurusan turunan dari kelas yang diwalikan)
     major_id: user?.profile?.head_of_major_id ?? null,
     company_id: user?.profile?.company_id ?? null,
     position: user?.profile?.position ?? null,
@@ -105,7 +99,6 @@ const initial = computed(() => {
   };
 });
 
-// Cabang perusahaan untuk pembimbing perusahaan (GET /company/branches?company_id=)
 const branchFilters = computed<BranchFilters>(() => ({ per_page: 100, company_id: form.values.company_id ?? undefined }));
 const canLoadBranches = computed(() => isCompany.value && !isCompanyAdmin.value && !!form.values.company_id);
 const { data: branchesData, isLoading: isLoadingBranches } = useBranchesQuery(branchFilters, canLoadBranches);
@@ -116,7 +109,6 @@ const toggleBranch = (id: number) => {
   form.setFieldValue('company_branch_ids', current.includes(id) ? current.filter((b) => b !== id) : [...current, id]);
 };
 
-// Peran admin tidak ada di daftar peran yang bisa ditetapkan (backend: admin_dynamic_forbidden)
 const isRoleEditable = computed(() => {
   const roleId = initial.value.roleId;
   return roleId === null || roleTypeOf(roleId) !== null;
@@ -126,7 +118,6 @@ const isRoleTypeChanged = computed(() =>
   initial.value.roleType !== null && selectedRoleType.value !== null && initial.value.roleType !== selectedRoleType.value
 );
 
-// Jurusan siswa dan wali kelas ditentukan dari kelasnya, jadi hanya ditampilkan sebagai keterangan
 const studentMajorName = computed(() => {
   const cls = formOptions.value?.data?.classes?.find(c => c.id === form.values.class_id);
   return formOptions.value?.data?.majors?.find(m => m.id === cls?.major_id)?.name ?? '-';
@@ -140,7 +131,6 @@ watch([userDetail, formOptions], ([newDetail, newOptions]) => {
     const user = newDetail.data;
     const rolesData = newOptions.data.roles;
     
-    // Prioritaskan role_ids dari backend; cocokkan nama hanya sebagai cadangan
     let roleId: number | undefined = user.role_ids?.[0];
     if (roleId === undefined && user.roles && user.roles.length > 0) {
       const roleName = user.roles[0];
@@ -198,7 +188,10 @@ const onSubmit = form.handleSubmit((values) => {
     full_name: values.full_name,
     email: values.email,
     phone_number: values.phone_number || null,
-    // Peran tidak diubah -> kirim apa adanya agar peran lain milik pengguna tidak ikut terhapus (backend melakukan sync)
+    /**
+     * Peran yang tidak diubah dikirim apa adanya karena backend melakukan sync,
+     * sehingga peran lain milik pengguna tidak ikut terhapus.
+     */
     role_ids: roleChanged || !currentRoleIds?.length ? [values.role_id] : currentRoleIds,
   };
 
@@ -207,13 +200,14 @@ const onSubmit = form.handleSubmit((values) => {
   }
 
   if (isStudent.value) {
-    // Jurusan tidak dikirim: backend menentukannya dari kelas
     payload.nis = values.nis?.trim() || null;
     payload.class_id = values.class_id || null;
   } else if (isSchool.value) {
     payload.nip = values.nip?.trim() || null;
-    // Di backend class_id = menjadi wali kelas dan major_id = menjadi kepala program (bukan jurusan wali kelas),
-    // jadi masing-masing hanya dikirim untuk perannya dan hanya jika berubah
+    /**
+     * Di backend class_id berarti menjadi wali kelas dan major_id berarti menjadi kepala program
+     * (bukan jurusan wali kelas), jadi masing-masing hanya dikirim untuk perannya dan hanya jika berubah.
+     */
     if (isHomeroom.value && (roleChanged || (values.class_id ?? null) !== initial.value.class_id)) {
       payload.class_id = values.class_id || null;
     }
@@ -232,7 +226,6 @@ const onSubmit = form.handleSubmit((values) => {
       payload.company_id = companyId;
       payload.position = position;
       if (isCompanyAdmin.value) {
-        // Admin perusahaan tidak punya cabang; ganti perusahaan mengosongkan cabang lama
         if (companyChanged) payload.company_branch_ids = [];
       } else {
         payload.company_branch_ids = branchIds;
@@ -356,7 +349,6 @@ const onSubmit = form.handleSubmit((values) => {
               <p>Mengubah tipe peran akan menghapus profil lama pengguna dan membuat profil baru sesuai tipe peran yang dipilih.</p>
             </div>
 
-            <!-- Siswa: NIS dan kelas wajib; jurusan mengikuti kelas -->
             <div v-if="isStudent" class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-md border mt-4">
               <FormField v-slot="{ componentField }" name="nis">
                 <FormItem class="space-y-2">
@@ -383,7 +375,6 @@ const onSubmit = form.handleSubmit((values) => {
               </FormField>
             </div>
 
-            <!-- Peran sekolah: NIP wajib; kelas hanya untuk wali kelas, jurusan hanya untuk kaprog -->
             <div v-if="isSchool" class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-md border mt-4">
               <FormField v-slot="{ componentField }" name="nip">
                 <FormItem class="space-y-2 md:col-span-2">
@@ -393,7 +384,6 @@ const onSubmit = form.handleSubmit((values) => {
                 </FormItem>
               </FormField>
 
-              <!-- Wali kelas: kelas wajib; jurusan hanya keterangan karena mengikuti kelas -->
               <FormField v-if="isHomeroom" name="class_id">
                 <FormItem class="space-y-2">
                   <FormLabel>Kelas yang Diwalikan <span class="text-red-500">*</span></FormLabel>
@@ -410,7 +400,6 @@ const onSubmit = form.handleSubmit((values) => {
                 </FormItem>
               </FormField>
 
-              <!-- Kaprog: jurusan yang dikepalai wajib -->
               <FormField v-if="isHeadOfMajor" name="major_id">
                 <FormItem class="space-y-2">
                   <FormLabel>Jurusan yang Dikepalai <span class="text-red-500">*</span></FormLabel>
@@ -427,7 +416,6 @@ const onSubmit = form.handleSubmit((values) => {
               </FormField>
             </div>
 
-            <!-- Peran perusahaan: perusahaan wajib -->
             <div v-if="isCompany" class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-md border mt-4">
               <FormField name="company_id">
                 <FormItem class="space-y-2">
@@ -452,7 +440,6 @@ const onSubmit = form.handleSubmit((values) => {
                 </FormItem>
               </FormField>
 
-              <!-- Cabang penempatan hanya untuk pembimbing perusahaan; admin perusahaan cukup perusahaan -->
               <FormField v-if="!isCompanyAdmin" name="company_branch_ids">
                 <FormItem class="space-y-2 md:col-span-2">
                   <FormLabel>Cabang Penempatan</FormLabel>

@@ -1,14 +1,11 @@
-/** StudentPairingService::generatePairingToken / getActivePairingToken (berlaku 7 hari, sekali pakai). */
 export interface StudentPairingToken {
   token: string;
   short_code: string;
   expires_at: string;
-  // Dibangun backend dari APP_URL; frontend memakai rute /pair/{kode} miliknya sendiri
   pairing_url: string;
   qr_data: string;
 }
 
-/** GuardianResource (wali yang sudah terhubung dengan siswa). */
 export interface ConnectedGuardian {
   id: number;
   user_id: number;

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
-import GeofenceForm, { type GeofenceFormPayload } from './_components/GeofenceForm.vue';
+import GeofenceForm from './_components/GeofenceForm.vue';
+import type { GeofenceFormPayload } from '@/types/Company/Geofences/geofence';
 import { useCreateGeofenceMutation } from '@/hooks/Company/Geofences/geofence.mutations';
 import { MapPinned } from 'lucide-vue-next';
 

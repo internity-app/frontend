@@ -25,7 +25,6 @@ const canDelete = computed(() => authStore.hasPermission('grade-rules:delete'));
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
 
-// Backend mengembalikan seluruh aturan tanpa paginasi → tanpa paginasi, cari di klien
 const { data, isLoading } = useGradeRulesQuery();
 const { mutate: deleteGradeRule, isPending: isDeleting } = useDeleteGradeRuleMutation();
 

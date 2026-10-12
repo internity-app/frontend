@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
 import { confirmDialog } from '@/lib/confirm';
+import { getRoleTypeVariant } from '@/lib/role';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -25,7 +26,6 @@ const canCreate = computed(() => authStore.hasPermission('company-staffs:create'
 const canUpdate = computed(() => authStore.hasPermission('company-staffs:update'));
 const canDelete = computed(() => authStore.hasPermission('company-staffs:delete'));
 
-// Backend (resolveCompanyId): akun perusahaan otomatis dari akun, akun lain wajib mengirim company_id
 const showCompanyFilter = computed(() => !authStore.isCompanyUser);
 const canListCompanies = computed(() => showCompanyFilter.value && authStore.hasPermission('companies:read'));
 const { data: companiesData } = useCompanyOptionsQuery(canListCompanies);
@@ -108,7 +108,9 @@ const columns: ColumnDef<Supervisor>[] = [
   {
     id: 'role',
     header: 'Peran',
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, row.original.role?.name || '-')
+    cell: ({ row }) => row.original.role
+      ? h(Badge, { variant: getRoleTypeVariant('company'), class: 'px-2.5 py-1' }, () => row.original.role?.name)
+      : h('span', { class: 'text-sm text-slate-400' }, '-')
   },
   {
     id: 'is_active',

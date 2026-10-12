@@ -27,7 +27,6 @@ const router = useRouter();
 const authStore = useAuthStore();
 
 const canOverride = computed(() => authStore.hasPermission('schedules-override:create'));
-// Akun perusahaan memakai alokasi (mentor-allocations:read), akun lain memakai penempatan (placements:read)
 const canPickPlacement = computed(() =>
   authStore.isCompanyUser
     ? authStore.hasPermission('mentor-allocations:read')

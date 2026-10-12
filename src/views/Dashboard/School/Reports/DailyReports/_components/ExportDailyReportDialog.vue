@@ -38,7 +38,6 @@ const form = useForm<ExportFormValues>({
 const { mutate: exportReports, isPending } = useExportDailyReportsMutation();
 
 const onSubmit = form.handleSubmit((values) => {
-  // Gunakan filter aktif; abaikan paginasi
   const { page: _page, per_page: _perPage, ...currentFilters } = props.filters;
   exportReports(
     { ...currentFilters, format: values.format },

@@ -5,17 +5,16 @@ import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { useAuthStore } from '@/stores/auth';
-import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import MapPicker from '@/components/ui/MapPicker.vue';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
-import { Loader2, Save, X, LocateFixed } from 'lucide-vue-next';
-import { HOLIDAY_POLICY_OPTIONS, type Branch, type BranchPayload, type HolidayPolicy } from '@/types/Company/Branches/branch';
-
-export type BranchFormPayload = Omit<BranchPayload, 'company_id'> & { company_id?: number };
+import { Loader2, Save, X } from 'lucide-vue-next';
+import { HOLIDAY_POLICY_OPTIONS, type Branch, type BranchFormPayload, type HolidayPolicy } from '@/types/Company/Branches/branch';
+import type { MapCoordinate } from '@/types/map';
 
 const props = defineProps<{
   branch?: Branch | null;
@@ -30,21 +29,18 @@ const router = useRouter();
 const authStore = useAuthStore();
 
 const isEdit = computed(() => !!props.branch);
-// Akun perusahaan: company_id diambil dari profil (backend juga membatasi ke perusahaannya sendiri)
 const needsCompanyField = computed(() => !isEdit.value && !authStore.isCompanyUser);
 
 const canListCompanies = computed(() => needsCompanyField.value && authStore.hasPermission('companies:read'));
 const { data: companiesData } = useCompanyOptionsQuery(canListCompanies);
 const companyOptions = computed(() => companiesData.value?.data?.data ?? []);
 
-// Angka opsional: input kosong dianggap tidak diisi (null)
 const optionalNumber = (schema: z.ZodNumber) =>
   z.preprocess(
     (value) => (value === '' || value === null || value === undefined || (typeof value === 'number' && Number.isNaN(value)) ? null : Number(value)),
     schema.nullable()
   );
 
-// Mengikuti StoreCompanyBranchRequest / UpdateCompanyBranchRequest
 const schema = toTypedSchema(z.object({
   company_id: z.number().nullable().optional(),
   name: z.string().trim().min(1, 'Nama cabang wajib diisi').max(150, 'Nama cabang maksimal 150 karakter'),
@@ -85,19 +81,9 @@ const { handleSubmit, setFieldValue, values } = useForm<BranchFormValues>({
   },
 });
 
-const useMyLocation = () => {
-  if (!navigator.geolocation) {
-    toast.error('Peramban tidak mendukung pengambilan lokasi.');
-    return;
-  }
-  navigator.geolocation.getCurrentPosition(
-    (position) => {
-      setFieldValue('latitude', Number(position.coords.latitude.toFixed(7)));
-      setFieldValue('longitude', Number(position.coords.longitude.toFixed(7)));
-    },
-    () => toast.error('Tidak dapat mengambil lokasi. Izinkan akses lokasi pada peramban.'),
-    { enableHighAccuracy: true }
-  );
+const onMapSelect = ({ latitude, longitude }: MapCoordinate) => {
+  setFieldValue('latitude', latitude);
+  setFieldValue('longitude', longitude);
 };
 
 const onSubmit = handleSubmit((formValues) => {
@@ -123,7 +109,6 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 
 <template>
   <form class="bg-white rounded-md border shadow-sm p-6 space-y-8" @submit.prevent="onSubmit">
-    <!-- Informasi cabang -->
     <div class="space-y-4">
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Informasi Cabang</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -202,15 +187,16 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
       </div>
     </div>
 
-    <!-- Lokasi -->
     <div class="space-y-4">
-      <div class="flex items-center justify-between border-b pb-2">
-        <h3 class="text-lg font-bold text-slate-800">Lokasi &amp; Radius</h3>
-        <Button type="button" variant="outline" size="sm" @click="useMyLocation">
-          <LocateFixed class="w-4 h-4 " />
-          Gunakan Lokasi Saya
-        </Button>
-      </div>
+      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Lokasi &amp; Radius</h3>
+
+      <MapPicker
+        :latitude="values.latitude"
+        :longitude="values.longitude"
+        :radius="values.geofence_radius"
+        @select="onMapSelect"
+      />
+
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <FormField v-slot="{ componentField }" name="latitude">
           <FormItem>

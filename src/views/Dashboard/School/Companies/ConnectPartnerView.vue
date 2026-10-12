@@ -20,14 +20,11 @@ import { useDebounce } from '@vueuse/core';
 
 const router = useRouter();
 
-// State
 const searchQuery = ref('');
 const debouncedSearch = useDebounce(searchQuery, 400);
 const selectedCompany = ref<Company | null>(null);
 
-// Search Query
 const { data: searchResults, isFetching } = useSearchCompanyDirectoryQuery(debouncedSearch, 15);
-// Selama jeda debounce hasil belum diminta, tampilkan status mencari agar "tidak ditemukan" tidak berkedip
 const isSearching = computed(() => isFetching.value || searchQuery.value.trim() !== debouncedSearch.value.trim());
 
 const companiesList = computed(() => {
@@ -35,7 +32,6 @@ const companiesList = computed(() => {
   return Array.isArray(data) ? data : [];
 });
 
-// Form Schema
 const schema = toTypedSchema(
   z.object({
     partnership_status: z.enum(['Active', 'Pending', 'Expired', 'Suspended']).nullable().optional(),
@@ -99,7 +95,6 @@ const onSubmit = handleSubmit(async (formValues) => {
     });
     router.push({ name: 'school.companies' });
   } catch (error) {
-    // Handled by mutation
   }
 });
 </script>
@@ -121,7 +116,6 @@ const onSubmit = handleSubmit(async (formValues) => {
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Search Directory Column -->
       <div class="bg-white border border-slate-200 rounded-lg p-6 shadow-sm flex flex-col h-full">
         <div class="space-y-4 flex-1">
           <div class="space-y-2">
@@ -169,14 +163,12 @@ const onSubmit = handleSubmit(async (formValues) => {
         </div>
       </div>
 
-      <!-- Connection Form Column -->
       <div class="bg-white border border-slate-200 rounded-lg p-6 shadow-sm flex flex-col">
         <div v-if="!selectedCompany" class="flex flex-col items-center justify-center flex-1 text-slate-400 p-8 text-center">
           <Building2 :size="48" class="mb-4 opacity-50" />
           <p class="text-sm">Pilih perusahaan dari daftar untuk mengatur kemitraan.</p>
         </div>
 
-        <!-- Menghubungkan ulang memakai updateOrCreate dan akan menimpa kuota/MoU; arahkan ke halaman ubah -->
         <div v-else-if="selectedCompany.partnership_status" class="flex flex-col items-center justify-center flex-1 gap-3 p-8 text-center">
           <Building2 :size="48" class="text-teal-internity opacity-70" />
           <div>

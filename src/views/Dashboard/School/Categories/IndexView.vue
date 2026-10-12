@@ -29,7 +29,6 @@ import {
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Category } from '@/types/School/Categories/category';
 
-// State
 const authStore = useAuthStore();
 const isModalOpen = ref(false);
 
@@ -38,7 +37,6 @@ const canUpdate = computed(() => authStore.hasPermission('categories:update'));
 const canDelete = computed(() => authStore.hasPermission('categories:delete'));
 const editingId = ref<number | null>(null);
 
-// Pagination & Filters
 const currentPage = ref(1);
 const perPage = ref(10);
 const search = ref('');
@@ -66,9 +64,7 @@ const resetFilters = () => {
   currentPage.value = 1;
 };
 
-// Queries & Mutations
 const { data, isLoading } = useSchoolCategoriesQuery(queryFilters);
-// Opsi filter hanya dimuat bila user boleh membaca sumbernya
 const canReadMajors = computed(() => authStore.hasPermission('classes:read'));
 const canReadCompanies = computed(() => authStore.hasPermission('companies:read'));
 const { data: majorsData } = useSchoolMajorsListQuery(canReadMajors);
@@ -77,7 +73,6 @@ const createMutation = useCreateCategoryMutation();
 const updateMutation = useUpdateCategoryMutation();
 const deleteMutation = useDeleteCategoryMutation();
 
-// Validation Schema
 const schema = toTypedSchema(
   z.object({
     name: z.string().trim().min(1, 'Nama kategori wajib diisi').max(100, 'Nama kategori maksimal 100 karakter'),
@@ -93,9 +88,7 @@ const { handleSubmit, errors, resetForm, values, setFieldValue } = useForm({
   }
 });
 
-// Computed
 
-// Actions
 const openCreate = () => {
   editingId.value = null;
   resetForm();
@@ -108,7 +101,6 @@ const openEdit = (item: Category) => {
   isModalOpen.value = true;
 };
 
-// Form edit diisi dari GET detail by id, bukan dari baris tabel
 const isPrefilled = ref(false);
 const { data: detailData, isFetching: isFetchingDetail } = useCategoryDetailQuery(editingId);
 const isLoadingDetail = computed(() => editingId.value !== null && !isPrefilled.value);
@@ -143,11 +135,9 @@ const onModalSubmit = handleSubmit(async (formValues) => {
     }
     isModalOpen.value = false;
   } catch (error) {
-    // Handled by mutation
   }
 });
 
-// Columns
 const columns: ColumnDef<Category>[] = [
   {
     id: 'no',
@@ -248,7 +238,6 @@ const columns: ColumnDef<Category>[] = [
       @update:page-index="(val: number) => currentPage = val"
     />
 
-    <!-- Create/Edit Modal -->
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-lg">
         <DialogHeader>

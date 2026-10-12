@@ -39,7 +39,6 @@ const { data, isLoading } = useAppVersionsQuery(queryFilters);
 
 const hasActiveFilters = computed(() => platform.value !== undefined || status.value !== 'all');
 
-// Kembali ke halaman 1 saat filter berubah agar tidak tertinggal di halaman yang sudah tidak ada
 watch([platform, status], () => {
   pageIndex.value = 1;
 });
@@ -55,7 +54,6 @@ const handlePerPageChange = (value: number) => {
   pageIndex.value = 1;
 };
 
-// Badge platform: warna dan ikon khas tiap platform agar mudah dibedakan sekilas
 const PLATFORM_BADGE: Record<AppVersionPlatform, { variant: BadgeVariants['variant']; icon: Component }> = {
   Android: { variant: 'success', icon: Bot },
   iOS: { variant: 'navy', icon: Apple },

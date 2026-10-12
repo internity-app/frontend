@@ -38,7 +38,6 @@ const { handleSubmit, setFieldValue, resetForm, values } = useForm<{ signature_f
   initialValues: { signature_file: null },
 });
 
-// Tanpa berkas, backend memakai tanda tangan tersimpan pada akun (wajib salah satu)
 const { data: signatureUrl } = useMasterSignatureQuery();
 const hasSignature = computed(() => !!signatureUrl.value || !!values.signature_file);
 

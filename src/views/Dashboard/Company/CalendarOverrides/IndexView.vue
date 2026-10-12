@@ -29,7 +29,6 @@ const canCreate = computed(() => authStore.hasPermission('schedules-override:cre
 const canUpdate = computed(() => authStore.hasPermission('schedules-override:update'));
 const canDelete = computed(() => authStore.hasPermission('schedules-override:delete'));
 
-// Akun perusahaan otomatis dibatasi ke perusahaannya sendiri, jadi filter perusahaan hanya untuk akun lain
 const showCompanyFilter = computed(() => !authStore.isCompanyUser);
 const canListCompanies = computed(() => showCompanyFilter.value && authStore.hasPermission('companies:read'));
 const { data: companiesData } = useCompanyOptionsQuery(canListCompanies);
@@ -46,7 +45,6 @@ const branchFilters = computed<BranchFilters>(() => {
   if (companyId.value) f.company_id = companyId.value;
   return f;
 });
-// GET company/branches butuh company-branches:read; tanpa izin itu filter cabang tidak dimuat (bukan 403)
 const canReadBranches = computed(() => authStore.hasPermission('company-branches:read'));
 const { data: branchesData } = useBranchesQuery(branchFilters, canReadBranches);
 const branchOptions = computed(() => branchesData.value?.data?.data ?? []);

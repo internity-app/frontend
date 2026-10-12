@@ -22,16 +22,13 @@ import type { AllocationFilters, AllocationFilterOptionsParams } from '@/types/C
 const router = useRouter();
 const authStore = useAuthStore();
 
-// AuthorizesCompanyAccess::resolveCompanyId hanya menerima akun perusahaan (company_id otomatis dari akun)
-// atau super admin + company_id; akun lain langsung ditolak 400 ("Company ID not found") begitu memilih perusahaan.
-// Maka akun non-perusahaan membaca daftar dari v1/school/placements (paginasi, filter company_id/status/periode sama),
-// sama seperti filter perusahaan di halaman Cabang.
+/**
+ * Backend (resolveCompanyId) menolak 400 "Company ID not found" untuk akun non-perusahaan,
+ * sehingga akun tersebut membaca daftar dari v1/school/placements.
+ */
 const isCompany = computed(() => authStore.isCompanyUser);
 const isNotCompany = computed(() => !authStore.isCompanyUser);
-// Jalur non-perusahaan memakai school/placements yang butuh placements:read; tanpa izin itu tidak dipanggil (bukan 403)
 const canReadPlacements = computed(() => isNotCompany.value && authStore.hasPermission('placements:read'));
-// checkCompanyOwnership mengizinkan super admin, tetapi form-options backend (getMentorAllocationFormOptions)
-// kosong untuk akun tanpa profil supervisor perusahaan sehingga form tidak bisa dipakai. Aksi hanya untuk akun perusahaan.
 const canUpdate = computed(() =>
   authStore.hasPermission('mentor-allocations:update') && authStore.isCompanyUser
 );
@@ -40,7 +37,6 @@ const pageIndex = ref(1);
 const perPage = ref(10);
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
-// Kembali ke halaman 1 saat kata kunci berubah agar tidak tertinggal di halaman yang sudah tidak ada
 watch(debouncedSearch, () => { pageIndex.value = 1; });
 const status = ref<string | undefined>(undefined);
 const periodId = ref<number | undefined>(undefined);

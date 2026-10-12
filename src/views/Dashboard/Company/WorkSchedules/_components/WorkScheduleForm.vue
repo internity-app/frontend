@@ -31,7 +31,6 @@ const emit = defineEmits<{
 const router = useRouter();
 const authStore = useAuthStore();
 
-// Daftar cabang otomatis dibatasi backend ke perusahaan akun (jika akun perusahaan)
 const canListBranches = computed(() => authStore.hasPermission('company-branches:read'));
 const branchFilters = ref<BranchFilters>({ per_page: 100 });
 const { data: branchesData } = useBranchesQuery(branchFilters, canListBranches);
@@ -52,7 +51,6 @@ const branchOptions = computed(() => {
 const timeField = (requiredMessage: string) =>
   z.string({ message: requiredMessage }).min(1, requiredMessage).regex(/^\d{2}:\d{2}$/, 'Format jam harus HH:mm');
 
-// Mengikuti StoreWorkScheduleRequest / UpdateWorkScheduleRequest (backend tidak memvalidasi urutan jam)
 const schema = toTypedSchema(z.object({
   company_branch_id: z.number({ message: 'Cabang wajib dipilih' }).nullable().refine((val) => val !== null, 'Cabang wajib dipilih'),
   name: z.string().trim().min(1, 'Nama jadwal wajib diisi').max(100, 'Nama jadwal maksimal 100 karakter'),
@@ -138,7 +136,6 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 
 <template>
   <form class="bg-white rounded-md border shadow-sm p-6 space-y-8" @submit.prevent="onSubmit">
-    <!-- Informasi jadwal -->
     <div class="space-y-4">
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Informasi Jadwal</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -185,7 +182,6 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
       </div>
     </div>
 
-    <!-- Jam kerja -->
     <div class="space-y-4">
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Jam Kerja</h3>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -222,7 +218,6 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
       </div>
     </div>
 
-    <!-- Hari kerja -->
     <div class="space-y-4">
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Hari Kerja</h3>
       <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
@@ -240,7 +235,6 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
       <p v-if="!hasWorkingDay" class="text-xs text-amber-600">Belum ada hari kerja yang dipilih. Disarankan memilih minimal satu hari.</p>
     </div>
 
-    <!-- Status -->
     <div class="space-y-4">
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Status</h3>
       <div class="flex items-center gap-2">

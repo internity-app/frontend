@@ -48,7 +48,6 @@ const endDate = ref('');
 const isDateRangeValid = computed(() => !startDate.value || !endDate.value || endDate.value >= startDate.value);
 const dateRangeError = computed(() => (isDateRangeValid.value ? '' : 'Tanggal akhir tidak boleh lebih awal dari tanggal mulai'));
 
-// Rentang tanggal tidak valid tidak dikirim ke backend
 const queryFilters = computed<DailyReportFilters>(() => {
   const f: DailyReportFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
@@ -64,7 +63,6 @@ const queryFilters = computed<DailyReportFilters>(() => {
 const { data, isLoading } = useStudentDailyReportsQuery(queryFilters);
 const { mutate: deleteReport, isPending: isDeleting } = useDeleteStudentDailyReportMutation();
 
-// Tahun ajaran dan periode untuk filter (butuh placements:read; kotak filter periode disembunyikan bila tidak tersedia)
 const canReadPlacementOptions = computed(() => authStore.hasPermission('placements:read'));
 const { data: placementOptions } = usePlacementFilterOptionsQuery(canReadPlacementOptions);
 const academicYears = computed(() => placementOptions.value?.data?.academic_years ?? []);
@@ -120,7 +118,6 @@ const handleDelete = async (report: DailyReport) => {
   if (confirmed) deleteReport(report.id);
 };
 
-// Jurnal yang sudah disetujui dikunci oleh backend
 const isLocked = (report: DailyReport) => report.report_status === 'Approved';
 
 const columns = computed<ColumnDef<DailyReport>[]>(() => [

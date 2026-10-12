@@ -31,7 +31,6 @@ export const useAssessmentReportDetailQuery = (placementId: Ref<number | null>) 
   });
 };
 
-// Opsi predikat berasal dari aturan nilai sekolah (butuh permission grade-rules:read)
 export const useAssessmentPredicateOptionsQuery = (enabled: Ref<boolean>) => {
   return useQuery({
     queryKey: ['school-grade-rules', 'predicate-options'],

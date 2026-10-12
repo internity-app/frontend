@@ -5,6 +5,7 @@ import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 
+import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,7 +25,13 @@ import type { UpdateCompanyPayload } from '@/types/School/Companies/company';
 
 const router = useRouter();
 const route = useRoute();
+const authStore = useAuthStore();
 const companyId = computed(() => Number(route.params.id));
+
+/**
+ * Data umum perusahaan (nama, email, website) dipakai bersama banyak sekolah; backend hanya mengizinkan Super Admin mengubahnya.
+ */
+const canEditGlobalFields = computed(() => authStore.isSuperAdmin);
 
 const schema = toTypedSchema(
   z.object({
@@ -77,9 +84,6 @@ watch(detailData, (newVal) => {
 
 const onSubmit = handleSubmit((values) => {
   const payload: UpdateCompanyPayload = {
-    name: values.name.trim(),
-    email: values.email?.trim() || null,
-    website: values.website?.trim() || null,
     partnership_status: values.partnership_status ?? null,
     student_quota: typeof values.student_quota === 'number' ? values.student_quota : null,
     mou_number: values.mou_number?.trim() || null,
@@ -87,6 +91,12 @@ const onSubmit = handleSubmit((values) => {
     mou_ends_at: values.mou_ends_at || null,
     notes: values.notes?.trim() || null,
   };
+
+  if (canEditGlobalFields.value) {
+    payload.name = values.name.trim();
+    payload.email = values.email?.trim() || null;
+    payload.website = values.website?.trim() || null;
+  }
 
   updateCompany({ id: companyId.value, payload }, {
     onSuccess: () => {
@@ -115,8 +125,11 @@ const onSubmit = handleSubmit((values) => {
           <FormItem class="md:col-span-2">
             <FormLabel>Nama Perusahaan <span class="text-red-500">*</span></FormLabel>
             <FormControl>
-              <Input placeholder="Misal: PT Teknologi Maju" v-bind="componentField" />
+              <Input placeholder="Misal: PT Teknologi Maju" :disabled="!canEditGlobalFields" v-bind="componentField" />
             </FormControl>
+            <p v-if="!canEditGlobalFields" class="text-xs text-slate-500">
+              Data umum perusahaan dipakai bersama sekolah lain dan hanya dapat diubah oleh administrator platform.
+            </p>
             <FormMessage />
           </FormItem>
         </FormField>
@@ -125,7 +138,7 @@ const onSubmit = handleSubmit((values) => {
           <FormItem>
             <FormLabel>Email (Opsional)</FormLabel>
             <FormControl>
-              <Input type="email" placeholder="email@perusahaan.com" v-bind="componentField" />
+              <Input type="email" placeholder="email@perusahaan.com" :disabled="!canEditGlobalFields" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -135,7 +148,7 @@ const onSubmit = handleSubmit((values) => {
           <FormItem>
             <FormLabel>Website (Opsional)</FormLabel>
             <FormControl>
-              <Input placeholder="www.perusahaan.com" v-bind="componentField" />
+              <Input placeholder="www.perusahaan.com" :disabled="!canEditGlobalFields" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>

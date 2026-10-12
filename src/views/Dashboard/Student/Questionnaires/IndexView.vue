@@ -6,14 +6,13 @@ import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useStudentQuestionnairesQuery } from '@/hooks/Student/Questionnaires/questionnaire.queries';
-import { useOwnPlacementOptionsQuery } from '@/hooks/Student/Placements/studentPlacement.queries';
+import { useOwnPlacementOptionsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
 import { ClipboardList, PenLine, Eye, TriangleAlert } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Questionnaire } from '@/types/Student/Questionnaires/questionnaire';
 
 const router = useRouter();
 
-// Kuesioner berasal dari perusahaan pada penempatan aktif; penempatan juga dibutuhkan saat mengirim jawaban
 const { options: placementOptions, isLoading: isLoadingPlacements } = useOwnPlacementOptionsQuery();
 const placementId = computed(() => placementOptions.value[0]?.placementId);
 

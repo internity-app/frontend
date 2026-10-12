@@ -3,7 +3,6 @@ import type { ApiResponse } from '@/types/api';
 import type { GradeRule, GradeRulePayload } from '@/types/School/GradeRules/gradeRule';
 
 export const GradeRuleService = {
-  // GradeRuleController::index mengembalikan seluruh aturan (terurut) tanpa paginasi/pencarian
   getGradeRules: async () => {
     const response = await api.get<ApiResponse<GradeRule[]>>('v1/school/grade-rules');
     return response.data;

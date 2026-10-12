@@ -27,7 +27,6 @@ import type { PlacementOptionFilters } from '@/types/Company/StudentSchedules/st
 const router = useRouter();
 const authStore = useAuthStore();
 
-// Akun perusahaan memilih dari alokasi (mentor-allocations:read), akun lain dari penempatan (placements:read)
 const canPickPlacement = computed(() =>
   authStore.isCompanyUser
     ? authStore.hasPermission('mentor-allocations:read')
@@ -35,7 +34,6 @@ const canPickPlacement = computed(() =>
 );
 const canReadOptions = computed(() => authStore.hasPermission('industry-assessments:read'));
 
-// Backend SubmitCompanyAssessmentRequest: notes max 1000, scores.*.notes max 500, scores.*.score numeric 0-100
 const optionalText = (max: number, label: string) => z.string().max(max, `${label} maksimal ${max} karakter`).nullable().optional()
   .transform((v) => (v && v.trim() !== '' ? v.trim() : null));
 
@@ -59,7 +57,6 @@ const { handleSubmit, setFieldValue, values, errors } = useForm({
 
 const { fields, replace } = useFieldArray('scores');
 
-// Pemilih penempatan (dapat dicari)
 const placementSearch = ref('');
 const debouncedPlacementSearch = useDebounce(placementSearch, 400);
 const placementFilters = computed<PlacementOptionFilters>(() => {
@@ -68,8 +65,10 @@ const placementFilters = computed<PlacementOptionFilters>(() => {
   return f;
 });
 
-// Backend (updateOrCreate per penempatan) menimpa penilaian yang sudah ada, jadi penempatan yang
-// sudah dinilai ditandai dan penimpaan dikonfirmasi. Daftar diambil dari penilaian yang sudah tersimpan.
+/**
+ * Backend (updateOrCreate per penempatan) menimpa penilaian yang sudah ada,
+ * sehingga penempatan yang sudah dinilai ditandai dan penimpaan dikonfirmasi.
+ */
 const { data: existingAssessmentsData } = useCompanyAssessmentsQuery(ref({ page: 1, per_page: 100 }), canReadOptions);
 const assessedPlacementIds = computed(() =>
   new Set((existingAssessmentsData.value?.data?.data ?? []).map((a) => a.internship_placement_id))
@@ -79,7 +78,6 @@ const placementOptions = computed(() => placementsData.value?.data?.data ?? []);
 
 const selectedPlacement = computed(() => placementOptions.value.find((p) => p.id === values.internship_placement_id) ?? null);
 
-// Template dipilih dari filter-options (terbatas ke perusahaan akun untuk akun perusahaan)
 const { data: filterOptions } = useCompanyAssessmentFilterOptionsQuery(canReadOptions);
 const templateOptions = computed(() => {
   const all = filterOptions.value?.data?.assessment_templates ?? [];
@@ -89,7 +87,6 @@ const templateOptions = computed(() => {
   return matched.length > 0 ? matched : all;
 });
 
-// Detail template butuh company-assessment-templates:read (GET show); tanpa izin itu komponen skor tidak dapat dimuat
 const canReadTemplates = computed(() => authStore.hasPermission('company-assessment-templates:read'));
 const templateId = computed(() => (canReadTemplates.value ? values.company_assessment_template_id ?? null : null));
 const { data: templateDetail, isFetching: isFetchingTemplate } = useCompanyAssessmentTemplateQuery(templateId);

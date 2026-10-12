@@ -38,7 +38,6 @@ export const useAppVersionChangelogQuery = (params: Ref<AppVersionChangelogParam
   });
 };
 
-// Dijalankan hanya setelah pengguna mengirim parameter (null = belum ada yang dicek)
 export const useCheckAppVersionQuery = (params: Ref<AppVersionCheckParams | null>) => {
   return useQuery({
     queryKey: ['app-versions-check', params],

@@ -2,7 +2,8 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
-import GeofenceForm, { type GeofenceFormPayload } from './_components/GeofenceForm.vue';
+import GeofenceForm from './_components/GeofenceForm.vue';
+import type { GeofenceFormPayload } from '@/types/Company/Geofences/geofence';
 import { useGeofenceDetailQuery } from '@/hooks/Company/Geofences/geofence.queries';
 import { useUpdateGeofenceMutation } from '@/hooks/Company/Geofences/geofence.mutations';
 import { MapPinned, Loader2 } from 'lucide-vue-next';

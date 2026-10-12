@@ -23,7 +23,6 @@ import type { Placement, PlacementFilters, PlacementStatus, BatchFinalizePlaceme
 
 const authStore = useAuthStore();
 
-// Sama persis dengan PlacementController::canFinalize dan BatchFinalizePlacementRequest::authorize
 const canFinalize = computed(() =>
   authStore.hasPermission('alumni-archive:update') ||
   authStore.hasPermission('alumni-archive:approve') ||
@@ -47,7 +46,6 @@ const filters = ref<PlacementFilters>({
 });
 const academicYearId = ref<number | undefined>(undefined);
 
-// Halaman sudah direset lewat @update:model-value pada input; query memakai kata kunci yang di-debounce
 const debouncedSearch = useDebounce(computed(() => filters.value.search ?? ''), 400);
 
 const queryFilters = computed(() => {
@@ -68,8 +66,10 @@ const classQueryFilters = computed<Record<string, string | number>>(() => {
   return f;
 });
 
-// Backend: list dan filter-options placement butuh placements:read; jurusan dan kelas butuh classes:read.
-// Route Finalize juga terbuka untuk alumni-archive:*, jadi tiap query hanya dijalankan bila izinnya ada.
+/**
+ * Route Finalize juga terbuka untuk alumni-archive:*, jadi tiap query hanya dijalankan bila izinnya ada
+ * (placements:read untuk placement, classes:read untuk jurusan dan kelas).
+ */
 const canReadPlacements = computed(() => authStore.hasPermission('placements:read'));
 const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
 
@@ -84,7 +84,6 @@ const isProcessing = computed(() => isFinalizing.value || isBatchFinalizing.valu
 
 const placements = computed<Placement[]>(() => data.value?.data?.data || []);
 
-// Penempatan berstatus Selesai sudah final dan ditolak backend ("already_finalized")
 const isSelectable = (placement: Placement) => placement.status !== 'Completed';
 
 const selectedIds = ref<number[]>([]);

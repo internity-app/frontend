@@ -21,10 +21,8 @@ import { useAuthStore } from '@/stores/auth';
 
 const router = useRouter();
 const authStore = useAuthStore();
-// MajorController::index butuh classes:read
 const canReadMajors = computed(() => authStore.hasPermission('classes:read'));
 
-// Queries
 const { data: categoriesData, isLoading: isLoadingCategories } = useSchoolCategoriesListQuery();
 const { data: majorsData, isLoading: isLoadingMajors } = useSchoolMajorsListQuery(canReadMajors);
 
@@ -44,11 +42,9 @@ const majorOptions = computed(() => {
 
 
 
-// Form
 const schema = toTypedSchema(
   z.object({
     major_id: z.string().min(1, 'Jurusan harus dipilih'),
-    // BE: category_ids required|array → array kosong ditolak 422
     category_ids: z.array(z.number()).min(1, 'Pilih minimal satu kategori'),
   })
 );
@@ -75,9 +71,6 @@ watch(mappedCategoriesData, (newData) => {
 
 const inPageSearch = ref('');
 
-// When major changes, we would ideally fetch the current mapped categories for this major.
-// But the list endpoint for major doesn't include categories deeply by default unless we fetch by ID.
-// For now, let's just allow mapping. In a full implementation, we should fetch major detail.
 
 const displayedCategories = computed(() => {
   if (!inPageSearch.value.trim()) return allCategories.value;
@@ -116,7 +109,6 @@ const onSubmit = handleSubmit(async (formValues) => {
     });
     router.push({ name: 'school.categories' });
   } catch (error) {
-    // Handled by mutation
   }
 });
 </script>
@@ -236,7 +228,6 @@ const onSubmit = handleSubmit(async (formValues) => {
                   <div class="text-xs font-bold text-navy-internity">{{ cat.name }}</div>
                 </div>
                 <div v-if="(values.category_ids || []).includes(cat.id)" class="rounded-full bg-teal-internity p-1.5 text-white shrink-0">
-                  <!-- Active Check Indicator -->
                   <div class="w-1.5 h-1.5 rounded-full bg-white"></div>
                 </div>
               </div>

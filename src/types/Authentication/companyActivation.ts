@@ -1,4 +1,3 @@
-/** CompanyInvitationService::verifyInvitationToken */
 export interface CompanyInvitationInfo {
   token: string;
   email: string;
@@ -8,7 +7,6 @@ export interface CompanyInvitationInfo {
   expires_at: string | null;
 }
 
-/** ActivateCompanyRequest */
 export interface ActivateCompanyPayload {
   password: string;
   password_confirmation: string;
@@ -17,9 +15,12 @@ export interface ActivateCompanyPayload {
   phone?: string | null;
 }
 
-/** CompanyInvitationService::activateCompany. `token` adalah token Sanctum sekali pakai; sesi web tetap dimulai lewat login. */
+/**
+ * `token` adalah token Sanctum sekali pakai; sesi web tetap dimulai lewat login.
+ */
 export interface ActivateCompanyResult {
   user: { id: number; username: string; full_name: string; email: string };
   company: { id: number; name: string; status: string | null };
   token: string;
+  access_token: string;
 }

@@ -9,7 +9,6 @@ import type {
 } from '@/types/Student/WeeklyApprovals/weeklyApproval';
 
 export const WeeklyApprovalService = {
-  // WeeklyApprovalController::index -> paginator dibungkus ->response()->getData(true)
   getWeeklyApprovals: async (params?: WeeklyApprovalFilters) => {
     const response = await api.get<ApiResponse<ApiPaginationResponse<WeeklyApproval>>>('v1/student/weekly-approvals', { params });
     return response.data;
@@ -25,7 +24,6 @@ export const WeeklyApprovalService = {
     return response.data;
   },
 
-  // Menandatangani menyetujui seluruh kegiatan minggu tersebut. Berkas opsional (default: tanda tangan tersimpan).
   signWeeklyApproval: async (id: number, payload: SignWeeklyApprovalPayload) => {
     const formData = new FormData();
     if (payload.signature_file) formData.append('signature_file', payload.signature_file);

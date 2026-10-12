@@ -6,9 +6,6 @@ import { toast } from '@/lib/toast';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 
-/**
- * Query for fetching current user profile
- */
 export const useProfileQuery = () => {
   const authStore = useAuthStore();
 
@@ -22,10 +19,8 @@ export const useProfileQuery = () => {
     },
   });
 
-  // Sync with Pinia store when data is successfully fetched
   watch(() => query.data.value, (newData) => {
     if (newData?.data) {
-      // Set user without overwriting the token
       authStore.setAuth(authStore.access_token as string, newData.data);
     }
   });

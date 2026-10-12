@@ -14,7 +14,6 @@ const onError = (error: AxiosError<ApiErrorResponse>) => {
   toast.error(error.response?.data?.message as string);
 };
 
-// Absensi memengaruhi riwayat, status hari ini, jadwal bulanan, dan angka dashboard
 const invalidateRelated = (queryClient: ReturnType<typeof useQueryClient>) => {
   queryClient.invalidateQueries({ queryKey: ['student-attendances'] });
   queryClient.invalidateQueries({ queryKey: ['student-schedules'] });

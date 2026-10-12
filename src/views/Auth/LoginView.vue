@@ -67,12 +67,9 @@ const onSubmit = form.handleSubmit(async (values) => {
   <div class="relative flex min-h-screen items-center justify-center bg-slate-100 font-sans p-4 sm:p-8">
     <div class="flex w-full max-w-5xl min-h-150 flex-col md:flex-row rounded-4xl bg-white p-6 overflow-hidden shadow-2xl shadow-navy-internity/10">
 
-      <!-- LEFT SIDE (Hero / Mascot) -->
       <div class="relative hidden w-1/2 flex-col rounded-4xl bg-linear-to-br from-navy-internity via-navy-internity to-teal-internity p-12 md:flex overflow-hidden">
-        <!-- Decorative Circle -->
         <div class="absolute -bottom-10 -right-10 w-96 h-96 rounded-tl-full bg-teal-internity opacity-40 mix-blend-screen" />
 
-        <!-- Stars -->
         <svg class="absolute top-1/2 -mt-4 left-20 w-16 h-16 text-teal-internity" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
         </svg>
@@ -92,16 +89,13 @@ const onSubmit = form.handleSubmit(async (values) => {
           </p>
         </div>
 
-        <!-- Mascot Image (Placeholder) -->
         <div class="absolute -bottom-4 -right-16 z-10 w-md h-md">
           <img src="/ava-internity.png" alt="Robot Mascot" class="w-full h-full object-contain object-bottom" />
         </div>
       </div>
 
-      <!-- RIGHT SIDE (Login Form) -->
       <div class="flex w-full md:w-1/2 flex-col items-center justify-center p-6 sm:p-12 relative">
 
-        <!-- Logo -->
         <div class="md:absolute md:top-10 flex items-center justify-center gap-2 mb-6 md:mb-0">
           <img src="/InternityLogoTransparant.svg" alt="Internity Logo" class="w-9 h-9 object-contain" />
           <span class="text-xl font-bold text-navy-internity tracking-tight">Internity</span>

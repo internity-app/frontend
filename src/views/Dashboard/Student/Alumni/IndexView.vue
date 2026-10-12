@@ -23,7 +23,6 @@ const profile = computed(() => profileData.value?.data ?? null);
 const latestTracer = computed(() => tracerData.value?.data ?? null);
 const certificates = computed(() => certificatesData.value?.data ?? []);
 
-// Backend hanya menerima tracer study dari siswa berstatus Alumni
 const isAlumni = computed(() => profile.value?.status === 'Alumni');
 const canSubmit = computed(() => isAlumni.value && authStore.hasPermission('tracer-study:create'));
 
@@ -56,7 +55,6 @@ const handleSubmit = (payload: StoreAlumniTracerPayload) => {
         </p>
       </div>
 
-      <!-- Profil -->
       <section class="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
         <div class="sm:col-span-2">
           <p class="text-xs text-slate-500">Nama</p>
@@ -75,7 +73,6 @@ const handleSubmit = (payload: StoreAlumniTracerPayload) => {
         </div>
       </section>
 
-      <!-- Tracer study -->
       <section class="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div>
           <h2 class="text-lg font-bold text-navy-internity">Tracer Study</h2>
@@ -108,7 +105,6 @@ const handleSubmit = (payload: StoreAlumniTracerPayload) => {
         />
       </section>
 
-      <!-- Sertifikat -->
       <section v-if="canReadCertificates" class="space-y-4">
         <h2 class="flex items-center gap-2 text-lg font-bold text-navy-internity">
           <Award class="w-5 h-5 text-teal-internity" /> Sertifikat PKL

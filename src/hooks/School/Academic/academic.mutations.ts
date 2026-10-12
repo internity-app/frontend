@@ -10,7 +10,6 @@ import type {
 import type { ApiErrorResponse } from '@/types/api';
 import type { AxiosError } from 'axios';
 
-// Academic Year mutations
 export const useCreateAcademicYearMutation = () => {
   const queryClient = useQueryClient();
 
@@ -20,7 +19,6 @@ export const useCreateAcademicYearMutation = () => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['academic-years'] });
       queryClient.invalidateQueries({ queryKey: ['academic-years-list'] });
-      // Baris periode PKL menampilkan nama tahun ajaran
       queryClient.invalidateQueries({ queryKey: ['internship-periods'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
@@ -41,7 +39,6 @@ export const useUpdateAcademicYearMutation = () => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['academic-years'] });
       queryClient.invalidateQueries({ queryKey: ['academic-years-list'] });
-      // Baris periode PKL menampilkan nama tahun ajaran
       queryClient.invalidateQueries({ queryKey: ['internship-periods'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
@@ -61,7 +58,6 @@ export const useDeleteAcademicYearMutation = () => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['academic-years'] });
       queryClient.invalidateQueries({ queryKey: ['academic-years-list'] });
-      // Baris periode PKL menampilkan nama tahun ajaran
       queryClient.invalidateQueries({ queryKey: ['internship-periods'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
@@ -72,7 +68,6 @@ export const useDeleteAcademicYearMutation = () => {
   });
 };
 
-// Internship Period mutations
 export const useCreateInternshipPeriodMutation = () => {
   const queryClient = useQueryClient();
 

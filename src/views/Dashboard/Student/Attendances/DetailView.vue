@@ -3,12 +3,13 @@ import { ref, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import MapPicker from '@/components/ui/MapPicker.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useAttendanceDetailQuery } from '@/hooks/Student/Attendances/attendance.queries';
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
-import { formatAttendanceDate, formatAttendanceTime, mapsUrl } from './_components/attendanceHelpers';
-import { CalendarCheck, ExternalLink, Loader2, LogIn, LogOut, ShieldCheck, TriangleAlert } from 'lucide-vue-next';
+import { LOCATION_BADGE, formatAttendanceDate, formatAttendanceTime, mapsUrl } from './_components/attendanceHelpers';
+import { CalendarCheck, CircleAlert, CircleCheck, ExternalLink, Loader2, LogIn, LogOut, ShieldCheck, TriangleAlert } from 'lucide-vue-next';
 import {
   ATTENDANCE_LOCATION_LABELS,
   ATTENDANCE_STATUS_LABELS,
@@ -16,6 +17,7 @@ import {
   ATTENDANCE_VERIFICATION_LABELS,
   ATTENDANCE_VERIFICATION_VARIANTS,
 } from '@/types/Student/Attendances/attendance';
+import type { MapPoint } from '@/types/map';
 
 const route = useRoute();
 const authStore = useAuthStore();
@@ -26,6 +28,23 @@ const { data, isLoading } = useAttendanceDetailQuery(attendanceId);
 const attendance = computed(() => data.value?.data ?? null);
 
 const showVerifyDialog = ref(false);
+
+const attendancePoints = computed<MapPoint[]>(() => {
+  const item = attendance.value;
+  if (!item) return [];
+
+  const candidates: Array<{ label: string; latitude: string | number | null; longitude: string | number | null }> = [
+    { label: 'Absen masuk', latitude: item.check_in_latitude, longitude: item.check_in_longitude },
+    { label: 'Absen pulang', latitude: item.check_out_latitude, longitude: item.check_out_longitude },
+  ];
+
+  return candidates.flatMap((candidate) => {
+    if (candidate.latitude === null || candidate.longitude === null || candidate.latitude === '' || candidate.longitude === '') return [];
+    const latitude = Number(candidate.latitude);
+    const longitude = Number(candidate.longitude);
+    return Number.isFinite(latitude) && Number.isFinite(longitude) ? [{ label: candidate.label, latitude, longitude }] : [];
+  });
+});
 </script>
 
 <template>
@@ -56,8 +75,16 @@ const showVerifyDialog = ref(false);
         <Badge v-if="attendance.verification_status" :variant="ATTENDANCE_VERIFICATION_VARIANTS[attendance.verification_status]">
           {{ ATTENDANCE_VERIFICATION_LABELS[attendance.verification_status] }}
         </Badge>
-        <Badge v-if="attendance.attendance_location" variant="navyOutline">{{ ATTENDANCE_LOCATION_LABELS[attendance.attendance_location] }}</Badge>
-        <Badge v-if="attendance.geofence_id" :variant="attendance.is_inside_geofence ? 'success' : 'warning'">
+        <Badge
+          v-if="attendance.attendance_location && LOCATION_BADGE[attendance.attendance_location]"
+          :variant="LOCATION_BADGE[attendance.attendance_location].variant"
+          class="gap-1.5 px-2.5 py-1"
+        >
+          <component :is="LOCATION_BADGE[attendance.attendance_location].icon" class="w-3.5 h-3.5" />
+          {{ ATTENDANCE_LOCATION_LABELS[attendance.attendance_location] }}
+        </Badge>
+        <Badge v-if="attendance.geofence_id" :variant="attendance.is_inside_geofence ? 'success' : 'warning'" class="gap-1.5 px-2.5 py-1">
+          <component :is="attendance.is_inside_geofence ? CircleCheck : CircleAlert" class="w-3.5 h-3.5" />
           {{ attendance.is_inside_geofence ? 'Dalam radius' : 'Luar radius' }}{{ attendance.distance_meter !== null ? ` (${attendance.distance_meter} m)` : '' }}
         </Badge>
         <Badge v-if="attendance.is_overtime" variant="teal">Lembur</Badge>
@@ -118,6 +145,11 @@ const showVerifyDialog = ref(false);
           </a>
           <p v-if="attendance.check_out_notes" class="rounded-lg bg-slate-50 p-2 text-xs text-slate-600">"{{ attendance.check_out_notes }}"</p>
         </div>
+      </div>
+
+      <div v-if="attendancePoints.length > 0" class="space-y-2">
+        <p class="text-xs text-slate-500">Lokasi Absensi</p>
+        <MapPicker :points="attendancePoints" readonly />
       </div>
 
       <div v-if="attendance.notes">

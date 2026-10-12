@@ -1,8 +1,9 @@
 import api from '@/plugins/axios';
 import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
-import type { 
-  User, 
-  StoreUserPayload, 
+import type {
+  User,
+  SuspendUserPayload,
+  StoreUserPayload,
   UpdateUserPayload, 
   UserFilters, 
   UserFilterOptions, 
@@ -32,6 +33,16 @@ export const UserService = {
 
   async deleteUser(id: number | string): Promise<ApiResponse<void>> {
     const response = await api.delete<ApiResponse<void>>(`/v1/system/users/${id}`);
+    return response.data;
+  },
+
+  async suspendUser(id: number | string, payload: SuspendUserPayload): Promise<ApiResponse<User>> {
+    const response = await api.post<ApiResponse<User>>(`/v1/system/users/${id}/suspend`, payload);
+    return response.data;
+  },
+
+  async unsuspendUser(id: number | string): Promise<ApiResponse<User>> {
+    const response = await api.post<ApiResponse<User>>(`/v1/system/users/${id}/unsuspend`);
     return response.data;
   },
 

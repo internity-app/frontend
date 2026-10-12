@@ -6,9 +6,6 @@ import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import type { DashboardParams } from '@/types/Dashboard/Dashboard';
 
-/**
- * Query for fetching dashboard data
- */
 export const useDashboardQuery = (params: Ref<DashboardParams>) => {
   return useQuery({
     queryKey: ['dashboard', params],

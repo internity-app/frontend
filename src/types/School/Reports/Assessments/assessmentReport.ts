@@ -72,7 +72,6 @@ export interface AssessmentReportFilters {
   sort_by?: AssessmentReportSortBy;
 }
 
-// ExportAssessmentReportRequest: filter yang sama (tanpa paginasi) + format
 export interface AssessmentExportParams extends Omit<AssessmentReportFilters, 'page' | 'per_page'> {
   format?: AssessmentExportFormat;
 }

@@ -1,7 +1,6 @@
 export type OverrideSource = 'branch' | 'student';
 export type OverrideType = 'Holiday' | 'Workday';
 
-/** Mengikuti WorkScheduleResource (dipakai di kalender maupun opsi jadwal kerja). */
 export interface StudentScheduleWorkSchedule {
   id: number;
   company_branch_id: number | null;
@@ -19,7 +18,6 @@ export interface StudentScheduleLeaveInfo {
   is_full_day: boolean;
 }
 
-/** Satu hari pada StudentScheduleService::buildDailyScheduleItem. */
 export interface StudentScheduleDay {
   date: string;
   day: string;
@@ -53,7 +51,6 @@ export interface PlacementOptionFilters {
   per_page?: number;
 }
 
-/** Ringkasan PlacementResource yang dipakai untuk memilih/menampilkan siswa. */
 export interface SchedulePlacement {
   id: number;
   status: string;
@@ -90,7 +87,6 @@ export interface ScheduleFilterOptions {
   }>;
 }
 
-/** OverrideScheduleRequest */
 export interface OverrideSchedulePayload {
   internship_placement_id: number;
   schedule_date: string;

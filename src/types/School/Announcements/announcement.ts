@@ -2,7 +2,7 @@ import type { Major } from '../Majors/major';
 
 export type AnnouncementType = 'vacancy' | 'announcement';
 export type AnnouncementTargetType = 'all_school' | 'specific_majors';
-export type AnnouncementStatus = 'published' | 'scheduled' | 'expired' | 'draft';
+export type AnnouncementStatus = 'published' | 'scheduled' | 'expired';
 
 export interface Attachment {
   id: number;

@@ -26,7 +26,6 @@ const router = useRouter()
 const email = typeof route.query.email === 'string' ? route.query.email : ''
 if (!email) router.replace({ name: 'forgot-password' })
 
-// reset_token hanya disimpan di memori halaman, tidak pernah ditaruh di URL
 const resetToken = ref<string | null>(null)
 
 const applyBackendErrors = (
@@ -44,8 +43,10 @@ const applyBackendErrors = (
   }
 }
 
-// Langkah 2: verifikasi OTP. Pakai defineField (bukan <FormField>) karena FormField meng-inject form
-// yang dibuat terakhir (form kata sandi di bawah).
+/**
+ * Pakai defineField (bukan <FormField>) karena FormField meng-inject form
+ * yang dibuat terakhir (form kata sandi di bawah).
+ */
 const otpForm = useForm({
   validationSchema: toTypedSchema(z.object({
     token: z.string().trim().length(6, 'Kode verifikasi harus 6 karakter'),
@@ -56,7 +57,9 @@ const { mutateAsync: verifyOtp, isPending: isVerifying } = useVerifyOtpMutation(
 const { mutate: resendCode, isPending: isResending } = useForgotPasswordMutation()
 
 const onVerify = otpForm.handleSubmit(async (values) => {
-  // Kode dari BE: strtoupper(Str::random(6)) dan dicek case-sensitive
+  /**
+   * Backend membuat kode dengan huruf kapital dan memeriksanya case-sensitive.
+   */
   const payload: VerifyOtpPayload = { email, token: values.token.toUpperCase() }
   try {
     const res = await verifyOtp(payload)
@@ -66,7 +69,6 @@ const onVerify = otpForm.handleSubmit(async (values) => {
   }
 })
 
-// Langkah 3: kata sandi baru
 const resetSchema = toTypedSchema(z.object({
   password: z.string().min(8, 'Password minimal 8 karakter'),
   confirmPassword: z.string()
@@ -106,7 +108,6 @@ const onSubmit = form.handleSubmit(async (values) => {
   <div class="relative flex min-h-screen items-center justify-center bg-slate-100 font-sans p-4 sm:p-8">
     <div class="flex w-full max-w-5xl min-h-160 flex-col md:flex-row rounded-3xl bg-white p-6 overflow-hidden shadow-2xl shadow-navy-internity/10">
 
-      <!-- LEFT SIDE (Hero / Mascot) -->
       <div class="relative hidden w-1/2 flex-col rounded-3xl bg-linear-to-br from-navy-internity via-navy-internity to-teal-internity p-12 md:flex overflow-hidden">
         <div class="absolute -bottom-10 -right-10 w-96 h-96 rounded-tl-full bg-teal-internity opacity-40 mix-blend-screen" />
 
@@ -134,7 +135,6 @@ const onSubmit = form.handleSubmit(async (values) => {
         </div>
       </div>
 
-      <!-- RIGHT SIDE (Form) -->
       <div class="flex w-full md:w-1/2 flex-col items-center justify-center p-6 sm:p-12 relative">
         <div class="md:absolute md:top-10 flex items-center justify-center gap-2 mb-6 md:mb-0">
           <img src="/InternityLogoTransparant.svg" alt="Internity Logo" class="w-9 h-9 object-contain" />

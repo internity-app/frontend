@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { confirmDialog } from '@/lib/confirm';
+import { getRoleTypeLabel, getRoleTypeVariant } from '@/lib/role';
 import { h, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
@@ -43,7 +44,7 @@ const columns: ColumnDef<Role>[] = [
   {
     accessorKey: 'role_type',
     header: 'Tipe Grup',
-    cell: ({ row }) => h(Badge, { variant: 'outline', class: 'capitalize' }, () => row.original.role_type),
+    cell: ({ row }) => h(Badge, { variant: getRoleTypeVariant(row.original.role_type), class: 'px-2.5 py-1' }, () => getRoleTypeLabel(row.original.role_type)),
   },
   {
     accessorKey: 'description',
@@ -54,7 +55,6 @@ const columns: ColumnDef<Role>[] = [
     id: 'actions',
     header: 'Aksi',
     cell: ({ row }) => {
-      // Prevent deleting or editing super-admin directly if needed, assuming super-admin is id 1
       const isSuperAdmin = row.original.name.toLowerCase() === 'super-admin';
 
       return h('div', { class: 'flex gap-2' }, [

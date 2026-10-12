@@ -9,7 +9,6 @@ import { Award, ChevronLeft, ChevronRight, Loader2 } from 'lucide-vue-next';
 import type { StudentCertificateFilters } from '@/types/Student/Certificates/certificate';
 
 const authStore = useAuthStore();
-// Akun wali dapat memiliki beberapa anak, jadi nama siswa ditampilkan di kartu
 const isGuardian = computed(() => authStore.hasRoleType('Guardian'));
 
 const PER_PAGE = 12;

@@ -63,19 +63,16 @@ export const PlacementService = {
     return response.data;
   },
 
-  // PlacementReportController::export -> 202 + ExportBatch (dilacak lewat jobTracker store)
   exportPlacements: async (params: PlacementExportParams) => {
     const response = await api.get<ApiResponse<ExportBatch>>('v1/school/reports/placements/export', { params });
     return response.data;
   },
 
-  // PlacementReportController::exportDocumentations -> 202 + ExportBatch (ZIP)
   exportDocumentations: async (params: PlacementDocumentationExportParams) => {
     const response = await api.get<ApiResponse<ExportBatch>>('v1/school/reports/documentations/export', { params });
     return response.data;
   },
 
-  // PlacementController::getRecommendedCompanies -> CompanyResource::collection (array biasa)
   getRecommendedCompanies: async (majorId: number) => {
     const response = await api.get<ApiResponse<RecommendedCompany[]>>('v1/school/placements/recommended-companies', {
       params: { major_id: majorId }

@@ -9,7 +9,6 @@ const onError = (error: AxiosError<ApiErrorResponse>) => {
   toast.error(error.response?.data?.message as string);
 };
 
-// Izin memengaruhi jadwal bulanan dan angka dashboard
 const invalidateRelated = (queryClient: ReturnType<typeof useQueryClient>) => {
   queryClient.invalidateQueries({ queryKey: ['student-leaves'] });
   queryClient.invalidateQueries({ queryKey: ['student-schedules'] });

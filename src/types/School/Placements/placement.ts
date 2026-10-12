@@ -66,11 +66,14 @@ export interface PlacementFilters {
   student_id?: number;
 }
 
-// Status yang bisa dipilih di filter Finalisasi (penempatan yang sudah Selesai tidak bisa difinalisasi ulang)
+/**
+ * Penempatan yang sudah Selesai tidak bisa difinalisasi ulang.
+ */
 export const FINALIZABLE_STATUS_OPTIONS: PlacementStatus[] = ['Active', 'Pending', 'Draft', 'Cancelled', 'Dropped'];
 
-// Mengikuti return InternshipPlacementService::batchFinalizePlacements.
-// `skipped` berupa map placement_id -> alasan (array kosong jika tidak ada yang dilewati).
+/**
+ * `skipped` berupa map placement_id -> alasan (array kosong jika tidak ada yang dilewati).
+ */
 export interface BatchFinalizePlacementResult {
   total_requested: number;
   total_finalized: number;
@@ -111,7 +114,6 @@ export interface FilterOptions {
   supervisors: Array<{ id: number; name: string | null; employee_number: string | null }>;
 }
 
-// PlacementGroupType & ExportFormat di backend
 export type PlacementGroupType = 'student' | 'major' | 'company' | 'class';
 export type PlacementExportFormat = 'excel' | 'pdf';
 
@@ -127,7 +129,6 @@ export const PLACEMENT_EXPORT_FORMAT_OPTIONS: Array<{ value: PlacementExportForm
   { value: 'pdf', label: 'PDF' },
 ];
 
-// PlacementReportRequest (GET school/reports/placements/export)
 export interface PlacementExportParams {
   group_by?: PlacementGroupType;
   format?: PlacementExportFormat;
@@ -138,15 +139,14 @@ export interface PlacementExportParams {
   search?: string;
 }
 
-// ExportDocumentationZipRequest: wajib salah satu dari internship_placement_id / class_id
+/**
+ * Wajib salah satu dari internship_placement_id / class_id.
+ */
 export interface PlacementDocumentationExportParams {
   internship_placement_id?: number;
   class_id?: number;
 }
 
-// PlacementController::getRecommendedCompanies -> CompanyResource::collection
-// (total_quota dari service tidak ikut ke JSON; available_quota dihitung ulang oleh resource dari student_quota)
 export type RecommendedCompany = Company;
 
-// PlacementController::import -> 202 + ImportBatchResource (diproses di latar belakang)
 export type { ImportBatch as PlacementImportResult } from '@/types/School/Imports/importBatch';

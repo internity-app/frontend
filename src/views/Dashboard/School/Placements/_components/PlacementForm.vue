@@ -42,15 +42,14 @@ const emit = defineEmits<{
 const router = useRouter();
 const isEdit = computed(() => !!props.placement);
 
-// Status Completed hanya lewat Finalisasi: backend tidak menjalankan cek sertifikat, tanggal selesai aktual,
-// dan pengarsipan alumni bila status diubah lewat edit. Tetap tampil jika penempatan memang sudah Completed.
+/**
+ * Status Completed hanya lewat Finalisasi: backend tidak menjalankan cek sertifikat, tanggal selesai aktual,
+ * dan pengarsipan alumni bila status diubah lewat edit. Tetap tampil jika penempatan memang sudah Completed.
+ */
 const statusOptions = computed(() =>
   PLACEMENT_STATUS_OPTIONS.filter((st) => st !== 'Completed' || props.placement?.status === 'Completed')
 );
 
-// Mengikuti StorePlacementRequest / UpdatePlacementRequest di backend:
-// - company_id wajib hanya untuk tipe Industry (InternshipPlacementService::validatePlacementEligibility)
-// - end_date >= start_date, status & notes opsional
 const schema = toTypedSchema(z.object({
   placement_type: z.enum(['Industry', 'Entrepreneurship', 'School'], { message: 'Tipe penempatan wajib dipilih' }),
   internship_period_id: z.number({ message: 'Periode wajib dipilih' }).min(1, 'Periode wajib dipilih'),
@@ -115,8 +114,6 @@ const selectedType = computed(() => PLACEMENT_TYPE_OPTIONS.find(o => o.value ===
 const companyIdRef = computed(() => (isIndustry.value && values.company_id ? values.company_id : 0));
 const { data: companyDetail, isFetching: isLoadingCompany } = useCompanyDetailQuery(companyIdRef);
 
-// Opsi dari backend hanya memuat periode aktif & siswa tanpa penempatan aktif,
-// jadi saat edit nilai yang sedang dipakai ditambahkan agar tetap terpilih.
 const periodOptions = computed(() => {
   const list = (formOptions.value?.data?.internship_periods ?? []).map(o => ({ id: o.id, name: o.name }));
   const current = props.placement?.internship_period;
@@ -155,7 +152,6 @@ const templateOptions = computed(() => {
   return list;
 });
 
-// Perusahaan yang dipilih dari rekomendasi bisa saja tidak ada di opsi form
 const showRecommendations = ref(false);
 const pickedCompany = ref<{ id: number; name: string } | null>(null);
 
@@ -210,7 +206,6 @@ const onRecommendedSelect = (company: RecommendedCompany) => {
   onCompanyChange(company.id);
 };
 
-// Reset cabang/supervisor jika opsi perusahaan belum memuat (hindari nilai usang)
 watch(() => values.company_id, (id) => {
   if (!id) {
     setFieldValue('company_branch_id', null);
@@ -244,7 +239,6 @@ const onSubmit = handleSubmit((formValues) => {
   </div>
 
   <form v-else class="bg-white rounded-md border shadow-sm p-6 space-y-8" @submit.prevent="onSubmit">
-    <!-- Bagian 1: Informasi Dasar & Sekolah -->
     <div class="space-y-4">
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Informasi Dasar &amp; Sekolah</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -367,7 +361,6 @@ const onSubmit = handleSubmit((formValues) => {
       </div>
     </div>
 
-    <!-- Bagian 2: Informasi Mitra (hanya tipe Industri) -->
     <div v-if="isIndustry" class="space-y-4">
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Informasi Mitra</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -437,7 +430,6 @@ const onSubmit = handleSubmit((formValues) => {
       </div>
     </div>
 
-    <!-- Bagian 3: Jadwal & Catatan -->
     <div class="space-y-4">
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Jadwal &amp; Catatan</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

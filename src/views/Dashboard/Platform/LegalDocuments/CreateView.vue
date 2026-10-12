@@ -3,6 +3,7 @@ import { useRouter } from 'vue-router';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { 
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue 
 } from '@/components/ui/select';
@@ -18,7 +19,6 @@ import * as z from 'zod';
 
 const router = useRouter();
 
-// Backend StoreLegalDocumentRequest
 const formSchema = toTypedSchema(z.object({
   title: z.string({ required_error: 'Judul wajib diisi' }).trim().min(1, 'Judul wajib diisi').max(255, 'Judul maksimal 255 karakter'),
   version: z.string({ required_error: 'Versi wajib diisi' }).trim().min(1, 'Versi wajib diisi').max(32, 'Versi maksimal 32 karakter'),
@@ -82,10 +82,10 @@ const onSubmit = form.handleSubmit((values) => {
         </div>
 
         <div class="space-y-2 md:w-1/2">
-          <FormField v-slot="{ field }" name="type">
+          <FormField v-slot="{ componentField }" name="type">
             <FormItem class="space-y-2">
               <FormLabel>Tipe Dokumen</FormLabel>
-              <Select v-bind="field">
+              <Select v-bind="componentField">
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Pilih Tipe" />
@@ -105,12 +105,11 @@ const onSubmit = form.handleSubmit((values) => {
           <FormItem class="space-y-2">
             <FormLabel>Isi Dokumen</FormLabel>
             <FormControl>
-              <textarea
+              <Textarea
                 v-bind="componentField"
                 rows="15"
-                class="flex w-full rounded-md border border-slate-200 bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950 disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="Ketikkan isi dokumen lengkap di sini (Markdown didukung jika diimplementasikan)..."
-              ></textarea>
+              />
             </FormControl>
             <FormMessage />
           </FormItem>

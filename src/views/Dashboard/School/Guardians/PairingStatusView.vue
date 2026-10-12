@@ -23,7 +23,6 @@ type LinkFilter = 'all' | 'linked' | 'unlinked';
 const router = useRouter();
 const authStore = useAuthStore();
 
-// Backend: share-url & statuses -> guardians:read, cabut wali -> guardians:update atau guardians:delete
 const canRevoke = computed(() => authStore.hasPermission('guardians:update') || authStore.hasPermission('guardians:delete'));
 
 const classId = ref<number | null>(null);

@@ -42,7 +42,6 @@ export const useGuardianStudentsQuery = (id: Ref<number | null>) => {
   });
 };
 
-// Di bawah prefix 'school-guardians' agar ikut ter-invalidate oleh revoke/attach/detach
 export const useStudentGuardiansQuery = (studentId: Ref<number | null>) => {
   return useQuery({
     queryKey: ['school-guardians', 'by-student', studentId],

@@ -13,9 +13,7 @@ import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessa
 import { useBranchesQuery, useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
 import { Loader2, Save, X, Check } from 'lucide-vue-next';
 import type { BranchFilters } from '@/types/Company/Branches/branch';
-import type { Supervisor, UpdateSupervisorPayload } from '@/types/Company/Supervisors/supervisor';
-
-export type SupervisorFormPayload = UpdateSupervisorPayload;
+import type { Supervisor, SupervisorFormPayload } from '@/types/Company/Supervisors/supervisor';
 
 const props = defineProps<{
   supervisor?: Supervisor | null;
@@ -30,13 +28,11 @@ const router = useRouter();
 const authStore = useAuthStore();
 
 const isEdit = computed(() => !!props.supervisor);
-// Akun perusahaan: company_id diisi backend dari akun. Akun lain wajib memilih perusahaan saat membuat staf.
 const needsCompanyField = computed(() => !isEdit.value && !authStore.isCompanyUser);
 const canListCompanies = computed(() => needsCompanyField.value && authStore.hasPermission('companies:read'));
 const { data: companiesData } = useCompanyOptionsQuery(canListCompanies);
 const companyOptions = computed(() => companiesData.value?.data?.data ?? []);
 
-// Mengikuti StoreCompanySupervisorRequest (password wajib) dan UpdateCompanySupervisorRequest (password opsional)
 const schema = toTypedSchema(z.object({
   company_id: z.number().nullable().optional(),
   full_name: z.string({ required_error: 'Nama lengkap wajib diisi' }).trim().min(1, 'Nama lengkap wajib diisi').max(100, 'Nama lengkap maksimal 100 karakter'),
@@ -85,14 +81,12 @@ const { handleSubmit, setFieldValue, values } = useForm<SupervisorFormValues>({
   },
 });
 
-// Cabang diambil dari perusahaan terkait; akun perusahaan otomatis dibatasi oleh backend
 const branchCompanyId = computed(() => (authStore.isCompanyUser ? authStore.companyId : (s?.company_id ?? values.company_id)) ?? undefined);
 const branchFilters = computed<BranchFilters>(() => {
   const f: BranchFilters = { per_page: 100 };
   if (!authStore.isCompanyUser && branchCompanyId.value) f.company_id = branchCompanyId.value;
   return f;
 });
-// Backend: GET company/branches butuh company-branches:read; tanpa izin itu pilihan cabang tidak dapat dimuat
 const canReadBranches = computed(() => authStore.hasPermission('company-branches:read'));
 const canLoadBranches = computed(() => canReadBranches.value && (authStore.isCompanyUser || !!branchCompanyId.value));
 const { data: branchesData, isLoading: isLoadingBranches } = useBranchesQuery(branchFilters, canLoadBranches);
@@ -207,8 +201,6 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
             <FormMessage />
           </FormItem>
         </FormField>
-
-        <!-- Nomor telepon tidak ditampilkan: backend memvalidasi tetapi tidak menyimpan phone staf perusahaan -->
       </div>
     </div>
 

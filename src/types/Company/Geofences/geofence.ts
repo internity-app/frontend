@@ -1,4 +1,6 @@
-/** Mengikuti GeofenceResource. Koordinat dikirim backend sebagai angka atau string desimal. */
+/**
+ * Koordinat dikirim backend sebagai angka atau string desimal.
+ */
 export interface Geofence {
   id: number;
   company_branch_id: number;
@@ -19,7 +21,6 @@ export interface GeofenceFilters {
   company_branch_id?: number;
 }
 
-/** StoreGeofenceRequest: cabang, koordinat, dan radius wajib; nama dan status opsional. */
 export interface GeofencePayload {
   company_branch_id: number;
   name?: string | null;
@@ -29,5 +30,6 @@ export interface GeofencePayload {
   is_active?: boolean;
 }
 
-/** UpdateGeofenceRequest: seluruh field opsional. */
 export type UpdateGeofencePayload = Partial<GeofencePayload>;
+
+export type GeofenceFormPayload = GeofencePayload;

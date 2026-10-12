@@ -45,7 +45,6 @@ const getStatusVariant = (s: string): BadgeVariants['variant'] => {
     </div>
 
     <div v-else-if="feedbackData?.data" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <!-- Main Content -->
       <div class="md:col-span-2 space-y-6">
         <div class="bg-white rounded-md border shadow-sm p-6">
           <div class="flex items-start justify-between gap-4 mb-6">
@@ -93,7 +92,6 @@ const getStatusVariant = (s: string): BadgeVariants['variant'] => {
         </div>
       </div>
 
-      <!-- Sidebar -->
       <div class="space-y-6">
         <div class="bg-white rounded-md border shadow-sm p-6">
           <h3 class="font-semibold text-navy-internity mb-4">Informasi Tambahan</h3>

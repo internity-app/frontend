@@ -22,4 +22,9 @@ export const CompanyInvitationService = {
     const response = await api.post<ApiResponse<CompanyInvitation>>(`v1/school/companies/invitations/${id}/resend`);
     return response.data;
   },
+
+  cancelInvitation: async (id: number) => {
+    const response = await api.post<ApiResponse<CompanyInvitation>>(`v1/school/companies/invitations/${id}/cancel`);
+    return response.data;
+  },
 };

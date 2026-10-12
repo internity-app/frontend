@@ -26,7 +26,6 @@ const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
 }>();
 
-// Mengikuti UploadCompanyCertificateRequest: penempatan wajib, berkas PDF maksimal 5 MB
 const schema = toTypedSchema(z.object({
   internship_placement_id: z
     .number({ required_error: 'Siswa wajib dipilih', invalid_type_error: 'Siswa wajib dipilih' })
@@ -51,14 +50,11 @@ const placementFilters = computed<AllocationFilters>(() => {
   return f;
 });
 
-// Dialog selalu ter-mount di IndexView: daftar siswa (company/allocations, butuh mentor-allocations:read)
-// hanya dimuat saat dialog dibuka dan izinnya ada
 const authStore = useAuthStore();
 const canLoadPlacements = computed(() => props.open && authStore.hasPermission('mentor-allocations:read'));
 const { data: allocationsData, isLoading: isLoadingPlacements } = useAllocationsQuery(placementFilters, canLoadPlacements);
 const { mutate: uploadCertificate, isPending } = useUploadCompanyCertificateMutation();
 
-// Backend menolak penempatan Cancelled/Dropped
 const placements = computed(() =>
   (allocationsData.value?.data?.data ?? []).filter((pl) => pl.status !== 'Cancelled' && pl.status !== 'Dropped')
 );

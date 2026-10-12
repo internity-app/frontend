@@ -8,19 +8,21 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useStudentFeedbacksQuery } from '@/hooks/Student/Feedbacks/feedback.queries';
-import { useOwnPlacementOptionsQuery } from '@/hooks/Student/Placements/studentPlacement.queries';
+import { useOwnPlacementOptionsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
 import { ClipboardCheck, PenLine, Eye, TriangleAlert } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Feedback } from '@/types/Student/Feedbacks/feedback';
 
 const router = useRouter();
 
-// Penempatan aktif diperlukan backend untuk mengirim jawaban; wali dengan beberapa anak memilih salah satunya
 const { options: placementOptions, isLoading: isLoadingPlacements } = useOwnPlacementOptionsQuery();
 const selectedPlacementId = ref<number | undefined>(undefined);
 const placementId = computed(() => selectedPlacementId.value ?? placementOptions.value[0]?.placementId);
 
-// Tunggu daftar penempatan dimuat: tanpa itu permintaan pertama menandai status terkirim dari respons mana pun milik user
+/**
+ * Menunggu daftar penempatan dimuat: tanpa itu permintaan pertama menandai
+ * status terkirim dari respons mana pun milik user.
+ */
 const { data, isLoading } = useStudentFeedbacksQuery(placementId, computed(() => !isLoadingPlacements.value));
 const rows = computed(() => data.value?.data ?? []);
 

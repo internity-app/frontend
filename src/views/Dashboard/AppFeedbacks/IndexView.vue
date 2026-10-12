@@ -40,7 +40,6 @@ const hasActiveFilters = computed(() => {
          (filters.value.client_type !== undefined && filters.value.client_type !== 'all');
 });
 
-// Kembali ke halaman 1 saat filter berubah agar tidak tertinggal di halaman yang sudah tidak ada
 watch(() => [filters.value.search, filters.value.status, filters.value.category, filters.value.client_type], () => {
   filters.value.page = 1;
   pageIndex.value = 1;

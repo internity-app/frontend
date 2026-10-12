@@ -1,5 +1,24 @@
+import { AlarmClock, BadgeCheck, CircleCheck, CircleX, ClipboardList, Clock, HeartPulse, LogOut, Repeat, Siren, SunMedium } from 'lucide-vue-next';
+import type { Component } from 'vue';
 import type { BadgeVariants } from '@/components/ui/badge';
-import type { Leave, LeaveApprovalStatus } from '@/types/Student/Leaves/leave';
+import type { Leave, LeaveApprovalStatus, LeaveType } from '@/types/Student/Leaves/leave';
+
+export const LEAVE_TYPE_BADGE: Record<LeaveType, { variant: BadgeVariants['variant']; icon: Component }> = {
+  Sick: { variant: 'destructive', icon: HeartPulse },
+  Permission: { variant: 'navy', icon: ClipboardList },
+  Emergency: { variant: 'warning', icon: Siren },
+  HalfDay: { variant: 'teal', icon: SunMedium },
+  LateArrival: { variant: 'tealOutline', icon: AlarmClock },
+  EarlyLeave: { variant: 'navyOutline', icon: LogOut },
+  Compensation: { variant: 'success', icon: Repeat },
+  Dispensation: { variant: 'secondary', icon: BadgeCheck },
+};
+
+export const LEAVE_STATUS_ICON: Record<LeaveApprovalStatus, Component> = {
+  Pending: Clock,
+  Approved: CircleCheck,
+  Rejected: CircleX,
+};
 
 export const getLeaveStatusVariant = (status: LeaveApprovalStatus | null): BadgeVariants['variant'] => {
   switch (status) {
@@ -18,7 +37,6 @@ export const formatLeaveDateTime = (value: string | null): string =>
     ? new Date(value).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
     : '-';
 
-// start_time/end_time dari backend berformat HH:mm:ss
 export const formatLeaveTime = (value: string | null): string => (value ? value.slice(0, 5) : '');
 
 export const formatLeavePeriod = (leave: Leave): string => {
@@ -28,9 +46,7 @@ export const formatLeavePeriod = (leave: Leave): string => {
   return `${dates}${times}`;
 };
 
-// Pada penempatan non-industri hanya persetujuan sekolah yang berlaku (mengikuti LeaveService)
 export const needsCompanyApproval = (leave: Leave): boolean => leave.internship_placement?.placement_type === 'Industry';
 
-// Pengajuan hanya dapat diubah/dibatalkan selama belum diproses (LeaveService::updateLeave / deleteLeave)
 export const isLeaveEditable = (leave: Leave): boolean =>
   leave.school_approval_status === 'Pending' && (!needsCompanyApproval(leave) || leave.company_approval_status === 'Pending');

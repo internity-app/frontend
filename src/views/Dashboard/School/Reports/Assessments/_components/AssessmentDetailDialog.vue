@@ -9,7 +9,6 @@ import type { AssessmentReportItem, AssessmentDetail } from '@/types/School/Repo
 
 const props = defineProps<{
   open: boolean;
-  // Baris dari tabel; rincian skor per komponen diambil terpisah lewat internship_placement_id
   row: AssessmentReportItem | null;
 }>();
 
@@ -19,7 +18,6 @@ const emit = defineEmits<{
 
 const placementId = computed(() => (props.open ? props.row?.id ?? null : null));
 const { data: detail, isLoading } = useAssessmentReportDetailQuery(placementId);
-// Gunakan data rincian bila sudah tersedia, selain itu ringkasan dari baris tabel
 const item = computed<AssessmentReportItem | null>(() => detail.value?.data ?? props.row);
 
 const formatScore = (value: number | null | undefined) =>

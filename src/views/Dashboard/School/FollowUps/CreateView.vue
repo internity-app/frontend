@@ -5,6 +5,7 @@ import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   FormControl,
@@ -39,7 +40,6 @@ const { handleSubmit, setFieldValue } = useForm({
 
 const { mutate: createFollowUp, isPending } = useCreateFollowUpMutation();
 const { data: formOptions, isLoading: isLoadingOptions } = useFollowUpFilterOptionsQuery();
-// Hanya penempatan aktif yang relevan untuk catatan tindak lanjut; BE sudah membatasi ke bimbingan sendiri
 const placementFilters = ref<PlacementFilters>({ per_page: 100, status: 'Active' });
 const { data: placementsData, isLoading: isLoadingPlacements } = usePlacementsQuery(placementFilters);
 
@@ -131,12 +131,11 @@ const onSubmit = handleSubmit((formValues) => {
           <FormItem class="md:col-span-2">
             <FormLabel>Isi Laporan / Catatan</FormLabel>
             <FormControl>
-              <textarea 
+              <Textarea
                 v-bind="componentField"
                 rows="5"
-                class="flex w-full rounded-md border border-slate-200 bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950"
                 placeholder="Jelaskan detail kendala atau hasil monitoring secara lengkap..."
-              ></textarea>
+              />
             </FormControl>
             <FormMessage />
           </FormItem>

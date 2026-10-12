@@ -53,7 +53,6 @@ const { handleSubmit, setFieldValue, values, errors, resetForm } = useForm({
   }
 });
 
-// Kelas dipersempit oleh jurusan terpilih (ClassController::index menerima major_id)
 const classFilters = computed<Record<string, string | number>>(() => {
   const f: Record<string, string | number> = { per_page: 100 };
   if (values.major_id) f.major_id = values.major_id;

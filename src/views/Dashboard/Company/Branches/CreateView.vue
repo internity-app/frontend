@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
-import BranchForm, { type BranchFormPayload } from './_components/BranchForm.vue';
+import BranchForm from './_components/BranchForm.vue';
+import type { BranchFormPayload } from '@/types/Company/Branches/branch';
 import { useCreateBranchMutation } from '@/hooks/Company/Branches/branch.mutations';
 import { Store } from 'lucide-vue-next';
 

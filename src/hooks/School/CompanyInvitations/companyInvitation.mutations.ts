@@ -20,6 +20,21 @@ export const useDispatchCompanyInvitationsMutation = () => {
   });
 };
 
+export const useCancelCompanyInvitationMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: number) => CompanyInvitationService.cancelInvitation(id),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.invalidateQueries({ queryKey: ['school-company-invitations'] });
+    },
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+    }
+  });
+};
+
 export const useResendCompanyInvitationMutation = () => {
   const queryClient = useQueryClient();
 

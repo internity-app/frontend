@@ -5,7 +5,7 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import QuestionAnswerForm, { type AnswerPayload } from '@/components/ui/question/QuestionAnswerForm.vue';
 import { useStudentQuestionnaireDetailQuery } from '@/hooks/Student/Questionnaires/questionnaire.queries';
 import { useSubmitStudentQuestionnaireMutation } from '@/hooks/Student/Questionnaires/questionnaire.mutations';
-import { useOwnPlacementOptionsQuery } from '@/hooks/Student/Placements/studentPlacement.queries';
+import { useOwnPlacementOptionsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
 import { CheckCircle2, ClipboardList, Loader2 } from 'lucide-vue-next';
 
 const route = useRoute();

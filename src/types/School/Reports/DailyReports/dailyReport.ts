@@ -32,7 +32,6 @@ export interface DailyReportVerifier {
   signature: DailyReportAttachment | null;
 }
 
-// Mengikuti DailyReportResource
 export interface DailyReport {
   id: number;
   internship_placement_id: number;
@@ -61,7 +60,6 @@ export interface DailyReport {
   updated_at: string | null;
 }
 
-// Filter yang diterima DailyReportController::index (+ per_page, page)
 export interface DailyReportFilters {
   page?: number;
   per_page?: number;
@@ -78,12 +76,10 @@ export interface DailyReportFilters {
   end_date?: string;
 }
 
-// ExportDailyReportRequest: filter yang sama + format
 export interface DailyReportExportParams extends Omit<DailyReportFilters, 'page' | 'per_page'> {
   format: DailyReportExportFormat;
 }
 
-// ReportService::getDailyReportsFilterOptions
 export interface DailyReportFilterOptions {
   academic_years: Array<{ id: number; name: string; is_active: boolean }>;
   internship_periods: Array<{

@@ -2,7 +2,6 @@ import type { DailyReportStatus } from '@/types/School/Reports/DailyReports/dail
 
 export type { DailyReport, DailyReportStatus } from '@/types/School/Reports/DailyReports/dailyReport';
 
-// CompanyReportController::dailyReport hanya meneruskan filter berikut (+ page, per_page)
 export interface CompanyDailyReportFilters {
   page?: number;
   per_page?: number;

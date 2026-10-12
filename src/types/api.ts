@@ -1,4 +1,3 @@
-// Mengikuti trait App\Traits\ApiResponse di backend
 export interface ApiResponse<T = void> {
   status: 'success' | 'error';
   message: string;
@@ -28,7 +27,6 @@ export interface PaginationMeta {
   total: number;
 }
 
-// Respons berkas (responseType 'blob') yang sudah diberi nama file dari Content-Disposition
 export interface DownloadedFile {
   blob: Blob;
   filename: string;

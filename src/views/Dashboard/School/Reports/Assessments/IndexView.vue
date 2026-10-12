@@ -63,7 +63,6 @@ const filters = ref<AssessmentReportFilters>({
   predicate: undefined,
   sort_by: 'latest',
 });
-// Tahun ajaran hanya mempersempit pilihan periode (backend memfilter lewat internship_period_id)
 const academicYearId = ref<number | undefined>(undefined);
 const minScoreInput = ref('');
 const maxScoreInput = ref('');
@@ -89,7 +88,6 @@ const scoreError = computed(() => {
   return null;
 });
 
-// Filter aktif tanpa paginasi; dipakai bersama oleh tabel dan ekspor
 const activeFilters = computed<AssessmentExportParams>(() => {
   const f: AssessmentExportParams = {};
   const v = filters.value;
@@ -110,7 +108,6 @@ const activeFilters = computed<AssessmentExportParams>(() => {
   return f;
 });
 
-// Tabel memakai kata kunci yang sudah di-debounce; ekspor tetap memakai nilai input terkini (activeFilters)
 const debouncedSearch = useDebounce(computed(() => filters.value.search ?? ''), 400);
 
 const queryFilters = computed<AssessmentReportFilters>(() => {
@@ -233,7 +230,6 @@ const columns: ColumnDef<AssessmentReportItem>[] = [
   {
     id: 'placement',
     header: 'Penempatan',
-    // Resource tidak menyertakan placement_type: tanpa perusahaan berarti Wirausaha atau Sekolah
     cell: ({ row }) => {
       const company = row.original.company;
       return h('div', { class: 'flex flex-col' }, [

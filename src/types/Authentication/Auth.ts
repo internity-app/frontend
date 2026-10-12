@@ -10,13 +10,11 @@ export interface Permission {
 
 export type RoleType = 'student' | 'school' | 'company' | 'guardian' | 'admin';
 
-/** `profile` dari UserResource; isinya bergantung pada tipe peran. */
 export interface UserProfile {
   type: RoleType;
   company_id?: number | null;
   company_name?: string | null;
   position?: string | null;
-  // Hanya ada untuk pembimbing sekolah (relasi schoolSupervisor)
   nip?: string | null;
 }
 
@@ -46,7 +44,6 @@ export interface LoginResponseData {
   expires_in: number;
 }
 
-/** Respons POST v1/auth/refresh (platform web: refresh token dikirim via cookie httpOnly). */
 export interface RefreshResponseData {
   access_token: string;
   expires_in: number;

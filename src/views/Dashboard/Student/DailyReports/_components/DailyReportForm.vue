@@ -32,14 +32,12 @@ const emit = defineEmits<{
 const router = useRouter();
 const isEdit = computed(() => !!props.report);
 
-// Tanggal lokal (bukan UTC) agar "hari ini" sesuai zona waktu pengguna
 const toLocalDate = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 const todayString = toLocalDate(new Date());
 
 const timeField = z.string().regex(/^(\d{2}:\d{2})?$/, 'Format jam tidak valid');
 
-// Mengikuti StoreDailyReportRequest / UpdateDailyReportRequest
 const schema = toTypedSchema(z.object({
   report_date: z
     .string({ required_error: 'Tanggal jurnal wajib diisi' })
@@ -112,7 +110,7 @@ const onSubmit = handleSubmit((formValues) => {
     obstacles: formValues.obstacles.trim() || null,
     solutions: formValues.solutions.trim() || null,
   };
-  // Pada edit, lampiran hanya dikirim bila ada gambar baru (backend menggantikan seluruh lampiran lama)
+  /** Pada edit, lampiran hanya dikirim bila ada gambar baru karena backend menggantikan seluruh lampiran lama. */
   if (formValues.attachments.length > 0) payload.attachments = formValues.attachments;
 
   if (isEdit.value) {
@@ -138,7 +136,6 @@ const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} K
       <p class="text-xs">Setelah disimpan, jurnal otomatis dikirim ulang untuk diverifikasi.</p>
     </div>
 
-    <!-- Waktu kegiatan -->
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <h3 class="text-lg font-bold text-navy-internity">Waktu Kegiatan</h3>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -175,7 +172,6 @@ const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} K
       </div>
     </div>
 
-    <!-- Uraian kegiatan -->
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <h3 class="text-lg font-bold text-navy-internity">Uraian Kegiatan</h3>
 
@@ -233,7 +229,6 @@ const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} K
       </div>
     </div>
 
-    <!-- Lampiran -->
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-4">
       <h3 class="text-lg font-bold text-navy-internity">Lampiran Foto (Opsional)</h3>
 

@@ -27,13 +27,14 @@ const feedbackId = computed(() => Number(route.params.id));
 const allocationFilters = ref<AllocationFilters>({ status: 'Active', per_page: 100 });
 const { data: allocationsData, isLoading: isLoadingAllocations } = useAllocationsQuery(allocationFilters);
 
-// Placement terpilih dipakai backend (FeedbackResource) untuk menandai survei yang sudah dikirim
 const selectedPlacementId = ref<number | undefined>(undefined);
 const { data: feedbackData, isLoading: isLoadingFeedback } = useCompanyFeedbackDetailQuery(feedbackId, selectedPlacementId);
 const feedback = computed(() => feedbackData.value?.data);
 const questions = computed<FeedbackQuestion[]>(() => feedback.value?.questions ?? []);
-// Status terkirim hanya bermakna untuk siswa yang sudah dipilih; sebelum itu backend menghitungnya
-// dari respons mana pun milik user sehingga bisa menampilkan jawaban siswa lain
+/**
+ * Sebelum siswa dipilih, backend menghitung status terkirim dari respons mana pun milik user
+ * sehingga bisa menampilkan jawaban siswa lain.
+ */
 const isSubmitted = computed(() => !!selectedPlacementId.value && !!feedback.value?.is_submitted);
 
 const submittedAnswers = computed(() => {
@@ -45,7 +46,6 @@ const submittedAnswers = computed(() => {
   return map;
 });
 
-// Kunci jawaban: `q<id>` agar aman sebagai nama field vee-validate
 const answerKey = (id: number) => `q${id}`;
 
 const schema = computed(() => {

@@ -1,4 +1,3 @@
-// DocumentationCategory di backend
 export type DocumentationCategory = 'Activity' | 'Presentation' | 'Event' | 'Report';
 
 export const DOCUMENTATION_CATEGORY_OPTIONS: DocumentationCategory[] = ['Activity', 'Presentation', 'Event', 'Report'];
@@ -17,7 +16,6 @@ export interface DocumentationAttachment {
   file_size: number | null;
 }
 
-/** Mengikuti DocumentationResource. */
 export interface Documentation {
   id: number;
   internship_placement_id: number;
@@ -30,7 +28,6 @@ export interface Documentation {
   updated_at: string | null;
 }
 
-// DocumentationController::index (student/documentations)
 export interface DocumentationFilters {
   page?: number;
   per_page?: number;
@@ -39,7 +36,9 @@ export interface DocumentationFilters {
   internship_placement_id?: number;
 }
 
-/** StoreDocumentationRequest. Siswa: penempatan aktif diambil backend; akun pembimbing wajib mengirim internship_placement_id. */
+/**
+ * Siswa: penempatan aktif diambil backend; akun pembimbing wajib mengirim internship_placement_id.
+ */
 export interface DocumentationPayload {
   internship_placement_id?: number;
   category: DocumentationCategory;
@@ -48,7 +47,6 @@ export interface DocumentationPayload {
   attachment_file?: File | null;
 }
 
-/** UpdateDocumentationRequest: seluruh field opsional. */
 export type UpdateDocumentationPayload = Partial<DocumentationPayload>;
 
 export const DOCUMENTATION_MAX_FILE_SIZE = 10 * 1024 * 1024;

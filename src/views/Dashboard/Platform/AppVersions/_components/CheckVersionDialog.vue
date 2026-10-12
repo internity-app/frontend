@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { useForm } from 'vee-validate';
+import { toTypedSchema } from '@vee-validate/zod';
+import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCheckAppVersionQuery } from '@/hooks/Platform/AppVersions/appVersion.queries';
 import { Loader2, Search, ExternalLink } from 'lucide-vue-next';
@@ -18,32 +22,34 @@ const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
 }>();
 
-const platform = ref<AppVersionPlatform>('Android');
-const buildNumber = ref('');
+const formSchema = toTypedSchema(z.object({
+  platform: z.enum(['Android', 'iOS', 'Web'], { required_error: 'Platform wajib dipilih', invalid_type_error: 'Platform wajib dipilih' }),
+  build_number: z.string({ required_error: 'Build number wajib diisi' })
+    .trim()
+    .regex(/^[1-9][0-9]*$/, 'Build number harus bilangan bulat minimal 1')
+    .transform(Number),
+}));
+
+const form = useForm({
+  validationSchema: formSchema,
+  initialValues: { platform: 'Android' as AppVersionPlatform, build_number: '' },
+});
+
 const submitted = ref<AppVersionCheckParams | null>(null);
 
 const { data, isFetching } = useCheckAppVersionQuery(submitted);
 const result = computed(() => (submitted.value ? data.value?.data ?? null : null));
 
-const parsedBuild = computed(() => {
-  const value = Number(buildNumber.value);
-  return buildNumber.value.trim() !== '' && Number.isInteger(value) && value >= 1 ? value : null;
-});
-const buildError = computed(() =>
-  buildNumber.value.trim() !== '' && parsedBuild.value === null ? 'Build number harus bilangan bulat minimal 1' : ''
-);
-
 watch(() => props.open, (isOpen) => {
   if (isOpen) {
     submitted.value = null;
-    buildNumber.value = '';
+    form.resetForm();
   }
 });
 
-const handleCheck = () => {
-  if (parsedBuild.value === null) return;
-  submitted.value = { platform: platform.value, build_number: parsedBuild.value };
-};
+const handleCheck = form.handleSubmit((values) => {
+  submitted.value = { platform: values.platform, build_number: values.build_number };
+});
 
 interface Verdict {
   label: string;
@@ -51,7 +57,6 @@ interface Verdict {
   description: string;
 }
 
-// Menerjemahkan hasil cek menjadi satu status yang mudah dipahami
 const verdict = computed<Verdict | null>(() => {
   const r = result.value;
   if (!r) return null;
@@ -72,23 +77,32 @@ const verdict = computed<Verdict | null>(() => {
         </DialogDescription>
       </DialogHeader>
 
-      <form id="check-version-form" class="space-y-4" @submit.prevent="handleCheck">
+      <form id="check-version-form" class="space-y-4" @submit="handleCheck">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="space-y-1">
-            <label class="text-xs font-medium text-slate-600">Platform</label>
-            <Select :model-value="platform" @update:model-value="(v) => { platform = String(v) as AppVersionPlatform; }">
-              <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem v-for="p in APP_VERSION_PLATFORM_OPTIONS" :key="p" :value="p">{{ APP_VERSION_PLATFORM_LABELS[p] }}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <FormField name="platform">
+            <FormItem class="space-y-1">
+              <FormLabel>Platform</FormLabel>
+              <Select :model-value="form.values.platform" @update:model-value="(v) => form.setFieldValue('platform', String(v) as AppVersionPlatform)">
+                <FormControl>
+                  <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem v-for="p in APP_VERSION_PLATFORM_OPTIONS" :key="p" :value="p">{{ APP_VERSION_PLATFORM_LABELS[p] }}</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          </FormField>
 
-          <div class="space-y-1">
-            <label class="text-xs font-medium text-slate-600" for="check-build-number">Build Number Klien</label>
-            <Input id="check-build-number" v-model="buildNumber" type="number" min="1" class="w-full" placeholder="Contoh: 120" />
-            <p v-if="buildError" class="text-xs text-red-600">{{ buildError }}</p>
-          </div>
+          <FormField v-slot="{ componentField }" name="build_number">
+            <FormItem class="space-y-1">
+              <FormLabel>Build Number Klien</FormLabel>
+              <FormControl>
+                <Input v-bind="componentField" type="number" min="1" class="w-full" placeholder="Contoh: 120" />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          </FormField>
         </div>
       </form>
 
@@ -126,7 +140,7 @@ const verdict = computed<Verdict | null>(() => {
 
       <DialogFooter>
         <Button type="button" variant="outline" @click="emit('update:open', false)">Tutup</Button>
-        <Button type="submit" form="check-version-form" variant="navy" :disabled="parsedBuild === null || isFetching">
+        <Button type="submit" form="check-version-form" variant="navy" :disabled="!form.meta.value.valid || isFetching">
           <Loader2 v-if="isFetching" class="w-4 h-4 animate-spin" />
           <Search v-else class="w-4 h-4" />
           Periksa

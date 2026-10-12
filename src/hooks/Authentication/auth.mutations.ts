@@ -2,13 +2,11 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { AuthService } from '@/services/Authentication/auth.service';
 import { useAuthStore } from '@/stores/auth';
 import { toast } from '@/lib/toast';
+import { resolveFcmToken } from '@/lib/firebase';
 import { useRouter, type Router } from 'vue-router';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 
-/**
- * Tujuan setelah login: ?redirect=/path (hanya path internal), default /dashboard
- */
 const resolveLoginRedirect = (router: Router): string => {
   const redirect = router.currentRoute.value.query.redirect;
   if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
@@ -17,9 +15,6 @@ const resolveLoginRedirect = (router: Router): string => {
   return '/dashboard';
 };
 
-/**
- * Mutation for user login
- */
 export const useLoginMutation = () => {
   const authStore = useAuthStore();
   const router = useRouter();
@@ -39,13 +34,6 @@ export const useLoginMutation = () => {
   });
 };
 
-/**
- * Mutation for user logout
- */
-
-/**
- * Mutation for Google OIDC Login
- */
 export const useGoogleLoginMutation = () => {
   const authStore = useAuthStore();
   const router = useRouter();
@@ -58,7 +46,7 @@ export const useGoogleLoginMutation = () => {
       router.push(resolveLoginRedirect(router));
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
-      toast.error(error.response?.data?.message as string || "Google Login failed");
+      toast.error(error.response?.data?.message as string);
     },
   });
 };
@@ -68,7 +56,7 @@ export const useLogoutMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: AuthService.logout,
+    mutationFn: async () => AuthService.logout(await resolveFcmToken()),
     onSuccess: (res) => {
       authStore.clearState();
       queryClient.clear();
@@ -84,9 +72,6 @@ export const useLogoutMutation = () => {
   });
 };
 
-/**
- * Mutation for requesting forgot password OTP
- */
 export const useForgotPasswordMutation = () => {
   return useMutation({
     mutationFn: AuthService.forgotPassword,
@@ -101,9 +86,6 @@ export const useForgotPasswordMutation = () => {
   });
 };
 
-/**
- * Mutation for verifying forgot-password OTP → returns reset_token
- */
 export const useVerifyOtpMutation = () => {
   return useMutation({
     mutationFn: AuthService.verifyOtp,
@@ -115,9 +97,6 @@ export const useVerifyOtpMutation = () => {
   });
 };
 
-/**
- * Mutation for resetting password
- */
 export const useResetPasswordMutation = () => {
   const router = useRouter();
 

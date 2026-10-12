@@ -25,7 +25,6 @@ const canCreate = computed(() => authStore.hasPermission('company-questionnaires
 const canUpdate = computed(() => authStore.hasPermission('company-questionnaires:update'));
 const canDelete = computed(() => authStore.hasPermission('company-questionnaires:delete'));
 
-// Akun perusahaan otomatis dibatasi ke perusahaannya sendiri, jadi filter perusahaan hanya untuk akun lain
 const showCompanyFilter = computed(() => !authStore.isCompanyUser);
 const canListCompanies = computed(() => showCompanyFilter.value && authStore.hasPermission('companies:read'));
 const { data: companiesData } = useCompanyOptionsQuery(canListCompanies);
@@ -35,12 +34,10 @@ const pageIndex = ref(1);
 const perPage = ref(10);
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
-// Kembali ke halaman 1 saat kata kunci berubah agar tidak tertinggal di halaman yang sudah tidak ada
 watch(debouncedSearch, () => { pageIndex.value = 1; });
 const companyId = ref<number | undefined>(undefined);
 const status = ref<'all' | 'active' | 'inactive'>('all');
 
-// Backend mendukung filter: search, is_active, company_id
 const queryFilters = computed<QuestionnaireFilters>(() => {
   const f: QuestionnaireFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();

@@ -35,7 +35,6 @@ const isEdit = computed(() => !!props.leave);
 
 const timeField = z.string().regex(/^(\d{2}:\d{2})?$/, 'Format jam tidak valid');
 
-// Mengikuti StoreLeaveRequest
 const schema = toTypedSchema(z.object({
   leave_type: z.enum(LEAVE_TYPE_OPTIONS as [LeaveType, ...LeaveType[]], {
     required_error: 'Jenis izin wajib dipilih',
@@ -100,7 +99,6 @@ const isSingleDay = computed(() => !!values.leave_type && SINGLE_DAY_LEAVE_TYPES
 const showTimes = computed(() => !!values.leave_type && (SINGLE_DAY_LEAVE_TYPES.includes(values.leave_type)));
 const timesRequired = computed(() => !!values.leave_type && TIMED_LEAVE_TYPES.includes(values.leave_type));
 
-// Izin satu hari: tanggal selesai selalu mengikuti tanggal mulai
 watch(
   [() => values.leave_type, () => values.start_date],
   () => {

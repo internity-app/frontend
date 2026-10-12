@@ -21,22 +21,21 @@ import { Badge } from '@/components/ui/badge';
 import { PARTNERSHIP_STATUS_BADGE, type PartnershipStatus } from '@/types/School/Companies/company';
 import type { Company } from '@/types/School/Companies/company';
 
-// MoU yang berakhir dalam rentang ini ditandai "segera berakhir"
 const MOU_EXPIRING_DAYS = 30;
 
-// State
 const router = useRouter();
 const authStore = useAuthStore();
 
 const canCreate = computed(() => authStore.hasPermission('companies:create'));
 const canUpdate = computed(() => authStore.hasPermission('companies:update'));
-// CompanyService::deleteCompany menolak perusahaan yang masih punya kemitraan; daftar akun sekolah
-// hanya berisi mitranya sendiri, sehingga hapus hanya bermakna untuk akun tanpa sekolah (super admin).
+/**
+ * CompanyService::deleteCompany menolak perusahaan yang masih punya kemitraan; daftar akun sekolah
+ * hanya berisi mitranya sendiri, sehingga hapus hanya bermakna untuk akun tanpa sekolah (super admin).
+ */
 const canDelete = computed(() => authStore.hasPermission('companies:delete') && !authStore.user?.school_id);
 const canConnect = computed(() => canCreate.value || canUpdate.value);
 const isImportModalOpen = ref(false);
 
-// Pagination & Filters (backend CompanyController::index menerima search & partnership_status)
 const currentPage = ref(1);
 const perPage = ref(10);
 const search = ref('');
@@ -69,11 +68,9 @@ const handlePerPageChange = (value: number) => {
   currentPage.value = 1;
 };
 
-// Queries & Mutations
 const { data, isLoading } = useSchoolCompaniesQuery(queryFilters);
 const deleteMutation = useDeleteCompanyMutation();
 
-// Actions
 const openCreate = () => {
   router.push({ name: 'school.companies.create' });
 };
@@ -98,7 +95,6 @@ const daysUntil = (value: string | null) => {
 
 const normalizeUrl = (website: string) => (website.startsWith('http') ? website : `https://${website}`);
 
-// Columns
 const columns: ColumnDef<Company>[] = [
   {
     id: 'no',
@@ -163,7 +159,6 @@ const columns: ColumnDef<Company>[] = [
     header: 'Kuota Siswa',
     cell: ({ row }) => {
       const { student_quota: quota, active_placements_count: used } = row.original;
-      // Backend menyimpan 0 bila kuota dikosongkan saat menghubungkan mitra
       if (quota === null || quota === 0) {
         return h('div', { class: 'flex flex-col' }, [
           h('span', { class: 'text-sm text-slate-600' }, `${used} siswa aktif`),

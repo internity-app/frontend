@@ -3,6 +3,7 @@ import { useAuthStore } from '@/stores/auth';
 import { REFRESH_MARGIN_MS, refreshAccessToken, setSessionExpiredHandler } from '@/services/Authentication/session.service';
 import type { InternalAxiosRequestConfig } from 'axios';
 import { toast } from '@/lib/toast';
+import { getSocketId } from '@/lib/echo';
 import router from '@/router';
 
 type RetriableRequestConfig = InternalAxiosRequestConfig & { _retry?: boolean };
@@ -18,19 +19,18 @@ const api = axios.create({
   },
 });
 
-// Endpoint publik/auth: tidak membawa access token dan tidak memicu refresh saat 401
 const PUBLIC_AUTH_PATHS = [
   'v1/auth/login',
   'v1/auth/refresh',
   'v1/auth/social',
   'v1/auth/forgot-password',
-  'v1/auth/invitations',
+  'v1/auth/company-invitations',
+  'v1/auth/guardian-pairings',
 ];
 
 const isPublicAuthRequest = (url?: string) =>
   !!url && PUBLIC_AUTH_PATHS.some((path) => url.includes(path));
 
-// Sesi berakhir permanen (refresh token ditolak backend): arahkan ke login sekali saja
 setSessionExpiredHandler((message) => {
   toast.error(message || 'Sesi Anda telah berakhir. Silakan masuk kembali.');
 
@@ -43,11 +43,6 @@ setSessionExpiredHandler((message) => {
   }
 });
 
-/**
- * Request Interceptor:
- * - Jika access token hampir kedaluwarsa, perbarui lebih dulu (berbagi satu refresh dengan request lain).
- * - Lampirkan access token terbaru.
- */
 api.interceptors.request.use(
   async (config: InternalAxiosRequestConfig) => {
     const authStore = useAuthStore();
@@ -57,7 +52,6 @@ api.interceptors.request.use(
         try {
           await refreshAccessToken(authStore.access_token);
         } catch {
-          // Jika sesi memang berakhir, state sudah dibersihkan; request tetap dikirim dan ditolak 401
         }
       }
 
@@ -66,14 +60,16 @@ api.interceptors.request.use(
       }
     }
 
+    const socketId = getSocketId();
+    if (socketId) {
+      config.headers['X-Socket-ID'] = socketId;
+    }
+
     return config;
   },
   (error) => Promise.reject(error)
 );
 
-/**
- * Response Interceptor: 401 pada request ber-token -> refresh satu kali (dibagi dengan request lain), lalu ulangi.
- */
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -89,7 +85,6 @@ api.interceptors.response.use(
     }
 
     const authStore = useAuthStore();
-    // Tidak ada sesi (sudah logout / sesi berakhir): tidak ada yang bisa di-refresh
     if (!authStore.access_token) {
       return Promise.reject(error);
     }

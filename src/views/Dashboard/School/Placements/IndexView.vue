@@ -48,12 +48,10 @@ const filters = ref<PlacementFilters>({
   internship_period_id: undefined,
   school_supervisor_id: undefined
 });
-// Tahun ajaran hanya mempersempit pilihan periode (backend memfilter lewat internship_period_id)
 const academicYearId = ref<number | undefined>(undefined);
 
 const debouncedSearch = useDebounce(computed(() => filters.value.search ?? ''), 400);
 
-// Kembali ke halaman 1 saat kata kunci berubah agar tidak tertinggal di halaman yang sudah tidak ada
 watch(debouncedSearch, () => {
   filters.value.page = 1;
   pageIndex.value = 1;
@@ -133,7 +131,6 @@ const getStatusVariant = (status: PlacementStatus): BadgeVariants['variant'] => 
   }
 };
 
-// Mengikuti PlacementType di backend: Industry -> perusahaan, Entrepreneurship -> usaha sendiri, School -> sekolah
 const getPlacementLocation = (placement: Placement) => {
   switch (placement.placement_type) {
     case 'Industry':

@@ -37,7 +37,6 @@ export interface TracerStudy {
   academic_year_name: string | null;
 }
 
-// Filter yang didukung backend untuk index & export (AlumniTracerController)
 export interface TracerStudyFilters {
   page?: number;
   per_page?: number;
@@ -45,11 +44,12 @@ export interface TracerStudyFilters {
   academic_year_id?: number;
   major_id?: number;
   career_status?: AlumniCareerStatus;
-  // Dikirim sebagai 'true' / 'false' (backend memakai filter_var boolean)
+  /**
+   * Dikirim sebagai 'true' / 'false' (backend memakai filter_var boolean).
+   */
   is_major_aligned?: 'true' | 'false';
 }
 
-// Endpoint summary hanya menerima academic_year_id
 export interface TracerStudySummaryFilters {
   academic_year_id?: number;
 }
@@ -70,7 +70,6 @@ export interface TracerStudySummary {
   average_waiting_period_months: number | null;
 }
 
-// POST school/alumni/export-archive-zip
 export interface AlumniArchiveExportPayload {
   academic_year_id?: number;
   internship_period_id?: number;

@@ -34,7 +34,6 @@ const endDate = ref('');
 
 const isDateRangeValid = computed(() => !startDate.value || !endDate.value || endDate.value >= startDate.value);
 
-// Rentang tanggal tidak valid tidak dikirim ke backend
 const queryFilters = computed<CompanyDailyReportFilters>(() => {
   const f: CompanyDailyReportFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();

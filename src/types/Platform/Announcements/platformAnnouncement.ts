@@ -21,7 +21,6 @@ export interface PlatformAnnouncement {
   creator?: User;
 }
 
-// ActivePlatformAnnouncementResource (GET platform/announcements/active). `null` bila tidak ada pengumuman aktif.
 export interface ActivePlatformAnnouncement {
   id: number;
   title: string;
@@ -36,7 +35,9 @@ export interface ActivePlatformAnnouncement {
   is_read: boolean;
 }
 
-// Respons berbentuk resource (`{ data }`) saat ada pengumuman, atau amplop standar dengan `data: null` saat kosong
+/**
+ * Berbentuk resource (`{ data }`) saat ada pengumuman, atau amplop standar dengan `data: null` saat kosong.
+ */
 export interface ActivePlatformAnnouncementResponse {
   data: ActivePlatformAnnouncement | null;
   message?: string;

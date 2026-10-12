@@ -3,7 +3,6 @@ import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
 import type { Certificate, CertificateFilters, GenerateCertificatePayload } from '@/types/School/Certificates/certificate';
 
 export const CertificateService = {
-  // SchoolCertificateController::index memakai ->response()->getData(true), jadi `data` sudah berbentuk paginasi
   getCertificates: async (params?: CertificateFilters) => {
     const response = await api.get<ApiResponse<ApiPaginationResponse<Certificate>>>('v1/school/certificates', { params });
     return response.data;

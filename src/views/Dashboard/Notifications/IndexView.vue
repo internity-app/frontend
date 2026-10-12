@@ -216,7 +216,6 @@ const formatDate = (dateStr: string | null) => {
         </div>
       </div>
       
-      <!-- Pagination -->
       <div v-if="meta && meta.last_page > 1" class="p-4 border-t border-slate-200 flex items-center justify-between bg-slate-50">
         <span class="text-sm font-medium text-slate-500">
           Menampilkan <span class="text-navy-internity font-bold">{{ meta.from }}</span> - <span class="text-navy-internity font-bold">{{ meta.to }}</span> dari <span class="text-navy-internity font-bold">{{ meta.total }}</span>

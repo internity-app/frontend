@@ -10,8 +10,6 @@ import type {
 } from '@/types/Company/Allocations/allocation';
 
 export const AllocationService = {
-  // MentorAllocationController::index memakai PlacementResource::collection(...)->response()->getData(true),
-  // sehingga `data` sudah berbentuk paginasi lengkap (data, links, meta).
   getAllocations: async (params?: AllocationFilters) => {
     const response = await api.get<ApiResponse<ApiPaginationResponse<Allocation>>>('v1/company/allocations', { params });
     return response.data;

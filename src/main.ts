@@ -5,7 +5,7 @@ import vue3GoogleLogin from 'vue3-google-login'
 import { queryClient } from './plugins/vue-query'
 import router from './router'
 
-import '@fontsource/lexend' // Custom Font
+import '@fontsource/lexend'
 import './style.css'
 import App from './App.vue'
 

@@ -6,7 +6,9 @@ export const HOLIDAY_POLICY_OPTIONS: Array<{ value: HolidayPolicy; label: string
   { value: 'NoHolidays', label: 'Tanpa Libur', description: 'Tidak ada hari libur otomatis.' },
 ];
 
-/** Mengikuti CompanyBranchResource. Koordinat dikirim backend sebagai angka atau string desimal. */
+/**
+ * Koordinat dikirim backend sebagai angka atau string desimal.
+ */
 export interface Branch {
   id: number;
   company_id: number;
@@ -28,7 +30,6 @@ export interface BranchFilters {
   company_id?: number;
 }
 
-/** StoreCompanyBranchRequest: company_id dan name wajib, lainnya opsional. */
 export interface BranchPayload {
   company_id: number;
   name: string;
@@ -39,5 +40,6 @@ export interface BranchPayload {
   holiday_policy?: HolidayPolicy | null;
 }
 
-/** UpdateCompanyBranchRequest: seluruh field opsional. */
 export type UpdateBranchPayload = Partial<BranchPayload>;
+
+export type BranchFormPayload = Omit<BranchPayload, 'company_id'> & { company_id?: number };

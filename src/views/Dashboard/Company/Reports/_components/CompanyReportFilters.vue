@@ -29,7 +29,10 @@ const reportStatus = defineModel<DailyReportStatus | undefined>('reportStatus');
 
 const authStore = useAuthStore();
 
-// Laporan perusahaan tidak punya endpoint opsi filter sendiri; tahun ajaran + periode diambil dari opsi sertifikat industri
+/**
+ * Laporan perusahaan tidak punya endpoint opsi filter sendiri,
+ * sehingga tahun ajaran dan periode diambil dari opsi sertifikat industri.
+ */
 const canReadOptions = computed(() => authStore.hasPermission('industry-certificates:read'));
 const optionParams = ref<CompanyCertificateFilterOptionsParams>({});
 const { data: filterOptions } = useCompanyCertificateFilterOptionsQuery(optionParams, canReadOptions);

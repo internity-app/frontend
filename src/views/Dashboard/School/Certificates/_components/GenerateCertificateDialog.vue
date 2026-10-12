@@ -24,7 +24,9 @@ const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
 }>();
 
-// Backend menolak penempatan berstatus Cancelled/Dropped, sertifikat yang sudah ada, dan penilaian yang belum lengkap.
+/**
+ * Backend menolak penempatan berstatus Cancelled/Dropped, sertifikat yang sudah ada, dan penilaian yang belum lengkap.
+ */
 const ELIGIBLE_STATUS_OPTIONS: Array<{ value: string; label: string }> = [
   { value: 'Completed', label: 'Selesai' },
   { value: 'Active', label: 'Aktif' }
@@ -51,7 +53,6 @@ const placementFilters = computed<PlacementFilters>(() => {
   return f;
 });
 
-// Hanya fetch saat dialog terbuka (komponen tetap ter-mount di IndexView)
 const { data: placementsData, isLoading: isLoadingPlacements } = usePlacementsQuery(placementFilters, computed(() => props.open));
 const { mutate: generateCertificate, isPending } = useGenerateCertificateMutation();
 

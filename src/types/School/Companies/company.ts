@@ -60,7 +60,6 @@ export interface UpdateCompanyPayload {
   admin_supervisor_id?: number | null;
 }
 
-// Mengikuti App\Enums\DuplicateStrategy (default backend: skip)
 export type DuplicateStrategy = 'skip' | 'replace';
 
 export interface ImportCompanyPayload {

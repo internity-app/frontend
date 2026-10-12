@@ -48,7 +48,6 @@ const formatTime = (time: string | undefined) => {
 
     <div v-else class="grid gap-6 xl:grid-cols-2">
       <div v-for="student in data.students" :key="student.student_id || student.student_name" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-        <!-- Student Header -->
         <div class="bg-slate-50 p-6 border-b border-slate-100 flex items-center justify-between">
           <div class="flex items-center gap-4">
             <div class="h-12 w-12 bg-navy-internity text-white rounded-full flex items-center justify-center font-bold text-lg shadow-sm">
@@ -62,7 +61,6 @@ const formatTime = (time: string | undefined) => {
         </div>
 
         <div class="p-6 flex-1 flex flex-col gap-6">
-          <!-- Quick Stats -->
           <div class="grid grid-cols-3 gap-3">
             <div class="bg-teal-50 p-3 rounded-xl border border-teal-100/50 flex flex-col items-center text-center">
               <span class="text-xs font-bold text-teal-800 mb-1 flex items-center gap-1"><Activity :size="12" /> Hadir</span>
@@ -78,9 +76,7 @@ const formatTime = (time: string | undefined) => {
             </div>
           </div>
 
-          <!-- Info Cards -->
           <div class="grid md:grid-cols-2 gap-4 flex-1">
-            <!-- Placement Info -->
             <div class="border border-slate-100 rounded-xl p-4 bg-white shadow-sm flex flex-col">
               <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                 <Building2 :size="14" class="text-teal-600" /> Penempatan
@@ -104,7 +100,6 @@ const formatTime = (time: string | undefined) => {
               </div>
             </div>
 
-            <!-- Today Attendance Info -->
             <div class="border border-slate-100 rounded-xl p-4 bg-white shadow-sm flex flex-col">
               <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                 <CalendarClock :size="14" class="text-blue-600" /> Status Hari Ini
@@ -136,7 +131,6 @@ const formatTime = (time: string | undefined) => {
       </div>
     </div>
 
-    <!-- Announcements Table -->
     <DashboardAnnouncements :announcements="data.announcements" />
   </div>
 </template>

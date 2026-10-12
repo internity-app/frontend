@@ -2,7 +2,8 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
-import SupervisorForm, { type SupervisorFormPayload } from './_components/SupervisorForm.vue';
+import SupervisorForm from './_components/SupervisorForm.vue';
+import type { SupervisorFormPayload } from '@/types/Company/Supervisors/supervisor';
 import { useSupervisorDetailQuery } from '@/hooks/Company/Supervisors/supervisor.queries';
 import { useUpdateSupervisorMutation } from '@/hooks/Company/Supervisors/supervisor.mutations';
 import { UserCog, Loader2 } from 'lucide-vue-next';

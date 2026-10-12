@@ -7,11 +7,15 @@ export interface User {
   email: string;
   phone_number: string | null;
   avatar_url: string | null;
+  is_active?: boolean;
+  is_suspended?: boolean;
+  suspended_at?: string | null;
+  suspension_reason?: string | null;
   roles?: string[] | Role[];
+  role_type?: string | null;
   role_ids?: number[];
   created_at: string;
   updated_at: string;
-  // Specific contextual data mapped from backend's profile array
   profile?: {
     type: string;
     nis?: string;
@@ -33,6 +37,10 @@ export interface User {
   };
 }
 
+export interface SuspendUserPayload {
+  reason: string;
+}
+
 export interface UserFilters {
   search?: string;
   role_id?: number | string | 'all';
@@ -50,8 +58,7 @@ export interface StoreUserPayload {
   phone_number?: string | null;
   password?: string;
   role_ids: number[];
-  
-  // Conditional
+
   nis?: string | null;
   nip?: string | null;
   class_id?: number | null;

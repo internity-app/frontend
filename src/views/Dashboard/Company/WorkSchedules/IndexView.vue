@@ -26,7 +26,6 @@ const canCreate = computed(() => authStore.hasPermission('work-schedules:create'
 const canUpdate = computed(() => authStore.hasPermission('work-schedules:update'));
 const canDelete = computed(() => authStore.hasPermission('work-schedules:delete'));
 
-// Akun perusahaan otomatis dibatasi ke perusahaannya sendiri, jadi filter perusahaan hanya untuk akun lain
 const showCompanyFilter = computed(() => !authStore.isCompanyUser);
 const canListCompanies = computed(() => showCompanyFilter.value && authStore.hasPermission('companies:read'));
 const { data: companiesData } = useCompanyOptionsQuery(canListCompanies);
@@ -35,7 +34,6 @@ const companyOptions = computed(() => companiesData.value?.data?.data ?? []);
 const pageIndex = ref(1);
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
-// Kembali ke halaman 1 saat kata kunci berubah agar tidak tertinggal di halaman yang sudah tidak ada
 watch(debouncedSearch, () => { pageIndex.value = 1; });
 const companyId = ref<number | undefined>(undefined);
 const branchId = ref<number | undefined>(undefined);
@@ -74,7 +72,6 @@ const handleResetFilters = () => {
 
 const handleCompanyChange = (value: unknown) => {
   companyId.value = value === 'all' ? undefined : Number(value);
-  // Cabang yang dipilih belum tentu milik perusahaan baru
   branchId.value = undefined;
   pageIndex.value = 1;
 };

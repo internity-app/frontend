@@ -5,7 +5,6 @@ import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
 
-// Backend tidak mendukung filter/paginasi: ambil sekali, filter di view
 export const useGradeRulesQuery = () => {
   return useQuery({
     queryKey: ['school-grade-rules', 'list'],

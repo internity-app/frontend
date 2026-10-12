@@ -21,7 +21,6 @@ const pageIndex = ref(1);
 const canRestore = computed(() => authStore.hasPermission('file-trash:update'));
 const canForceDelete = computed(() => authStore.hasPermission('file-trash:delete'));
 
-// Nilai mengikuti enum FileCategory dan DocumentType di backend
 const CATEGORY_OPTIONS = ['Certificate', 'Report', 'Documentation', 'Letter', 'Signature', 'Avatar', 'Feedback'];
 const DOCUMENT_TYPE_OPTIONS = ['Photo', 'Video', 'PDF', 'Word', 'Excel'];
 
@@ -47,7 +46,6 @@ const hasActiveFilters = computed(() => {
          (filters.value.document_type !== undefined && filters.value.document_type !== 'all');
 });
 
-// Kembali ke halaman 1 saat filter berubah agar tidak tertinggal di halaman yang sudah tidak ada
 watch(() => [filters.value.search, filters.value.category, filters.value.document_type], () => {
   filters.value.page = 1;
   pageIndex.value = 1;

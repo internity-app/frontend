@@ -9,13 +9,11 @@ export const AlumniPortalService = {
     return response.data;
   },
 
-  // Seluruh sertifikat milik siswa (tanpa paginasi, semua status)
   getCertificates: async () => {
     const response = await api.get<ApiResponse<Certificate[]>>('v1/student/alumni/certificates');
     return response.data;
   },
 
-  // `data` bernilai null bila belum pernah mengisi tracer study
   getLatestTracer: async () => {
     const response = await api.get<ApiResponse<TracerStudy | null>>('v1/student/alumni/tracer-study');
     return response.data;

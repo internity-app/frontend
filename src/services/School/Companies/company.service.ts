@@ -40,6 +40,11 @@ export const CompanyService = {
     return response.data;
   },
 
+  async severPic(id: number) {
+    const response = await api.post<ApiResponse<void>>(`v1/school/companies/${id}/sever-pic`);
+    return response.data;
+  },
+
   async downloadImportTemplate(): Promise<DownloadedFile> {
     try {
       const response = await api.get<Blob>('v1/school/companies/import-template', { responseType: 'blob' });
@@ -49,7 +54,6 @@ export const CompanyService = {
     }
   },
 
-  // CompanyController::import -> 202 + ImportBatchResource (diproses di latar belakang)
   async importCompany(payload: ImportCompanyPayload) {
     const formData = new FormData();
     formData.append('file', payload.file);

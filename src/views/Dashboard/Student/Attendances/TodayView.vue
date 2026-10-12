@@ -29,7 +29,6 @@ const isCheckedOut = computed(() => !!attendance.value?.check_out_at);
 
 const LOCATION_ICONS = { Office: Building2, Field: Trees, Remote: Laptop } as const;
 
-// Setelah check-in, lokasi mengikuti catatan check-in (backend memakai lokasi saat masuk)
 const selectedLocation = ref<AttendanceLocation>('Office');
 const currentLocation = computed<AttendanceLocation>(() => attendance.value?.attendance_location ?? selectedLocation.value);
 
@@ -42,7 +41,9 @@ const formatDateTime = (value: string | null | undefined) =>
 const formatDate = (value: string | null | undefined) =>
   value ? new Date(value).toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }) : '-';
 
-// Izin sensor gerak iOS harus diminta dari klik pengguna, jadi dilakukan sebelum membuka kamera
+/**
+ * Izin sensor gerak iOS harus diminta dari klik pengguna, jadi dilakukan sebelum membuka kamera.
+ */
 const startAttendance = async () => {
   motionError.value = '';
   isPreparing.value = true;
@@ -83,7 +84,6 @@ const startAttendance = async () => {
     </div>
 
     <template v-else>
-      <!-- Status hari ini -->
       <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -140,7 +140,6 @@ const startAttendance = async () => {
         </div>
       </section>
 
-      <!-- Mulai absensi -->
       <section v-if="!isCheckedOut" class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 class="text-lg font-bold text-navy-internity">{{ isCheckedIn ? 'Absen Pulang' : 'Absen Masuk' }}</h2>
 

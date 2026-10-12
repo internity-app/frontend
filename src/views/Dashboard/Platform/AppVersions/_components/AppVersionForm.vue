@@ -26,7 +26,6 @@ const emit = defineEmits<{
 const router = useRouter();
 const isEdit = computed(() => !!props.version);
 
-// Angka wajib: input kosong dianggap belum diisi
 const requiredInt = (message: string) =>
   z.preprocess(
     (value) => (value === '' || value === null || value === undefined || (typeof value === 'number' && Number.isNaN(value)) ? null : Number(value)),
@@ -36,7 +35,6 @@ const requiredInt = (message: string) =>
 const parseBlacklist = (text: string): number[] =>
   text.split(',').map((part) => part.trim()).filter((part) => part !== '').map(Number);
 
-// Mengikuti StoreAppVersionRequest / UpdateAppVersionRequest
 const schema = toTypedSchema(z.object({
   platform: z.enum(['Android', 'iOS', 'Web'], { required_error: 'Platform wajib dipilih', invalid_type_error: 'Platform wajib dipilih' }),
   version: z.string({ required_error: 'Versi wajib diisi' }).trim().min(1, 'Versi wajib diisi').max(32, 'Versi maksimal 32 karakter'),
@@ -131,7 +129,6 @@ const onSubmit = handleSubmit((formValues) => {
 
 <template>
   <form class="space-y-6" @submit.prevent="onSubmit">
-    <!-- Identitas rilis -->
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <div>
         <h3 class="text-lg font-bold text-navy-internity">Identitas Rilis</h3>
@@ -203,7 +200,6 @@ const onSubmit = handleSubmit((formValues) => {
       </div>
     </div>
 
-    <!-- Konten rilis -->
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <h3 class="text-lg font-bold text-navy-internity">Konten Rilis</h3>
 
@@ -248,7 +244,6 @@ const onSubmit = handleSubmit((formValues) => {
       </FormField>
     </div>
 
-    <!-- Kontrol pembaruan -->
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <h3 class="text-lg font-bold text-navy-internity">Kontrol Pembaruan</h3>
 

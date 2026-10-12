@@ -30,7 +30,6 @@ const authStore = useAuthStore();
 
 const a = props.allocation;
 
-// Mengikuti UpdateAllocationRequest: cabang, pembimbing, dan jadwal kerja wajib; status & alasan opsional (maks 255)
 const schema = toTypedSchema(z.object({
   company_branch_id: z.number({ message: 'Cabang wajib dipilih' }).nullable().refine((val) => val !== null, 'Cabang wajib dipilih'),
   company_supervisor_id: z.number({ message: 'Pembimbing perusahaan wajib dipilih' }).nullable().refine((val) => val !== null, 'Pembimbing perusahaan wajib dipilih'),
@@ -58,7 +57,6 @@ const { handleSubmit, setFieldValue, values } = useForm<AllocationFormValues>({
   },
 });
 
-// Pilihan pembimbing & jadwal mengikuti cabang terpilih (backend memfilter lewat company_branch_id)
 const selectedBranch = computed(() => values.company_branch_id ?? undefined);
 const { data: optionsData, isLoading: isLoadingOptions } = useAllocationFormOptionsQuery(selectedBranch);
 

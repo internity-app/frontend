@@ -74,7 +74,6 @@ export const useDeleteStudentMutation = () => {
   });
 };
 
-// Respons berupa file, tidak ada `message` sukses; unduhan browser menjadi umpan baliknya.
 export const useDownloadStudentImportTemplateMutation = () => {
   return useMutation({
     mutationFn: () => StudentService.downloadImportTemplate(),

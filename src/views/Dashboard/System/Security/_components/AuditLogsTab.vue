@@ -30,7 +30,6 @@ const hasActiveFilters = computed(() => {
   return (filters.value.search !== undefined && filters.value.search.trim() !== '');
 });
 
-// Kembali ke halaman 1 saat filter berubah agar tidak tertinggal di halaman yang sudah tidak ada
 watch(() => filters.value.search, () => {
   filters.value.page = 1;
   pageIndex.value = 1;
@@ -41,7 +40,6 @@ const handleResetFilters = () => {
   pageIndex.value = 1;
 };
 
-// Modal Detail Logic
 const isModalOpen = ref(false);
 const selectedLogId = ref<number | null>(null);
 
@@ -124,7 +122,6 @@ const handlePerPageChange = (newPerPage: number) => {
 
 <template>
   <div class="space-y-4">
-    <!-- Title Card -->
     <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
       <h3 class="text-base font-bold text-navy-internity">Riwayat Aktivitas (Audit)</h3>
     </div>
@@ -155,7 +152,6 @@ const handlePerPageChange = (newPerPage: number) => {
       @update:per-page="handlePerPageChange"
     />
 
-    <!-- Detail Modal -->
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-2xl w-full max-h-screen overflow-y-auto overflow-x-hidden">
         <DialogHeader>

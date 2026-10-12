@@ -8,7 +8,6 @@ import type {
 } from '@/types/Student/Feedbacks/feedback';
 
 export const StudentFeedbackService = {
-  // StudentFeedbackResponseController::index: FeedbackResource::collection tanpa paginasi
   getFeedbacks: async (params?: StudentFeedbackParams) => {
     const response = await api.get<ApiResponse<Feedback[]>>('v1/student/feedback-responses', { params });
     return response.data;

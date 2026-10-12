@@ -85,7 +85,6 @@ const formatTime = (time: string | undefined) => {
 
 <template>
   <div class="space-y-6 animate-in fade-in zoom-in-95 duration-500">
-    <!-- Header info -->
     <PageHeader
       :title="`Selamat Datang, ${data.student_name}!`"
       subtitle="Selamat bekerja dan belajar hari ini! Tetap semangat."
@@ -94,7 +93,6 @@ const formatTime = (time: string | undefined) => {
 
     <slot name="filters" />
 
-    <!-- Quick Stats Cards -->
     <div class="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard
         title="Total Jurnal"
@@ -127,7 +125,6 @@ const formatTime = (time: string | undefined) => {
     </div>
 
     <div class="grid lg:grid-cols-2 gap-6">
-      <!-- Placement Card -->
       <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col h-full">
         <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
           <div class="h-10 w-10 bg-teal-50 text-teal-600 rounded-xl flex items-center justify-center">
@@ -160,7 +157,6 @@ const formatTime = (time: string | undefined) => {
         </div>
       </div>
 
-      <!-- Today Attendance Card -->
       <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col h-full">
         <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
           <div class="h-10 w-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center">
@@ -199,7 +195,6 @@ const formatTime = (time: string | undefined) => {
       </div>
     </div>
 
-    <!-- Charts Section -->
     <div class="grid lg:grid-cols-2 gap-6">
       <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
         <h3 class="text-lg font-bold text-navy-internity mb-6 flex items-center gap-2">
@@ -222,7 +217,6 @@ const formatTime = (time: string | undefined) => {
       </div>
     </div>
     
-    <!-- Announcements Table -->
     <DashboardAnnouncements :announcements="data.announcements" />
   </div>
 </template>

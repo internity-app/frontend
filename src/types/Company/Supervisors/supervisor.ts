@@ -1,4 +1,6 @@
-/** Mengikuti CompanySupervisorResource. Telepon dibaca sebagai `phone_number`, tetapi ditulis sebagai `phone`. */
+/**
+ * Telepon dibaca sebagai `phone_number`, tetapi ditulis sebagai `phone`.
+ */
 export interface Supervisor {
   id: number;
   company_id: number | null;
@@ -15,7 +17,6 @@ export interface Supervisor {
   updated_at: string | null;
 }
 
-// CompanySupervisorController::index meneruskan search; company_id wajib bagi super admin (akun perusahaan otomatis dari akun).
 export interface SupervisorFilters {
   page?: number;
   per_page?: number;
@@ -23,7 +24,6 @@ export interface SupervisorFilters {
   company_id?: number;
 }
 
-/** StoreCompanySupervisorRequest */
 export interface SupervisorPayload {
   company_id?: number;
   full_name: string;
@@ -35,5 +35,6 @@ export interface SupervisorPayload {
   company_branch_ids: number[];
 }
 
-/** UpdateCompanySupervisorRequest: seluruh field opsional (password hanya dikirim bila diganti). */
 export type UpdateSupervisorPayload = Partial<SupervisorPayload>;
+
+export type SupervisorFormPayload = UpdateSupervisorPayload;

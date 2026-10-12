@@ -1,8 +1,6 @@
-// Absensi wajah hanya diizinkan dari perangkat seluler (kamera depan + GPS + sensor gerak), mengikuti frontend lama
 export const isMobileDevice = (): boolean => {
   if (typeof navigator === 'undefined') return false;
   const byUserAgent = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-  // iPadOS terbaru melapor sebagai Mac; kenali lewat layar sentuh
   const isTouchMac = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
   return byUserAgent || isTouchMac;
 };

@@ -54,7 +54,6 @@ const hasActiveFilters = computed(() => {
          (filters.value.is_blocking !== undefined && filters.value.is_blocking !== 'all');
 });
 
-// Kembali ke halaman 1 saat filter berubah agar tidak tertinggal di halaman yang sudah tidak ada
 watch(() => [filters.value.type, filters.value.severity, filters.value.is_active, filters.value.is_blocking], () => {
   filters.value.page = 1;
   pageIndex.value = 1;

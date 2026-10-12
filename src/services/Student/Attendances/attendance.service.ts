@@ -26,7 +26,6 @@ const toFormData = (payload: CheckInPayload | CheckOutPayload) => {
 };
 
 export const AttendanceService = {
-  // AttendanceController::index -> paginator dibungkus ->response()->getData(true)
   getAttendances: async (params?: AttendanceFilters) => {
     const response = await api.get<ApiResponse<ApiPaginationResponse<Attendance>>>('v1/student/attendance', { params });
     return response.data;
@@ -42,7 +41,6 @@ export const AttendanceService = {
     return response.data;
   },
 
-  // `data` bernilai null bila tidak ada penempatan aktif
   getToday: async () => {
     const response = await api.get<ApiResponse<TodayAttendance | null>>('v1/student/attendance/today');
     return response.data;

@@ -9,7 +9,6 @@ import type {
 } from '@/types/School/Reports/DailyReports/dailyReport';
 
 export const DailyReportService = {
-  // DailyReportController::index -> paginator sudah dibungkus ->response()->getData(true)
   getDailyReports: async (params?: DailyReportFilters) => {
     const response = await api.get<ApiResponse<ApiPaginationResponse<DailyReport>>>('v1/school/reports/daily-reports', { params });
     return response.data;
@@ -20,7 +19,6 @@ export const DailyReportService = {
     return response.data;
   },
 
-  // DailyReportController::export -> 202 + ExportBatch (dilacak lewat jobTracker store)
   exportDailyReports: async (params: DailyReportExportParams) => {
     const response = await api.get<ApiResponse<ExportBatch>>('v1/school/reports/daily-reports/export', { params });
     return response.data;

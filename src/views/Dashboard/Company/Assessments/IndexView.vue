@@ -18,7 +18,6 @@ import type { CompanyAssessment, CompanyAssessmentFilters } from '@/types/Compan
 const router = useRouter();
 const authStore = useAuthStore();
 
-// Sesuai backend: index/show/filter-options = industry-assessments:read, store = industry-assessments:create
 const canRead = computed(() => authStore.hasPermission('industry-assessments:read'));
 const canCreate = computed(() => authStore.hasPermission('industry-assessments:create'));
 const pageIndex = ref(1);
@@ -31,7 +30,6 @@ const filters = ref<CompanyAssessmentFilters>({
 });
 const academicYearId = ref<number | undefined>(undefined);
 
-// Halaman sudah direset lewat @update:model-value pada input; query memakai kata kunci yang di-debounce
 const debouncedSearch = useDebounce(computed(() => filters.value.search ?? ''), 400);
 
 const queryFilters = computed(() => {

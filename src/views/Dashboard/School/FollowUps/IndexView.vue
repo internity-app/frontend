@@ -15,6 +15,7 @@ import { useFollowUpsQuery, useFollowUpFilterOptionsQuery } from '@/hooks/School
 import { useDeleteFollowUpMutation } from '@/hooks/School/FollowUps/followUp.mutations';
 import { MessageSquareText, Plus, Edit, Trash2 } from 'lucide-vue-next';
 import { confirmDialog } from '@/lib/confirm';
+import { FOLLOW_UP_CATEGORY_BADGE } from './_components/followUpHelpers';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { FollowUp, FollowUpFilters } from '@/types/School/FollowUps/followUp';
 import { FOLLOW_UP_STATUS_LABELS, FOLLOW_UP_CATEGORY_LABELS, type FollowUpCategory } from '@/types/School/FollowUps/followUp';
@@ -26,8 +27,10 @@ const canCreate = computed(() => authStore.hasPermission('follow-ups:create'));
 const canUpdate = computed(() => authStore.hasPermission('follow-ups:update'));
 const canDelete = computed(() => authStore.hasPermission('follow-ups:delete'));
 
-// ponytail: FollowUpController::index membuang meta paginator (respons biasa), jadi tabel tanpa pagination
-// dan meminta 100 data sekaligus. Upgrade: backend kirim ->response()->getData(true), lalu pakai pagination meta.
+/**
+ * FollowUpController::index membuang meta paginator, jadi tabel tanpa pagination
+ * dan meminta 100 data sekaligus.
+ */
 const FOLLOW_UP_LIMIT = 100;
 
 const filters = ref<FollowUpFilters>({
@@ -37,8 +40,6 @@ const filters = ref<FollowUpFilters>({
   internship_period_id: undefined
 });
 
-// Tahun ajaran hanya mempersempit pilihan periode (backend memfilter lewat internship_period_id),
-// jadi tidak dihitung sebagai filter aktif.
 const academicYearId = ref<number | undefined>(undefined);
 
 const debouncedSearch = useDebounce(computed(() => filters.value.search ?? ''), 400);
@@ -103,7 +104,13 @@ const columns: ColumnDef<FollowUp>[] = [
   {
     accessorKey: 'category',
     header: 'Kategori',
-    cell: ({ row }) => h(Badge, { variant: 'outline' }, () => FOLLOW_UP_CATEGORY_LABELS[row.original.category] ?? row.original.category)
+    cell: ({ row }) => {
+      const badge = FOLLOW_UP_CATEGORY_BADGE[row.original.category];
+      return h(Badge, { variant: badge?.variant ?? 'outline', class: 'gap-1.5 px-2.5 py-1' }, () => [
+        badge ? h(badge.icon, { class: 'w-3.5 h-3.5' }) : null,
+        FOLLOW_UP_CATEGORY_LABELS[row.original.category] ?? row.original.category,
+      ]);
+    }
   },
   {
     accessorKey: 'content',

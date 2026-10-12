@@ -31,7 +31,6 @@ const DECISIONS: Array<{ value: AttendanceVerificationStatus; label: string; des
   { value: 'Rejected', label: 'Tolak Kehadiran', description: 'Kehadiran tidak diakui.' },
 ];
 
-// Siswa lupa absen pulang: jam pulang dapat diisi pembimbing saat menyetujui (check_out_time)
 const needsCheckout = computed(() => !!props.attendance?.check_in_at && !props.attendance?.check_out_at);
 
 const schema = toTypedSchema(z.object({
@@ -56,7 +55,6 @@ const { handleSubmit, setFieldValue, resetForm, values } = useForm<VerifyFormVal
   initialValues: { verification_status: undefined, is_overtime: 'no', check_out_time: '', notes: '' },
 });
 
-// Backend mewajibkan tanda tangan tersimpan untuk menyetujui absensi
 const { data: signatureUrl } = useMasterSignatureQuery();
 const missingSignature = computed(() => values.verification_status === 'Approved' && !signatureUrl.value);
 

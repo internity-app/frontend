@@ -23,7 +23,6 @@ export const useAttendanceReportsQuery = (filters: Ref<AttendanceReportFilters>)
   });
 };
 
-// Endpoint opsi filter butuh permission `attendances:read`, sehingga dapat dimatikan lewat `enabled`.
 export const useAttendanceReportFilterOptionsQuery = (
   params: Ref<AttendanceReportFilterOptionsParams>,
   enabled: Ref<boolean>

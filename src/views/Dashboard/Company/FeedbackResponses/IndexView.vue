@@ -15,11 +15,8 @@ import type { Feedback } from '@/types/School/Feedbacks/feedback';
 const router = useRouter();
 const authStore = useAuthStore();
 
-// Company\FeedbackResponseController::index & ::store memakai `feedbacks:read`
 const canFill = computed(() => authStore.hasPermission('feedbacks:read'));
 
-// Endpoint ini tidak mendukung filter/paginasi: mengembalikan seluruh survei aktif
-// yang ditargetkan untuk CompanySupervisor, sehingga tidak ada FilterContainer.
 const { data, isLoading } = useCompanyFillableFeedbacksQuery();
 const rows = computed(() => data.value?.data ?? []);
 

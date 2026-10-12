@@ -4,6 +4,7 @@ import { useRouter, useRoute } from 'vue-router';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { 
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue 
 } from '@/components/ui/select';
@@ -24,7 +25,6 @@ const id = route.params.id as string;
 
 const emptyToNull = (v: string | null | undefined) => (v && v.trim() !== '' ? v.trim() : null);
 
-// Backend UpdatePlatformAnnouncementRequest (field inti: sometimes; UX tetap mewajibkan judul/pesan)
 const formSchema = toTypedSchema(z.object({
   title: z.string({ required_error: 'Judul wajib diisi' }).trim().min(1, 'Judul wajib diisi').max(255, 'Judul maksimal 255 karakter'),
   message: z.string({ required_error: 'Pesan wajib diisi' }).trim().min(1, 'Pesan wajib diisi'),
@@ -120,13 +120,12 @@ const onSubmit = form.handleSubmit((values) => {
           <FormItem class="space-y-2">
             <FormLabel>Pesan Pengumuman</FormLabel>
             <FormControl>
-              <textarea 
-                :value="form.values.message"
-                @input="(e) => form.setFieldValue('message', (e.target as HTMLTextAreaElement).value)"
+              <Textarea
+                :model-value="form.values.message"
+                @update:model-value="form.setFieldValue('message', $event as string)"
                 rows="6"
-                class="flex w-full rounded-md border border-slate-200 bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950 disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="Ketikkan pesan pengumuman..."
-              ></textarea>
+              />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -220,7 +219,7 @@ const onSubmit = form.handleSubmit((values) => {
           <FormField v-slot="{ value, handleChange }" name="is_blocking">
             <FormItem class="flex flex-row items-start space-x-3 space-y-0">
               <FormControl>
-                <input type="checkbox" :checked="value" @change="handleChange" class="rounded border-slate-300 mt-1 cursor-pointer" />
+                <input type="checkbox" :checked="value" @change="handleChange(($event.target as HTMLInputElement).checked)" class="rounded border-slate-300 mt-1 cursor-pointer" />
               </FormControl>
               <div class="space-y-1 leading-none">
                 <FormLabel class="cursor-pointer">Blocking (Halangi Interaksi)</FormLabel>
@@ -231,7 +230,7 @@ const onSubmit = form.handleSubmit((values) => {
           <FormField v-slot="{ value, handleChange }" name="is_active">
             <FormItem class="flex flex-row items-start space-x-3 space-y-0">
               <FormControl>
-                <input type="checkbox" :checked="value" @change="handleChange" class="rounded border-slate-300 mt-1 cursor-pointer" />
+                <input type="checkbox" :checked="value" @change="handleChange(($event.target as HTMLInputElement).checked)" class="rounded border-slate-300 mt-1 cursor-pointer" />
               </FormControl>
               <div class="space-y-1 leading-none">
                 <FormLabel class="cursor-pointer">Aktif Langsung</FormLabel>

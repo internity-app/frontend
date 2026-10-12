@@ -29,7 +29,6 @@ type TabKey = 'data' | 'summary';
 const authStore = useAuthStore();
 
 const canExport = computed(() => authStore.hasPermission('tracer-study:export'));
-// Mengikuti ExportAlumniArchiveZipRequest::authorize
 const canDownloadArchive = computed(() =>
   authStore.hasPermission('alumni-archive:read') ||
   authStore.hasPermission('alumni-archive:approve') ||
@@ -228,7 +227,6 @@ const columns: ColumnDef<TracerStudy>[] = [
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-        <!-- Backend tracer hanya memfilter tahun ajaran (tanpa periode PKL), jadi memakai Select biasa -->
         <Select
           :model-value="filters.academic_year_id ? String(filters.academic_year_id) : 'all'"
           @update:model-value="(v) => { filters.academic_year_id = v === 'all' ? undefined : Number(v); resetPage(); }"

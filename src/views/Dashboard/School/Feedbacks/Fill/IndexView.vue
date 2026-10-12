@@ -15,12 +15,12 @@ import type { Feedback } from '@/types/School/Feedbacks/feedback';
 const router = useRouter();
 const authStore = useAuthStore();
 
-// School\FeedbackResponseController::index & ::store memakai `feedbacks:read`;
-// submit hanya diterima dari Guru Pembimbing (FeedbackResponseService cek relasi schoolSupervisor)
+/**
+ * School\FeedbackResponseController::index & ::store memakai `feedbacks:read`;
+ * submit hanya diterima dari Guru Pembimbing (FeedbackResponseService cek relasi schoolSupervisor).
+ */
 const canFill = computed(() => authStore.hasPermission('feedbacks:read') && authStore.isSchoolSupervisor);
 
-// Endpoint ini tidak mendukung filter/paginasi: mengembalikan seluruh survei aktif
-// yang ditargetkan untuk Guru Pembimbing, sehingga tidak ada FilterContainer.
 const { data, isLoading } = useFillableFeedbacksQuery();
 const rows = computed(() => data.value?.data ?? []);
 

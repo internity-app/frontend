@@ -140,7 +140,6 @@ export const useImportPlacementMutation = () => {
   });
 };
 
-// Respons berupa file, tidak ada `message` sukses; unduhan browser menjadi umpan baliknya.
 export const useDownloadPlacementImportTemplateMutation = () => {
   return useMutation({
     mutationFn: () => PlacementService.downloadImportTemplate(),

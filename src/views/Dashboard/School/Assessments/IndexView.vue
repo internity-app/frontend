@@ -8,7 +8,9 @@ import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
+import { getScoreVariant } from '@/lib/score';
 import { useAssessmentsQuery } from '@/hooks/School/Assessments/assessment.queries';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { ClipboardCheck, Plus, Edit } from 'lucide-vue-next';
@@ -18,9 +20,10 @@ import type { Assessment, AssessmentFilters } from '@/types/School/Assessments/a
 const router = useRouter();
 const authStore = useAuthStore();
 
-// Backend submitSchoolAssessment() hanya menerima pembimbing sekolah (relasi schoolSupervisor)
+/**
+ * Backend submitSchoolAssessment() hanya menerima pembimbing sekolah (relasi schoolSupervisor).
+ */
 const canCreate = computed(() => authStore.hasPermission('sidang-assessments:create') && authStore.isSchoolSupervisor);
-// Update memakai SubmitSchoolAssessmentRequest (authorize create) + cek update di controller
 const canUpdate = computed(() => canCreate.value && authStore.hasPermission('sidang-assessments:update'));
 const pageIndex = ref(1);
 
@@ -32,7 +35,6 @@ const filters = ref<AssessmentFilters>({
 });
 const debouncedSearch = useDebounce(computed(() => filters.value.search ?? ''), 400);
 watch(debouncedSearch, () => resetPage());
-// Tahun ajaran hanya mempersempit pilihan periode (backend memfilter lewat internship_period_id)
 const academicYearId = ref<number | undefined>(undefined);
 
 const queryFilters = computed(() => {
@@ -43,7 +45,6 @@ const queryFilters = computed(() => {
 });
 
 const { data, isLoading } = useAssessmentsQuery(queryFilters);
-// Backend penilaian tidak punya filter-options sendiri; opsi tahun ajaran & periode memakai filter-options penempatan
 const { data: filterOptions } = usePlacementFilterOptionsQuery();
 
 const hasActiveFilters = computed(() => {
@@ -74,6 +75,11 @@ const handlePerPageChange = (newPerPage: number) => {
   pageIndex.value = 1;
 };
 
+const formatDate = (value: string | null) => {
+  if (!value) return '-';
+  return new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+};
+
 const handleEdit = (id: number) => {
   router.push({ name: 'school.assessments.edit', params: { id } });
 };
@@ -96,9 +102,32 @@ const columns: ColumnDef<Assessment>[] = [
     ])
   },
   {
+    id: 'template',
+    header: 'Template Penilaian',
+    cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.school_assessment_template?.name || '-')
+  },
+  {
+    id: 'total_score',
+    header: 'Nilai Akhir',
+    cell: ({ row }) => {
+      const score = row.original.total_score;
+      return h(Badge, { variant: getScoreVariant(score) }, () => (score === null ? '-' : score.toFixed(2)));
+    }
+  },
+  {
     accessorKey: 'notes',
     header: 'Catatan Penilaian',
     cell: ({ row }) => h('span', { class: 'text-sm line-clamp-2' }, row.original.notes || '-')
+  },
+  {
+    id: 'submitted_at',
+    header: 'Dikirim',
+    cell: ({ row }) => h('span', { class: 'text-sm' }, formatDate(row.original.created_at))
+  },
+  {
+    id: 'updated_at',
+    header: 'Diperbarui',
+    cell: ({ row }) => h('span', { class: 'text-sm' }, formatDate(row.original.updated_at))
   },
   {
     id: 'actions',

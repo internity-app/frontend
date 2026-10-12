@@ -32,7 +32,6 @@ const roleTypeOf = (roleId: number | undefined | null) =>
 const roleNameOf = (roleId: number | undefined | null) =>
   formOptions.value?.data?.roles?.find(r => r.id === roleId)?.name.toLowerCase() ?? '';
 
-// Backend hanya mengenal role_type; pembedaan wali kelas/kaprog/admin perusahaan mengikuti nama peran bawaan
 const isHomeroomRole = (roleId: number | undefined | null) =>
   roleTypeOf(roleId) === 'school' && roleNameOf(roleId).includes('wali kelas');
 const isHeadOfMajorRole = (roleId: number | undefined | null) => {
@@ -42,16 +41,13 @@ const isHeadOfMajorRole = (roleId: number | undefined | null) => {
 const isCompanyAdminRole = (roleId: number | undefined | null) =>
   roleTypeOf(roleId) === 'company' && roleNameOf(roleId).includes('admin');
 
-// Aturan wajib mengikuti StoreUserRequest di backend (berdasarkan role_type):
-// student -> nis & kelas, school -> nip, company -> perusahaan.
-// Tambahan UI: wali kelas -> kelas, kaprog -> jurusan
 const formSchema = toTypedSchema(z.object({
   username: z.string().trim().min(1, 'Username wajib diisi').max(50, 'Username maksimal 50 karakter'),
   full_name: z.string().trim().min(1, 'Nama lengkap wajib diisi').max(100, 'Nama maksimal 100 karakter'),
   email: z.string().trim().min(1, 'Email wajib diisi').email('Format email tidak valid').max(100, 'Email maksimal 100 karakter'),
   phone_number: z.string().max(20, 'Nomor HP maksimal 20 karakter').optional().nullable(),
   password: z.string().min(1, 'Kata sandi wajib diisi').min(8, 'Kata sandi minimal 8 karakter'),
-  role_id: z.number({ required_error: 'Peran wajib dipilih', invalid_type_error: 'Peran wajib dipilih' }), // Single selection for simplicity, maps to role_ids
+  role_id: z.number({ required_error: 'Peran wajib dipilih', invalid_type_error: 'Peran wajib dipilih' }),
 
   nis: z.string().max(50, 'NIS maksimal 50 karakter').optional().nullable(),
   nip: z.string().max(50, 'NIP maksimal 50 karakter').optional().nullable(),
@@ -93,13 +89,11 @@ const isHomeroom = computed(() => isHomeroomRole(form.values.role_id));
 const isHeadOfMajor = computed(() => isHeadOfMajorRole(form.values.role_id));
 const isCompanyAdmin = computed(() => isCompanyAdminRole(form.values.role_id));
 
-// Jurusan siswa dan wali kelas ditentukan dari kelasnya, jadi hanya ditampilkan sebagai keterangan
 const classMajorName = computed(() => {
   const cls = formOptions.value?.data?.classes?.find(c => c.id === form.values.class_id);
   return formOptions.value?.data?.majors?.find(m => m.id === cls?.major_id)?.name ?? '-';
 });
 
-// Cabang perusahaan untuk pembimbing perusahaan (GET /company/branches?company_id=)
 const branchFilters = computed<BranchFilters>(() => ({ per_page: 100, company_id: form.values.company_id ?? undefined }));
 const canLoadBranches = computed(() => isCompany.value && !isCompanyAdmin.value && !!form.values.company_id);
 const { data: branchesData, isLoading: isLoadingBranches } = useBranchesQuery(branchFilters, canLoadBranches);
@@ -110,7 +104,6 @@ const toggleBranch = (id: number) => {
   form.setFieldValue('company_branch_ids', current.includes(id) ? current.filter((b) => b !== id) : [...current, id]);
 };
 
-// Reset conditional fields when role changes
 watch(() => form.values.role_id, () => {
   form.setFieldValue('nis', null);
   form.setFieldValue('nip', null);
@@ -122,7 +115,6 @@ watch(() => form.values.role_id, () => {
 });
 
 const onSubmit = form.handleSubmit((values) => {
-  // Construct final payload
   const payload: StoreUserPayload = {
     username: values.username,
     full_name: values.full_name,
@@ -133,18 +125,15 @@ const onSubmit = form.handleSubmit((values) => {
   };
 
   if (isStudent.value) {
-    // Jurusan tidak dikirim: backend menentukannya dari kelas
     payload.nis = values.nis?.trim() || undefined;
     payload.class_id = values.class_id || undefined;
   } else if (isSchool.value) {
     payload.nip = values.nip?.trim() || undefined;
-    // Di backend class_id = menjadi wali kelas dan major_id = menjadi kepala program (bukan jurusan wali kelas)
     if (isHomeroom.value) payload.class_id = values.class_id || undefined;
     if (isHeadOfMajor.value) payload.major_id = values.major_id || undefined;
   } else if (isCompany.value) {
     payload.company_id = values.company_id || undefined;
     payload.position = values.position?.trim() || undefined;
-    // Admin perusahaan cukup perusahaan; cabang hanya untuk pembimbing perusahaan
     if (!isCompanyAdmin.value) payload.company_branch_ids = values.company_branch_ids ?? [];
   }
 
@@ -259,7 +248,6 @@ const onSubmit = form.handleSubmit((values) => {
               </FormItem>
             </FormField>
 
-            <!-- Dynamic Fields Based on Role Type -->
             <div v-if="isStudent" class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-md border mt-4">
               <FormField v-slot="{ field }" name="nis">
                 <FormItem class="space-y-2">
@@ -286,7 +274,6 @@ const onSubmit = form.handleSubmit((values) => {
               </FormField>
             </div>
 
-            <!-- Peran sekolah: NIP wajib; kelas hanya untuk wali kelas, jurusan hanya untuk kaprog -->
             <div v-if="isSchool" class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-md border mt-4">
               <FormField v-slot="{ field }" name="nip">
                 <FormItem class="space-y-2 md:col-span-2">
@@ -352,7 +339,6 @@ const onSubmit = form.handleSubmit((values) => {
                 </FormItem>
               </FormField>
 
-              <!-- Cabang penempatan hanya untuk pembimbing perusahaan; admin perusahaan cukup perusahaan -->
               <FormField v-if="!isCompanyAdmin" name="company_branch_ids">
                 <FormItem class="space-y-2 md:col-span-2">
                   <FormLabel>Cabang Penempatan</FormLabel>

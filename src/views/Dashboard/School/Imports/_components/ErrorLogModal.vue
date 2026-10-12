@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { AlertCircle } from 'lucide-vue-next';
 import { useImportBatchDetailQuery } from '@/hooks/School/Imports/importBatch.queries';
 import { computed } from 'vue';
@@ -40,28 +41,28 @@ const errorLogs = computed(() => {
       
       <div v-else-if="errorLogs.length > 0" class="mt-4 border rounded-md overflow-hidden bg-white">
         <div class="max-h-96 overflow-y-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="text-xs text-slate-600 bg-slate-100 uppercase sticky top-0">
-              <tr>
-                <th scope="col" class="px-4 py-3 w-24">Baris Ke-</th>
-                <th scope="col" class="px-4 py-3">Pesan Error / Kendala</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr 
-                v-for="(log, idx) in errorLogs" 
+          <Table>
+            <TableHeader class="bg-slate-100">
+              <TableRow>
+                <TableHead class="px-4 py-3 text-xs uppercase text-slate-600">Baris Ke-</TableHead>
+                <TableHead class="px-4 py-3 text-xs uppercase text-slate-600">Pesan Error / Kendala</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow
+                v-for="(log, idx) in errorLogs"
                 :key="idx"
-                class="border-b last:border-b-0 hover:bg-slate-50"
+                class="last:border-b-0 hover:bg-slate-50"
               >
-                <td class="px-4 py-3 font-mono font-medium text-slate-700">
+                <TableCell class="px-4 py-3 font-mono font-medium text-slate-700">
                   {{ log.row }}
-                </td>
-                <td class="px-4 py-3">
+                </TableCell>
+                <TableCell class="px-4 py-3">
                   <p class="text-red-600">{{ log.error }}</p>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
         </div>
       </div>
       

@@ -13,10 +13,8 @@ import { Badge } from '@/components/ui/badge';
 import { useAttendancesQuery, useAttendanceFilterOptionsQuery } from '@/hooks/Student/Attendances/attendance.queries';
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
 import ManualAttendanceDialog from './_components/ManualAttendanceDialog.vue';
-import { formatAttendanceDate, formatAttendanceTime } from './_components/attendanceHelpers';
-import { Building2, CalendarCheck, Camera, CircleAlert, CircleCheck, Eye, House, MapPin, Plus, ShieldCheck, TriangleAlert } from 'lucide-vue-next';
-import type { Component } from 'vue';
-import type { BadgeVariants } from '@/components/ui/badge';
+import { LOCATION_BADGE, formatAttendanceDate, formatAttendanceTime } from './_components/attendanceHelpers';
+import { CalendarCheck, Camera, CircleAlert, CircleCheck, Eye, Plus, ShieldCheck, TriangleAlert } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import {
   ATTENDANCE_LOCATION_LABELS,
@@ -26,13 +24,6 @@ import {
   ATTENDANCE_VERIFICATION_VARIANTS,
 } from '@/types/Student/Attendances/attendance';
 import type { Attendance, AttendanceFile, AttendanceFilterOptionsParams, AttendanceFilters, AttendanceLocation } from '@/types/Student/Attendances/attendance';
-
-// Badge lokasi: warna dan ikon khas tiap jenis lokasi agar mudah dibedakan sekilas
-const LOCATION_BADGE: Record<AttendanceLocation, { variant: BadgeVariants['variant']; icon: Component }> = {
-  Office: { variant: 'navy', icon: Building2 },
-  Field: { variant: 'teal', icon: MapPin },
-  Remote: { variant: 'tealOutline', icon: House },
-};
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -53,7 +44,6 @@ const endDate = ref('');
 const isDateRangeValid = computed(() => !startDate.value || !endDate.value || endDate.value >= startDate.value);
 const dateRangeError = computed(() => (isDateRangeValid.value ? '' : 'Tanggal akhir tidak boleh lebih awal dari tanggal mulai'));
 
-// Backend hanya menerima filter berikut (status kehadiran/validasi tidak dapat difilter di endpoint ini)
 const queryFilters = computed<AttendanceFilters>(() => {
   const f: AttendanceFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();

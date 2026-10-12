@@ -37,7 +37,6 @@ const canCreate = computed(() => authStore.hasPermission('classes:create'));
 const canUpdate = computed(() => authStore.hasPermission('classes:update'));
 const canDelete = computed(() => authStore.hasPermission('classes:delete'));
 const filters = ref<Record<string, string | number>>({ page: 1, search: '' });
-// Sesuai :per-page tabel; tanpa ini backend memakai default 15 sehingga penomoran baris salah
 const PER_PAGE = 10;
 const debouncedSearch = useDebounce(toRef(() => String(filters.value.search ?? '')), 400);
 watch(debouncedSearch, () => {
@@ -57,7 +56,9 @@ const handleResetFilters = () => {
 };
 
 const { data, isLoading } = useSchoolMajorsQuery(queryFilters);
-// Store/UpdateMajorRequest: kepala program wajib punya izin school-assessment-templates:create
+/**
+ * Store/UpdateMajorRequest: kepala program wajib punya izin school-assessment-templates:create.
+ */
 const { data: supervisorsData } = useSupervisorsQuery(ref({ per_page: 100, permission: 'school-assessment-templates:create' }));
 const { mutate: createMajor, isPending: isCreating } = useCreateMajorMutation();
 const { mutate: updateMajor, isPending: isUpdating } = useUpdateMajorMutation();
@@ -65,7 +66,6 @@ const { mutate: deleteMajor } = useDeleteMajorMutation();
 
 const supervisors = computed(() => supervisorsData.value?.data?.data || []);
 
-// Modal state
 const isModalOpen = ref(false);
 const editingId = ref<number | null>(null);
 
@@ -95,7 +95,6 @@ const openEdit = (item: Major) => {
   isModalOpen.value = true;
 };
 
-// Form edit diisi dari GET detail by id, bukan dari baris tabel
 const isPrefilled = ref(false);
 const { data: detailData, isFetching: isFetchingDetail } = useMajorDetailQuery(editingId);
 const isLoadingDetail = computed(() => editingId.value !== null && !isPrefilled.value);
@@ -193,7 +192,6 @@ const handlePageChange = (newPage: number) => {
 
 <template>
   <div class="space-y-4">
-    <!-- Title Card -->
     <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
       <h3 class="text-base font-bold text-navy-internity">Jurusan</h3>
       <Button v-if="canCreate" variant="navy" @click="openCreate">
@@ -202,7 +200,6 @@ const handlePageChange = (newPage: number) => {
       </Button>
     </div>
 
-    <!-- Filter -->
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="flex-1">
         <Input v-model="filters.search" placeholder="Cari jurusan..." class="w-full" />
@@ -222,7 +219,6 @@ const handlePageChange = (newPage: number) => {
       @update:page-index="handlePageChange"
     />
 
-    <!-- Create/Edit Modal -->
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-lg">
         <DialogHeader>

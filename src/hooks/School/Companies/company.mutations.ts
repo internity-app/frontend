@@ -75,6 +75,21 @@ export const useConnectPartnerMutation = () => {
   });
 };
 
+export const useSeverCompanyPicMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: number) => CompanyService.severPic(id),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      invalidateCompanies(queryClient);
+    },
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+    }
+  });
+};
+
 export const useImportCompanyMutation = () => {
   const queryClient = useQueryClient();
   const jobStore = useJobTrackerStore();
@@ -87,7 +102,6 @@ export const useImportCompanyMutation = () => {
         jobStore.addJob(res.data.id, 'import', 'Impor Data Perusahaan');
       }
       queryClient.invalidateQueries({ queryKey: ['importBatches'] });
-      // Impor perusahaan membuat undangan pending baru
       queryClient.invalidateQueries({ queryKey: ['school-company-invitations'] });
       invalidateCompanies(queryClient);
     },
@@ -97,7 +111,6 @@ export const useImportCompanyMutation = () => {
   });
 };
 
-// Respons berupa file, tidak ada `message` sukses; unduhan browser menjadi umpan baliknya.
 export const useDownloadCompanyImportTemplateMutation = () => {
   return useMutation({
     mutationFn: () => CompanyService.downloadImportTemplate(),

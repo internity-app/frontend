@@ -16,7 +16,6 @@ const activeTab = ref<'audit_logs' | 'login_histories'>('audit_logs');
       :icon="ShieldCheck"
     />
 
-    <!-- Tabs -->
     <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-4 pt-4 rounded-lg shadow-sm">
       <button
         @click="activeTab = 'audit_logs'"
@@ -32,7 +31,6 @@ const activeTab = ref<'audit_logs' | 'login_histories'>('audit_logs');
       </button>
     </div>
 
-    <!-- Tab Content -->
     <div v-if="activeTab === 'audit_logs'" class="animate-in fade-in zoom-in-95 duration-300">
       <AuditLogsTab />
     </div>

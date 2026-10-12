@@ -8,15 +8,23 @@ import PlatformAnnouncementBanner from './PlatformAnnouncementBanner.vue'
 import Topbar from './Topbar.vue'
 import LegalConsentModal from './LegalConsentModal.vue'
 import JobProgressToast from './JobProgressToast.vue'
+import { useChatRealtime } from '@/composables/Chat/useChatRealtime'
 
 const route = useRoute()
 const authStore = useAuthStore()
 
-// Sebagian endpoint backend mengembalikan semua data bila akun perusahaan tidak punya company_id,
-// jadi halaman perusahaan dikunci di sisi tampilan (backend tetap perlu menolaknya).
+useChatRealtime()
+
+/**
+ * Sebagian endpoint backend mengembalikan semua data bila akun perusahaan tidak punya company_id,
+ * jadi halaman perusahaan dikunci di sisi tampilan (backend tetap perlu menolaknya).
+ */
 const isCompanyLocked = computed(
   () => route.path.startsWith('/dashboard/company') && authStore.isCompanyUser && !authStore.companyId,
 )
+
+/** Halaman chat mengisi tinggi layar penuh agar jarak atas dan bawah panel sama. */
+const isFullHeightPage = computed(() => route.name === 'general.chats')
 
 const isSidebarOpen = ref(false)
 
@@ -26,20 +34,15 @@ const toggleSidebar = () => {
 </script>
 
 <template>
-  <div class="flex min-h-screen bg-slate-50/50">
-    <!-- Sidebar Component -->
+  <div :class="['flex bg-slate-50/50', isFullHeightPage ? 'h-dvh' : 'min-h-screen']">
     <Sidebar :is-open="isSidebarOpen" @close="isSidebarOpen = false" />
 
-    <!-- Main Content -->
     <main class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
-      <!-- Topbar Component -->
       <Topbar @toggle-sidebar="toggleSidebar" />
 
-      <!-- Pengumuman platform (pemeliharaan, gangguan, info) -->
       <PlatformAnnouncementBanner />
 
-      <!-- Page Content -->
-      <div class="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
+      <div :class="['flex-1 p-4 sm:p-6 lg:p-8', isFullHeightPage ? 'flex min-h-0 flex-col overflow-hidden' : 'overflow-auto']">
         <CompanyLockedState v-if="isCompanyLocked" />
         <RouterView v-else />
       </div>

@@ -19,7 +19,6 @@ import {
 import type { AlumniCareerStatus, StoreAlumniTracerPayload, TracerStudy } from '@/types/Student/Alumni/alumni';
 
 const props = defineProps<{
-  // Tracer terakhir dipakai sebagai nilai awal agar alumni cukup memperbarui yang berubah
   initial?: TracerStudy | null;
   disabled?: boolean;
   isPending: boolean;
@@ -36,7 +35,6 @@ const CAREER_ICONS: Record<AlumniCareerStatus, Component> = {
   Other: Sparkles,
 };
 
-// Label field menyesuaikan status karier agar pertanyaannya jelas
 const INSTITUTION_LABELS: Record<AlumniCareerStatus, string> = {
   Employed: 'Nama Perusahaan / Instansi',
   HigherEducation: 'Nama Kampus / Lembaga Pendidikan',
@@ -50,7 +48,6 @@ const POSITION_LABELS: Record<AlumniCareerStatus, string> = {
   Other: 'Keterangan Kegiatan',
 };
 
-// Mengikuti StoreAlumniTracerRequest
 const schema = toTypedSchema(z.object({
   career_status: z.enum(['Employed', 'HigherEducation', 'Entrepreneur', 'Other'], {
     required_error: 'Status karier wajib dipilih',
@@ -59,7 +56,10 @@ const schema = toTypedSchema(z.object({
   institution_name: z.string().max(200, 'Maksimal 200 karakter'),
   position_or_major: z.string().max(150, 'Maksimal 150 karakter'),
   income_range: z.string().max(50, 'Maksimal 50 karakter'),
-  // Wajib dipilih: backend menyimpan jawaban kosong sebagai false ("tidak sesuai jurusan"), sehingga tidak boleh dikosongkan
+  /**
+   * Wajib dipilih: backend menyimpan jawaban kosong sebagai false ("tidak sesuai jurusan"),
+   * sehingga tidak boleh dikosongkan.
+   */
   is_major_aligned: z.enum(['yes', 'no', '']).refine((v) => v !== '', 'Pilih kesesuaian dengan jurusan'),
   waiting_period_months: z.preprocess(
     (value) => (value === '' || value === null || value === undefined ? null : Number(value)),

@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { PlatformAnnouncementSeverity, PlatformAnnouncementType } from '@/types/Platform/Announcements/platformAnnouncement';
 
-// Pengumuman dimuat ulang berkala agar pemberitahuan pemeliharaan/gangguan baru cepat terlihat tanpa memuat ulang halaman
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
 const authStore = useAuthStore();
@@ -25,7 +24,9 @@ useIntervalFn(() => {
 
 const announcement = computed(() => data.value?.data ?? null);
 
-// Admin pengelola pengumuman tidak boleh terkunci oleh pengumuman pemblokir yang ia kelola sendiri
+/**
+ * Admin pengelola pengumuman tidak boleh terkunci oleh pengumuman pemblokir yang ia kelola sendiri.
+ */
 const canManage = computed(() => authStore.hasPermission('platform-announcements:read'));
 const isBlockingForUser = computed(() => !!announcement.value?.is_blocking && !canManage.value);
 
@@ -75,7 +76,6 @@ const handleDismiss = () => {
 </script>
 
 <template>
-  <!-- Pengumuman pemblokir: layar penuh sampai pengumuman berakhir atau dinonaktifkan -->
   <div
     v-if="announcement && isBlockingForUser"
     class="fixed inset-0 z-50 flex items-center justify-center bg-navy-internity/90 p-4"
@@ -113,7 +113,6 @@ const handleDismiss = () => {
     </div>
   </div>
 
-  <!-- Banner biasa: dapat ditutup dan ditandai sudah dibaca -->
   <div
     v-else-if="announcement && showBanner"
     class="border-b px-4 py-3 sm:px-6"

@@ -37,7 +37,6 @@ const canCreate = computed(() => authStore.hasPermission('classes:create'));
 const canUpdate = computed(() => authStore.hasPermission('classes:update'));
 const canDelete = computed(() => authStore.hasPermission('classes:delete'));
 const filters = ref<{ page: number; search: string; major_id: string; level: string }>({ page: 1, search: '', major_id: 'all', level: 'all' });
-// Sesuai :per-page tabel; tanpa ini backend memakai default 15 sehingga penomoran baris salah
 const PER_PAGE = 10;
 const LEVEL_OPTIONS = ['10', '11', '12', '13'];
 const debouncedSearch = useDebounce(toRef(() => filters.value.search), 400);
@@ -45,7 +44,6 @@ watch([debouncedSearch, () => filters.value.major_id, () => filters.value.level]
   filters.value.page = 1;
   pageIndex.value = 1;
 });
-// ClassController::index menerima search, major_id & level
 const queryFilters = computed(() => {
   const f: Record<string, string | number> = { page: filters.value.page, per_page: PER_PAGE };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
@@ -62,7 +60,9 @@ const handleResetFilters = () => {
 
 const { data, isLoading } = useSchoolClassesQuery(queryFilters);
 const { data: majorsData } = useSchoolMajorsListQuery();
-// Store/UpdateClassRequest: wali kelas wajib punya izin classes:read
+/**
+ * Store/UpdateClassRequest: wali kelas wajib punya izin classes:read.
+ */
 const { data: supervisorsData } = useSupervisorsQuery(ref({ per_page: 100, permission: 'classes:read' }));
 const { mutate: createClass, isPending: isCreating } = useCreateSchoolClassMutation();
 const { mutate: updateClass, isPending: isUpdating } = useUpdateSchoolClassMutation();
@@ -71,7 +71,6 @@ const { mutate: deleteClass } = useDeleteSchoolClassMutation();
 const majors = computed(() => majorsData.value?.data?.data || []);
 const supervisors = computed(() => supervisorsData.value?.data?.data || []);
 
-// Modal state
 const isModalOpen = ref(false);
 const editingId = ref<number | null>(null);
 
@@ -101,7 +100,6 @@ const openEdit = (item: SchoolClass) => {
   isModalOpen.value = true;
 };
 
-// Form edit diisi dari GET detail by id, bukan dari baris tabel
 const isPrefilled = ref(false);
 const { data: detailData, isFetching: isFetchingDetail } = useSchoolClassDetailQuery(editingId);
 const isLoadingDetail = computed(() => editingId.value !== null && !isPrefilled.value);
@@ -206,7 +204,6 @@ const handlePageChange = (newPage: number) => {
 
 <template>
   <div class="space-y-4">
-    <!-- Title Card -->
     <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
       <h3 class="text-base font-bold text-navy-internity">Kelas</h3>
       <Button v-if="canCreate" variant="navy" @click="openCreate">
@@ -215,7 +212,6 @@ const handlePageChange = (newPage: number) => {
       </Button>
     </div>
 
-    <!-- Filter -->
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Input v-model="filters.search" placeholder="Cari kelas..." class="w-full" />
@@ -253,7 +249,6 @@ const handlePageChange = (newPage: number) => {
       @update:page-index="handlePageChange"
     />
 
-    <!-- Create/Edit Modal -->
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-lg">
         <DialogHeader>

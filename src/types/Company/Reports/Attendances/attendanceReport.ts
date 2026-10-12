@@ -4,7 +4,6 @@ export type {
   AttendanceReportPlacementType,
 } from '@/types/School/Reports/Attendances/attendanceReport';
 
-// CompanyReportController::attendanceReport hanya meneruskan filter berikut (+ page, per_page)
 export interface CompanyAttendanceReportFilters {
   page?: number;
   per_page?: number;

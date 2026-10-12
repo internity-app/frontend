@@ -36,7 +36,6 @@ const filters = ref<CertificateFilters>({
   status: undefined,
   internship_period_id: undefined
 });
-// Tahun ajaran hanya mempersempit pilihan periode (backend memfilter lewat internship_period_id)
 const academicYearId = ref<number | undefined>(undefined);
 
 const debouncedSearch = useDebounce(computed(() => filters.value.search ?? ''), 400);

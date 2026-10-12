@@ -32,13 +32,11 @@ const emit = defineEmits<{
 const router = useRouter();
 
 const branchFilters = computed<BranchFilters>(() => ({ per_page: 100 }));
-// GET company/branches butuh company-branches:read; tanpa izin itu pilihan cabang tidak dimuat (bukan 403)
 const authStore = useAuthStore();
 const canReadBranches = computed(() => authStore.hasPermission('company-branches:read'));
 const { data: branchesData } = useBranchesQuery(branchFilters, canReadBranches);
 const branchOptions = computed(() => branchesData.value?.data?.data ?? []);
 
-// Mengikuti StoreBranchCalendarOverrideRequest / UpdateBranchCalendarOverrideRequest
 const schema = toTypedSchema(z.object({
   company_branch_id: z.number({ message: 'Cabang wajib dipilih' }).int().min(1, 'Cabang wajib dipilih'),
   start_date: z.string().min(1, 'Tanggal mulai wajib diisi'),

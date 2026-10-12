@@ -24,10 +24,6 @@ export const useMonthlyScheduleQuery = (params: Ref<MonthlyScheduleParams | null
   });
 };
 
-/**
- * Daftar penempatan untuk pemilih siswa. Akun perusahaan memakai alokasi (mentor-allocations:read),
- * akun lain memakai penempatan sekolah (placements:read).
- */
 export const usePlacementOptionsQuery = (filters: Ref<PlacementOptionFilters>, enabled?: Ref<boolean>) => {
   const authStore = useAuthStore();
   const isCompany = computed(() => authStore.isCompanyUser);

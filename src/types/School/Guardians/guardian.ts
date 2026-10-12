@@ -18,7 +18,6 @@ export interface GuardianFilters {
   search?: string;
 }
 
-/** Payload create: username, full_name, email, password wajib. */
 export interface GuardianPayload {
   username: string;
   full_name: string;
@@ -29,13 +28,13 @@ export interface GuardianPayload {
   address?: string | null;
 }
 
-/** Payload update: seluruh field opsional di backend (UpdateGuardianRequest). */
 export type UpdateGuardianPayload = Partial<GuardianPayload> & { is_active?: boolean };
 
-/** Batas wali per siswa (StudentPairingServiceInterface::MAX_GUARDIANS_PER_STUDENT). */
+/**
+ * Harus sama dengan batas wali per siswa di backend (MAX_GUARDIANS_PER_STUDENT).
+ */
 export const MAX_GUARDIANS_PER_STUDENT = 5;
 
-/** Siswa yang terhubung ke wali (StudentResource). */
 export interface GuardianStudent {
   id: number;
   student_number: string;
@@ -54,7 +53,6 @@ export interface AttachGuardianStudentsPayload {
   student_ids: number[];
 }
 
-/** Respons GET classes/{classId}/student-pairing-statuses. */
 export interface PairingGuardian {
   guardian_id: number;
   full_name: string | null;

@@ -10,7 +10,6 @@ import type {
 } from '@/types/School/TracerStudy/tracerStudy';
 
 export const TracerStudyService = {
-  // AlumniTracerController::index memakai ->response()->getData(true), jadi bentuk paginasi lengkap.
   getTracerStudies: async (params?: TracerStudyFilters) => {
     const response = await api.get<ApiResponse<ApiPaginationResponse<TracerStudy>>>('v1/school/tracer-study', { params });
     return response.data;
@@ -21,7 +20,6 @@ export const TracerStudyService = {
     return response.data;
   },
 
-  // Unduhan langsung (xlsx), bukan export batch.
   exportTracerStudies: async (params?: Omit<TracerStudyFilters, 'page' | 'per_page'>): Promise<DownloadedFile> => {
     try {
       const response = await api.get<Blob>('v1/school/tracer-study/export', { params, responseType: 'blob' });

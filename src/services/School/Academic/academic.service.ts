@@ -10,7 +10,6 @@ import type {
 } from '@/types/School/Academic/academic';
 
 export const AcademicService = {
-  // Academic Years
   async getAcademicYears(params?: Record<string, string | number | boolean | unknown>) {
     const response = await api.get<ApiResponse<ApiPaginationResponse<AcademicYear>>>('v1/school/academic-years', { params });
     return response.data;
@@ -36,7 +35,6 @@ export const AcademicService = {
     return response.data;
   },
 
-  // Internship Periods
   async getInternshipPeriods(params?: Record<string, string | number | boolean | unknown>) {
     const response = await api.get<ApiResponse<ApiPaginationResponse<InternshipPeriod>>>('v1/school/internship-periods', { params });
     return response.data;

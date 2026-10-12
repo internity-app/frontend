@@ -34,7 +34,6 @@ const hasActiveFilters = computed(() => {
          (filters.value.status !== undefined && filters.value.status !== 'all');
 });
 
-// Kembali ke halaman 1 saat filter berubah agar tidak tertinggal di halaman yang sudah tidak ada
 watch(() => [filters.value.type, filters.value.status], () => {
   filters.value.page = 1;
   pageIndex.value = 1;
@@ -45,7 +44,6 @@ const handleResetFilters = () => {
   pageIndex.value = 1;
 };
 
-// Modal Logic
 const isErrorModalOpen = ref(false);
 const selectedBatchId = ref<number | null>(null);
 

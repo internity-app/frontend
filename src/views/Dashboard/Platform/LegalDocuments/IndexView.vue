@@ -43,7 +43,6 @@ const hasActiveFilters = computed(() => {
          (filters.value.is_published !== undefined && filters.value.is_published !== 'all');
 });
 
-// Kembali ke halaman 1 saat filter berubah agar tidak tertinggal di halaman yang sudah tidak ada
 watch(() => [filters.value.type, filters.value.is_published], () => {
   filters.value.page = 1;
   pageIndex.value = 1;

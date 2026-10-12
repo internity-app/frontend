@@ -12,7 +12,6 @@ const route = useRoute();
 const router = useRouter();
 const versionId = computed(() => Number(route.params.id));
 
-// Form diisi dari GET /platform/app-versions/{id}
 const { data: versionData, isLoading } = useAppVersionDetailQuery(versionId);
 const version = computed(() => versionData.value?.data ?? null);
 

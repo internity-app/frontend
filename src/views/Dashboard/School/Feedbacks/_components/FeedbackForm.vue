@@ -24,8 +24,10 @@ const props = defineProps<{
   initial?: Feedback | null;
   isPending: boolean;
   submitLabel: string;
-  // Backend menolak perubahan pertanyaan bila survei sudah memiliki respon (FeedbackService::updateFeedback),
-  // sehingga pada mode edit pertanyaan hanya dikirim jika benar-benar berubah.
+  /**
+   * Backend menolak perubahan pertanyaan bila survei sudah memiliki respon (FeedbackService::updateFeedback),
+   * sehingga pada mode edit pertanyaan hanya dikirim jika benar-benar berubah.
+   */
   omitUnchangedQuestions?: boolean;
 }>();
 
@@ -41,7 +43,6 @@ const questionSchema = z
   .object({
     question_text: z.string({ required_error: 'Teks pertanyaan wajib diisi' }).trim().min(1, 'Teks pertanyaan wajib diisi'),
     type: z.enum(['Essay', 'Options', 'Scale'], { required_error: 'Tipe wajib dipilih', invalid_type_error: 'Tipe tidak valid' }),
-    // Hanya dipakai untuk tipe Options
     options: z.array(z.string()),
     is_required: z.boolean(),
   })
@@ -143,7 +144,6 @@ const onSubmit = handleSubmit((values) => {
 });
 
 const handleTypeChange = (index: number, value: unknown) => {
-  // Path dinamis array tidak dapat dipetakan tipe vee-validate secara statis
   setFieldValue(`questions[${index}].type` as never, String(value) as FeedbackQuestionType as never);
 };
 

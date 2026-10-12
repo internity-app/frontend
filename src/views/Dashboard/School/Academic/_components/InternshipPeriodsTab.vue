@@ -35,14 +35,12 @@ const canCreate = computed(() => authStore.hasPermission('academic-years:create'
 const canUpdate = computed(() => authStore.hasPermission('academic-years:update'));
 const canDelete = computed(() => authStore.hasPermission('academic-years:delete'));
 const filters = ref<{ page: number; search: string; academic_year_id: string }>({ page: 1, search: '', academic_year_id: 'all' });
-// Sesuai :per-page tabel; tanpa ini backend memakai default 15 sehingga penomoran baris salah
 const PER_PAGE = 10;
 const debouncedSearch = useDebounce(toRef(() => filters.value.search), 400);
 watch([debouncedSearch, () => filters.value.academic_year_id], () => {
   filters.value.page = 1;
   pageIndex.value = 1;
 });
-// InternshipPeriodController::index menerima search & academic_year_id
 const queryFilters = computed(() => {
   const f: Record<string, string | number> = { page: filters.value.page, per_page: PER_PAGE };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
@@ -64,7 +62,6 @@ const { mutate: deletePeriod } = useDeleteInternshipPeriodMutation();
 
 const academicYears = computed(() => academicYearsData.value?.data?.data || []);
 
-// Modal state
 const isModalOpen = ref(false);
 const editingId = ref<number | null>(null);
 
@@ -100,7 +97,6 @@ const openEdit = (item: InternshipPeriod) => {
   isModalOpen.value = true;
 };
 
-// Form edit diisi dari GET detail by id, bukan dari baris tabel
 const isPrefilled = ref(false);
 const { data: detailData, isFetching: isFetchingDetail } = useInternshipPeriodDetailQuery(editingId);
 const isLoadingDetail = computed(() => editingId.value !== null && !isPrefilled.value);
@@ -210,7 +206,6 @@ const handlePageChange = (newPage: number) => {
 
 <template>
   <div class="space-y-4">
-    <!-- Title Card -->
     <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
       <h3 class="text-base font-bold text-navy-internity">Periode PKL</h3>
       <Button v-if="canCreate" variant="navy" @click="openCreate">
@@ -219,7 +214,6 @@ const handlePageChange = (newPage: number) => {
       </Button>
     </div>
 
-    <!-- Filter -->
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Input v-model="filters.search" placeholder="Cari periode PKL..." class="w-full" />
@@ -248,7 +242,6 @@ const handlePageChange = (newPage: number) => {
       @update:page-index="handlePageChange"
     />
 
-    <!-- Create/Edit Modal -->
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-lg">
         <DialogHeader>

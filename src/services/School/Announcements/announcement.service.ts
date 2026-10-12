@@ -45,17 +45,21 @@ export const SchoolAnnouncementService = {
 
   async updateAnnouncement(id: number | string, payload: AnnouncementPayload) {
     const formData = new FormData();
-    formData.append('_method', 'PUT'); // Emulate PUT request
+    formData.append('_method', 'PUT');
     formData.append('title', payload.title);
     formData.append('content', payload.content);
     formData.append('type', payload.type);
     formData.append('target_type', payload.target_type);
     
-    // published_at kosong tidak dikirim: backend activeOnly() menyembunyikan pengumuman ber-published_at null.
+    /**
+     * published_at kosong tidak dikirim: backend activeOnly() menyembunyikan pengumuman ber-published_at null.
+     */
     if (payload.published_at) {
       formData.append('published_at', payload.published_at);
     }
-    // Selalu kirim expires_at; '' diubah menjadi null oleh ConvertEmptyStringsToNull sehingga bisa dikosongkan.
+    /**
+     * Selalu kirim expires_at; '' diubah menjadi null oleh ConvertEmptyStringsToNull sehingga bisa dikosongkan.
+     */
     formData.append('expires_at', payload.expires_at ?? '');
     if (payload.major_ids && payload.major_ids.length > 0) {
       payload.major_ids.forEach((majorId) => {

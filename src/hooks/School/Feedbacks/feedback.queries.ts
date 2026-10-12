@@ -69,7 +69,6 @@ export const useFillableFeedbackDetailQuery = (id: Ref<number | null>, internshi
     queryKey: ['school-fillable-feedbacks', 'detail', id, internshipPlacementId],
     queryFn: () => FeedbackService.getFillableFeedbackById(id.value as number, internshipPlacementId.value),
     enabled: () => !!id.value,
-    // Pertahankan data lama saat ganti penempatan agar form tidak ter-unmount
     placeholderData: (previousData) => previousData,
     throwOnError: onQueryError,
   });

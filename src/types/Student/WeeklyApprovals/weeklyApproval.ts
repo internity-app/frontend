@@ -1,6 +1,5 @@
 import type { Placement } from '@/types/School/Placements/placement';
 
-// VerificationStatus di backend
 export type WeeklyApprovalStatus = 'Pending' | 'Approved' | 'Rejected';
 
 export const WEEKLY_APPROVAL_STATUS_LABELS: Record<WeeklyApprovalStatus, string> = {
@@ -16,7 +15,9 @@ export interface WeeklyApprovalSignature {
   file_size: number | null;
 }
 
-/** Mengikuti WeeklyApprovalResource. `internship_placement` hanya ada bila relasinya dimuat backend. */
+/**
+ * `internship_placement` hanya ada bila relasinya dimuat backend.
+ */
 export interface WeeklyApproval {
   id: number;
   internship_placement_id: number;
@@ -31,7 +32,6 @@ export interface WeeklyApproval {
   updated_at: string | null;
 }
 
-// WeeklyApprovalController::index
 export interface WeeklyApprovalFilters {
   page?: number;
   per_page?: number;
@@ -45,7 +45,6 @@ export interface WeeklyApprovalFilters {
   company_status?: WeeklyApprovalStatus;
 }
 
-// WeeklyApprovalService::getFilterOptions
 export interface WeeklyApprovalFilterOptions {
   academic_years: Array<{ id: number; name: string; is_active: boolean }>;
   internship_periods: Array<{
@@ -67,7 +66,9 @@ export interface WeeklyApprovalFilterOptionsParams {
   major_id?: number;
 }
 
-/** SignWeeklyApprovalRequest: tanpa berkas, backend memakai tanda tangan tersimpan pada akun. */
+/**
+ * Tanpa berkas, backend memakai tanda tangan tersimpan pada akun.
+ */
 export interface SignWeeklyApprovalPayload {
   signature_file?: File | null;
 }

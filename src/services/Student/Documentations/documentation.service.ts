@@ -11,7 +11,6 @@ const toFormData = (payload: UpdateDocumentationPayload) => {
   const formData = new FormData();
   const { attachment_file, ...fields } = payload;
 
-  // undefined dilewati (tidak diubah); null dikirim sebagai string kosong agar backend mengosongkan nilai lama
   for (const [key, value] of Object.entries(fields)) {
     if (value === undefined) continue;
     formData.append(key, value === null ? '' : String(value));
@@ -23,7 +22,6 @@ const toFormData = (payload: UpdateDocumentationPayload) => {
 const MULTIPART = { headers: { 'Content-Type': 'multipart/form-data' } };
 
 export const StudentDocumentationService = {
-  // DocumentationController::index -> paginator dibungkus ->response()->getData(true)
   getDocumentations: async (params?: DocumentationFilters) => {
     const response = await api.get<ApiResponse<ApiPaginationResponse<Documentation>>>('v1/student/documentations', { params });
     return response.data;
@@ -39,7 +37,6 @@ export const StudentDocumentationService = {
     return response.data;
   },
 
-  // Backend menyediakan rute multipart khusus: POST documentations/{id}
   updateDocumentation: async (id: number, payload: UpdateDocumentationPayload) => {
     const response = await api.post<ApiResponse<Documentation>>(`v1/student/documentations/${id}`, toFormData(payload), MULTIPART);
     return response.data;

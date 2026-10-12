@@ -32,10 +32,8 @@ const today = computed(() => data.value?.data ?? null);
 const attendance = computed(() => today.value?.attendance ?? null);
 const isCheckedIn = computed(() => !!attendance.value?.check_in_at);
 const isCheckedOut = computed(() => !!attendance.value?.check_out_at);
-// Absen pulang memakai lokasi saat absen masuk
 const locationType = computed<AttendanceLocation>(() => attendance.value?.attendance_location ?? requestedLocation.value);
 
-// Sudah selesai absen hari ini atau tidak ada penempatan: kembali ke halaman absensi hari ini
 watch([isLoading, isCheckedOut, today], () => {
   if (!isLoading.value && (isCheckedOut.value || !today.value)) router.replace({ name: 'student.attendances.today' });
 });
@@ -59,7 +57,6 @@ const handleRetake = () => {
   setPreview(null);
 };
 
-// Perkiraan radius di sisi frontend (backend tetap penentu); geofence hanya berlaku untuk lokasi Kantor
 const nearest = computed(() => {
   if (!captured.value || !today.value || locationType.value !== 'Office') return null;
   const usesGeofence = today.value.placement_type === 'Industry' || today.value.placement_type === 'School';
@@ -67,20 +64,20 @@ const nearest = computed(() => {
   return findNearestArea(captured.value.latitude, captured.value.longitude, today.value.geofences);
 });
 
-// Absen pulang sebelum jam pulang dianggap pulang lebih awal (perkiraan memakai jam perangkat)
 const isEarlyCheckout = computed(() => {
   const end = today.value?.work_schedule?.work_end_time?.slice(0, 5);
   const start = today.value?.work_schedule?.work_start_time?.slice(0, 5);
   if (!isCheckedIn.value || !end) return false;
   const now = new Date();
   const current = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  // Shift lintas hari (jam pulang <= jam masuk, backend menghitung pulang di hari berikutnya):
-  // masih lebih awal bila sekarang sebelum jam pulang (lewat tengah malam) atau sesudah jam masuk (malam yang sama)
+  /**
+   * Shift lintas hari (jam pulang <= jam masuk, backend menghitung pulang di hari berikutnya):
+   * masih lebih awal bila sekarang sebelum jam pulang (lewat tengah malam) atau sesudah jam masuk (malam yang sama).
+   */
   if (start && end <= start) return current >= start || current < end;
   return current < end;
 });
 
-// Kondisi yang mewajibkan catatan, mengikuti AttendanceService::checkIn / validateCheckOutConstraints
 const noteReasons = computed(() => {
   const reasons: string[] = [];
   if (captured.value?.isMockLocation) reasons.push('Lokasi terindikasi tiruan (mock location).');

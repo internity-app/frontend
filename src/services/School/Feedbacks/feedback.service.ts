@@ -13,7 +13,6 @@ import type {
 } from '@/types/School/Feedbacks/feedback';
 
 export const FeedbackService = {
-  // FeedbackController::index -> paginator sudah dibungkus ->response()->getData(true)
   getFeedbacks: async (params?: FeedbackFilters) => {
     const response = await api.get<ApiResponse<ApiPaginationResponse<Feedback>>>('v1/school/feedbacks', { params });
     return response.data;
@@ -39,7 +38,6 @@ export const FeedbackService = {
     return response.data;
   },
 
-  // FeedbackReportController::report (agregat per pertanyaan)
   getFeedbackReport: async (schoolFeedbackId: number) => {
     const response = await api.get<ApiResponse<FeedbackReport>>('v1/school/reports/feedbacks', {
       params: { school_feedback_id: schoolFeedbackId },
@@ -47,7 +45,6 @@ export const FeedbackService = {
     return response.data;
   },
 
-  // FeedbackReportController::responses -> paginator sudah dibungkus ->response()->getData(true)
   getFeedbackResponses: async (params?: FeedbackResponseFilters) => {
     const response = await api.get<ApiResponse<ApiPaginationResponse<FeedbackResponse>>>('v1/school/reports/feedbacks/responses', { params });
     return response.data;
@@ -58,19 +55,16 @@ export const FeedbackService = {
     return response.data;
   },
 
-  // FeedbackReportController::export -> 202 + ExportBatch (dilacak lewat jobTracker store)
   exportFeedbackResponses: async (params: FeedbackExportParams) => {
     const response = await api.get<ApiResponse<ExportBatch>>('v1/school/reports/feedbacks/export', { params });
     return response.data;
   },
 
-  // School\FeedbackResponseController::index -> Resource::collection(Collection): `data` berupa array biasa
   getFillableFeedbacks: async () => {
     const response = await api.get<ApiResponse<Feedback[]>>('v1/school/feedback-responses');
     return response.data;
   },
 
-  // School\FeedbackResponseController::show (hanya survei aktif untuk SchoolSupervisor)
   getFillableFeedbackById: async (id: number, internshipPlacementId?: number) => {
     const response = await api.get<ApiResponse<Feedback>>(`v1/school/feedback-responses/${id}`, {
       params: internshipPlacementId ? { internship_placement_id: internshipPlacementId } : undefined,

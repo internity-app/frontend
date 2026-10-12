@@ -21,6 +21,11 @@ export default defineConfig({
         changeOrigin: true,
         secure: true,
       },
+      '/broadcasting': {
+        target: 'https://api.internity.id',
+        changeOrigin: true,
+        secure: true,
+      },
       '/storage': {
         target: 'https://api.internity.id',
         changeOrigin: true,

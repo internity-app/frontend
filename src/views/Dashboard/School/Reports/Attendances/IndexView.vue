@@ -27,7 +27,9 @@ import type {
 const authStore = useAuthStore();
 
 const canExport = computed(() => authStore.hasPermission('rekap-attendances:export'));
-// Endpoint filter-options butuh `attendances:read` (berbeda dari `rekap-attendances:read`)
+/**
+ * Endpoint filter-options butuh `attendances:read` (berbeda dari `rekap-attendances:read`).
+ */
 const canReadFilterOptions = computed(() => authStore.hasPermission('attendances:read'));
 
 const pageIndex = ref(1);
@@ -57,7 +59,6 @@ const dateRangeError = computed(() => {
   return result.success ? '' : result.error.issues[0]?.message ?? '';
 });
 
-// Filter yang dikirim ke backend (tanpa paginasi); rentang tanggal tidak valid tidak dikirim
 const baseFilters = computed<AttendanceReportExportParams>(() => {
   const f: AttendanceReportExportParams = {};
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
@@ -138,7 +139,6 @@ const handlePerPageChange = (newPerPage: number) => {
   pageIndex.value = 1;
 };
 
-// Mengikuti PlacementType di backend: Industry -> perusahaan, Entrepreneurship -> usaha sendiri, School -> sekolah
 const getPlacementLabel = (row: AttendanceReport) => {
   switch (row.placement_type) {
     case 'Entrepreneurship': return 'Wirausaha';

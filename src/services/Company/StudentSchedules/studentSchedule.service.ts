@@ -17,13 +17,11 @@ export const StudentScheduleService = {
     return response.data;
   },
 
-  /** Akun perusahaan: alokasi penempatan perusahaannya sendiri. */
   getAllocatedPlacements: async (params?: PlacementOptionFilters) => {
     const response = await api.get<ApiResponse<ApiPaginationResponse<SchedulePlacement>>>('v1/company/allocations', { params });
     return response.data;
   },
 
-  /** Akun sekolah / super admin: seluruh penempatan. */
   getSchoolPlacements: async (params?: PlacementOptionFilters) => {
     const response = await api.get<ApiResponse<ApiPaginationResponse<SchedulePlacement>>>('v1/school/placements', { params });
     return response.data;

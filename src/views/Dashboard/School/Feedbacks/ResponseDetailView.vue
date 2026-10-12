@@ -14,7 +14,6 @@ const responseId = computed(() => Number(route.params.responseId));
 const { data, isLoading, isError } = useFeedbackResponseDetailQuery(responseId);
 const response = computed(() => data.value?.data);
 
-// Respon harus milik survei pada URL; selain itu (atau saat 403/404) tampilkan pesan, bukan layar kosong
 const isMismatch = computed(() => !!response.value && response.value.school_feedback_id !== feedbackId.value);
 
 const formatDateTime = (value: string | null | undefined) =>

@@ -1,4 +1,3 @@
-// Mengikuti SubmitCompanyAssessmentRequest
 export interface CompanyAssessmentScorePayload {
   template_item_id: number;
   score: number;
@@ -12,7 +11,6 @@ export interface CompanyAssessmentPayload {
   scores: CompanyAssessmentScorePayload[];
 }
 
-// Mengikuti CompanyAssessmentScoreResource
 export interface CompanyAssessmentScore {
   id: number;
   company_assessment_id: number;
@@ -25,7 +23,6 @@ export interface CompanyAssessmentScore {
   created_at: string | null;
 }
 
-// Mengikuti CompanyAssessmentResource
 export interface CompanyAssessment {
   id: number;
   internship_placement_id: number;
@@ -46,7 +43,6 @@ export interface CompanyAssessment {
   updated_at: string | null;
 }
 
-// Backend hanya menerapkan internship_placement_id, internship_period_id, dan search
 export interface CompanyAssessmentFilters {
   page?: number;
   per_page?: number;
@@ -55,7 +51,6 @@ export interface CompanyAssessmentFilters {
   internship_placement_id?: number;
 }
 
-// Mengikuti AssessmentService::getCompanyAssessmentFilterOptions
 export interface CompanyAssessmentFilterOptions {
   academic_years: Array<{ id: number; name: string; is_active: boolean }>;
   internship_periods: Array<{
@@ -69,7 +64,6 @@ export interface CompanyAssessmentFilterOptions {
   assessment_templates: Array<{ id: number; company_id: number; name: string }>;
 }
 
-// Mengikuti AssessmentTemplateResource (company-assessment-templates)
 export interface CompanyAssessmentTemplateItem {
   id: number;
   component_name: string;

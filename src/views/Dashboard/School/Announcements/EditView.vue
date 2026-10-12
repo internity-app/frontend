@@ -7,6 +7,7 @@ import * as z from 'zod';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
@@ -28,11 +29,10 @@ const route = useRoute();
 const id = route.params.id as string;
 
 const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'];
-const MAX_FILE_SIZE = 10240 * 1024; // 10 MB (backend: max:10240 KB)
+const MAX_FILE_SIZE = 10240 * 1024;
 
 const emptyToNull = (v: string | null | undefined) => (v && v.trim() !== '' ? v : null);
 
-// Backend UpdateAnnouncementRequest (title/content/type/target_type: sometimes+required; sisanya opsional)
 const schema = toTypedSchema(z.object({
   title: z.string({ required_error: 'Judul wajib diisi' }).trim().min(1, 'Judul wajib diisi').max(200, 'Judul maksimal 200 karakter'),
   content: z.string({ required_error: 'Isi pengumuman wajib diisi' }).trim().min(1, 'Isi pengumuman wajib diisi'),
@@ -144,12 +144,11 @@ const onSubmit = handleSubmit((formValues) => {
         <FormItem>
           <FormLabel>Isi Pengumuman</FormLabel>
           <FormControl>
-            <textarea
+            <Textarea
               v-bind="componentField"
               rows="6"
-              class="flex w-full rounded-md border border-slate-200 bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950 disabled:cursor-not-allowed disabled:opacity-50"
               placeholder="Ketikkan isi pengumuman secara rinci..."
-            ></textarea>
+            />
           </FormControl>
           <FormMessage />
         </FormItem>

@@ -9,7 +9,6 @@ import type {
 } from '@/types/Platform/Announcements/platformAnnouncement';
 
 export const PlatformAnnouncementService = {
-  // Endpoint publik untuk banner/pemberitahuan pemeliharaan; peramban menangani ETag/304 secara otomatis
   async getActiveAnnouncement(): Promise<ActivePlatformAnnouncementResponse> {
     const response = await api.get<ActivePlatformAnnouncementResponse>('/v1/platform/announcements/active');
     return response.data;

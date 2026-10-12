@@ -67,7 +67,7 @@ watch(studentDetail, (newVal) => {
         class_id: d.class?.id ?? null,
         guardian_id: d.guardian?.id ?? null,
         status: d.status ?? 'Active',
-        password: '' // Kosongkan agar tidak overwrite kecuali diisi
+        password: ''
       }
     });
   }

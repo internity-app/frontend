@@ -1,4 +1,6 @@
-/** Mengikuti AssessmentTemplateResource (item: component_name, weight; maximum_score & display_order selalu null untuk template perusahaan). */
+/**
+ * maximum_score dan display_order selalu null untuk template perusahaan.
+ */
 export interface CompanyAssessmentTemplateItem {
   id: number;
   component_name: string;
@@ -27,12 +29,19 @@ export interface CompanyAssessmentTemplateItemPayload {
   weight: number;
 }
 
-/** StoreCompanyAssessmentTemplateRequest: company_id & name wajib, items opsional (total bobot harus 100). */
+/**
+ * Total bobot items harus 100.
+ */
 export interface CompanyAssessmentTemplatePayload {
   company_id: number;
   name: string;
   items?: CompanyAssessmentTemplateItemPayload[];
 }
 
-/** UpdateCompanyAssessmentTemplateRequest: seluruh field opsional. */
 export type UpdateCompanyAssessmentTemplatePayload = Partial<CompanyAssessmentTemplatePayload>;
+
+export interface AssessmentTemplateFormPayload {
+  company_id?: number;
+  name: string;
+  items?: CompanyAssessmentTemplateItemPayload[];
+}

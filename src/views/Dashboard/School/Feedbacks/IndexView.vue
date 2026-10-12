@@ -23,9 +23,10 @@ import type { Feedback, FeedbackFilters, FeedbackTargetRole } from '@/types/Scho
 const router = useRouter();
 const authStore = useAuthStore();
 
-// Catatan: backend (FeedbackController::destroy, StoreFeedbackRequest & UpdateFeedbackRequest)
-// memakai permission `feedbacks:create` untuk membuat, mengubah, DAN menghapus survei
-// (tidak ada `feedbacks:update` / `feedbacks:delete`). Tombol di-gate sesuai backend.
+/**
+ * Backend memakai permission `feedbacks:create` untuk membuat, mengubah, DAN menghapus survei
+ * (tidak ada `feedbacks:update` / `feedbacks:delete`).
+ */
 const canManage = computed(() => authStore.hasPermission('feedbacks:create'));
 const canRead = computed(() => authStore.hasPermission('feedbacks:read'));
 

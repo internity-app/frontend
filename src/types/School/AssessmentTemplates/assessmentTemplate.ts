@@ -1,5 +1,6 @@
-// Mirrors backend AssessmentTemplateResource (items: id, component_name, weight).
-// maximum_score & display_order tidak disimpan oleh SchoolAssessmentTemplateService, jadi tidak dimodelkan.
+/**
+ * maximum_score dan display_order tidak disimpan backend untuk template sekolah, jadi tidak dimodelkan.
+ */
 export interface AssessmentTemplateItem {
   id: number;
   component_name: string;

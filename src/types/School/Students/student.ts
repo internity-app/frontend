@@ -41,7 +41,6 @@ export interface StudentFilters {
   status?: StudentStatus;
 }
 
-/** Payload create: username, full_name, email, password, class_id, student_number wajib. */
 export interface StudentPayload {
   username: string;
   full_name: string;
@@ -54,5 +53,4 @@ export interface StudentPayload {
   status?: StudentStatus | null;
 }
 
-/** Payload update: seluruh field opsional di backend. */
 export type UpdateStudentPayload = Partial<StudentPayload>;

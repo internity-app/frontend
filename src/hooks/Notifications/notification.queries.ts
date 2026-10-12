@@ -23,7 +23,6 @@ export const useUnreadCountQuery = () => {
   return useQuery({
     queryKey: ['notifications', 'unread-count'],
     queryFn: () => NotificationService.getUnreadCount(),
-    // refetchInterval: 60 * 1000, // Poll every minute
     throwOnError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
       return false;

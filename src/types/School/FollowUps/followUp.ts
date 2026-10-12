@@ -1,4 +1,3 @@
-// Backend enums: App\Enums\FollowUpCategory & FollowUpStatus
 export const FOLLOW_UP_CATEGORIES = ['Recommendation', 'Coaching', 'Note', 'Evaluation'] as const;
 export const FOLLOW_UP_STATUSES = ['Completed', 'Pending'] as const;
 export type FollowUpCategory = typeof FOLLOW_UP_CATEGORIES[number];
@@ -16,7 +15,6 @@ export const FOLLOW_UP_STATUS_LABELS: Record<FollowUpStatus, string> = {
   Pending: 'Tertunda',
 };
 
-// Mirrors FollowUpResource
 export interface FollowUp {
   id: number;
   internship_placement_id: number;
@@ -49,7 +47,6 @@ export interface FollowUpPayload {
   status?: FollowUpStatus;
 }
 
-// UpdateFollowUpRequest: penempatan tidak dapat diubah
 export interface FollowUpUpdatePayload {
   category?: FollowUpCategory;
   content?: string;

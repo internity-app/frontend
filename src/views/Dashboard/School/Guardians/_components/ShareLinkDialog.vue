@@ -35,7 +35,6 @@ watch(() => props.open, (isOpen) => {
   }
 });
 
-// HomeroomShareUrlRequest: target_phone nullable, max 30
 const handleGenerate = () => {
   if (!props.studentId) return;
   const phone = targetPhone.value.trim();

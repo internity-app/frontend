@@ -18,8 +18,10 @@ const { mutate: syncPermissions, isPending: isSyncing } = useSyncRolePermissions
 const selectedPermissions = ref<number[]>([]);
 const openModules = ref<Record<number, boolean>>({});
 
-// Isi pilihan hanya sekali saat data pertama dimuat, agar refetch (mis. fokus jendela)
-// tidak menimpa centang yang belum disimpan
+/**
+ * Pilihan diisi hanya sekali saat data pertama dimuat, agar refetch (mis. fokus jendela)
+ * tidak menimpa centang yang belum disimpan.
+ */
 let isPermissionsInitialized = false;
 watch(rolePermData, (newData) => {
   if (newData?.data && !isPermissionsInitialized) {
@@ -28,7 +30,6 @@ watch(rolePermData, (newData) => {
   }
 }, { immediate: true });
 
-// Initialize all accordions to be open by default
 watch(catalogData, (newData) => {
   if (newData?.data) {
     newData.data.forEach(mod => {
@@ -93,7 +94,6 @@ const handleSync = () => {
         </div>
       </div>
 
-      <!-- Module Accordions -->
       <div v-for="mod in catalogData.data" :key="mod.id" class="bg-white rounded-md border shadow-sm overflow-hidden">
         <button 
           @click="toggleModule(mod.id)"

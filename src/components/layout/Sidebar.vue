@@ -46,24 +46,14 @@ const visibleMenuItems = computed<MenuItem[]>(() => {
 
   const computedMenus: MenuItem[] = []
 
-  // Menu ke /dashboard/school hanya untuk School (dan Admin); /dashboard/company untuk Company, School, dan Admin.
-  // Sejalan dengan guard router
-  const isAllowedHref = (href?: string) =>
-    (!href?.startsWith('/dashboard/school') || authStore.canAccessSchoolArea) &&
-    (!href?.startsWith('/dashboard/company') || authStore.canAccessCompanyArea)
-
   MENU_CONFIG.forEach(group => {
     if (group.show && !group.show(hasRole, hasPermission, hasRoleType)) {
       return
     }
 
-    if (!group.subItems && !isAllowedHref(group.href)) {
-      return
-    }
-
     if (group.subItems) {
       const visibleSubs = group.subItems.filter((sub: SubMenuItem) =>
-        isAllowedHref(sub.href) && (!sub.show || sub.show(hasRole, hasPermission, hasRoleType))
+        !sub.show || sub.show(hasRole, hasPermission, hasRoleType)
       )
 
       if (visibleSubs.length > 1) {
@@ -164,14 +154,12 @@ const textSpanClasses = computed(() => {
 
     <nav class="relative z-10 flex-1 px-4 py-6 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col gap-2">
       <template v-for="item in visibleMenuItems" :key="item.name">
-        <!-- Title Items -->
         <div v-if="item.isTitle" class="pt-2 pb-1">
           <span :class="['px-2 text-xs font-bold text-white/50 uppercase tracking-wider', isCollapsed && !isHovered ? 'hidden md:hidden group-hover/sidebar:md:block' : 'block']">
             {{ item.name }}
           </span>
         </div>
 
-        <!-- Links with SubItems -->
         <div v-else-if="item.subItems" :class="['flex flex-col relative transition-all duration-300 ease-in-out', isExpandedOrActive(item) && openMenus[item.name] ? 'mb-2' : '']">
           <button 
             @click="handleToggleMenu(item.name)"
@@ -221,7 +209,6 @@ const textSpanClasses = computed(() => {
           </div>
         </div>
 
-        <!-- Single Links -->
         <RouterLink 
           v-else
           :to="item.href || '#'" 

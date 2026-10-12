@@ -64,17 +64,17 @@ const endData = computed(() => {
 </script>
 
 <template>
-  <div class="space-y-4">
-    <div class="rounded-md border bg-white shadow-sm overflow-hidden relative">
+  <div class="rounded-xl border bg-white shadow-sm overflow-hidden relative">
+    <div class="relative">
       <!-- Loading Overlay -->
       <div v-if="isLoading" class="absolute inset-0 z-10 bg-white/50 backdrop-blur-sm flex items-center justify-center">
         <Loader2 class="h-8 w-8 animate-spin text-teal-internity" />
       </div>
 
       <Table>
-        <TableHeader class="bg-slate-50">
+        <TableHeader class="bg-teal-internity/10">
           <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
-            <TableHead v-for="header in headerGroup.headers" :key="header.id" class="text-navy-internity font-semibold">
+            <TableHead v-for="header in headerGroup.headers" :key="header.id" class="text-navy-internity font-bold uppercase tracking-wider text-xs">
               <FlexRender
                 v-if="!header.isPlaceholder"
                 :render="header.column.columnDef.header"
@@ -114,9 +114,9 @@ const endData = computed(() => {
     </div>
 
     <!-- Pagination Controls -->
-    <div v-if="pageCount !== undefined" class="flex flex-col sm:flex-row items-center justify-between px-2 py-2 gap-4">
+    <div v-if="pageCount !== undefined" class="flex flex-col sm:flex-row items-center justify-between px-4 py-3 gap-4 border-t bg-white">
       <div class="flex-1 text-sm text-slate-500">
-        <span v-if="totalData !== undefined">Menampilkan {{ startData }}-{{ endData }} dari {{ totalData }} data</span>
+        <span v-if="totalData !== undefined">Menampilkan <b class="text-navy-internity">{{ startData }}-{{ endData }}</b> dari <b class="text-navy-internity">{{ totalData }}</b> data</span>
       </div>
 
       <div class="flex flex-wrap items-center gap-4 sm:gap-6">

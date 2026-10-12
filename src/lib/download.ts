@@ -11,14 +11,16 @@ export const parseFilename = (response: AxiosResponse<Blob>, fallback: string): 
   return plain ? plain[1] : fallback;
 };
 
-// Saat responseType 'blob', body error JSON ikut menjadi Blob; ubah kembali agar `message` backend terbaca.
+/**
+ * Saat responseType 'blob', body error JSON ikut menjadi Blob sehingga
+ * harus diubah kembali agar `message` backend terbaca.
+ */
 export const unwrapBlobError = async (error: unknown): Promise<never> => {
   if (axios.isAxiosError(error) && error.response && error.response.data instanceof Blob) {
     try {
       const text = await error.response.data.text();
       error.response.data = JSON.parse(text) as ApiErrorResponse;
     } catch {
-      // body bukan JSON, biarkan apa adanya
     }
   }
   throw error;

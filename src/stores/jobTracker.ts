@@ -8,7 +8,6 @@ export const useJobTrackerStore = defineStore('jobTracker', () => {
   const hasActiveJobs = computed(() => activeJobs.value.length > 0);
 
   const addJob = (id: number, type: 'export' | 'import', title: string) => {
-    // Prevent duplicates
     if (!activeJobs.value.find(j => j.id === id && j.type === type)) {
       activeJobs.value.push({
         id,

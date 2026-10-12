@@ -24,7 +24,6 @@ const DUPLICATE_OPTIONS: Array<{ value: DuplicateStrategy; label: string; descri
 ];
 
 const authStore = useAuthStore();
-// ImportCompanyRequest mewajibkan school_id; akun sekolah otomatis memakai sekolahnya
 const schoolId = computed(() => authStore.user?.school_id ?? null);
 
 const selectedFile = ref<File | null>(null);

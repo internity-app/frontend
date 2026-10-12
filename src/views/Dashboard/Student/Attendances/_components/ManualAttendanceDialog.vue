@@ -27,7 +27,6 @@ const emit = defineEmits<{
 
 const authStore = useAuthStore();
 
-// Siswa dipilih dari penempatan aktif: perusahaan lewat alokasinya, akun lain lewat penempatan sekolah
 const allocationFilters = ref<AllocationFilters>({ page: 1, per_page: 100, status: 'Active' });
 const placementFilters = ref<PlacementFilters>({ page: 1, per_page: 100, status: 'Active' });
 const useAllocations = computed(() => props.open && authStore.isCompanyUser);
@@ -47,7 +46,6 @@ const toLocalDate = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 const todayString = toLocalDate(new Date());
 
-// Mengikuti StoreManualAttendanceRequest
 const schema = toTypedSchema(z.object({
   student_id: z.number({ required_error: 'Siswa wajib dipilih', invalid_type_error: 'Siswa wajib dipilih' }).int().min(1, 'Siswa wajib dipilih'),
   date: z.string({ required_error: 'Tanggal wajib diisi' }).min(1, 'Tanggal wajib diisi'),

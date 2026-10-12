@@ -15,7 +15,6 @@ const router = useRouter();
 const route = useRoute();
 const assessmentId = computed(() => Number(route.params.id));
 
-// Backend SubmitCompanyAssessmentRequest (store = updateOrCreate per penempatan)
 const optionalText = (max: number, label: string) => z.string().max(max, `${label} maksimal ${max} karakter`).nullable().optional()
   .transform((v) => (v && v.trim() !== '' ? v.trim() : null));
 

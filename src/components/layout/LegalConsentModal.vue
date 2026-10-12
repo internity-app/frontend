@@ -14,7 +14,6 @@ const isOpen = ref(false);
 const currentDocumentId = ref<number | null>(null);
 const currentDocumentType = ref<'terms_and_conditions' | 'privacy_policy' | null>(null);
 
-// Watch for pending consents in authStore (this assumes we will add pendingLegalDocuments to authStore)
 watch(() => authStore.pendingLegalDocuments, (docs) => {
   if (docs && docs.length > 0) {
     const doc = docs[0];
@@ -28,7 +27,6 @@ watch(() => authStore.pendingLegalDocuments, (docs) => {
   }
 }, { immediate: true, deep: true });
 
-// We fetch the full content of the document they need to consent to
 const { data, isLoading } = usePublicLegalDocumentQuery(
   currentDocumentType as unknown as import('vue').Ref<import('@/types/LegalDocuments/legalDocument').LegalDocumentType>
 );
@@ -40,7 +38,6 @@ const handleConsent = () => {
   
   submitConsent(currentDocumentId.value, {
     onSuccess: () => {
-      // Remove the consented document from the store's pending list
       if (authStore.pendingLegalDocuments) {
         authStore.pendingLegalDocuments = authStore.pendingLegalDocuments.filter(d => d.id !== currentDocumentId.value);
       }
@@ -51,7 +48,6 @@ const handleConsent = () => {
 
 <template>
   <Dialog :open="isOpen">
-    <!-- Overlay block and hide close button -->
     <DialogContent 
       class="sm:max-w-3xl w-full max-h-screen overflow-hidden flex flex-col"
       @interact-outside="(e: Event) => e.preventDefault()"
@@ -82,7 +78,6 @@ const handleConsent = () => {
       </div>
 
       <DialogFooter class="sm:justify-end gap-2">
-        <!-- Cannot cancel, forced consent -->
         <Button variant="navy" @click="handleConsent" :disabled="isPending || isLoading">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           Saya Membaca dan Setuju

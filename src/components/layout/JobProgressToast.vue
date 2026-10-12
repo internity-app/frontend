@@ -2,14 +2,21 @@
 import { useJobStatusPolling } from '@/hooks/System/BackgroundJobs/job.queries';
 import { FileUp, FileDown, CheckCircle, XCircle, Loader2, X, Download } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
+import { JobTrackingService } from '@/services/System/BackgroundJobs/job.service';
+import { saveDownloadedFile } from '@/lib/download';
+import { toast } from '@/lib/toast';
+import type { AxiosError } from 'axios';
+import type { ApiErrorResponse } from '@/types/api';
 
 const { jobStore } = useJobStatusPolling();
 
 const getProgressWidth = (percent: number) => `${Math.min(100, Math.max(0, percent))}%`;
 
-const handleDownload = (url: string | null | undefined) => {
-  if (url) {
-    window.open(url, '_blank');
+const handleDownload = async (id: number) => {
+  try {
+    saveDownloadedFile(await JobTrackingService.downloadExport(id));
+  } catch (error) {
+    toast.error((error as AxiosError<ApiErrorResponse>).response?.data?.message as string);
   }
 };
 </script>
@@ -33,7 +40,6 @@ const handleDownload = (url: string | null | undefined) => {
           </button>
         </div>
 
-        <!-- Processing State -->
         <div v-if="job.status === 'processing'">
           <div class="flex justify-between text-xs text-slate-500 mb-1">
             <span class="flex items-center gap-1"><Loader2 class="w-3 h-3 animate-spin" /> Sedang memproses...</span>
@@ -44,7 +50,6 @@ const handleDownload = (url: string | null | undefined) => {
           </div>
         </div>
 
-        <!-- Completed State -->
         <div v-else-if="job.status === 'completed'" class="flex items-center justify-between mt-3">
           <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
             <CheckCircle class="w-4 h-4" />
@@ -55,7 +60,7 @@ const handleDownload = (url: string | null | undefined) => {
             size="sm" 
             variant="outline"
             class="h-7 text-xs border-emerald-200 hover:bg-emerald-50 text-emerald-700"
-            @click="handleDownload((job.details as { download_stream_url?: string })?.download_stream_url)"
+            @click="handleDownload(job.id)"
           >
             <Download class="w-3 h-3 mr-1" /> Unduh
           </Button>
@@ -64,7 +69,6 @@ const handleDownload = (url: string | null | undefined) => {
           </span>
         </div>
 
-        <!-- Failed State -->
         <div v-else-if="job.status === 'failed'" class="mt-2 text-xs font-semibold text-red-600 flex items-center gap-1.5">
           <XCircle class="w-4 h-4" />
           Gagal diproses

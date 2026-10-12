@@ -48,8 +48,6 @@ defineProps<{
             </FormItem>
           </FormField>
         </div>
-
-        <!-- Catatan per komponen tidak ditampilkan: backend tidak menyimpannya (hanya score per komponen) -->
       </div>
 
       <p v-if="scoresError" class="text-sm font-medium text-red-500">{{ scoresError }}</p>

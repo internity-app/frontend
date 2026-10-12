@@ -22,7 +22,6 @@ const authStore = useAuthStore();
 const studentId = computed(() => Number(route.params.id));
 const canUpdate = computed(() => authStore.hasPermission('students:update'));
 const canReadGuardians = computed(() => authStore.hasPermission('guardians:read'));
-// BE revokeStudentGuardian: guardians:delete ATAU guardians:update
 const canRevoke = computed(() => authStore.hasPermission('guardians:delete') || authStore.hasPermission('guardians:update'));
 
 const activeTab = ref<'profile' | 'guardians'>('profile');

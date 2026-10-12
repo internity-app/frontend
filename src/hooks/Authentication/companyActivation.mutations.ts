@@ -14,11 +14,9 @@ export const useActivateCompanyMutation = () => {
       CompanyActivationService.activateCompany(token, payload),
     onSuccess: (res) => {
       toast.success(res.message);
-      // Token Sanctum dari respons tidak dipakai: sesi web dimulai lewat login (access token + refresh cookie)
       router.push({ name: 'login' });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
-      // Error validasi (422) ditampilkan pada field masing-masing
       if (error.response?.status !== 422) {
         toast.error(error.response?.data?.message as string);
       }

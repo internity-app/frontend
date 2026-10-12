@@ -17,7 +17,6 @@ export const UserAppFeedbackService = {
     return response.data;
   },
 
-  // Multipart karena backend menerima lampiran `screenshot`; field teks tetap dikirim seperti biasa
   async createAppFeedback(payload: StoreAppFeedbackPayload): Promise<ApiResponse<AppFeedback>> {
     const { screenshot, ...fields } = payload;
     const formData = new FormData();

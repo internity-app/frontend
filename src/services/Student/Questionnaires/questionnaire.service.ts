@@ -7,7 +7,6 @@ import type {
 } from '@/types/Student/Questionnaires/questionnaire';
 
 export const StudentQuestionnaireService = {
-  // QuestionnaireResponseController::index: kuesioner aktif perusahaan pada penempatan aktif siswa (tanpa paginasi)
   getQuestionnaires: async () => {
     const response = await api.get<ApiResponse<Questionnaire[]>>('v1/student/questionnaire-responses');
     return response.data;

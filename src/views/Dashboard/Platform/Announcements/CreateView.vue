@@ -21,7 +21,6 @@ const router = useRouter();
 
 const emptyToNull = (v: string | null | undefined) => (v && v.trim() !== '' ? v.trim() : null);
 
-// Backend StorePlatformAnnouncementRequest
 const formSchema = toTypedSchema(z.object({
   title: z.string({ required_error: 'Judul wajib diisi' }).trim().min(1, 'Judul wajib diisi').max(255, 'Judul maksimal 255 karakter'),
   message: z.string({ required_error: 'Pesan wajib diisi' }).trim().min(1, 'Pesan wajib diisi'),
@@ -188,7 +187,7 @@ const onSubmit = form.handleSubmit((values) => {
           <FormField v-slot="{ value, handleChange }" name="is_blocking">
             <FormItem class="flex flex-row items-start space-x-3 space-y-0">
               <FormControl>
-                <input type="checkbox" :checked="value" @change="handleChange" class="rounded border-slate-300 mt-1 cursor-pointer" />
+                <input type="checkbox" :checked="value" @change="handleChange(($event.target as HTMLInputElement).checked)" class="rounded border-slate-300 mt-1 cursor-pointer" />
               </FormControl>
               <div class="space-y-1 leading-none">
                 <FormLabel class="cursor-pointer">Blocking (Halangi Interaksi)</FormLabel>
@@ -199,7 +198,7 @@ const onSubmit = form.handleSubmit((values) => {
           <FormField v-slot="{ value, handleChange }" name="is_active">
             <FormItem class="flex flex-row items-start space-x-3 space-y-0">
               <FormControl>
-                <input type="checkbox" :checked="value" @change="handleChange" class="rounded border-slate-300 mt-1 cursor-pointer" />
+                <input type="checkbox" :checked="value" @change="handleChange(($event.target as HTMLInputElement).checked)" class="rounded border-slate-300 mt-1 cursor-pointer" />
               </FormControl>
               <div class="space-y-1 leading-none">
                 <FormLabel class="cursor-pointer">Aktif Langsung</FormLabel>

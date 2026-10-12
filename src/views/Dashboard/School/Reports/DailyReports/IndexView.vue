@@ -51,7 +51,6 @@ const filters = ref<DailyReportFilters>({
   end_date: undefined,
 });
 
-// Validasi rentang tanggal (end_date >= start_date, sesuai rule backend)
 interface DateRangeValues {
   start_date?: string;
   end_date?: string;
@@ -105,7 +104,6 @@ const queryFilters = computed(() => {
 const optionParams = ref<{ academic_year_id?: number; major_id?: number }>({});
 const { data, isLoading } = useDailyReportsQuery(queryFilters);
 const { data: filterOptions } = useDailyReportFilterOptionsQuery(optionParams);
-// Daftar guru pembimbing hanya tersedia dari filter-options penempatan
 const { data: placementOptions } = usePlacementFilterOptionsQuery();
 
 const visibleClasses = computed(() => {

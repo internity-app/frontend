@@ -20,7 +20,6 @@ type ExportMode = 'report' | 'zip';
 
 const props = defineProps<{
   open: boolean;
-  // Filter tabel yang diterima backend (internship_period_id tidak didukung endpoint ekspor)
   companyId?: number;
   search?: string;
   academicYearId?: number;

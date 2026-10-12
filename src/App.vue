@@ -6,7 +6,7 @@ import GlobalConfirmDialog from '@/components/ui/dialog/GlobalConfirmDialog.vue'
 import LoadingScreen from '@/components/ui/LoadingScreen.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useRegisterDeviceTokenMutation } from '@/hooks/Notifications/notification.mutations'
-import { messaging, getToken, onMessage } from '@/lib/firebase'
+import { messaging, getToken, onMessage, rememberFcmToken } from '@/lib/firebase'
 import { useQueryClient } from '@tanstack/vue-query'
 
 const authStore = useAuthStore()
@@ -29,6 +29,7 @@ const initializeFCM = async () => {
       const token = await getToken(messaging)
       
       if (token) {
+        rememberFcmToken(token)
         registerToken({ fcm_token: token, device_type: 'Web' })
       }
     }
@@ -53,7 +54,6 @@ watch(() => authStore.isAuthenticated, (isAuth) => {
     return
   }
 
-  // Sesi berakhir di tab lain (logout / refresh gagal): keluarkan juga dari halaman yang butuh login
   if (route.meta.requiresAuth) {
     router.replace({ name: 'login' })
   }

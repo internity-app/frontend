@@ -11,10 +11,6 @@ const readExpiresAt = (): number | null => {
   return Number.isFinite(value) ? value : null;
 };
 
-/**
- * Store hanya menyimpan state sisi klien (token, user, RBAC helper).
- * Seluruh pemanggilan API refresh ada di `services/Authentication/session.service.ts`.
- */
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<User | null>(null);
   const access_token = ref<string | null>(localStorage.getItem(ACCESS_TOKEN_KEY) || null);
@@ -23,10 +19,6 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthenticated = computed(() => !!access_token.value);
 
-  /**
-   * Simpan hasil login / refresh. `expiresIn` (detik) diubah menjadi waktu kedaluwarsa absolut
-   * dan disimpan agar tetap diketahui setelah halaman dimuat ulang.
-   */
   const setAuth = (token: string, userData?: User, expiresIn?: number) => {
     access_token.value = token;
     localStorage.setItem(ACCESS_TOKEN_KEY, token);
@@ -49,18 +41,11 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem(ACCESS_TOKEN_EXPIRES_AT_KEY);
   };
 
-  /**
-   * Token akan kedaluwarsa dalam `marginMs` (atau sudah kedaluwarsa).
-   * Jika waktu kedaluwarsa tidak diketahui, dianggap belum kedaluwarsa dan 401 ditangani interceptor.
-   */
   const isTokenExpiringSoon = (marginMs: number) => {
     if (!access_token.value || access_token_expires_at.value === null) return false;
     return access_token_expires_at.value - Date.now() <= marginMs;
   };
 
-  /**
-   * Samakan state memori dengan localStorage (dipakai saat tab lain sudah memperbarui token).
-   */
   const syncFromStorage = () => {
     access_token.value = localStorage.getItem(ACCESS_TOKEN_KEY) || null;
     access_token_expires_at.value = readExpiresAt();
@@ -69,16 +54,12 @@ export const useAuthStore = defineStore('auth', () => {
     }
   };
 
-  // Login / refresh / logout di tab lain tercermin ke tab ini
   window.addEventListener('storage', (event) => {
     if (event.key === ACCESS_TOKEN_KEY || event.key === ACCESS_TOKEN_EXPIRES_AT_KEY || event.key === null) {
       syncFromStorage();
     }
   });
 
-  /**
-   * RBAC Helpers
-   */
   const hasRole = (roleName: string) => {
     if (!user.value?.roles) return false;
     return user.value.roles.some((r: Role | string) => {
@@ -94,8 +75,10 @@ export const useAuthStore = defineStore('auth', () => {
     );
   };
 
-  // Tipe peran (student|school|company|guardian|admin) dari UserResource::role_type.
-  // Nama peran berbahasa Indonesia ("Admin Sekolah"), jadi tidak bisa dicocokkan dengan kata "school".
+  /**
+   * Tipe peran (student|school|company|guardian|admin) berasal dari UserResource::role_type.
+   * Nama peran berbahasa Indonesia ("Admin Sekolah"), jadi tidak bisa dicocokkan dengan kata "school".
+   */
   const hasRoleType = (roleType: string) => {
     const target = roleType.toLowerCase();
     if (user.value?.role_type) return user.value.role_type.toLowerCase() === target;
@@ -106,22 +89,10 @@ export const useAuthStore = defineStore('auth', () => {
     });
   };
 
-  // Mengikuti User::isPlatformSuperAdmin() di backend: tipe peran admin tanpa sekolah
   const isSuperAdmin = computed(() => user.value?.role_type === 'admin' && !user.value.school_id);
 
-  // Area /dashboard/school hanya untuk tipe peran School, dengan pengecualian Admin.
-  // Siswa, Orang Tua, dan Perusahaan memegang sebagian permission (mis. placements:read) untuk halaman mereka sendiri,
-  // sehingga permission saja tidak cukup untuk menentukan akses ke halaman sekolah.
-  const canAccessSchoolArea = computed(() => hasRoleType('School') || hasRoleType('Admin'));
-
-  // Area /dashboard/company hanya untuk tipe peran Company, School, dan Admin. Siswa dan Orang Tua memegang sebagian
-  // permission perusahaan (mis. mentor-allocations:read) hanya untuk kebutuhan filter halaman mereka sendiri.
-  const canAccessCompanyArea = computed(() => hasRoleType('Company') || hasRoleType('School') || hasRoleType('Admin'));
-
-  // Akun perusahaan: backend otomatis membatasi data ke perusahaan miliknya (AuthorizesCompanyAccess)
   const isCompanyUser = computed(() => user.value?.role_type === 'company');
   const companyId = computed(() => user.value?.profile?.company_id ?? null);
-  // UserResource hanya mengirim profile.type 'school' bila user punya relasi schoolSupervisor
   const isSchoolSupervisor = computed(() => user.value?.profile?.type === 'school');
 
   return {
@@ -130,8 +101,6 @@ export const useAuthStore = defineStore('auth', () => {
     access_token_expires_at,
     isAuthenticated,
     isSuperAdmin,
-    canAccessSchoolArea,
-    canAccessCompanyArea,
     isCompanyUser,
     companyId,
     isSchoolSupervisor,

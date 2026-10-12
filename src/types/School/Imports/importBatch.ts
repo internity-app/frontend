@@ -1,12 +1,10 @@
 export type ImportBatchStatus = 'pending' | 'processing' | 'completed' | 'failed';
 
-/** Backend (ImportBatchService::appendErrorLog) menyimpan satu pesan per baris: { row, error }. */
 export interface ImportBatchError {
   row: number;
   error: string;
 }
 
-/** Nilai type pada t_import_batches (enum ImportType di backend). */
 export type ImportBatchType = 'students' | 'placements' | 'companies';
 
 export interface ImportBatch {

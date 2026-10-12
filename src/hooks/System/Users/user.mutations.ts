@@ -3,7 +3,7 @@ import { UserService } from '@/services/System/Users/user.service';
 import { toast } from '@/lib/toast';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
-import type { StoreUserPayload, UpdateUserPayload } from '@/types/System/Users/user';
+import type { StoreUserPayload, SuspendUserPayload, UpdateUserPayload } from '@/types/System/Users/user';
 
 export const useCreateUserMutation = () => {
   const queryClient = useQueryClient();
@@ -30,6 +30,37 @@ export const useUpdateUserMutation = () => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['user'] });
+    },
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+    }
+  });
+};
+
+export const useSuspendUserMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: number | string; payload: SuspendUserPayload }) =>
+      UserService.suspendUser(id, payload),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+    },
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+    }
+  });
+};
+
+export const useUnsuspendUserMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: number | string) => UserService.unsuspendUser(id),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.invalidateQueries({ queryKey: ['users'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);

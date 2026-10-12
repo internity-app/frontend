@@ -7,6 +7,7 @@ import * as z from 'zod';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   FormControl,
@@ -24,7 +25,6 @@ import type { PlacementFilters } from '@/types/School/Placements/placement';
 
 const router = useRouter();
 
-// Backend SubmitSchoolAssessmentRequest: notes max 1000, scores.*.score 0-100 (catatan per komponen tidak disimpan)
 const optionalText = (max: number, label: string) => z.string().max(max, `${label} maksimal ${max} karakter`).nullable().optional()
   .transform((v) => (v && v.trim() !== '' ? v.trim() : null));
 
@@ -55,7 +55,6 @@ const placementFilters = computed<PlacementFilters>(() => ({
 }));
 const { data: placementsData } = usePlacementsQuery(placementFilters);
 
-// assertPeriodEnded() menolak penempatan Cancelled/Dropped
 const assessablePlacements = computed(() =>
   (placementsData.value?.data?.data || []).filter((p) => p.status !== 'Cancelled' && p.status !== 'Dropped')
 );
@@ -68,7 +67,6 @@ const { data: templateDetail, isFetching: isFetchingTemplate } = useAssessmentTe
 
 const isGeneratingForm = computed(() => isFetchingTemplate.value);
 
-// Bangun ulang baris nilai saat penempatan atau template berubah (juga bila dua penempatan memakai template yang sama)
 watch([selectedPlacementId, templateDetail], () => {
   const items = templateId.value ? templateDetail.value?.data?.items : undefined;
   replace((items || []).map((item) => ({ template_item_id: item.id as number, score: 0 })));
@@ -96,7 +94,6 @@ const onSubmit = handleSubmit((formValues) => {
 
     <form @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-8">
       
-      <!-- Pemilihan Penempatan -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b border-slate-100">
         <FormField v-slot="{ componentField }" name="internship_placement_id">
           <FormItem class="md:col-span-2">
@@ -129,13 +126,11 @@ const onSubmit = handleSubmit((formValues) => {
         </FormField>
       </div>
 
-      <!-- Loading State -->
       <div v-if="isGeneratingForm" class="flex flex-col items-center justify-center p-8 bg-slate-50 rounded-lg">
         <Loader2 class="w-8 h-8 animate-spin text-teal-600 mb-2" />
         <p class="text-sm text-slate-500">Memuat template penilaian terkait...</p>
       </div>
 
-      <!-- Dynamic Form FieldArray -->
       <div v-else-if="templateDetail?.data" class="space-y-6">
         <div>
           <h3 class="text-lg font-bold text-slate-800">Komponen Nilai: {{ templateDetail.data.name }}</h3>
@@ -170,12 +165,11 @@ const onSubmit = handleSubmit((formValues) => {
           <FormItem>
             <FormLabel>Catatan Keseluruhan (Opsional)</FormLabel>
             <FormControl>
-              <textarea 
+              <Textarea
                 v-bind="componentField"
                 rows="3"
-                class="flex w-full rounded-md border border-slate-200 bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950"
                 placeholder="Berikan kesimpulan atau catatan akhir penilaian..."
-              ></textarea>
+              />
             </FormControl>
             <FormMessage />
           </FormItem>

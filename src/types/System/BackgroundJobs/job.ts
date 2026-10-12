@@ -37,7 +37,6 @@ export interface ImportBatch {
   updated_at: string;
 }
 
-// Store typing
 export interface TrackedJob {
   id: number;
   type: 'export' | 'import';

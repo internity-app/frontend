@@ -29,7 +29,6 @@ export const useWeeklyApprovalFilterOptionsQuery = (params: Ref<WeeklyApprovalFi
   });
 };
 
-// Di bawah prefix list agar ikut ter-invalidate setelah tanda tangan
 export const useWeeklyApprovalDetailQuery = (id: Ref<number | null>) => {
   return useQuery({
     queryKey: ['student-weekly-approvals', 'detail', id],

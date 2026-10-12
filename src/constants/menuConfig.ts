@@ -18,15 +18,16 @@ export interface MenuItem {
   show?: (checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean, checkRoleType?: (roleType: string) => boolean) => boolean;
 }
 
-/**
- * 1. MENU BERSAMA (DASHBOARD)
- * Ditampilkan untuk semua user yang terautentikasi
- */
 export const COMMON_MENUS: MenuItem[] = [
   {
     name: "Dashboard",
     icon: LayoutDashboard,
     href: "/dashboard"
+  },
+  {
+    name: "Konsultasi Chat",
+    icon: MessageSquare,
+    href: "/dashboard/general/chats"
   },
   {
     name: "Siswa Saya",
@@ -69,42 +70,42 @@ export const COMMON_MENUS: MenuItem[] = [
       {
         name: "Pengumuman Sekolah",
         href: "/dashboard/school/announcements",
-        show: (_checkRole, checkPerm) => checkPerm('announcements:create') || checkPerm('announcements:update') || checkPerm('announcements:delete')
+        show: (_checkRole, checkPerm, checkRoleType) => (checkPerm('announcements:create') || checkPerm('announcements:update') || checkPerm('announcements:delete')) && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Profil & Geofence Sekolah",
         href: "/dashboard/school/profile",
-        show: (_checkRole, checkPerm) => checkPerm('school-profile:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('school-profile:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Kalender Akademik & PKL",
         href: "/dashboard/school/academic-config",
-        show: (_checkRole, checkPerm) => checkPerm('academic-years:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('academic-years:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Jurusan & Kelas",
         href: "/dashboard/school/classes-config",
-        show: (_checkRole, checkPerm) => checkPerm('classes:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('classes:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Kategori Bidang & Keahlian",
         href: "/dashboard/school/categories",
-        show: (_checkRole, checkPerm) => checkPerm('categories:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('categories:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Riwayat Impor Data",
         href: "/dashboard/school/imports",
-        show: (_checkRole, checkPerm) => checkPerm('students:read') || checkPerm('companies:read')
+        show: (_checkRole, checkPerm, checkRoleType) => (checkPerm('students:read') || checkPerm('companies:read')) && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Aturan Nilai",
         href: "/dashboard/school/grade-rules",
-        show: (_checkRole, checkPerm) => checkPerm('grade-rules:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('grade-rules:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Template Penilaian",
         href: "/dashboard/school/assessment-templates",
-        show: (_checkRole, checkPerm) => checkPerm('school-assessment-templates:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('school-assessment-templates:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
     ]
   },
@@ -116,12 +117,12 @@ export const COMMON_MENUS: MenuItem[] = [
       {
         name: "Perusahaan Kemitraan",
         href: "/dashboard/school/companies",
-        show: (_checkRole, checkPerm) => checkPerm('companies:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('companies:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Penempatan PKL",
         href: "/dashboard/school/placements",
-        show: (_checkRole, checkPerm) => checkPerm('placements:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('placements:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       }
     ]
   },
@@ -133,48 +134,50 @@ export const COMMON_MENUS: MenuItem[] = [
       {
         name: "Staf Perusahaan",
         href: "/dashboard/company/supervisors",
-        // Backend (resolveCompanyId) hanya melayani akun perusahaan atau super admin platform
+        /**
+         * Backend (resolveCompanyId) hanya melayani akun perusahaan atau super admin platform.
+         */
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('company-staffs:read') && checkRoleType?.('Company') === true
       },
       {
         name: "Cabang Perusahaan",
         href: "/dashboard/company/branches",
-        show: (_checkRole, checkPerm) => checkPerm('company-branches:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('company-branches:read') && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Geofence Absensi",
         href: "/dashboard/company/geofences",
-        show: (_checkRole, checkPerm) => checkPerm('geofences:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('geofences:read') && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Jadwal Kerja",
         href: "/dashboard/company/work-schedules",
-        show: (_checkRole, checkPerm) => checkPerm('work-schedules:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('work-schedules:read') && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Libur & Pengecualian Cabang",
         href: "/dashboard/company/calendar-overrides",
-        show: (_checkRole, checkPerm) => checkPerm('schedules-override:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('schedules-override:read') && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Jadwal Siswa",
         href: "/dashboard/company/student-schedules",
-        show: (_checkRole, checkPerm) => checkPerm('schedules-override:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('schedules-override:read') && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Alokasi Pembimbing",
         href: "/dashboard/company/allocations",
-        show: (_checkRole, checkPerm) => checkPerm('mentor-allocations:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('mentor-allocations:read') && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Template Penilaian",
         href: "/dashboard/company/assessment-templates",
-        show: (_checkRole, checkPerm) => checkPerm('company-assessment-templates:read') || checkPerm('company-questionnaires:read')
+        show: (_checkRole, checkPerm, checkRoleType) => (checkPerm('company-assessment-templates:read') || checkPerm('company-questionnaires:read')) && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Kuesioner Perusahaan",
         href: "/dashboard/company/questionnaires",
-        show: (_checkRole, checkPerm) => checkPerm('company-questionnaires:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('company-questionnaires:read') && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
     ]
   },
@@ -196,7 +199,10 @@ export const COMMON_MENUS: MenuItem[] = [
       {
         name: "Jadwal PKL",
         href: "/dashboard/student/schedules",
-        // Backend memilih penempatan aktif siswa yang login; akun lain memakai halaman Jadwal Siswa di Pengaturan Perusahaan
+        /**
+         * Backend memilih penempatan aktif siswa yang login; akun lain
+         * memakai halaman Jadwal Siswa di Pengaturan Perusahaan.
+         */
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('schedules-override:read') && checkRoleType?.('Student') === true
       },
       {
@@ -234,22 +240,22 @@ export const COMMON_MENUS: MenuItem[] = [
       {
         name: "Tindak Lanjut & Monitoring",
         href: "/dashboard/school/follow-ups",
-        show: (_checkRole, checkPerm) => checkPerm('follow-ups:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('follow-ups:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Penilaian Siswa (Sekolah)",
         href: "/dashboard/school/assessments",
-        show: (_checkRole, checkPerm) => checkPerm('sidang-assessments:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('sidang-assessments:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Penilaian Siswa (Industri)",
         href: "/dashboard/company/assessments",
-        show: (_checkRole, checkPerm) => checkPerm('industry-assessments:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('industry-assessments:read') && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Finalisasi Penempatan",
         href: "/dashboard/school/placements/finalize",
-        show: (_checkRole, checkPerm) => checkPerm('placements:read') && (checkPerm('alumni-archive:update') || checkPerm('alumni-archive:approve') || checkPerm('placements:update'))
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('placements:read') && (checkPerm('alumni-archive:update') || checkPerm('alumni-archive:approve') || checkPerm('placements:update')) && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Survei & Feedback",
@@ -264,7 +270,6 @@ export const COMMON_MENUS: MenuItem[] = [
       {
         name: "Survei Sekolah",
         href: "/dashboard/student/feedbacks",
-        // Survei untuk target Siswa/Wali; peran sekolah memakai "Survei & Feedback", pembimbing industri "Isi Survei"
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('feedbacks:read') && (checkRoleType?.('Student') === true || checkRoleType?.('Guardian') === true)
       },
       {
@@ -285,19 +290,17 @@ export const COMMON_MENUS: MenuItem[] = [
       {
         name: "Sertifikat Industri",
         href: "/dashboard/company/certificates",
-        show: (_checkRole, checkPerm) => checkPerm('industry-certificates:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('industry-certificates:read') && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Sertifikat Sekolah",
         href: "/dashboard/school/certificates",
-        // Siswa/wali juga punya certificates:read, tetapi memakai halaman "Sertifikat PKL"
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('certificates:read') && checkRoleType?.('Student') !== true && checkRoleType?.('Guardian') !== true
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('certificates:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Tracer Study Alumni",
         href: "/dashboard/school/tracer-study",
-        // Siswa juga punya tracer-study:read, tetapi memakai "Portal Alumni"
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('tracer-study:read') && checkRoleType?.('Student') !== true
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('tracer-study:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       }
     ]
   },
@@ -309,17 +312,17 @@ export const COMMON_MENUS: MenuItem[] = [
       {
         name: "Rekap Absensi",
         href: "/dashboard/school/reports/attendances",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('rekap-attendances:read') && checkRoleType?.('School') !== true
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('rekap-attendances:read') && checkRoleType?.('School') !== true && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Rekap Jurnal Harian",
         href: "/dashboard/school/reports/daily-reports",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('rekap-daily-reports:read') && checkRoleType?.('School') !== true
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('rekap-daily-reports:read') && checkRoleType?.('School') !== true && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Laporan Penilaian",
         href: "/dashboard/school/reports/assessments",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('sidang-assessments:read') && checkRoleType?.('School') !== true
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('sidang-assessments:read') && checkRoleType?.('School') !== true && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Rekap Absensi Siswa",
@@ -346,17 +349,17 @@ export const COMMON_MENUS: MenuItem[] = [
       {
         name: "Siswa",
         href: "/dashboard/school/students",
-        show: (_checkRole, checkPerm) => checkPerm('students:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('students:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Guru Pembimbing",
         href: "/dashboard/school/supervisors",
-        show: (_checkRole, checkPerm) => checkPerm('school-users:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('school-users:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "Wali Murid",
         href: "/dashboard/school/guardians",
-        show: (_checkRole, checkPerm) => checkPerm('guardians:read')
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('guardians:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       }
     ]
   },

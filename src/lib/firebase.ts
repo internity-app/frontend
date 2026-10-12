@@ -18,4 +18,26 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
   messaging = getMessaging(app);
 }
 
+let cachedFcmToken: string | null = null;
+
+export const rememberFcmToken = (token: string | null) => {
+  cachedFcmToken = token;
+};
+
+/**
+ * Dipakai saat logout agar backend menghapus device ini. Bila belum tersimpan (mis. setelah refresh),
+ * token diambil lagi hanya jika izin notifikasi sudah diberikan sehingga tidak memunculkan prompt.
+ */
+export const resolveFcmToken = async (): Promise<string | null> => {
+  if (cachedFcmToken) return cachedFcmToken;
+  if (!messaging || typeof Notification === 'undefined' || Notification.permission !== 'granted') return null;
+
+  try {
+    cachedFcmToken = (await getToken(messaging)) || null;
+  } catch {
+    cachedFcmToken = null;
+  }
+  return cachedFcmToken;
+};
+
 export { app, messaging, getToken, onMessage };

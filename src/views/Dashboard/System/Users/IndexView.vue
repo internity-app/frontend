@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { confirmDialog } from '@/lib/confirm';
+import { getRoleTypeVariant } from '@/lib/role';
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
@@ -13,19 +14,23 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from '@/components/ui/select';
 import { useUsersQuery, useUserFilterOptionsQuery } from '@/hooks/System/Users/user.queries';
-import { useDeleteUserMutation } from '@/hooks/System/Users/user.mutations';
-import { Users, Plus, Edit, Trash } from 'lucide-vue-next';
+import { useDeleteUserMutation, useUnsuspendUserMutation } from '@/hooks/System/Users/user.mutations';
+import { Users, Plus, Edit, Trash, Ban, ShieldCheck } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { User, UserFilters } from '@/types/System/Users/user';
+import SuspendUserDialog from './_components/SuspendUserDialog.vue';
 
 const router = useRouter();
 const authStore = useAuthStore();
 const pageIndex = ref(1);
 
-// Mengikuti UserController/StoreUserRequest di backend (OR antar permission) dan meta route
 const canCreate = computed(() => ['school-users:create', 'rbac:create', 'companies:create'].some(authStore.hasPermission));
 const canUpdate = computed(() => ['school-users:update', 'companies:update', 'rbac:create'].some(authStore.hasPermission));
 const canDelete = computed(() => ['school-users:delete', 'rbac:delete'].some(authStore.hasPermission));
+const canSuspend = computed(() => ['school-users:update', 'rbac:update'].some(authStore.hasPermission));
+
+const suspendTarget = ref<User | null>(null);
+const showSuspendDialog = ref(false);
 
 const filters = ref<UserFilters>({
   page: 1, per_page: 10, search: '', role_id: 'all', role_type: 'all'
@@ -42,14 +47,14 @@ const queryFilters = computed(() => {
 const { data: filterOptions } = useUserFilterOptionsQuery();
 const { data, isLoading } = useUsersQuery(queryFilters as unknown as import('vue').Ref<UserFilters>);
 const { mutate: deleteUser, isPending: isDeleting } = useDeleteUserMutation();
+const { mutate: unsuspendUser, isPending: isUnsuspending } = useUnsuspendUserMutation();
 
 const hasActiveFilters = computed(() => {
   return (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
-         (filters.value.role_id !== undefined && filters.value.role_id !== 'all') ||
-         (filters.value.role_type !== undefined && filters.value.role_type !== 'all');
+        (filters.value.role_id !== undefined && filters.value.role_id !== 'all') ||
+        (filters.value.role_type !== undefined && filters.value.role_type !== 'all');
 });
 
-// Kembali ke halaman 1 saat filter berubah agar tidak tertinggal di halaman yang sudah tidak ada
 watch(() => [filters.value.search, filters.value.role_id, filters.value.role_type], () => {
   filters.value.page = 1;
   pageIndex.value = 1;
@@ -63,6 +68,17 @@ const handleResetFilters = () => {
 const handleDelete = async (id: number) => {
   if (await confirmDialog({ title: 'Konfirmasi', message: 'Yakin ingin menghapus pengguna ini?' })) {
     deleteUser(id);
+  }
+};
+
+const openSuspendDialog = (user: User) => {
+  suspendTarget.value = user;
+  showSuspendDialog.value = true;
+};
+
+const handleUnsuspend = async (user: User) => {
+  if (await confirmDialog({ title: 'Pulihkan Akun', message: `Pulihkan akun ${user.full_name}? Pengguna dapat masuk kembali.` })) {
+    unsuspendUser(user.id);
   }
 };
 
@@ -95,8 +111,21 @@ const columns: ColumnDef<User>[] = [
       const roles = row.original.roles || [];
       if (roles.length === 0) return h('span', { class: 'text-xs text-slate-400 italic' }, '-');
       return h('div', { class: 'flex flex-wrap gap-1' }, 
-        roles.map(r => h(Badge, { variant: 'outline', class: 'text-xs leading-tight px-1.5' }, () => typeof r === 'string' ? r : r.name))
+        roles.map(r => h(Badge, { variant: getRoleTypeVariant(typeof r === 'string' ? row.original.role_type : r.role_type), class: 'px-2.5 py-1' }, () => typeof r === 'string' ? r : r.name))
       );
+    }
+  },
+  {
+    id: 'status',
+    header: 'Status',
+    cell: ({ row }) => {
+      if (row.original.is_suspended) {
+        return h('div', { class: 'flex flex-col gap-1' }, [
+          h(Badge, { variant: 'destructive', class: 'w-fit' }, () => 'Ditangguhkan'),
+          row.original.suspension_reason && h('span', { class: 'text-xs text-slate-500 line-clamp-2', title: row.original.suspension_reason }, row.original.suspension_reason)
+        ]);
+      }
+      return h(Badge, { variant: row.original.is_active === false ? 'secondary' : 'success' }, () => (row.original.is_active === false ? 'Nonaktif' : 'Aktif'));
     }
   },
   {
@@ -104,6 +133,20 @@ const columns: ColumnDef<User>[] = [
     header: 'Aksi',
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
+        canSuspend.value && row.original.id !== authStore.user?.id && (row.original.is_suspended
+          ? h(Button, {
+            variant: 'outline',
+            size: 'icon',
+            title: 'Pulihkan Akun',
+            disabled: isUnsuspending.value,
+            onClick: () => handleUnsuspend(row.original)
+          }, () => h(ShieldCheck, { class: 'w-4 h-4 text-teal-600' }))
+          : h(Button, {
+            variant: 'outline',
+            size: 'icon',
+            title: 'Tangguhkan Akun',
+            onClick: () => openSuspendDialog(row.original)
+          }, () => h(Ban, { class: 'w-4 h-4 text-red-500' }))),
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
@@ -211,5 +254,7 @@ const handlePerPageChange = (newPerPage: number) => {
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
+
+    <SuspendUserDialog v-model:open="showSuspendDialog" :user="suspendTarget" />
   </div>
 </template>

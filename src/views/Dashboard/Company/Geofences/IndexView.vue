@@ -32,7 +32,6 @@ const pageIndex = ref(1);
 const perPage = ref(10);
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
-// Kembali ke halaman 1 saat kata kunci berubah agar tidak tertinggal di halaman yang sudah tidak ada
 watch(debouncedSearch, () => { pageIndex.value = 1; });
 const branchId = ref<number | undefined>(Number.isFinite(presetBranch) && presetBranch > 0 ? presetBranch : undefined);
 
@@ -46,7 +45,6 @@ const queryFilters = computed<GeofenceFilters>(() => {
 const { data, isLoading } = useGeofencesQuery(queryFilters);
 const { mutate: deleteGeofence, isPending: isDeleting } = useDeleteGeofenceMutation();
 
-// Pilihan cabang untuk filter (butuh company-branches:read)
 const canListBranches = computed(() => authStore.hasPermission('company-branches:read'));
 const branchFilters = computed(() => ({ page: 1, per_page: 100 }));
 const { data: branchesData } = useBranchesQuery(branchFilters, canListBranches);

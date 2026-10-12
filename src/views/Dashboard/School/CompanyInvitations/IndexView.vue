@@ -13,10 +13,11 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCompanyInvitationsQuery } from '@/hooks/School/CompanyInvitations/companyInvitation.queries';
 import {
+  useCancelCompanyInvitationMutation,
   useDispatchCompanyInvitationsMutation,
   useResendCompanyInvitationMutation,
 } from '@/hooks/School/CompanyInvitations/companyInvitation.mutations';
-import { MailPlus, Send, RefreshCw, ArrowLeft } from 'lucide-vue-next';
+import { MailPlus, Send, RefreshCw, ArrowLeft, Ban } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import {
   COMPANY_INVITATION_STATUS_OPTIONS,
@@ -28,7 +29,6 @@ import {
 const router = useRouter();
 const authStore = useAuthStore();
 
-// Backend: dispatch -> companies:create, resend -> companies:update
 const canDispatch = computed(() => authStore.hasPermission('companies:create'));
 const canResend = computed(() => authStore.hasPermission('companies:update'));
 
@@ -46,7 +46,6 @@ const filters = ref<InvitationFilterState>({
 
 const debouncedSearch = useDebounce(toRef(() => filters.value.search ?? ''), 400);
 
-// Filter berubah -> kembali ke halaman 1 agar tidak meminta halaman yang sudah tidak ada
 watch([debouncedSearch, () => filters.value.status], () => {
   filters.value.page = 1;
   pageIndex.value = 1;
@@ -62,6 +61,7 @@ const queryFilters = computed(() => {
 const { data, isLoading } = useCompanyInvitationsQuery(queryFilters);
 const { mutate: dispatchInvitations, isPending: isDispatching } = useDispatchCompanyInvitationsMutation();
 const { mutate: resendInvitation, isPending: isResending } = useResendCompanyInvitationMutation();
+const { mutate: cancelInvitation, isPending: isCancelling } = useCancelCompanyInvitationMutation();
 
 const hasActiveFilters = computed(() => {
   return (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
@@ -100,6 +100,14 @@ const handleResend = async (invitation: CompanyInvitation) => {
   if (confirmed) resendInvitation(invitation.id);
 };
 
+const handleCancel = async (invitation: CompanyInvitation) => {
+  const confirmed = await confirmDialog({
+    title: 'Batalkan Undangan',
+    message: `Batalkan undangan untuk ${invitation.email}? Tautan aktivasi yang sudah dikirim tidak dapat dipakai lagi.`
+  });
+  if (confirmed) cancelInvitation(invitation.id);
+};
+
 const statusLabel = (status: CompanyInvitationStatus) =>
   COMPANY_INVITATION_STATUS_OPTIONS.find(o => o.value === status)?.label ?? status;
 
@@ -117,7 +125,6 @@ const statusVariant = (status: CompanyInvitationStatus): BadgeVariants['variant'
 const formatDate = (value: string | null) =>
   value ? new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
 
-// Undangan yang sudah diterima atau dibatalkan tidak bisa dikirim ulang (SchoolCompanyInvitationService::resendInvitation)
 const canResendRow = (invitation: CompanyInvitation) =>
   invitation.status !== 'Accepted' && invitation.status !== 'Cancelled';
 
@@ -174,7 +181,14 @@ const columns: ColumnDef<CompanyInvitation>[] = [
           title: 'Kirim Ulang',
           disabled: isResending.value,
           onClick: () => handleResend(row.original)
-        }, () => h(RefreshCw, { class: 'w-4 h-4 text-teal-600' }))
+        }, () => h(RefreshCw, { class: 'w-4 h-4 text-teal-600' })),
+        canResend.value && canResendRow(row.original) && h(Button, {
+          variant: 'outline',
+          size: 'icon',
+          title: 'Batalkan Undangan',
+          disabled: isCancelling.value,
+          onClick: () => handleCancel(row.original)
+        }, () => h(Ban, { class: 'w-4 h-4 text-red-500' }))
       ]);
     }
   }

@@ -43,10 +43,8 @@ const router = useRouter();
 const authStore = useAuthStore();
 
 const isEdit = computed(() => !!props.documentation);
-// Siswa: penempatan aktif diambil backend. Akun pembimbing wajib memilih siswa saat membuat dokumentasi.
 const needsPlacement = computed(() => !isEdit.value && !authStore.hasRoleType('Student'));
 
-// Perusahaan memilih dari alokasinya, akun lain dari penempatan sekolah
 const allocationFilters = ref<AllocationFilters>({ page: 1, per_page: 100 });
 const placementFilters = ref<PlacementFilters>({ page: 1, per_page: 100 });
 const useAllocations = computed(() => needsPlacement.value && authStore.isCompanyUser);
@@ -67,7 +65,6 @@ const placementChoices = computed<PlacementChoice[]>(() => {
 });
 const isLoadingChoices = computed(() => isLoadingAllocations.value || isLoadingPlacements.value);
 
-// Mengikuti StoreDocumentationRequest / UpdateDocumentationRequest
 const schema = toTypedSchema(z.object({
   internship_placement_id: z.number().nullable().optional(),
   category: z.enum(DOCUMENTATION_CATEGORY_OPTIONS as [DocumentationCategory, ...DocumentationCategory[]], {

@@ -16,7 +16,7 @@ import { useStudentLeavesQuery } from '@/hooks/Student/Leaves/leave.queries';
 import { useDeleteStudentLeaveMutation } from '@/hooks/Student/Leaves/leave.mutations';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import VerifyLeaveDialog from './_components/VerifyLeaveDialog.vue';
-import { formatLeavePeriod, getLeaveStatusVariant, isLeaveEditable, needsCompanyApproval } from './_components/leaveHelpers';
+import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getLeaveStatusVariant, isLeaveEditable, needsCompanyApproval } from './_components/leaveHelpers';
 import { CalendarOff, Plus, Eye, Edit, Trash2, ShieldCheck, Paperclip } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import {
@@ -31,8 +31,10 @@ const authStore = useAuthStore();
 
 const isStudent = computed(() => authStore.hasRoleType('Student'));
 const canCreate = computed(() => authStore.hasPermission('leaves:create'));
-// Backend (LeaveService update/delete) hanya mengizinkan pemilik izin (siswa/wali) atau pemegang leaves:scope-school;
-// pembimbing yang punya leaves:update/delete tetap ditolak (403), jadi tombolnya tidak ditampilkan untuk mereka
+/**
+ * Backend (LeaveService update/delete) hanya mengizinkan pemilik izin (siswa/wali) atau pemegang leaves:scope-school.
+ * Pembimbing yang punya leaves:update/delete tetap ditolak (403), jadi tombolnya tidak ditampilkan untuk mereka.
+ */
 const canManageOwnRows = computed(() => isStudent.value || authStore.hasPermission('leaves:scope-school'));
 const canUpdate = computed(() => canManageOwnRows.value && authStore.hasPermission('leaves:update'));
 const canDelete = computed(() => canManageOwnRows.value && authStore.hasPermission('leaves:delete'));
@@ -52,7 +54,6 @@ const endDate = ref('');
 const isDateRangeValid = computed(() => !startDate.value || !endDate.value || endDate.value >= startDate.value);
 const dateRangeError = computed(() => (isDateRangeValid.value ? '' : 'Tanggal akhir tidak boleh lebih awal dari tanggal mulai'));
 
-// Rentang tanggal tidak valid tidak dikirim ke backend
 const queryFilters = computed<LeaveFilters>(() => {
   const f: LeaveFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
@@ -126,6 +127,12 @@ const handleDelete = async (leave: Leave) => {
   if (confirmed) deleteLeave(leave.id);
 };
 
+const renderStatusBadge = (status: LeaveApprovalStatus) =>
+  h(Badge, { variant: getLeaveStatusVariant(status), class: 'gap-1.5 px-2.5 py-1' }, () => [
+    h(LEAVE_STATUS_ICON[status], { class: 'w-3.5 h-3.5' }),
+    LEAVE_APPROVAL_STATUS_LABELS[status],
+  ]);
+
 const columns = computed<ColumnDef<Leave>[]>(() => [
   {
     id: 'no',
@@ -144,7 +151,10 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
     id: 'leave_type',
     header: 'Jenis & Waktu',
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h(Badge, { variant: 'navyOutline', class: 'self-start' }, () => LEAVE_TYPE_LABELS[row.original.leave_type]),
+      h(Badge, { variant: LEAVE_TYPE_BADGE[row.original.leave_type].variant, class: 'self-start gap-1.5 px-2.5 py-1' }, () => [
+        h(LEAVE_TYPE_BADGE[row.original.leave_type].icon, { class: 'w-3.5 h-3.5' }),
+        LEAVE_TYPE_LABELS[row.original.leave_type],
+      ]),
       h('span', { class: 'mt-1 text-xs text-slate-600' }, formatLeavePeriod(row.original)),
     ]),
   },
@@ -159,16 +169,14 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
   {
     id: 'school_status',
     header: 'Sekolah',
-    cell: ({ row }) => h(Badge, { variant: getLeaveStatusVariant(row.original.school_approval_status) },
-      () => LEAVE_APPROVAL_STATUS_LABELS[row.original.school_approval_status]),
+    cell: ({ row }) => renderStatusBadge(row.original.school_approval_status),
   },
   {
     id: 'company_status',
     header: 'Perusahaan',
     cell: ({ row }) => needsCompanyApproval(row.original)
-      ? h(Badge, { variant: getLeaveStatusVariant(row.original.company_approval_status) },
-        () => LEAVE_APPROVAL_STATUS_LABELS[row.original.company_approval_status])
-      : h('span', { class: 'text-sm text-slate-400' }, '-'),
+      ? renderStatusBadge(row.original.company_approval_status)
+      : h(Badge, { variant: 'outline', class: 'px-2.5 py-1 text-slate-500' }, () => 'Tidak diperlukan'),
   },
   {
     id: 'actions',

@@ -1,9 +1,8 @@
 import axios from 'axios';
 
 /**
- * Klien HTTP polos tanpa interceptor, khusus untuk endpoint refresh token.
- * Dipisahkan dari `plugins/axios.ts` agar permintaan refresh tidak memicu interceptor (mencegah loop)
- * dan agar tidak ada dependensi melingkar dengan router/store.
+ * Klien tanpa interceptor khusus endpoint refresh token, dipisahkan dari `plugins/axios.ts`
+ * agar refresh tidak memicu interceptor (loop) dan tidak ada dependensi melingkar dengan router/store.
  */
 export const authClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,

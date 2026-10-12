@@ -8,8 +8,10 @@ import type {
   VerifyDailyReportPayload,
 } from '@/types/Student/DailyReports/dailyReport';
 
-// Field tulis jurnal. undefined dilewati (tidak diubah); null dikirim sebagai string kosong agar backend
-// (ConvertEmptyStringsToNull) mengosongkan nilai lama. Backend hanya memperbarui key yang dikirim.
+/**
+ * undefined dilewati (tidak diubah); null dikirim sebagai string kosong agar backend
+ * (ConvertEmptyStringsToNull) mengosongkan nilai lama. Backend hanya memperbarui key yang dikirim.
+ */
 const toFormData = (payload: UpdateDailyReportPayload) => {
   const formData = new FormData();
   const { attachments, ...fields } = payload;
@@ -27,7 +29,6 @@ const toFormData = (payload: UpdateDailyReportPayload) => {
 const MULTIPART = { headers: { 'Content-Type': 'multipart/form-data' } };
 
 export const StudentDailyReportService = {
-  // DailyReportController::index -> paginator dibungkus ->response()->getData(true)
   getDailyReports: async (params?: DailyReportFilters) => {
     const response = await api.get<ApiResponse<ApiPaginationResponse<DailyReport>>>('v1/student/daily-reports', { params });
     return response.data;
@@ -43,7 +44,9 @@ export const StudentDailyReportService = {
     return response.data;
   },
 
-  // PHP tidak membaca multipart pada PUT, jadi pembaruan dikirim sebagai POST dengan _method=PUT (method spoofing Laravel)
+  /**
+   * PHP tidak membaca multipart pada PUT, jadi pembaruan dikirim sebagai POST dengan _method=PUT.
+   */
   updateDailyReport: async (id: number, payload: UpdateDailyReportPayload) => {
     const formData = toFormData(payload);
     formData.append('_method', 'PUT');

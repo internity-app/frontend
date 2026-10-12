@@ -41,7 +41,6 @@ const parseDate = (value: string) => {
   return new Date(y, m - 1, d);
 };
 
-// Kolom pertama = Senin, jadi Minggu (getDay 0) menjadi indeks 6
 const leadingEmptyCells = computed(() => {
   if (props.days.length === 0) return 0;
   const weekday = parseDate(props.days[0].date).getDay();
@@ -64,7 +63,6 @@ const formatTime = (value: string | null | undefined) => (value ? value.slice(0,
 const timeRange = (day: StudentScheduleDay) =>
   day.work_schedule ? `${formatTime(day.work_schedule.work_start_time)} - ${formatTime(day.work_schedule.work_end_time)}` : '';
 
-// Label mengikuti enum LeaveType di backend (Sick, Permission, HalfDay, Dispensation, dst.)
 const leaveLabel = (day: StudentScheduleDay) => {
   const type = day.leave_info?.leave_type ?? '';
   return LEAVE_TYPE_LABELS[type as LeaveType] ?? 'Izin';

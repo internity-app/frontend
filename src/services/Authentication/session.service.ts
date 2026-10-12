@@ -21,17 +21,12 @@ import type { RefreshResponseData } from '@/types/Authentication/Auth';
  */
 
 const LOCK_NAME = 'internity-auth-refresh';
-// Sisa umur token (ms) di bawah angka ini dianggap perlu diperbarui sebelum request dikirim
 export const REFRESH_MARGIN_MS = 60_000;
 
 let refreshPromise: Promise<string> | null = null;
 let sessionExpiredHandler: ((message?: string) => void) | null = null;
 let sessionEnding = false;
 
-/**
- * Callback saat sesi berakhir permanen (refresh token tidak valid / kedaluwarsa).
- * Didaftarkan oleh lapisan HTTP yang punya akses router.
- */
 export const setSessionExpiredHandler = (handler: (message?: string) => void) => {
   sessionExpiredHandler = handler;
 };
@@ -64,7 +59,10 @@ const requestNewToken = async (): Promise<string> => {
     authStore.setAuth(access_token, undefined, expires_in);
     return access_token;
   } catch (error) {
-    // Hanya jawaban "ditolak" dari backend yang mengakhiri sesi. Gangguan jaringan / 5xx tidak boleh melogout user.
+    /**
+     * Hanya jawaban "ditolak" dari backend yang mengakhiri sesi.
+     * Gangguan jaringan / 5xx tidak boleh melogout user.
+     */
     if (axios.isAxiosError<ApiErrorResponse>(error) && (error.response?.status === 401 || error.response?.status === 403)) {
       endSession(error.response.data?.message);
     }
@@ -72,11 +70,6 @@ const requestNewToken = async (): Promise<string> => {
   }
 };
 
-/**
- * Pastikan ada access token yang segar dan kembalikan token itu.
- * @param staleToken token yang dipakai request yang gagal / hampir kedaluwarsa. Jika token di storage
- * sudah berbeda dan masih berlaku (mis. tab lain baru saja refresh), token itu dipakai tanpa refresh.
- */
 export const refreshAccessToken = (staleToken: string | null): Promise<string> => {
   if (refreshPromise) return refreshPromise;
 

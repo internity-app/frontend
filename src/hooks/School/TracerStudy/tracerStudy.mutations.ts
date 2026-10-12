@@ -9,7 +9,6 @@ import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
 import { saveDownloadedFile as saveFile } from '@/lib/download';
 
-// Respons berupa file (bukan JSON), sehingga tidak ada `message` sukses dari backend; unduhan browser menjadi umpan baliknya.
 export const useExportTracerStudyMutation = () => {
   return useMutation({
     mutationFn: (filters: Omit<TracerStudyFilters, 'page' | 'per_page'>) => TracerStudyService.exportTracerStudies(filters),

@@ -29,7 +29,6 @@ const formSchema = toTypedSchema(z.object({
   title: z.string().min(1, 'Judul wajib diisi').max(255, 'Judul maksimal 255 karakter'),
   category: z.enum(['bug', 'suggestion', 'other']),
   description: z.string().min(10, 'Deskripsi minimal 10 karakter').max(5000, 'Deskripsi maksimal 5000 karakter'),
-  // Backend menerima satu gambar (screenshot): jpeg/png/jpg/webp, maksimal 5 MB
   screenshot: z.array(z.instanceof(File))
     .max(1, 'Hanya satu gambar yang dapat dilampirkan')
     .refine((files) => files.every((file) => APP_FEEDBACK_SCREENSHOT_TYPES.includes(file.type)), 'Format gambar harus JPG, PNG, atau WEBP')

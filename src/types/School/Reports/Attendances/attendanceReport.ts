@@ -7,7 +7,6 @@ export const ATTENDANCE_REPORT_EXPORT_FORMAT_OPTIONS: Array<{ value: AttendanceR
   { value: 'pdf', label: 'PDF (.pdf)' },
 ];
 
-// AttendanceReportResource::attendance_summary
 export interface AttendanceReportSummary {
   present: number;
   late: number;
@@ -18,7 +17,6 @@ export interface AttendanceReportSummary {
   alfa: number;
 }
 
-// AttendanceReportResource
 export interface AttendanceReport {
   id: number;
   student_id: number;
@@ -32,7 +30,6 @@ export interface AttendanceReport {
   attendance_summary: AttendanceReportSummary;
 }
 
-// AttendanceReportRequest::rules
 export interface AttendanceReportFilters {
   page?: number;
   per_page?: number;
@@ -48,12 +45,10 @@ export interface AttendanceReportFilters {
   end_date?: string;
 }
 
-// ExportAttendanceReportRequest::rules (tanpa paginasi)
 export interface AttendanceReportExportParams extends Omit<AttendanceReportFilters, 'page' | 'per_page'> {
   format?: AttendanceReportExportFormat;
 }
 
-// ReportService::getAttendanceReportsFilterOptions
 export interface AttendanceReportFilterOptions {
   academic_years: Array<{ id: number; name: string; is_active: boolean }>;
   internship_periods: Array<{

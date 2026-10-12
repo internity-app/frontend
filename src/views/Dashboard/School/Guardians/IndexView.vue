@@ -32,7 +32,6 @@ const filters = ref<GuardianFilters>({
 
 const debouncedSearch = useDebounce(toRef(() => filters.value.search ?? ''), 400);
 
-// Kembali ke halaman 1 saat kata kunci berubah agar tidak tertinggal di halaman yang sudah tidak ada
 watch(debouncedSearch, () => {
   filters.value.page = 1;
   pageIndex.value = 1;

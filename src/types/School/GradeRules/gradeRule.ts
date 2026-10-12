@@ -1,4 +1,3 @@
-// Mirrors GradeRuleResource
 export interface GradeRule {
   id: number;
   min_score: number;

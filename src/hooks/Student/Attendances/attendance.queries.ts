@@ -38,7 +38,6 @@ export const useTodayAttendanceQuery = () => {
   });
 };
 
-// Di bawah prefix list agar ikut ter-invalidate setelah validasi
 export const useAttendanceDetailQuery = (id: Ref<number | null>) => {
   return useQuery({
     queryKey: ['student-attendances', 'detail', id],

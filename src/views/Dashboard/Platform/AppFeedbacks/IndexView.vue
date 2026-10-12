@@ -8,6 +8,7 @@ import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from '@/components/ui/select';
@@ -60,7 +61,6 @@ const hasActiveFilters = computed(() => {
     (filters.value.client_type !== undefined && filters.value.client_type !== 'all');
 });
 
-// Kembali ke halaman 1 saat filter berubah agar tidak tertinggal di halaman yang sudah tidak ada
 watch(() => [filters.value.search, filters.value.status, filters.value.category, filters.value.client_type], () => {
   filters.value.page = 1;
   pageIndex.value = 1;
@@ -100,7 +100,6 @@ const getCategoryLabel = (category: string) => {
   }
 };
 
-// Modal State
 const isResponseModalOpen = ref(false);
 const selectedFeedback = ref<AppFeedback | null>(null);
 
@@ -124,7 +123,6 @@ const openResponseModal = (feedback: AppFeedback) => {
   isResponseModalOpen.value = true;
 };
 
-// Form tanggapan diisi dari GET detail by id, bukan dari baris tabel
 const selectedId = ref<number | null>(null);
 const isPrefilled = ref(false);
 const { data: detailData, isFetching: isFetchingDetail } = useAppFeedbackDetailQuery(selectedId);
@@ -272,7 +270,6 @@ const handlePerPageChange = (newPerPage: number) => {
       :can-previous-page="pageIndex > 1" :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange" @update:per-page="handlePerPageChange" />
 
-    <!-- Response Modal -->
     <Dialog :open="isResponseModalOpen" @update:open="isResponseModalOpen = $event">
       <DialogContent class="w-full overflow-x-hidden wrap-break-words">
         <DialogHeader>
@@ -309,10 +306,12 @@ const handlePerPageChange = (newPerPage: number) => {
             <FormItem class="space-y-2">
               <FormLabel>Catatan Admin</FormLabel>
               <FormControl>
-                <textarea :value="form.values.admin_notes"
-                  @input="(e) => form.setFieldValue('admin_notes', (e.target as HTMLTextAreaElement).value)"
-                  class="flex min-h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                  placeholder="Tambahkan catatan internal atau tanggapan..." rows="4"></textarea>
+                <Textarea
+                  :model-value="form.values.admin_notes"
+                  @update:model-value="form.setFieldValue('admin_notes', $event as string)"
+                  placeholder="Tambahkan catatan internal atau tanggapan..."
+                  rows="4"
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

@@ -3,8 +3,10 @@ import type { ApiResponse } from '@/types/api';
 import type { FollowUp, FollowUpFilters, FollowUpPayload, FollowUpUpdatePayload, FollowUpFilterOptions } from '@/types/School/FollowUps/followUp';
 
 export const FollowUpService = {
-  // ponytail: FollowUpController::index membungkus paginator dengan successResponse(Resource::collection(...)),
-  // jadi `data` hanya array item tanpa meta/links. Upgrade: backend kirim ->response()->getData(true).
+  /**
+   * FollowUpController::index membungkus paginator dengan successResponse(Resource::collection(...)),
+   * jadi `data` hanya array item tanpa meta/links.
+   */
   getFollowUps: async (params?: FollowUpFilters) => {
     const response = await api.get<ApiResponse<FollowUp[]>>('v1/school/follow-ups', { params });
     return response.data;

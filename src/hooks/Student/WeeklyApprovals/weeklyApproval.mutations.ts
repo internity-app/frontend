@@ -13,7 +13,6 @@ export const useSignWeeklyApprovalMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['student-weekly-approvals'] });
-      // Persetujuan penuh menyetujui absensi dan jurnal pada minggu tersebut
       queryClient.invalidateQueries({ queryKey: ['student-daily-reports'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },

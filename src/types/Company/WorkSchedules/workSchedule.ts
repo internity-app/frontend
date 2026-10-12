@@ -17,7 +17,9 @@ export const WORK_SCHEDULE_DAYS: Array<{ key: WorkScheduleDayKey; short: string;
   { key: 'is_sunday', short: 'Min', label: 'Minggu' },
 ];
 
-/** Mengikuti WorkScheduleResource. Jam berformat "HH:mm" (disimpan backend sebagai string). */
+/**
+ * Jam berformat "HH:mm" (disimpan backend sebagai string).
+ */
 export interface WorkSchedule {
   id: number;
   company_branch_id: number;
@@ -38,7 +40,6 @@ export interface WorkSchedule {
   updated_at: string | null;
 }
 
-/** Filter yang benar-benar diterapkan backend: search, company_id (via cabang), company_branch_id. */
 export interface WorkScheduleFilters {
   page?: number;
   per_page?: number;
@@ -47,7 +48,6 @@ export interface WorkScheduleFilters {
   company_branch_id?: number;
 }
 
-/** StoreWorkScheduleRequest: cabang, nama, dan tiga jam wajib; hari dan status opsional. */
 export interface WorkSchedulePayload {
   company_branch_id: number;
   name: string;
@@ -64,5 +64,4 @@ export interface WorkSchedulePayload {
   is_active?: boolean;
 }
 
-/** UpdateWorkScheduleRequest: seluruh field opsional. */
 export type UpdateWorkSchedulePayload = Partial<WorkSchedulePayload>;

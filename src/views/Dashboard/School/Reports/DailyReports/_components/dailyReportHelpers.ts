@@ -12,7 +12,6 @@ export const getDailyReportStatusVariant = (status: DailyReportStatus | null): B
   }
 };
 
-// Mengikuti PlacementType di backend: Industry -> perusahaan, Entrepreneurship -> Wirausaha, School -> Sekolah
 export const getDailyReportPlacementLabel = (report: DailyReport): string => {
   switch (report.placement_type) {
     case 'Entrepreneurship': return 'Wirausaha';
@@ -30,5 +29,4 @@ export const formatReportDateTime = (value: string | null): string =>
     ? new Date(value).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
     : '-';
 
-// start_time/end_time dari backend berformat HH:mm:ss
 export const formatReportTime = (value: string | null): string => (value ? value.slice(0, 5) : '-');

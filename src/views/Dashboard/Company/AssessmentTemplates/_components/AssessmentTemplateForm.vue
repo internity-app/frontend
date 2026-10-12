@@ -12,15 +12,10 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/comp
 import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
 import { Loader2, Save, X, Plus, Trash2 } from 'lucide-vue-next';
 import type {
+  AssessmentTemplateFormPayload,
   CompanyAssessmentTemplate,
   CompanyAssessmentTemplateItemPayload
 } from '@/types/Company/AssessmentTemplates/assessmentTemplate';
-
-export interface AssessmentTemplateFormPayload {
-  company_id?: number;
-  name: string;
-  items?: CompanyAssessmentTemplateItemPayload[];
-}
 
 const props = defineProps<{
   template?: CompanyAssessmentTemplate | null;
@@ -35,15 +30,12 @@ const router = useRouter();
 const authStore = useAuthStore();
 
 const isEdit = computed(() => !!props.template);
-// Akun perusahaan: company_id otomatis diambil backend dari profil supervisor
 const needsCompanyField = computed(() => !isEdit.value && !authStore.isCompanyUser);
 
 const canListCompanies = computed(() => needsCompanyField.value && authStore.hasPermission('companies:read'));
 const { data: companiesData } = useCompanyOptionsQuery(canListCompanies);
 const companyOptions = computed(() => companiesData.value?.data?.data ?? []);
 
-// Mengikuti StoreCompanyAssessmentTemplateRequest / UpdateCompanyAssessmentTemplateRequest &
-// CompanyAssessmentTemplateService: name (maks 100) wajib, items opsional; jika items diisi total bobot harus tepat 100.
 const schema = toTypedSchema(z.object({
   company_id: z.number().nullable().optional(),
   name: z.string().trim().min(1, 'Nama template wajib diisi').max(100, 'Maksimal 100 karakter'),
@@ -62,7 +54,6 @@ const schema = toTypedSchema(z.object({
       ctx.addIssue({ code: 'custom', path: ['items'], message: `Total bobot harus tepat 100% (saat ini ${total}%)` });
     }
   } else if (isEdit.value && (props.template?.items.length ?? 0) > 0) {
-    // Backend tidak mengosongkan komponen lewat edit (items kosong dianggap tidak diubah)
     ctx.addIssue({ code: 'custom', path: ['items'], message: 'Template harus memiliki minimal satu komponen' });
   }
 }));
@@ -94,8 +85,10 @@ const handleAddItem = () => {
   push({ component_name: '', weight: 0 });
 };
 
-// Snapshot komponen awal: backend menolak perubahan items bila template sudah dipakai penilaian,
-// jadi saat edit items hanya dikirim jika benar-benar berubah
+/**
+ * Backend menolak perubahan items bila template sudah dipakai penilaian,
+ * sehingga saat edit items hanya dikirim jika benar-benar berubah.
+ */
 const toItemPayload = (items: CompanyAssessmentTemplateItemPayload[] | undefined) =>
   (items ?? []).map(item => ({ component_name: item.component_name.trim(), weight: Number(item.weight) }));
 const initialItemsJson = JSON.stringify(toItemPayload(t?.items.map(item => ({ component_name: item.component_name, weight: Number(item.weight) }))));
@@ -119,7 +112,6 @@ const onSubmit = handleSubmit((formValues) => {
 
 <template>
   <form class="bg-white rounded-md border shadow-sm p-6 space-y-8" @submit.prevent="onSubmit">
-    <!-- Informasi template -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b border-slate-100">
       <FormField v-if="needsCompanyField" name="company_id">
         <FormItem class="md:col-span-2">
@@ -163,7 +155,6 @@ const onSubmit = handleSubmit((formValues) => {
       </FormField>
     </div>
 
-    <!-- Komponen penilaian -->
     <div class="space-y-4">
       <div class="flex items-center justify-between">
         <div>

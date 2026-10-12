@@ -1,4 +1,3 @@
-// Sumber: backend App\Enums\TargetRole & App\Enums\QuestionType
 export type FeedbackTargetRole = 'Student' | 'Parent' | 'SchoolSupervisor' | 'CompanySupervisor';
 export type FeedbackQuestionType = 'Options' | 'Essay' | 'Scale';
 
@@ -26,7 +25,9 @@ export const FEEDBACK_SCALE_LABELS: Record<string, string> = {
   '5': '5 - Sangat Baik',
 };
 
-// FeedbackResource::questions (bentuk BACA; berbeda dari bentuk tulis question_text/type)
+/**
+ * Bentuk baca; berbeda dari bentuk tulis question_text/type.
+ */
 export interface FeedbackQuestion {
   id: number;
   question: string;
@@ -47,7 +48,6 @@ export interface FeedbackSubmittedResponse {
   answers: FeedbackSubmittedAnswer[];
 }
 
-// FeedbackResource
 export interface Feedback {
   id: number;
   title: string;
@@ -64,11 +64,9 @@ export interface FeedbackFilters {
   per_page?: number;
   search?: string;
   target_role?: FeedbackTargetRole;
-  // Backend: where('is_active', value) -> kirim 1 / 0
   is_active?: 0 | 1;
 }
 
-// Payload tulis (StoreFeedbackRequest / UpdateFeedbackRequest)
 export interface FeedbackQuestionPayload {
   question_text: string;
   type: FeedbackQuestionType;
@@ -83,7 +81,6 @@ export interface FeedbackPayload {
   questions?: FeedbackQuestionPayload[];
 }
 
-// FeedbackReportController::report
 export interface FeedbackReportQuestion {
   question_id: number;
   question_text: string;
@@ -104,7 +101,6 @@ export interface FeedbackReport {
   report: FeedbackReportQuestion[];
 }
 
-// FeedbackAnswerResource
 export interface FeedbackResponseAnswer {
   id: number;
   response_id: number;
@@ -114,7 +110,6 @@ export interface FeedbackResponseAnswer {
   created_at: string | null;
 }
 
-// FeedbackResponseResource
 export interface FeedbackResponse {
   id: number;
   school_feedback_id: number;
@@ -134,7 +129,6 @@ export interface FeedbackResponse {
   answers?: FeedbackResponseAnswer[];
 }
 
-// Filter yang diterima FeedbackReportRequest (school/reports/feedbacks/responses)
 export interface FeedbackResponseFilters {
   page?: number;
   per_page?: number;
@@ -154,7 +148,6 @@ export interface FeedbackExportParams extends Omit<FeedbackResponseFilters, 'pag
   format?: FeedbackExportFormat;
 }
 
-// SubmitSchoolFeedbackResponseRequest
 export interface SubmitFeedbackResponsePayload {
   school_feedback_id: number;
   internship_placement_id: number;

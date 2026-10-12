@@ -28,20 +28,20 @@ const feedbackId = computed(() => Number(route.params.id));
 
 const placementFilters = ref<PlacementFilters>({ status: 'Active', per_page: 100 });
 const { data: placementsData, isLoading: isLoadingPlacements } = usePlacementsQuery(placementFilters);
-// BE (FeedbackResponseService) hanya menerima penempatan yang dibimbing responden.
-// ponytail: dicocokkan lewat NIP karena auth tidak membawa id pembimbing; upgrade bila UserResource mengirim school_supervisor_id.
+/**
+ * Backend (FeedbackResponseService) hanya menerima penempatan yang dibimbing responden.
+ * Pencocokan lewat NIP karena auth tidak membawa id pembimbing.
+ */
 const placementOptions = computed(() => {
   const all = placementsData.value?.data?.data ?? [];
   const nip = authStore.user?.profile?.nip;
   return nip ? all.filter((pl) => pl.school_supervisor?.employee_number === nip) : all;
 });
 
-// Placement terpilih dipakai backend (FeedbackResource) untuk menandai survei yang sudah dikirim
 const selectedPlacementId = ref<number | undefined>(undefined);
 const { data: feedbackData, isLoading: isLoadingFeedback } = useFillableFeedbackDetailQuery(feedbackId, selectedPlacementId);
 const feedback = computed(() => feedbackData.value?.data);
 const questions = computed<FeedbackQuestion[]>(() => feedback.value?.questions ?? []);
-// Tanpa penempatan, BE mencocokkan respon apa pun milik user → status "sudah diisi" belum bermakna
 const isSubmitted = computed(() => !!selectedPlacementId.value && !!feedback.value?.is_submitted);
 
 const submittedAnswers = computed(() => {
@@ -52,7 +52,6 @@ const submittedAnswers = computed(() => {
   return map;
 });
 
-// Kunci jawaban: `q<id>` agar aman sebagai nama field vee-validate
 const answerKey = (id: number) => `q${id}`;
 
 const schema = computed(() => {
@@ -65,7 +64,6 @@ const schema = computed(() => {
   return toTypedSchema(
     z.object({
       internship_placement_id: z.number({ required_error: 'Siswa/Penempatan wajib dipilih', invalid_type_error: 'Siswa/Penempatan wajib dipilih' }).int().min(1, 'Siswa/Penempatan wajib dipilih'),
-      // BE: answers required|array → minimal satu jawaban terisi
       answers: z.object(shape).refine(
         (a) => Object.values(a).some((v) => typeof v === 'string' && v.trim() !== ''),
         { message: 'Isi minimal satu jawaban' },

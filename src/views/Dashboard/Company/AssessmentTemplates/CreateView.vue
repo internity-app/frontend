@@ -2,7 +2,8 @@
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
-import AssessmentTemplateForm, { type AssessmentTemplateFormPayload } from './_components/AssessmentTemplateForm.vue';
+import AssessmentTemplateForm from './_components/AssessmentTemplateForm.vue';
+import type { AssessmentTemplateFormPayload } from '@/types/Company/AssessmentTemplates/assessmentTemplate';
 import { useCreateCompanyAssessmentTemplateMutation } from '@/hooks/Company/AssessmentTemplates/assessmentTemplate.mutations';
 import { ClipboardList } from 'lucide-vue-next';
 
@@ -11,7 +12,6 @@ const authStore = useAuthStore();
 const { mutate: createTemplate, isPending } = useCreateCompanyAssessmentTemplateMutation();
 
 const handleSubmit = (payload: AssessmentTemplateFormPayload) => {
-  // Akun perusahaan: backend mengisi company_id dari profil supervisor, tetapi field ini tetap wajib di tipe payload
   const companyId = payload.company_id ?? authStore.companyId;
   if (!companyId) return;
 

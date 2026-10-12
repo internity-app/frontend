@@ -48,7 +48,6 @@ const canReadMonthly = computed(() => authStore.hasPermission('schedules-overrid
 const { data: placementData, isLoading: isLoadingPlacement } = usePlacementDetailQuery(placementId, canReadPlacement);
 const placement = computed(() => placementData.value?.data ?? null);
 
-// Pilihan jadwal dibatasi ke cabang penempatan jika diketahui; tunggu detail penempatan dahulu
 const scheduleFilters = computed<WorkScheduleOptionFilters>(() => {
   const f: WorkScheduleOptionFilters = { per_page: 100 };
   if (placement.value?.company_branch?.id) f.company_branch_id = placement.value.company_branch.id;
@@ -60,7 +59,6 @@ const scheduleOptions = computed(() => (scheduleOptionsData.value?.data?.data ??
 
 const { mutate: overrideSchedule, isPending } = useOverrideScheduleMutation();
 
-// Mengikuti OverrideScheduleRequest
 const schema = toTypedSchema(z.object({
   schedule_date: z.string({ message: 'Tanggal wajib diisi' }).regex(/^\d{4}-\d{2}-\d{2}$/, 'Tanggal wajib diisi dengan format yang valid'),
   work_schedule_id: z.number({ message: 'Jadwal kerja wajib dipilih' }).min(1, 'Jadwal kerja wajib dipilih'),
@@ -82,7 +80,6 @@ const { handleSubmit, setFieldValue, values, meta } = useForm<OverrideFormValues
   },
 });
 
-// Info hari yang dipilih diambil dari kalender bulanan (tersedia di cache bila datang dari halaman kalender)
 const dateParts = computed(() => {
   const match = /^(\d{4})-(\d{2})-\d{2}$/.exec(values.schedule_date ?? '');
   return match ? { year: Number(match[1]), month: Number(match[2]) } : null;
@@ -97,7 +94,6 @@ const currentDay = computed<StudentScheduleDay | null>(() =>
   monthlyData.value?.data?.days.find(d => d.date === values.schedule_date) ?? null
 );
 
-// Prefill dari override siswa yang sudah ada pada tanggal tersebut (hanya jika form belum diubah)
 watch(currentDay, (day) => {
   if (!day || meta.value.dirty) return;
   if (day.override_source === 'student' && day.work_schedule) {

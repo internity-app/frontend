@@ -16,7 +16,6 @@ const activeTab = ref<'academic_years' | 'internship_periods'>('academic_years')
       :icon="Calendar"
     />
 
-    <!-- Tabs -->
     <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-4 pt-4 rounded-lg shadow-sm">
       <button
         @click="activeTab = 'academic_years'"
@@ -32,7 +31,6 @@ const activeTab = ref<'academic_years' | 'internship_periods'>('academic_years')
       </button>
     </div>
 
-    <!-- Tab Content -->
     <div v-if="activeTab === 'academic_years'" class="animate-in fade-in zoom-in-95 duration-300">
       <AcademicYearsTab />
     </div>

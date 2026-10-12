@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
-import SupervisorForm, { type SupervisorFormPayload } from './_components/SupervisorForm.vue';
+import SupervisorForm from './_components/SupervisorForm.vue';
 import { useCreateSupervisorMutation } from '@/hooks/Company/Supervisors/supervisor.mutations';
 import { UserPlus } from 'lucide-vue-next';
-import type { SupervisorPayload } from '@/types/Company/Supervisors/supervisor';
+import type { SupervisorFormPayload, SupervisorPayload } from '@/types/Company/Supervisors/supervisor';
 
 const router = useRouter();
 const { mutate: createSupervisor, isPending } = useCreateSupervisorMutation();

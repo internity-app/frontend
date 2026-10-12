@@ -25,7 +25,6 @@ export interface CertificateSignature {
   status: string;
 }
 
-// Placement mentah (model Eloquent) yang dimuat pada index sertifikat
 export interface CertificatePlacement {
   id: number;
   placement_type: string;

@@ -8,7 +8,6 @@ import { Badge } from '@/components/ui/badge';
 import { APP_VERSION_PLATFORM_OPTIONS, APP_VERSION_PLATFORM_LABELS } from '@/types/Platform/AppVersions/appVersion';
 import type { AppVersionChangelogParams, AppVersionPlatform } from '@/types/Platform/AppVersions/appVersion';
 
-// Hanya rilis berstatus aktif yang dikirim backend (endpoint publik)
 const platform = ref<AppVersionPlatform | undefined>(undefined);
 const params = computed<AppVersionChangelogParams>(() => (platform.value ? { platform: platform.value } : {}));
 
@@ -39,7 +38,6 @@ const formatDate = (value: string | null) =>
     </header>
 
     <main class="container mx-auto px-4 py-10 max-w-4xl space-y-8">
-      <!-- Filter platform -->
       <div class="flex flex-wrap gap-2" role="group" aria-label="Filter platform">
         <Button size="sm" :variant="platform === undefined ? 'navy' : 'outline'" @click="platform = undefined">Semua</Button>
         <Button
@@ -63,7 +61,6 @@ const formatDate = (value: string | null) =>
         <p class="text-sm text-slate-500">Belum ada catatan rilis untuk ditampilkan.</p>
       </div>
 
-      <!-- Linimasa rilis -->
       <ol v-else class="relative space-y-6 border-l-2 border-slate-200 pl-6">
         <li v-for="release in releases" :key="`${release.platform}-${release.build_number}`" class="relative">
           <span class="absolute -left-8.25 top-6 h-3 w-3 rounded-full bg-teal-internity ring-4 ring-slate-50" />

@@ -20,13 +20,11 @@ const PAIRING_STEPS = [
 const router = useRouter();
 
 const authStore = useAuthStore();
-// Backend (StudentPairingController) hanya melayani akun siswa; akun lain yang membuka URL ini mendapat 403
 const isStudent = computed(() => authStore.hasRoleType('Student'));
 
 const { data: tokenData, isLoading: isLoadingToken } = useActivePairingTokenQuery(isStudent);
 const { data: guardiansData, isLoading: isLoadingGuardians } = useConnectedGuardiansQuery(isStudent);
 
-// Waktu sekarang reaktif agar sisa masa berlaku kode ikut berjalan
 const now = ref(Date.now());
 useIntervalFn(() => { now.value = Date.now(); }, 60_000);
 const { mutate: generateToken, isPending: isGenerating } = useGeneratePairingTokenMutation();
@@ -34,7 +32,6 @@ const { mutate: generateToken, isPending: isGenerating } = useGeneratePairingTok
 const token = computed(() => tokenData.value?.data ?? null);
 const guardians = computed(() => guardiansData.value?.data ?? []);
 
-// Tautan dibangun dari alamat frontend ini (halaman klaim /pair/{kode}); pairing_url backend memakai APP_URL server API
 const pairingLink = computed(() => {
   if (!token.value) return '';
   const href = router.resolve({ name: 'pairing.claim', params: { code: token.value.short_code } }).href;
@@ -53,7 +50,6 @@ const expiresText = computed(() => {
   return `Berlaku hingga ${date} (${remaining})`;
 });
 
-// Umpan balik salin ditampilkan di tombol (bukan toast) selama 2 detik
 const copied = ref<'code' | 'link' | null>(null);
 const { start: resetCopied } = useTimeoutFn(() => { copied.value = null; }, 2000, { immediate: false });
 
@@ -78,7 +74,7 @@ const shareLink = async () => {
       url: pairingLink.value,
     });
   } catch {
-    // Pengguna membatalkan dialog berbagi
+    /** Pengguna membatalkan dialog berbagi, bukan kesalahan. */
   }
 };
 
@@ -105,7 +101,6 @@ const handleGenerate = async () => {
     />
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-5">
-      <!-- Kode pairing -->
       <section class="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-3">
         <div class="flex items-center gap-3">
           <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-internity">
@@ -172,7 +167,6 @@ const handleGenerate = async () => {
         </ol>
       </section>
 
-      <!-- Wali terhubung -->
       <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
         <h2 class="text-lg font-bold text-navy-internity">Wali Terhubung</h2>
 

@@ -4,17 +4,16 @@ import { useRoute, useRouter } from 'vue-router';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
-import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import MapPicker from '@/components/ui/MapPicker.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useAuthStore } from '@/stores/auth';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
-import { Loader2, Save, X, LocateFixed } from 'lucide-vue-next';
-import type { Geofence, GeofencePayload } from '@/types/Company/Geofences/geofence';
-
-export type GeofenceFormPayload = GeofencePayload;
+import { Loader2, Save, X } from 'lucide-vue-next';
+import type { Geofence, GeofenceFormPayload } from '@/types/Company/Geofences/geofence';
+import type { MapCoordinate } from '@/types/map';
 
 const props = defineProps<{
   geofence?: Geofence | null;
@@ -30,16 +29,12 @@ const route = useRoute();
 
 const isEdit = computed(() => !!props.geofence);
 
-// Cabang yang boleh dipilih sudah dibatasi backend sesuai akun (perusahaan sendiri)
 const branchFilters = computed(() => ({ page: 1, per_page: 100 }));
-// GET company/branches butuh company-branches:read; tanpa izin itu pilihan cabang tidak dimuat (bukan 403)
 const authStore = useAuthStore();
 const canReadBranches = computed(() => authStore.hasPermission('company-branches:read'));
 const { data: branchesData, isLoading: isLoadingBranches } = useBranchesQuery(branchFilters, canReadBranches);
-// Catatan: membuat/mengubah geofence membutuhkan pilihan cabang, jadi company-branches:read diperlukan di sini
 const branchOptions = computed(() => branchesData.value?.data?.data ?? []);
 
-// Mengikuti StoreGeofenceRequest / UpdateGeofenceRequest
 const schema = toTypedSchema(z.object({
   company_branch_id: z.number({ message: 'Cabang wajib dipilih' }).min(1, 'Cabang wajib dipilih'),
   name: z.string().trim().max(100, 'Nama maksimal 100 karakter').nullable().optional(),
@@ -58,7 +53,6 @@ interface GeofenceFormValues {
   is_active: boolean;
 }
 
-// Dari halaman cabang: /company/geofences/create?branch=ID
 const presetBranch = Number(route.query.branch);
 const g = props.geofence;
 
@@ -74,19 +68,9 @@ const { handleSubmit, setFieldValue, values } = useForm<GeofenceFormValues>({
   },
 });
 
-const useMyLocation = () => {
-  if (!navigator.geolocation) {
-    toast.error('Peramban tidak mendukung pengambilan lokasi.');
-    return;
-  }
-  navigator.geolocation.getCurrentPosition(
-    (position) => {
-      setFieldValue('latitude', Number(position.coords.latitude.toFixed(7)));
-      setFieldValue('longitude', Number(position.coords.longitude.toFixed(7)));
-    },
-    () => toast.error('Tidak dapat mengambil lokasi. Izinkan akses lokasi pada peramban.'),
-    { enableHighAccuracy: true }
-  );
+const onMapSelect = ({ latitude, longitude }: MapCoordinate) => {
+  setFieldValue('latitude', latitude);
+  setFieldValue('longitude', longitude);
 };
 
 const onSubmit = handleSubmit((formValues) => {
@@ -142,13 +126,15 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
     </div>
 
     <div class="space-y-4">
-      <div class="flex items-center justify-between border-b pb-2">
-        <h3 class="text-lg font-bold text-slate-800">Lokasi &amp; Radius</h3>
-        <Button type="button" variant="outline" size="sm" @click="useMyLocation">
-          <LocateFixed class="w-4 h-4 " />
-          Gunakan Lokasi Saya
-        </Button>
-      </div>
+      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Lokasi &amp; Radius</h3>
+
+      <MapPicker
+        :latitude="values.latitude"
+        :longitude="values.longitude"
+        :radius="values.radius_meter"
+        @select="onMapSelect"
+      />
+
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <FormField v-slot="{ componentField }" name="latitude">
           <FormItem>

@@ -56,7 +56,7 @@ watch(guardianDetail, (newVal) => {
         relationship: d.relationship || null,
         address: d.address || null,
         is_active: d.is_active,
-        password: '' // Kosongkan
+        password: ''
       }
     });
   }

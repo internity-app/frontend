@@ -1,4 +1,6 @@
-// Backend tidak menyimpan catatan per komponen (tabel t_school_assessment_scores tanpa kolom notes)
+/**
+ * Backend tidak menyimpan catatan per komponen (tabel t_school_assessment_scores tanpa kolom notes).
+ */
 export interface AssessmentScore {
   template_item_id: number;
   score: number;
@@ -10,7 +12,6 @@ export interface AssessmentPayload {
   scores: AssessmentScore[];
 }
 
-// Mirrors backend SchoolAssessmentScoreResource
 export interface AssessmentItem {
   id: number;
   school_assessment_id: number;
@@ -23,7 +24,6 @@ export interface AssessmentItem {
   created_at: string | null;
 }
 
-// Mirrors backend SchoolAssessmentResource
 export interface Assessment {
   id: number;
   internship_placement_id: number;

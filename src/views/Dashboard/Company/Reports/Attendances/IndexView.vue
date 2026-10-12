@@ -26,7 +26,6 @@ const endDate = ref('');
 
 const isDateRangeValid = computed(() => !startDate.value || !endDate.value || endDate.value >= startDate.value);
 
-// Rentang tanggal tidak valid tidak dikirim ke backend
 const queryFilters = computed<CompanyAttendanceReportFilters>(() => {
   const f: CompanyAttendanceReportFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
@@ -50,7 +49,6 @@ const handlePerPageChange = (value: number) => {
   pageIndex.value = 1;
 };
 
-// Mengikuti PlacementType di backend: Industry -> perusahaan, Entrepreneurship -> usaha sendiri, School -> sekolah
 const getPlacementLabel = (row: AttendanceReport) => {
   switch (row.placement_type) {
     case 'Entrepreneurship': return 'Wirausaha';

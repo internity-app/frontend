@@ -9,6 +9,10 @@ import { useNotificationsQuery, useUnreadCountQuery } from '@/hooks/Notification
 import { useSchoolAnnouncementsQuery } from '@/hooks/School/Announcements/announcement.queries'
 import { useMarkAsReadMutation, useBatchReadMutation } from '@/hooks/Notifications/notification.mutations'
 import { MENU_CONFIG } from '@/constants/menuConfig'
+import { useChatRoomsInfiniteQuery } from '@/hooks/Chat/chat.queries'
+import { flattenChatRooms } from '@/lib/chatCache'
+import { formatChatListTime, getMessagePreview } from '@/lib/chat'
+import ChatAvatar from '@/views/Dashboard/General/Chats/_components/ChatAvatar.vue'
 
 defineEmits(['toggle-sidebar'])
 
@@ -104,8 +108,13 @@ const handleLogout = () => {
   logout()
 }
 
-// Mock states for UI
 const canAccessChat = computed(() => !!authStore.user)
+
+const chatRoomFilters = ref({ filter: 'all' as const })
+const { data: chatRoomsData } = useChatRoomsInfiniteQuery(chatRoomFilters, canAccessChat)
+const allChatRooms = computed(() => flattenChatRooms(chatRoomsData.value))
+const recentChatRooms = computed(() => allChatRooms.value.slice(0, 5))
+const chatUnreadCount = computed(() => allChatRooms.value.reduce((total, room) => total + (room.is_muted ? 0 : room.unread_count), 0))
 const canReadAnnouncements = computed(() => authStore.hasPermission("announcements:read"))
 </script>
 
@@ -135,7 +144,6 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
 
     <div ref="headerActionsRef" class="relative ml-auto flex items-center gap-2 sm:gap-3 shrink-0">
       
-      <!-- CHAT BUTTON -->
       <div v-if="canAccessChat" class="relative">
         <button
           @click="chatOpen = !chatOpen; announcementsOpen = false; notificationsOpen = false; dropdownOpen = false"
@@ -146,6 +154,12 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
           title="Konsultasi Chat"
         >
           <MessageSquare :size="18" />
+          <span
+            v-if="chatUnreadCount > 0"
+            class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-teal-internity px-1 text-xs font-bold text-white"
+          >
+            {{ chatUnreadCount > 99 ? '99+' : chatUnreadCount }}
+          </span>
         </button>
 
         <transition
@@ -167,8 +181,29 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
                   </div>
                 </div>
               </div>
-              <div class="py-6 text-center text-xs text-slate-500 italic">
-                Fitur Chat belum diimplementasikan.
+              <div v-if="recentChatRooms.length === 0" class="py-6 text-center text-xs text-slate-500 italic">
+                Belum ada percakapan.
+              </div>
+              <div v-else class="max-h-72 divide-y divide-slate-100 overflow-y-auto">
+                <button
+                  v-for="room in recentChatRooms"
+                  :key="room.id"
+                  type="button"
+                  class="flex w-full items-center gap-3 px-1 py-2.5 text-left hover:bg-slate-50"
+                  @click="chatOpen = false; $router.push({ name: 'general.chats', params: { roomId: room.id } })"
+                >
+                  <ChatAvatar :name="room.name" :src="room.avatar" :is-group="room.type === 'group'" size="sm" />
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <p class="truncate text-xs font-semibold text-navy-internity">{{ room.name }}</p>
+                      <span class="shrink-0 text-xs text-slate-400">{{ formatChatListTime(room.last_message?.created_at) }}</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                      <p class="truncate text-xs text-slate-500">{{ getMessagePreview(room.last_message) }}</p>
+                      <span v-if="room.unread_count > 0" class="shrink-0 rounded-full bg-teal-internity px-1.5 text-xs font-bold text-white">{{ room.unread_count }}</span>
+                    </div>
+                  </div>
+                </button>
               </div>
               <div class="pt-2 border-t border-slate-200">
                 <button
@@ -183,7 +218,6 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
           </transition>
         </div>
 
-        <!-- ANNOUNCEMENTS BUTTON -->
         <div v-if="canReadAnnouncements" class="relative">
           <button
             @click="announcementsOpen = !announcementsOpen; chatOpen = false; notificationsOpen = false; dropdownOpen = false"
@@ -252,7 +286,6 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
           </transition>
         </div>
 
-        <!-- NOTIFICATIONS BUTTON -->
       <div class="relative">
         <button
           @click="notificationsOpen = !notificationsOpen; chatOpen = false; announcementsOpen = false; dropdownOpen = false"
@@ -338,7 +371,6 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
 
       <div class="hidden sm:block h-8 w-px bg-slate-200 mx-1"></div>
 
-      <!-- USER PROFILE -->
       <div class="relative">
         <button
           @click="dropdownOpen = !dropdownOpen; chatOpen = false; announcementsOpen = false; notificationsOpen = false"
@@ -363,7 +395,6 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
           />
         </button>
 
-        <!-- Dropdown Profil -->
         <transition
           enter-active-class="transition ease-out duration-200"
           enter-from-class="transform opacity-0 scale-95 -translate-y-2"

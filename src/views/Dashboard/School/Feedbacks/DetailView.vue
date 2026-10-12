@@ -37,7 +37,9 @@ const router = useRouter();
 const authStore = useAuthStore();
 
 const feedbackId = computed(() => Number(route.params.id));
-// Catatan: backend memakai `feedbacks:create` untuk mengubah survei (UpdateFeedbackRequest::authorize)
+/**
+ * Backend memakai `feedbacks:create` untuk mengubah survei (UpdateFeedbackRequest::authorize).
+ */
 const canManage = computed(() => authStore.hasPermission('feedbacks:create'));
 const canExport = computed(() => authStore.hasPermission('feedbacks:export'));
 
@@ -46,7 +48,6 @@ const { data: reportData, isLoading: isLoadingReport, isError: isReportError } =
 const feedback = computed(() => feedbackData.value?.data);
 const report = computed(() => reportData.value?.data);
 
-// ---------- Filter respon ----------
 const pageIndex = ref(1);
 const filters = ref<FeedbackResponseFilters>({
   page: 1,
@@ -56,8 +57,6 @@ const filters = ref<FeedbackResponseFilters>({
   major_id: undefined,
   internship_period_id: undefined,
 });
-// Tahun ajaran hanya mempersempit pilihan periode (backend memfilter lewat internship_period_id),
-// jadi tidak dihitung sebagai filter aktif.
 const academicYearId = ref<number | undefined>(undefined);
 
 const baseFilters = computed(() => {
@@ -76,8 +75,6 @@ const queryFilters = computed<FeedbackResponseFilters>(() => ({
 }));
 
 const { data: responsesData, isLoading: isLoadingResponses } = useFeedbackResponsesQuery(queryFilters);
-// Opsi filter hanya dimuat bila izinnya ada: placements:read untuk periode, classes:read untuk jurusan dan kelas
-// (Pembimbing Sekolah tidak punya classes:read sehingga sebelumnya memicu toast 403)
 const canReadPlacements = computed(() => authStore.hasPermission('placements:read'));
 const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
 
@@ -120,7 +117,6 @@ const handleExport = (format: FeedbackExportFormat) => {
   exportResponses({ ...baseFilters.value, format });
 };
 
-// ---------- Tabel respon ----------
 const formatDateTime = (value: string | null) =>
   value
     ? new Date(value).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
@@ -170,7 +166,6 @@ const columns: ColumnDef<FeedbackResponse>[] = [
   },
 ];
 
-// ---------- Rekap ----------
 const distributionEntries = (question: FeedbackReportQuestion) =>
   Object.entries(question.summary.distribution ?? {}).sort(([a], [b]) => a.localeCompare(b, 'id', { numeric: true }));
 

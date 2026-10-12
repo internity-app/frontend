@@ -35,7 +35,6 @@ const placementChartData = computed(() => {
   };
 });
 
-// Backend mengirim jumlah absensi per hari (bukan persentase)
 const trendChartData = computed(() => {
   const trends = props.data.attendance_trend || [];
   return {

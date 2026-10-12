@@ -12,7 +12,6 @@ import type {
 } from '@/types/Platform/AppVersions/appVersion';
 
 export const AppVersionService = {
-  // Admin (butuh app-versions:*)
   getVersions: async (params?: AppVersionFilters) => {
     const response = await api.get<ApiResponse<ApiPaginationResponse<AppVersion>>>('v1/platform/app-versions', { params });
     return response.data;
@@ -33,13 +32,11 @@ export const AppVersionService = {
     return response.data;
   },
 
-  // Publik (throttle public-info): catatan rilis versi aktif
   getChangelog: async (params?: AppVersionChangelogParams) => {
     const response = await api.get<ApiResponse<AppVersionChangelogItem[]>>('v1/app-versions/changelog', { params });
     return response.data;
   },
 
-  // Publik: status pembaruan untuk platform dan build tertentu
   checkVersion: async (params: AppVersionCheckParams) => {
     const response = await api.get<ApiResponse<AppVersionCheckResult>>('v1/app-versions/check', { params });
     return response.data;

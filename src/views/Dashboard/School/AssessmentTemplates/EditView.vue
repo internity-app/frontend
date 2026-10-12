@@ -25,8 +25,6 @@ const router = useRouter();
 const route = useRoute();
 const templateId = computed(() => Number(route.params.id));
 
-// Mengikuti UpdateAssessmentTemplateRequest & SchoolAssessmentTemplateService:
-// major_id & items opsional; jika items diisi total bobot harus tepat 100.
 const schema = toTypedSchema(z.object({
   major_id: z.number().min(1, 'Jurusan tidak valid').optional(),
   name: z.string().min(1, 'Nama template wajib diisi').max(100, 'Maksimal 100 karakter'),
@@ -62,7 +60,9 @@ const { mutate: updateTemplate, isPending } = useUpdateAssessmentTemplateMutatio
 const toItemPayload = (items: AssessmentTemplateItemPayload[] | undefined) =>
   (items ?? []).map((i) => ({ component_name: i.component_name.trim(), weight: Number(i.weight) }));
 
-// Snapshot komponen awal: backend menolak perubahan items bila template sudah dipakai penilaian
+/**
+ * Snapshot komponen awal: backend menolak perubahan items bila template sudah dipakai penilaian.
+ */
 const initialItems = ref('[]');
 
 watch(detailData, (newVal) => {
@@ -115,7 +115,6 @@ const handleAddItem = () => {
     </div>
 
     <form v-else @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-8">
-      <!-- Master Info -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b border-slate-100">
         <FormField v-slot="{ componentField }" name="name">
           <FormItem>
@@ -154,7 +153,6 @@ const handleAddItem = () => {
         </FormField>
       </div>
 
-      <!-- Items / FieldArray -->
       <div class="space-y-4">
         <div class="flex items-center justify-between">
           <div>

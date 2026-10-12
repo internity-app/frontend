@@ -22,8 +22,6 @@ import type { AssessmentTemplatePayload } from '@/types/School/AssessmentTemplat
 
 const router = useRouter();
 
-// Mengikuti StoreAssessmentTemplateRequest & SchoolAssessmentTemplateService:
-// major_id & name wajib, items opsional; jika items diisi total bobot harus tepat 100.
 const schema = toTypedSchema(z.object({
   major_id: z.number({ message: 'Jurusan wajib dipilih' }).min(1, 'Jurusan wajib dipilih'),
   name: z.string().min(1, 'Nama template wajib diisi').max(100, 'Maksimal 100 karakter'),
@@ -87,7 +85,6 @@ const handleAddItem = () => {
     />
 
     <form @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-8">
-      <!-- Master Info -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b border-slate-100">
         <FormField v-slot="{ componentField }" name="name">
           <FormItem>
@@ -126,7 +123,6 @@ const handleAddItem = () => {
         </FormField>
       </div>
 
-      <!-- Items / FieldArray -->
       <div class="space-y-4">
         <div class="flex items-center justify-between">
           <div>

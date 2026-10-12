@@ -14,7 +14,6 @@ export const useCreateMajorMutation = () => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['school-majors'] });
       queryClient.invalidateQueries({ queryKey: ['school-majors-list'] });
-      // Baris kelas menampilkan nama/kode jurusan
       queryClient.invalidateQueries({ queryKey: ['school-classes'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
@@ -35,7 +34,6 @@ export const useUpdateMajorMutation = () => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['school-majors'] });
       queryClient.invalidateQueries({ queryKey: ['school-majors-list'] });
-      // Baris kelas menampilkan nama/kode jurusan
       queryClient.invalidateQueries({ queryKey: ['school-classes'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
@@ -55,7 +53,6 @@ export const useDeleteMajorMutation = () => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['school-majors'] });
       queryClient.invalidateQueries({ queryKey: ['school-majors-list'] });
-      // Baris kelas menampilkan nama/kode jurusan
       queryClient.invalidateQueries({ queryKey: ['school-classes'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {

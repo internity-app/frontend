@@ -23,7 +23,6 @@ const params = computed<DashboardParams>(() => {
 const { data: dashboardResponse, isPending, isError, isFetching } = useDashboardQuery(params);
 const dashboardData = computed(() => dashboardResponse.value?.data);
 
-// Satu komponen dinamis agar filter (slot `filters`) tampil tepat di bawah PageHeader pada semua tipe dashboard
 const dashboardComponent = computed(() => {
   switch (dashboardData.value?.role) {
     case 'student': return StudentDashboard;

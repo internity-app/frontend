@@ -20,7 +20,10 @@ export const useCompanyCertificatesQuery = (filters: Ref<CompanyCertificateFilte
   });
 };
 
-// Dipakai juga oleh filter laporan perusahaan (satu-satunya endpoint perusahaan yang menyediakan tahun ajaran + periode)
+/**
+ * Dipakai juga oleh filter laporan perusahaan karena ini satu-satunya endpoint perusahaan
+ * yang menyediakan tahun ajaran dan periode.
+ */
 export const useCompanyCertificateFilterOptionsQuery = (params: Ref<CompanyCertificateFilterOptionsParams>, enabled?: Ref<boolean>) => {
   return useQuery({
     queryKey: ['company-certificates', 'filter-options', params],

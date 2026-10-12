@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { confirmDialog } from '@/lib/confirm';
-import { ref, onMounted, computed } from 'vue';
+import { getRoleTypeVariant } from '@/lib/role';
+import { ref, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useUpdateProfileMutation, useChangePasswordMutation, useUploadSignatureMutation, useDeleteSignatureMutation } from '@/hooks/Authentication/settings.mutations';
+import { useUploadSignatureMutation, useDeleteSignatureMutation } from '@/hooks/Authentication/settings.mutations';
 import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
 import { Settings, Lock, Shield, Save, Phone, Mail, UserCheck, Trash2, PenTool, RefreshCw } from 'lucide-vue-next';
-import { Input } from '@/components/ui/input';
-import { PasswordInput } from '@/components/ui/password-input';
+import ProfileForm from './_components/ProfileForm.vue';
+import PasswordForm from './_components/PasswordForm.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -15,56 +16,11 @@ import SignaturePad from '@/components/ui/SignaturePad.vue';
 const authStore = useAuthStore();
 const activeTab = ref<'profile' | 'password' | 'signature'>('profile');
 
-const { mutateAsync: updateProfile, isPending: isUpdatingProfile } = useUpdateProfileMutation();
-const { mutateAsync: changePassword, isPending: isChangingPassword } = useChangePasswordMutation();
 const { mutateAsync: uploadSignature, isPending: isUploadingSignature } = useUploadSignatureMutation();
 const { mutateAsync: deleteSignature, isPending: isDeletingSignature } = useDeleteSignatureMutation();
 const { data: signatureUrl, isLoading: isFetchingSignature } = useMasterSignatureQuery();
 
-const profileForm = ref({
-  full_name: '',
-  email: '',
-  phone_number: '',
-});
-
-const passwordForm = ref({
-  current_password: '',
-  password: '',
-  password_confirmation: '',
-});
-
 const signatureBlob = ref<Blob | null>(null);
-
-onMounted(() => {
-  if (authStore.user) {
-    profileForm.value.full_name = authStore.user.full_name || '';
-    profileForm.value.email = authStore.user.email || '';
-    profileForm.value.phone_number = authStore.user.phone_number || '';
-  }
-});
-
-const onProfileSubmit = async () => {
-  try {
-    await updateProfile({ phone_number: profileForm.value.phone_number });
-    // update auth store if needed
-  } catch (e) {
-    // Error handled in mutation
-  }
-};
-
-const onPasswordSubmit = async () => {
-  try {
-    await changePassword(passwordForm.value);
-    passwordForm.value = {
-      current_password: '',
-      password: '',
-      password_confirmation: '',
-    };
-    // Force logout or alert could be handled here or in mutation
-  } catch (e) {
-    // Error handled in mutation
-  }
-};
 
 const handleUploadSignatureFile = async () => {
   if (!signatureBlob.value) return;
@@ -74,7 +30,6 @@ const handleUploadSignatureFile = async () => {
     await uploadSignature(formData);
     signatureBlob.value = null;
   } catch (e) {
-    // Error handled in mutation
   }
 };
 
@@ -83,7 +38,6 @@ const handleDeleteSignature = async () => {
     try {
       await deleteSignature();
     } catch (e) {
-      // Error handled in mutation
     }
   }
 };
@@ -114,7 +68,6 @@ const roleName = computed(() => {
     />
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      <!-- Sidebar Profile Info -->
       <div class="lg:col-span-4 space-y-6">
         <div class="rounded-lg border border-slate-200 bg-white overflow-hidden shadow-sm flex flex-col items-center">
           <div class="w-full h-24 bg-navy-internity relative"></div>
@@ -142,7 +95,7 @@ const roleName = computed(() => {
                 <UserCheck :size="14" class="text-slate-500" />
                 Role:
               </span>
-              <Badge variant="outline" class="uppercase tracking-wide text-navy-internity">
+              <Badge :variant="getRoleTypeVariant(authStore.user?.role_type)" class="px-2.5 py-1 uppercase tracking-wide">
                 {{ roleName }}
               </Badge>
             </div>
@@ -173,9 +126,7 @@ const roleName = computed(() => {
         </div>
       </div>
 
-      <!-- Main Content Area -->
       <div class="lg:col-span-8 space-y-6">
-        <!-- Custom Tabs Header -->
         <div class="flex items-center gap-2 border-b border-slate-200 bg-white px-4 pt-4 rounded-t-lg shadow-sm">
           <button 
             @click="activeTab = 'profile'"
@@ -198,7 +149,6 @@ const roleName = computed(() => {
         </div>
 
         <div class="rounded-b-lg border border-slate-200 bg-white p-6 shadow-sm border-t-0">
-          <!-- Profile Tab -->
           <div v-if="activeTab === 'profile'" class="space-y-6 animate-in fade-in zoom-in-95 duration-300">
             <div class="border-b border-slate-200 pb-3 flex items-center gap-2">
               <Settings :size="18" class="text-navy-internity" />
@@ -207,32 +157,9 @@ const roleName = computed(() => {
               </h3>
             </div>
             
-            <form @submit.prevent="onProfileSubmit" class="space-y-6">
-              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div class="space-y-2">
-                  <label class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">Nama Lengkap</label>
-                  <Input v-model="profileForm.full_name" disabled />
-                </div>
-                <div class="space-y-2">
-                  <label class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">Nomor Telepon</label>
-                  <Input v-model="profileForm.phone_number" type="tel" placeholder="Contoh: 0812xxxxxxxx" />
-                </div>
-                <div class="space-y-2">
-                  <label class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">Email</label>
-                  <Input v-model="profileForm.email" disabled class="font-mono" />
-                </div>
-              </div>
-
-              <div class="flex justify-end pt-3 border-t border-slate-200">
-                <Button type="submit" variant="default" :disabled="isUpdatingProfile" class="flex items-center gap-1.5 cursor-pointer bg-teal-600 hover:bg-teal-700">
-                  <Save :size="14" />
-                  Simpan Profil
-                </Button>
-              </div>
-            </form>
+            <ProfileForm />
           </div>
 
-          <!-- Password Tab -->
           <div v-if="activeTab === 'password'" class="space-y-6 animate-in fade-in zoom-in-95 duration-300">
             <div class="border-b border-slate-200 pb-3 flex items-center gap-2">
               <Lock :size="18" class="text-navy-internity" />
@@ -246,33 +173,9 @@ const roleName = computed(() => {
               </div>
             </div>
 
-            <form @submit.prevent="onPasswordSubmit" class="space-y-4">
-              <div class="space-y-2">
-                <label class="text-sm font-medium leading-none">Kata Sandi Saat Ini</label>
-                <PasswordInput v-model="passwordForm.current_password" required placeholder="Masukkan kata sandi lama Anda" />
-              </div>
-
-              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div class="space-y-2">
-                  <label class="text-sm font-medium leading-none">Kata Sandi Baru</label>
-                  <PasswordInput v-model="passwordForm.password" required placeholder="Minimal 8 karakter" />
-                </div>
-                <div class="space-y-2">
-                  <label class="text-sm font-medium leading-none">Konfirmasi Kata Sandi Baru</label>
-                  <PasswordInput v-model="passwordForm.password_confirmation" required placeholder="Ulangi kata sandi baru" />
-                </div>
-              </div>
-
-              <div class="flex justify-end pt-3 border-t border-slate-200">
-                <Button type="submit" variant="default" :disabled="isChangingPassword" class="flex items-center gap-1.5 cursor-pointer bg-teal-600 hover:bg-teal-700">
-                  <Save :size="14" />
-                  Perbarui Kata Sandi
-                </Button>
-              </div>
-            </form>
+            <PasswordForm />
           </div>
 
-          <!-- Signature Tab -->
           <div v-if="activeTab === 'signature'" class="space-y-6 animate-in fade-in zoom-in-95 duration-300">
             <div class="border-b border-slate-200 pb-3 flex items-center gap-2">
               <PenTool :size="18" class="text-navy-internity" />

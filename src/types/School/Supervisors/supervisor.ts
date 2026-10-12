@@ -17,12 +17,10 @@ export interface SupervisorFilters {
   page?: number;
   per_page?: number;
   search?: string;
-  /** SupervisorController::index: hanya pembimbing yang memiliki izin ini */
   permission?: string;
   role_id?: number;
 }
 
-/** Payload create: employee_number, username, full_name, email, password wajib. */
 export interface SupervisorPayload {
   employee_number: string;
   username: string;
@@ -32,5 +30,4 @@ export interface SupervisorPayload {
   password?: string;
 }
 
-/** Payload update: seluruh field opsional di backend. */
 export type UpdateSupervisorPayload = Partial<SupervisorPayload>;

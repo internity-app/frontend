@@ -16,8 +16,9 @@ ARG VITE_GOOGLE_CLIENT_ID
 ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
 ENV VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID}
 ENV NODE_ENV=production
+ENV NODE_OPTIONS=--max-old-space-size=1536
 
-RUN npm run build
+RUN npx vite build
 
 FROM nginx:1.27-alpine AS runner
 

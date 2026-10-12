@@ -1,0 +1,131 @@
+<script setup lang="ts">
+import { ref, computed } from 'vue';
+import { useRoute } from 'vue-router';
+import { useAuthStore } from '@/stores/auth';
+import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { useAttendanceDetailQuery } from '@/hooks/Student/Attendances/attendance.queries';
+import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
+import { formatAttendanceDate, formatAttendanceTime, mapsUrl } from './_components/attendanceHelpers';
+import { CalendarCheck, ExternalLink, Loader2, LogIn, LogOut, ShieldCheck, TriangleAlert } from 'lucide-vue-next';
+import {
+  ATTENDANCE_LOCATION_LABELS,
+  ATTENDANCE_STATUS_LABELS,
+  ATTENDANCE_STATUS_VARIANTS,
+  ATTENDANCE_VERIFICATION_LABELS,
+  ATTENDANCE_VERIFICATION_VARIANTS,
+} from '@/types/Student/Attendances/attendance';
+
+const route = useRoute();
+const authStore = useAuthStore();
+const canValidate = computed(() => authStore.hasPermission('validate-attendances:approve'));
+
+const attendanceId = computed(() => Number(route.params.id) || null);
+const { data, isLoading } = useAttendanceDetailQuery(attendanceId);
+const attendance = computed(() => data.value?.data ?? null);
+
+const showVerifyDialog = ref(false);
+</script>
+
+<template>
+  <div class="space-y-6 w-full">
+    <SubpageHeader
+      title="Detail Absensi"
+      :subtitle="attendance ? `${attendance.internship_placement?.student?.full_name || 'Siswa'} · ${formatAttendanceDate(attendance.attendance_date ?? attendance.created_at)}` : 'Memuat data absensi...'"
+      backUrl="/dashboard/student/attendances"
+      :icon="CalendarCheck"
+    >
+      <template #action>
+        <Button v-if="canValidate && attendance && attendance.verification_status !== 'Approved'" variant="navy" @click="showVerifyDialog = true">
+          <ShieldCheck class="w-4 h-4" />
+          Validasi
+        </Button>
+      </template>
+    </SubpageHeader>
+
+    <div v-if="isLoading" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
+      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    </div>
+
+    <div v-else-if="attendance" class="bg-white rounded-md border shadow-sm p-6 space-y-4 text-sm">
+      <div class="flex flex-wrap gap-2">
+        <Badge v-if="attendance.attendance_status" :variant="ATTENDANCE_STATUS_VARIANTS[attendance.attendance_status]">
+          {{ ATTENDANCE_STATUS_LABELS[attendance.attendance_status] }}
+        </Badge>
+        <Badge v-if="attendance.verification_status" :variant="ATTENDANCE_VERIFICATION_VARIANTS[attendance.verification_status]">
+          {{ ATTENDANCE_VERIFICATION_LABELS[attendance.verification_status] }}
+        </Badge>
+        <Badge v-if="attendance.attendance_location" variant="navyOutline">{{ ATTENDANCE_LOCATION_LABELS[attendance.attendance_location] }}</Badge>
+        <Badge v-if="attendance.geofence_id" :variant="attendance.is_inside_geofence ? 'success' : 'warning'">
+          {{ attendance.is_inside_geofence ? 'Dalam radius' : 'Luar radius' }}{{ attendance.distance_meter !== null ? ` (${attendance.distance_meter} m)` : '' }}
+        </Badge>
+        <Badge v-if="attendance.is_overtime" variant="teal">Lembur</Badge>
+        <Badge v-if="attendance.is_mock_location" variant="destructive">
+          <TriangleAlert class="w-3 h-3" /> Indikasi Fake GPS
+        </Badge>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div>
+          <p class="text-xs text-slate-500">Siswa</p>
+          <p class="font-bold text-navy-internity">{{ attendance.internship_placement?.student?.full_name || '-' }}</p>
+          <p class="text-xs text-slate-500">{{ attendance.internship_placement?.student?.student_number || '-' }}</p>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500">Penempatan</p>
+          <p class="font-semibold text-slate-700">{{ attendance.internship_placement?.company?.name || '-' }}</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="space-y-2 rounded-xl border border-slate-200 p-3">
+          <p class="flex items-center gap-2 font-bold text-navy-internity">
+            <LogIn class="w-4 h-4 text-teal-internity" /> Masuk {{ formatAttendanceTime(attendance.check_in_at) }}
+          </p>
+          <a v-if="attendance.check_in_file" :href="attendance.check_in_file.file_path" target="_blank" rel="noopener noreferrer">
+            <img :src="attendance.check_in_file.file_path" alt="Foto check-in" class="h-64 w-full rounded-lg bg-slate-100 object-cover" />
+          </a>
+          <p v-else class="text-xs text-slate-400">Tanpa foto</p>
+          <a
+            v-if="mapsUrl(attendance.check_in_latitude, attendance.check_in_longitude)"
+            :href="mapsUrl(attendance.check_in_latitude, attendance.check_in_longitude) ?? undefined"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 text-xs text-teal-internity hover:underline"
+          >
+            <ExternalLink class="w-3.5 h-3.5" /> Lihat lokasi di peta
+          </a>
+          <p v-if="attendance.check_in_notes" class="rounded-lg bg-slate-50 p-2 text-xs text-slate-600">"{{ attendance.check_in_notes }}"</p>
+        </div>
+
+        <div class="space-y-2 rounded-xl border border-slate-200 p-3">
+          <p class="flex items-center gap-2 font-bold text-navy-internity">
+            <LogOut class="w-4 h-4 text-amber-600" /> Pulang {{ attendance.check_out_at ? formatAttendanceTime(attendance.check_out_at) : '(belum)' }}
+          </p>
+          <a v-if="attendance.check_out_file" :href="attendance.check_out_file.file_path" target="_blank" rel="noopener noreferrer">
+            <img :src="attendance.check_out_file.file_path" alt="Foto check-out" class="h-64 w-full rounded-lg bg-slate-100 object-cover" />
+          </a>
+          <p v-else class="text-xs text-slate-400">Tanpa foto</p>
+          <a
+            v-if="mapsUrl(attendance.check_out_latitude, attendance.check_out_longitude)"
+            :href="mapsUrl(attendance.check_out_latitude, attendance.check_out_longitude) ?? undefined"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 text-xs text-teal-internity hover:underline"
+          >
+            <ExternalLink class="w-3.5 h-3.5" /> Lihat lokasi di peta
+          </a>
+          <p v-if="attendance.check_out_notes" class="rounded-lg bg-slate-50 p-2 text-xs text-slate-600">"{{ attendance.check_out_notes }}"</p>
+        </div>
+      </div>
+
+      <div v-if="attendance.notes">
+        <p class="text-xs text-slate-500">Catatan Pembimbing</p>
+        <p class="whitespace-pre-line text-slate-700">{{ attendance.notes }}</p>
+      </div>
+    </div>
+
+    <VerifyAttendanceDialog v-if="canValidate" v-model:open="showVerifyDialog" :attendance="attendance" />
+  </div>
+</template>

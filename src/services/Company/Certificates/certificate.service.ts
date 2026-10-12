@@ -1,0 +1,38 @@
+import api from '@/plugins/axios';
+import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
+import type {
+  Certificate,
+  CompanyCertificateFilters,
+  CompanyCertificateFilterOptions,
+  CompanyCertificateFilterOptionsParams,
+  UploadCompanyCertificatePayload,
+} from '@/types/Company/Certificates/certificate';
+
+export const CompanyCertificateService = {
+  getCertificates: async (params?: CompanyCertificateFilters) => {
+    const response = await api.get<ApiResponse<ApiPaginationResponse<Certificate>>>('v1/company/certificates', { params });
+    return response.data;
+  },
+
+  getFilterOptions: async (params?: CompanyCertificateFilterOptionsParams) => {
+    const response = await api.get<ApiResponse<CompanyCertificateFilterOptions>>('v1/company/certificates/filter-options', { params });
+    return response.data;
+  },
+
+  // Multipart: berkas PDF sertifikat dari perusahaan
+  uploadCertificate: async (payload: UploadCompanyCertificatePayload) => {
+    const formData = new FormData();
+    formData.append('internship_placement_id', String(payload.internship_placement_id));
+    formData.append('certificate_file', payload.certificate_file);
+
+    const response = await api.post<ApiResponse<Certificate>>('v1/company/certificates', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    return response.data;
+  },
+
+  deleteCertificate: async (id: number) => {
+    const response = await api.delete<ApiResponse<null>>(`v1/company/certificates/${id}`);
+    return response.data;
+  },
+};

@@ -1,0 +1,89 @@
+<script setup lang="ts">
+import { h, computed } from 'vue';
+import { useRouter } from 'vue-router';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import BaseTable from '@/components/ui/BaseTable.vue';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { useStudentQuestionnairesQuery } from '@/hooks/Student/Questionnaires/questionnaire.queries';
+import { useOwnPlacementOptionsQuery } from '@/hooks/Student/Placements/studentPlacement.queries';
+import { ClipboardList, PenLine, Eye, TriangleAlert } from 'lucide-vue-next';
+import type { ColumnDef } from '@tanstack/vue-table';
+import type { Questionnaire } from '@/types/Student/Questionnaires/questionnaire';
+
+const router = useRouter();
+
+// Kuesioner berasal dari perusahaan pada penempatan aktif; penempatan juga dibutuhkan saat mengirim jawaban
+const { options: placementOptions, isLoading: isLoadingPlacements } = useOwnPlacementOptionsQuery();
+const placementId = computed(() => placementOptions.value[0]?.placementId);
+
+const { data, isLoading } = useStudentQuestionnairesQuery();
+const rows = computed(() => data.value?.data ?? []);
+
+const openFill = (questionnaire: Questionnaire) => {
+  router.push({ name: 'student.questionnaires.fill', params: { id: questionnaire.id } });
+};
+
+const columns = computed<ColumnDef<Questionnaire>[]>(() => [
+  {
+    id: 'no',
+    header: () => h('div', { class: 'text-center' }, 'No'),
+    cell: ({ row }) => h('div', { class: 'text-center' }, row.index + 1),
+  },
+  {
+    id: 'title',
+    header: 'Judul Kuesioner',
+    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
+      h('span', { class: 'font-bold text-navy-internity' }, row.original.title),
+      row.original.company ? h('span', { class: 'text-xs text-slate-500' }, row.original.company.name) : null,
+    ]),
+  },
+  {
+    id: 'questions',
+    header: 'Pertanyaan',
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, `${row.original.questions?.length ?? 0} pertanyaan`),
+  },
+  {
+    id: 'status',
+    header: 'Status',
+    cell: ({ row }) => h(Badge, { variant: row.original.is_submitted ? 'success' : 'warning' },
+      () => row.original.is_submitted ? 'Sudah Diisi' : 'Belum Diisi'),
+  },
+  {
+    id: 'actions',
+    header: 'Aksi',
+    cell: ({ row }) => h(Button, {
+      variant: row.original.is_submitted ? 'outline' : 'navy',
+      size: 'sm',
+      disabled: !placementId.value,
+      onClick: () => openFill(row.original),
+    }, () => row.original.is_submitted
+      ? [h(Eye, { class: 'w-4 h-4' }), 'Lihat Jawaban']
+      : [h(PenLine, { class: 'w-4 h-4' }), 'Isi Kuesioner']),
+  },
+]);
+</script>
+
+<template>
+  <div class="space-y-6">
+    <PageHeader
+      title="Kuesioner PKL"
+      subtitle="Isi kuesioner dari perusahaan tempat Anda menjalani PKL."
+      :icon="ClipboardList"
+    />
+
+    <div
+      v-if="!isLoadingPlacements && placementOptions.length === 0"
+      class="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+    >
+      <TriangleAlert class="w-4 h-4 mt-0.5 shrink-0" />
+      <p>Belum ada penempatan PKL aktif, sehingga kuesioner perusahaan belum tersedia.</p>
+    </div>
+
+    <BaseTable
+      :columns="columns"
+      :data="rows"
+      :is-loading="isLoading"
+    />
+  </div>
+</template>

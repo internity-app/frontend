@@ -1,0 +1,77 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { Award, Building2, CalendarDays, Download, ShieldCheck } from 'lucide-vue-next';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { CERTIFICATE_STATUS_LABELS } from '@/types/School/Certificates/certificate';
+import { CERTIFICATE_TYPE_LABELS } from '@/types/Student/Certificates/certificate';
+import type { Certificate } from '@/types/Student/Certificates/certificate';
+
+const props = defineProps<{
+  certificate: Certificate;
+  showStudent?: boolean;
+}>();
+
+const isSchool = computed(() => props.certificate.type === 'School');
+const placement = computed(() => props.certificate.internship_placement);
+const signer = computed(() => props.certificate.digital_signatures?.find((s) => s.signer_name)?.signer_name ?? null);
+
+const formatDate = (value: string | null) =>
+  value ? new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : '-';
+</script>
+
+<template>
+  <article class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex items-start gap-3 p-5" :class="isSchool ? 'bg-navy-internity text-white' : 'bg-teal-internity text-white'">
+      <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15">
+        <Award class="w-6 h-6" />
+      </div>
+      <div class="min-w-0">
+        <p class="text-xs font-semibold uppercase tracking-wider text-white/80">
+          {{ CERTIFICATE_TYPE_LABELS[certificate.type] ?? certificate.type }}
+        </p>
+        <p class="truncate font-mono text-sm font-bold" :title="certificate.certificate_number ?? ''">
+          {{ certificate.certificate_number || 'Nomor belum tersedia' }}
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-1 flex-col gap-3 p-5 text-sm">
+      <div v-if="showStudent" class="font-bold text-navy-internity">{{ certificate.student_name || '-' }}</div>
+
+      <div class="flex items-center gap-2 text-slate-600">
+        <Building2 class="w-4 h-4 shrink-0 text-slate-400" />
+        <span class="truncate">{{ placement?.company?.name || '-' }}{{ placement?.company_branch?.name ? ` · ${placement.company_branch.name}` : '' }}</span>
+      </div>
+
+      <div class="flex items-center gap-2 text-slate-600">
+        <CalendarDays class="w-4 h-4 shrink-0 text-slate-400" />
+        <span>Terbit {{ formatDate(certificate.issue_date) }}</span>
+      </div>
+
+      <div v-if="isSchool && certificate.final_score !== null" class="flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2">
+        <div>
+          <p class="text-xs text-slate-500">Nilai Akhir</p>
+          <p class="text-lg font-bold text-navy-internity">{{ certificate.final_score.toFixed(1) }}</p>
+        </div>
+        <Badge v-if="certificate.predicate" variant="navy" class="ml-auto">Predikat {{ certificate.predicate }}</Badge>
+      </div>
+
+      <div v-if="signer" class="flex items-center gap-2 text-xs text-slate-500">
+        <ShieldCheck class="w-4 h-4 text-teal-internity" />
+        Ditandatangani digital oleh {{ signer }}
+      </div>
+
+      <div class="mt-auto flex items-center justify-between gap-2 pt-2">
+        <Badge v-if="certificate.status !== 'Active'" variant="warning">{{ CERTIFICATE_STATUS_LABELS[certificate.status] ?? certificate.status }}</Badge>
+        <span v-else />
+        <Button v-if="certificate.file?.file_path" as-child variant="outline" size="sm">
+          <a :href="certificate.file.file_path" target="_blank" rel="noopener noreferrer">
+            <Download class="w-4 h-4" /> Lihat / Unduh
+          </a>
+        </Button>
+        <span v-else class="text-xs text-slate-400">Berkas belum tersedia</span>
+      </div>
+    </div>
+  </article>
+</template>

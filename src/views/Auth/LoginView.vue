@@ -1,0 +1,172 @@
+<script setup lang="ts">
+import { RouterLink } from 'vue-router'
+import { useForm } from 'vee-validate'
+import { toTypedSchema } from '@vee-validate/zod'
+import * as z from 'zod'
+import { Loader2 } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
+import { useLoginMutation, useGoogleLoginMutation } from '@/hooks/Authentication/auth.mutations'
+import type { LoginPayload } from '@/types/Authentication/Auth'
+import type { CallbackTypes } from 'vue3-google-login'
+import type { AxiosError } from 'axios'
+import type { ApiErrorResponse } from '@/types/api'
+
+const loginSchema = toTypedSchema(z.object({
+  login: z.string().min(1, 'Email atau Username wajib diisi'),
+  password: z.string().min(8, 'Password minimal 8 karakter'),
+  remember_me: z.boolean().default(false)
+}))
+
+const form = useForm<LoginPayload>({
+  validationSchema: loginSchema,
+  initialValues: {
+    login: '',
+    password: '',
+    remember_me: false
+  }
+})
+
+const { mutateAsync: loginMutation, isPending: isLoading } = useLoginMutation()
+
+const { mutate: googleLoginMutation } = useGoogleLoginMutation()
+
+const handleGoogleCallback = (response: CallbackTypes.CredentialPopupResponse) => {
+  if (response.credential) {
+    googleLoginMutation({
+      id_token: response.credential,
+      client_type: 'web'
+    })
+  }
+}
+
+
+const onSubmit = form.handleSubmit(async (values) => {
+  try {
+    await loginMutation(values)
+  } catch (error: unknown) {
+    const axiosError = error as AxiosError<ApiErrorResponse>
+    if (axiosError.response?.status === 422 && axiosError.response.data?.errors) {
+      const backendErrors = axiosError.response.data.errors
+      for (const field in backendErrors) {
+        form.setFieldError(field as keyof LoginPayload, backendErrors[field][0])
+      }
+    }
+  }
+})
+</script>
+
+<template>
+  <div class="relative flex min-h-screen items-center justify-center bg-slate-100 font-sans p-4 sm:p-8">
+    <div class="flex w-full max-w-5xl min-h-150 flex-col md:flex-row rounded-4xl bg-white p-6 overflow-hidden shadow-2xl shadow-navy-internity/10">
+
+      <!-- LEFT SIDE (Hero / Mascot) -->
+      <div class="relative hidden w-1/2 flex-col rounded-4xl bg-linear-to-br from-navy-internity via-navy-internity to-teal-internity p-12 md:flex overflow-hidden">
+        <!-- Decorative Circle -->
+        <div class="absolute -bottom-10 -right-10 w-96 h-96 rounded-tl-full bg-teal-internity opacity-40 mix-blend-screen" />
+
+        <!-- Stars -->
+        <svg class="absolute top-1/2 -mt-4 left-20 w-16 h-16 text-teal-internity" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+        </svg>
+        <svg class="absolute top-2/3 left-16 w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+        </svg>
+        <svg class="absolute top-1/2 -translate-y-1/2 left-1/2 w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+        </svg>
+
+        <div class="z-10 mt-16 max-w-sm space-y-5 relative">
+          <h1 class="text-4xl font-semibold leading-tight tracking-wide text-white">
+            Selamat Datang Kembali
+          </h1>
+          <p class="text-sm font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-white/80 leading-relaxed pr-6">
+            Digitalisasi jurnal harian, absensi geofencing, dan rekap penilaian PKL dalam satu genggaman terintegrasi.
+          </p>
+        </div>
+
+        <!-- Mascot Image (Placeholder) -->
+        <div class="absolute -bottom-4 -right-16 z-10 w-md h-md">
+          <img src="/ava-internity.png" alt="Robot Mascot" class="w-full h-full object-contain object-bottom" />
+        </div>
+      </div>
+
+      <!-- RIGHT SIDE (Login Form) -->
+      <div class="flex w-full md:w-1/2 flex-col items-center justify-center p-6 sm:p-12 relative">
+
+        <!-- Logo -->
+        <div class="md:absolute md:top-10 flex items-center justify-center gap-2 mb-6 md:mb-0">
+          <img src="/InternityLogoTransparant.svg" alt="Internity Logo" class="w-9 h-9 object-contain" />
+          <span class="text-xl font-bold text-navy-internity tracking-tight">Internity</span>
+        </div>
+
+        <div class="w-full max-w-sm text-center md:mt-12 mb-8">
+          <h2 class="text-3xl sm:text-4xl font-bold text-navy-internity tracking-tight">Login</h2>
+          <p class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-400 mt-2">Sign to your account to continue</p>
+        </div>
+
+        <form @submit="onSubmit" class="w-full max-w-sm space-y-4">
+          <FormField v-slot="{ componentField }" name="login">
+            <FormItem>
+              <FormControl>
+                <Input type="text" placeholder="Email Address" v-bind="componentField" :disabled="isLoading" class="rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm" />
+              </FormControl>
+              <FormMessage class="ml-4" />
+            </FormItem>
+          </FormField>
+
+          <FormField v-slot="{ componentField }" name="password">
+            <FormItem>
+              <FormControl>
+                <Input type="password" placeholder="Password" v-bind="componentField" :disabled="isLoading" class="rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm" />
+              </FormControl>
+              <FormMessage class="ml-4" />
+            </FormItem>
+          </FormField>
+
+          <FormField v-slot="{ value, handleChange }" name="remember_me">
+            <FormItem class="flex flex-row items-center space-x-2 space-y-0 mt-2">
+              <FormControl>
+                <input type="checkbox" id="remember_me" :checked="value" @change="handleChange(($event.target as HTMLInputElement).checked)" class="h-4 w-4 rounded border-slate-300 text-navy-internity focus:ring-navy-internity cursor-pointer accent-navy-internity" />
+              </FormControl>
+              <label for="remember_me" class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-500 cursor-pointer select-none ">
+                Remember me
+              </label>
+            </FormItem>
+          </FormField>
+
+          <Button type="submit" variant="navy" class="w-full py-6 rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isLoading">
+            <Loader2 v-if="isLoading" class="h-5 w-5 animate-spin" />
+            <span v-else>Log in</span>
+          </Button>
+        </form>
+
+          <div class="relative py-4">
+            <div class="absolute inset-0 flex items-center">
+              <span class="w-full border-t border-slate-200" />
+            </div>
+            <div class="relative flex justify-center text-xs uppercase">
+              <span class="bg-white px-2 text-slate-400">Or continue with</span>
+            </div>
+          </div>
+          
+          <div class="flex justify-center w-full overflow-hidden rounded-full">
+            <GoogleLogin :callback="handleGoogleCallback" />
+          </div>
+
+
+        <RouterLink to="/forgot-password" class="mt-8 text-sm text-slate-400 hover:text-navy-internity transition-colors font-medium">
+          Forgot your password?
+        </RouterLink>
+
+      </div>
+    </div>
+  </div>
+</template>
+

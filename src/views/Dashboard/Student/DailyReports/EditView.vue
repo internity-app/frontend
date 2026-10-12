@@ -1,0 +1,48 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import DailyReportForm from './_components/DailyReportForm.vue';
+import { useStudentDailyReportDetailQuery } from '@/hooks/Student/DailyReports/dailyReport.queries';
+import { useUpdateStudentDailyReportMutation } from '@/hooks/Student/DailyReports/dailyReport.mutations';
+import { BookPlus, Loader2 } from 'lucide-vue-next';
+import type { UpdateDailyReportPayload } from '@/types/Student/DailyReports/dailyReport';
+
+const route = useRoute();
+const router = useRouter();
+const reportId = computed(() => Number(route.params.id));
+
+const { data: detailData, isLoading } = useStudentDailyReportDetailQuery(reportId);
+const { mutate: updateReport, isPending } = useUpdateStudentDailyReportMutation();
+
+const handleUpdate = (payload: UpdateDailyReportPayload) => {
+  updateReport({ id: reportId.value, payload }, {
+    onSuccess: () => {
+      router.push({ name: 'student.daily-reports' });
+    }
+  });
+};
+</script>
+
+<template>
+  <div class="space-y-6 w-full">
+    <SubpageHeader
+      title="Edit Jurnal Harian"
+      subtitle="Perbarui jurnal. Jurnal yang sudah disetujui tidak dapat diubah."
+      backUrl="/dashboard/student/daily-reports"
+      :icon="BookPlus"
+    />
+
+    <div v-if="isLoading || !detailData?.data" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
+      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    </div>
+
+    <DailyReportForm
+      v-else
+      :key="detailData.data.id"
+      :report="detailData.data"
+      :is-pending="isPending"
+      @update="handleUpdate"
+    />
+  </div>
+</template>

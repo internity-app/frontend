@@ -1,0 +1,273 @@
+<script setup lang="ts">
+import { h, ref, computed, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import { useDebounce } from '@vueuse/core';
+import { useAuthStore } from '@/stores/auth';
+import { confirmDialog } from '@/lib/confirm';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import FilterContainer from '@/components/ui/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
+import BaseTable from '@/components/ui/BaseTable.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useStudentLeavesQuery } from '@/hooks/Student/Leaves/leave.queries';
+import { useDeleteStudentLeaveMutation } from '@/hooks/Student/Leaves/leave.mutations';
+import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
+import VerifyLeaveDialog from './_components/VerifyLeaveDialog.vue';
+import { formatLeavePeriod, getLeaveStatusVariant, isLeaveEditable, needsCompanyApproval } from './_components/leaveHelpers';
+import { CalendarOff, Plus, Eye, Edit, Trash2, ShieldCheck, Paperclip } from 'lucide-vue-next';
+import type { ColumnDef } from '@tanstack/vue-table';
+import {
+  LEAVE_APPROVAL_STATUS_OPTIONS,
+  LEAVE_APPROVAL_STATUS_LABELS,
+  LEAVE_TYPE_LABELS,
+} from '@/types/Student/Leaves/leave';
+import type { Leave, LeaveApprovalStatus, LeaveFilters } from '@/types/Student/Leaves/leave';
+
+const router = useRouter();
+const authStore = useAuthStore();
+
+const isStudent = computed(() => authStore.hasRoleType('Student'));
+const canCreate = computed(() => authStore.hasPermission('leaves:create'));
+// Backend (LeaveService update/delete) hanya mengizinkan pemilik izin (siswa/wali) atau pemegang leaves:scope-school;
+// pembimbing yang punya leaves:update/delete tetap ditolak (403), jadi tombolnya tidak ditampilkan untuk mereka
+const canManageOwnRows = computed(() => isStudent.value || authStore.hasPermission('leaves:scope-school'));
+const canUpdate = computed(() => canManageOwnRows.value && authStore.hasPermission('leaves:update'));
+const canDelete = computed(() => canManageOwnRows.value && authStore.hasPermission('leaves:delete'));
+const canVerify = computed(() => authStore.hasPermission('leaves:approve'));
+
+const pageIndex = ref(1);
+const perPage = ref(10);
+const search = ref('');
+const debouncedSearch = useDebounce(search, 400);
+const academicYearId = ref<number | undefined>(undefined);
+const periodId = ref<number | undefined>(undefined);
+const schoolStatus = ref<LeaveApprovalStatus | undefined>(undefined);
+const companyStatus = ref<LeaveApprovalStatus | undefined>(undefined);
+const startDate = ref('');
+const endDate = ref('');
+
+const isDateRangeValid = computed(() => !startDate.value || !endDate.value || endDate.value >= startDate.value);
+const dateRangeError = computed(() => (isDateRangeValid.value ? '' : 'Tanggal akhir tidak boleh lebih awal dari tanggal mulai'));
+
+// Rentang tanggal tidak valid tidak dikirim ke backend
+const queryFilters = computed<LeaveFilters>(() => {
+  const f: LeaveFilters = { page: pageIndex.value, per_page: perPage.value };
+  if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
+  if (periodId.value) f.internship_period_id = periodId.value;
+  if (schoolStatus.value) f.school_approval_status = schoolStatus.value;
+  if (companyStatus.value) f.company_approval_status = companyStatus.value;
+  if (isDateRangeValid.value) {
+    if (startDate.value) f.start_date = startDate.value;
+    if (endDate.value) f.end_date = endDate.value;
+  }
+  return f;
+});
+
+const { data, isLoading } = useStudentLeavesQuery(queryFilters);
+const { mutate: deleteLeave, isPending: isDeleting } = useDeleteStudentLeaveMutation();
+
+const canReadPlacementOptions = computed(() => authStore.hasPermission('placements:read'));
+const { data: placementOptions } = usePlacementFilterOptionsQuery(canReadPlacementOptions);
+const academicYears = computed(() => placementOptions.value?.data?.academic_years ?? []);
+const periods = computed(() => placementOptions.value?.data?.internship_periods ?? []);
+
+const hasActiveFilters = computed(() =>
+  search.value.trim() !== '' ||
+  academicYearId.value !== undefined ||
+  periodId.value !== undefined ||
+  schoolStatus.value !== undefined ||
+  companyStatus.value !== undefined ||
+  startDate.value !== '' ||
+  endDate.value !== ''
+);
+
+const resetPage = () => {
+  pageIndex.value = 1;
+};
+
+watch(debouncedSearch, resetPage);
+
+const handleResetFilters = () => {
+  search.value = '';
+  academicYearId.value = undefined;
+  periodId.value = undefined;
+  schoolStatus.value = undefined;
+  companyStatus.value = undefined;
+  startDate.value = '';
+  endDate.value = '';
+  pageIndex.value = 1;
+};
+
+const handlePerPageChange = (value: number) => {
+  perPage.value = value;
+  pageIndex.value = 1;
+};
+
+const showVerifyDialog = ref(false);
+const selectedLeave = ref<Leave | null>(null);
+
+const openDetail = (leave: Leave) => {
+  router.push({ name: 'student.leaves.detail', params: { id: leave.id } });
+};
+
+const openVerify = (leave: Leave) => {
+  selectedLeave.value = leave;
+  showVerifyDialog.value = true;
+};
+
+const handleDelete = async (leave: Leave) => {
+  const confirmed = await confirmDialog({
+    title: 'Batalkan Pengajuan Izin',
+    message: `Batalkan pengajuan ${LEAVE_TYPE_LABELS[leave.leave_type]} (${formatLeavePeriod(leave)})? Tindakan ini tidak dapat dibatalkan.`
+  });
+  if (confirmed) deleteLeave(leave.id);
+};
+
+const columns = computed<ColumnDef<Leave>[]>(() => [
+  {
+    id: 'no',
+    header: () => h('div', { class: 'text-center' }, 'No'),
+    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
+  },
+  ...(isStudent.value ? [] : [{
+    id: 'student',
+    header: 'Siswa',
+    cell: ({ row }: { row: { original: Leave } }) => h('div', { class: 'flex flex-col' }, [
+      h('span', { class: 'font-bold text-navy-internity' }, row.original.internship_placement?.student?.full_name || '-'),
+      h('span', { class: 'text-xs text-slate-500' }, row.original.internship_placement?.student?.class?.name || row.original.internship_placement?.student?.student_number || '-'),
+    ]),
+  } satisfies ColumnDef<Leave>]),
+  {
+    id: 'leave_type',
+    header: 'Jenis & Waktu',
+    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
+      h(Badge, { variant: 'navyOutline', class: 'self-start' }, () => LEAVE_TYPE_LABELS[row.original.leave_type]),
+      h('span', { class: 'mt-1 text-xs text-slate-600' }, formatLeavePeriod(row.original)),
+    ]),
+  },
+  {
+    id: 'reason',
+    header: 'Alasan',
+    cell: ({ row }) => h('div', { class: 'flex items-start gap-1 max-w-xs' }, [
+      h('p', { class: 'text-sm text-slate-600 line-clamp-2' }, row.original.reason || '-'),
+      row.original.attachment ? h(Paperclip, { class: 'w-3.5 h-3.5 shrink-0 text-slate-400 mt-0.5' }) : null,
+    ]),
+  },
+  {
+    id: 'school_status',
+    header: 'Sekolah',
+    cell: ({ row }) => h(Badge, { variant: getLeaveStatusVariant(row.original.school_approval_status) },
+      () => LEAVE_APPROVAL_STATUS_LABELS[row.original.school_approval_status]),
+  },
+  {
+    id: 'company_status',
+    header: 'Perusahaan',
+    cell: ({ row }) => needsCompanyApproval(row.original)
+      ? h(Badge, { variant: getLeaveStatusVariant(row.original.company_approval_status) },
+        () => LEAVE_APPROVAL_STATUS_LABELS[row.original.company_approval_status])
+      : h('span', { class: 'text-sm text-slate-400' }, '-'),
+  },
+  {
+    id: 'actions',
+    header: 'Aksi',
+    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
+      h(Button, { variant: 'outline', size: 'icon', title: 'Lihat Detail', onClick: () => openDetail(row.original) },
+        () => h(Eye, { class: 'w-4 h-4 text-teal-600' })),
+      canVerify.value && h(Button, { variant: 'outline', size: 'icon', title: 'Verifikasi', onClick: () => openVerify(row.original) },
+        () => h(ShieldCheck, { class: 'w-4 h-4 text-navy-internity' })),
+      canUpdate.value && isLeaveEditable(row.original) && h(Button, {
+        variant: 'outline', size: 'icon', title: 'Edit',
+        onClick: () => router.push({ name: 'student.leaves.edit', params: { id: row.original.id } })
+      }, () => h(Edit, { class: 'w-4 h-4' })),
+      canDelete.value && isLeaveEditable(row.original) && h(Button, {
+        variant: 'destructive', size: 'icon', title: 'Batalkan', disabled: isDeleting.value,
+        onClick: () => handleDelete(row.original)
+      }, () => h(Trash2, { class: 'w-4 h-4' })),
+    ]),
+  },
+]);
+</script>
+
+<template>
+  <div class="space-y-6">
+    <PageHeader
+      title="Izin & Cuti"
+      :subtitle="isStudent ? 'Ajukan izin atau cuti dan pantau persetujuan pembimbing.' : 'Tinjau dan setujui pengajuan izin siswa PKL.'"
+      :icon="CalendarOff"
+    >
+      <template #action>
+        <Button v-if="canCreate && isStudent" variant="navy" @click="router.push({ name: 'student.leaves.create' })">
+          <Plus class="w-4 h-4" /> Ajukan Izin
+        </Button>
+      </template>
+    </PageHeader>
+
+    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+      <AcademicPeriodFilter
+        v-if="academicYears.length || periods.length"
+        :academic-years="academicYears"
+        :periods="periods"
+        v-model:academic-year-id="academicYearId"
+        v-model:period-id="periodId"
+        @update:period-id="resetPage"
+      />
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+        <div class="w-full md:col-span-2">
+          <Input v-model="search" placeholder="Cari alasan atau nama siswa..." class="w-full" />
+        </div>
+
+        <Select
+          :model-value="schoolStatus ?? 'all'"
+          @update:model-value="(v) => { schoolStatus = v === 'all' ? undefined : (v as LeaveApprovalStatus); resetPage(); }"
+        >
+          <SelectTrigger class="w-full"><SelectValue placeholder="Persetujuan Sekolah" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Semua Persetujuan Sekolah</SelectItem>
+            <SelectItem v-for="st in LEAVE_APPROVAL_STATUS_OPTIONS" :key="st" :value="st">{{ LEAVE_APPROVAL_STATUS_LABELS[st] }}</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Select
+          :model-value="companyStatus ?? 'all'"
+          @update:model-value="(v) => { companyStatus = v === 'all' ? undefined : (v as LeaveApprovalStatus); resetPage(); }"
+        >
+          <SelectTrigger class="w-full"><SelectValue placeholder="Persetujuan Perusahaan" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Semua Persetujuan Perusahaan</SelectItem>
+            <SelectItem v-for="st in LEAVE_APPROVAL_STATUS_OPTIONS" :key="st" :value="st">{{ LEAVE_APPROVAL_STATUS_LABELS[st] }}</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <div class="w-full">
+          <label class="text-xs font-medium text-slate-600" for="leave-start-date">Tanggal Mulai</label>
+          <Input id="leave-start-date" v-model="startDate" type="date" class="w-full" @update:model-value="resetPage" />
+        </div>
+        <div class="w-full">
+          <label class="text-xs font-medium text-slate-600" for="leave-end-date">Tanggal Akhir</label>
+          <Input id="leave-end-date" v-model="endDate" type="date" :min="startDate || undefined" class="w-full" @update:model-value="resetPage" />
+          <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
+        </div>
+      </div>
+    </FilterContainer>
+
+    <BaseTable
+      :columns="columns"
+      :data="data?.data?.data || []"
+      :is-loading="isLoading"
+      :page-index="pageIndex"
+      :page-count="data?.data?.meta?.last_page || 1"
+      :total-data="data?.data?.meta?.total"
+      :per-page="perPage"
+      :can-previous-page="pageIndex > 1"
+      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+      @update:page-index="(val: number) => pageIndex = val"
+      @update:per-page="handlePerPageChange"
+    />
+
+    <VerifyLeaveDialog v-if="canVerify" v-model:open="showVerifyDialog" :leave="selectedLeave" />
+  </div>
+</template>

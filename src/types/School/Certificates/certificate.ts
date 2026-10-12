@@ -1,0 +1,73 @@
+export type CertificateStatus = 'Draft' | 'Active' | 'Revoked';
+
+export const CERTIFICATE_STATUS_OPTIONS: CertificateStatus[] = ['Draft', 'Active', 'Revoked'];
+
+export const CERTIFICATE_STATUS_LABELS: Record<CertificateStatus, string> = {
+  Draft: 'Draf (Belum Ditandatangani)',
+  Active: 'Aktif (Sudah Ditandatangani)',
+  Revoked: 'Dicabut',
+};
+
+export interface CertificateFile {
+  id: number | null;
+  file_path: string | null;
+  file_name: string | null;
+  file_size: number | null;
+}
+
+export interface CertificateSignature {
+  id: number;
+  signer_name: string | null;
+  signer_nip: string | null;
+  provider: string;
+  signature_hash: string;
+  signed_at: string | null;
+  status: string;
+}
+
+// Placement mentah (model Eloquent) yang dimuat pada index sertifikat
+export interface CertificatePlacement {
+  id: number;
+  placement_type: string;
+  internship_period_id: number;
+  student: {
+    id: number;
+    student_number: string | null;
+    user: { id: number; full_name: string | null } | null;
+    class: {
+      id: number;
+      name: string;
+      major: { id: number; name: string } | null;
+    } | null;
+  } | null;
+  company: { id: number; name: string } | null;
+  company_branch: { id: number; name: string } | null;
+}
+
+export interface Certificate {
+  id: number;
+  internship_placement_id: number;
+  student_name: string | null;
+  internship_placement?: CertificatePlacement;
+  type: string;
+  certificate_number: string | null;
+  issue_date: string | null;
+  final_score: number | null;
+  predicate: string | null;
+  file: CertificateFile | null;
+  status: CertificateStatus;
+  digital_signatures?: CertificateSignature[];
+}
+
+export interface CertificateFilters {
+  page?: number;
+  per_page?: number;
+  search?: string;
+  status?: string;
+  internship_period_id?: number;
+  internship_placement_id?: number;
+}
+
+export interface GenerateCertificatePayload {
+  internship_placement_id: number;
+}

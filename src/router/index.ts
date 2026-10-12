@@ -1,0 +1,989 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  scrollBehavior(to, _from, savedPosition) {
+    if (to.hash) {
+      return { el: to.hash, behavior: 'smooth' }
+    }
+    return savedPosition || { top: 0 }
+  },
+  routes: [
+    {
+      path: '/',
+      name: 'landing',
+      component: () => import('@/views/LandingPage/LandingView.vue'),
+        meta: { requiresGuest: false }
+      },
+      {
+        path: '/legal/:type',
+        name: 'legal.public',
+        component: () => import('@/views/LandingPage/LegalView.vue'),
+        meta: { requiresGuest: false }
+      },
+      {
+        path: '/changelog',
+        name: 'changelog.public',
+        component: () => import('@/views/LandingPage/ChangelogView.vue'),
+        meta: { requiresGuest: false }
+      },
+      {
+      path: '/pair/:code?',
+      name: 'pairing.claim',
+      component: () => import('@/views/Pairing/ClaimView.vue'),
+      meta: { requiresGuest: false }
+    },
+    {
+      path: '/login',
+      name: 'login',
+      component: () => import('@/views/Auth/LoginView.vue'),
+      meta: { requiresGuest: true }
+    },
+    {
+      path: '/forgot-password',
+      name: 'forgot-password',
+      component: () => import('@/views/Auth/ForgotPasswordView.vue'),
+      meta: { requiresGuest: true }
+    },
+    {
+      path: '/reset-password',
+      name: 'reset-password',
+      component: () => import('@/views/Auth/ResetPasswordView.vue'),
+      meta: { requiresGuest: true }
+    },
+    {
+      // Tautan di email undangan perusahaan (FRONTEND_COMPANY_ACTIVATION_URL): /auth/activate-company?token={token}
+      path: '/auth/activate-company',
+      name: 'activate-company',
+      component: () => import('@/views/Auth/ActivateCompanyView.vue'),
+      meta: { requiresGuest: false }
+    },
+    {
+      path: '/dashboard',
+      component: () => import('@/components/layout/DashboardLayout.vue'),
+      meta: { requiresAuth: true },
+      children: [
+        {
+          path: '',
+          name: 'dashboard',
+          component: () => import('@/views/Dashboard/IndexView.vue')
+        },
+        {
+          path: 'announcements',
+          name: 'announcements.public',
+          component: () => import('@/views/Dashboard/School/Announcements/IndexViewRead.vue'),
+          meta: { permission: 'announcements:read' }
+        },
+        {
+          path: 'school/imports',
+          name: 'school.imports',
+          component: () => import('@/views/Dashboard/School/Imports/IndexView.vue'),
+          meta: { permission: ['students:read', 'companies:read'] }
+        },
+        {
+          path: 'school/profile',
+          name: 'school.profile',
+          component: () => import('@/views/Dashboard/School/Profile/IndexView.vue'),
+          meta: { permission: 'school-profile:read' }
+        },
+        {
+          path: 'school/academic-config',
+          name: 'school.academic-config',
+          component: () => import('@/views/Dashboard/School/Academic/IndexView.vue'),
+          meta: { permission: 'academic-years:read' }
+        },
+        {
+          path: 'school/classes-config',
+          name: 'school.classes-config',
+          component: () => import('@/views/Dashboard/School/ClassesConfig/IndexView.vue'),
+          meta: { permission: 'classes:read' }
+        },
+        {
+          path: 'school/categories',
+          name: 'school.categories',
+          component: () => import('@/views/Dashboard/School/Categories/IndexView.vue'),
+          meta: { permission: 'categories:read' }
+        },
+        {
+          path: 'school/categories/map-majors',
+          name: 'school.categories.map-majors',
+          component: () => import('@/views/Dashboard/School/Categories/MapMajorsView.vue'),
+          meta: { permission: 'categories:update' }
+        },
+        {
+          path: 'school/categories/map-companies',
+          name: 'school.categories.map-companies',
+          component: () => import('@/views/Dashboard/School/Categories/MapCompaniesView.vue'),
+          meta: { permission: 'categories:update' }
+        },
+        {
+          path: 'school/companies',
+          name: 'school.companies',
+          component: () => import('@/views/Dashboard/School/Companies/IndexView.vue'),
+          meta: { permission: 'companies:read' }
+        },
+        {
+          path: 'school/companies/create',
+          name: 'school.companies.create',
+          component: () => import('@/views/Dashboard/School/Companies/CreateView.vue'),
+          meta: { permission: 'companies:create' }
+        },
+        {
+          path: 'school/companies/:id/edit',
+          name: 'school.companies.edit',
+          component: () => import('@/views/Dashboard/School/Companies/EditView.vue'),
+          meta: { permission: 'companies:update' }
+        },
+
+        {
+          path: 'school/companies/connect',
+          name: 'school.companies.connect',
+          component: () => import('@/views/Dashboard/School/Companies/ConnectPartnerView.vue'),
+          // ConnectCompanyPartnerRequest: companies:create ATAU companies:update
+          meta: { permission: ['companies:create', 'companies:update'] }
+        },
+        {
+          path: 'school/companies/invitations',
+          name: 'school.companies.invitations',
+          component: () => import('@/views/Dashboard/School/CompanyInvitations/IndexView.vue'),
+          meta: { permission: 'companies:read' }
+        },
+        {
+          path: 'school/companies/:id',
+          name: 'school.companies.detail',
+          component: () => import('@/views/Dashboard/School/Companies/DetailView.vue'),
+          meta: { permission: 'companies:read' }
+        },
+        {
+          path: 'school/announcements',
+          name: 'school.announcements',
+          component: () => import('@/views/Dashboard/School/Announcements/IndexView.vue'),
+          // Halaman kelola: tombol tambah/ubah/hapus masing-masing dicek sendiri
+          meta: { permission: ['announcements:create', 'announcements:update', 'announcements:delete'] }
+        },
+        {
+          path: 'school/announcements/create',
+          name: 'school.announcements.create',
+          component: () => import('@/views/Dashboard/School/Announcements/CreateView.vue'),
+          meta: { permission: 'announcements:create' }
+        },
+                {
+          path: 'school/students',
+          name: 'school.students',
+          component: () => import('@/views/Dashboard/School/Students/IndexView.vue'),
+          meta: { permission: 'students:read' }
+        },
+        {
+          path: 'school/students/create',
+          name: 'school.students.create',
+          component: () => import('@/views/Dashboard/School/Students/CreateView.vue'),
+          meta: { permission: 'students:create' }
+        },
+        {
+          path: 'school/students/:id/edit',
+          name: 'school.students.edit',
+          component: () => import('@/views/Dashboard/School/Students/EditView.vue'),
+          meta: { permission: 'students:update' }
+        },
+        {
+          path: 'school/students/:id',
+          name: 'school.students.detail',
+          component: () => import('@/views/Dashboard/School/Students/DetailView.vue'),
+          meta: { permission: 'students:read' }
+        },
+        {
+          path: 'school/guardians',
+          name: 'school.guardians',
+          component: () => import('@/views/Dashboard/School/Guardians/IndexView.vue'),
+          meta: { permission: 'guardians:read' }
+        },
+        {
+          path: 'school/guardians/create',
+          name: 'school.guardians.create',
+          component: () => import('@/views/Dashboard/School/Guardians/CreateView.vue'),
+          meta: { permission: 'guardians:create' }
+        },
+        {
+          path: 'school/guardians/pairing',
+          name: 'school.guardians.pairing',
+          component: () => import('@/views/Dashboard/School/Guardians/PairingStatusView.vue'),
+          meta: { permission: 'guardians:read' }
+        },
+        {
+          path: 'school/guardians/:id',
+          name: 'school.guardians.detail',
+          component: () => import('@/views/Dashboard/School/Guardians/DetailView.vue'),
+          meta: { permission: 'guardians:read' }
+        },
+        {
+          path: 'school/guardians/:id/edit',
+          name: 'school.guardians.edit',
+          component: () => import('@/views/Dashboard/School/Guardians/EditView.vue'),
+          meta: { permission: 'guardians:update' }
+        },
+        {
+          path: 'school/grade-rules',
+          name: 'school.grade-rules',
+          component: () => import('@/views/Dashboard/School/GradeRules/IndexView.vue'),
+          meta: { permission: 'grade-rules:read' }
+        },
+        {
+          path: 'school/grade-rules/create',
+          name: 'school.grade-rules.create',
+          component: () => import('@/views/Dashboard/School/GradeRules/CreateView.vue'),
+          meta: { permission: 'grade-rules:create' }
+        },
+        {
+          path: 'school/grade-rules/:id/edit',
+          name: 'school.grade-rules.edit',
+          component: () => import('@/views/Dashboard/School/GradeRules/EditView.vue'),
+          meta: { permission: 'grade-rules:update' }
+        },
+        {
+          path: 'school/assessment-templates',
+          name: 'school.assessment-templates',
+          component: () => import('@/views/Dashboard/School/AssessmentTemplates/IndexView.vue'),
+          meta: { permission: 'school-assessment-templates:read' }
+        },
+        {
+          path: 'school/assessment-templates/create',
+          name: 'school.assessment-templates.create',
+          component: () => import('@/views/Dashboard/School/AssessmentTemplates/CreateView.vue'),
+          meta: { permission: 'school-assessment-templates:create' }
+        },
+        {
+          path: 'school/assessment-templates/:id/edit',
+          name: 'school.assessment-templates.edit',
+          component: () => import('@/views/Dashboard/School/AssessmentTemplates/EditView.vue'),
+          meta: { permission: 'school-assessment-templates:update' }
+        },
+        {
+          path: 'school/placements',
+          name: 'school.placements',
+          component: () => import('@/views/Dashboard/School/Placements/IndexView.vue'),
+          meta: { permission: 'placements:read' }
+        },
+        {
+          path: 'school/placements/create',
+          name: 'school.placements.create',
+          component: () => import('@/views/Dashboard/School/Placements/CreateView.vue'),
+          meta: { permission: 'placements:create' }
+        },
+        {
+          path: 'school/placements/finalize',
+          name: 'school.placements.finalize',
+          component: () => import('@/views/Dashboard/School/Placements/FinalizeView.vue'),
+          meta: { permission: ['alumni-archive:update', 'alumni-archive:approve', 'placements:update'] }
+        },
+        {
+          path: 'school/placements/:id/edit',
+          name: 'school.placements.edit',
+          component: () => import('@/views/Dashboard/School/Placements/EditView.vue'),
+          meta: { permission: 'placements:update' }
+        },
+        {
+          path: 'school/supervisors',
+          name: 'school.supervisors',
+          component: () => import('@/views/Dashboard/School/Supervisors/IndexView.vue'),
+          meta: { permission: 'school-users:read' }
+        },
+        {
+          path: 'school/supervisors/create',
+          name: 'school.supervisors.create',
+          component: () => import('@/views/Dashboard/School/Supervisors/CreateView.vue'),
+          meta: { permission: 'school-users:create' }
+        },
+        {
+          path: 'school/supervisors/:id/edit',
+          name: 'school.supervisors.edit',
+          component: () => import('@/views/Dashboard/School/Supervisors/EditView.vue'),
+          meta: { permission: 'school-users:update' }
+        },
+        {
+          path: 'school/follow-ups',
+          name: 'school.follow-ups',
+          component: () => import('@/views/Dashboard/School/FollowUps/IndexView.vue'),
+          meta: { permission: 'follow-ups:read' }
+        },
+        {
+          path: 'school/follow-ups/create',
+          name: 'school.follow-ups.create',
+          component: () => import('@/views/Dashboard/School/FollowUps/CreateView.vue'),
+          meta: { permission: 'follow-ups:create' }
+        },
+        {
+          path: 'school/follow-ups/:id/edit',
+          name: 'school.follow-ups.edit',
+          component: () => import('@/views/Dashboard/School/FollowUps/EditView.vue'),
+          meta: { permission: 'follow-ups:update' }
+        },
+        {
+          path: 'school/assessments',
+          name: 'school.assessments',
+          component: () => import('@/views/Dashboard/School/Assessments/IndexView.vue'),
+          meta: { permission: 'sidang-assessments:read' }
+        },
+        {
+          path: 'school/assessments/create',
+          name: 'school.assessments.create',
+          component: () => import('@/views/Dashboard/School/Assessments/CreateView.vue'),
+          meta: { permission: 'sidang-assessments:create' }
+        },
+        {
+          path: 'school/assessments/:id/edit',
+          name: 'school.assessments.edit',
+          component: () => import('@/views/Dashboard/School/Assessments/EditView.vue'),
+          meta: { permission: 'sidang-assessments:update' }
+        },
+        {
+          path: 'school/feedbacks',
+          name: 'school.feedbacks',
+          component: () => import('@/views/Dashboard/School/Feedbacks/IndexView.vue'),
+          meta: { permission: 'feedbacks:read' }
+        },
+        {
+          path: 'school/feedbacks/create',
+          name: 'school.feedbacks.create',
+          component: () => import('@/views/Dashboard/School/Feedbacks/CreateView.vue'),
+          meta: { permission: 'feedbacks:create' }
+        },
+        {
+          path: 'school/feedbacks/fill',
+          name: 'school.feedbacks.fill',
+          component: () => import('@/views/Dashboard/School/Feedbacks/Fill/IndexView.vue'),
+          meta: { permission: 'feedbacks:read' }
+        },
+        {
+          path: 'school/feedbacks/fill/:id',
+          name: 'school.feedbacks.fill.form',
+          component: () => import('@/views/Dashboard/School/Feedbacks/Fill/FillView.vue'),
+          meta: { permission: 'feedbacks:read' }
+        },
+        {
+          path: 'school/feedbacks/:id',
+          name: 'school.feedbacks.detail',
+          component: () => import('@/views/Dashboard/School/Feedbacks/DetailView.vue'),
+          meta: { permission: 'feedbacks:read' }
+        },
+        {
+          path: 'school/feedbacks/:id/edit',
+          name: 'school.feedbacks.edit',
+          component: () => import('@/views/Dashboard/School/Feedbacks/EditView.vue'),
+          // UpdateFeedbackRequest::authorize() di backend memakai feedbacks:create
+          meta: { permission: 'feedbacks:create' }
+        },
+        {
+          path: 'school/feedbacks/:id/responses/:responseId',
+          name: 'school.feedbacks.responses.detail',
+          component: () => import('@/views/Dashboard/School/Feedbacks/ResponseDetailView.vue'),
+          meta: { permission: 'feedbacks:read' }
+        },
+        {
+          path: 'school/certificates',
+          name: 'school.certificates',
+          component: () => import('@/views/Dashboard/School/Certificates/IndexView.vue'),
+          meta: { permission: 'certificates:read' }
+        },
+        {
+          path: 'school/reports/attendances',
+          name: 'school.reports.attendances',
+          component: () => import('@/views/Dashboard/School/Reports/Attendances/IndexView.vue'),
+          meta: { permission: 'rekap-attendances:read' }
+        },
+        {
+          path: 'school/reports/daily-reports',
+          name: 'school.reports.daily-reports',
+          component: () => import('@/views/Dashboard/School/Reports/DailyReports/IndexView.vue'),
+          meta: { permission: 'rekap-daily-reports:read' }
+        },
+        {
+          path: 'school/reports/assessments',
+          name: 'school.reports.assessments',
+          component: () => import('@/views/Dashboard/School/Reports/Assessments/IndexView.vue'),
+          meta: { permission: 'sidang-assessments:read' }
+        },
+        {
+          path: 'company/branches',
+          name: 'company.branches',
+          component: () => import('@/views/Dashboard/Company/Branches/IndexView.vue'),
+          meta: { permission: 'company-branches:read' }
+        },
+        {
+          path: 'company/branches/create',
+          name: 'company.branches.create',
+          component: () => import('@/views/Dashboard/Company/Branches/CreateView.vue'),
+          meta: { permission: 'company-branches:create' }
+        },
+        {
+          path: 'company/branches/:id/edit',
+          name: 'company.branches.edit',
+          component: () => import('@/views/Dashboard/Company/Branches/EditView.vue'),
+          meta: { permission: 'company-branches:update' }
+        },
+        {
+          path: 'company/geofences',
+          name: 'company.geofences',
+          component: () => import('@/views/Dashboard/Company/Geofences/IndexView.vue'),
+          meta: { permission: 'geofences:read' }
+        },
+        {
+          path: 'company/geofences/create',
+          name: 'company.geofences.create',
+          component: () => import('@/views/Dashboard/Company/Geofences/CreateView.vue'),
+          meta: { permission: 'geofences:create' }
+        },
+        {
+          path: 'company/geofences/:id/edit',
+          name: 'company.geofences.edit',
+          component: () => import('@/views/Dashboard/Company/Geofences/EditView.vue'),
+          meta: { permission: 'geofences:update' }
+        },
+        {
+          path: 'company/work-schedules',
+          name: 'company.work-schedules',
+          component: () => import('@/views/Dashboard/Company/WorkSchedules/IndexView.vue'),
+          meta: { permission: 'work-schedules:read' }
+        },
+        {
+          path: 'company/work-schedules/create',
+          name: 'company.work-schedules.create',
+          component: () => import('@/views/Dashboard/Company/WorkSchedules/CreateView.vue'),
+          meta: { permission: 'work-schedules:create' }
+        },
+        {
+          path: 'company/work-schedules/:id/edit',
+          name: 'company.work-schedules.edit',
+          component: () => import('@/views/Dashboard/Company/WorkSchedules/EditView.vue'),
+          meta: { permission: 'work-schedules:update' }
+        },
+        {
+          path: 'company/calendar-overrides',
+          name: 'company.calendar-overrides',
+          component: () => import('@/views/Dashboard/Company/CalendarOverrides/IndexView.vue'),
+          meta: { permission: 'schedules-override:read' }
+        },
+        {
+          path: 'company/calendar-overrides/create',
+          name: 'company.calendar-overrides.create',
+          component: () => import('@/views/Dashboard/Company/CalendarOverrides/CreateView.vue'),
+          meta: { permission: 'schedules-override:create' }
+        },
+        {
+          path: 'company/calendar-overrides/:id/edit',
+          name: 'company.calendar-overrides.edit',
+          component: () => import('@/views/Dashboard/Company/CalendarOverrides/EditView.vue'),
+          meta: { permission: 'schedules-override:update' }
+        },
+        {
+          path: 'company/student-schedules',
+          name: 'company.student-schedules',
+          component: () => import('@/views/Dashboard/Company/StudentSchedules/IndexView.vue'),
+          meta: { permission: 'schedules-override:read' }
+        },
+        {
+          path: 'company/student-schedules/:placementId/override',
+          name: 'company.student-schedules.override',
+          component: () => import('@/views/Dashboard/Company/StudentSchedules/OverrideView.vue'),
+          meta: { permission: 'schedules-override:create' }
+        },
+        {
+          path: 'company/allocations',
+          name: 'company.allocations',
+          component: () => import('@/views/Dashboard/Company/Allocations/IndexView.vue'),
+          meta: { permission: 'mentor-allocations:read' }
+        },
+        {
+          path: 'company/allocations/:id/edit',
+          name: 'company.allocations.edit',
+          component: () => import('@/views/Dashboard/Company/Allocations/UpdateView.vue'),
+          meta: { permission: 'mentor-allocations:update' }
+        },
+        {
+          path: 'company/assessment-templates',
+          name: 'company.assessment-templates',
+          component: () => import('@/views/Dashboard/Company/AssessmentTemplates/IndexView.vue'),
+          meta: { permission: 'company-assessment-templates:read' }
+        },
+        {
+          path: 'company/assessment-templates/create',
+          name: 'company.assessment-templates.create',
+          component: () => import('@/views/Dashboard/Company/AssessmentTemplates/CreateView.vue'),
+          meta: { permission: 'company-assessment-templates:create' }
+        },
+        {
+          path: 'company/assessment-templates/:id/edit',
+          name: 'company.assessment-templates.edit',
+          component: () => import('@/views/Dashboard/Company/AssessmentTemplates/EditView.vue'),
+          meta: { permission: 'company-assessment-templates:update' }
+        },
+        {
+          path: 'company/assessments',
+          name: 'company.assessments',
+          component: () => import('@/views/Dashboard/Company/Assessments/IndexView.vue'),
+          meta: { permission: 'industry-assessments:read' }
+        },
+        {
+          path: 'company/assessments/create',
+          name: 'company.assessments.create',
+          component: () => import('@/views/Dashboard/Company/Assessments/CreateView.vue'),
+          meta: { permission: 'industry-assessments:create' }
+        },
+        {
+          path: 'company/assessments/:id/edit',
+          name: 'company.assessments.edit',
+          component: () => import('@/views/Dashboard/Company/Assessments/UpdateView.vue'),
+          // Tidak ada route update di backend: store adalah updateOrCreate per penempatan
+          meta: { permission: 'industry-assessments:create' }
+        },
+        {
+          path: 'company/assessments/:id',
+          name: 'company.assessments.detail',
+          component: () => import('@/views/Dashboard/Company/Assessments/DetailView.vue'),
+          meta: { permission: 'industry-assessments:read' }
+        },
+
+        // Company Questionnaires
+        {
+          path: 'company/questionnaires',
+          name: 'company.questionnaires',
+          component: () => import('@/views/Dashboard/Company/Questionnaires/IndexView.vue'),
+          meta: { permission: 'company-questionnaires:read' }
+        },
+        {
+          path: 'company/questionnaires/create',
+          name: 'company.questionnaires.create',
+          component: () => import('@/views/Dashboard/Company/Questionnaires/CreateView.vue'),
+          meta: { permission: 'company-questionnaires:create' }
+        },
+        {
+          path: 'company/questionnaires/:id/edit',
+          name: 'company.questionnaires.edit',
+          component: () => import('@/views/Dashboard/Company/Questionnaires/EditView.vue'),
+          meta: { permission: 'company-questionnaires:update' }
+        },
+
+        // Company Feedback Responses (Isi Survei)
+        {
+          path: 'company/feedback-responses',
+          name: 'company.feedback-responses',
+          component: () => import('@/views/Dashboard/Company/FeedbackResponses/IndexView.vue'),
+          meta: { permission: 'feedbacks:read' }
+        },
+        {
+          path: 'company/feedback-responses/:id/fill',
+          name: 'company.feedback-responses.fill',
+          component: () => import('@/views/Dashboard/Company/FeedbackResponses/FillView.vue'),
+          meta: { permission: 'feedbacks:read' }
+        },
+
+        // Aktivitas PKL (modul student/*): dipakai siswa untuk mengisi dan pembimbing untuk memverifikasi
+        {
+          path: 'student/schedules',
+          name: 'student.schedules',
+          component: () => import('@/views/Dashboard/Student/Schedules/IndexView.vue'),
+          meta: { permission: 'schedules-override:read' }
+        },
+        {
+          path: 'student/daily-reports',
+          name: 'student.daily-reports',
+          component: () => import('@/views/Dashboard/Student/DailyReports/IndexView.vue'),
+          meta: { permission: 'daily-reports:read' }
+        },
+        {
+          path: 'student/daily-reports/create',
+          name: 'student.daily-reports.create',
+          component: () => import('@/views/Dashboard/Student/DailyReports/CreateView.vue'),
+          meta: { permission: 'daily-reports:create' }
+        },
+        {
+          path: 'student/daily-reports/:id(\\d+)',
+          name: 'student.daily-reports.detail',
+          component: () => import('@/views/Dashboard/Student/DailyReports/DetailView.vue'),
+          meta: { permission: 'daily-reports:read' }
+        },
+        {
+          path: 'student/daily-reports/:id/edit',
+          name: 'student.daily-reports.edit',
+          component: () => import('@/views/Dashboard/Student/DailyReports/EditView.vue'),
+          meta: { permission: 'daily-reports:update' }
+        },
+        {
+          path: 'student/leaves',
+          name: 'student.leaves',
+          component: () => import('@/views/Dashboard/Student/Leaves/IndexView.vue'),
+          meta: { permission: 'leaves:read' }
+        },
+        {
+          path: 'student/leaves/create',
+          name: 'student.leaves.create',
+          component: () => import('@/views/Dashboard/Student/Leaves/CreateView.vue'),
+          meta: { permission: 'leaves:create' }
+        },
+        {
+          path: 'student/leaves/:id(\\d+)',
+          name: 'student.leaves.detail',
+          component: () => import('@/views/Dashboard/Student/Leaves/DetailView.vue'),
+          meta: { permission: 'leaves:read' }
+        },
+        {
+          path: 'student/leaves/:id/edit',
+          name: 'student.leaves.edit',
+          component: () => import('@/views/Dashboard/Student/Leaves/EditView.vue'),
+          meta: { permission: 'leaves:update' }
+        },
+        {
+          path: 'student/weekly-approvals',
+          name: 'student.weekly-approvals',
+          component: () => import('@/views/Dashboard/Student/WeeklyApprovals/IndexView.vue'),
+          meta: { permission: 'weekly-approvals:read' }
+        },
+        {
+          path: 'student/weekly-approvals/:id',
+          name: 'student.weekly-approvals.detail',
+          component: () => import('@/views/Dashboard/Student/WeeklyApprovals/DetailView.vue'),
+          meta: { permission: 'weekly-approvals:read' }
+        },
+
+        {
+          path: 'student/documentations',
+          name: 'student.documentations',
+          component: () => import('@/views/Dashboard/Student/Documentations/IndexView.vue'),
+          meta: { permission: 'documentations:read' }
+        },
+        {
+          path: 'student/documentations/create',
+          name: 'student.documentations.create',
+          component: () => import('@/views/Dashboard/Student/Documentations/CreateView.vue'),
+          meta: { permission: 'documentations:create' }
+        },
+        {
+          path: 'student/documentations/:id/edit',
+          name: 'student.documentations.edit',
+          component: () => import('@/views/Dashboard/Student/Documentations/EditView.vue'),
+          meta: { permission: 'documentations:update' }
+        },
+        {
+          path: 'student/feedbacks',
+          name: 'student.feedbacks',
+          component: () => import('@/views/Dashboard/Student/Feedbacks/IndexView.vue'),
+          meta: { permission: 'feedbacks:read' }
+        },
+        {
+          path: 'student/feedbacks/:id/fill',
+          name: 'student.feedbacks.fill',
+          component: () => import('@/views/Dashboard/Student/Feedbacks/FillView.vue'),
+          meta: { permission: 'feedbacks:read' }
+        },
+        {
+          path: 'student/questionnaires',
+          name: 'student.questionnaires',
+          component: () => import('@/views/Dashboard/Student/Questionnaires/IndexView.vue'),
+          meta: { permission: 'company-questionnaires:read' }
+        },
+        {
+          path: 'student/questionnaires/:id/fill',
+          name: 'student.questionnaires.fill',
+          component: () => import('@/views/Dashboard/Student/Questionnaires/FillView.vue'),
+          meta: { permission: 'company-questionnaires:read' }
+        },
+
+        {
+          path: 'student/attendances',
+          name: 'student.attendances',
+          component: () => import('@/views/Dashboard/Student/Attendances/IndexView.vue'),
+          meta: { permission: 'attendances:read' }
+        },
+        {
+          path: 'student/attendances/today',
+          name: 'student.attendances.today',
+          component: () => import('@/views/Dashboard/Student/Attendances/TodayView.vue'),
+          meta: { permission: 'attendances:create' }
+        },
+        {
+          path: 'student/attendances/camera',
+          name: 'student.attendances.camera',
+          component: () => import('@/views/Dashboard/Student/Attendances/CameraView.vue'),
+          meta: { permission: 'attendances:create' }
+        },
+        {
+          path: 'student/attendances/:id(\\d+)',
+          name: 'student.attendances.detail',
+          component: () => import('@/views/Dashboard/Student/Attendances/DetailView.vue'),
+          meta: { permission: 'attendances:read' }
+        },
+        {
+          path: 'student/certificates',
+          name: 'student.certificates',
+          component: () => import('@/views/Dashboard/Student/Certificates/IndexView.vue'),
+          meta: { permission: 'certificates:read' }
+        },
+        {
+          // BE hanya memeriksa profil wali (tanpa permission khusus); menu dibatasi role type Guardian
+          path: 'guardian/my-students',
+          name: 'guardian.my-students',
+          component: () => import('@/views/Dashboard/Guardian/MyStudentsView.vue')
+        },
+        {
+          // Backend hanya memeriksa profil siswa (tanpa permission khusus)
+          path: 'student/pairing',
+          name: 'student.pairing',
+          component: () => import('@/views/Dashboard/Student/Pairing/IndexView.vue')
+        },
+        {
+          path: 'student/alumni',
+          name: 'student.alumni',
+          component: () => import('@/views/Dashboard/Student/Alumni/IndexView.vue'),
+          meta: { permission: 'tracer-study:read' }
+        },
+
+        // Company Supervisors (Staf Perusahaan)
+        {
+          path: 'company/supervisors',
+          name: 'company.supervisors',
+          component: () => import('@/views/Dashboard/Company/Supervisors/IndexView.vue'),
+          meta: { permission: 'company-staffs:read' }
+        },
+        {
+          path: 'company/supervisors/create',
+          name: 'company.supervisors.create',
+          component: () => import('@/views/Dashboard/Company/Supervisors/CreateView.vue'),
+          meta: { permission: 'company-staffs:create' }
+        },
+        {
+          path: 'company/supervisors/:id/edit',
+          name: 'company.supervisors.edit',
+          component: () => import('@/views/Dashboard/Company/Supervisors/EditView.vue'),
+          meta: { permission: 'company-staffs:update' }
+        },
+
+        // Company Certificates (Sertifikat Industri)
+        {
+          path: 'company/certificates',
+          name: 'company.certificates',
+          component: () => import('@/views/Dashboard/Company/Certificates/IndexView.vue'),
+          meta: { permission: 'industry-certificates:read' }
+        },
+
+        // Company Reports
+        {
+          path: 'company/reports/attendances',
+          name: 'company.reports.attendances',
+          component: () => import('@/views/Dashboard/Company/Reports/Attendances/IndexView.vue'),
+          meta: { permission: 'rekap-attendances:read' }
+        },
+        {
+          path: 'company/reports/daily-reports',
+          name: 'company.reports.daily-reports',
+          component: () => import('@/views/Dashboard/Company/Reports/DailyReports/IndexView.vue'),
+          meta: { permission: 'rekap-daily-reports:read' }
+        },
+
+        {
+          path: 'school/tracer-study',
+          name: 'school.tracer-study',
+          component: () => import('@/views/Dashboard/School/TracerStudy/IndexView.vue'),
+          meta: { permission: 'tracer-study:read' }
+        },
+        {
+          path: 'school/announcements/:id/edit',
+          name: 'school.announcements.edit',
+          component: () => import('@/views/Dashboard/School/Announcements/EditView.vue'),
+          meta: { permission: 'announcements:update' }
+        },
+        {
+          path: 'system/file-trash',
+          name: 'system.file-trash.index',
+          component: () => import('@/views/Dashboard/System/FileTrash/IndexView.vue'),
+          meta: { permission: 'file-trash:read' }
+        },
+        {
+          path: 'system/security',
+          name: 'system.security',
+          component: () => import('@/views/Dashboard/System/Security/IndexView.vue'),
+          meta: { permission: 'audit-logs:read' }
+        },
+        {
+          path: 'system/users',
+          name: 'system.users.index',
+          component: () => import('@/views/Dashboard/System/Users/IndexView.vue'),
+          meta: { permission: ['school-users:read', 'rbac:read', 'companies:read'] }
+        },
+        {
+          path: 'system/users/create',
+          name: 'system.users.create',
+          component: () => import('@/views/Dashboard/System/Users/CreateView.vue'),
+          meta: { permission: ['school-users:create', 'rbac:create', 'companies:create'] }
+        },
+        {
+          path: 'system/users/:id/edit',
+          name: 'system.users.edit',
+          component: () => import('@/views/Dashboard/System/Users/EditView.vue'),
+          meta: { permission: ['school-users:update', 'companies:update', 'rbac:create'] }
+        },
+        {
+          path: 'system/roles',
+          name: 'system.roles.index',
+          component: () => import('@/views/Dashboard/System/Roles/IndexView.vue'),
+          meta: { permission: 'rbac:read' }
+        },
+        {
+          path: 'system/roles/create',
+          name: 'system.roles.create',
+          component: () => import('@/views/Dashboard/System/Roles/CreateView.vue'),
+          meta: { permission: 'rbac:create' }
+        },
+        {
+          path: 'system/roles/:id/permissions',
+          name: 'system.roles.permissions',
+          component: () => import('@/views/Dashboard/System/Roles/SyncPermissionsView.vue'),
+          meta: { permission: 'rbac:update' }
+        },
+        {
+          path: 'system/settings',
+          name: 'settings',
+          component: () => import('@/views/Dashboard/Settings/IndexView.vue')
+        },
+        {
+          path: 'app-feedbacks',
+          name: 'app-feedbacks.index',
+          component: () => import('@/views/Dashboard/AppFeedbacks/IndexView.vue'),
+        },
+        {
+          path: 'app-feedbacks/create',
+          name: 'app-feedbacks.create',
+          component: () => import('@/views/Dashboard/AppFeedbacks/CreateView.vue'),
+        },
+        {
+          path: 'app-feedbacks/:id',
+          name: 'app-feedbacks.detail',
+          component: () => import('@/views/Dashboard/AppFeedbacks/DetailView.vue'),
+        },
+        {
+          path: 'platform/app-feedbacks',
+          name: 'platform.app-feedbacks.index',
+          component: () => import('@/views/Dashboard/Platform/AppFeedbacks/IndexView.vue'),
+          meta: { permission: 'platform-app-feedbacks:read' }
+        },
+        {
+          path: 'platform/app-feedbacks/:id',
+          name: 'platform.app-feedbacks.detail',
+          component: () => import('@/views/Dashboard/Platform/AppFeedbacks/DetailView.vue'),
+          meta: { permission: 'platform-app-feedbacks:read' }
+        },
+        {
+          path: 'platform/announcements',
+          name: 'platform.announcements.index',
+          component: () => import('@/views/Dashboard/Platform/Announcements/IndexView.vue'),
+          meta: { permission: 'platform-announcements:read' }
+        },
+        {
+          path: 'platform/announcements/create',
+          name: 'platform.announcements.create',
+          component: () => import('@/views/Dashboard/Platform/Announcements/CreateView.vue'),
+          meta: { permission: 'platform-announcements:create' }
+        },
+        {
+          path: 'platform/announcements/:id/edit',
+          name: 'platform.announcements.edit',
+          component: () => import('@/views/Dashboard/Platform/Announcements/EditView.vue'),
+          meta: { permission: 'platform-announcements:update' }
+        },
+        {
+          path: 'platform/app-versions',
+          name: 'platform.app-versions',
+          component: () => import('@/views/Dashboard/Platform/AppVersions/IndexView.vue'),
+          meta: { permission: 'app-versions:read' }
+        },
+        {
+          path: 'platform/app-versions/create',
+          name: 'platform.app-versions.create',
+          component: () => import('@/views/Dashboard/Platform/AppVersions/CreateView.vue'),
+          meta: { permission: 'app-versions:create' }
+        },
+        {
+          path: 'platform/app-versions/:id/edit',
+          name: 'platform.app-versions.edit',
+          component: () => import('@/views/Dashboard/Platform/AppVersions/EditView.vue'),
+          meta: { permission: 'app-versions:update' }
+        },
+        {
+          path: 'platform/legal-documents',
+          name: 'platform.legal-documents.index',
+          component: () => import('@/views/Dashboard/Platform/LegalDocuments/IndexView.vue'),
+          meta: { permission: 'legal-documents:read' }
+        },
+        {
+          path: 'platform/legal-documents/create',
+          name: 'platform.legal-documents.create',
+          component: () => import('@/views/Dashboard/Platform/LegalDocuments/CreateView.vue'),
+          meta: { permission: 'legal-documents:create' }
+        },
+        {
+          path: 'system/notifications',
+          name: 'notifications',
+          component: () => import('@/views/Dashboard/Notifications/IndexView.vue')
+        },
+        {
+          path: ':pathMatch(.*)*',
+          name: 'coming-soon',
+          component: () => import('@/views/Dashboard/ComingSoonView.vue')
+        }
+      ]
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      redirect: '/dashboard'
+    }
+  ]
+})
+
+import { AuthService } from '@/services/Authentication/auth.service'
+
+router.beforeEach(async (to) => {
+  const authStore = useAuthStore()
+
+  // Satu-satunya tempat memuat profil saat halaman dibuka/dimuat ulang. 401 (token kedaluwarsa)
+  // ditangani interceptor axios: refresh sekali lalu ulangi, atau akhiri sesi.
+  if (authStore.isAuthenticated && !authStore.user) {
+    try {
+      const response = await AuthService.getProfile()
+      if (response?.data) {
+        authStore.user = response.data
+      }
+    } catch {
+      // Gagal non-401 (mis. jaringan): lanjut tanpa profil; pengecekan izin di bawah akan menolak akses
+    }
+  }
+
+  // Dibaca setelah profil dimuat karena sesi bisa berakhir selama pemuatan
+  const isAuthenticated = authStore.isAuthenticated
+
+  if (to.meta.requiresAuth && !isAuthenticated) {
+    return { name: 'login' }
+  } else if (to.meta.requiresGuest && isAuthenticated) {
+    return { name: 'dashboard' }
+  }
+
+  // Semua halaman /dashboard/school/* hanya untuk tipe peran School (dan Admin); Siswa, Orang Tua, dan Perusahaan
+  // tidak boleh masuk meski memegang permission terkait (mis. placements:read)
+  if (isAuthenticated && to.path.startsWith('/dashboard/school') && !authStore.canAccessSchoolArea) {
+    return { name: 'dashboard' }
+  }
+
+  // Halaman /dashboard/company/* hanya untuk Company, School, dan Admin
+  if (isAuthenticated && to.path.startsWith('/dashboard/company') && !authStore.canAccessCompanyArea) {
+    return { name: 'dashboard' }
+  }
+
+  if (to.meta.permission) {
+    const requiredPerms = Array.isArray(to.meta.permission) ? to.meta.permission : [to.meta.permission];
+    const hasAccess = requiredPerms.some(p => authStore.hasPermission(p as string));
+    if (!hasAccess) {
+      return { name: 'dashboard' }
+    }
+  }
+})
+
+export default router
+

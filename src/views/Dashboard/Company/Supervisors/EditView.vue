@@ -1,0 +1,47 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SupervisorForm, { type SupervisorFormPayload } from './_components/SupervisorForm.vue';
+import { useSupervisorDetailQuery } from '@/hooks/Company/Supervisors/supervisor.queries';
+import { useUpdateSupervisorMutation } from '@/hooks/Company/Supervisors/supervisor.mutations';
+import { UserCog, Loader2 } from 'lucide-vue-next';
+
+const route = useRoute();
+const router = useRouter();
+const supervisorId = computed(() => Number(route.params.id));
+
+const { data: detailData, isLoading } = useSupervisorDetailQuery(supervisorId);
+const { mutate: updateSupervisor, isPending } = useUpdateSupervisorMutation();
+
+const handleSubmit = (payload: SupervisorFormPayload) => {
+  updateSupervisor({ id: supervisorId.value, payload }, {
+    onSuccess: () => {
+      router.push({ name: 'company.supervisors' });
+    }
+  });
+};
+</script>
+
+<template>
+  <div class="space-y-6 w-full">
+    <SubpageHeader
+      title="Edit Staf Perusahaan"
+      subtitle="Perbarui data akun dan cabang yang dibimbing."
+      backUrl="/dashboard/company/supervisors"
+      :icon="UserCog"
+    />
+
+    <div v-if="isLoading || !detailData?.data" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
+      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    </div>
+
+    <SupervisorForm
+      v-else
+      :key="detailData.data.id"
+      :supervisor="detailData.data"
+      :is-pending="isPending"
+      @submit="handleSubmit"
+    />
+  </div>
+</template>

@@ -1,0 +1,216 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+import { useForm } from 'vee-validate'
+import { toTypedSchema } from '@vee-validate/zod'
+import * as z from 'zod'
+import { Loader2, Building2, MailCheck, CalendarClock, Users, TriangleAlert } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
+import { useVerifyCompanyInvitationQuery } from '@/hooks/Authentication/companyActivation.queries'
+import { useActivateCompanyMutation } from '@/hooks/Authentication/companyActivation.mutations'
+import type { ActivateCompanyPayload } from '@/types/Authentication/companyActivation'
+import type { AxiosError } from 'axios'
+import type { ApiErrorResponse } from '@/types/api'
+
+const route = useRoute()
+
+// Tautan email: /auth/activate-company?token={token}
+const token = computed(() => (typeof route.query.token === 'string' ? route.query.token : ''))
+
+const { data: invitationData, isLoading: isVerifying, isError, error } = useVerifyCompanyInvitationQuery(token)
+const invitation = computed(() => invitationData.value?.data)
+
+const verifyErrorMessage = computed(() => {
+  if (!token.value) return 'Token undangan tidak ditemukan pada tautan.'
+  return (error.value as AxiosError<ApiErrorResponse> | null)?.response?.data?.message || 'Undangan tidak dapat diverifikasi.'
+})
+
+// Mengikuti ActivateCompanyRequest
+const schema = toTypedSchema(z.object({
+  pic_name: z.string({ required_error: 'Nama penanggung jawab wajib diisi' }).trim().min(1, 'Nama penanggung jawab wajib diisi').max(100, 'Nama maksimal 100 karakter'),
+  position: z.string().max(100, 'Jabatan maksimal 100 karakter').optional(),
+  phone: z.string().max(30, 'Nomor telepon maksimal 30 karakter').optional(),
+  password: z.string({ required_error: 'Password wajib diisi' }).min(8, 'Password minimal 8 karakter'),
+  password_confirmation: z.string({ required_error: 'Konfirmasi password wajib diisi' }),
+}).refine((data) => data.password === data.password_confirmation, {
+  message: 'Konfirmasi password tidak cocok',
+  path: ['password_confirmation'],
+}))
+
+const form = useForm({
+  validationSchema: schema,
+  initialValues: { pic_name: '', position: '', phone: '', password: '', password_confirmation: '' },
+})
+
+const { mutate: activate, isPending } = useActivateCompanyMutation()
+
+const FORM_FIELDS = ['pic_name', 'position', 'phone', 'password', 'password_confirmation'] as const
+type ActivationFieldName = (typeof FORM_FIELDS)[number]
+const isFormField = (field: string): field is ActivationFieldName => (FORM_FIELDS as readonly string[]).includes(field)
+
+const onSubmit = form.handleSubmit((values) => {
+  const payload: ActivateCompanyPayload = {
+    pic_name: values.pic_name.trim(),
+    password: values.password,
+    password_confirmation: values.password_confirmation,
+    position: values.position?.trim() || null,
+    phone: values.phone?.trim() || null,
+  }
+
+  activate({ token: token.value, payload }, {
+    onError: (err: AxiosError<ApiErrorResponse>) => {
+      const backendErrors = err.response?.data?.errors
+      if (err.response?.status === 422 && backendErrors) {
+        for (const field in backendErrors) {
+          if (isFormField(field)) form.setFieldError(field, backendErrors[field][0])
+        }
+      }
+    },
+  })
+})
+
+const formatDate = (value: string | null | undefined) =>
+  value ? new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : '-'
+
+const inputClass = 'rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm'
+</script>
+
+<template>
+  <div class="relative flex min-h-screen items-center justify-center bg-slate-100 font-sans p-4 sm:p-8">
+    <div class="flex w-full max-w-5xl min-h-160 flex-col md:flex-row rounded-3xl bg-white p-6 overflow-hidden shadow-2xl shadow-navy-internity/10">
+
+      <!-- LEFT SIDE (Hero / Mascot) -->
+      <div class="relative hidden w-1/2 flex-col rounded-3xl bg-linear-to-br from-navy-internity via-navy-internity to-teal-internity p-12 md:flex overflow-hidden">
+        <div class="absolute -bottom-10 -right-10 w-96 h-96 rounded-tl-full bg-teal-internity opacity-40 mix-blend-screen" />
+
+        <svg class="absolute top-1/2 -mt-4 left-20 w-16 h-16 text-teal-internity" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+        </svg>
+        <svg class="absolute top-2/3 left-16 w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+        </svg>
+
+        <div class="z-10 mt-16 max-w-sm space-y-5 relative">
+          <h1 class="text-4xl font-semibold leading-tight tracking-wide text-white">
+            Aktivasi Akun Perusahaan
+          </h1>
+          <p class="text-sm font-light text-white/80 leading-relaxed pr-6">
+            Lengkapi data penanggung jawab dan buat password untuk mulai mengelola siswa PKL di perusahaan Anda.
+          </p>
+        </div>
+
+        <div class="absolute -bottom-4 -right-16 z-10 w-md h-md">
+          <img src="/ava-internity.png" alt="Robot Mascot" class="w-full h-full object-contain object-bottom" />
+        </div>
+      </div>
+
+      <!-- RIGHT SIDE -->
+      <div class="flex w-full md:w-1/2 flex-col items-center justify-center p-6 sm:p-12 relative">
+        <div class="md:absolute md:top-10 flex items-center justify-center gap-2 mb-6 md:mb-0">
+          <img src="/InternityLogoTransparant.svg" alt="Internity Logo" class="w-9 h-9 object-contain" />
+          <span class="text-xl font-bold text-navy-internity tracking-tight">Internity</span>
+        </div>
+
+        <!-- Memverifikasi token -->
+        <div v-if="isVerifying" class="flex flex-col items-center gap-3 text-slate-500">
+          <Loader2 class="h-8 w-8 animate-spin text-navy-internity" />
+          <p class="text-sm">Memverifikasi undangan...</p>
+        </div>
+
+        <!-- Token tidak valid -->
+        <div v-else-if="isError || !invitation" class="w-full max-w-sm text-center space-y-4 md:mt-12">
+          <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-600">
+            <TriangleAlert class="h-7 w-7" />
+          </div>
+          <h2 class="text-2xl font-bold text-navy-internity">Undangan Tidak Valid</h2>
+          <p class="text-sm text-slate-500">{{ verifyErrorMessage }}</p>
+          <Button as-child variant="navy" class="rounded-full px-8">
+            <RouterLink :to="{ name: 'login' }">Ke Halaman Login</RouterLink>
+          </Button>
+        </div>
+
+        <!-- Form aktivasi -->
+        <template v-else>
+          <div class="w-full max-w-sm text-center md:mt-12 mb-6">
+            <h2 class="text-3xl font-bold text-navy-internity tracking-tight">Aktivasi Akun</h2>
+            <p class="text-sm text-slate-400 mt-2">Anda diundang oleh {{ invitation.school_name || 'sekolah' }}</p>
+          </div>
+
+          <div class="w-full max-w-sm mb-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2 text-sm">
+            <p class="flex items-center gap-2 font-bold text-navy-internity">
+              <Building2 class="h-4 w-4 text-teal-internity" /> {{ invitation.company_name || '-' }}
+            </p>
+            <p class="flex items-center gap-2 text-slate-600">
+              <MailCheck class="h-4 w-4 text-slate-400" /> {{ invitation.email }}
+            </p>
+            <p v-if="invitation.company_quota !== null" class="flex items-center gap-2 text-slate-600">
+              <Users class="h-4 w-4 text-slate-400" /> Kuota siswa: {{ invitation.company_quota }}
+            </p>
+            <p class="flex items-center gap-2 text-slate-600">
+              <CalendarClock class="h-4 w-4 text-slate-400" /> Berlaku sampai {{ formatDate(invitation.expires_at) }}
+            </p>
+          </div>
+
+          <form class="w-full max-w-sm space-y-4" @submit="onSubmit">
+            <FormField v-slot="{ componentField }" name="pic_name">
+              <FormItem>
+                <FormLabel>Nama Penanggung Jawab</FormLabel>
+                <FormControl>
+                  <Input v-bind="componentField" placeholder="Nama lengkap" :disabled="isPending" :class="inputClass" />
+                </FormControl>
+                <FormMessage class="ml-4" />
+              </FormItem>
+            </FormField>
+
+            <FormField v-slot="{ componentField }" name="position">
+              <FormItem>
+                <FormLabel>Jabatan (Opsional)</FormLabel>
+                <FormControl>
+                  <Input v-bind="componentField" placeholder="Contoh: HRD Manager" :disabled="isPending" :class="inputClass" />
+                </FormControl>
+                <FormMessage class="ml-4" />
+              </FormItem>
+            </FormField>
+
+            <FormField v-slot="{ componentField }" name="phone">
+              <FormItem>
+                <FormLabel>Nomor Telepon (Opsional)</FormLabel>
+                <FormControl>
+                  <Input v-bind="componentField" placeholder="08xxxxxxxxxx" :disabled="isPending" :class="inputClass" />
+                </FormControl>
+                <FormMessage class="ml-4" />
+              </FormItem>
+            </FormField>
+
+            <FormField v-slot="{ componentField }" name="password">
+              <FormItem>
+                <FormLabel>Password</FormLabel>
+                <FormControl>
+                  <Input v-bind="componentField" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" :disabled="isPending" :class="inputClass" />
+                </FormControl>
+                <FormMessage class="ml-4" />
+              </FormItem>
+            </FormField>
+
+            <FormField v-slot="{ componentField }" name="password_confirmation">
+              <FormItem>
+                <FormLabel>Konfirmasi Password</FormLabel>
+                <FormControl>
+                  <Input v-bind="componentField" type="password" autocomplete="new-password" placeholder="Ulangi password" :disabled="isPending" :class="inputClass" />
+                </FormControl>
+                <FormMessage class="ml-4" />
+              </FormItem>
+            </FormField>
+
+            <Button type="submit" variant="navy" class="mt-6 w-full py-6 rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isPending">
+              <Loader2 v-if="isPending" class="h-5 w-5 animate-spin" />
+              <span v-else>Aktifkan Akun</span>
+            </Button>
+          </form>
+        </template>
+      </div>
+    </div>
+  </div>
+</template>

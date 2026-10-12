@@ -1,0 +1,204 @@
+<script setup lang="ts">
+import { h, ref, computed, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import { useDebounce } from '@vueuse/core';
+import { useAuthStore } from '@/stores/auth';
+import { confirmDialog } from '@/lib/confirm';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import FilterContainer from '@/components/ui/FilterContainer.vue';
+import BaseTable from '@/components/ui/BaseTable.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useStudentDocumentationsQuery } from '@/hooks/Student/Documentations/documentation.queries';
+import { useDeleteStudentDocumentationMutation } from '@/hooks/Student/Documentations/documentation.mutations';
+import { Images, Plus, Edit, Trash2, ExternalLink, FileText, Camera, Presentation, CalendarDays } from 'lucide-vue-next';
+import type { Component } from 'vue';
+import type { BadgeVariants } from '@/components/ui/badge';
+import type { ColumnDef } from '@tanstack/vue-table';
+import {
+  DOCUMENTATION_CATEGORY_LABELS,
+  DOCUMENTATION_CATEGORY_OPTIONS,
+  DOCUMENTATION_IMAGE_EXTENSIONS,
+} from '@/types/Student/Documentations/documentation';
+import type { Documentation, DocumentationCategory, DocumentationFilters } from '@/types/Student/Documentations/documentation';
+
+// Badge kategori: warna dan ikon khas tiap kategori agar mudah dibedakan sekilas
+const CATEGORY_BADGE: Record<DocumentationCategory, { variant: BadgeVariants['variant']; icon: Component }> = {
+  Activity: { variant: 'teal', icon: Camera },
+  Presentation: { variant: 'navy', icon: Presentation },
+  Event: { variant: 'warning', icon: CalendarDays },
+  Report: { variant: 'success', icon: FileText },
+};
+
+const router = useRouter();
+const authStore = useAuthStore();
+
+const isStudent = computed(() => authStore.hasRoleType('Student'));
+const canCreate = computed(() => authStore.hasPermission('documentations:create'));
+const canUpdate = computed(() => authStore.hasPermission('documentations:update'));
+const canDelete = computed(() => authStore.hasPermission('documentations:delete'));
+
+const pageIndex = ref(1);
+const perPage = ref(10);
+const search = ref('');
+const debouncedSearch = useDebounce(search, 400);
+const category = ref<DocumentationCategory | undefined>(undefined);
+
+const queryFilters = computed<DocumentationFilters>(() => {
+  const f: DocumentationFilters = { page: pageIndex.value, per_page: perPage.value };
+  if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
+  if (category.value) f.category = category.value;
+  return f;
+});
+
+const { data, isLoading } = useStudentDocumentationsQuery(queryFilters);
+const { mutate: deleteDocumentation, isPending: isDeleting } = useDeleteStudentDocumentationMutation();
+
+const hasActiveFilters = computed(() => search.value.trim() !== '' || category.value !== undefined);
+
+const resetPage = () => {
+  pageIndex.value = 1;
+};
+
+watch(debouncedSearch, resetPage);
+
+const handleResetFilters = () => {
+  search.value = '';
+  category.value = undefined;
+  pageIndex.value = 1;
+};
+
+const handlePerPageChange = (value: number) => {
+  perPage.value = value;
+  pageIndex.value = 1;
+};
+
+const handleDelete = async (documentation: Documentation) => {
+  const confirmed = await confirmDialog({
+    title: 'Hapus Dokumentasi',
+    message: `Hapus dokumentasi "${documentation.title}"? Berkasnya ikut terhapus dan tindakan ini tidak dapat dibatalkan.`
+  });
+  if (confirmed) deleteDocumentation(documentation.id);
+};
+
+const isImage = (documentation: Documentation) => {
+  const extension = documentation.attachment?.file_name?.split('.').pop()?.toLowerCase() ?? '';
+  return DOCUMENTATION_IMAGE_EXTENSIONS.includes(extension);
+};
+
+const formatDate = (value: string | null) =>
+  value ? new Date(value.replace(' ', 'T')).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+
+const columns = computed<ColumnDef<Documentation>[]>(() => [
+  {
+    id: 'no',
+    header: () => h('div', { class: 'text-center' }, 'No'),
+    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
+  },
+  {
+    id: 'preview',
+    header: 'Berkas',
+    cell: ({ row }) => isImage(row.original) && row.original.attachment
+      ? h('img', { src: row.original.attachment.file_path, alt: row.original.title, class: 'h-12 w-12 rounded-md border border-slate-200 object-cover' })
+      : h('div', { class: 'flex h-12 w-12 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-400' }, [h(FileText, { class: 'w-5 h-5' })]),
+  },
+  {
+    id: 'title',
+    header: 'Judul',
+    cell: ({ row }) => h('div', { class: 'flex flex-col max-w-sm' }, [
+      h('span', { class: 'font-bold text-navy-internity' }, row.original.title),
+      h('span', { class: 'text-xs text-slate-500 line-clamp-2' }, row.original.description || ''),
+    ]),
+  },
+  ...(isStudent.value ? [] : [{
+    id: 'student',
+    header: 'Siswa',
+    cell: ({ row }: { row: { original: Documentation } }) => h('span', { class: 'text-sm text-slate-700' }, row.original.student_name || '-'),
+  } satisfies ColumnDef<Documentation>]),
+  {
+    id: 'category',
+    header: 'Kategori',
+    cell: ({ row }) => {
+      const badge = CATEGORY_BADGE[row.original.category];
+      const label = DOCUMENTATION_CATEGORY_LABELS[row.original.category] ?? row.original.category;
+      if (!badge) return h(Badge, { variant: 'secondary', class: 'px-2.5 py-1' }, () => label);
+      return h(Badge, { variant: badge.variant, class: 'gap-1.5 px-2.5 py-1' }, () => [
+        h(badge.icon, { class: 'w-3.5 h-3.5' }),
+        label,
+      ]);
+    },
+  },
+  {
+    id: 'created_at',
+    header: 'Diunggah',
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600 whitespace-nowrap' }, formatDate(row.original.created_at)),
+  },
+  {
+    id: 'actions',
+    header: 'Aksi',
+    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
+      row.original.attachment && h(Button, {
+        variant: 'outline', size: 'icon', title: 'Buka Berkas',
+        onClick: () => window.open(row.original.attachment?.file_path, '_blank', 'noopener')
+      }, () => h(ExternalLink, { class: 'w-4 h-4 text-blue-600' })),
+      canUpdate.value && h(Button, {
+        variant: 'outline', size: 'icon', title: 'Edit',
+        onClick: () => router.push({ name: 'student.documentations.edit', params: { id: row.original.id } })
+      }, () => h(Edit, { class: 'w-4 h-4' })),
+      canDelete.value && h(Button, {
+        variant: 'destructive', size: 'icon', title: 'Hapus', disabled: isDeleting.value,
+        onClick: () => handleDelete(row.original)
+      }, () => h(Trash2, { class: 'w-4 h-4' })),
+    ]),
+  },
+]);
+</script>
+
+<template>
+  <div class="space-y-6">
+    <PageHeader
+      title="Dokumentasi PKL"
+      subtitle="Arsip foto dan dokumen kegiatan PKL: kegiatan harian, presentasi, acara, dan laporan."
+      :icon="Images"
+    >
+      <template #action>
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'student.documentations.create' })">
+          <Plus class="w-4 h-4" /> Tambah Dokumentasi
+        </Button>
+      </template>
+    </PageHeader>
+
+    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+        <Input v-model="search" placeholder="Cari judul dokumentasi..." class="w-full" />
+
+        <Select
+          :model-value="category ?? 'all'"
+          @update:model-value="(v) => { category = v === 'all' ? undefined : (v as DocumentationCategory); resetPage(); }"
+        >
+          <SelectTrigger class="w-full"><SelectValue placeholder="Kategori" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Semua Kategori</SelectItem>
+            <SelectItem v-for="c in DOCUMENTATION_CATEGORY_OPTIONS" :key="c" :value="c">{{ DOCUMENTATION_CATEGORY_LABELS[c] }}</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+    </FilterContainer>
+
+    <BaseTable
+      :columns="columns"
+      :data="data?.data?.data || []"
+      :is-loading="isLoading"
+      :page-index="pageIndex"
+      :page-count="data?.data?.meta?.last_page || 1"
+      :total-data="data?.data?.meta?.total"
+      :per-page="perPage"
+      :can-previous-page="pageIndex > 1"
+      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+      @update:page-index="(val: number) => pageIndex = val"
+      @update:per-page="handlePerPageChange"
+    />
+  </div>
+</template>

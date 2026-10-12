@@ -1,0 +1,257 @@
+<script setup lang="ts">
+import { h, ref, computed, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import { useDebounce } from '@vueuse/core';
+import { useAuthStore } from '@/stores/auth';
+import { confirmDialog } from '@/lib/confirm';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import FilterContainer from '@/components/ui/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
+import BaseTable from '@/components/ui/BaseTable.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useStudentDailyReportsQuery } from '@/hooks/Student/DailyReports/dailyReport.queries';
+import { useDeleteStudentDailyReportMutation } from '@/hooks/Student/DailyReports/dailyReport.mutations';
+import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
+import VerifyDailyReportDialog from './_components/VerifyDailyReportDialog.vue';
+import {
+  getDailyReportStatusVariant,
+  formatReportDate,
+  formatReportTime,
+} from '@/views/Dashboard/School/Reports/DailyReports/_components/dailyReportHelpers';
+import { BookOpen, Plus, Eye, Edit, Trash2, ShieldCheck, Paperclip } from 'lucide-vue-next';
+import type { ColumnDef } from '@tanstack/vue-table';
+import { DAILY_REPORT_STATUS_OPTIONS, DAILY_REPORT_STATUS_LABELS } from '@/types/Student/DailyReports/dailyReport';
+import type { DailyReport, DailyReportFilters, DailyReportStatus } from '@/types/Student/DailyReports/dailyReport';
+
+const router = useRouter();
+const authStore = useAuthStore();
+
+const isStudent = computed(() => authStore.hasRoleType('Student'));
+const canCreate = computed(() => authStore.hasPermission('daily-reports:create'));
+const canUpdate = computed(() => authStore.hasPermission('daily-reports:update'));
+const canDelete = computed(() => authStore.hasPermission('daily-reports:delete'));
+const canVerify = computed(() => authStore.hasPermission('validate-daily-reports:approve'));
+
+const pageIndex = ref(1);
+const perPage = ref(10);
+const search = ref('');
+const debouncedSearch = useDebounce(search, 400);
+const academicYearId = ref<number | undefined>(undefined);
+const periodId = ref<number | undefined>(undefined);
+const status = ref<DailyReportStatus | undefined>(undefined);
+const startDate = ref('');
+const endDate = ref('');
+
+const isDateRangeValid = computed(() => !startDate.value || !endDate.value || endDate.value >= startDate.value);
+const dateRangeError = computed(() => (isDateRangeValid.value ? '' : 'Tanggal akhir tidak boleh lebih awal dari tanggal mulai'));
+
+// Rentang tanggal tidak valid tidak dikirim ke backend
+const queryFilters = computed<DailyReportFilters>(() => {
+  const f: DailyReportFilters = { page: pageIndex.value, per_page: perPage.value };
+  if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
+  if (periodId.value) f.internship_period_id = periodId.value;
+  if (status.value) f.status = status.value;
+  if (isDateRangeValid.value) {
+    if (startDate.value) f.start_date = startDate.value;
+    if (endDate.value) f.end_date = endDate.value;
+  }
+  return f;
+});
+
+const { data, isLoading } = useStudentDailyReportsQuery(queryFilters);
+const { mutate: deleteReport, isPending: isDeleting } = useDeleteStudentDailyReportMutation();
+
+// Tahun ajaran dan periode untuk filter (butuh placements:read; kotak filter periode disembunyikan bila tidak tersedia)
+const canReadPlacementOptions = computed(() => authStore.hasPermission('placements:read'));
+const { data: placementOptions } = usePlacementFilterOptionsQuery(canReadPlacementOptions);
+const academicYears = computed(() => placementOptions.value?.data?.academic_years ?? []);
+const periods = computed(() => placementOptions.value?.data?.internship_periods ?? []);
+
+const hasActiveFilters = computed(() =>
+  search.value.trim() !== '' ||
+  academicYearId.value !== undefined ||
+  periodId.value !== undefined ||
+  status.value !== undefined ||
+  startDate.value !== '' ||
+  endDate.value !== ''
+);
+
+const resetPage = () => {
+  pageIndex.value = 1;
+};
+
+watch(debouncedSearch, resetPage);
+
+const handleResetFilters = () => {
+  search.value = '';
+  academicYearId.value = undefined;
+  periodId.value = undefined;
+  status.value = undefined;
+  startDate.value = '';
+  endDate.value = '';
+  pageIndex.value = 1;
+};
+
+const handlePerPageChange = (value: number) => {
+  perPage.value = value;
+  pageIndex.value = 1;
+};
+
+const showVerifyDialog = ref(false);
+const selectedReport = ref<DailyReport | null>(null);
+
+const openDetail = (report: DailyReport) => {
+  router.push({ name: 'student.daily-reports.detail', params: { id: report.id } });
+};
+
+const openVerify = (report: DailyReport) => {
+  selectedReport.value = report;
+  showVerifyDialog.value = true;
+};
+
+const handleDelete = async (report: DailyReport) => {
+  const confirmed = await confirmDialog({
+    title: 'Hapus Jurnal',
+    message: `Hapus jurnal tanggal ${formatReportDate(report.report_date)}? Lampiran ikut terhapus dan tindakan ini tidak dapat dibatalkan.`
+  });
+  if (confirmed) deleteReport(report.id);
+};
+
+// Jurnal yang sudah disetujui dikunci oleh backend
+const isLocked = (report: DailyReport) => report.report_status === 'Approved';
+
+const columns = computed<ColumnDef<DailyReport>[]>(() => [
+  {
+    id: 'no',
+    header: () => h('div', { class: 'text-center' }, 'No'),
+    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
+  },
+  {
+    id: 'report_date',
+    header: 'Tanggal',
+    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
+      h('span', { class: 'text-sm font-semibold text-navy-internity whitespace-nowrap' }, formatReportDate(row.original.report_date)),
+      h('span', { class: 'text-xs text-slate-500' }, `${formatReportTime(row.original.start_time)} - ${formatReportTime(row.original.end_time)}`),
+    ]),
+  },
+  ...(isStudent.value ? [] : [{
+    id: 'student',
+    header: 'Siswa',
+    cell: ({ row }: { row: { original: DailyReport } }) => h('div', { class: 'flex flex-col' }, [
+      h('span', { class: 'font-bold text-navy-internity' }, row.original.student_name || '-'),
+      h('span', { class: 'text-xs text-slate-500' }, row.original.class_name || row.original.nis || '-'),
+    ]),
+  } satisfies ColumnDef<DailyReport>]),
+  {
+    id: 'work_description',
+    header: 'Uraian',
+    cell: ({ row }) => h('p', { class: 'text-sm text-slate-600 line-clamp-2 max-w-sm' }, row.original.work_description || '-'),
+  },
+  {
+    id: 'attachments',
+    header: 'Lampiran',
+    cell: ({ row }) => row.original.attachments.length
+      ? h('span', { class: 'flex items-center gap-1 text-sm text-slate-600' }, [h(Paperclip, { class: 'w-3.5 h-3.5' }), String(row.original.attachments.length)])
+      : h('span', { class: 'text-sm text-slate-400' }, '-'),
+  },
+  {
+    id: 'report_status',
+    header: 'Status',
+    cell: ({ row }) => h(
+      Badge,
+      { variant: getDailyReportStatusVariant(row.original.report_status) },
+      () => (row.original.report_status ? DAILY_REPORT_STATUS_LABELS[row.original.report_status] : '-')
+    ),
+  },
+  {
+    id: 'actions',
+    header: 'Aksi',
+    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
+      h(Button, { variant: 'outline', size: 'icon', title: 'Lihat Detail', onClick: () => openDetail(row.original) },
+        () => h(Eye, { class: 'w-4 h-4 text-teal-600' })),
+      canVerify.value && row.original.report_status !== 'Draft' && h(Button, {
+        variant: 'outline', size: 'icon', title: 'Verifikasi', onClick: () => openVerify(row.original)
+      }, () => h(ShieldCheck, { class: 'w-4 h-4 text-navy-internity' })),
+      canUpdate.value && !isLocked(row.original) && h(Button, {
+        variant: 'outline', size: 'icon', title: 'Edit',
+        onClick: () => router.push({ name: 'student.daily-reports.edit', params: { id: row.original.id } })
+      }, () => h(Edit, { class: 'w-4 h-4' })),
+      canDelete.value && !isLocked(row.original) && h(Button, {
+        variant: 'destructive', size: 'icon', title: 'Hapus', disabled: isDeleting.value,
+        onClick: () => handleDelete(row.original)
+      }, () => h(Trash2, { class: 'w-4 h-4' })),
+    ]),
+  },
+]);
+</script>
+
+<template>
+  <div class="space-y-6">
+    <PageHeader
+      title="Jurnal Harian"
+      :subtitle="isStudent ? 'Catat kegiatan PKL harian Anda dan pantau status verifikasinya.' : 'Pantau dan verifikasi jurnal harian siswa PKL.'"
+      :icon="BookOpen"
+    >
+      <template #action>
+        <Button v-if="canCreate && isStudent" variant="navy" @click="router.push({ name: 'student.daily-reports.create' })">
+          <Plus class="w-4 h-4" /> Tulis Jurnal
+        </Button>
+      </template>
+    </PageHeader>
+
+    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+      <AcademicPeriodFilter
+        v-if="academicYears.length || periods.length"
+        :academic-years="academicYears"
+        :periods="periods"
+        v-model:academic-year-id="academicYearId"
+        v-model:period-id="periodId"
+        @update:period-id="resetPage"
+      />
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+        <Input v-model="search" :placeholder="isStudent ? 'Cari uraian, kendala, atau solusi...' : 'Cari nama siswa, NIS, atau uraian...'" class="w-full" />
+
+        <Select
+          :model-value="status ?? 'all'"
+          @update:model-value="(v) => { status = v === 'all' ? undefined : (v as DailyReportStatus); resetPage(); }"
+        >
+          <SelectTrigger class="w-full"><SelectValue placeholder="Status" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Semua Status</SelectItem>
+            <SelectItem v-for="st in DAILY_REPORT_STATUS_OPTIONS" :key="st" :value="st">{{ DAILY_REPORT_STATUS_LABELS[st] }}</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <div class="w-full">
+          <label class="text-xs font-medium text-slate-600" for="daily-report-start-date">Tanggal Mulai</label>
+          <Input id="daily-report-start-date" v-model="startDate" type="date" class="w-full" @update:model-value="resetPage" />
+        </div>
+        <div class="w-full">
+          <label class="text-xs font-medium text-slate-600" for="daily-report-end-date">Tanggal Akhir</label>
+          <Input id="daily-report-end-date" v-model="endDate" type="date" :min="startDate || undefined" class="w-full" @update:model-value="resetPage" />
+          <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
+        </div>
+      </div>
+    </FilterContainer>
+
+    <BaseTable
+      :columns="columns"
+      :data="data?.data?.data || []"
+      :is-loading="isLoading"
+      :page-index="pageIndex"
+      :page-count="data?.data?.meta?.last_page || 1"
+      :total-data="data?.data?.meta?.total"
+      :per-page="perPage"
+      :can-previous-page="pageIndex > 1"
+      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+      @update:page-index="(val: number) => pageIndex = val"
+      @update:per-page="handlePerPageChange"
+    />
+
+    <VerifyDailyReportDialog v-if="canVerify" v-model:open="showVerifyDialog" :report="selectedReport" />
+  </div>
+</template>

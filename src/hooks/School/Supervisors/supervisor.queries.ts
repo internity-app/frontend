@@ -1,0 +1,31 @@
+import { useQuery } from '@tanstack/vue-query';
+import { SupervisorService } from '@/services/School/Supervisors/supervisor.service';
+import type { SupervisorFilters } from '@/types/School/Supervisors/supervisor';
+import type { Ref } from 'vue';
+import type { AxiosError } from 'axios';
+import type { ApiErrorResponse } from '@/types/api';
+import { toast } from '@/lib/toast';
+
+export const useSupervisorsQuery = (filters: Ref<SupervisorFilters>) => {
+  return useQuery({
+    queryKey: ['school-supervisors', filters],
+    queryFn: () => SupervisorService.getSupervisors(filters.value),
+    placeholderData: (previousData) => previousData,
+    throwOnError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+      return false;
+    }
+  });
+};
+
+export const useSupervisorDetailQuery = (id: Ref<number | null>) => {
+  return useQuery({
+    queryKey: ['school-supervisors', 'detail', id],
+    queryFn: () => SupervisorService.getSupervisorById(id.value as number),
+    enabled: () => !!id.value,
+    throwOnError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+      return false;
+    }
+  });
+};

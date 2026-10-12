@@ -1,0 +1,48 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import CalendarOverrideForm from './_components/CalendarOverrideForm.vue';
+import { useCalendarOverrideDetailQuery } from '@/hooks/Company/CalendarOverrides/calendarOverride.queries';
+import { useUpdateCalendarOverrideMutation } from '@/hooks/Company/CalendarOverrides/calendarOverride.mutations';
+import { CalendarOff, Loader2 } from 'lucide-vue-next';
+import type { CalendarOverridePayload } from '@/types/Company/CalendarOverrides/calendarOverride';
+
+const route = useRoute();
+const router = useRouter();
+const overrideId = computed(() => Number(route.params.id));
+
+const { data: detailData, isLoading } = useCalendarOverrideDetailQuery(overrideId);
+const { mutate: updateOverride, isPending } = useUpdateCalendarOverrideMutation();
+
+const handleSubmit = (payload: CalendarOverridePayload) => {
+  updateOverride({ id: overrideId.value, payload }, {
+    onSuccess: () => {
+      router.push({ name: 'company.calendar-overrides' });
+    }
+  });
+};
+</script>
+
+<template>
+  <div class="space-y-6 w-full">
+    <SubpageHeader
+      title="Edit Pengecualian Kalender"
+      subtitle="Perbarui cabang, rentang tanggal, atau tipe pengecualian."
+      backUrl="/dashboard/company/calendar-overrides"
+      :icon="CalendarOff"
+    />
+
+    <div v-if="isLoading || !detailData?.data" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
+      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    </div>
+
+    <CalendarOverrideForm
+      v-else
+      :key="detailData.data.id"
+      :override="detailData.data"
+      :is-pending="isPending"
+      @submit="handleSubmit"
+    />
+  </div>
+</template>

@@ -1,0 +1,173 @@
+<script setup lang="ts">
+import { ref } from 'vue';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import { Button } from '@/components/ui/button';
+import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { useSchoolAnnouncementsQuery, useSchoolAnnouncementDetailQuery } from '@/hooks/School/Announcements/announcement.queries';
+import { Megaphone, Calendar, User, Download, Loader2, ChevronLeft, ChevronRight } from 'lucide-vue-next';
+
+const pageIndex = ref(1);
+const filters = ref({ page: 1 });
+const { data, isLoading } = useSchoolAnnouncementsQuery(filters);
+
+const selectedAnnouncementId = ref<number | null>(null);
+const isDialogOpen = ref(false);
+
+const { data: detailData, isLoading: isLoadingDetail } = useSchoolAnnouncementDetailQuery(selectedAnnouncementId);
+
+const openDetail = (id: number) => {
+  selectedAnnouncementId.value = id;
+  isDialogOpen.value = true;
+};
+
+const handlePageChange = (newPage: number) => {
+  filters.value.page = newPage;
+  pageIndex.value = newPage;
+};
+</script>
+
+<template>
+  <div class="space-y-6">
+    <PageHeader
+      title="Papan Pengumuman"
+      subtitle="Informasi terbaru seputar pengumuman dan lowongan magang."
+      :icon="Megaphone"
+    />
+
+    <div v-if="isLoading" class="flex justify-center p-12">
+      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    </div>
+
+    <div v-else-if="!data?.data || data.data.data.length === 0" class="flex flex-col items-center justify-center p-12 text-slate-500 bg-white rounded-md border border-slate-200">
+      <Megaphone class="w-12 h-12 mb-4 opacity-50" />
+      <p class="text-lg">Belum ada pengumuman saat ini.</p>
+    </div>
+
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <Card 
+        v-for="announcement in data.data.data" 
+        :key="announcement.id"
+        class="cursor-pointer hover:shadow-md transition-shadow flex flex-col h-full"
+        @click="openDetail(announcement.id)"
+      >
+        <CardHeader class="pb-3">
+          <div class="flex justify-between items-start gap-4 mb-2">
+            <Badge :variant="announcement.type === 'vacancy' ? 'teal' : 'navy'">
+              {{ announcement.type === 'vacancy' ? 'Lowongan' : 'Pengumuman' }}
+            </Badge>
+            <span class="text-xs text-slate-500 flex items-center">
+              <Calendar class="w-3 h-3 mr-1" />
+              {{ new Date(announcement.created_at).toLocaleDateString() }}
+            </span>
+          </div>
+          <CardTitle class="line-clamp-2 text-lg">{{ announcement.title }}</CardTitle>
+          <CardDescription class="line-clamp-3 text-sm mt-2">
+            {{ announcement.content }}
+          </CardDescription>
+        </CardHeader>
+        
+        <CardFooter class="mt-auto pt-4 border-t text-xs text-slate-500 flex justify-between">
+          <div class="flex items-center">
+            <User class="w-3 h-3 mr-1" />
+            {{ announcement.creator?.full_name || 'Admin' }}
+          </div>
+          <div v-if="announcement.attachment" class="flex items-center text-teal-600">
+            <Download class="w-3 h-3 mr-1" /> Lampiran
+          </div>
+        </CardFooter>
+      </Card>
+    </div>
+
+    <!-- Pagination -->
+    <div v-if="data?.data?.meta && data.data.meta.last_page > 1" class="flex items-center justify-between px-2 py-4">
+      <div class="text-sm text-slate-500">
+        Halaman {{ pageIndex }} dari {{ data.data.meta.last_page }}
+      </div>
+      <div class="flex items-center space-x-2">
+        <Button
+          variant="outline"
+          size="sm"
+          :disabled="pageIndex <= 1"
+          @click="handlePageChange(pageIndex - 1)"
+        >
+          <ChevronLeft class="h-4 w-4 mr-1" />
+          Sebelumnya
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          :disabled="pageIndex >= (data.data.meta?.last_page || 1)"
+          @click="handlePageChange(pageIndex + 1)"
+        >
+          Selanjutnya
+          <ChevronRight class="h-4 w-4 ml-1" />
+        </Button>
+      </div>
+    </div>
+
+    <Dialog :open="isDialogOpen" @update:open="isDialogOpen = $event">
+      <DialogContent class="sm:max-w-3xl w-full max-h-screen overflow-y-auto overflow-x-hidden">
+        <DialogTitle class="sr-only">Detail Pengumuman</DialogTitle>
+        <DialogDescription class="sr-only">Menampilkan detail pengumuman yang dipilih.</DialogDescription>
+        <div v-if="isLoadingDetail" class="flex justify-center p-12">
+          <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+        </div>
+        
+        <div v-else-if="detailData?.data">
+          <DialogHeader class="mb-4">
+            <div class="flex items-center gap-2 mb-3">
+              <Badge :variant="detailData.data.type === 'vacancy' ? 'teal' : 'navy'">
+                {{ detailData.data.type === 'vacancy' ? 'Lowongan' : 'Pengumuman' }}
+              </Badge>
+              <span class="text-sm text-slate-500 flex items-center">
+                <Calendar class="w-4 h-4 mr-1" />
+                {{ new Date(detailData.data.created_at).toLocaleDateString() }}
+              </span>
+            </div>
+            <h2 class="text-2xl font-semibold leading-none tracking-tight">{{ detailData.data.title }}</h2>
+            <p class="flex items-center gap-2 text-sm text-slate-500 mt-2">
+              <User class="w-4 h-4" /> Diterbitkan oleh: {{ detailData.data.creator?.full_name || 'Admin' }}
+            </p>
+          </DialogHeader>
+          
+          <div class="py-4 border-y">
+            <p class="whitespace-pre-wrap wrap-break-words text-slate-700 leading-relaxed">{{ detailData.data.content }}</p>
+          </div>
+          
+          <div class="mt-4" v-if="detailData.data.majors?.length">
+            <p class="text-sm font-semibold mb-2">Target Jurusan:</p>
+            <div class="flex flex-wrap gap-2">
+              <Badge variant="outline" v-for="major in detailData.data.majors" :key="major.id">
+                {{ major.name }}
+              </Badge>
+            </div>
+          </div>
+          
+          <DialogFooter class="mt-6 flex items-center">
+            <div v-if="detailData.data.attachment">
+              <a 
+                :href="detailData.data.attachment.file_path" 
+                target="_blank" 
+                class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-slate-900 text-slate-50 hover:bg-slate-900/90 h-10 px-4 py-2"
+              >
+                <Download class="w-4 h-4" />
+                Unduh Lampiran 
+                <!-- ({{ detailData.data.attachment.file_name }}) -->
+              </a>
+            </div>
+            <div v-else></div>
+            
+            <Button variant="outline" @click="isDialogOpen = false">Tutup</Button>
+          </DialogFooter>
+        </div>
+      </DialogContent>
+    </Dialog>
+  </div>
+</template>
+
+
+
+
+

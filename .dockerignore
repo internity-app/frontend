@@ -1,27 +1,22 @@
-# Dependencies & Build output
 node_modules
-.next
-out
-build
+dist
+dist-ssr
+*.tsbuildinfo
 
-# Git & IDE
 .git
 .gitignore
+.github
 .vscode
 .idea
+.DS_Store
 
-# Environment files (loaded via docker-compose / env_file)
-.env*.local
+.env
+.env.*
 
-# Documentation & Misc
 README.md
 AGENTS.md
-docs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
+*.log
 
-# Docker files
 Dockerfile
 docker-compose*.yml
 .dockerignore

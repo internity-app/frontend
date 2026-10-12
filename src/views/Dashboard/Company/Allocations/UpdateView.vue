@@ -1,0 +1,48 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import AllocationForm from './_components/AllocationForm.vue';
+import { useAllocationDetailQuery } from '@/hooks/Company/Allocations/allocation.queries';
+import { useUpdateAllocationMutation } from '@/hooks/Company/Allocations/allocation.mutations';
+import { UserCheck, Loader2 } from 'lucide-vue-next';
+import type { AllocationPayload } from '@/types/Company/Allocations/allocation';
+
+const route = useRoute();
+const router = useRouter();
+const allocationId = computed(() => Number(route.params.id));
+
+const { data: detailData, isLoading } = useAllocationDetailQuery(allocationId);
+const { mutate: updateAllocation, isPending } = useUpdateAllocationMutation();
+
+const handleSubmit = (payload: AllocationPayload) => {
+  updateAllocation({ id: allocationId.value, payload }, {
+    onSuccess: () => {
+      router.push({ name: 'company.allocations' });
+    }
+  });
+};
+</script>
+
+<template>
+  <div class="space-y-6 w-full">
+    <SubpageHeader
+      title="Alokasi Pembimbing"
+      subtitle="Tetapkan pembimbing perusahaan, cabang, dan jadwal kerja siswa."
+      backUrl="/dashboard/company/allocations"
+      :icon="UserCheck"
+    />
+
+    <div v-if="isLoading || !detailData?.data" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
+      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    </div>
+
+    <AllocationForm
+      v-else
+      :key="detailData.data.id"
+      :allocation="detailData.data"
+      :is-pending="isPending"
+      @submit="handleSubmit"
+    />
+  </div>
+</template>

@@ -1,0 +1,276 @@
+<script setup lang="ts">
+import { h, ref, computed, watch } from 'vue';
+import { useDebounce } from '@vueuse/core';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import FilterContainer from '@/components/ui/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
+import BaseTable from '@/components/ui/BaseTable.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
+import { useCertificatesQuery } from '@/hooks/School/Certificates/certificate.queries';
+import { useSignCertificateMutation, useDeleteCertificateMutation } from '@/hooks/School/Certificates/certificate.mutations';
+import GenerateCertificateDialog from './_components/GenerateCertificateDialog.vue';
+import { Award, Plus, Trash2, PenLine, ExternalLink } from 'lucide-vue-next';
+import { confirmDialog } from '@/lib/confirm';
+import { useAuthStore } from '@/stores/auth';
+import type { ColumnDef } from '@tanstack/vue-table';
+import { CERTIFICATE_STATUS_OPTIONS, CERTIFICATE_STATUS_LABELS } from '@/types/School/Certificates/certificate';
+import type { Certificate, CertificateFilters, CertificateStatus } from '@/types/School/Certificates/certificate';
+
+const authStore = useAuthStore();
+
+const canCreate = computed(() => authStore.hasPermission('certificates:create'));
+const canSign = computed(() => authStore.hasPermission('certificates:approve'));
+const canDelete = computed(() => authStore.hasPermission('certificates:delete'));
+
+const pageIndex = ref(1);
+const isGenerateOpen = ref(false);
+
+const filters = ref<CertificateFilters>({
+  page: 1,
+  per_page: 10,
+  search: '',
+  status: undefined,
+  internship_period_id: undefined
+});
+// Tahun ajaran hanya mempersempit pilihan periode (backend memfilter lewat internship_period_id)
+const academicYearId = ref<number | undefined>(undefined);
+
+const debouncedSearch = useDebounce(computed(() => filters.value.search ?? ''), 400);
+
+const queryFilters = computed(() => {
+  const f: CertificateFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+  if (debouncedSearch.value) f.search = debouncedSearch.value;
+  if (filters.value.status) f.status = filters.value.status;
+  if (filters.value.internship_period_id) f.internship_period_id = filters.value.internship_period_id;
+  return f;
+});
+
+const { data, isLoading } = useCertificatesQuery(queryFilters);
+const { data: filterOptions } = usePlacementFilterOptionsQuery();
+const { mutate: signCertificate, isPending: isSigning } = useSignCertificateMutation();
+const { mutate: deleteCertificate, isPending: isDeleting } = useDeleteCertificateMutation();
+
+const hasActiveFilters = computed(() => {
+  return (
+    (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
+    filters.value.status !== undefined ||
+    filters.value.internship_period_id !== undefined ||
+    academicYearId.value !== undefined
+  );
+});
+
+const resetPage = () => {
+  filters.value.page = 1;
+  pageIndex.value = 1;
+};
+
+watch(debouncedSearch, resetPage);
+
+const handleResetFilters = () => {
+  filters.value = { page: 1, per_page: 10, search: '', status: undefined, internship_period_id: undefined };
+  academicYearId.value = undefined;
+  pageIndex.value = 1;
+};
+
+const handlePageChange = (newPage: number) => {
+  filters.value.page = newPage;
+  pageIndex.value = newPage;
+};
+
+const handlePerPageChange = (newPerPage: number) => {
+  filters.value.per_page = newPerPage;
+  filters.value.page = 1;
+  pageIndex.value = 1;
+};
+
+const handleSign = async (certificate: Certificate) => {
+  const confirmed = await confirmDialog({
+    title: 'Tanda Tangan Sertifikat',
+    message: `Tandatangani sertifikat ${certificate.student_name ?? 'siswa ini'} secara digital? Pastikan tanda tangan Anda sudah tersimpan di halaman Pengaturan.`
+  });
+  if (confirmed) signCertificate(certificate.id);
+};
+
+const handleDelete = async (certificate: Certificate) => {
+  const confirmed = await confirmDialog({
+    title: 'Hapus Sertifikat',
+    message: `Apakah Anda yakin ingin menghapus sertifikat ${certificate.student_name ?? 'siswa ini'}? File dan tanda tangan digital terkait ikut terhapus.`
+  });
+  if (confirmed) deleteCertificate(certificate.id);
+};
+
+const handleOpenFile = (certificate: Certificate) => {
+  if (certificate.file?.file_path) window.open(certificate.file.file_path, '_blank', 'noopener');
+};
+
+const getStatusVariant = (status: CertificateStatus): BadgeVariants['variant'] => {
+  switch (status) {
+    case 'Active': return 'success';
+    case 'Draft': return 'warning';
+    case 'Revoked': return 'destructive';
+    default: return 'secondary';
+  }
+};
+
+const formatDate = (value: string | null) =>
+  value ? new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+
+const columns: ColumnDef<Certificate>[] = [
+  {
+    id: 'no',
+    header: () => h('div', { class: 'text-center' }, 'No'),
+    cell: ({ row }) => {
+      const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
+      return h('div', { class: 'text-center' }, index);
+    },
+  },
+  {
+    id: 'student',
+    header: 'Siswa',
+    cell: ({ row }) => {
+      const student = row.original.internship_placement?.student;
+      return h('div', { class: 'flex flex-col' }, [
+        h('span', { class: 'font-bold text-navy-internity' }, row.original.student_name || '-'),
+        h('span', { class: 'text-xs text-slate-500' }, student?.student_number || '-'),
+        student?.class ? h('span', { class: 'text-xs text-slate-500' }, `${student.class.name}${student.class.major ? ` - ${student.class.major.name}` : ''}`) : null
+      ]);
+    }
+  },
+  {
+    id: 'company',
+    header: 'Penempatan PKL',
+    cell: ({ row }) => {
+      const placement = row.original.internship_placement;
+      return h('div', { class: 'flex flex-col' }, [
+        h('span', { class: 'text-sm font-semibold text-navy-internity' }, placement?.company?.name || '-'),
+        placement?.company_branch?.name ? h('span', { class: 'text-xs text-slate-500' }, `Cabang ${placement.company_branch.name}`) : null
+      ]);
+    }
+  },
+  {
+    id: 'number',
+    header: 'Nomor & Tanggal',
+    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
+      h('span', { class: 'font-mono text-sm font-bold text-navy-internity' }, row.original.certificate_number || '-'),
+      h('span', { class: 'text-xs text-slate-500' }, formatDate(row.original.issue_date))
+    ])
+  },
+  {
+    id: 'score',
+    header: 'Nilai & Predikat',
+    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
+      h('span', { class: 'text-sm font-bold text-navy-internity' }, row.original.final_score !== null ? row.original.final_score.toFixed(1) : '-'),
+      h('span', { class: 'text-xs text-slate-500' }, row.original.predicate || '-')
+    ])
+  },
+  {
+    accessorKey: 'status',
+    header: 'Status',
+    cell: ({ row }) => h(Badge, {
+      variant: getStatusVariant(row.original.status)
+    }, () => CERTIFICATE_STATUS_LABELS[row.original.status] ?? row.original.status)
+  },
+  {
+    id: 'actions',
+    header: 'Aksi',
+    cell: ({ row }) => {
+      const certificate = row.original;
+      return h('div', { class: 'flex gap-2' }, [
+        certificate.file?.file_path && h(Button, {
+          variant: 'outline',
+          size: 'icon',
+          title: 'Lihat / Unduh Sertifikat',
+          onClick: () => handleOpenFile(certificate)
+        }, () => h(ExternalLink, { class: 'w-4 h-4 text-blue-600' })),
+        canSign.value && certificate.status === 'Draft' && h(Button, {
+          variant: 'outline',
+          size: 'icon',
+          title: 'Tanda Tangan',
+          disabled: isSigning.value,
+          onClick: () => handleSign(certificate)
+        }, () => h(PenLine, { class: 'w-4 h-4 text-teal-600' })),
+        canDelete.value && h(Button, {
+          variant: 'destructive',
+          size: 'icon',
+          title: 'Hapus',
+          disabled: isDeleting.value,
+          onClick: () => handleDelete(certificate)
+        }, () => h(Trash2, { class: 'w-4 h-4' }))
+      ]);
+    }
+  }
+];
+</script>
+
+<template>
+  <div class="space-y-6">
+    <PageHeader
+      title="Sertifikat Sekolah"
+      subtitle="Terbitkan, tandatangani, dan kelola sertifikat PKL siswa."
+      :icon="Award"
+    >
+      <template #action>
+        <Button v-if="canCreate" variant="navy" @click="isGenerateOpen = true">
+          <Plus class="w-4 h-4 " /> Buat Sertifikat
+        </Button>
+      </template>
+    </PageHeader>
+
+    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+      <AcademicPeriodFilter
+        :academic-years="filterOptions?.data?.academic_years || []"
+        :periods="filterOptions?.data?.internship_periods || []"
+        v-model:academic-year-id="academicYearId"
+        v-model:period-id="filters.internship_period_id"
+        @update:period-id="resetPage"
+      />
+
+      <div class="flex flex-col sm:flex-row gap-4 flex-wrap">
+        <div class="flex-1 min-w-64">
+          <Input
+            v-model="filters.search"
+            placeholder="Cari nama siswa atau perusahaan..."
+            class="w-full"
+          />
+        </div>
+
+        <div class="w-full sm:w-64">
+          <Select
+            :model-value="filters.status ?? 'all'"
+            @update:model-value="(v) => { filters.status = v === 'all' ? undefined : String(v); resetPage(); }"
+          >
+            <SelectTrigger class="w-full">
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Semua Status</SelectItem>
+              <SelectItem v-for="st in CERTIFICATE_STATUS_OPTIONS" :key="st" :value="st">
+                {{ CERTIFICATE_STATUS_LABELS[st] }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+    </FilterContainer>
+
+    <BaseTable
+      :columns="columns"
+      :data="data?.data?.data || []"
+      :is-loading="isLoading"
+      :page-index="pageIndex"
+      :page-count="data?.data?.meta?.last_page || 1"
+      :total-data="data?.data?.meta?.total"
+      :per-page="filters.per_page || 10"
+      :can-previous-page="pageIndex > 1"
+      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+      @update:page-index="handlePageChange"
+      @update:per-page="handlePerPageChange"
+    />
+
+    <GenerateCertificateDialog v-if="canCreate" v-model:open="isGenerateOpen" />
+  </div>
+</template>

@@ -1,0 +1,132 @@
+<script setup lang="ts">
+import { computed, watch } from 'vue';
+import { RouterLink } from 'vue-router';
+import { useForm } from 'vee-validate';
+import { toTypedSchema } from '@vee-validate/zod';
+import * as z from 'zod';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
+import { useVerifyStudentDailyReportMutation } from '@/hooks/Student/DailyReports/dailyReport.mutations';
+import { Loader2, CheckCheck, TriangleAlert } from 'lucide-vue-next';
+import { VERIFY_DAILY_REPORT_STATUS_OPTIONS } from '@/types/Student/DailyReports/dailyReport';
+import type { DailyReport, DailyReportStatus } from '@/types/Student/DailyReports/dailyReport';
+import { formatReportDate } from '@/views/Dashboard/School/Reports/DailyReports/_components/dailyReportHelpers';
+
+const props = defineProps<{
+  open: boolean;
+  report: DailyReport | null;
+}>();
+
+const emit = defineEmits<{
+  (e: 'update:open', value: boolean): void;
+}>();
+
+const schema = toTypedSchema(z.object({
+  report_status: z.enum(['Approved', 'Revision', 'Rejected'], {
+    required_error: 'Pilih keputusan verifikasi',
+    invalid_type_error: 'Pilih keputusan verifikasi',
+  }),
+  feedback: z.string().max(2000, 'Catatan maksimal 2000 karakter'),
+}));
+
+interface VerifyFormValues {
+  report_status: DailyReportStatus | undefined;
+  feedback: string;
+}
+
+const { handleSubmit, setFieldValue, resetForm, values } = useForm<VerifyFormValues>({
+  validationSchema: schema,
+  initialValues: { report_status: undefined, feedback: '' },
+});
+
+const { mutate: verifyReport, isPending } = useVerifyStudentDailyReportMutation();
+
+// Backend mewajibkan tanda tangan tersimpan pada akun pemverifikasi untuk menyetujui jurnal
+const { data: signatureUrl } = useMasterSignatureQuery();
+const missingSignature = computed(() => values.report_status === 'Approved' && !signatureUrl.value);
+
+watch(() => props.open, (isOpen) => {
+  if (isOpen) resetForm({ values: { report_status: undefined, feedback: props.report?.feedback ?? '' } });
+});
+
+const onSubmit = handleSubmit((formValues) => {
+  if (!props.report || !formValues.report_status) return;
+
+  verifyReport(
+    { id: props.report.id, payload: { report_status: formValues.report_status, feedback: formValues.feedback.trim() || null } },
+    { onSuccess: () => emit('update:open', false) }
+  );
+});
+</script>
+
+<template>
+  <Dialog :open="open" @update:open="emit('update:open', $event)">
+    <DialogContent class="sm:max-w-lg">
+      <DialogHeader>
+        <DialogTitle>Verifikasi Jurnal Harian</DialogTitle>
+        <DialogDescription>
+          {{ report?.student_name || 'Siswa' }} &middot; {{ report ? formatReportDate(report.report_date) : '-' }}
+        </DialogDescription>
+      </DialogHeader>
+
+      <form id="verify-daily-report-form" class="space-y-4" @submit.prevent="onSubmit">
+        <FormField name="report_status">
+          <FormItem>
+            <FormLabel>Keputusan</FormLabel>
+            <RadioGroup
+              :model-value="values.report_status"
+              class="grid grid-cols-1 gap-2"
+              @update:model-value="(val) => setFieldValue('report_status', String(val) as DailyReportStatus)"
+            >
+              <label
+                v-for="option in VERIFY_DAILY_REPORT_STATUS_OPTIONS"
+                :key="option.value"
+                class="flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors"
+                :class="values.report_status === option.value ? 'border-teal-internity bg-teal-50' : 'border-slate-200 bg-white hover:bg-slate-50'"
+              >
+                <RadioGroupItem :value="option.value" class="mt-1" />
+                <div>
+                  <p class="text-sm font-bold text-navy-internity">{{ option.label }}</p>
+                  <p class="text-xs text-slate-500">{{ option.description }}</p>
+                </div>
+              </label>
+            </RadioGroup>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+
+        <div v-if="missingSignature" class="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          <TriangleAlert class="w-4 h-4 mt-0.5 shrink-0" />
+          <p>
+            Anda belum memiliki tanda tangan tersimpan, sehingga persetujuan akan ditolak.
+            <RouterLink :to="{ name: 'settings' }" class="font-semibold underline">Atur tanda tangan</RouterLink>
+          </p>
+        </div>
+
+        <FormField v-slot="{ componentField }" name="feedback">
+          <FormItem>
+            <FormLabel>Catatan untuk Siswa (Opsional)</FormLabel>
+            <FormControl>
+              <Textarea v-bind="componentField" rows="3" placeholder="Berikan masukan atau alasan keputusan..." />
+            </FormControl>
+            <FormDescription>{{ values.feedback?.length ?? 0 }}/2000 karakter</FormDescription>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+      </form>
+
+      <DialogFooter>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">Batal</Button>
+        <Button type="submit" form="verify-daily-report-form" variant="navy" :disabled="isPending">
+          <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
+          <CheckCheck v-else class="w-4 h-4" />
+          Simpan Keputusan
+        </Button>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
+</template>

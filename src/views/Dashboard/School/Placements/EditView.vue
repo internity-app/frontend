@@ -1,0 +1,48 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
+import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import PlacementForm from './_components/PlacementForm.vue';
+import { useUpdatePlacementMutation } from '@/hooks/School/Placements/placement.mutations';
+import { usePlacementDetailQuery } from '@/hooks/School/Placements/placement.queries';
+import { MapPin, Loader2 } from 'lucide-vue-next';
+import type { PlacementPayload } from '@/types/School/Placements/placement';
+
+const router = useRouter();
+const route = useRoute();
+const placementId = computed(() => Number(route.params.id));
+
+const { data: detailData, isLoading: isLoadingDetail } = usePlacementDetailQuery(placementId);
+const { mutate: updatePlacement, isPending } = useUpdatePlacementMutation();
+
+const handleSubmit = (payload: PlacementPayload) => {
+  updatePlacement({ id: placementId.value, payload }, {
+    onSuccess: () => {
+      router.push({ name: 'school.placements' });
+    }
+  });
+};
+</script>
+
+<template>
+  <div class="space-y-6 w-full">
+    <SubpageHeader
+      title="Edit Penempatan PKL"
+      subtitle="Perbarui data plotting siswa ke mitra magang."
+      backUrl="/dashboard/school/placements"
+      :icon="MapPin"
+    />
+
+    <div v-if="isLoadingDetail || !detailData?.data" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
+      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    </div>
+
+    <PlacementForm
+      v-else
+      :key="detailData.data.id"
+      :placement="detailData.data"
+      :is-pending="isPending"
+      @submit="handleSubmit"
+    />
+  </div>
+</template>

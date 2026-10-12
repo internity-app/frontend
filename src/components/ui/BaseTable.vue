@@ -1,0 +1,170 @@
+<script setup lang="ts" generic="TData, TValue">
+import { computed } from 'vue'
+import {
+  FlexRender,
+  getCoreRowModel,
+  useVueTable,
+  type ColumnDef,
+} from '@tanstack/vue-table'
+
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+
+import { Button } from '@/components/ui/button'
+import { ChevronLeft, ChevronRight, Loader2, Inbox } from 'lucide-vue-next'
+
+const props = defineProps<{
+  columns: ColumnDef<TData, TValue>[]
+  data: TData[]
+  isLoading?: boolean
+  // Pagination Props
+  pageIndex?: number
+  pageCount?: number
+  canPreviousPage?: boolean
+  canNextPage?: boolean
+  totalData?: number
+  perPage?: number
+}>()
+
+const emit = defineEmits<{
+  (e: 'update:pageIndex', value: number): void
+  (e: 'update:perPage', value: number): void
+}>()
+
+const table = useVueTable({
+  get data() { return props.data },
+  get columns() { return props.columns },
+  getCoreRowModel: getCoreRowModel(),
+  manualPagination: true,
+})
+
+const startData = computed(() => {
+  if (!props.totalData || props.totalData === 0) return 0
+  return ((props.pageIndex || 1) - 1) * (props.perPage || 10) + 1
+})
+
+const endData = computed(() => {
+  if (!props.totalData || props.totalData === 0) return 0
+  return Math.min((props.pageIndex || 1) * (props.perPage || 10), props.totalData)
+})
+</script>
+
+<template>
+  <div class="space-y-4">
+    <div class="rounded-md border bg-white shadow-sm overflow-hidden relative">
+      <!-- Loading Overlay -->
+      <div v-if="isLoading" class="absolute inset-0 z-10 bg-white/50 backdrop-blur-sm flex items-center justify-center">
+        <Loader2 class="h-8 w-8 animate-spin text-teal-internity" />
+      </div>
+
+      <Table>
+        <TableHeader class="bg-slate-50">
+          <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
+            <TableHead v-for="header in headerGroup.headers" :key="header.id" class="text-navy-internity font-semibold">
+              <FlexRender
+                v-if="!header.isPlaceholder"
+                :render="header.column.columnDef.header"
+                :props="header.getContext()"
+              />
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <template v-if="table.getRowModel().rows?.length">
+            <TableRow
+              v-for="row in table.getRowModel().rows"
+              :key="row.id"
+              :data-state="row.getIsSelected() ? 'selected' : undefined"
+              class="hover:bg-slate-50 transition-colors"
+            >
+              <TableCell v-for="cell in row.getVisibleCells()" :key="cell.id">
+                <FlexRender
+                  :render="cell.column.columnDef.cell"
+                  :props="cell.getContext()"
+                />
+              </TableCell>
+            </TableRow>
+          </template>
+          <template v-else-if="!isLoading">
+            <TableRow>
+              <TableCell :colspan="columns.length" class="h-32 text-center text-slate-500">
+                <div class="flex flex-col items-center justify-center gap-2">
+                  <Inbox class="w-10 h-10 text-slate-300 mb-2" />
+                    <span>Tidak ada data ditemukan.</span>
+                </div>
+              </TableCell>
+            </TableRow>
+          </template>
+        </TableBody>
+      </Table>
+    </div>
+
+    <!-- Pagination Controls -->
+    <div v-if="pageCount !== undefined" class="flex flex-col sm:flex-row items-center justify-between px-2 py-2 gap-4">
+      <div class="flex-1 text-sm text-slate-500">
+        <span v-if="totalData !== undefined">Menampilkan {{ startData }}-{{ endData }} dari {{ totalData }} data</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+        <div class="flex items-center space-x-2">
+          <span class="text-sm text-slate-500">Tampilkan</span>
+          <Select
+            :model-value="perPage?.toString() || '10'"
+            @update:model-value="(val) => emit('update:perPage', Number(val))"
+            :disabled="isLoading"
+          >
+            <SelectTrigger class="h-8 w-20">
+              <SelectValue :placeholder="perPage?.toString() || '10'" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="10">10</SelectItem>
+              <SelectItem value="20">20</SelectItem>
+              <SelectItem value="50">50</SelectItem>
+              <SelectItem value="100">100</SelectItem>
+            </SelectContent>
+          </Select>
+          <span class="text-sm text-slate-500">per halaman</span>
+        </div>
+
+        <div class="flex items-center space-x-2 text-sm text-slate-500">
+          <span>Halaman {{ pageIndex }} dari {{ pageCount || 1 }}</span>
+        </div>
+
+        <div class="flex items-center space-x-2">
+          <Button
+            variant="outline"
+            size="sm"
+            class="h-8 w-8 p-0"
+            :disabled="!canPreviousPage || isLoading"
+            @click="emit('update:pageIndex', (pageIndex || 1) - 1)"
+          >
+            <ChevronLeft class="h-4 w-4" />
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            class="h-8 w-8 p-0"
+            :disabled="!canNextPage || isLoading"
+            @click="emit('update:pageIndex', (pageIndex || 1) + 1)"
+          >
+            <ChevronRight class="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

@@ -1,0 +1,189 @@
+<script setup lang="ts">
+import { h, ref, computed } from 'vue';
+import { useRouter } from 'vue-router';
+import { useDebounce } from '@vueuse/core';
+import { useAuthStore } from '@/stores/auth';
+import { confirmDialog } from '@/lib/confirm';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import FilterContainer from '@/components/ui/FilterContainer.vue';
+import BaseTable from '@/components/ui/BaseTable.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useSupervisorsQuery } from '@/hooks/Company/Supervisors/supervisor.queries';
+import { useDeleteSupervisorMutation } from '@/hooks/Company/Supervisors/supervisor.mutations';
+import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
+import { UserCog, Plus, Edit, Trash2 } from 'lucide-vue-next';
+import type { ColumnDef } from '@tanstack/vue-table';
+import type { Supervisor, SupervisorFilters } from '@/types/Company/Supervisors/supervisor';
+
+const router = useRouter();
+const authStore = useAuthStore();
+
+const canCreate = computed(() => authStore.hasPermission('company-staffs:create'));
+const canUpdate = computed(() => authStore.hasPermission('company-staffs:update'));
+const canDelete = computed(() => authStore.hasPermission('company-staffs:delete'));
+
+// Backend (resolveCompanyId): akun perusahaan otomatis dari akun, akun lain wajib mengirim company_id
+const showCompanyFilter = computed(() => !authStore.isCompanyUser);
+const canListCompanies = computed(() => showCompanyFilter.value && authStore.hasPermission('companies:read'));
+const { data: companiesData } = useCompanyOptionsQuery(canListCompanies);
+const companyOptions = computed(() => companiesData.value?.data?.data ?? []);
+
+const pageIndex = ref(1);
+const perPage = ref(10);
+const search = ref('');
+const debouncedSearch = useDebounce(search, 400);
+const companyId = ref<number | undefined>(undefined);
+
+const queryFilters = computed<SupervisorFilters>(() => {
+  const f: SupervisorFilters = { page: pageIndex.value, per_page: perPage.value };
+  if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
+  if (companyId.value) f.company_id = companyId.value;
+  return f;
+});
+
+const canQuery = computed(() => authStore.isCompanyUser || companyId.value !== undefined);
+const { data, isLoading } = useSupervisorsQuery(queryFilters, canQuery);
+const { mutate: deleteSupervisor, isPending: isDeleting } = useDeleteSupervisorMutation();
+
+const hasActiveFilters = computed(() => search.value.trim() !== '' || companyId.value !== undefined);
+
+const resetPage = () => {
+  pageIndex.value = 1;
+};
+
+const handleResetFilters = () => {
+  search.value = '';
+  companyId.value = undefined;
+  pageIndex.value = 1;
+};
+
+const handlePerPageChange = (value: number) => {
+  perPage.value = value;
+  pageIndex.value = 1;
+};
+
+const handleDelete = async (supervisor: Supervisor) => {
+  const confirmed = await confirmDialog({
+    title: 'Hapus Staf Perusahaan',
+    message: `Hapus staf ${supervisor.full_name ?? 'ini'} dari daftar staf perusahaan?`
+  });
+  if (confirmed) deleteSupervisor(supervisor.id);
+};
+
+const columns: ColumnDef<Supervisor>[] = [
+  {
+    id: 'no',
+    header: () => h('div', { class: 'text-center' }, 'No'),
+    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
+  },
+  {
+    id: 'name',
+    header: 'Staf',
+    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
+      h('span', { class: 'font-bold text-navy-internity' }, row.original.full_name || '-'),
+      h('span', { class: 'text-xs text-slate-500' }, row.original.position || '-'),
+    ])
+  },
+  {
+    id: 'contact',
+    header: 'Kontak',
+    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
+      h('span', { class: 'text-sm text-slate-700' }, row.original.email || '-'),
+      h('span', { class: 'text-xs text-slate-500' }, row.original.phone_number || '-'),
+      h('span', { class: 'text-xs text-slate-400' }, row.original.username ? `@${row.original.username}` : ''),
+    ])
+  },
+  {
+    id: 'branches',
+    header: 'Cabang',
+    cell: ({ row }) => h('div', { class: 'flex flex-wrap gap-1' },
+      row.original.company_branches.length
+        ? row.original.company_branches.map((b) => h(Badge, { key: b.id, variant: 'secondary' }, () => b.name))
+        : [h('span', { class: 'text-sm text-slate-500' }, '-')]
+    )
+  },
+  {
+    id: 'role',
+    header: 'Peran',
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, row.original.role?.name || '-')
+  },
+  {
+    id: 'is_active',
+    header: 'Status',
+    cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => row.original.is_active ? 'Aktif' : 'Nonaktif')
+  },
+  {
+    id: 'actions',
+    header: 'Aksi',
+    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
+      canUpdate.value && h(Button, {
+        variant: 'outline',
+        size: 'icon',
+        title: 'Edit',
+        onClick: () => router.push({ name: 'company.supervisors.edit', params: { id: row.original.id } })
+      }, () => h(Edit, { class: 'w-4 h-4' })),
+      canDelete.value && h(Button, {
+        variant: 'destructive',
+        size: 'icon',
+        title: 'Hapus',
+        disabled: isDeleting.value,
+        onClick: () => handleDelete(row.original)
+      }, () => h(Trash2, { class: 'w-4 h-4' }))
+    ])
+  }
+];
+</script>
+
+<template>
+  <div class="space-y-6">
+    <PageHeader
+      title="Staf Perusahaan"
+      subtitle="Kelola akun pembimbing industri beserta cabang yang dibimbingnya."
+      :icon="UserCog"
+    >
+      <template #action>
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'company.supervisors.create' })">
+          <Plus class="w-4 h-4" /> Tambah Staf
+        </Button>
+      </template>
+    </PageHeader>
+
+    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+        <Input v-model="search" placeholder="Cari nama, username, atau email..." class="w-full" @update:model-value="resetPage" />
+
+        <div v-if="showCompanyFilter && companyOptions.length > 0" class="w-full">
+          <Select
+            :model-value="companyId ? String(companyId) : undefined"
+            @update:model-value="(v) => { companyId = Number(v); resetPage(); }"
+          >
+            <SelectTrigger class="w-full"><SelectValue placeholder="Pilih Perusahaan" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="company in companyOptions" :key="company.id" :value="String(company.id)">
+                {{ company.name }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <p v-if="!canQuery" class="text-xs text-slate-500">Pilih perusahaan terlebih dahulu untuk menampilkan staf.</p>
+    </FilterContainer>
+
+    <BaseTable
+      :columns="columns"
+      :data="data?.data?.data || []"
+      :is-loading="isLoading && canQuery"
+      :page-index="pageIndex"
+      :page-count="data?.data?.meta?.last_page || 1"
+      :total-data="data?.data?.meta?.total"
+      :per-page="perPage"
+      :can-previous-page="pageIndex > 1"
+      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+      @update:page-index="(val: number) => pageIndex = val"
+      @update:per-page="handlePerPageChange"
+    />
+  </div>
+</template>

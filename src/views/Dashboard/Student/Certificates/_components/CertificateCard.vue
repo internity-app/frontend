@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { formatDateLong as formatDate } from '@/lib/date';
 import { computed } from 'vue';
-import { Award, Building2, CalendarDays, Download, ShieldCheck } from 'lucide-vue-next';
+import { RouterLink } from 'vue-router';
+import { Award, Building2, CalendarDays, Download, Eye, ShieldCheck } from 'lucide-vue-next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CERTIFICATE_STATUS_LABELS } from '@/types/School/Certificates/certificate';
@@ -16,8 +18,6 @@ const isSchool = computed(() => props.certificate.type === 'School');
 const placement = computed(() => props.certificate.internship_placement);
 const signer = computed(() => props.certificate.digital_signatures?.find((s) => s.signer_name)?.signer_name ?? null);
 
-const formatDate = (value: string | null) =>
-  value ? new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : '-';
 </script>
 
 <template>
@@ -65,12 +65,18 @@ const formatDate = (value: string | null) =>
       <div class="mt-auto flex items-center justify-between gap-2 pt-2">
         <Badge v-if="certificate.status !== 'Active'" variant="warning">{{ CERTIFICATE_STATUS_LABELS[certificate.status] ?? certificate.status }}</Badge>
         <span v-else />
-        <Button v-if="certificate.file?.file_path" as-child variant="outline" size="sm">
-          <a :href="certificate.file.file_path" target="_blank" rel="noopener noreferrer">
-            <Download class="w-4 h-4" /> Lihat / Unduh
-          </a>
-        </Button>
-        <span v-else class="text-xs text-slate-400">Berkas belum tersedia</span>
+        <div class="flex items-center gap-2">
+          <Button as-child variant="navy" size="sm">
+            <RouterLink :to="{ name: 'student.certificates.detail', params: { id: certificate.id } }">
+              <Eye class="w-4 h-4" /> Detail
+            </RouterLink>
+          </Button>
+          <Button v-if="certificate.file?.file_path" as-child variant="outline" size="sm">
+            <a :href="certificate.file.file_path" target="_blank" rel="noopener noreferrer">
+              <Download class="w-4 h-4" /> Unduh
+            </a>
+          </Button>
+        </div>
       </div>
     </div>
   </article>

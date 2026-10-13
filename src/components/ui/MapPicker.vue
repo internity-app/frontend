@@ -29,7 +29,6 @@ const emit = defineEmits<{
   (e: 'select', value: MapCoordinate): void;
 }>();
 
-// Pusat awal peta bila belum ada koordinat: Indonesia
 const DEFAULT_CENTER: L.LatLngTuple = [-2.5, 118];
 const DEFAULT_ZOOM = 5;
 const POINT_ZOOM = 17;
@@ -71,7 +70,7 @@ const currentPoint = (): L.LatLngTuple | null => {
   return [latitude, longitude];
 };
 
-// Penanda perubahan yang berasal dari peta sendiri, supaya peta tidak memusatkan ulang saat klik atau seret
+/** Penanda perubahan yang berasal dari peta sendiri, supaya peta tidak memusatkan ulang saat klik atau seret. */
 let changedFromMap = false;
 
 const selectCoordinate = (latlng: L.LatLng) => {
@@ -175,12 +174,11 @@ onMounted(() => {
   renderPoints();
   fitView();
 
-  // Peta di dalam tab atau dialog perlu dihitung ulang ukurannya saat wadah berubah
+  /** Peta di dalam tab atau dialog perlu dihitung ulang ukurannya saat wadah berubah. */
   resizeObserver = new ResizeObserver(() => map?.invalidateSize());
   resizeObserver.observe(container.value);
 });
 
-// Koordinat berubah dari luar (input angka atau tombol lokasi): pindahkan penanda dan fokuskan peta
 watch(() => [props.latitude, props.longitude], () => {
   renderMainPoint();
   if (changedFromMap) {

@@ -120,6 +120,10 @@ const handleDelete = async (report: DailyReport) => {
 
 const isLocked = (report: DailyReport) => report.report_status === 'Approved';
 
+const isOwnReport = (report: DailyReport) => !!report.nis && report.nis === authStore.user?.profile?.nis;
+const canModify = (report: DailyReport) =>
+  !isLocked(report) && (authStore.hasPermission('daily-reports:scope-school') || isOwnReport(report));
+
 const columns = computed<ColumnDef<DailyReport>[]>(() => [
   {
     id: 'no',
@@ -172,11 +176,11 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
       canVerify.value && row.original.report_status !== 'Draft' && h(Button, {
         variant: 'outline', size: 'icon', title: 'Verifikasi', onClick: () => openVerify(row.original)
       }, () => h(ShieldCheck, { class: 'w-4 h-4 text-navy-internity' })),
-      canUpdate.value && !isLocked(row.original) && h(Button, {
+      canUpdate.value && canModify(row.original) && h(Button, {
         variant: 'outline', size: 'icon', title: 'Edit',
         onClick: () => router.push({ name: 'student.daily-reports.edit', params: { id: row.original.id } })
       }, () => h(Edit, { class: 'w-4 h-4' })),
-      canDelete.value && !isLocked(row.original) && h(Button, {
+      canDelete.value && canModify(row.original) && h(Button, {
         variant: 'destructive', size: 'icon', title: 'Hapus', disabled: isDeleting.value,
         onClick: () => handleDelete(row.original)
       }, () => h(Trash2, { class: 'w-4 h-4' })),

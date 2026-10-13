@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDateLong as formatDate } from '@/lib/date'
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useForm } from 'vee-validate'
@@ -28,7 +29,7 @@ const verifyErrorMessage = computed(() => {
 })
 
 const schema = toTypedSchema(z.object({
-  pic_name: z.string({ required_error: 'Nama penanggung jawab wajib diisi' }).trim().min(1, 'Nama penanggung jawab wajib diisi').max(100, 'Nama maksimal 100 karakter'),
+  admin_name: z.string({ required_error: 'Nama admin wajib diisi' }).trim().min(1, 'Nama admin wajib diisi').max(100, 'Nama maksimal 100 karakter'),
   position: z.string().max(100, 'Jabatan maksimal 100 karakter').optional(),
   phone: z.string().max(30, 'Nomor telepon maksimal 30 karakter').optional(),
   password: z.string({ required_error: 'Password wajib diisi' }).min(8, 'Password minimal 8 karakter'),
@@ -40,18 +41,18 @@ const schema = toTypedSchema(z.object({
 
 const form = useForm({
   validationSchema: schema,
-  initialValues: { pic_name: '', position: '', phone: '', password: '', password_confirmation: '' },
+  initialValues: { admin_name: '', position: '', phone: '', password: '', password_confirmation: '' },
 })
 
 const { mutate: activate, isPending } = useActivateCompanyMutation()
 
-const FORM_FIELDS = ['pic_name', 'position', 'phone', 'password', 'password_confirmation'] as const
+const FORM_FIELDS = ['admin_name', 'position', 'phone', 'password', 'password_confirmation'] as const
 type ActivationFieldName = (typeof FORM_FIELDS)[number]
 const isFormField = (field: string): field is ActivationFieldName => (FORM_FIELDS as readonly string[]).includes(field)
 
 const onSubmit = form.handleSubmit((values) => {
   const payload: ActivateCompanyPayload = {
-    pic_name: values.pic_name.trim(),
+    admin_name: values.admin_name.trim(),
     password: values.password,
     password_confirmation: values.password_confirmation,
     position: values.position?.trim() || null,
@@ -69,9 +70,6 @@ const onSubmit = form.handleSubmit((values) => {
     },
   })
 })
-
-const formatDate = (value: string | null | undefined) =>
-  value ? new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : '-'
 
 const inputClass = 'rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm'
 </script>
@@ -148,9 +146,9 @@ const inputClass = 'rounded-full h-12 px-5 bg-white border-slate-200 focus-visib
           </div>
 
           <form class="w-full max-w-sm space-y-4" @submit="onSubmit">
-            <FormField v-slot="{ componentField }" name="pic_name">
+            <FormField v-slot="{ componentField }" name="admin_name">
               <FormItem>
-                <FormLabel>Nama Penanggung Jawab</FormLabel>
+                <FormLabel>Nama Admin</FormLabel>
                 <FormControl>
                   <Input v-bind="componentField" placeholder="Nama lengkap" :disabled="isPending" :class="inputClass" />
                 </FormControl>

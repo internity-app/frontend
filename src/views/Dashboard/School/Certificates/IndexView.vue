@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@/lib/date';
 import { h, ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -114,9 +115,6 @@ const getStatusVariant = (status: CertificateStatus): BadgeVariants['variant'] =
     default: return 'secondary';
   }
 };
-
-const formatDate = (value: string | null) =>
-  value ? new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
 
 const columns: ColumnDef<Certificate>[] = [
   {

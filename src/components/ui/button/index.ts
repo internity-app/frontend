@@ -14,7 +14,6 @@ export const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
-        // Custom Internity Variants
         navy: "bg-navy-internity text-white hover:bg-navy-hover-internity focus-visible:ring-navy-internity/50",
         navyOutline: "border-2 border-navy-internity text-navy-internity bg-transparent hover:bg-navy-internity hover:text-white",
         teal: "bg-teal-internity text-white hover:bg-teal-hover-internity focus-visible:ring-teal-internity/50",

@@ -14,7 +14,6 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: string[]): void;
 }>();
 
-// Selalu tampilkan minimal 2 baris agar pengguna langsung melihat bentuk pilihan ganda
 const rows = computed<string[]>(() => {
   const current = props.modelValue ?? [];
   const padding = Math.max(0, MIN_OPTIONS - current.length);

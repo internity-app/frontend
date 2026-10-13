@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@/lib/date';
 import { h, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
@@ -54,9 +55,6 @@ const handleResetFilters = () => {
   search.value = '';
   linkFilter.value = 'all';
 };
-
-const formatDate = (value: string | null) =>
-  value ? new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
 
 const openShare = (item: ClassPairingStatus) => {
   shareStudent.value = { id: item.student_id, name: item.student_name ?? item.nisn };

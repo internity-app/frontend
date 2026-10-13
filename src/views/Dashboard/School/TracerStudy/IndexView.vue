@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@/lib/date';
 import { h, ref, computed } from 'vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -129,9 +130,6 @@ const getCareerVariant = (status: AlumniCareerStatus | null): BadgeVariants['var
     default: return 'secondary';
   }
 };
-
-const formatDate = (value: string | null) =>
-  value ? new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
 
 const columns: ColumnDef<TracerStudy>[] = [
   {

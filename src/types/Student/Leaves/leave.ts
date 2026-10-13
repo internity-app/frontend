@@ -90,6 +90,7 @@ export interface LeaveFilters {
 }
 
 export interface LeavePayload {
+  internship_placement_id?: number;
   leave_type: LeaveType;
   start_date: string;
   end_date: string;

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@/lib/date';
 import { h, ref, computed } from 'vue';
 import { confirmDialog } from '@/lib/confirm';
 
@@ -80,9 +81,6 @@ const handleDelete = async (item: Company) => {
     deleteMutation.mutate(item.id);
   }
 };
-
-const formatDate = (value: string | null) =>
-  value ? new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
 
 const daysUntil = (value: string | null) => {
   if (!value) return null;

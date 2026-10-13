@@ -14,6 +14,7 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescripti
 import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
 import { Loader2, Save, X, Plus, Trash2 } from 'lucide-vue-next';
 import {
+  QUESTIONNAIRE_QUESTION_TYPE_OPTIONS,
   type Questionnaire,
   type QuestionnairePayload,
   type QuestionnaireQuestionPayload,
@@ -56,7 +57,7 @@ const cleanOptions = (options: string[]) => options.map((o) => o.trim()).filter(
 const questionSchema = z
   .object({
     question_text: z.string({ required_error: 'Teks pertanyaan wajib diisi' }).trim().min(1, 'Teks pertanyaan wajib diisi'),
-    type: z.enum(['Essay', 'Options', 'Scale'], { required_error: 'Tipe wajib dipilih', invalid_type_error: 'Tipe tidak valid' }),
+    type: z.enum(QUESTIONNAIRE_QUESTION_TYPE_OPTIONS, { required_error: 'Tipe wajib dipilih', invalid_type_error: 'Tipe tidak valid' }),
     options: z.array(z.string()),
     is_required: z.boolean(),
   })

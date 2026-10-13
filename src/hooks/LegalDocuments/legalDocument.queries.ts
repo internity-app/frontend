@@ -7,11 +7,15 @@ import { toast } from '@/lib/toast';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 
-export const usePublicLegalDocumentQuery = (type: Ref<LegalDocumentType> | LegalDocumentType) => {
+export const usePublicLegalDocumentQuery = (type: Ref<LegalDocumentType | null> | LegalDocumentType) => {
   return useQuery({
     queryKey: ['publicLegalDocument', type],
-    queryFn: () => PublicLegalDocumentService.getPublicDocument(unref(type)),
-    enabled: !!unref(type),
+    queryFn: () => {
+      const resolvedType = unref(type);
+      if (!resolvedType) throw new Error('Document type is required');
+      return PublicLegalDocumentService.getPublicDocument(resolvedType);
+    },
+    enabled: () => !!unref(type),
     throwOnError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
       return false;

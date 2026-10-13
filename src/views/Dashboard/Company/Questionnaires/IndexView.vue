@@ -22,8 +22,9 @@ const router = useRouter();
 const authStore = useAuthStore();
 
 const canCreate = computed(() => authStore.hasPermission('company-questionnaires:create'));
-const canUpdate = computed(() => authStore.hasPermission('company-questionnaires:update'));
-const canDelete = computed(() => authStore.hasPermission('company-questionnaires:delete'));
+const canManageOwned = computed(() => authStore.isCompanyUser || authStore.isSuperAdmin);
+const canUpdate = computed(() => canManageOwned.value && authStore.hasPermission('company-questionnaires:update'));
+const canDelete = computed(() => canManageOwned.value && authStore.hasPermission('company-questionnaires:delete'));
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser);
 const canListCompanies = computed(() => showCompanyFilter.value && authStore.hasPermission('companies:read'));

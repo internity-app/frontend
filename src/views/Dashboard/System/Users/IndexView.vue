@@ -36,16 +36,16 @@ const filters = ref<UserFilters>({
   page: 1, per_page: 10, search: '', role_id: 'all', role_type: 'all'
 });
 
-const queryFilters = computed(() => {
-  const f: Record<string, string | number> = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+const queryFilters = computed<UserFilters>(() => {
+  const f: UserFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
   if (filters.value.search) f.search = filters.value.search;
   if (filters.value.role_id && filters.value.role_id !== 'all') f.role_id = filters.value.role_id;
   if (filters.value.role_type && filters.value.role_type !== 'all') f.role_type = filters.value.role_type;
-  return f as UserFilters;
+  return f;
 });
 
 const { data: filterOptions } = useUserFilterOptionsQuery();
-const { data, isLoading } = useUsersQuery(queryFilters as unknown as import('vue').Ref<UserFilters>);
+const { data, isLoading } = useUsersQuery(queryFilters);
 const { mutate: deleteUser, isPending: isDeleting } = useDeleteUserMutation();
 const { mutate: unsuspendUser, isPending: isUnsuspending } = useUnsuspendUserMutation();
 

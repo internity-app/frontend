@@ -16,6 +16,3 @@ export interface QuestionnaireResponseResult {
   id: number;
 }
 
-export interface StudentQuestionnaireParams {
-  internship_placement_id?: number;
-}

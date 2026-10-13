@@ -1,6 +1,6 @@
 export type QuestionnaireQuestionType = 'Essay' | 'Options' | 'Scale';
 
-export const QUESTIONNAIRE_QUESTION_TYPE_OPTIONS: QuestionnaireQuestionType[] = ['Essay', 'Options', 'Scale'];
+export const QUESTIONNAIRE_QUESTION_TYPE_OPTIONS = ['Essay', 'Options', 'Scale'] as const;
 
 export const QUESTIONNAIRE_QUESTION_TYPE_LABELS: Record<QuestionnaireQuestionType, string> = {
   Essay: 'Esai',

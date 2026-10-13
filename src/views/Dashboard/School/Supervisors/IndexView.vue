@@ -37,13 +37,13 @@ watch(debouncedSearch, () => {
   pageIndex.value = 1;
 });
 
-const queryFilters = computed(() => {
-  const f: Record<string, string | number> = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+const queryFilters = computed<SupervisorFilters>(() => {
+  const f: SupervisorFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
-  return f as SupervisorFilters;
+  return f;
 });
 
-const { data, isLoading } = useSupervisorsQuery(queryFilters as unknown as import('vue').Ref<SupervisorFilters>);
+const { data, isLoading } = useSupervisorsQuery(queryFilters);
 const { mutate: deleteSupervisor, isPending: isDeleting } = useDeleteSupervisorMutation();
 
 const hasActiveFilters = computed(() => {

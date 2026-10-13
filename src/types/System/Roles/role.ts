@@ -3,7 +3,7 @@ export type RoleType = 'student' | 'school' | 'company' | 'guardian';
 export interface Role {
   id: number;
   name: string;
-  role_type: RoleType;
+  role_type: RoleType | 'admin';
   description: string | null;
   created_at: string;
   updated_at: string;

@@ -30,12 +30,18 @@ const router = useRouter();
 const authStore = useAuthStore();
 
 const isStudent = computed(() => authStore.hasRoleType('Student'));
+const isGuardian = computed(() => authStore.hasRoleType('Guardian'));
+const subtitle = computed(() => {
+  if (isStudent.value) return 'Ajukan izin atau cuti dan pantau persetujuan pembimbing.';
+  if (isGuardian.value) return 'Ajukan izin atau cuti untuk anak Anda dan pantau persetujuan pembimbing.';
+  return 'Tinjau dan setujui pengajuan izin siswa PKL.';
+});
 const canCreate = computed(() => authStore.hasPermission('leaves:create'));
 /**
  * Backend (LeaveService update/delete) hanya mengizinkan pemilik izin (siswa/wali) atau pemegang leaves:scope-school.
  * Pembimbing yang punya leaves:update/delete tetap ditolak (403), jadi tombolnya tidak ditampilkan untuk mereka.
  */
-const canManageOwnRows = computed(() => isStudent.value || authStore.hasPermission('leaves:scope-school'));
+const canManageOwnRows = computed(() => isStudent.value || isGuardian.value || authStore.hasPermission('leaves:scope-school'));
 const canUpdate = computed(() => canManageOwnRows.value && authStore.hasPermission('leaves:update'));
 const canDelete = computed(() => canManageOwnRows.value && authStore.hasPermission('leaves:delete'));
 const canVerify = computed(() => authStore.hasPermission('leaves:approve'));
@@ -203,11 +209,11 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
   <div class="space-y-6">
     <PageHeader
       title="Izin & Cuti"
-      :subtitle="isStudent ? 'Ajukan izin atau cuti dan pantau persetujuan pembimbing.' : 'Tinjau dan setujui pengajuan izin siswa PKL.'"
+      :subtitle="subtitle"
       :icon="CalendarOff"
     >
       <template #action>
-        <Button v-if="canCreate && isStudent" variant="navy" @click="router.push({ name: 'student.leaves.create' })">
+        <Button v-if="canCreate && (isStudent || isGuardian)" variant="navy" @click="router.push({ name: 'student.leaves.create' })">
           <Plus class="w-4 h-4" /> Ajukan Izin
         </Button>
       </template>

@@ -37,13 +37,13 @@ watch(debouncedSearch, () => {
   pageIndex.value = 1;
 });
 
-const queryFilters = computed(() => {
-  const f: Record<string, string | number> = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+const queryFilters = computed<GuardianFilters>(() => {
+  const f: GuardianFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
-  return f as GuardianFilters;
+  return f;
 });
 
-const { data, isLoading } = useGuardiansQuery(queryFilters as unknown as import('vue').Ref<GuardianFilters>);
+const { data, isLoading } = useGuardiansQuery(queryFilters);
 const { mutate: deleteGuardian, isPending: isDeleting } = useDeleteGuardianMutation();
 
 const hasActiveFilters = computed(() => {

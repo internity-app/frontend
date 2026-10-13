@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
+import type { LegalDocumentType } from '@/types/LegalDocuments/legalDocument';
 import { usePublicLegalDocumentQuery } from '@/hooks/LegalDocuments/legalDocument.queries';
 import { useSubmitLegalDocumentConsentMutation } from '@/hooks/LegalDocuments/legalDocument.mutations';
 import { 
@@ -12,7 +13,7 @@ import { FileText, Loader2 } from 'lucide-vue-next';
 const authStore = useAuthStore();
 const isOpen = ref(false);
 const currentDocumentId = ref<number | null>(null);
-const currentDocumentType = ref<'terms_and_conditions' | 'privacy_policy' | null>(null);
+const currentDocumentType = ref<LegalDocumentType | null>(null);
 
 watch(() => authStore.pendingLegalDocuments, (docs) => {
   if (docs && docs.length > 0) {
@@ -27,9 +28,7 @@ watch(() => authStore.pendingLegalDocuments, (docs) => {
   }
 }, { immediate: true, deep: true });
 
-const { data, isLoading } = usePublicLegalDocumentQuery(
-  currentDocumentType as unknown as import('vue').Ref<import('@/types/LegalDocuments/legalDocument').LegalDocumentType>
-);
+const { data, isLoading } = usePublicLegalDocumentQuery(currentDocumentType);
 
 const { mutate: submitConsent, isPending } = useSubmitLegalDocumentConsentMutation();
 

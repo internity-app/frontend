@@ -12,13 +12,23 @@ export type RoleType = 'student' | 'school' | 'company' | 'guardian' | 'admin';
 
 export interface UserProfile {
   type: RoleType;
+  nis?: string | null;
   company_id?: number | null;
   company_name?: string | null;
   position?: string | null;
   nip?: string | null;
 }
 
+export type AppLocale = 'id' | 'en';
+
+export interface UpdateProfilePayload {
+  phone_number?: string;
+  locale?: AppLocale;
+  avatar?: File;
+}
+
 export interface User {
+  locale?: AppLocale | null;
   school_id?: number | null;
   role_type?: RoleType | null;
   profile?: UserProfile;

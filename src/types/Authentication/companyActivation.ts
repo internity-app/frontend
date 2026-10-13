@@ -10,7 +10,7 @@ export interface CompanyInvitationInfo {
 export interface ActivateCompanyPayload {
   password: string;
   password_confirmation: string;
-  pic_name: string;
+  admin_name: string;
   position?: string | null;
   phone?: string | null;
 }

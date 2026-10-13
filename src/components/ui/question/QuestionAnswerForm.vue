@@ -10,6 +10,7 @@ import { FormControl, FormField, FormItem, FormMessage } from '@/components/ui/f
 import QuestionOptionsAnswer from '@/components/ui/question/QuestionOptionsAnswer.vue';
 import QuestionScaleAnswer from '@/components/ui/question/QuestionScaleAnswer.vue';
 import { Loader2, Save, X } from 'lucide-vue-next';
+import { QUESTIONNAIRE_QUESTION_TYPE_LABELS as TYPE_LABELS } from '@/types/Company/Questionnaires/questionnaire';
 
 type QuestionKind = 'Options' | 'Essay' | 'Scale';
 
@@ -28,7 +29,6 @@ export interface AnswerPayload {
 
 const props = defineProps<{
   questions: AnswerableQuestion[];
-  // Jawaban yang sudah dikirim; bila ada, form ditampilkan hanya-baca
   submittedAnswers?: Record<number, string> | null;
   isPending?: boolean;
   submitLabel: string;
@@ -39,11 +39,9 @@ const emit = defineEmits<{
   (e: 'cancel'): void;
 }>();
 
-const TYPE_LABELS: Record<QuestionKind, string> = { Essay: 'Esai', Options: 'Pilihan', Scale: 'Skala 1-5' };
-
 const isReadonly = computed(() => !!props.submittedAnswers);
 
-// Kunci jawaban `q<id>` agar aman sebagai nama field vee-validate
+/** Kunci jawaban `q<id>` agar aman sebagai nama field vee-validate. */
 const answerKey = (id: number) => `q${id}`;
 
 const schema = toTypedSchema(z.object({

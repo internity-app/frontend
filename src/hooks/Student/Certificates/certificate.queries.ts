@@ -17,3 +17,15 @@ export const useStudentCertificatesQuery = (filters: Ref<StudentCertificateFilte
     },
   });
 };
+
+export const useStudentCertificateDetailQuery = (id: Ref<number | null>) => {
+  return useQuery({
+    queryKey: ['student-certificates', 'detail', id],
+    queryFn: () => StudentCertificateService.getCertificateById(id.value as number),
+    enabled: () => !!id.value,
+    throwOnError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+      return false;
+    },
+  });
+};

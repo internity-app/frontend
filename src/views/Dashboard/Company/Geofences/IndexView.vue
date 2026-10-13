@@ -22,9 +22,10 @@ const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
 
-const canCreate = computed(() => authStore.hasPermission('geofences:create'));
-const canUpdate = computed(() => authStore.hasPermission('geofences:update'));
-const canDelete = computed(() => authStore.hasPermission('geofences:delete'));
+const canWrite = computed(() => authStore.isCompanyUser || authStore.isSuperAdmin);
+const canCreate = computed(() => canWrite.value && authStore.hasPermission('geofences:create'));
+const canUpdate = computed(() => canWrite.value && authStore.hasPermission('geofences:update'));
+const canDelete = computed(() => canWrite.value && authStore.hasPermission('geofences:delete'));
 
 const presetBranch = Number(route.query.branch);
 

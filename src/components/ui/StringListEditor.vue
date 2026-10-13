@@ -20,7 +20,6 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: string[]): void;
 }>();
 
-// Selalu tampilkan minimal `minRows` baris agar pengguna langsung melihat tempat mengetik
 const rows = computed<string[]>(() => {
   const current = props.modelValue ?? [];
   const padding = Math.max(0, props.minRows - current.length);

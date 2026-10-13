@@ -10,6 +10,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Loader2, Save, X, Paperclip } from 'lucide-vue-next';
+import { useAuthStore } from '@/stores/auth';
+import { useOwnPlacementOptionsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
 import {
   LEAVE_ATTACHMENT_TYPES,
   LEAVE_MAX_ATTACHMENT_SIZE,
@@ -31,11 +33,15 @@ const emit = defineEmits<{
 }>();
 
 const router = useRouter();
+const authStore = useAuthStore();
 const isEdit = computed(() => !!props.leave);
+const needsChildPicker = !props.leave && authStore.hasRoleType('Guardian');
+const { options: placementOptions } = useOwnPlacementOptionsQuery();
 
 const timeField = z.string().regex(/^(\d{2}:\d{2})?$/, 'Format jam tidak valid');
 
 const schema = toTypedSchema(z.object({
+  internship_placement_id: z.number().int().nullable().optional(),
   leave_type: z.enum(LEAVE_TYPE_OPTIONS as [LeaveType, ...LeaveType[]], {
     required_error: 'Jenis izin wajib dipilih',
     invalid_type_error: 'Jenis izin wajib dipilih',
@@ -52,6 +58,9 @@ const schema = toTypedSchema(z.object({
     .nullable()
     .optional(),
 }).superRefine((data, ctx) => {
+  if (needsChildPicker && !data.internship_placement_id) {
+    ctx.addIssue({ code: 'custom', path: ['internship_placement_id'], message: 'Siswa wajib dipilih' });
+  }
   if (data.end_date < data.start_date) {
     ctx.addIssue({ code: 'custom', path: ['end_date'], message: 'Tanggal selesai tidak boleh sebelum tanggal mulai' });
   }
@@ -70,6 +79,7 @@ const schema = toTypedSchema(z.object({
 }));
 
 interface LeaveFormValues {
+  internship_placement_id: number | null;
   leave_type: LeaveType | undefined;
   start_date: string;
   end_date: string;
@@ -85,6 +95,7 @@ const toHourMinute = (value: string | null | undefined) => (value ? value.slice(
 const { handleSubmit, setFieldValue, values } = useForm<LeaveFormValues>({
   validationSchema: schema,
   initialValues: {
+    internship_placement_id: null,
     leave_type: l?.leave_type,
     start_date: l?.start_date ?? '',
     end_date: l?.end_date ?? '',
@@ -98,6 +109,16 @@ const { handleSubmit, setFieldValue, values } = useForm<LeaveFormValues>({
 const isSingleDay = computed(() => !!values.leave_type && SINGLE_DAY_LEAVE_TYPES.includes(values.leave_type));
 const showTimes = computed(() => !!values.leave_type && (SINGLE_DAY_LEAVE_TYPES.includes(values.leave_type)));
 const timesRequired = computed(() => !!values.leave_type && TIMED_LEAVE_TYPES.includes(values.leave_type));
+
+watch(
+  placementOptions,
+  (options) => {
+    if (needsChildPicker && options.length === 1 && !values.internship_placement_id) {
+      setFieldValue('internship_placement_id', options[0].placementId);
+    }
+  },
+  { immediate: true },
+);
 
 watch(
   [() => values.leave_type, () => values.start_date],
@@ -125,6 +146,7 @@ const onSubmit = handleSubmit((formValues) => {
     end_time: showTimes.value ? formValues.end_time || null : null,
   };
   if (formValues.attachment_file) payload.attachment_file = formValues.attachment_file;
+  if (needsChildPicker && formValues.internship_placement_id) payload.internship_placement_id = formValues.internship_placement_id;
 
   if (isEdit.value) {
     emit('update', payload);
@@ -140,6 +162,26 @@ const onSubmit = handleSubmit((formValues) => {
       <h3 class="text-lg font-bold text-navy-internity">Detail Pengajuan</h3>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <FormField v-if="needsChildPicker" name="internship_placement_id">
+          <FormItem class="md:col-span-2">
+            <FormLabel>Siswa</FormLabel>
+            <Select
+              :model-value="values.internship_placement_id ? String(values.internship_placement_id) : undefined"
+              @update:model-value="(val) => setFieldValue('internship_placement_id', Number(val))"
+            >
+              <FormControl>
+                <SelectTrigger class="w-full"><SelectValue placeholder="Pilih siswa" /></SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                <SelectItem v-for="option in placementOptions" :key="option.placementId" :value="String(option.placementId)">
+                  {{ option.studentName }} · {{ option.companyName }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+
         <FormField name="leave_type">
           <FormItem class="md:col-span-2">
             <FormLabel>Jenis Izin</FormLabel>

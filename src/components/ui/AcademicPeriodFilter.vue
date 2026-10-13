@@ -27,7 +27,6 @@ const emit = defineEmits<{
   (e: 'update:periodId', value: number | undefined): void;
 }>();
 
-// Periode dipersempit berdasarkan tahun ajaran terpilih
 const visiblePeriods = computed(() =>
   props.academicYearId ? props.periods.filter(p => p.academic_year_id === props.academicYearId) : props.periods
 );

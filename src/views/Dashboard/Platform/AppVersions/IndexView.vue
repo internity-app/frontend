@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@/lib/date';
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
@@ -59,9 +60,6 @@ const PLATFORM_BADGE: Record<AppVersionPlatform, { variant: BadgeVariants['varia
   iOS: { variant: 'navy', icon: Apple },
   Web: { variant: 'teal', icon: Globe },
 };
-
-const formatDate = (value: string | null) =>
-  value ? new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
 
 const columns: ColumnDef<AppVersion>[] = [
   {

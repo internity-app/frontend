@@ -43,6 +43,7 @@ const authStore = useAuthStore();
 const canRead = computed(() => authStore.hasPermission('sidang-assessments:read'));
 const canExport = computed(() => authStore.hasPermission('sidang-assessments:export'));
 const canReadGradeRules = computed(() => authStore.hasPermission('grade-rules:read'));
+const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
 
 const pageIndex = ref(1);
 const showExportDialog = ref(false);
@@ -123,8 +124,8 @@ const queryFilters = computed<AssessmentReportFilters>(() => {
 const { data, isLoading } = useAssessmentReportQuery(queryFilters);
 const { data: filterOptions } = usePlacementFilterOptionsQuery();
 const classQueryParams = ref<Record<string, string | number>>({ per_page: 100 });
-const { data: classesData } = useSchoolClassesQuery(classQueryParams);
-const { data: majorsData } = useSchoolMajorsListQuery();
+const { data: classesData } = useSchoolClassesQuery(classQueryParams, canReadClasses);
+const { data: majorsData } = useSchoolMajorsListQuery(canReadClasses);
 const { data: gradeRulesData } = useAssessmentPredicateOptionsQuery(canReadGradeRules);
 const { mutate: exportStudentSummary, isPending: isExportingSummary } = useExportStudentSummaryMutation();
 

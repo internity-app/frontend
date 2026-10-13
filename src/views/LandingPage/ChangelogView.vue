@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDateLong as formatDate } from '@/lib/date';
 import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { Loader2, Rocket, Download, Calendar, ArrowLeft, PackageOpen } from 'lucide-vue-next';
@@ -14,8 +15,6 @@ const params = computed<AppVersionChangelogParams>(() => (platform.value ? { pla
 const { data, isLoading, isFetching } = useAppVersionChangelogQuery(params);
 const releases = computed(() => data.value?.data ?? []);
 
-const formatDate = (value: string | null) =>
-  value ? new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : '';
 </script>
 
 <template>

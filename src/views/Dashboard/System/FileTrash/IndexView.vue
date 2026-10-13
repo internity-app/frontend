@@ -28,15 +28,15 @@ const filters = ref<FileTrashFilters>({
   page: 1, per_page: 10, search: '', category: 'all', document_type: 'all'
 });
 
-const queryFilters = computed(() => {
-  const f: Record<string, string | number> = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+const queryFilters = computed<FileTrashFilters>(() => {
+  const f: FileTrashFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
   if (filters.value.search) f.search = filters.value.search;
   if (filters.value.category && filters.value.category !== 'all') f.category = filters.value.category;
   if (filters.value.document_type && filters.value.document_type !== 'all') f.document_type = filters.value.document_type;
-  return f as FileTrashFilters;
+  return f;
 });
 
-const { data, isLoading } = useTrashedFilesQuery(queryFilters as unknown as import('vue').Ref<FileTrashFilters>);
+const { data, isLoading } = useTrashedFilesQuery(queryFilters);
 const { mutate: restoreFile, isPending: isRestoring } = useRestoreFileMutation();
 const { mutate: forceDeleteFile, isPending: isForceDeleting } = useForceDeleteFileMutation();
 

@@ -18,13 +18,13 @@ const filters = ref<LoginHistoryFilters>({
   page: 1, per_page: 10, search: ''
 });
 
-const queryFilters = computed(() => {
-  const f: Record<string, string | number> = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+const queryFilters = computed<LoginHistoryFilters>(() => {
+  const f: LoginHistoryFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
   if (filters.value.search) f.search = filters.value.search;
-  return f as LoginHistoryFilters;
+  return f;
 });
 
-const { data, isLoading } = useLoginHistoriesQuery(queryFilters as unknown as import('vue').Ref<LoginHistoryFilters>);
+const { data, isLoading } = useLoginHistoriesQuery(queryFilters);
 
 const hasActiveFilters = computed(() => {
   return (filters.value.search !== undefined && filters.value.search.trim() !== '');

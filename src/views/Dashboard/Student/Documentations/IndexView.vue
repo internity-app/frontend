@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@/lib/date';
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useDebounce } from '@vueuse/core';
@@ -86,9 +87,6 @@ const isImage = (documentation: Documentation) => {
   const extension = documentation.attachment?.file_name?.split('.').pop()?.toLowerCase() ?? '';
   return DOCUMENTATION_IMAGE_EXTENSIONS.includes(extension);
 };
-
-const formatDate = (value: string | null) =>
-  value ? new Date(value.replace(' ', 'T')).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
 
 const columns = computed<ColumnDef<Documentation>[]>(() => [
   {

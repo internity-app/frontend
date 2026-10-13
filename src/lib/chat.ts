@@ -16,7 +16,8 @@ export const resolveStorageUrl = (path: string | null | undefined): string => {
   if (!path) return '';
   if (/^(https?:|blob:|data:)/.test(path)) return path;
   const apiOrigin = String(import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/api\/?$/, '');
-  return `${apiOrigin}/storage/${path.replace(/^\/+/, '')}`;
+  const relative = path.replace(/^\/+/, '');
+  return `${apiOrigin}/${relative.startsWith('storage/') ? '' : 'storage/'}${relative}`;
 };
 
 export const getChatFileCategory =(file: File): ChatFileCategory | null => {

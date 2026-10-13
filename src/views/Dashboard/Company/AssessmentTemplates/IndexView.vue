@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@/lib/date';
 import { h, ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
@@ -75,9 +76,6 @@ const handleDelete = async (template: CompanyAssessmentTemplate) => {
 
 const totalWeight = (template: CompanyAssessmentTemplate) =>
   (template.items ?? []).reduce((sum, item) => sum + (Number(item.weight) || 0), 0);
-
-const formatDate = (value: string | null) =>
-  value ? new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
 
 const companyColumn: ColumnDef<CompanyAssessmentTemplate> = {
   id: 'company',

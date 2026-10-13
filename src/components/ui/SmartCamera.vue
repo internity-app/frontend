@@ -10,7 +10,7 @@ export interface SmartCameraCapture {
   latitude: number;
   longitude: number;
   accuracy: number;
-  // Heuristik frontend lama: akurasi GPS tepat 0 menandakan lokasi tiruan/emulator
+  /** Akurasi GPS tepat 0 menandakan lokasi tiruan atau emulator. */
   isMockLocation: boolean;
 }
 
@@ -28,11 +28,10 @@ const emit = defineEmits<{
   (e: 'capture', result: SmartCameraCapture): void;
 }>();
 
-// Versi wasm harus sama dengan paket @mediapipe/tasks-vision yang terpasang
+/** Versi wasm harus sama dengan paket @mediapipe/tasks-vision yang terpasang. */
 const WASM_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1/wasm';
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 
-// Ambang liveness
 const BLINK_CLOSED = 0.6;          // skor eyeBlink saat mata tertutup
 const EYES_OPEN = 0.3;             // skor eyeBlink maksimum saat mata terbuka
 const TURN_LOW = 0.35;             // posisi hidung relatif (0-1) saat kepala menoleh ke satu sisi
@@ -131,7 +130,6 @@ const ovalClass = computed(() => {
   return 'border-white/40';
 });
 
-// Satu frame hasil deteksi -> perbarui tahapan tantangan liveness
 const processResult = (result: FaceLandmarkerResult) => {
   const faces = result.faceLandmarks.length;
 
@@ -147,7 +145,7 @@ const processResult = (result: FaceLandmarkerResult) => {
   lostFrames = 0;
   faceCount.value = faces;
 
-  // Wajah lain masuk frame: tantangan diulang agar tidak bisa digantikan orang/foto lain
+  /** Wajah lain masuk frame: tantangan diulang agar tidak bisa digantikan orang atau foto lain. */
   if (faces > 1) {
     resetChallenge();
     return;
@@ -171,7 +169,7 @@ const processResult = (result: FaceLandmarkerResult) => {
   const eyesOpen = blinkLeft < EYES_OPEN && blinkRight < EYES_OPEN;
 
   if (!blinked.value) {
-    // Kedip sah = mata terlihat terbuka lalu tertutup (foto diam tidak bisa memenuhinya)
+    /** Kedip sah = mata terlihat terbuka lalu tertutup (foto diam tidak bisa memenuhinya). */
     if (eyesOpen) eyesSeenOpen.value = true;
     else if (eyesSeenOpen.value && blinkLeft > BLINK_CLOSED && blinkRight > BLINK_CLOSED) blinked.value = true;
   } else if (!(sawSideA.value && sawSideB.value)) {
@@ -209,7 +207,7 @@ const startLocation = () => {
   );
 };
 
-// Sensor gerak: HP yang dipegang tangan selalu bergetar sedikit; HP yang diletakkan diam di depan foto tidak
+/** Sensor gerak: HP yang dipegang tangan selalu bergetar sedikit, sedangkan HP yang diletakkan diam di depan foto tidak. */
 const handleMotion = (event: DeviceMotionEvent) => {
   const acc = event.accelerationIncludingGravity;
   if (!acc) return;
@@ -263,7 +261,7 @@ const loadModel = async () => {
     try {
       landmarker = await FaceLandmarker.createFromOptions(vision, { ...options, baseOptions: { modelAssetPath: MODEL_URL, delegate: 'GPU' } });
     } catch {
-      // Sebagian perangkat tidak mendukung GPU delegate
+      /** Sebagian perangkat tidak mendukung GPU delegate. */
       landmarker = await FaceLandmarker.createFromOptions(vision, { ...options, baseOptions: { modelAssetPath: MODEL_URL, delegate: 'CPU' } });
     }
     if (disposed) {
@@ -288,7 +286,7 @@ const capture = () => {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  // Hasil foto dicerminkan agar sama dengan pratinjau yang dilihat pengguna
+  /** Hasil foto dicerminkan agar sama dengan pratinjau yang dilihat pengguna. */
   ctx.save();
   ctx.translate(canvas.width, 0);
   ctx.scale(-1, 1);
@@ -313,7 +311,6 @@ const clearCountdown = () => {
   isCountingDown.value = false;
 };
 
-// Foto otomatis setelah semua syarat terpenuhi dan posisi ditahan; batal bila syarat lepas
 watch(canCapture, (ready) => {
   clearCountdown();
   if (!ready || !props.autoCapture) return;

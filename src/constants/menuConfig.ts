@@ -33,8 +33,18 @@ export const COMMON_MENUS: MenuItem[] = [
   {
     name: "Manajemen Platform",
     icon: FileText,
-    show: (_checkRole, checkPerm) => checkPerm('platform-app-feedbacks:read') || checkPerm('platform-announcements:read') || checkPerm('legal-documents:read') || checkPerm('app-versions:read'),
+    show: (_checkRole, checkPerm) => checkPerm('platform-app-feedbacks:read') || checkPerm('platform-announcements:read') || checkPerm('legal-documents:read') || checkPerm('app-versions:read') || checkPerm('platform-schools:create') || checkPerm('platform-companies:create'),
     subItems: [
+      {
+        name: "Tambah Sekolah",
+        href: "/dashboard/platform/schools/create",
+        show: (_checkRole, checkPerm) => checkPerm('platform-schools:create')
+      },
+      {
+        name: "Tambah Perusahaan",
+        href: "/dashboard/platform/companies/create",
+        show: (_checkRole, checkPerm) => checkPerm('platform-companies:create')
+      },
       {
         name: "Versi Aplikasi",
         href: "/dashboard/platform/app-versions",

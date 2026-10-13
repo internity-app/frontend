@@ -2,7 +2,7 @@ export type FeedbackTargetRole = 'Student' | 'Parent' | 'SchoolSupervisor' | 'Co
 export type FeedbackQuestionType = 'Options' | 'Essay' | 'Scale';
 
 export const FEEDBACK_TARGET_ROLE_OPTIONS: FeedbackTargetRole[] = ['Student', 'Parent', 'SchoolSupervisor', 'CompanySupervisor'];
-export const FEEDBACK_QUESTION_TYPE_OPTIONS: FeedbackQuestionType[] = ['Essay', 'Options', 'Scale'];
+export const FEEDBACK_QUESTION_TYPE_OPTIONS = ['Essay', 'Options', 'Scale'] as const;
 
 export const FEEDBACK_TARGET_ROLE_LABELS: Record<FeedbackTargetRole, string> = {
   Student: 'Siswa',

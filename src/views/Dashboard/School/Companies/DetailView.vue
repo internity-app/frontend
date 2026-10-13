@@ -7,7 +7,7 @@ import { useAuthStore } from '@/stores/auth';
 import { confirmDialog } from '@/lib/confirm';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { useCompanyDetailQuery } from '@/hooks/School/Companies/company.queries';
-import { useSeverCompanyPicMutation } from '@/hooks/School/Companies/company.mutations';
+import { useSeverCompanyAdminMutation } from '@/hooks/School/Companies/company.mutations';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PARTNERSHIP_STATUS_BADGE } from '@/types/School/Companies/company';
@@ -17,19 +17,19 @@ const authStore = useAuthStore();
 const companyId = computed(() => Number(route.params.id));
 
 const { data, isLoading } = useCompanyDetailQuery(companyId);
-const { mutate: severPic, isPending: isSeveringPic } = useSeverCompanyPicMutation();
+const { mutate: severAdmin, isPending: isSeveringAdmin } = useSeverCompanyAdminMutation();
 
 const company = computed(() => data.value?.data);
 
-const canSeverPic = computed(() => authStore.hasPermission('companies:update') && !!company.value?.admin_supervisor_id);
+const canSeverAdmin = computed(() => authStore.hasPermission('companies:update') && !!company.value?.admin_supervisor_id);
 
-const handleSeverPic = async () => {
+const handleSeverAdmin = async () => {
   if (!company.value) return;
   const confirmed = await confirmDialog({
-    title: 'Putuskan PIC Perusahaan',
-    message: `Putuskan PIC ${company.value.name}? PIC dilepas dari perusahaan dan kemitraan dengan sekolah ini otomatis ditangguhkan.`
+    title: 'Putuskan Admin Perusahaan',
+    message: `Putuskan admin ${company.value.name}? Admin dilepas dari perusahaan dan kemitraan dengan sekolah ini otomatis ditangguhkan.`
   });
-  if (confirmed) severPic(company.value.id);
+  if (confirmed) severAdmin(company.value.id);
 };
 
 const partnershipBadge = computed(() => {
@@ -101,12 +101,12 @@ const partnershipBadge = computed(() => {
       
       <div class="pt-4 border-t flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
-          <p class="text-xs font-semibold text-slate-500 uppercase">PIC Perusahaan</p>
-          <p class="text-sm text-slate-800 mt-1">{{ company.admin_supervisor?.full_name || 'Belum ada PIC' }}</p>
+          <p class="text-xs font-semibold text-slate-500 uppercase">Admin Perusahaan</p>
+          <p class="text-sm text-slate-800 mt-1">{{ company.admin_supervisor?.full_name || 'Belum ada admin' }}</p>
         </div>
-        <Button v-if="canSeverPic" variant="destructive" :disabled="isSeveringPic" @click="handleSeverPic">
+        <Button v-if="canSeverAdmin" variant="destructive" :disabled="isSeveringAdmin" @click="handleSeverAdmin">
           <UserX class="w-4 h-4" />
-          Putuskan PIC
+          Putuskan Admin
         </Button>
       </div>
 

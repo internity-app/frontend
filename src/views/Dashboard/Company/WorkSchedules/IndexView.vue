@@ -22,9 +22,10 @@ import { WORK_SCHEDULE_DAYS, type WorkSchedule, type WorkScheduleFilters } from 
 const router = useRouter();
 const authStore = useAuthStore();
 
-const canCreate = computed(() => authStore.hasPermission('work-schedules:create'));
-const canUpdate = computed(() => authStore.hasPermission('work-schedules:update'));
-const canDelete = computed(() => authStore.hasPermission('work-schedules:delete'));
+const canWrite = computed(() => authStore.isCompanyUser || authStore.isSuperAdmin);
+const canCreate = computed(() => canWrite.value && authStore.hasPermission('work-schedules:create'));
+const canUpdate = computed(() => canWrite.value && authStore.hasPermission('work-schedules:update'));
+const canDelete = computed(() => canWrite.value && authStore.hasPermission('work-schedules:delete'));
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser);
 const canListCompanies = computed(() => showCompanyFilter.value && authStore.hasPermission('companies:read'));

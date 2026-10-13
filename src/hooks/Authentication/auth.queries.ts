@@ -12,7 +12,7 @@ export const useProfileQuery = () => {
   const query = useQuery({
     queryKey: ['profile'],
     queryFn: AuthService.getProfile,
-    enabled: authStore.isAuthenticated,
+    enabled: () => authStore.isAuthenticated,
     throwOnError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
       return false;
@@ -20,8 +20,8 @@ export const useProfileQuery = () => {
   });
 
   watch(() => query.data.value, (newData) => {
-    if (newData?.data) {
-      authStore.setAuth(authStore.access_token as string, newData.data);
+    if (newData?.data && authStore.access_token) {
+      authStore.setAuth(authStore.access_token, newData.data);
     }
   });
 

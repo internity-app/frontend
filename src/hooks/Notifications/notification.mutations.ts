@@ -67,9 +67,6 @@ export const useDeleteNotificationMutation = () => {
 export const useRegisterDeviceTokenMutation = () => {
   return useMutation({
     mutationFn: NotificationService.registerDeviceToken,
-    onSuccess: (res) => {
-      console.log('Device token registered:', res.message);
-    },
     onError: (error: AxiosError<ApiErrorResponse>) => {
       console.error('Failed to register device token:', error.response?.data?.message);
     },

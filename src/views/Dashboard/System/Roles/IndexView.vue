@@ -55,7 +55,7 @@ const columns: ColumnDef<Role>[] = [
     id: 'actions',
     header: 'Aksi',
     cell: ({ row }) => {
-      const isSuperAdmin = row.original.name.toLowerCase() === 'super-admin';
+      const isSuperAdmin = row.original.role_type === 'admin';
 
       return h('div', { class: 'flex gap-2' }, [
         canUpdate.value && h(Button, {

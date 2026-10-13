@@ -9,6 +9,7 @@ import type {
   User,
   ChangePasswordPayload,
   SocialGoogleAuthPayload,
+  UpdateProfilePayload,
 } from '@/types/Authentication/Auth';
 
 export const AuthService = {
@@ -47,8 +48,15 @@ export const AuthService = {
     return response.data;
   },
 
-  async updateProfile(payload: { phone_number?: string }): Promise<ApiResponse<User>> {
-    const response = await api.put<ApiResponse<User>>('/v1/auth/profile', payload);
+  async updateProfile(payload: UpdateProfilePayload): Promise<ApiResponse<User>> {
+    const formData = new FormData();
+    formData.append('_method', 'PUT');
+    if (payload.phone_number !== undefined) formData.append('phone_number', payload.phone_number);
+    if (payload.locale) formData.append('locale', payload.locale);
+    if (payload.avatar) formData.append('avatar', payload.avatar);
+    const response = await api.post<ApiResponse<User>>('/v1/auth/profile', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
     return response.data;
   },
 

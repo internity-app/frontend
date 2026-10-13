@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@/lib/date';
 import { h, ref, computed, toRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useDebounce } from '@vueuse/core';
@@ -121,9 +122,6 @@ const statusVariant = (status: CompanyInvitationStatus): BadgeVariants['variant'
     default: return 'outline';
   }
 };
-
-const formatDate = (value: string | null) =>
-  value ? new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
 
 const canResendRow = (invitation: CompanyInvitation) =>
   invitation.status !== 'Accepted' && invitation.status !== 'Cancelled';

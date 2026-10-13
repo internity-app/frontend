@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@/lib/date';
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useDebounce } from '@vueuse/core';
@@ -73,11 +74,6 @@ const handlePerPageChange = (newPerPage: number) => {
   filters.value.per_page = newPerPage;
   filters.value.page = 1;
   pageIndex.value = 1;
-};
-
-const formatDate = (value: string | null) => {
-  if (!value) return '-';
-  return new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
 };
 
 const handleEdit = (id: number) => {

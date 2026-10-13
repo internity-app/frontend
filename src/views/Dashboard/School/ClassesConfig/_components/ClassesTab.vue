@@ -63,7 +63,8 @@ const { data: majorsData } = useSchoolMajorsListQuery();
 /**
  * Store/UpdateClassRequest: wali kelas wajib punya izin classes:read.
  */
-const { data: supervisorsData } = useSupervisorsQuery(ref({ per_page: 100, permission: 'classes:read' }));
+const canReadSupervisors = computed(() => authStore.hasPermission('school-users:read'));
+const { data: supervisorsData } = useSupervisorsQuery(ref({ per_page: 100, permission: 'classes:read' }), canReadSupervisors);
 const { mutate: createClass, isPending: isCreating } = useCreateSchoolClassMutation();
 const { mutate: updateClass, isPending: isUpdating } = useUpdateSchoolClassMutation();
 const { mutate: deleteClass } = useDeleteSchoolClassMutation();

@@ -13,17 +13,17 @@ import {
 import { useUserAppFeedbacksQuery } from '@/hooks/AppFeedbacks/appFeedback.queries';
 import { MessageSquare, Plus, Eye } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
-import type { AppFeedback } from '@/types/AppFeedbacks/appFeedback';
+import type { AppFeedback, AppFeedbackFilters } from '@/types/AppFeedbacks/appFeedback';
 
 const router = useRouter();
 const pageIndex = ref(1);
 
-const filters = ref<{ page: number; per_page: number; search?: string; status?: string; category?: string; client_type?: string }>({
+const filters = ref<AppFeedbackFilters>({
   page: 1, per_page: 10, search: '', status: 'all', category: 'all', client_type: 'all'
 });
 
-const queryFilters = computed(() => {
-  const f: Record<string, string | number> = { page: filters.value.page, per_page: filters.value.per_page };
+const queryFilters = computed<AppFeedbackFilters>(() => {
+  const f: AppFeedbackFilters = { page: filters.value.page, per_page: filters.value.per_page };
   if (filters.value.search) f.search = filters.value.search;
   if (filters.value.status && filters.value.status !== 'all') f.status = filters.value.status;
   if (filters.value.category && filters.value.category !== 'all') f.category = filters.value.category;
@@ -31,7 +31,7 @@ const queryFilters = computed(() => {
   return f;
 });
 
-const { data, isLoading } = useUserAppFeedbacksQuery(queryFilters as unknown as import('vue').Ref<import('@/types/AppFeedbacks/appFeedback').AppFeedbackFilters>);
+const { data, isLoading } = useUserAppFeedbacksQuery(queryFilters);
 
 const hasActiveFilters = computed(() => {
   return (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
@@ -75,7 +75,7 @@ const columns: ColumnDef<AppFeedback>[] = [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, 'No'),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * filters.value.per_page + row.index + 1;
+      const index = (pageIndex.value - 1) * (filters.value.per_page ?? 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },

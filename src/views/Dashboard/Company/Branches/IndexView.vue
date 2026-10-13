@@ -21,8 +21,9 @@ const router = useRouter();
 const authStore = useAuthStore();
 
 const canCreate = computed(() => authStore.hasPermission('company-branches:create'));
-const canUpdate = computed(() => authStore.hasPermission('company-branches:update'));
-const canDelete = computed(() => authStore.hasPermission('company-branches:delete'));
+const canManageOwned = computed(() => authStore.isCompanyUser || authStore.isSuperAdmin);
+const canUpdate = computed(() => canManageOwned.value && authStore.hasPermission('company-branches:update'));
+const canDelete = computed(() => canManageOwned.value && authStore.hasPermission('company-branches:delete'));
 const canViewGeofences = computed(() => authStore.hasPermission('geofences:read'));
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser);

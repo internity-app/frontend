@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { confirmDialog } from '@/lib/confirm';
 import { getRoleTypeVariant } from '@/lib/role';
+import { resolveStorageUrl } from '@/lib/chat';
 import { ref, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useUploadSignatureMutation, useDeleteSignatureMutation } from '@/hooks/Authentication/settings.mutations';
 import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
+import { useProfileQuery } from '@/hooks/Authentication/auth.queries';
 import { Settings, Lock, Shield, Save, Phone, Mail, UserCheck, Trash2, PenTool, RefreshCw } from 'lucide-vue-next';
 import ProfileForm from './_components/ProfileForm.vue';
 import PasswordForm from './_components/PasswordForm.vue';
@@ -14,7 +16,9 @@ import PageHeader from '@/components/ui/PageHeader.vue';
 import SignaturePad from '@/components/ui/SignaturePad.vue';
 
 const authStore = useAuthStore();
+const avatarUrl = computed(() => resolveStorageUrl(authStore.user?.avatar));
 const activeTab = ref<'profile' | 'password' | 'signature'>('profile');
+const { isLoading: isLoadingProfile } = useProfileQuery();
 
 const { mutateAsync: uploadSignature, isPending: isUploadingSignature } = useUploadSignatureMutation();
 const { mutateAsync: deleteSignature, isPending: isDeletingSignature } = useDeleteSignatureMutation();
@@ -74,7 +78,8 @@ const roleName = computed(() => {
           
           <div class="relative -mt-12 mb-4">
             <div class="h-24 w-24 rounded-full border-4 border-white bg-slate-50 flex items-center justify-center overflow-hidden shadow-md">
-              <span class="text-3xl font-bold text-slate-400">
+              <img v-if="avatarUrl" :src="avatarUrl" alt="Foto profil" class="h-full w-full object-cover" />
+              <span v-else class="text-3xl font-bold text-slate-400">
                 {{ authStore.user?.full_name?.charAt(0)?.toUpperCase() || 'U' }}
               </span>
             </div>
@@ -157,7 +162,7 @@ const roleName = computed(() => {
               </h3>
             </div>
             
-            <ProfileForm />
+            <ProfileForm v-if="!isLoadingProfile" />
           </div>
 
           <div v-if="activeTab === 'password'" class="space-y-6 animate-in fade-in zoom-in-95 duration-300">

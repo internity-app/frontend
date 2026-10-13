@@ -6,10 +6,11 @@ import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
 
-export const useSupervisorsQuery = (filters: Ref<SupervisorFilters>) => {
+export const useSupervisorsQuery = (filters: Ref<SupervisorFilters>, enabled?: Ref<boolean>) => {
   return useQuery({
     queryKey: ['school-supervisors', filters],
     queryFn: () => SupervisorService.getSupervisors(filters.value),
+    enabled: () => (enabled ? enabled.value : true),
     placeholderData: (previousData) => previousData,
     throwOnError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);

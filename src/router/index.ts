@@ -568,20 +568,20 @@ const router = createRouter({
           path: 'company/feedback-responses',
           name: 'company.feedback-responses',
           component: () => import('@/views/Dashboard/Company/FeedbackResponses/IndexView.vue'),
-          meta: { permission: 'feedbacks:read', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'feedbacks:read', roleType: ['Company'] }
         },
         {
           path: 'company/feedback-responses/:id/fill',
           name: 'company.feedback-responses.fill',
           component: () => import('@/views/Dashboard/Company/FeedbackResponses/FillView.vue'),
-          meta: { permission: 'feedbacks:read', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'feedbacks:read', roleType: ['Company'] }
         },
 
         {
           path: 'student/schedules',
           name: 'student.schedules',
           component: () => import('@/views/Dashboard/Student/Schedules/IndexView.vue'),
-          meta: { permission: 'schedules-override:read' }
+          meta: { permission: 'schedules-override:read', roleType: ['Student'] }
         },
         {
           path: 'student/daily-reports',
@@ -593,7 +593,7 @@ const router = createRouter({
           path: 'student/daily-reports/create',
           name: 'student.daily-reports.create',
           component: () => import('@/views/Dashboard/Student/DailyReports/CreateView.vue'),
-          meta: { permission: 'daily-reports:create' }
+          meta: { permission: 'daily-reports:create', roleType: ['Student'] }
         },
         {
           path: 'student/daily-reports/:id(\\d+)',
@@ -617,7 +617,7 @@ const router = createRouter({
           path: 'student/leaves/create',
           name: 'student.leaves.create',
           component: () => import('@/views/Dashboard/Student/Leaves/CreateView.vue'),
-          meta: { permission: 'leaves:create' }
+          meta: { permission: 'leaves:create', roleType: ['Student', 'Guardian'] }
         },
         {
           path: 'student/leaves/:id(\\d+)',
@@ -703,7 +703,7 @@ const router = createRouter({
           path: 'student/attendances/camera',
           name: 'student.attendances.camera',
           component: () => import('@/views/Dashboard/Student/Attendances/CameraView.vue'),
-          meta: { permission: 'attendances:create' }
+          meta: { permission: 'attendances:create', roleType: ['Student'] }
         },
         {
           path: 'student/attendances/:id(\\d+)',
@@ -718,17 +718,25 @@ const router = createRouter({
           meta: { permission: 'certificates:read', roleType: ['Student', 'Guardian'] }
         },
         {
+          path: 'student/certificates/:id(\\d+)',
+          name: 'student.certificates.detail',
+          component: () => import('@/views/Dashboard/Student/Certificates/DetailView.vue'),
+          meta: { permission: 'certificates:read', roleType: ['Student', 'Guardian'] }
+        },
+        {
           /**
-           * Backend hanya memeriksa profil wali (tanpa permission khusus); menu dibatasi role type Guardian.
+           * Backend hanya memeriksa profil wali (tanpa permission khusus); menu dan route dibatasi role type Guardian.
            */
           path: 'guardian/my-students',
           name: 'guardian.my-students',
-          component: () => import('@/views/Dashboard/Guardian/MyStudentsView.vue')
+          component: () => import('@/views/Dashboard/Guardian/MyStudentsView.vue'),
+          meta: { roleType: ['Guardian'] }
         },
         {
           path: 'student/pairing',
           name: 'student.pairing',
-          component: () => import('@/views/Dashboard/Student/Pairing/IndexView.vue')
+          component: () => import('@/views/Dashboard/Student/Pairing/IndexView.vue'),
+          meta: { roleType: ['Student'] }
         },
         {
           path: 'student/alumni',
@@ -741,19 +749,19 @@ const router = createRouter({
           path: 'company/supervisors',
           name: 'company.supervisors',
           component: () => import('@/views/Dashboard/Company/Supervisors/IndexView.vue'),
-          meta: { permission: 'company-staffs:read', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'company-staffs:read', roleType: ['Company', 'Admin'] }
         },
         {
           path: 'company/supervisors/create',
           name: 'company.supervisors.create',
           component: () => import('@/views/Dashboard/Company/Supervisors/CreateView.vue'),
-          meta: { permission: 'company-staffs:create', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'company-staffs:create', roleType: ['Company', 'Admin'] }
         },
         {
           path: 'company/supervisors/:id/edit',
           name: 'company.supervisors.edit',
           component: () => import('@/views/Dashboard/Company/Supervisors/EditView.vue'),
-          meta: { permission: 'company-staffs:update', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'company-staffs:update', roleType: ['Company', 'Admin'] }
         },
 
         {
@@ -767,13 +775,13 @@ const router = createRouter({
           path: 'company/reports/attendances',
           name: 'company.reports.attendances',
           component: () => import('@/views/Dashboard/Company/Reports/Attendances/IndexView.vue'),
-          meta: { permission: 'rekap-attendances:read', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'rekap-attendances:read', roleType: ['Company'] }
         },
         {
           path: 'company/reports/daily-reports',
           name: 'company.reports.daily-reports',
           component: () => import('@/views/Dashboard/Company/Reports/DailyReports/IndexView.vue'),
-          meta: { permission: 'rekap-daily-reports:read', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'rekap-daily-reports:read', roleType: ['Company'] }
         },
 
         {
@@ -834,7 +842,7 @@ const router = createRouter({
           path: 'system/roles/:id/permissions',
           name: 'system.roles.permissions',
           component: () => import('@/views/Dashboard/System/Roles/SyncPermissionsView.vue'),
-          meta: { permission: 'rbac:update' }
+          meta: { permission: ['rbac:read', 'rbac:update'] }
         },
         {
           path: 'system/settings',
@@ -903,6 +911,18 @@ const router = createRouter({
           name: 'platform.app-versions.edit',
           component: () => import('@/views/Dashboard/Platform/AppVersions/EditView.vue'),
           meta: { permission: 'app-versions:update' }
+        },
+        {
+          path: 'platform/schools/create',
+          name: 'platform.schools.create',
+          component: () => import('@/views/Dashboard/Platform/TenantProvisioning/CreateSchoolView.vue'),
+          meta: { permission: 'platform-schools:create' }
+        },
+        {
+          path: 'platform/companies/create',
+          name: 'platform.companies.create',
+          component: () => import('@/views/Dashboard/Platform/TenantProvisioning/CreateCompanyView.vue'),
+          meta: { permission: 'platform-companies:create' }
         },
         {
           path: 'platform/legal-documents',

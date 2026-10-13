@@ -25,9 +25,10 @@ import {
 const router = useRouter();
 const authStore = useAuthStore();
 
-const canCreate = computed(() => authStore.hasPermission('schedules-override:create'));
-const canUpdate = computed(() => authStore.hasPermission('schedules-override:update'));
-const canDelete = computed(() => authStore.hasPermission('schedules-override:delete'));
+const canWrite = computed(() => authStore.isCompanyUser || authStore.isSuperAdmin);
+const canCreate = computed(() => canWrite.value && authStore.hasPermission('schedules-override:create'));
+const canUpdate = computed(() => canWrite.value && authStore.hasPermission('schedules-override:update'));
+const canDelete = computed(() => canWrite.value && authStore.hasPermission('schedules-override:delete'));
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser);
 const canListCompanies = computed(() => showCompanyFilter.value && authStore.hasPermission('companies:read'));

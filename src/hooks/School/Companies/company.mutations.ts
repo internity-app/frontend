@@ -74,11 +74,11 @@ export const useConnectPartnerMutation = () => {
   });
 };
 
-export const useSeverCompanyPicMutation = () => {
+export const useSeverCompanyAdminMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: number) => CompanyService.severPic(id),
+    mutationFn: (id: number) => CompanyService.severAdmin(id),
     onSuccess: (res) => {
       toast.success(res.message);
       invalidateCompanies(queryClient);

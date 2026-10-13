@@ -40,8 +40,8 @@ export const CompanyService = {
     return response.data;
   },
 
-  async severPic(id: number) {
-    const response = await api.post<ApiResponse<void>>(`v1/school/companies/${id}/sever-pic`);
+  async severAdmin(id: number) {
+    const response = await api.post<ApiResponse<void>>(`v1/school/companies/${id}/sever-admin`);
     return response.data;
   },
 

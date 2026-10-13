@@ -25,7 +25,7 @@ const delegatedProps = reactiveOmit(props, "class")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 
-// ponytail: prevent Select portal clicks from closing Dialog; upgrade to reka-ui fix when available
+/** Klik pada portal Select tidak boleh menutup Dialog; hapus bila reka-ui sudah memperbaikinya. */
 const handlePointerDownOutside = (e: Event) => {
   const target = e.target as HTMLElement | null
   if (target?.closest('[data-slot="select-content"]')) {

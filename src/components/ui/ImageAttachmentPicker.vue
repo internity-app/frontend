@@ -20,7 +20,7 @@ const emit = defineEmits<{
 const inputRef = ref<HTMLInputElement | null>(null);
 const files = computed(() => props.modelValue ?? []);
 
-// Pratinjau dibuat dari object URL dan dilepas saat daftar berubah agar tidak bocor memori
+/** Pratinjau dibuat dari object URL dan dilepas saat daftar berubah agar tidak bocor memori. */
 const previews = ref<Array<{ key: string; url: string; name: string }>>([]);
 
 const revokePreviews = () => {
@@ -48,7 +48,7 @@ const onChange = (event: Event) => {
   const input = event.target as HTMLInputElement;
   const picked = Array.from(input.files ?? []);
   if (picked.length > 0) emit('update:modelValue', [...files.value, ...picked]);
-  // Reset agar berkas yang sama dapat dipilih ulang setelah dihapus
+  /** Reset agar berkas yang sama dapat dipilih ulang setelah dihapus. */
   input.value = '';
 };
 

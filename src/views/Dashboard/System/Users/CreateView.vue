@@ -14,6 +14,7 @@ import {
 import { useUserFormOptionsQuery } from '@/hooks/System/Users/user.queries';
 import { useCreateUserMutation } from '@/hooks/System/Users/user.mutations';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
+import { useAuthStore } from '@/stores/auth';
 import { Users, Loader2, Save, X, Check } from 'lucide-vue-next';
 import type { StoreUserPayload } from '@/types/System/Users/user';
 import type { BranchFilters } from '@/types/Company/Branches/branch';
@@ -95,7 +96,9 @@ const classMajorName = computed(() => {
 });
 
 const branchFilters = computed<BranchFilters>(() => ({ per_page: 100, company_id: form.values.company_id ?? undefined }));
-const canLoadBranches = computed(() => isCompany.value && !isCompanyAdmin.value && !!form.values.company_id);
+const authStore = useAuthStore();
+const canReadBranches = computed(() => authStore.hasPermission('company-branches:read'));
+const canLoadBranches = computed(() => canReadBranches.value && isCompany.value && !isCompanyAdmin.value && !!form.values.company_id);
 const { data: branchesData, isLoading: isLoadingBranches } = useBranchesQuery(branchFilters, canLoadBranches);
 const branchOptions = computed(() => branchesData.value?.data?.data ?? []);
 
@@ -134,7 +137,7 @@ const onSubmit = form.handleSubmit((values) => {
   } else if (isCompany.value) {
     payload.company_id = values.company_id || undefined;
     payload.position = values.position?.trim() || undefined;
-    if (!isCompanyAdmin.value) payload.company_branch_ids = values.company_branch_ids ?? [];
+    if (!isCompanyAdmin.value && canReadBranches.value) payload.company_branch_ids = values.company_branch_ids ?? [];
   }
 
   createUser(payload, {
@@ -339,7 +342,7 @@ const onSubmit = form.handleSubmit((values) => {
                 </FormItem>
               </FormField>
 
-              <FormField v-if="!isCompanyAdmin" name="company_branch_ids">
+              <FormField v-if="!isCompanyAdmin && canReadBranches" name="company_branch_ids">
                 <FormItem class="space-y-2 md:col-span-2">
                   <FormLabel>Cabang Penempatan</FormLabel>
                   <p v-if="!canLoadBranches" class="text-sm text-slate-500">Pilih perusahaan terlebih dahulu untuk menampilkan cabang.</p>

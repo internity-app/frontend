@@ -18,13 +18,13 @@ const filters = ref<AuditLogFilters>({
   page: 1, per_page: 10, search: ''
 });
 
-const queryFilters = computed(() => {
-  const f: Record<string, string | number> = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+const queryFilters = computed<AuditLogFilters>(() => {
+  const f: AuditLogFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
   if (filters.value.search) f.search = filters.value.search;
-  return f as AuditLogFilters;
+  return f;
 });
 
-const { data, isLoading } = useAuditLogsQuery(queryFilters as unknown as import('vue').Ref<AuditLogFilters>);
+const { data, isLoading } = useAuditLogsQuery(queryFilters);
 
 const hasActiveFilters = computed(() => {
   return (filters.value.search !== undefined && filters.value.search.trim() !== '');

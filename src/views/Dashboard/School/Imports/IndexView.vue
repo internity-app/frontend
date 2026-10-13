@@ -20,14 +20,14 @@ const filters = ref<ImportBatchFilters>({
   page: 1, per_page: 10, type: 'all', status: 'all'
 });
 
-const queryFilters = computed(() => {
-  const f: Record<string, string | number> = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+const queryFilters = computed<ImportBatchFilters>(() => {
+  const f: ImportBatchFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
   if (filters.value.type && filters.value.type !== 'all') f.type = filters.value.type;
   if (filters.value.status && filters.value.status !== 'all') f.status = filters.value.status;
-  return f as ImportBatchFilters;
+  return f;
 });
 
-const { data, isLoading } = useImportBatchesQuery(queryFilters as unknown as import('vue').Ref<ImportBatchFilters>);
+const { data, isLoading } = useImportBatchesQuery(queryFilters);
 
 const hasActiveFilters = computed(() => {
   return (filters.value.type !== undefined && filters.value.type !== 'all') ||

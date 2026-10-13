@@ -31,7 +31,6 @@ const props = defineProps<{
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
   isLoading?: boolean
-  // Pagination Props
   pageIndex?: number
   pageCount?: number
   canPreviousPage?: boolean

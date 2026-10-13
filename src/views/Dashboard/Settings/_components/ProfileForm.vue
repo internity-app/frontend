@@ -1,14 +1,25 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { useAuthStore } from '@/stores/auth';
 import { useUpdateProfileMutation } from '@/hooks/Authentication/settings.mutations';
+import { resolveStorageUrl } from '@/lib/chat';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Save } from 'lucide-vue-next';
+import { ImagePlus, Save } from 'lucide-vue-next';
+import type { AppLocale } from '@/types/Authentication/Auth';
+
+const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+
+const LOCALE_OPTIONS: Array<{ value: AppLocale; label: string }> = [
+  { value: 'id', label: 'Bahasa Indonesia' },
+  { value: 'en', label: 'English' },
+];
 
 const authStore = useAuthStore();
 
@@ -17,24 +28,76 @@ const email = computed(() => authStore.user?.email || '');
 
 const formSchema = toTypedSchema(z.object({
   phone_number: z.string().trim().max(20, 'Nomor telepon maksimal 20 karakter'),
+  locale: z.enum(['id', 'en']),
+  avatar: z.custom<File | null>().nullable().optional().refine(
+    (file) => !file || (AVATAR_TYPES.includes(file.type) && file.size <= MAX_AVATAR_BYTES),
+    'Foto profil harus berupa JPG, PNG, atau WEBP maksimal 5 MB'
+  ),
 }));
 
 const form = useForm({
   validationSchema: formSchema,
   initialValues: {
     phone_number: authStore.user?.phone_number || '',
+    locale: (authStore.user?.locale ?? 'id') as AppLocale,
+    avatar: null as File | null,
   },
 });
+
+const avatarPreview = ref<string | null>(null);
+const currentAvatar = computed(() => resolveStorageUrl(authStore.user?.avatar));
+const avatarSource = computed(() => avatarPreview.value ?? currentAvatar.value);
+const initial = computed(() => fullName.value.charAt(0).toUpperCase() || 'U');
+
+const releasePreview = () => {
+  if (avatarPreview.value) URL.revokeObjectURL(avatarPreview.value);
+  avatarPreview.value = null;
+};
+
+const handleAvatarChange = (event: Event) => {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0] ?? null;
+  input.value = '';
+  releasePreview();
+  form.setFieldValue('avatar', file);
+  if (file) avatarPreview.value = URL.createObjectURL(file);
+};
+
+onBeforeUnmount(releasePreview);
 
 const { mutate: updateProfile, isPending } = useUpdateProfileMutation();
 
 const onSubmit = form.handleSubmit((values) => {
-  updateProfile({ phone_number: values.phone_number });
+  updateProfile(
+    { phone_number: values.phone_number, locale: values.locale, avatar: values.avatar ?? undefined },
+    {
+      onSuccess: () => {
+        releasePreview();
+        form.setFieldValue('avatar', null);
+      },
+    }
+  );
 });
 </script>
 
 <template>
   <form @submit="onSubmit" class="space-y-6">
+    <div class="flex items-center gap-4">
+      <label class="relative flex h-20 w-20 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-dashed border-slate-300 bg-slate-50 text-slate-400 hover:border-teal-internity">
+        <img v-if="avatarSource" :src="avatarSource" alt="Foto profil" class="h-full w-full object-cover" />
+        <span v-else class="text-2xl font-bold">{{ initial }}</span>
+        <span class="absolute inset-x-0 bottom-0 flex justify-center bg-black/40 py-1 text-white">
+          <ImagePlus class="w-4 h-4" />
+        </span>
+        <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="handleAvatarChange" />
+      </label>
+      <div class="space-y-1">
+        <p class="text-sm font-medium leading-none">Foto Profil</p>
+        <p class="text-xs text-slate-500">Format JPG, PNG, atau WEBP, maksimal 5 MB.</p>
+        <p v-if="form.errors.value.avatar" class="text-xs text-red-500">{{ form.errors.value.avatar }}</p>
+      </div>
+    </div>
+
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div class="space-y-2">
         <label class="text-sm font-medium leading-none">Nama Lengkap</label>
@@ -55,6 +118,23 @@ const onSubmit = form.handleSubmit((values) => {
         <label class="text-sm font-medium leading-none">Email</label>
         <Input :model-value="email" disabled class="font-mono" />
       </div>
+
+      <FormField name="locale">
+        <FormItem class="space-y-2">
+          <FormLabel>Bahasa</FormLabel>
+          <Select :model-value="form.values.locale" @update:model-value="(value) => form.setFieldValue('locale', value as AppLocale)">
+            <FormControl>
+              <SelectTrigger class="w-full">
+                <SelectValue placeholder="Pilih bahasa" />
+              </SelectTrigger>
+            </FormControl>
+            <SelectContent>
+              <SelectItem v-for="option in LOCALE_OPTIONS" :key="option.value" :value="option.value">{{ option.label }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <FormMessage />
+        </FormItem>
+      </FormField>
     </div>
 
     <div class="flex justify-end pt-3 border-t border-slate-200">

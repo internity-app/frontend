@@ -11,7 +11,6 @@ onMounted(() => {
     visible.value = true
     sessionStorage.setItem("internity_seen_loading", "true")
     
-    // Set timers to mimic the exact React behavior
     setTimeout(() => {
       fadeOut.value = true
     }, 2400)
@@ -20,7 +19,6 @@ onMounted(() => {
       visible.value = false
     }, 3200)
 
-    // Wait for the DOM to update to access the SVG Ref
     nextTick(() => {
       if (svgRef.value) {
         const paths = svgRef.value.querySelectorAll<SVGPathElement>('.draw-outline, .mask-stroke')

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDate } from '@/lib/date';
 import { h, ref, computed } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -236,9 +237,6 @@ const getPlacementLocation = (placement: Placement) => {
       return { title: placement.company?.name || '-', subtitle: '' };
   }
 };
-
-const formatDate = (value: string | null) =>
-  value ? new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
 
 const getDurationDays = (start: string | null, end: string | null) => {
   if (!start || !end) return null;

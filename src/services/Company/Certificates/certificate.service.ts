@@ -14,6 +14,11 @@ export const CompanyCertificateService = {
     return response.data;
   },
 
+  getCertificateById: async (id: number) => {
+    const response = await api.get<ApiResponse<Certificate>>(`v1/company/certificates/${id}`);
+    return response.data;
+  },
+
   getFilterOptions: async (params?: CompanyCertificateFilterOptionsParams) => {
     const response = await api.get<ApiResponse<CompanyCertificateFilterOptions>>('v1/company/certificates/filter-options', { params });
     return response.data;

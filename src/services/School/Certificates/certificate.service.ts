@@ -8,6 +8,11 @@ export const CertificateService = {
     return response.data;
   },
 
+  getCertificateById: async (id: number) => {
+    const response = await api.get<ApiResponse<Certificate>>(`v1/school/certificates/${id}`);
+    return response.data;
+  },
+
   generateCertificate: async (payload: GenerateCertificatePayload) => {
     const response = await api.post<ApiResponse<Certificate>>('v1/school/certificates/generate', payload);
     return response.data;

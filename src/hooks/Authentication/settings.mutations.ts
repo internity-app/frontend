@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { AuthService } from '@/services/Authentication/auth.service';
+import { useAuthStore } from '@/stores/auth';
 import { toast } from '@/lib/toast';
+import { useRouter } from 'vue-router';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 
@@ -21,10 +23,17 @@ export const useUpdateProfileMutation = () => {
 };
 
 export const useChangePasswordMutation = () => {
+  const authStore = useAuthStore();
+  const queryClient = useQueryClient();
+  const router = useRouter();
+
   return useMutation({
     mutationFn: AuthService.changePassword,
     onSuccess: (res) => {
       toast.success(res.message);
+      authStore.clearState();
+      queryClient.clear();
+      router.push({ name: 'login' });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
       if (error.response?.status !== 422) {

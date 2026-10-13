@@ -17,7 +17,8 @@ import SignaturePad from '@/components/ui/SignaturePad.vue';
 
 const authStore = useAuthStore();
 const avatarUrl = computed(() => resolveStorageUrl(authStore.user?.avatar));
-const activeTab = ref<'profile' | 'password' | 'signature'>('profile');
+const mustChangePassword = computed(() => !!authStore.user?.must_change_password);
+const activeTab = ref<'profile' | 'password' | 'signature'>(mustChangePassword.value ? 'password' : 'profile');
 const { isLoading: isLoadingProfile } = useProfileQuery();
 
 const { mutateAsync: uploadSignature, isPending: isUploadingSignature } = useUploadSignatureMutation();
@@ -173,9 +174,13 @@ const roleName = computed(() => {
                   Ganti Kata Sandi
                 </h3>
                 <p class="text-xs text-slate-500 mt-0.5">
-                  Perbarui kata sandi Anda secara berkala demi keamanan akun.
+                  Perbarui kata sandi Anda secara berkala demi keamanan akun. Setelah berhasil, Anda akan diminta masuk kembali.
                 </p>
               </div>
+            </div>
+
+            <div v-if="mustChangePassword" class="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+              Akun Anda masih memakai kata sandi awal. Ganti kata sandi terlebih dahulu sebelum menggunakan fitur lain.
             </div>
 
             <PasswordForm />

@@ -14,14 +14,17 @@ import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placem
 import { useCertificatesQuery } from '@/hooks/School/Certificates/certificate.queries';
 import { useSignCertificateMutation, useDeleteCertificateMutation } from '@/hooks/School/Certificates/certificate.mutations';
 import GenerateCertificateDialog from './_components/GenerateCertificateDialog.vue';
-import { Award, Plus, Trash2, PenLine, ExternalLink } from 'lucide-vue-next';
+import { useRouter } from 'vue-router';
+import { Award, Plus, Trash2, PenLine, ExternalLink, Eye } from 'lucide-vue-next';
 import { confirmDialog } from '@/lib/confirm';
+import { resolveStorageUrl } from '@/lib/chat';
 import { useAuthStore } from '@/stores/auth';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { CERTIFICATE_STATUS_OPTIONS, CERTIFICATE_STATUS_LABELS } from '@/types/School/Certificates/certificate';
 import type { Certificate, CertificateFilters, CertificateStatus } from '@/types/School/Certificates/certificate';
 
 const authStore = useAuthStore();
+const router = useRouter();
 
 const canCreate = computed(() => authStore.hasPermission('certificates:create'));
 const canSign = computed(() => authStore.hasPermission('certificates:approve'));
@@ -104,7 +107,7 @@ const handleDelete = async (certificate: Certificate) => {
 };
 
 const handleOpenFile = (certificate: Certificate) => {
-  if (certificate.file?.file_path) window.open(certificate.file.file_path, '_blank', 'noopener');
+  if (certificate.file?.file_path) window.open(resolveStorageUrl(certificate.file.file_path), '_blank', 'noopener');
 };
 
 const getStatusVariant = (status: CertificateStatus): BadgeVariants['variant'] => {
@@ -177,6 +180,12 @@ const columns: ColumnDef<Certificate>[] = [
     cell: ({ row }) => {
       const certificate = row.original;
       return h('div', { class: 'flex gap-2' }, [
+        h(Button, {
+          variant: 'outline',
+          size: 'icon',
+          title: 'Detail Sertifikat',
+          onClick: () => router.push({ name: 'school.certificates.detail', params: { id: certificate.id } })
+        }, () => h(Eye, { class: 'w-4 h-4 text-navy-internity' })),
         certificate.file?.file_path && h(Button, {
           variant: 'outline',
           size: 'icon',

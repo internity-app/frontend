@@ -28,6 +28,7 @@ export interface UpdateProfilePayload {
 }
 
 export interface User {
+  must_change_password?: boolean;
   locale?: AppLocale | null;
   school_id?: number | null;
   role_type?: RoleType | null;

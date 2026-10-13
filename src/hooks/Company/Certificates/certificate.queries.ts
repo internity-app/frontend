@@ -20,6 +20,15 @@ export const useCompanyCertificatesQuery = (filters: Ref<CompanyCertificateFilte
   });
 };
 
+export const useCompanyCertificateDetailQuery = (id: Ref<number | null>) => {
+  return useQuery({
+    queryKey: ['company-certificates', 'detail', id],
+    queryFn: () => CompanyCertificateService.getCertificateById(id.value as number),
+    enabled: () => !!id.value,
+    throwOnError: onQueryError,
+  });
+};
+
 /**
  * Dipakai juga oleh filter laporan perusahaan karena ini satu-satunya endpoint perusahaan
  * yang menyediakan tahun ajaran dan periode.

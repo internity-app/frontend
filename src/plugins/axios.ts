@@ -60,6 +60,8 @@ api.interceptors.request.use(
       }
     }
 
+    config.headers['Accept-Language'] = authStore.user?.locale ?? 'id';
+
     const socketId = getSocketId();
     if (socketId) {
       config.headers['X-Socket-ID'] = socketId;

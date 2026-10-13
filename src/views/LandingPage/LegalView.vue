@@ -3,9 +3,10 @@ import { useRoute } from 'vue-router';
 import { usePublicLegalDocumentQuery } from '@/hooks/LegalDocuments/legalDocument.queries';
 import type { LegalDocumentType } from '@/types/LegalDocuments/legalDocument';
 import { computed } from 'vue';
+import { sanitizeHtml } from '@/lib/sanitize';
 
 const route = useRoute();
-const type = computed(() => (route.params.type as string).replace('-', '_') as LegalDocumentType);
+const type = computed(() => (route.params.type as string).replace(/-/g, '_') as LegalDocumentType);
 
 const { data, isLoading } = usePublicLegalDocumentQuery(type);
 
@@ -35,7 +36,7 @@ const pageTitle = computed(() => {
           </p>
         </div>
 
-        <div class="whitespace-pre-wrap text-slate-700 leading-relaxed font-sans" v-html="data.data.content"></div>
+        <div class="whitespace-pre-wrap text-slate-700 leading-relaxed font-sans" v-html="sanitizeHtml(data.data.content)"></div>
       </div>
 
       <div v-else class="text-center py-24 text-slate-500">

@@ -31,9 +31,7 @@ const { mutate: changePassword, isPending } = useChangePasswordMutation();
 
 const onSubmit = form.handleSubmit((values) => {
   const payload: ChangePasswordPayload = values;
-  changePassword(payload, {
-    onSuccess: () => form.resetForm(),
-  });
+  changePassword(payload);
 });
 </script>
 

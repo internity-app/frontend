@@ -6,6 +6,18 @@ import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
 
+export const useCertificateDetailQuery = (id: Ref<number | null>) => {
+  return useQuery({
+    queryKey: ['school-certificates', 'detail', id],
+    queryFn: () => CertificateService.getCertificateById(id.value as number),
+    enabled: () => !!id.value,
+    throwOnError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+      return false;
+    }
+  });
+};
+
 export const useCertificatesQuery = (filters: Ref<CertificateFilters>) => {
   return useQuery({
     queryKey: ['school-certificates', filters],

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatDateLong as formatDate } from '@/lib/date';
+import { resolveStorageUrl } from '@/lib/chat';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { Award, Building2, CalendarDays, Download, Eye, ShieldCheck } from 'lucide-vue-next';
@@ -17,7 +18,7 @@ const props = defineProps<{
 const isSchool = computed(() => props.certificate.type === 'School');
 const placement = computed(() => props.certificate.internship_placement);
 const signer = computed(() => props.certificate.digital_signatures?.find((s) => s.signer_name)?.signer_name ?? null);
-
+const fileUrl = computed(() => resolveStorageUrl(props.certificate.file?.file_path));
 </script>
 
 <template>
@@ -72,7 +73,7 @@ const signer = computed(() => props.certificate.digital_signatures?.find((s) => 
             </RouterLink>
           </Button>
           <Button v-if="certificate.file?.file_path" as-child variant="outline" size="sm">
-            <a :href="certificate.file.file_path" target="_blank" rel="noopener noreferrer">
+            <a :href="fileUrl" target="_blank" rel="noopener noreferrer">
               <Download class="w-4 h-4" /> Unduh
             </a>
           </Button>

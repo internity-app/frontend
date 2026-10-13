@@ -13,8 +13,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useCompanyCertificatesQuery, useCompanyCertificateFilterOptionsQuery } from '@/hooks/Company/Certificates/certificate.queries';
 import { useDeleteCompanyCertificateMutation } from '@/hooks/Company/Certificates/certificate.mutations';
 import UploadCertificateDialog from './_components/UploadCertificateDialog.vue';
-import { Award, Upload, Trash2, ExternalLink } from 'lucide-vue-next';
+import { useRouter } from 'vue-router';
+import { Award, Upload, Trash2, ExternalLink, Eye } from 'lucide-vue-next';
 import { confirmDialog } from '@/lib/confirm';
+import { resolveStorageUrl } from '@/lib/chat';
 import { useAuthStore } from '@/stores/auth';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { CERTIFICATE_STATUS_LABELS } from '@/types/School/Certificates/certificate';
@@ -22,6 +24,7 @@ import type { CertificateStatus } from '@/types/School/Certificates/certificate'
 import type { Certificate, CompanyCertificateFilters, CompanyCertificateFilterOptionsParams } from '@/types/Company/Certificates/certificate';
 
 const authStore = useAuthStore();
+const router = useRouter();
 
 const canCreate = computed(() => authStore.hasPermission('industry-certificates:create'));
 const canDelete = computed(() => authStore.hasPermission('industry-certificates:delete'));
@@ -85,7 +88,7 @@ const handleDelete = async (certificate: Certificate) => {
 };
 
 const handleOpenFile = (certificate: Certificate) => {
-  if (certificate.file?.file_path) window.open(certificate.file.file_path, '_blank', 'noopener');
+  if (certificate.file?.file_path) window.open(resolveStorageUrl(certificate.file.file_path), '_blank', 'noopener');
 };
 
 const getStatusVariant = (value: CertificateStatus): BadgeVariants['variant'] => {
@@ -137,6 +140,12 @@ const columns: ColumnDef<Certificate>[] = [
     id: 'actions',
     header: 'Aksi',
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
+      h(Button, {
+        variant: 'outline',
+        size: 'icon',
+        title: 'Detail Sertifikat',
+        onClick: () => router.push({ name: 'company.certificates.detail', params: { id: row.original.id } })
+      }, () => h(Eye, { class: 'w-4 h-4 text-navy-internity' })),
       row.original.file?.file_path && h(Button, {
         variant: 'outline',
         size: 'icon',

@@ -386,6 +386,12 @@ const router = createRouter({
           meta: { permission: 'certificates:read', roleType: ['School', 'Admin'] }
         },
         {
+          path: 'school/certificates/:id(\\d+)',
+          name: 'school.certificates.detail',
+          component: () => import('@/views/Dashboard/School/Certificates/DetailView.vue'),
+          meta: { permission: 'certificates:read', roleType: ['School', 'Admin'] }
+        },
+        {
           path: 'school/reports/attendances',
           name: 'school.reports.attendances',
           component: () => import('@/views/Dashboard/School/Reports/Attendances/IndexView.vue'),
@@ -770,6 +776,12 @@ const router = createRouter({
           component: () => import('@/views/Dashboard/Company/Certificates/IndexView.vue'),
           meta: { permission: 'industry-certificates:read', roleType: ['Company', 'School', 'Admin'] }
         },
+        {
+          path: 'company/certificates/:id(\\d+)',
+          name: 'company.certificates.detail',
+          component: () => import('@/views/Dashboard/Company/Certificates/DetailView.vue'),
+          meta: { permission: 'industry-certificates:read', roleType: ['Company', 'School', 'Admin'] }
+        },
 
         {
           path: 'company/reports/attendances',
@@ -948,8 +960,8 @@ const router = createRouter({
         },
         {
           path: ':pathMatch(.*)*',
-          name: 'coming-soon',
-          component: () => import('@/views/Dashboard/ComingSoonView.vue')
+          name: 'dashboard.not-found',
+          component: () => import('@/views/Dashboard/NotFoundView.vue')
         }
       ]
     },
@@ -981,6 +993,10 @@ router.beforeEach(async (to) => {
     return { name: 'login' }
   } else if (to.meta.requiresGuest && isAuthenticated) {
     return { name: 'dashboard' }
+  }
+
+  if (isAuthenticated && authStore.user?.must_change_password && to.meta.requiresAuth && to.name !== 'settings') {
+    return { name: 'settings' }
   }
 
   if (isAuthenticated && Array.isArray(to.meta.roleType)) {

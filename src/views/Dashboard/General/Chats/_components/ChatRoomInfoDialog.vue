@@ -247,7 +247,7 @@ watch(
 
 <template>
   <Dialog :open="open" @update:open="emit('update:open', $event)">
-    <DialogContent class="max-h-screen overflow-y-auto sm:max-w-xl">
+    <DialogContent class="sm:max-w-xl">
       <DialogHeader>
         <DialogTitle>Info Percakapan</DialogTitle>
         <DialogDescription>{{ isGroup ? 'Kelola grup, anggota, dan media.' : 'Pengaturan dan media percakapan.' }}</DialogDescription>

@@ -29,7 +29,7 @@ const templateName = (detail: AssessmentDetail) =>
 
 <template>
   <Dialog :open="open" @update:open="emit('update:open', $event)">
-    <DialogContent class="sm:max-w-3xl max-h-screen overflow-y-auto">
+    <DialogContent class="sm:max-w-3xl">
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
           <ClipboardList class="w-5 h-5 text-teal-600" />

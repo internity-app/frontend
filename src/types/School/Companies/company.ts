@@ -64,7 +64,6 @@ export type DuplicateStrategy = 'skip' | 'replace';
 
 export interface ImportCompanyPayload {
   file: File;
-  school_id: number;
   duplicate_strategy: DuplicateStrategy;
 }
 

@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import ImportFileField from '@/components/ui/ImportFileField.vue';
-import { Download, Upload, Loader2, FileSpreadsheet, TriangleAlert } from 'lucide-vue-next';
+import { Download, Upload, Loader2, FileSpreadsheet } from 'lucide-vue-next';
 import { useImportCompanyMutation, useDownloadCompanyImportTemplateMutation } from '@/hooks/School/Companies/company.mutations';
-import { useAuthStore } from '@/stores/auth';
 import type { DuplicateStrategy } from '@/types/School/Companies/company';
 
 const props = defineProps<{
@@ -22,9 +21,6 @@ const DUPLICATE_OPTIONS: Array<{ value: DuplicateStrategy; label: string; descri
   { value: 'skip', label: 'Lewati data yang sudah ada', description: 'Perusahaan yang sudah terdaftar tidak diubah.' },
   { value: 'replace', label: 'Perbarui data yang sudah ada', description: 'Data perusahaan yang sama ditimpa dengan isi file.' },
 ];
-
-const authStore = useAuthStore();
-const schoolId = computed(() => authStore.user?.school_id ?? null);
 
 const selectedFile = ref<File | null>(null);
 const fileError = ref<string | null>(null);
@@ -45,10 +41,9 @@ const handleImport = () => {
     fileError.value = 'Pilih file terlebih dahulu.';
     return;
   }
-  if (!schoolId.value) return;
 
   importCompany(
-    { file: selectedFile.value, school_id: schoolId.value, duplicate_strategy: duplicateStrategy.value },
+    { file: selectedFile.value, duplicate_strategy: duplicateStrategy.value },
     { onSuccess: () => emit('update:open', false) }
   );
 };
@@ -56,7 +51,7 @@ const handleImport = () => {
 
 <template>
   <Dialog :open="open" @update:open="emit('update:open', $event)">
-    <DialogContent class="sm:max-w-md max-h-screen overflow-y-auto">
+    <DialogContent class="sm:max-w-md">
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
           <FileSpreadsheet class="w-5 h-5 text-teal-internity" />
@@ -66,11 +61,6 @@ const handleImport = () => {
           Unggah file Excel/CSV untuk menambahkan perusahaan secara massal. Proses berjalan di latar belakang dan progresnya dapat dipantau.
         </DialogDescription>
       </DialogHeader>
-
-      <div v-if="!schoolId" class="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-        <TriangleAlert class="w-4 h-4 mt-0.5 shrink-0" />
-        <p>Akun Anda tidak terhubung dengan sekolah, sehingga impor perusahaan tidak dapat dilakukan.</p>
-      </div>
 
       <div class="space-y-4">
         <div class="flex flex-col gap-3 rounded-lg border bg-slate-50 p-4 md:flex-row md:items-center md:justify-between">
@@ -87,7 +77,7 @@ const handleImport = () => {
 
         <div class="space-y-2">
           <Label>2. Pilih file impor</Label>
-          <ImportFileField v-model="selectedFile" v-model:error="fileError" :disabled="isPending || !schoolId" />
+          <ImportFileField v-model="selectedFile" v-model:error="fileError" :disabled="isPending" />
         </div>
 
         <div class="space-y-2">
@@ -111,7 +101,7 @@ const handleImport = () => {
 
       <DialogFooter>
         <Button type="button" variant="outline" :disabled="isPending" @click="emit('update:open', false)">Batal</Button>
-        <Button type="button" variant="navy" :disabled="!selectedFile || !schoolId || isPending" @click="handleImport">
+        <Button type="button" variant="navy" :disabled="!selectedFile || isPending" @click="handleImport">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Upload v-else class="w-4 h-4" />
           Proses Impor

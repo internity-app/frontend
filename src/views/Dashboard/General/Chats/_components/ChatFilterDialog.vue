@@ -96,7 +96,7 @@ const handleDelete = async (filter: ChatFilter) => {
 
 <template>
   <Dialog :open="open" @update:open="emit('update:open', $event)">
-    <DialogContent class="max-h-screen overflow-y-auto sm:max-w-lg">
+    <DialogContent class="sm:max-w-lg">
       <DialogHeader>
         <DialogTitle>Filter Percakapan</DialogTitle>
         <DialogDescription>Kelompokkan percakapan ke dalam filter buatan Anda sendiri.</DialogDescription>

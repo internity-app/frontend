@@ -93,7 +93,7 @@ const onSubmit = handleSubmit((formValues) => {
 
 <template>
   <Dialog :open="open" @update:open="emit('update:open', $event)">
-    <DialogContent class="sm:max-w-lg max-h-screen overflow-y-auto">
+    <DialogContent class="sm:max-w-lg">
       <DialogHeader>
         <DialogTitle>Validasi Absensi</DialogTitle>
         <DialogDescription>

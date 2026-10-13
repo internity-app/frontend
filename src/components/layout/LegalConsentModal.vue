@@ -49,7 +49,7 @@ const handleConsent = () => {
 <template>
   <Dialog :open="isOpen">
     <DialogContent 
-      class="sm:max-w-3xl w-full max-h-screen overflow-hidden flex flex-col"
+      class="sm:max-w-3xl overflow-hidden flex flex-col"
       @interact-outside="(e: Event) => e.preventDefault()"
       @escape-keydown="(e: KeyboardEvent) => e.preventDefault()"
       :show-close="false"

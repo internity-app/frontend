@@ -44,4 +44,5 @@ export interface TrackedJob {
   progress: number;
   title: string;
   details?: ExportBatch | ImportBatch;
+  errorMessage?: string;
 }

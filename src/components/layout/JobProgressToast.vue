@@ -1,16 +1,45 @@
 <script setup lang="ts">
+import { ref } from 'vue';
 import { useJobStatusPolling } from '@/hooks/System/BackgroundJobs/job.queries';
-import { FileUp, FileDown, CheckCircle, XCircle, Loader2, X, Download } from 'lucide-vue-next';
+import { FileUp, FileDown, CheckCircle, XCircle, Loader2, X, Download, TriangleAlert } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { JobTrackingService } from '@/services/System/BackgroundJobs/job.service';
 import { saveDownloadedFile } from '@/lib/download';
 import { toast } from '@/lib/toast';
+import ErrorLogModal from '@/views/Dashboard/School/Imports/_components/ErrorLogModal.vue';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
+import type { ExportBatch, ImportBatch, TrackedJob } from '@/types/System/BackgroundJobs/job';
 
 const { jobStore } = useJobStatusPolling();
 
+const errorLogBatchId = ref<number | null>(null);
+const isErrorLogOpen = ref(false);
+
 const getProgressWidth = (percent: number) => `${Math.min(100, Math.max(0, percent))}%`;
+
+const asImport = (job: TrackedJob): ImportBatch | null =>
+  job.type === 'import' && job.details ? (job.details as ImportBatch) : null;
+
+const asExport = (job: TrackedJob): ExportBatch | null =>
+  job.type === 'export' && job.details ? (job.details as ExportBatch) : null;
+
+const successCount = (job: TrackedJob): number => asImport(job)?.success_count ?? 0;
+const failedCount = (job: TrackedJob): number => asImport(job)?.failed_count ?? 0;
+
+const failureReason = (job: TrackedJob): string | null => {
+  const firstLog = asImport(job)?.error_logs?.[0];
+  if (firstLog && typeof firstLog.error === 'string') return firstLog.error;
+  return asExport(job)?.error_message ?? job.errorMessage ?? null;
+};
+
+const canShowErrorLog = (job: TrackedJob): boolean =>
+  job.type === 'import' && (failedCount(job) > 0 || (asImport(job)?.error_logs?.length ?? 0) > 0);
+
+const openErrorLog = (job: TrackedJob) => {
+  errorLogBatchId.value = job.id;
+  isErrorLogOpen.value = true;
+};
 
 const handleDownload = async (id: number) => {
   try {
@@ -22,58 +51,76 @@ const handleDownload = async (id: number) => {
 </script>
 
 <template>
-  <div v-if="jobStore.activeJobs.length > 0" class="fixed bottom-4 right-4 z-50 flex flex-col gap-3 w-80 max-w-full px-4 sm:px-0">
-    <div 
-      v-for="job in jobStore.activeJobs" 
+  <div v-if="jobStore.activeJobs.length > 0" class="fixed bottom-4 right-4 z-50 flex w-80 max-w-full flex-col gap-3 px-4 sm:w-96 sm:px-0 md:w-112">
+    <div
+      v-for="job in jobStore.activeJobs"
       :key="`${job.type}-${job.id}`"
-      class="bg-white rounded-lg shadow-xl border border-slate-200 overflow-hidden relative animate-in slide-in-from-bottom-5"
+      class="relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl animate-in slide-in-from-bottom-5"
     >
-      <div class="p-4">
-        <div class="flex justify-between items-start mb-2">
-          <div class="flex items-center gap-2">
-            <FileDown v-if="job.type === 'export'" class="w-4 h-4 text-navy-internity" />
-            <FileUp v-else class="w-4 h-4 text-navy-internity" />
-            <h4 class="text-sm font-bold text-slate-800 line-clamp-1" :title="job.title">{{ job.title }}</h4>
+      <div class="p-4 md:p-5">
+        <div class="mb-2 flex items-start justify-between gap-2 md:mb-3">
+          <div class="flex min-w-0 items-center gap-2">
+            <FileDown v-if="job.type === 'export'" class="w-4 h-4 shrink-0 text-navy-internity md:w-5 md:h-5" />
+            <FileUp v-else class="w-4 h-4 shrink-0 text-navy-internity md:w-5 md:h-5" />
+            <h4 class="line-clamp-1 text-sm font-bold text-slate-800 md:text-base" :title="job.title">{{ job.title }}</h4>
           </div>
-          <button @click="jobStore.removeJob(job.id, job.type)" class="text-slate-400 hover:text-slate-600 transition-colors shrink-0">
-            <X class="w-4 h-4" />
+          <button type="button" class="shrink-0 text-slate-400 transition-colors hover:text-slate-600" @click="jobStore.removeJob(job.id, job.type)">
+            <X class="w-4 h-4 md:w-5 md:h-5" />
           </button>
         </div>
 
         <div v-if="job.status === 'processing'">
-          <div class="flex justify-between text-xs text-slate-500 mb-1">
-            <span class="flex items-center gap-1"><Loader2 class="w-3 h-3 animate-spin" /> Sedang memproses...</span>
+          <div class="mb-1 flex justify-between text-xs text-slate-500 md:text-sm">
+            <span class="flex items-center gap-1"><Loader2 class="w-3 h-3 animate-spin md:w-4 md:h-4" /> Sedang memproses...</span>
             <span>{{ job.progress }}%</span>
           </div>
-          <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-            <div class="bg-teal-internity h-1.5 rounded-full transition-all duration-500" :style="{ width: getProgressWidth(job.progress) }"></div>
+          <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 md:h-2">
+            <div class="h-full rounded-full bg-teal-internity transition-all duration-500" :style="{ width: getProgressWidth(job.progress) }"></div>
           </div>
         </div>
 
-        <div v-else-if="job.status === 'completed'" class="flex items-center justify-between mt-3">
-          <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
-            <CheckCircle class="w-4 h-4" />
-            Selesai
+        <div v-else-if="job.status === 'completed'" class="mt-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 md:text-sm">
+              <CheckCircle class="w-4 h-4 md:w-5 md:h-5" />
+              Selesai
+            </div>
+            <Button
+              v-if="job.type === 'export' && (job.details as { download_stream_url?: string })?.download_stream_url"
+              size="sm"
+              variant="outline"
+              class="border-emerald-200 text-xs text-emerald-700 hover:bg-emerald-50 md:text-sm"
+              @click="handleDownload(job.id)"
+            >
+              <Download class="w-3 h-3 mr-1 md:w-4 md:h-4" /> Unduh
+            </Button>
+            <span v-else-if="job.type === 'import'" class="text-xs text-slate-500 md:text-sm">
+              {{ successCount(job) }} berhasil<template v-if="failedCount(job) > 0"> · {{ failedCount(job) }} gagal</template>
+            </span>
           </div>
-          <Button 
-            v-if="job.type === 'export' && (job.details as { download_stream_url?: string })?.download_stream_url" 
-            size="sm" 
-            variant="outline"
-            class="h-7 text-xs border-emerald-200 hover:bg-emerald-50 text-emerald-700"
-            @click="handleDownload(job.id)"
-          >
-            <Download class="w-3 h-3 mr-1" /> Unduh
-          </Button>
-          <span v-else-if="job.type === 'import'" class="text-xs text-slate-500">
-            {{ (job.details as { success_count?: number })?.success_count || 0 }} Berhasil
-          </span>
+
+          <div v-if="failedCount(job) > 0" class="flex items-start justify-between gap-2 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800 md:text-sm">
+            <span class="flex items-start gap-1.5">
+              <TriangleAlert class="mt-0.5 w-4 h-4 shrink-0" />
+              <span>{{ failureReason(job) ?? 'Sebagian baris tidak dapat diimpor.' }}</span>
+            </span>
+            <button type="button" class="shrink-0 font-semibold underline" @click="openErrorLog(job)">Lihat detail</button>
+          </div>
         </div>
 
-        <div v-else-if="job.status === 'failed'" class="mt-2 text-xs font-semibold text-red-600 flex items-center gap-1.5">
-          <XCircle class="w-4 h-4" />
-          Gagal diproses
+        <div v-else-if="job.status === 'failed'" class="mt-2 space-y-2">
+          <div class="flex items-center gap-1.5 text-xs font-semibold text-red-600 md:text-sm">
+            <XCircle class="w-4 h-4 md:w-5 md:h-5" />
+            Gagal diproses
+          </div>
+          <div v-if="failureReason(job) || canShowErrorLog(job)" class="flex items-start justify-between gap-2 rounded-md bg-red-50 px-3 py-2 text-xs text-red-700 md:text-sm">
+            <span class="wrap-break-word">{{ failureReason(job) }}</span>
+            <button v-if="canShowErrorLog(job)" type="button" class="shrink-0 font-semibold underline" @click="openErrorLog(job)">Lihat detail</button>
+          </div>
         </div>
       </div>
     </div>
   </div>
+
+  <ErrorLogModal v-model:open="isErrorLogOpen" :batch-id="errorLogBatchId" />
 </template>

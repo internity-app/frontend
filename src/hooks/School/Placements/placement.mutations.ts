@@ -124,8 +124,7 @@ export const useImportPlacementMutation = () => {
   const jobStore = useJobTrackerStore();
 
   return useMutation({
-    mutationFn: ({ file, schoolId }: { file: File; schoolId: number }) => 
-      PlacementService.importPlacements(file, schoolId),
+    mutationFn: ({ file }: { file: File }) => PlacementService.importPlacements(file),
     onSuccess: (res) => {
       toast.success(res.message);
       if (res.data?.id) {

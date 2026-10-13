@@ -26,7 +26,6 @@ const authStore = useAuthStore();
 const canCreate = computed(() => authStore.hasPermission('students:create'));
 const canUpdate = computed(() => authStore.hasPermission('students:update'));
 const canDelete = computed(() => authStore.hasPermission('students:delete'));
-const schoolId = computed(() => authStore.user?.school_id || 0);
 const showImportModal = ref(false);
 const pageIndex = ref(1);
 
@@ -291,9 +290,6 @@ const columns: ColumnDef<Student>[] = [
       @update:per-page="handlePerPageChange"
     />
 
-    <ImportStudentModal
-      v-model:open="showImportModal"
-      :school-id="schoolId"
-    />
+    <ImportStudentModal v-model:open="showImportModal" />
   </div>
 </template>

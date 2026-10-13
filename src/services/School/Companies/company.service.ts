@@ -57,7 +57,6 @@ export const CompanyService = {
   async importCompany(payload: ImportCompanyPayload) {
     const formData = new FormData();
     formData.append('file', payload.file);
-    formData.append('school_id', String(payload.school_id));
     formData.append('duplicate_strategy', payload.duplicate_strategy);
     const response = await api.post<ApiResponse<ImportBatch>>('v1/school/companies/import', formData, {
       headers: {

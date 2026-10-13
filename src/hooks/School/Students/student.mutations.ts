@@ -43,8 +43,7 @@ export const useImportStudentMutation = () => {
   const jobStore = useJobTrackerStore();
 
   return useMutation({
-    mutationFn: ({ file, schoolId }: { file: File; schoolId: number }) =>
-      StudentService.importStudents(file, schoolId),
+    mutationFn: ({ file }: { file: File }) => StudentService.importStudents(file),
     onSuccess: (res) => {
       toast.success(res.message);
       if (res.data?.id) {

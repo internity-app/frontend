@@ -33,7 +33,6 @@ const canFinalize = computed(() =>
   authStore.hasPermission('placements:update')
 );
 const canExport = computed(() => authStore.hasPermission('placements:export'));
-const schoolId = computed(() => authStore.user?.school_id || 0);
 
 const pageIndex = ref(1);
 const showImportModal = ref(false);
@@ -358,7 +357,6 @@ const columns: ColumnDef<Placement>[] = [
 
     <ImportPlacementModal
       v-model:open="showImportModal"
-      :school-id="schoolId"
       @imported="handleResetFilters" 
     />
   </div>

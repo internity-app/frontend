@@ -23,7 +23,7 @@ const isPdf = computed(() => props.kind === 'document' && props.fileName?.toLowe
 
 <template>
   <Dialog :open="open" @update:open="emit('update:open', $event)">
-    <DialogContent class="max-h-screen overflow-y-auto sm:max-w-3xl">
+    <DialogContent class="sm:max-w-3xl">
       <DialogHeader>
         <DialogTitle class="truncate pr-6">{{ title }}</DialogTitle>
         <DialogDescription>{{ formatFileSize(fileSize) }}</DialogDescription>

@@ -107,7 +107,7 @@ const handlePageChange = (newPage: number) => {
     </div>
 
     <Dialog :open="isDialogOpen" @update:open="isDialogOpen = $event">
-      <DialogContent class="sm:max-w-3xl w-full max-h-screen overflow-y-auto overflow-x-hidden">
+      <DialogContent class="sm:max-w-3xl overflow-x-hidden">
         <DialogTitle class="sr-only">Detail Pengumuman</DialogTitle>
         <DialogDescription class="sr-only">Menampilkan detail pengumuman yang dipilih.</DialogDescription>
         <div v-if="isLoadingDetail" class="flex justify-center p-12">

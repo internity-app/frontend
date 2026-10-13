@@ -149,7 +149,7 @@ const handlePerPageChange = (newPerPage: number) => {
     />
 
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
-      <DialogContent class="sm:max-w-xl w-full">
+      <DialogContent class="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle class="flex items-center gap-2">
             <Key class="w-5 h-5 text-navy-internity" />

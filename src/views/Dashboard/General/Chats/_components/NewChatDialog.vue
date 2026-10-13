@@ -105,7 +105,7 @@ const handleCreateGroup = form.handleSubmit((values) => {
 
 <template>
   <Dialog :open="open" @update:open="emit('update:open', $event)">
-    <DialogContent class="max-h-screen overflow-y-auto sm:max-w-lg">
+    <DialogContent class="sm:max-w-lg">
       <DialogHeader>
         <DialogTitle>Percakapan Baru</DialogTitle>
         <DialogDescription>Pilih kontak untuk memulai chat pribadi atau buat grup percakapan.</DialogDescription>

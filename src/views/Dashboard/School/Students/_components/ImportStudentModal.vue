@@ -5,11 +5,10 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import ImportFileField from '@/components/ui/ImportFileField.vue';
 import { useImportStudentMutation, useDownloadStudentImportTemplateMutation } from '@/hooks/School/Students/student.mutations';
-import { Upload, Download, Loader2, FileSpreadsheet, TriangleAlert } from 'lucide-vue-next';
+import { Upload, Download, Loader2, FileSpreadsheet } from 'lucide-vue-next';
 
 const props = defineProps<{
   open: boolean;
-  schoolId: number;
 }>();
 
 const emit = defineEmits<{
@@ -35,7 +34,7 @@ const handleUpload = () => {
     return;
   }
 
-  importStudents({ file: selectedFile.value, schoolId: props.schoolId }, {
+  importStudents({ file: selectedFile.value }, {
     onSuccess: () => {
       emit('imported');
       emit('update:open', false);
@@ -46,7 +45,7 @@ const handleUpload = () => {
 
 <template>
   <Dialog :open="open" @update:open="emit('update:open', $event)">
-    <DialogContent class="sm:max-w-md max-h-screen overflow-y-auto">
+    <DialogContent class="sm:max-w-md">
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
           <FileSpreadsheet class="w-5 h-5 text-teal-internity" />
@@ -56,11 +55,6 @@ const handleUpload = () => {
           Unggah file Excel/CSV untuk menambahkan data siswa secara massal. Proses berjalan di latar belakang dan progresnya dapat dipantau.
         </DialogDescription>
       </DialogHeader>
-
-      <div v-if="!schoolId" class="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-        <TriangleAlert class="w-4 h-4 mt-0.5 shrink-0" />
-        <p>Akun Anda tidak terhubung dengan sekolah, sehingga impor siswa tidak dapat dilakukan.</p>
-      </div>
 
       <div class="space-y-4">
         <div class="flex flex-col gap-3 rounded-lg border bg-slate-50 p-4 md:flex-row md:items-center md:justify-between">
@@ -77,13 +71,13 @@ const handleUpload = () => {
 
         <div class="space-y-2">
           <Label>2. Pilih file impor</Label>
-          <ImportFileField v-model="selectedFile" v-model:error="fileError" :disabled="isPending || !schoolId" />
+          <ImportFileField v-model="selectedFile" v-model:error="fileError" :disabled="isPending" />
         </div>
       </div>
 
       <DialogFooter>
         <Button type="button" variant="outline" :disabled="isPending" @click="emit('update:open', false)">Batal</Button>
-        <Button type="button" variant="navy" :disabled="!selectedFile || !schoolId || isPending" @click="handleUpload">
+        <Button type="button" variant="navy" :disabled="!selectedFile || isPending" @click="handleUpload">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Upload v-else class="w-4 h-4" />
           Proses Impor

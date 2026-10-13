@@ -233,6 +233,38 @@ export const COMMON_MENUS: MenuItem[] = [
     ]
   },
   {
+    name: "Laporan PKL",
+    icon: BarChart3,
+    show: (_checkRole, checkPerm) => checkPerm('rekap-attendances:read') || checkPerm('rekap-daily-reports:read') || checkPerm('sidang-assessments:read'),
+    subItems: [
+      {
+        name: "Rekap Absensi",
+        href: "/dashboard/school/reports/attendances",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('rekap-attendances:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
+      },
+      {
+        name: "Rekap Jurnal Harian",
+        href: "/dashboard/school/reports/daily-reports",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('rekap-daily-reports:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
+      },
+      {
+        name: "Laporan Penilaian",
+        href: "/dashboard/school/reports/assessments",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('sidang-assessments:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
+      },
+      {
+        name: "Rekap Absensi Siswa",
+        href: "/dashboard/company/reports/attendances",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('rekap-attendances:read') && checkRoleType?.('Company') === true
+      },
+      {
+        name: "Rekap Jurnal Harian Siswa",
+        href: "/dashboard/company/reports/daily-reports",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('rekap-daily-reports:read') && checkRoleType?.('Company') === true
+      }
+    ]
+  },
+  {
     name: "Penilaian & Evaluasi",
     icon: ClipboardCheck,
     show: (_checkRole, checkPerm, checkRoleType) => checkPerm('follow-ups:read') || checkPerm('sidang-assessments:read') || checkPerm('feedbacks:read') || checkPerm('certificates:read') || checkPerm('tracer-study:read') || (checkPerm('placements:read') && (checkPerm('alumni-archive:update') || checkPerm('alumni-archive:approve') || checkPerm('placements:update'))) || checkPerm('industry-assessments:read') || (checkPerm('industry-certificates:read') && checkRoleType?.('Company') === true),
@@ -301,38 +333,6 @@ export const COMMON_MENUS: MenuItem[] = [
         name: "Tracer Study Alumni",
         href: "/dashboard/school/tracer-study",
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('tracer-study:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
-      }
-    ]
-  },
-  {
-    name: "Laporan PKL",
-    icon: BarChart3,
-    show: (_checkRole, checkPerm) => checkPerm('rekap-attendances:read') || checkPerm('rekap-daily-reports:read') || checkPerm('sidang-assessments:read'),
-    subItems: [
-      {
-        name: "Rekap Absensi",
-        href: "/dashboard/school/reports/attendances",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('rekap-attendances:read') && checkRoleType?.('School') !== true && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
-      },
-      {
-        name: "Rekap Jurnal Harian",
-        href: "/dashboard/school/reports/daily-reports",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('rekap-daily-reports:read') && checkRoleType?.('School') !== true && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
-      },
-      {
-        name: "Laporan Penilaian",
-        href: "/dashboard/school/reports/assessments",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('sidang-assessments:read') && checkRoleType?.('School') !== true && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
-      },
-      {
-        name: "Rekap Absensi Siswa",
-        href: "/dashboard/company/reports/attendances",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('rekap-attendances:read') && checkRoleType?.('Company') === true
-      },
-      {
-        name: "Rekap Jurnal Harian Siswa",
-        href: "/dashboard/company/reports/daily-reports",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('rekap-daily-reports:read') && checkRoleType?.('Company') === true
       }
     ]
   },

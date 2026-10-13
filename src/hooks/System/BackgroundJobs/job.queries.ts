@@ -1,10 +1,26 @@
 import { useIntervalFn } from '@vueuse/core';
+import { useQueryClient } from '@tanstack/vue-query';
 import { useJobTrackerStore } from '@/stores/jobTracker';
 import { JobTrackingService } from '@/services/System/BackgroundJobs/job.service';
-import type { TrackedJob } from '@/types/System/BackgroundJobs/job';
+import type { ImportBatch, TrackedJob } from '@/types/System/BackgroundJobs/job';
+import type { ApiErrorResponse } from '@/types/api';
+import type { AxiosError } from 'axios';
+
+const IMPORT_QUERY_KEYS: Record<string, string[]> = {
+  students: ['school-students'],
+  placements: ['school-placements'],
+  companies: ['school-companies', 'school-companies-directory'],
+};
 
 export const useJobStatusPolling = () => {
   const jobStore = useJobTrackerStore();
+  const queryClient = useQueryClient();
+
+  /** Impor berjalan di latar belakang, jadi tabel baru perlu dimuat ulang setelah batch selesai. */
+  const refreshImportedData = (importType: string) => {
+    queryClient.invalidateQueries({ queryKey: ['importBatches'] });
+    (IMPORT_QUERY_KEYS[importType] ?? []).forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
+  };
 
   const pollJob = async (job: TrackedJob) => {
     try {
@@ -13,13 +29,19 @@ export const useJobStatusPolling = () => {
         : await JobTrackingService.getImportStatus(job.id);
       const data = res.data;
       if (!data) return;
+      if (job.type === 'import' && data.status === 'completed') {
+        refreshImportedData((data as ImportBatch).type);
+      }
       jobStore.updateJobProgress(job.id, job.type, {
         progress: data.progress_percentage,
         status: data.status === 'pending' ? 'processing' : data.status,
         details: data
       });
-    } catch {
-      jobStore.updateJobProgress(job.id, job.type, { status: 'failed' });
+    } catch (error) {
+      jobStore.updateJobProgress(job.id, job.type, {
+        status: 'failed',
+        errorMessage: (error as AxiosError<ApiErrorResponse>).response?.data?.message,
+      });
     }
   };
 

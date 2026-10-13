@@ -271,7 +271,7 @@ const handlePerPageChange = (newPerPage: number) => {
       @update:page-index="handlePageChange" @update:per-page="handlePerPageChange" />
 
     <Dialog :open="isResponseModalOpen" @update:open="isResponseModalOpen = $event">
-      <DialogContent class="w-full overflow-x-hidden wrap-break-words">
+      <DialogContent class="overflow-x-hidden wrap-break-words">
         <DialogHeader>
           <DialogTitle>Tanggapan Admin</DialogTitle>
           <DialogDescription>

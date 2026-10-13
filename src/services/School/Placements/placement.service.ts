@@ -53,10 +53,9 @@ export const PlacementService = {
     return response.data;
   },
 
-  importPlacements: async (file: File, schoolId: number) => {
+  importPlacements: async (file: File) => {
     const formData = new FormData();
     formData.append('file', file);
-    formData.append('school_id', String(schoolId));
     const response = await api.post<ApiResponse<PlacementImportResult>>('v1/school/placements/import', formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     });

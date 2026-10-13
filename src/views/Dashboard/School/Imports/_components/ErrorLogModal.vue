@@ -24,7 +24,7 @@ const errorLogs = computed(() => {
 
 <template>
   <Dialog :open="open" @update:open="emit('update:open', $event)">
-    <DialogContent class="sm:max-w-3xl w-full max-h-screen overflow-y-auto">
+    <DialogContent class="sm:max-w-3xl">
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2 text-red-600">
           <AlertCircle class="w-5 h-5" />

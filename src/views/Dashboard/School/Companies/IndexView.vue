@@ -28,11 +28,7 @@ const authStore = useAuthStore();
 
 const canCreate = computed(() => authStore.hasPermission('companies:create'));
 const canUpdate = computed(() => authStore.hasPermission('companies:update'));
-/**
- * CompanyService::deleteCompany menolak perusahaan yang masih punya kemitraan; daftar akun sekolah
- * hanya berisi mitranya sendiri, sehingga hapus hanya bermakna untuk akun tanpa sekolah (super admin).
- */
-const canDelete = computed(() => authStore.hasPermission('companies:delete') && !authStore.user?.school_id);
+const canDelete = computed(() => authStore.hasPermission('companies:delete'));
 const canConnect = computed(() => canCreate.value || canUpdate.value);
 const isImportModalOpen = ref(false);
 

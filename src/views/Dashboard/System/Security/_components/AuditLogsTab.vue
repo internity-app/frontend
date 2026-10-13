@@ -168,7 +168,7 @@ const handlePerPageChange = (newPerPage: number) => {
           <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-internity"></div>
         </div>
         <div v-else-if="detailData?.data" class="space-y-6">
-          <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-md border border-slate-100">
+          <div class="grid grid-cols-1 gap-4 bg-slate-50 p-4 rounded-md border border-slate-100 sm:grid-cols-2">
             <div>
               <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Aksi</p>
               <Badge variant="outline" class="uppercase">{{ detailData.data.action }}</Badge>

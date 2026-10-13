@@ -12,15 +12,19 @@ const IMPORT_QUERY_KEYS: Record<string, string[]> = {
   companies: ['school-companies', 'school-companies-directory'],
 };
 
-export const useJobStatusPolling = () => {
-  const jobStore = useJobTrackerStore();
+/** Impor berjalan di latar belakang, jadi tabel baru perlu dimuat ulang setelah batch selesai. */
+export const useRefreshImportedData = () => {
   const queryClient = useQueryClient();
 
-  /** Impor berjalan di latar belakang, jadi tabel baru perlu dimuat ulang setelah batch selesai. */
-  const refreshImportedData = (importType: string) => {
+  return (importType: string) => {
     queryClient.invalidateQueries({ queryKey: ['importBatches'] });
     (IMPORT_QUERY_KEYS[importType] ?? []).forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
   };
+};
+
+export const useJobStatusPolling = () => {
+  const jobStore = useJobTrackerStore();
+  const refreshImportedData = useRefreshImportedData();
 
   const pollJob = async (job: TrackedJob) => {
     try {

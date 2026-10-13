@@ -25,11 +25,6 @@ export const COMMON_MENUS: MenuItem[] = [
     href: "/dashboard"
   },
   {
-    name: "Konsultasi Chat",
-    icon: MessageSquare,
-    href: "/dashboard/general/chats"
-  },
-  {
     name: "Siswa Saya",
     icon: Users,
     href: "/dashboard/guardian/my-students",

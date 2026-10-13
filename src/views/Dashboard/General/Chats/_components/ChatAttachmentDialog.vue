@@ -29,8 +29,8 @@ const isPdf = computed(() => props.kind === 'document' && props.fileName?.toLowe
         <DialogDescription>{{ formatFileSize(fileSize) }}</DialogDescription>
       </DialogHeader>
 
-      <img v-if="kind === 'image'" :src="url" :alt="title" class="max-h-160 w-full rounded-lg object-contain" />
-      <iframe v-else-if="isPdf" :src="url" :title="title" class="h-160 w-full rounded-lg border border-slate-200"></iframe>
+      <img v-if="kind === 'image'" :src="url" :alt="title" class="max-h-96 w-full rounded-lg object-contain md:max-h-160" />
+      <iframe v-else-if="isPdf" :src="url" :title="title" class="h-96 w-full rounded-lg border border-slate-200 md:h-160"></iframe>
       <div v-else class="flex flex-col items-center gap-2 rounded-lg bg-slate-50 py-10 text-slate-500">
         <FileText class="w-10 h-10" />
         <p class="text-sm">Pratinjau tidak tersedia untuk jenis berkas ini.</p>

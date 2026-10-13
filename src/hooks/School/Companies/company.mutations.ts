@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { CompanyService } from '@/services/School/Companies/company.service';
 import { toast } from '@/lib/toast';
 import { saveDownloadedFile } from '@/lib/download';
-import { useJobTrackerStore } from '@/stores/jobTracker';
 import type { CreateCompanyPayload, UpdateCompanyPayload, ConnectPartnerPayload, ImportCompanyPayload } from '@/types/School/Companies/company';
 import type { ApiErrorResponse } from '@/types/api';
 import type { AxiosError } from 'axios';
@@ -92,15 +91,11 @@ export const useSeverCompanyPicMutation = () => {
 
 export const useImportCompanyMutation = () => {
   const queryClient = useQueryClient();
-  const jobStore = useJobTrackerStore();
 
   return useMutation({
     mutationFn: (payload: ImportCompanyPayload) => CompanyService.importCompany(payload),
     onSuccess: (res) => {
       toast.success(res.message);
-      if (res.data?.id) {
-        jobStore.addJob(res.data.id, 'import', 'Impor Data Perusahaan');
-      }
       queryClient.invalidateQueries({ queryKey: ['importBatches'] });
       queryClient.invalidateQueries({ queryKey: ['school-company-invitations'] });
       invalidateCompanies(queryClient);

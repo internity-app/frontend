@@ -666,25 +666,25 @@ const router = createRouter({
           path: 'student/feedbacks',
           name: 'student.feedbacks',
           component: () => import('@/views/Dashboard/Student/Feedbacks/IndexView.vue'),
-          meta: { permission: 'feedbacks:read' }
+          meta: { permission: 'feedbacks:read', roleType: ['Student', 'Guardian'] }
         },
         {
           path: 'student/feedbacks/:id/fill',
           name: 'student.feedbacks.fill',
           component: () => import('@/views/Dashboard/Student/Feedbacks/FillView.vue'),
-          meta: { permission: 'feedbacks:read' }
+          meta: { permission: 'feedbacks:read', roleType: ['Student', 'Guardian'] }
         },
         {
           path: 'student/questionnaires',
           name: 'student.questionnaires',
           component: () => import('@/views/Dashboard/Student/Questionnaires/IndexView.vue'),
-          meta: { permission: 'company-questionnaires:read' }
+          meta: { permission: 'company-questionnaires:read', roleType: ['Student'] }
         },
         {
           path: 'student/questionnaires/:id/fill',
           name: 'student.questionnaires.fill',
           component: () => import('@/views/Dashboard/Student/Questionnaires/FillView.vue'),
-          meta: { permission: 'company-questionnaires:read' }
+          meta: { permission: 'company-questionnaires:read', roleType: ['Student'] }
         },
 
         {
@@ -697,7 +697,7 @@ const router = createRouter({
           path: 'student/attendances/today',
           name: 'student.attendances.today',
           component: () => import('@/views/Dashboard/Student/Attendances/TodayView.vue'),
-          meta: { permission: 'attendances:create' }
+          meta: { permission: 'attendances:create', roleType: ['Student'] }
         },
         {
           path: 'student/attendances/camera',
@@ -715,7 +715,7 @@ const router = createRouter({
           path: 'student/certificates',
           name: 'student.certificates',
           component: () => import('@/views/Dashboard/Student/Certificates/IndexView.vue'),
-          meta: { permission: 'certificates:read' }
+          meta: { permission: 'certificates:read', roleType: ['Student', 'Guardian'] }
         },
         {
           /**
@@ -734,7 +734,7 @@ const router = createRouter({
           path: 'student/alumni',
           name: 'student.alumni',
           component: () => import('@/views/Dashboard/Student/Alumni/IndexView.vue'),
-          meta: { permission: 'tracer-study:read' }
+          meta: { permission: 'tracer-study:read', roleType: ['Student'] }
         },
 
         {

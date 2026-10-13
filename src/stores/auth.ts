@@ -89,7 +89,7 @@ export const useAuthStore = defineStore('auth', () => {
     });
   };
 
-  const isSuperAdmin = computed(() => user.value?.role_type === 'admin' && !user.value.school_id);
+  const isSuperAdmin = computed(() => user.value?.role_type === 'admin' && hasRole('Super Admin'));
 
   const isCompanyUser = computed(() => user.value?.role_type === 'company');
   const companyId = computed(() => user.value?.profile?.company_id ?? null);

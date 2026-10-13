@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { Menu, User as UserIcon, Bell, LogOut, Megaphone, MessageSquare, Settings, ChevronDown, ArrowRight, CheckCheck } from 'lucide-vue-next'
+import { Menu, User as UserIcon, Bell, LogOut, Megaphone, MessageSquare, Settings, ChevronDown, ArrowRight, CheckCheck, Search } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { Badge } from '@/components/ui/badge'
 import { useLogoutMutation } from '@/hooks/Authentication/auth.mutations'
@@ -13,6 +13,7 @@ import { useChatRoomsInfiniteQuery } from '@/hooks/Chat/chat.queries'
 import { flattenChatRooms } from '@/lib/chatCache'
 import { formatChatListTime, getMessagePreview } from '@/lib/chat'
 import ChatAvatar from '@/views/Dashboard/General/Chats/_components/ChatAvatar.vue'
+import GlobalSearchDialog from './GlobalSearchDialog.vue'
 
 defineEmits(['toggle-sidebar'])
 
@@ -52,6 +53,7 @@ const handleMarkAllRead = () => {
 const dropdownOpen = ref(false)
 const announcementsOpen = ref(false)
 const chatOpen = ref(false)
+const searchOpen = ref(false)
 const notificationsOpen = ref(false)
 
 const headerActionsRef = ref<HTMLElement | null>(null)
@@ -143,7 +145,15 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
     </div>
 
     <div ref="headerActionsRef" class="relative ml-auto flex items-center gap-2 sm:gap-3 shrink-0">
-      
+      <button
+        type="button"
+        class="flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-500 hover:border-slate-200 hover:bg-slate-50 transition-all duration-200 cursor-pointer"
+        title="Pencarian"
+        @click="searchOpen = true"
+      >
+        <Search :size="18" />
+      </button>
+
       <div v-if="canAccessChat" class="relative">
         <button
           @click="chatOpen = !chatOpen; announcementsOpen = false; notificationsOpen = false; dropdownOpen = false"
@@ -437,6 +447,8 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
 
     </div>
   </header>
+
+  <GlobalSearchDialog v-model:open="searchOpen" />
 </template>
 
 

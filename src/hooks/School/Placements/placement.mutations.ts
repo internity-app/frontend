@@ -121,15 +121,11 @@ export const useExportPlacementDocumentationsMutation = () => {
 
 export const useImportPlacementMutation = () => {
   const queryClient = useQueryClient();
-  const jobStore = useJobTrackerStore();
 
   return useMutation({
     mutationFn: ({ file }: { file: File }) => PlacementService.importPlacements(file),
     onSuccess: (res) => {
       toast.success(res.message);
-      if (res.data?.id) {
-        jobStore.addJob(res.data.id, 'import', 'Impor Data Penempatan');
-      }
       queryClient.invalidateQueries({ queryKey: ['importBatches'] });
       queryClient.invalidateQueries({ queryKey: ['school-placements'] });
     },

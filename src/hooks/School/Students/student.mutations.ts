@@ -5,7 +5,6 @@ import type { StudentPayload } from '@/types/School/Students/student';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
-import { useJobTrackerStore } from '@/stores/jobTracker';
 
 export const useCreateStudentMutation = () => {
   const queryClient = useQueryClient();
@@ -40,15 +39,11 @@ export const useUpdateStudentMutation = () => {
 
 export const useImportStudentMutation = () => {
   const queryClient = useQueryClient();
-  const jobStore = useJobTrackerStore();
 
   return useMutation({
     mutationFn: ({ file }: { file: File }) => StudentService.importStudents(file),
     onSuccess: (res) => {
       toast.success(res.message);
-      if (res.data?.id) {
-        jobStore.addJob(res.data.id, 'import', 'Impor Data Siswa');
-      }
       queryClient.invalidateQueries({ queryKey: ['importBatches'] });
       queryClient.invalidateQueries({ queryKey: ['school-students'] });
     },

@@ -1,3 +1,4 @@
+import axios from 'axios';
 import api from '@/plugins/axios';
 import type { ApiResponse, DownloadedFile } from '@/types/api';
 import { toDownloadedFile, unwrapBlobError } from '@/lib/download';
@@ -19,7 +20,13 @@ export const JobTrackingService = {
   },
 
   async getImportStatus(id: number | string): Promise<ApiResponse<ImportBatch>> {
-    const response = await api.get<ApiResponse<ImportBatch>>(`/v1/system/imports/${id}`);
-    return response.data;
+    try {
+      const response = await api.get<ApiResponse<ImportBatch>>(`/v1/system/imports/${id}`);
+      return response.data;
+    } catch (error) {
+      if (!axios.isAxiosError(error) || error.response?.status !== 403) throw error;
+      const response = await api.get<ApiResponse<ImportBatch>>(`/v1/school/imports/${id}`);
+      return response.data;
+    }
   }
 };

@@ -1,0 +1,140 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, watch } from 'vue';
+import { useIntervalFn } from '@vueuse/core';
+import { AlertCircle, CheckCircle2, Clock, Loader2, XCircle } from 'lucide-vue-next';
+import { Button } from '@/components/ui/button';
+import { useImportBatchDetailQuery } from '@/hooks/School/Imports/importBatch.queries';
+import { useRefreshImportedData } from '@/hooks/System/BackgroundJobs/job.queries';
+import { useJobTrackerStore } from '@/stores/jobTracker';
+import type { ImportBatchStatus } from '@/types/School/Imports/importBatch';
+
+const POLL_INTERVAL_MS = 2000;
+
+const props = defineProps<{
+  batchId: number;
+  title: string;
+}>();
+
+const emit = defineEmits<{
+  (e: 'completed'): void;
+  (e: 'reset'): void;
+  (e: 'close'): void;
+}>();
+
+const jobStore = useJobTrackerStore();
+const refreshImportedData = useRefreshImportedData();
+
+const batchIdRef = computed(() => props.batchId);
+const { data, isError, refetch } = useImportBatchDetailQuery(batchIdRef);
+
+const batch = computed(() => data.value?.data ?? null);
+const status = computed<ImportBatchStatus>(() => batch.value?.status ?? 'pending');
+const isFinished = computed(() => status.value === 'completed' || status.value === 'failed');
+const errorLogs = computed(() => batch.value?.error_logs ?? []);
+const progress = computed(() => Math.min(100, Math.max(0, batch.value?.progress_percentage ?? 0)));
+
+const STATUS_LABELS: Record<ImportBatchStatus, string> = {
+  pending: 'Menunggu antrean',
+  processing: 'Sedang memproses',
+  completed: 'Selesai',
+  failed: 'Gagal diproses',
+};
+
+const { pause } = useIntervalFn(() => refetch(), POLL_INTERVAL_MS);
+
+watch(isError, (failed) => {
+  if (failed) pause();
+});
+
+watch(isFinished, (finished) => {
+  if (!finished) return;
+  pause();
+  if (batch.value) refreshImportedData(batch.value.type);
+  emit('completed');
+});
+
+/** Dialog ditutup saat proses masih berjalan: pelacakan dilanjutkan lewat kartu progres di pojok layar. */
+onBeforeUnmount(() => {
+  if (!isFinished.value && !isError.value) jobStore.addJob(props.batchId, 'import', props.title);
+});
+</script>
+
+<template>
+  <div class="space-y-4">
+    <div
+      :class="[
+        'flex items-center gap-3 rounded-lg border p-4',
+        status === 'completed' ? 'border-emerald-200 bg-emerald-50' : '',
+        status === 'failed' ? 'border-red-200 bg-red-50' : '',
+        status === 'pending' || status === 'processing' ? 'border-slate-200 bg-slate-50' : '',
+      ]"
+    >
+      <CheckCircle2 v-if="status === 'completed'" class="w-6 h-6 shrink-0 text-emerald-600" />
+      <XCircle v-else-if="status === 'failed'" class="w-6 h-6 shrink-0 text-red-600" />
+      <Loader2 v-else-if="status === 'processing'" class="w-6 h-6 shrink-0 animate-spin text-teal-internity" />
+      <Clock v-else class="w-6 h-6 shrink-0 text-slate-500" />
+
+      <div class="min-w-0">
+        <p class="text-sm font-bold text-navy-internity">{{ STATUS_LABELS[status] }}</p>
+        <p class="text-xs text-slate-500">
+          <template v-if="batch && batch.total_rows > 0">{{ batch.processed_rows }} dari {{ batch.total_rows }} baris diproses</template>
+          <template v-else>Menyiapkan file untuk diproses...</template>
+        </p>
+      </div>
+    </div>
+
+    <div>
+      <div class="mb-1 flex justify-between text-xs text-slate-500">
+        <span>Progres</span>
+        <span class="font-semibold text-navy-internity">{{ progress }}%</span>
+      </div>
+      <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+        <div
+          :class="[
+            'h-full rounded-full transition-all duration-500',
+            status === 'failed' ? 'bg-red-500' : 'bg-teal-internity',
+            status === 'pending' ? 'animate-pulse' : '',
+          ]"
+          :style="{ width: status === 'pending' && progress === 0 ? '100%' : `${progress}%` }"
+        ></div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-2 text-center">
+      <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-3">
+        <p class="text-lg font-bold text-emerald-700 md:text-xl">{{ batch?.success_count ?? 0 }}</p>
+        <p class="text-xs text-emerald-700">Berhasil</p>
+      </div>
+      <div class="rounded-lg border border-amber-200 bg-amber-50 px-2 py-3">
+        <p class="text-lg font-bold text-amber-700 md:text-xl">{{ batch?.skipped_count ?? 0 }}</p>
+        <p class="text-xs text-amber-700">Dilewati</p>
+      </div>
+      <div class="rounded-lg border border-red-200 bg-red-50 px-2 py-3">
+        <p class="text-lg font-bold text-red-700 md:text-xl">{{ batch?.failed_count ?? 0 }}</p>
+        <p class="text-xs text-red-700">Gagal</p>
+      </div>
+    </div>
+
+    <div v-if="errorLogs.length > 0" class="overflow-hidden rounded-lg border border-red-200">
+      <div class="flex items-center gap-2 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+        <AlertCircle class="w-4 h-4" />
+        Rincian baris bermasalah
+      </div>
+      <ul class="max-h-48 divide-y divide-slate-100 overflow-y-auto bg-white text-xs">
+        <li v-for="(log, index) in errorLogs" :key="index" class="flex gap-3 px-3 py-2">
+          <span class="shrink-0 font-mono font-semibold text-slate-600">Baris {{ log.row }}</span>
+          <span class="wrap-break-word text-red-600">{{ log.error }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <p v-if="!isFinished" class="text-xs text-slate-500">
+      Anda dapat menutup jendela ini. Proses tetap berjalan di latar belakang dan progresnya akan muncul di pojok kanan bawah.
+    </p>
+
+    <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <Button v-if="isFinished" type="button" variant="outline" @click="emit('reset')">Impor Lagi</Button>
+      <Button type="button" variant="navy" @click="emit('close')">{{ isFinished ? 'Selesai' : 'Tutup' }}</Button>
+    </div>
+  </div>
+</template>

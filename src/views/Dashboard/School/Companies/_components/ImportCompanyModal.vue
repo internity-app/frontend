@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import ImportFileField from '@/components/ui/ImportFileField.vue';
+import ImportProgressPanel from '@/views/Dashboard/School/Imports/_components/ImportProgressPanel.vue';
 import { Download, Upload, Loader2, FileSpreadsheet } from 'lucide-vue-next';
 import { useImportCompanyMutation, useDownloadCompanyImportTemplateMutation } from '@/hooks/School/Companies/company.mutations';
 import type { DuplicateStrategy } from '@/types/School/Companies/company';
@@ -24,6 +25,7 @@ const DUPLICATE_OPTIONS: Array<{ value: DuplicateStrategy; label: string; descri
 
 const selectedFile = ref<File | null>(null);
 const fileError = ref<string | null>(null);
+const batchId = ref<number | null>(null);
 const duplicateStrategy = ref<DuplicateStrategy>('skip');
 
 const { mutate: importCompany, isPending } = useImportCompanyMutation();
@@ -34,7 +36,15 @@ watch(() => props.open, (isOpen) => {
   selectedFile.value = null;
   fileError.value = null;
   duplicateStrategy.value = 'skip';
+  batchId.value = null;
 });
+
+const handleReset = () => {
+  selectedFile.value = null;
+  fileError.value = null;
+  duplicateStrategy.value = 'skip';
+  batchId.value = null;
+};
 
 const handleImport = () => {
   if (!selectedFile.value) {
@@ -44,7 +54,12 @@ const handleImport = () => {
 
   importCompany(
     { file: selectedFile.value, duplicate_strategy: duplicateStrategy.value },
-    { onSuccess: () => emit('update:open', false) }
+    {
+      onSuccess: (res) => {
+        if (res.data?.id) batchId.value = res.data.id;
+        else emit('update:open', false);
+      },
+    }
   );
 };
 </script>
@@ -62,7 +77,15 @@ const handleImport = () => {
         </DialogDescription>
       </DialogHeader>
 
-      <div class="space-y-4">
+      <ImportProgressPanel
+        v-if="batchId"
+        :batch-id="batchId"
+        title="Impor Data Perusahaan"
+        @reset="handleReset"
+        @close="emit('update:open', false)"
+      />
+
+      <div v-else class="space-y-4">
         <div class="flex flex-col gap-3 rounded-lg border bg-slate-50 p-4 md:flex-row md:items-center md:justify-between">
           <div>
             <p class="text-sm font-semibold text-navy-internity">1. Unduh template</p>
@@ -99,7 +122,7 @@ const handleImport = () => {
         </div>
       </div>
 
-      <DialogFooter>
+      <DialogFooter v-if="!batchId">
         <Button type="button" variant="outline" :disabled="isPending" @click="emit('update:open', false)">Batal</Button>
         <Button type="button" variant="navy" :disabled="!selectedFile || isPending" @click="handleImport">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />

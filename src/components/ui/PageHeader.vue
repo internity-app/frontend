@@ -73,7 +73,10 @@ const badgeText = computed(() => props.badge || props.title);
           {{ subtitle }}
         </p>
 
-        <div v-if="$slots.action" class="mt-4 flex flex-wrap items-center gap-3">
+        <div
+          v-if="$slots.action"
+          class="mt-4 grid w-full grid-cols-2 gap-2 *:h-auto *:min-h-9 *:w-full *:whitespace-normal *:text-center *:odd:last:col-span-2 md:flex md:*:whitespace-nowrap md:w-auto md:flex-wrap md:items-center md:gap-3 md:*:w-auto md:*:odd:last:col-span-1"
+        >
           <slot name="action"></slot>
         </div>
       </div>

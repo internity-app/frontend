@@ -64,7 +64,7 @@ const handleConsent = () => {
         </DialogDescription>
       </DialogHeader>
 
-      <div class="flex-1 overflow-y-auto pr-2 my-4 bg-slate-50 border rounded-md p-4">
+      <div class="min-h-0 flex-1 overflow-y-auto pr-2 my-4 bg-slate-50 border rounded-md p-4">
         <div v-if="isLoading" class="flex justify-center py-12">
           <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
         </div>

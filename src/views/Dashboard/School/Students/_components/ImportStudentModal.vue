@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import ImportFileField from '@/components/ui/ImportFileField.vue';
+import ImportProgressPanel from '@/views/Dashboard/School/Imports/_components/ImportProgressPanel.vue';
 import { useImportStudentMutation, useDownloadStudentImportTemplateMutation } from '@/hooks/School/Students/student.mutations';
 import { Upload, Download, Loader2, FileSpreadsheet } from 'lucide-vue-next';
 
@@ -18,6 +19,7 @@ const emit = defineEmits<{
 
 const selectedFile = ref<File | null>(null);
 const fileError = ref<string | null>(null);
+const batchId = ref<number | null>(null);
 
 const { mutate: importStudents, isPending } = useImportStudentMutation();
 const { mutate: downloadTemplate, isPending: isDownloading } = useDownloadStudentImportTemplateMutation();
@@ -26,7 +28,14 @@ watch(() => props.open, (isOpen) => {
   if (!isOpen) return;
   selectedFile.value = null;
   fileError.value = null;
+  batchId.value = null;
 });
+
+const handleReset = () => {
+  selectedFile.value = null;
+  fileError.value = null;
+  batchId.value = null;
+};
 
 const handleUpload = () => {
   if (!selectedFile.value) {
@@ -35,9 +44,9 @@ const handleUpload = () => {
   }
 
   importStudents({ file: selectedFile.value }, {
-    onSuccess: () => {
-      emit('imported');
-      emit('update:open', false);
+    onSuccess: (res) => {
+      if (res.data?.id) batchId.value = res.data.id;
+      else emit('update:open', false);
     }
   });
 };
@@ -56,7 +65,16 @@ const handleUpload = () => {
         </DialogDescription>
       </DialogHeader>
 
-      <div class="space-y-4">
+      <ImportProgressPanel
+        v-if="batchId"
+        :batch-id="batchId"
+        title="Impor Data Siswa"
+        @completed="emit('imported')"
+        @reset="handleReset"
+        @close="emit('update:open', false)"
+      />
+
+      <div v-else class="space-y-4">
         <div class="flex flex-col gap-3 rounded-lg border bg-slate-50 p-4 md:flex-row md:items-center md:justify-between">
           <div>
             <p class="text-sm font-semibold text-navy-internity">1. Unduh template</p>
@@ -75,7 +93,7 @@ const handleUpload = () => {
         </div>
       </div>
 
-      <DialogFooter>
+      <DialogFooter v-if="!batchId">
         <Button type="button" variant="outline" :disabled="isPending" @click="emit('update:open', false)">Batal</Button>
         <Button type="button" variant="navy" :disabled="!selectedFile || isPending" @click="handleUpload">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />

@@ -1,0 +1,287 @@
+{
+  "dailyReports": {
+    "status": {
+      "Draft": "Draft",
+      "Submitted": "Awaiting Verification",
+      "Approved": "Approved",
+      "Revision": "Needs Revision",
+      "Rejected": "Rejected"
+    },
+    "placementType": {
+      "Entrepreneurship": "Entrepreneurship",
+      "School": "School"
+    },
+    "index": {
+      "title": "Daily Journal",
+      "subtitleStudent": "Log your daily internship activities and track their verification status.",
+      "subtitleStaff": "Monitor and verify students' daily internship journals.",
+      "write": "Write Journal",
+      "searchStudent": "Search description, obstacles, or solutions...",
+      "searchStaff": "Search student name, student ID, or description...",
+      "statusPlaceholder": "Status",
+      "allStatuses": "All Statuses",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "dateRangeError": "End date cannot be earlier than the start date",
+      "deleteTitle": "Delete Journal",
+      "deleteMessage": "Delete the journal dated {date}? Attachments will also be deleted and this action cannot be undone.",
+      "columns": {
+        "no": "No",
+        "date": "Date",
+        "student": "Student",
+        "description": "Description",
+        "attachments": "Attachments",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "actions": {
+        "detail": "View Details",
+        "verify": "Verify",
+        "edit": "Edit",
+        "delete": "Delete"
+      }
+    },
+    "create": {
+      "title": "Write Daily Journal",
+      "subtitle": "Log your internship activities today. The journal is sent straight to your supervisor for verification."
+    },
+    "edit": {
+      "title": "Edit Daily Journal",
+      "subtitle": "Update the journal. Approved journals cannot be changed."
+    },
+    "detail": {
+      "title": "Daily Journal Details",
+      "loading": "Loading journal data...",
+      "verify": "Verify",
+      "student": "Student",
+      "nis": "Student ID {nis}",
+      "classMajor": "Class / Major",
+      "placement": "Placement",
+      "supervisor": "School Supervisor",
+      "workHours": "Working Hours",
+      "status": "Status",
+      "sections": {
+        "workDescription": "Activity Description",
+        "tools": "Tools / Equipment Used",
+        "skills": "Skills Gained",
+        "obstacles": "Obstacles",
+        "solutions": "Solutions"
+      },
+      "photoAttachments": "Photo Attachments",
+      "attachmentAlt": "Journal attachment",
+      "noAttachments": "No attachments",
+      "verification": "Verification",
+      "verified": "Verified",
+      "notVerified": "Not Verified",
+      "verifiedBy": "Verified by:",
+      "verifiedAt": "Time: {time}",
+      "supervisorNote": "Supervisor's Note"
+    },
+    "verifyDialog": {
+      "title": "Verify Daily Journal",
+      "studentFallback": "Student",
+      "decision": "Decision",
+      "options": {
+        "Approved": {
+          "label": "Approve",
+          "description": "The journal is declared valid. Requires a saved signature in your account."
+        },
+        "Revision": {
+          "label": "Needs Revision",
+          "description": "The student is asked to fix the journal and resubmit it."
+        },
+        "Rejected": {
+          "label": "Reject",
+          "description": "The journal is rejected. The student can fix and resubmit it."
+        }
+      },
+      "missingSignature": "You do not have a saved signature, so the approval will be rejected.",
+      "setSignature": "Set up signature",
+      "feedbackLabel": "Note for Student (Optional)",
+      "feedbackPlaceholder": "Give feedback or the reason for your decision...",
+      "characters": "{count}/{max} characters",
+      "submit": "Save Decision",
+      "validation": {
+        "decisionRequired": "Choose a verification decision",
+        "feedbackMax": "Note must be at most 2000 characters"
+      }
+    },
+    "form": {
+      "statusLabel": "Journal status:",
+      "supervisorNote": "Supervisor's note: {note}",
+      "resubmitInfo": "Once saved, the journal is automatically resubmitted for verification.",
+      "timeSection": "Activity Time",
+      "date": "Date",
+      "datePerDay": "One journal per day.",
+      "startTime": "Start Time (Optional)",
+      "endTime": "End Time (Optional)",
+      "activitySection": "Activity Description",
+      "workDescription": "Work Description",
+      "workDescriptionPlaceholder": "Describe the work you did today...",
+      "characters": "{count}/{max} characters",
+      "tools": "Tools / Materials Used (Optional)",
+      "toolsPlaceholder": "Example: Laptop, Figma, Postman",
+      "skills": "Skills Learned (Optional)",
+      "skillsPlaceholder": "Example: Writing database queries",
+      "obstacles": "Obstacles (Optional)",
+      "obstaclesPlaceholder": "Obstacles you faced today",
+      "solutions": "Solutions (Optional)",
+      "solutionsPlaceholder": "How you overcame the obstacles",
+      "photoSection": "Photo Attachments (Optional)",
+      "currentAttachments": "Current attachments",
+      "attachmentFallback": "Attachment",
+      "replaceNote": "Choosing new images will replace all current attachments.",
+      "saveChanges": "Save Changes",
+      "submit": "Submit Journal",
+      "validation": {
+        "timeInvalid": "Invalid time format",
+        "dateRequired": "Journal date is required",
+        "dateFuture": "Journal date cannot be later than today",
+        "descriptionRequired": "Work description is required",
+        "descriptionMax": "Work description must be at most 5000 characters",
+        "max1000": "Maximum 1000 characters",
+        "notImage": "\"{name}\" is not a JPG or PNG image",
+        "tooLarge": "\"{name}\" exceeds 5 MB",
+        "endAfterStart": "End time must be after the start time"
+      }
+    }
+  },
+  "documentations": {
+    "category": {
+      "Activity": "Activity",
+      "Presentation": "Presentation",
+      "Event": "Event",
+      "Report": "Report"
+    },
+    "index": {
+      "title": "Internship Documentation",
+      "subtitle": "Archive of internship photos and documents: daily activities, presentations, events, and reports.",
+      "add": "Add Documentation",
+      "search": "Search documentation title...",
+      "categoryPlaceholder": "Category",
+      "allCategories": "All Categories",
+      "deleteTitle": "Delete Documentation",
+      "deleteMessage": "Delete the documentation \"{title}\"? Its file will also be deleted and this action cannot be undone.",
+      "columns": {
+        "no": "No",
+        "file": "File",
+        "title": "Title",
+        "student": "Student",
+        "category": "Category",
+        "uploaded": "Uploaded",
+        "actions": "Actions"
+      },
+      "actions": {
+        "openFile": "Open File",
+        "edit": "Edit",
+        "delete": "Delete"
+      }
+    },
+    "create": {
+      "title": "Add Internship Documentation",
+      "subtitle": "Upload photos or documents of internship activities as evidence and archive."
+    },
+    "edit": {
+      "title": "Edit Internship Documentation",
+      "subtitle": "Update the information or replace the documentation file."
+    },
+    "form": {
+      "infoSection": "Documentation Information",
+      "placement": "Student / Internship Placement",
+      "loadingStudents": "Loading students...",
+      "selectStudent": "Select a student",
+      "noCompany": "No company",
+      "title": "Title",
+      "titlePlaceholder": "Example: Final project presentation",
+      "category": "Category",
+      "selectCategory": "Select a category",
+      "description": "Description (Optional)",
+      "descriptionPlaceholder": "Describe this documentation...",
+      "fileSection": "File",
+      "currentFile": "Current file",
+      "replaceNote": "Choosing a new file will replace this file.",
+      "fileHintEdit": "Leave empty if you do not want to replace the file. JPG, PNG, PDF, DOC, or DOCX format, maximum 10 MB.",
+      "fileHintCreate": "JPG, PNG, PDF, DOC, or DOCX format, maximum 10 MB.",
+      "saveChanges": "Save Changes",
+      "submit": "Save Documentation",
+      "validation": {
+        "categoryRequired": "Category is required",
+        "titleRequired": "Title is required",
+        "titleMax": "Title must be at most 200 characters",
+        "fileFormat": "File must be in JPG, PNG, PDF, DOC, or DOCX format",
+        "fileSize": "File size must be at most 10 MB",
+        "studentRequired": "Student is required",
+        "fileRequired": "A documentation file must be uploaded"
+      }
+    }
+  },
+  "weeklyApprovals": {
+    "status": {
+      "Pending": "Pending",
+      "Approved": "Approved",
+      "Rejected": "Rejected"
+    },
+    "weekNumber": "Week {week}",
+    "index": {
+      "title": "Weekly Approvals",
+      "subtitleStudent": "Track your supervisors' approval of your weekly activity recaps.",
+      "subtitleStaff": "Sign students' weekly internship activity recaps.",
+      "major": "Major",
+      "allMajors": "All Majors",
+      "class": "Class",
+      "allClasses": "All Classes",
+      "company": "Company",
+      "allCompanies": "All Companies",
+      "schoolStatus": "School Supervisor Status",
+      "allSchoolStatuses": "All School Supervisor Statuses",
+      "companyStatus": "Company Supervisor Status",
+      "allCompanyStatuses": "All Company Supervisor Statuses",
+      "columns": {
+        "no": "No",
+        "week": "Week",
+        "student": "Student",
+        "placement": "Placement",
+        "schoolSupervisor": "School Supervisor",
+        "companySupervisor": "Company Supervisor",
+        "approved": "Approved",
+        "actions": "Actions"
+      },
+      "actions": {
+        "detail": "View Details",
+        "sign": "Sign"
+      }
+    },
+    "detail": {
+      "title": "Approval for Week {week}",
+      "titleFallback": "Weekly Approval Details",
+      "loading": "Loading approval data...",
+      "sign": "Sign",
+      "student": "Student",
+      "placement": "Placement",
+      "schoolSupervisor": "School Supervisor",
+      "companySupervisor": "Company Supervisor",
+      "schoolSignatureAlt": "School supervisor's signature",
+      "companySignatureAlt": "Company supervisor's signature",
+      "notRequired": "Not required",
+      "fullyApprovedAt": "Fully approved on {time}"
+    },
+    "signDialog": {
+      "title": "Weekly Approval Signature",
+      "studentFallback": "Student",
+      "week": "Week {week}",
+      "info": "Signing will approve the student's activities for this week. Once all supervisors have signed, that week's attendance and journals are approved as well.",
+      "savedSignatureUsed": "Your saved signature will be used",
+      "savedSignatureAlt": "Saved signature",
+      "missingSignature": "You do not have a saved signature. Upload a signature file below or",
+      "setSignature": "set up your signature",
+      "useOther": "Use a Different Signature (Optional)",
+      "upload": "Upload Signature",
+      "fileHint": "JPG or PNG format, maximum 5 MB.",
+      "submit": "Sign",
+      "validation": {
+        "format": "Signature must be in JPG or PNG format",
+        "size": "File size must be at most 5 MB"
+      }
+    }
+  }
+}

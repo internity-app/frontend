@@ -4,6 +4,7 @@ import type { DailyReportExportParams } from '@/types/School/Reports/DailyReport
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
+import { i18n } from '@/plugins/i18n';
 import { useJobTrackerStore } from '@/stores/jobTracker';
 
 export const useExportDailyReportsMutation = () => {
@@ -14,7 +15,7 @@ export const useExportDailyReportsMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message);
       if (res.data?.id) {
-        jobStore.addJob(res.data.id, 'export', 'Ekspor Rekap Jurnal Harian');
+        jobStore.addJob(res.data.id, 'export', i18n.global.t('layout.jobs.titles.dailyReportExport'));
       }
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {

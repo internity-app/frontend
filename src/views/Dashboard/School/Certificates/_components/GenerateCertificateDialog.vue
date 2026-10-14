@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import { useDebounce } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
 import * as z from 'zod';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
@@ -27,17 +28,22 @@ const emit = defineEmits<{
 /**
  * Backend menolak penempatan berstatus Cancelled/Dropped, sertifikat yang sudah ada, dan penilaian yang belum lengkap.
  */
-const ELIGIBLE_STATUS_OPTIONS: Array<{ value: string; label: string }> = [
-  { value: 'Completed', label: 'Selesai' },
-  { value: 'Active', label: 'Aktif' }
-];
+const { t } = useI18n();
 
-const schema = toTypedSchema(z.object({
+const ELIGIBLE_STATUS_OPTIONS = computed<Array<{ value: string; label: string }>>(() => [
+  { value: 'Completed', label: t('companyOps.allocations.status.Completed') },
+  { value: 'Active', label: t('companyOps.allocations.status.Active') }
+]);
+
+const schema = computed(() => toTypedSchema(z.object({
   internship_placement_id: z
-    .number({ required_error: 'Penempatan PKL wajib dipilih', invalid_type_error: 'Penempatan PKL wajib dipilih' })
+    .number({
+      required_error: t('schoolPlacement.certificates.generate.validation.placementRequired'),
+      invalid_type_error: t('schoolPlacement.certificates.generate.validation.placementRequired')
+    })
     .int()
-    .min(1, 'Penempatan PKL wajib dipilih')
-}));
+    .min(1, t('schoolPlacement.certificates.generate.validation.placementRequired'))
+})));
 
 const { handleSubmit, setFieldValue, resetForm } = useForm({
   validationSchema: schema
@@ -81,19 +87,19 @@ const onSubmit = handleSubmit((values) => {
   <Dialog :open="open" @update:open="emit('update:open', $event)">
     <DialogContent class="sm:max-w-xl">
       <DialogHeader>
-        <DialogTitle>Buat Sertifikat Sekolah</DialogTitle>
+        <DialogTitle>{{ t('schoolPlacement.certificates.generate.title') }}</DialogTitle>
         <DialogDescription>
-          Pilih penempatan PKL siswa. Sertifikat berstatus draf akan dibuat otomatis jika penilaian siswa sudah lengkap dan belum pernah dibuatkan sertifikat.
+          {{ t('schoolPlacement.certificates.generate.description') }}
         </DialogDescription>
       </DialogHeader>
 
       <form id="generate-certificate-form" class="space-y-4" @submit.prevent="onSubmit">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="sm:col-span-2">
-            <Input v-model="search" placeholder="Cari nama siswa atau NIS..." class="w-full" />
+            <Input v-model="search" :placeholder="t('schoolPlacement.certificates.generate.searchPlaceholder')" class="w-full" />
           </div>
           <Select v-model="placementStatus">
-            <SelectTrigger class="w-full"><SelectValue placeholder="Status Penempatan" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.certificates.generate.statusPlaceholder')" /></SelectTrigger>
             <SelectContent>
               <SelectItem v-for="st in ELIGIBLE_STATUS_OPTIONS" :key="st.value" :value="st.value">
                 {{ st.label }}
@@ -104,19 +110,19 @@ const onSubmit = handleSubmit((values) => {
 
         <FormField v-slot="{ componentField }" name="internship_placement_id">
           <FormItem>
-            <FormLabel>Siswa / Penempatan PKL</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.certificates.generate.field') }}</FormLabel>
             <Select
               :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
               @update:model-value="(val) => setFieldValue('internship_placement_id', Number(val))"
             >
               <FormControl>
                 <SelectTrigger class="w-full">
-                  <SelectValue :placeholder="isLoadingPlacements ? 'Memuat penempatan...' : 'Pilih Siswa (Penempatan)'" />
+                  <SelectValue :placeholder="isLoadingPlacements ? t('schoolPlacement.certificates.generate.loadingPlacements') : t('schoolPlacement.certificates.generate.placementPlaceholder')" />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
                 <SelectItem v-for="pl in placements" :key="pl.id" :value="String(pl.id)">
-                  {{ pl.student?.full_name || '-' }} ({{ pl.student?.student_number || '-' }}) - {{ pl.company?.name || 'Tanpa perusahaan' }}
+                  {{ pl.student?.full_name || '-' }} ({{ pl.student?.student_number || '-' }}) - {{ pl.company?.name || t('schoolPlacement.certificates.generate.noCompany') }}
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -126,11 +132,11 @@ const onSubmit = handleSubmit((values) => {
       </form>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">Batal</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('schoolPlacement.certificates.generate.cancel') }}</Button>
         <Button type="submit" form="generate-certificate-form" variant="navy" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <FilePlus2 v-else class="w-4 h-4" />
-          Buat Sertifikat
+          {{ t('schoolPlacement.certificates.generate.submit') }}
         </Button>
       </DialogFooter>
     </DialogContent>

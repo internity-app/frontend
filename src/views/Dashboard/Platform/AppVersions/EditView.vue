@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import AppVersionForm from './_components/AppVersionForm.vue';
 import { useAppVersionDetailQuery } from '@/hooks/Platform/AppVersions/appVersion.queries';
@@ -10,6 +11,7 @@ import type { UpdateAppVersionPayload } from '@/types/Platform/AppVersions/appVe
 
 const route = useRoute();
 const router = useRouter();
+const { t } = useI18n();
 const versionId = computed(() => Number(route.params.id));
 
 const { data: versionData, isLoading } = useAppVersionDetailQuery(versionId);
@@ -29,8 +31,8 @@ const handleUpdate = (payload: UpdateAppVersionPayload) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Edit Rilis Aplikasi"
-      subtitle="Perbarui catatan rilis, URL unduhan, dan aturan pembaruan."
+      :title="t('platform.appVersions.edit.title')"
+      :subtitle="t('platform.appVersions.edit.subtitle')"
       backUrl="/dashboard/platform/app-versions"
       :icon="Rocket"
     />
@@ -40,7 +42,7 @@ const handleUpdate = (payload: UpdateAppVersionPayload) => {
     </div>
 
     <div v-else-if="!version" class="p-12 text-center text-sm text-slate-500 bg-white rounded-md border shadow-sm">
-      Rilis tidak ditemukan.
+      {{ t('platform.appVersions.edit.notFound') }}
     </div>
 
     <AppVersionForm

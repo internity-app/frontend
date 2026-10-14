@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { h, ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -17,7 +18,7 @@ import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placem
 import { useAuthStore } from '@/stores/auth';
 import { BookOpen, Download, Eye } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
-import { DAILY_REPORT_STATUS_OPTIONS, DAILY_REPORT_STATUS_LABELS } from '@/types/School/Reports/DailyReports/dailyReport';
+import { DAILY_REPORT_STATUS_OPTIONS } from '@/types/School/Reports/DailyReports/dailyReport';
 import type { DailyReport, DailyReportFilters, DailyReportStatus } from '@/types/School/Reports/DailyReports/dailyReport';
 import DailyReportDetailDialog from './_components/DailyReportDetailDialog.vue';
 import ExportDailyReportDialog from './_components/ExportDailyReportDialog.vue';
@@ -28,6 +29,7 @@ import {
   formatReportTime,
 } from './_components/dailyReportHelpers';
 
+const { t, te } = useI18n();
 const authStore = useAuthStore();
 const canExport = computed(() => authStore.hasPermission('rekap-daily-reports:export'));
 
@@ -56,17 +58,17 @@ interface DateRangeValues {
   end_date?: string;
 }
 
-const dateRangeSchema = toTypedSchema(
+const dateRangeSchema = computed(() => toTypedSchema(
   z
     .object({
       start_date: z.string().optional(),
       end_date: z.string().optional(),
     })
     .refine((v) => !v.start_date || !v.end_date || v.end_date >= v.start_date, {
-      message: 'Tanggal akhir tidak boleh sebelum tanggal mulai',
+      message: t('schoolReports.dailyReports.dateRangeError'),
       path: ['end_date'],
     })
-);
+));
 
 const dateForm = useForm<DateRangeValues>({
   validationSchema: dateRangeSchema,
@@ -169,10 +171,15 @@ const openDetail = (report: DailyReport) => {
   showDetailDialog.value = true;
 };
 
-const columns: ColumnDef<DailyReport>[] = [
+const statusLabel = (status: DailyReportStatus): string => {
+  const key = `schoolReports.dailyReports.statusLabels.${status}`;
+  return te(key) ? t(key) : status;
+};
+
+const columns = computed<ColumnDef<DailyReport>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolReports.shared.no')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -180,12 +187,12 @@ const columns: ColumnDef<DailyReport>[] = [
   },
   {
     id: 'report_date',
-    header: 'Tanggal',
+    header: t('schoolReports.dailyReports.columns.date'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-700 whitespace-nowrap' }, formatReportDate(row.original.report_date)),
   },
   {
     id: 'student',
-    header: 'Siswa',
+    header: t('schoolReports.shared.student'),
     cell: ({ row }) =>
       h('div', { class: 'flex flex-col' }, [
         h('span', { class: 'font-bold text-navy-internity' }, row.original.student_name || '-'),
@@ -194,17 +201,17 @@ const columns: ColumnDef<DailyReport>[] = [
   },
   {
     id: 'class',
-    header: 'Kelas',
+    header: t('schoolReports.shared.class'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, row.original.class_name || '-'),
   },
   {
     id: 'placement',
-    header: 'Penempatan',
+    header: t('schoolReports.shared.placement'),
     cell: ({ row }) => h('span', { class: 'text-sm font-semibold text-navy-internity' }, getDailyReportPlacementLabel(row.original)),
   },
   {
     id: 'time',
-    header: 'Jam',
+    header: t('schoolReports.dailyReports.columns.time'),
     cell: ({ row }) =>
       h(
         'span',
@@ -214,52 +221,52 @@ const columns: ColumnDef<DailyReport>[] = [
   },
   {
     id: 'work_description',
-    header: 'Uraian',
+    header: t('schoolReports.dailyReports.columns.description'),
     cell: ({ row }) => h('p', { class: 'text-sm text-slate-600 line-clamp-2 max-w-xs' }, row.original.work_description || '-'),
   },
   {
     id: 'report_status',
-    header: 'Status',
+    header: t('schoolReports.shared.status'),
     cell: ({ row }) =>
       h(
         Badge,
         { variant: getDailyReportStatusVariant(row.original.report_status) },
-        () => (row.original.report_status ? DAILY_REPORT_STATUS_LABELS[row.original.report_status] : '-')
+        () => (row.original.report_status ? statusLabel(row.original.report_status) : '-')
       ),
   },
   {
     id: 'verified',
-    header: 'Terverifikasi',
+    header: t('schoolReports.dailyReports.columns.verified'),
     cell: ({ row }) =>
       h(
         Badge,
         { variant: row.original.verified_by ? 'success' : 'secondary' },
-        () => (row.original.verified_by ? 'Terverifikasi' : 'Belum')
+        () => (row.original.verified_by ? t('schoolReports.dailyReports.verified') : t('schoolReports.dailyReports.notYet'))
       ),
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolReports.shared.actions'),
     cell: ({ row }) =>
       h(
         Button,
-        { variant: 'outline', size: 'icon', title: 'Lihat Detail', onClick: () => openDetail(row.original) },
+        { variant: 'outline', size: 'icon', title: t('schoolReports.dailyReports.viewDetail'), onClick: () => openDetail(row.original) },
         () => h(Eye, { class: 'w-4 h-4 text-teal-600' })
       ),
   },
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Rekap Jurnal Harian"
-      subtitle="Pantau jurnal harian PKL seluruh siswa beserta status verifikasinya."
+      :title="t('schoolReports.dailyReports.title')"
+      :subtitle="t('schoolReports.dailyReports.subtitle')"
       :icon="BookOpen"
     >
       <template #action>
         <Button v-if="canExport" variant="navy" @click="showExportDialog = true">
-          <Download class="w-4 h-4 " /> Ekspor
+          <Download class="w-4 h-4 " /> {{ t('schoolReports.shared.export') }}
         </Button>
       </template>
     </PageHeader>
@@ -276,7 +283,7 @@ const columns: ColumnDef<DailyReport>[] = [
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
         <div class="w-full">
-          <Input v-model="filters.search" placeholder="Cari nama siswa, NIS, atau uraian..." class="w-full" />
+          <Input v-model="filters.search" :placeholder="t('schoolReports.dailyReports.searchPlaceholder')" class="w-full" />
         </div>
 
         <div class="w-full">
@@ -284,9 +291,9 @@ const columns: ColumnDef<DailyReport>[] = [
             :model-value="filters.major_id ? String(filters.major_id) : 'all'"
             @update:model-value="(v) => { filters.major_id = v === 'all' ? undefined : Number(v); filters.class_id = undefined; resetPage(); }"
           >
-            <SelectTrigger class="w-full"><SelectValue placeholder="Jurusan" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.shared.major')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Jurusan</SelectItem>
+              <SelectItem value="all">{{ t('schoolReports.shared.allMajors') }}</SelectItem>
               <SelectItem v-for="m in filterOptions?.data?.majors || []" :key="m.id" :value="String(m.id)">
                 {{ m.name }}
               </SelectItem>
@@ -299,9 +306,9 @@ const columns: ColumnDef<DailyReport>[] = [
             :model-value="filters.class_id ? String(filters.class_id) : 'all'"
             @update:model-value="(v) => { filters.class_id = v === 'all' ? undefined : Number(v); resetPage(); }"
           >
-            <SelectTrigger class="w-full"><SelectValue placeholder="Kelas" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.shared.class')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Kelas</SelectItem>
+              <SelectItem value="all">{{ t('schoolReports.shared.allClasses') }}</SelectItem>
               <SelectItem v-for="c in visibleClasses" :key="c.id" :value="String(c.id)">
                 {{ c.name }}
               </SelectItem>
@@ -314,9 +321,9 @@ const columns: ColumnDef<DailyReport>[] = [
             :model-value="filters.company_id ? String(filters.company_id) : 'all'"
             @update:model-value="(v) => { filters.company_id = v === 'all' ? undefined : Number(v); resetPage(); }"
           >
-            <SelectTrigger class="w-full"><SelectValue placeholder="Perusahaan" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.shared.company')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Perusahaan</SelectItem>
+              <SelectItem value="all">{{ t('schoolReports.shared.allCompanies') }}</SelectItem>
               <SelectItem v-for="cmp in filterOptions?.data?.companies || []" :key="cmp.id" :value="String(cmp.id)">
                 {{ cmp.name }}
               </SelectItem>
@@ -329,9 +336,9 @@ const columns: ColumnDef<DailyReport>[] = [
             :model-value="filters.school_supervisor_id ? String(filters.school_supervisor_id) : 'all'"
             @update:model-value="(v) => { filters.school_supervisor_id = v === 'all' ? undefined : Number(v); resetPage(); }"
           >
-            <SelectTrigger class="w-full"><SelectValue placeholder="Guru Pembimbing" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.shared.supervisor')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Guru Pembimbing</SelectItem>
+              <SelectItem value="all">{{ t('schoolReports.shared.allSupervisors') }}</SelectItem>
               <SelectItem v-for="sv in placementOptions?.data?.supervisors || []" :key="sv.id" :value="String(sv.id)">
                 {{ sv.name }}
               </SelectItem>
@@ -344,11 +351,11 @@ const columns: ColumnDef<DailyReport>[] = [
             :model-value="filters.report_status ?? 'all'"
             @update:model-value="(v) => { filters.report_status = v === 'all' ? undefined : (String(v) as DailyReportStatus); resetPage(); }"
           >
-            <SelectTrigger class="w-full"><SelectValue placeholder="Status Jurnal" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.dailyReports.statusFilter')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Status</SelectItem>
+              <SelectItem value="all">{{ t('schoolReports.dailyReports.allStatus') }}</SelectItem>
               <SelectItem v-for="st in DAILY_REPORT_STATUS_OPTIONS" :key="st" :value="st">
-                {{ DAILY_REPORT_STATUS_LABELS[st] }}
+                {{ statusLabel(st) }}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -357,12 +364,12 @@ const columns: ColumnDef<DailyReport>[] = [
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
         <div class="w-full">
-          <Input v-model="startDate" type="date" class="w-full" aria-label="Tanggal mulai" />
-          <p class="text-xs text-slate-500">Tanggal mulai</p>
+          <Input v-model="startDate" type="date" class="w-full" :aria-label="t('schoolReports.dailyReports.startDate')" />
+          <p class="text-xs text-slate-500">{{ t('schoolReports.dailyReports.startDate') }}</p>
         </div>
         <div class="w-full">
-          <Input v-model="endDate" type="date" class="w-full" aria-label="Tanggal akhir" :min="startDate || undefined" />
-          <p class="text-xs text-slate-500">Tanggal akhir</p>
+          <Input v-model="endDate" type="date" class="w-full" :aria-label="t('schoolReports.dailyReports.endDate')" :min="startDate || undefined" />
+          <p class="text-xs text-slate-500">{{ t('schoolReports.dailyReports.endDate') }}</p>
           <p v-if="dateForm.errors.value.end_date" class="text-xs text-red-600">{{ dateForm.errors.value.end_date }}</p>
         </div>
       </div>

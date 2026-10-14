@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -19,6 +20,8 @@ interface MajorOption {
   name: string;
 }
 
+const { t } = useI18n();
+
 const props = defineProps<{
   open: boolean;
   filterOptions?: FilterOptions;
@@ -29,7 +32,7 @@ const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
 }>();
 
-const schema = toTypedSchema(z.object({
+const schema = computed(() => toTypedSchema(z.object({
   academic_year_id: z.number().optional(),
   internship_period_id: z.number().optional(),
   major_id: z.number().optional(),
@@ -37,9 +40,9 @@ const schema = toTypedSchema(z.object({
   include_certificates: z.boolean(),
   include_reports: z.boolean(),
 }).refine((v) => v.include_certificates || v.include_reports, {
-  message: 'Pilih minimal satu jenis dokumen untuk diunduh',
+  message: t('schoolPeople.tracerStudy.archive.minOne'),
   path: ['include_certificates'],
-}));
+})));
 
 const { handleSubmit, setFieldValue, values, errors, resetForm } = useForm({
   validationSchema: schema,
@@ -100,10 +103,10 @@ watch(() => props.open, (isOpen) => {
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
           <Archive class="w-5 h-5 text-teal-600" />
-          Unduh Arsip Alumni
+          {{ t('schoolPeople.tracerStudy.archive.title') }}
         </DialogTitle>
         <DialogDescription>
-          Unduh sertifikat dan laporan PKL alumni dalam satu file ZIP. Kosongkan filter untuk mengunduh semua alumni.
+          {{ t('schoolPeople.tracerStudy.archive.description') }}
         </DialogDescription>
       </DialogHeader>
 
@@ -119,17 +122,17 @@ watch(() => props.open, (isOpen) => {
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Select :model-value="toModel(values.major_id)" @update:model-value="onMajorChange">
-            <SelectTrigger class="w-full"><SelectValue placeholder="Jurusan" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPeople.tracerStudy.archive.major')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Jurusan</SelectItem>
+              <SelectItem value="all">{{ t('schoolPeople.tracerStudy.archive.allMajors') }}</SelectItem>
               <SelectItem v-for="m in majors" :key="m.id" :value="String(m.id)">{{ m.name }}</SelectItem>
             </SelectContent>
           </Select>
 
           <Select :model-value="toModel(values.class_id)" @update:model-value="onClassChange">
-            <SelectTrigger class="w-full"><SelectValue placeholder="Kelas" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPeople.tracerStudy.archive.class')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Kelas</SelectItem>
+              <SelectItem value="all">{{ t('schoolPeople.tracerStudy.archive.allClasses') }}</SelectItem>
               <SelectItem v-for="c in classOptions" :key="c.id" :value="String(c.id)">{{ c.name }}</SelectItem>
             </SelectContent>
           </Select>
@@ -144,7 +147,7 @@ watch(() => props.open, (isOpen) => {
               :checked="values.include_certificates"
               @change="setFieldValue('include_certificates', ($event.target as HTMLInputElement).checked)"
             />
-            <Label for="include_certificates">Sertifikat PKL</Label>
+            <Label for="include_certificates">{{ t('schoolPeople.tracerStudy.archive.certificates') }}</Label>
           </div>
           <div class="flex items-center gap-2">
             <input
@@ -154,17 +157,17 @@ watch(() => props.open, (isOpen) => {
               :checked="values.include_reports"
               @change="setFieldValue('include_reports', ($event.target as HTMLInputElement).checked)"
             />
-            <Label for="include_reports">Laporan PKL</Label>
+            <Label for="include_reports">{{ t('schoolPeople.tracerStudy.archive.reports') }}</Label>
           </div>
           <p v-if="errors.include_certificates" class="text-sm text-red-600">{{ errors.include_certificates }}</p>
         </div>
 
         <DialogFooter class="gap-2">
-          <Button type="button" variant="outline" :disabled="isPending" @click="emit('update:open', false)">Batal</Button>
+          <Button type="button" variant="outline" :disabled="isPending" @click="emit('update:open', false)">{{ t('schoolPeople.shared.cancel') }}</Button>
           <Button type="submit" variant="navy" :disabled="isPending">
             <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
             <Archive v-else class="w-4 h-4 " />
-            Unduh ZIP
+            {{ t('schoolPeople.tracerStudy.archive.submit') }}
           </Button>
         </DialogFooter>
       </form>

@@ -2,6 +2,7 @@
 import { h, ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { confirmDialog } from '@/lib/confirm';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -18,6 +19,7 @@ import type { ColumnDef } from '@tanstack/vue-table';
 import { HOLIDAY_POLICY_OPTIONS, type Branch, type BranchFilters } from '@/types/Company/Branches/branch';
 
 const router = useRouter();
+const { t, te } = useI18n();
 const authStore = useAuthStore();
 
 const canCreate = computed(() => authStore.hasPermission('company-branches:create'));
@@ -68,23 +70,23 @@ const handlePerPageChange = (value: number) => {
 
 const handleDelete = async (branch: Branch) => {
   const confirmed = await confirmDialog({
-    title: 'Hapus Cabang',
-    message: `Hapus cabang ${branch.name}? Cabang yang masih memiliki geofence, jadwal kerja, atau penempatan tidak dapat dihapus.`
+    title: t('companyOps.branches.index.deleteTitle'),
+    message: t('companyOps.branches.index.deleteMessage', { name: branch.name })
   });
   if (confirmed) deleteBranch(branch.id);
 };
 
 const mapsUrl = (branch: Branch) => `https://www.google.com/maps?q=${branch.latitude},${branch.longitude}`;
 
-const columns: ColumnDef<Branch>[] = [
+const columns = computed<ColumnDef<Branch>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('companyOps.shared.no')),
     cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
   },
   {
     id: 'name',
-    header: 'Cabang',
+    header: t('companyOps.shared.branch'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.name),
       showCompanyFilter.value && row.original.company
@@ -94,16 +96,16 @@ const columns: ColumnDef<Branch>[] = [
   },
   {
     id: 'address',
-    header: 'Alamat',
+    header: t('companyOps.branches.columns.address'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-600 line-clamp-2' }, row.original.address || '-')
   },
   {
     id: 'location',
-    header: 'Lokasi',
+    header: t('companyOps.branches.columns.location'),
     cell: ({ row }) => {
       const branch = row.original;
       if (branch.latitude === null || branch.longitude === null) {
-        return h('span', { class: 'text-sm text-slate-400' }, 'Belum diatur');
+        return h('span', { class: 'text-sm text-slate-400' }, t('companyOps.branches.index.notSet'));
       }
       return h('a', {
         href: mapsUrl(branch),
@@ -115,68 +117,69 @@ const columns: ColumnDef<Branch>[] = [
   },
   {
     id: 'radius',
-    header: 'Radius',
+    header: t('companyOps.branches.columns.radius'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, row.original.geofence_radius ? `${row.original.geofence_radius} m` : '-')
   },
   {
     id: 'holiday_policy',
-    header: 'Kebijakan Libur',
+    header: t('companyOps.branches.columns.holidayPolicy'),
     cell: ({ row }) => {
       const option = HOLIDAY_POLICY_OPTIONS.find(o => o.value === row.original.holiday_policy);
-      return option ? h(Badge, { variant: 'outline' }, () => option.label) : h('span', { class: 'text-sm text-slate-400' }, '-');
+      const labelKey = option ? `companyOps.branches.holidayPolicy.${option.value}.label` : '';
+      return option ? h(Badge, { variant: 'outline' }, () => (te(labelKey) ? t(labelKey) : option.value)) : h('span', { class: 'text-sm text-slate-400' }, '-');
     }
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('companyOps.shared.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       canViewGeofences.value && h(Button, {
         variant: 'outline',
         size: 'icon',
-        title: 'Lihat Geofence Cabang',
+        title: t('companyOps.branches.index.viewGeofences'),
         onClick: () => router.push({ name: 'company.geofences', query: { branch: String(row.original.id) } })
       }, () => h(MapPin, { class: 'w-4 h-4 text-teal-600' })),
       canUpdate.value && h(Button, {
         variant: 'outline',
         size: 'icon',
-        title: 'Edit',
+        title: t('companyOps.shared.edit'),
         onClick: () => router.push({ name: 'company.branches.edit', params: { id: row.original.id } })
       }, () => h(Edit, { class: 'w-4 h-4' })),
       canDelete.value && h(Button, {
         variant: 'destructive',
         size: 'icon',
-        title: 'Hapus',
+        title: t('common.actions.delete'),
         disabled: isDeleting.value,
         onClick: () => handleDelete(row.original)
       }, () => h(Trash2, { class: 'w-4 h-4' }))
     ])
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Cabang Perusahaan"
-      subtitle="Kelola cabang perusahaan, lokasi, radius geofence, dan kebijakan hari libur."
+      :title="t('companyOps.branches.index.title')"
+      :subtitle="t('companyOps.branches.index.subtitle')"
       :icon="Store"
     >
       <template #action>
         <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'company.branches.create' })">
-          <Plus class="w-4 h-4 " /> Tambah Cabang
+          <Plus class="w-4 h-4 " /> {{ t('companyOps.branches.index.add') }}
         </Button>
       </template>
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="flex flex-col sm:flex-row gap-4">
-        <Input v-model="search" placeholder="Cari nama cabang, alamat, atau perusahaan..." class="flex-1" @update:model-value="pageIndex = 1" />
+        <Input v-model="search" :placeholder="t('companyOps.branches.index.searchPlaceholder')" class="flex-1" @update:model-value="pageIndex = 1" />
 
         <div v-if="showCompanyFilter && companyOptions.length > 0" class="w-full sm:w-64">
           <Select :model-value="companyId ? String(companyId) : 'all'" @update:model-value="handleCompanyChange">
-            <SelectTrigger class="w-full"><SelectValue placeholder="Perusahaan" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.shared.company')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Perusahaan</SelectItem>
+              <SelectItem value="all">{{ t('companyOps.shared.allCompanies') }}</SelectItem>
               <SelectItem v-for="company in companyOptions" :key="company.id" :value="String(company.id)">
                 {{ company.name }}
               </SelectItem>

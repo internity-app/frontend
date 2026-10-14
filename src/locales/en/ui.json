@@ -1,0 +1,139 @@
+{
+  "toast": {
+    "success": "Success",
+    "error": "Failed",
+    "info": "Information",
+    "warning": "Warning",
+    "default": "Notification",
+    "close": "Close"
+  },
+  "confirm": {
+    "title": "Confirmation",
+    "cancel": "Cancel",
+    "confirm": "Yes, Continue"
+  },
+  "table": {
+    "noData": "No data found.",
+    "showing": "Showing {range} of {total} entries",
+    "show": "Show",
+    "perPage": "per page",
+    "page": "Page {page} of {count}"
+  },
+  "filters": {
+    "academicYear": "Academic Year",
+    "allAcademicYears": "All Academic Years",
+    "period": "Internship Period",
+    "allPeriods": "All Internship Periods",
+    "active": "(Active)",
+    "reset": "Reset Filters",
+    "resetTitle": "Reset all filters"
+  },
+  "header": {
+    "back": "Back"
+  },
+  "dialog": {
+    "close": "Close"
+  },
+  "password": {
+    "hide": "Hide password",
+    "show": "Show password"
+  },
+  "camera": {
+    "capture": "Take Photo",
+    "loadingModel": "Loading face detector...",
+    "modelError": "The face detector failed to load. Check your internet connection and try again.",
+    "reload": "Reload",
+    "multipleFaces": "More than 1 face detected. Make sure only you are in front of the camera.",
+    "noFace": "Position your face inside the frame",
+    "tooFar": "Move your face closer to the camera",
+    "blink": "Blink your eyes",
+    "turn": "Slowly turn your head left and right",
+    "front": "Face the camera straight with your eyes open",
+    "waitingGps": "Waiting for GPS location...",
+    "moveDevice": "Move your phone slightly",
+    "holding": "Hold still, taking the photo...",
+    "verified": "Face verified",
+    "checklist": {
+      "face": "Face detected",
+      "blink": "Blinked",
+      "turn": "Turned left & right",
+      "front": "Facing forward"
+    },
+    "gpsUnsupported": "Your browser does not support GPS.",
+    "gpsDenied": "Location access denied. Enable GPS and allow location in your browser.",
+    "httpsRequired": "The camera cannot be accessed (an HTTPS connection is required).",
+    "cameraDenied": "Camera access denied. Allow the camera in your browser.",
+    "gpsActive": "GPS active (accuracy ±{accuracy} m)",
+    "searchingGps": "Searching for GPS location...",
+    "motionVerified": "Motion sensor verified",
+    "motionHint": "Hold your phone in your hand and move it slightly"
+  },
+  "map": {
+    "useMyLocation": "Use My Location",
+    "hint": "Click the map or drag the marker to set the location. Latitude and longitude are filled in automatically.",
+    "geolocationUnsupported": "Your browser does not support location retrieval.",
+    "geolocationFailed": "Unable to get your location. Allow location access in your browser."
+  },
+  "signature": {
+    "hint": "Draw your signature above.",
+    "clear": "Clear"
+  },
+  "image": {
+    "pick": "Click to choose images",
+    "hint": "JPG or PNG format, maximum 5 MB per image.",
+    "remove": "Remove image"
+  },
+  "importFile": {
+    "required": "Please choose a file first.",
+    "invalidFormat": "The file must be .xlsx, .xls, or .csv.",
+    "tooLarge": "The maximum file size is 10 MB.",
+    "invalid": "Invalid file.",
+    "remove": "Remove file",
+    "drop": "Click or drag a file here",
+    "formats": ".xlsx, .xls, or .csv format (max. 10 MB)"
+  },
+  "stringList": {
+    "placeholder": "Write an item...",
+    "add": "Add Item",
+    "remove": "Remove item"
+  },
+  "question": {
+    "optionPlaceholder": "Option {letter}",
+    "addOption": "Add Option",
+    "removeOption": "Remove option",
+    "types": {
+      "Essay": { "title": "Essay", "description": "Free-text answer" },
+      "Options": { "title": "Multiple Choice", "description": "Choose one of several options" },
+      "Scale": { "title": "Scale 1-5", "description": "Rating from very poor to very good" }
+    },
+    "scale": {
+      "1": "Very Poor",
+      "2": "Poor",
+      "3": "Fair",
+      "4": "Good",
+      "5": "Very Good"
+    },
+    "required": "This question is required",
+    "answered": "{answered} of {total} questions answered",
+    "answerPlaceholder": "Write your answer...",
+    "cancel": "Cancel",
+    "back": "Back"
+  },
+  "certificate": {
+    "number": "Certificate Number",
+    "numberUnavailable": "Number not available yet",
+    "student": "Student",
+    "placement": "Internship Placement",
+    "issueDate": "Issue Date",
+    "type": "Type",
+    "finalScore": "Final Score",
+    "predicate": "Grade {value}",
+    "signatures": "Digital Signatures",
+    "noSignatures": "This certificate has no digital signatures yet.",
+    "nip": "NIP {nip}",
+    "file": "File",
+    "fileDefaultName": "Certificate",
+    "viewDownload": "View / Download",
+    "noFile": "File not available yet."
+  }
+}

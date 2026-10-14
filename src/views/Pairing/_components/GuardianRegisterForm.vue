@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -21,13 +23,15 @@ const emit = defineEmits<{
   (e: 'registered', result: ClaimPairingResult): void;
 }>();
 
-const formSchema = toTypedSchema(z.object({
-  full_name: z.string({ required_error: 'Nama lengkap wajib diisi' }).trim().min(1, 'Nama lengkap wajib diisi').max(100, 'Nama lengkap maksimal 100 karakter'),
-  email: z.string({ required_error: 'Email wajib diisi' }).trim().min(1, 'Email wajib diisi').email('Format email tidak valid').max(255, 'Email maksimal 255 karakter'),
-  phone_number: z.string().trim().max(20, 'Nomor telepon maksimal 20 karakter'),
-  relationship: z.string().trim().max(50, 'Hubungan maksimal 50 karakter'),
-  password: z.string({ required_error: 'Kata sandi wajib diisi' }).min(8, 'Kata sandi minimal 8 karakter'),
-}));
+const { t } = useI18n();
+
+const formSchema = computed(() => toTypedSchema(z.object({
+  full_name: z.string({ required_error: t('pairing.register.validation.fullNameRequired') }).trim().min(1, t('pairing.register.validation.fullNameRequired')).max(100, t('pairing.register.validation.fullNameMax')),
+  email: z.string({ required_error: t('pairing.register.validation.emailRequired') }).trim().min(1, t('pairing.register.validation.emailRequired')).email(t('pairing.register.validation.emailInvalid')).max(255, t('pairing.register.validation.emailMax')),
+  phone_number: z.string().trim().max(20, t('pairing.register.validation.phoneMax')),
+  relationship: z.string().trim().max(50, t('pairing.register.validation.relationshipMax')),
+  password: z.string({ required_error: t('pairing.register.validation.passwordRequired') }).min(8, t('pairing.register.validation.passwordMin')),
+})));
 
 const form = useForm({
   validationSchema: formSchema,
@@ -85,9 +89,9 @@ const handleGoogleCallback = (response: CallbackTypes.CredentialPopupResponse) =
     <form class="space-y-4" @submit="onSubmit">
       <FormField v-slot="{ componentField }" name="full_name">
         <FormItem>
-          <FormLabel>Nama Lengkap</FormLabel>
+          <FormLabel>{{ t('pairing.register.fullName') }}</FormLabel>
           <FormControl>
-            <Input placeholder="Nama lengkap wali" class="w-full" v-bind="componentField" />
+            <Input :placeholder="t('pairing.register.fullNamePlaceholder')" class="w-full" v-bind="componentField" />
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -95,9 +99,9 @@ const handleGoogleCallback = (response: CallbackTypes.CredentialPopupResponse) =
 
       <FormField v-slot="{ componentField }" name="email">
         <FormItem>
-          <FormLabel>Email</FormLabel>
+          <FormLabel>{{ t('pairing.register.email') }}</FormLabel>
           <FormControl>
-            <Input type="email" placeholder="email@contoh.com" class="w-full" v-bind="componentField" />
+            <Input type="email" :placeholder="t('pairing.register.emailPlaceholder')" class="w-full" v-bind="componentField" />
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -106,9 +110,9 @@ const handleGoogleCallback = (response: CallbackTypes.CredentialPopupResponse) =
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <FormField v-slot="{ componentField }" name="phone_number">
           <FormItem>
-            <FormLabel>Nomor Telepon (Opsional)</FormLabel>
+            <FormLabel>{{ t('pairing.register.phone') }}</FormLabel>
             <FormControl>
-              <Input type="tel" placeholder="0812xxxxxxxx" class="w-full" v-bind="componentField" />
+              <Input type="tel" :placeholder="t('pairing.register.phonePlaceholder')" class="w-full" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -116,9 +120,9 @@ const handleGoogleCallback = (response: CallbackTypes.CredentialPopupResponse) =
 
         <FormField v-slot="{ componentField }" name="relationship">
           <FormItem>
-            <FormLabel>Hubungan (Opsional)</FormLabel>
+            <FormLabel>{{ t('pairing.register.relationship') }}</FormLabel>
             <FormControl>
-              <Input placeholder="Contoh: Ayah" class="w-full" v-bind="componentField" />
+              <Input :placeholder="t('pairing.register.relationshipPlaceholder')" class="w-full" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -127,9 +131,9 @@ const handleGoogleCallback = (response: CallbackTypes.CredentialPopupResponse) =
 
       <FormField v-slot="{ componentField }" name="password">
         <FormItem>
-          <FormLabel>Kata Sandi</FormLabel>
+          <FormLabel>{{ t('pairing.register.password') }}</FormLabel>
           <FormControl>
-            <PasswordInput placeholder="Minimal 8 karakter" v-bind="componentField" />
+            <PasswordInput :placeholder="t('pairing.register.passwordPlaceholder')" v-bind="componentField" />
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -138,7 +142,7 @@ const handleGoogleCallback = (response: CallbackTypes.CredentialPopupResponse) =
       <Button type="submit" variant="navy" class="w-full" :disabled="isPending">
         <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
         <UserPlus v-else class="w-4 h-4" />
-        Daftar dan Hubungkan
+        {{ t('pairing.register.submit') }}
       </Button>
     </form>
 
@@ -147,7 +151,7 @@ const handleGoogleCallback = (response: CallbackTypes.CredentialPopupResponse) =
         <span class="w-full border-t border-slate-200" />
       </div>
       <div class="relative flex justify-center text-xs uppercase">
-        <span class="bg-white px-2 text-slate-400">Atau</span>
+        <span class="bg-white px-2 text-slate-400">{{ t('pairing.register.or') }}</span>
       </div>
     </div>
 

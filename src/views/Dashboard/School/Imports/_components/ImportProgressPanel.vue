@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, watch } from 'vue';
 import { useIntervalFn } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
 import { AlertCircle, CheckCircle2, Clock, Loader2, XCircle } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { useImportBatchDetailQuery } from '@/hooks/School/Imports/importBatch.queries';
@@ -21,6 +22,7 @@ const emit = defineEmits<{
   (e: 'close'): void;
 }>();
 
+const { t } = useI18n();
 const jobStore = useJobTrackerStore();
 const refreshImportedData = useRefreshImportedData();
 
@@ -33,12 +35,12 @@ const isFinished = computed(() => status.value === 'completed' || status.value =
 const errorLogs = computed(() => batch.value?.error_logs ?? []);
 const progress = computed(() => Math.min(100, Math.max(0, batch.value?.progress_percentage ?? 0)));
 
-const STATUS_LABELS: Record<ImportBatchStatus, string> = {
-  pending: 'Menunggu antrean',
-  processing: 'Sedang memproses',
-  completed: 'Selesai',
-  failed: 'Gagal diproses',
-};
+const statusLabels = computed<Record<ImportBatchStatus, string>>(() => ({
+  pending: t('schoolAcademic.imports.progress.status.pending'),
+  processing: t('schoolAcademic.imports.progress.status.processing'),
+  completed: t('schoolAcademic.imports.progress.status.completed'),
+  failed: t('schoolAcademic.imports.progress.status.failed'),
+}));
 
 const { pause } = useIntervalFn(() => refetch(), POLL_INTERVAL_MS);
 
@@ -75,17 +77,17 @@ onBeforeUnmount(() => {
       <Clock v-else class="w-6 h-6 shrink-0 text-slate-500" />
 
       <div class="min-w-0">
-        <p class="text-sm font-bold text-navy-internity">{{ STATUS_LABELS[status] }}</p>
+        <p class="text-sm font-bold text-navy-internity">{{ statusLabels[status] }}</p>
         <p class="text-xs text-slate-500">
-          <template v-if="batch && batch.total_rows > 0">{{ batch.processed_rows }} dari {{ batch.total_rows }} baris diproses</template>
-          <template v-else>Menyiapkan file untuk diproses...</template>
+          <template v-if="batch && batch.total_rows > 0">{{ t('schoolAcademic.imports.progress.processedRows', { processed: batch.processed_rows, total: batch.total_rows }) }}</template>
+          <template v-else>{{ t('schoolAcademic.imports.progress.preparing') }}</template>
         </p>
       </div>
     </div>
 
     <div>
       <div class="mb-1 flex justify-between text-xs text-slate-500">
-        <span>Progres</span>
+        <span>{{ t('schoolAcademic.imports.progress.progress') }}</span>
         <span class="font-semibold text-navy-internity">{{ progress }}%</span>
       </div>
       <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
@@ -103,38 +105,38 @@ onBeforeUnmount(() => {
     <div class="grid grid-cols-3 gap-2 text-center">
       <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-3">
         <p class="text-lg font-bold text-emerald-700 md:text-xl">{{ batch?.success_count ?? 0 }}</p>
-        <p class="text-xs text-emerald-700">Berhasil</p>
+        <p class="text-xs text-emerald-700">{{ t('schoolAcademic.imports.progress.success') }}</p>
       </div>
       <div class="rounded-lg border border-amber-200 bg-amber-50 px-2 py-3">
         <p class="text-lg font-bold text-amber-700 md:text-xl">{{ batch?.skipped_count ?? 0 }}</p>
-        <p class="text-xs text-amber-700">Dilewati</p>
+        <p class="text-xs text-amber-700">{{ t('schoolAcademic.imports.progress.skipped') }}</p>
       </div>
       <div class="rounded-lg border border-red-200 bg-red-50 px-2 py-3">
         <p class="text-lg font-bold text-red-700 md:text-xl">{{ batch?.failed_count ?? 0 }}</p>
-        <p class="text-xs text-red-700">Gagal</p>
+        <p class="text-xs text-red-700">{{ t('schoolAcademic.imports.progress.failed') }}</p>
       </div>
     </div>
 
     <div v-if="errorLogs.length > 0" class="overflow-hidden rounded-lg border border-red-200">
       <div class="flex items-center gap-2 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
         <AlertCircle class="w-4 h-4" />
-        Rincian baris bermasalah
+        {{ t('schoolAcademic.imports.progress.errorDetails') }}
       </div>
       <ul class="max-h-48 divide-y divide-slate-100 overflow-y-auto bg-white text-xs">
         <li v-for="(log, index) in errorLogs" :key="index" class="flex gap-3 px-3 py-2">
-          <span class="shrink-0 font-mono font-semibold text-slate-600">Baris {{ log.row }}</span>
+          <span class="shrink-0 font-mono font-semibold text-slate-600">{{ t('schoolAcademic.imports.progress.rowLabel', { row: log.row }) }}</span>
           <span class="wrap-break-word text-red-600">{{ log.error }}</span>
         </li>
       </ul>
     </div>
 
     <p v-if="!isFinished" class="text-xs text-slate-500">
-      Anda dapat menutup jendela ini. Proses tetap berjalan di latar belakang dan progresnya akan muncul di pojok kanan bawah.
+      {{ t('schoolAcademic.imports.progress.canClose') }}
     </p>
 
     <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-      <Button v-if="isFinished" type="button" variant="outline" @click="emit('reset')">Impor Lagi</Button>
-      <Button type="button" variant="navy" @click="emit('close')">{{ isFinished ? 'Selesai' : 'Tutup' }}</Button>
+      <Button v-if="isFinished" type="button" variant="outline" @click="emit('reset')">{{ t('schoolAcademic.imports.progress.importAgain') }}</Button>
+      <Button type="button" variant="navy" @click="emit('close')">{{ isFinished ? t('schoolAcademic.imports.progress.done') : t('ui.dialog.close') }}</Button>
     </div>
   </div>
 </template>

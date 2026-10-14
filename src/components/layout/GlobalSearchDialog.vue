@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useRouter, type RouteLocationRaw } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { Loader2, Search } from 'lucide-vue-next';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -27,6 +28,7 @@ const emit = defineEmits<{
 }>();
 
 const router = useRouter();
+const { t } = useI18n();
 const authStore = useAuthStore();
 
 const searchInput = ref('');
@@ -52,42 +54,42 @@ const entries = computed<SearchEntry[]>(() => {
   const list: SearchEntry[] = [
     ...(categories.students ?? []).map((item) => ({
       key: `student-${item.id}`,
-      group: 'Siswa',
+      group: t('layout.search.categories.students'),
       title: item.name ?? '-',
       subtitle: [item.student_number, item.class_name, item.major_name].filter(Boolean).join(' · '),
       to: { name: 'school.students.detail', params: { id: item.id } },
     })),
     ...(categories.companies ?? []).map((item) => ({
       key: `company-${item.id}`,
-      group: 'Perusahaan',
+      group: t('layout.search.categories.companies'),
       title: item.name,
       subtitle: [item.email, item.website].filter(Boolean).join(' · '),
       to: { name: 'school.companies.detail', params: { id: item.id } },
     })),
     ...(categories.classes ?? []).map((item) => ({
       key: `class-${item.id}`,
-      group: 'Kelas',
+      group: t('layout.search.categories.classes'),
       title: item.name,
       subtitle: item.major_name ?? '',
       to: { name: 'school.classes-config' },
     })),
     ...(categories.majors ?? []).map((item) => ({
       key: `major-${item.id}`,
-      group: 'Jurusan',
+      group: t('layout.search.categories.majors'),
       title: item.name,
       subtitle: item.code,
       to: { name: 'school.classes-config' },
     })),
     ...(categories.announcements ?? []).map((item) => ({
       key: `announcement-${item.id}`,
-      group: 'Pengumuman',
+      group: t('layout.search.categories.announcements'),
       title: item.title,
       subtitle: '',
       to: { name: 'school.announcements' },
     })),
     ...(categories.supervisors ?? []).map((item) => ({
       key: `supervisor-${item.id}`,
-      group: 'Pembimbing',
+      group: t('layout.search.categories.supervisors'),
       title: item.name ?? '-',
       subtitle: item.employee_number ?? '',
       to: { name: 'school.supervisors.edit', params: { id: item.id } },
@@ -123,34 +125,34 @@ const openEntry = (entry: SearchEntry) => {
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
           <Search class="w-5 h-5 text-teal-internity" />
-          Pencarian
+          {{ t('layout.search.title') }}
         </DialogTitle>
-        <DialogDescription>Cari siswa, perusahaan, kelas, jurusan, pengumuman, atau pembimbing.</DialogDescription>
+        <DialogDescription>{{ t('layout.search.description') }}</DialogDescription>
       </DialogHeader>
 
-      <Input v-model="searchInput" :placeholder="`Ketik minimal ${GLOBAL_SEARCH_MIN_LENGTH} karakter...`" autofocus />
+      <Input v-model="searchInput" :placeholder="t('layout.search.placeholder', { min: GLOBAL_SEARCH_MIN_LENGTH })" autofocus />
 
       <div class="flex flex-wrap gap-1.5">
         <button
           v-for="option in GLOBAL_SEARCH_CATEGORY_OPTIONS"
-          :key="option.value"
+          :key="option"
           type="button"
           :class="[
             'rounded-full px-3 py-1 text-xs font-medium transition-colors',
-            category === option.value ? 'bg-teal-internity text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
+            category === option ? 'bg-teal-internity text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
           ]"
-          @click="category = option.value"
+          @click="category = option"
         >
-          {{ option.label }}
+          {{ t(`layout.search.categories.${option}`) }}
         </button>
       </div>
 
       <div class="max-h-96 overflow-y-auto">
-        <p v-if="showHint" class="py-6 text-center text-sm text-slate-500">Hasil pencarian akan muncul di sini.</p>
+        <p v-if="showHint" class="py-6 text-center text-sm text-slate-500">{{ t('layout.search.hint') }}</p>
         <div v-else-if="isFetching" class="flex justify-center py-6">
           <Loader2 class="w-5 h-5 animate-spin text-teal-internity" />
         </div>
-        <p v-else-if="entries.length === 0" class="py-6 text-center text-sm text-slate-500">Tidak ada hasil yang cocok.</p>
+        <p v-else-if="entries.length === 0" class="py-6 text-center text-sm text-slate-500">{{ t('layout.search.empty') }}</p>
 
         <div v-else class="space-y-4">
           <section v-for="[group, items] in groupedEntries" :key="group">

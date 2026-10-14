@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
 import { SearchX } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
+
+const { t } = useI18n();
 </script>
 
 <template>
@@ -8,12 +11,12 @@ import { Button } from '@/components/ui/button';
     <div class="h-24 w-24 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mb-6">
       <SearchX :size="48" />
     </div>
-    <h1 class="text-3xl font-black text-navy-internity mb-2">Halaman Tidak Ditemukan</h1>
+    <h1 class="text-3xl font-black text-navy-internity mb-2">{{ t('common.notFound.title') }}</h1>
     <p class="text-slate-500 max-w-md">
-      Alamat yang Anda buka tidak tersedia atau sudah dipindahkan. Periksa kembali tautan atau kembali ke dashboard.
+      {{ t('common.notFound.description') }}
     </p>
     <Button variant="navy" class="mt-8" @click="$router.push({ name: 'dashboard' })">
-      Kembali ke Dashboard Utama
+      {{ t('common.notFound.back') }}
     </Button>
   </div>
 </template>

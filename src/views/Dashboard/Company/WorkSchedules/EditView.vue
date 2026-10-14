@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import WorkScheduleForm from './_components/WorkScheduleForm.vue';
 import { useWorkScheduleDetailQuery } from '@/hooks/Company/WorkSchedules/workSchedule.queries';
@@ -10,6 +11,7 @@ import type { WorkSchedulePayload } from '@/types/Company/WorkSchedules/workSche
 
 const route = useRoute();
 const router = useRouter();
+const { t } = useI18n();
 const scheduleId = computed(() => Number(route.params.id));
 
 const { data: detailData, isLoading } = useWorkScheduleDetailQuery(scheduleId);
@@ -27,8 +29,8 @@ const handleSubmit = (payload: WorkSchedulePayload) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Edit Jadwal Kerja"
-      subtitle="Perbarui jam kerja, batas terlambat, dan hari kerja."
+      :title="t('companyOps.workSchedules.edit.title')"
+      :subtitle="t('companyOps.workSchedules.edit.subtitle')"
       backUrl="/dashboard/company/work-schedules"
       :icon="CalendarClock"
     />

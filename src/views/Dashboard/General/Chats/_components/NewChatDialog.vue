@@ -4,6 +4,7 @@ import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { useDebounce } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
 import { Check, ImagePlus, Loader2, Search, Users, X } from 'lucide-vue-next';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -24,6 +25,8 @@ const emit = defineEmits<{
   (e: 'room-created', roomId: number): void;
 }>();
 
+const { t } = useI18n();
+
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -38,14 +41,14 @@ const contacts = computed(() => contactsData.value?.data.data ?? []);
 const { mutate: createPrivateRoom, isPending: isCreatingPrivate } = useCreatePrivateRoomMutation();
 const { mutate: createGroup, isPending: isCreatingGroup } = useCreateGroupMutation();
 
-const groupSchema = toTypedSchema(z.object({
-  name: z.string({ required_error: 'Nama grup wajib diisi' }).trim().min(1, 'Nama grup wajib diisi').max(150, 'Nama grup maksimal 150 karakter'),
-  member_ids: z.array(z.number()).min(1, 'Pilih minimal satu anggota'),
+const groupSchema = computed(() => toTypedSchema(z.object({
+  name: z.string({ required_error: t('chats.newChat.groupNameRequired') }).trim().min(1, t('chats.newChat.groupNameRequired')).max(150, t('chats.newChat.groupNameMax')),
+  member_ids: z.array(z.number()).min(1, t('chats.newChat.membersMin')),
   avatar: z.custom<File | null>().nullable().optional().refine(
     (file) => !file || (AVATAR_TYPES.includes(file.type) && file.size <= MAX_AVATAR_BYTES),
-    'Foto grup harus berupa JPG, PNG, atau WEBP maksimal 2 MB'
+    t('chats.newChat.avatarInvalid')
   ),
-}));
+})));
 
 const form = useForm({
   validationSchema: groupSchema,
@@ -107,8 +110,8 @@ const handleCreateGroup = form.handleSubmit((values) => {
   <Dialog :open="open" @update:open="emit('update:open', $event)">
     <DialogContent class="sm:max-w-lg">
       <DialogHeader>
-        <DialogTitle>Percakapan Baru</DialogTitle>
-        <DialogDescription>Pilih kontak untuk memulai chat pribadi atau buat grup percakapan.</DialogDescription>
+        <DialogTitle>{{ t('chats.newChat.title') }}</DialogTitle>
+        <DialogDescription>{{ t('chats.newChat.description') }}</DialogDescription>
       </DialogHeader>
 
       <div class="flex gap-1 rounded-lg bg-slate-100 p-1">
@@ -117,29 +120,29 @@ const handleCreateGroup = form.handleSubmit((values) => {
           :class="['flex-1 rounded-md px-3 py-1.5 text-sm font-medium', tab === 'private' ? 'bg-white text-navy-internity shadow-sm' : 'text-slate-500']"
           @click="tab = 'private'"
         >
-          Pribadi
+          {{ t('chats.newChat.tabPrivate') }}
         </button>
         <button
           type="button"
           :class="['flex-1 rounded-md px-3 py-1.5 text-sm font-medium', tab === 'group' ? 'bg-white text-navy-internity shadow-sm' : 'text-slate-500']"
           @click="tab = 'group'"
         >
-          Grup Baru
+          {{ t('chats.newChat.tabGroup') }}
         </button>
       </div>
 
       <form v-if="tab === 'group'" id="new-group-form" class="space-y-4" @submit="handleCreateGroup">
         <div class="flex items-start gap-3">
           <label class="relative flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-dashed border-slate-300 bg-slate-50 text-slate-400 hover:border-teal-internity">
-            <img v-if="avatarPreview" :src="avatarPreview" alt="Foto grup" class="h-full w-full object-cover" />
+            <img v-if="avatarPreview" :src="avatarPreview" :alt="t('chats.newChat.groupPhotoAlt')" class="h-full w-full object-cover" />
             <ImagePlus v-else class="w-6 h-6" />
             <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="handleAvatarChange" />
           </label>
           <FormField v-slot="{ componentField }" name="name">
             <FormItem class="flex-1 space-y-1">
-              <FormLabel>Nama Grup</FormLabel>
+              <FormLabel>{{ t('chats.newChat.groupNameLabel') }}</FormLabel>
               <FormControl>
-                <Input placeholder="Contoh: Bimbingan PKL RPL" v-bind="componentField" />
+                <Input :placeholder="t('chats.newChat.groupNamePlaceholder')" v-bind="componentField" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -158,14 +161,14 @@ const handleCreateGroup = form.handleSubmit((values) => {
 
       <div class="relative">
         <Search class="absolute left-3 top-1/2 w-4 h-4 -translate-y-1/2 text-slate-400" />
-        <Input v-model="searchInput" placeholder="Cari kontak..." class="pl-9" />
+        <Input v-model="searchInput" :placeholder="t('chats.newChat.searchContacts')" class="pl-9" />
       </div>
 
       <div class="max-h-64 space-y-1 overflow-y-auto">
         <div v-if="isFetching && contacts.length === 0" class="flex justify-center py-6">
           <Loader2 class="w-5 h-5 animate-spin text-teal-internity" />
         </div>
-        <p v-else-if="contacts.length === 0" class="py-6 text-center text-sm text-slate-500">Kontak tidak ditemukan.</p>
+        <p v-else-if="contacts.length === 0" class="py-6 text-center text-sm text-slate-500">{{ t('chats.newChat.contactNotFound') }}</p>
 
         <button
           v-for="contact in contacts"
@@ -185,11 +188,11 @@ const handleCreateGroup = form.handleSubmit((values) => {
       </div>
 
       <DialogFooter v-if="tab === 'group'">
-        <Button type="button" variant="outline" @click="emit('update:open', false)">Batal</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('chats.newChat.cancel') }}</Button>
         <Button type="submit" form="new-group-form" variant="navy" :disabled="isCreatingGroup">
           <Loader2 v-if="isCreatingGroup" class="w-4 h-4 animate-spin" />
           <Users v-else class="w-4 h-4" />
-          Buat Grup
+          {{ t('chats.newChat.createGroup') }}
         </Button>
       </DialogFooter>
     </DialogContent>

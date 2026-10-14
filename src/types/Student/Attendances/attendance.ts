@@ -3,14 +3,6 @@ import type { Placement } from '@/types/School/Placements/placement';
 
 export type AttendanceStatus = 'Present' | 'Late' | 'Absent' | 'Leave' | 'Compensation';
 
-export const ATTENDANCE_STATUS_LABELS: Record<AttendanceStatus, string> = {
-  Present: 'Hadir',
-  Late: 'Terlambat',
-  Absent: 'Alfa',
-  Leave: 'Izin / Sakit',
-  Compensation: 'Kompensasi',
-};
-
 export const ATTENDANCE_STATUS_VARIANTS: Record<AttendanceStatus, BadgeVariants['variant']> = {
   Present: 'success',
   Late: 'warning',
@@ -27,19 +19,7 @@ export const ATTENDANCE_LOCATION_OPTIONS: Array<{ value: AttendanceLocation; lab
   { value: 'Remote', label: 'Remote / WFH', description: 'Bekerja dari rumah. Catatan wajib diisi.' },
 ];
 
-export const ATTENDANCE_LOCATION_LABELS: Record<AttendanceLocation, string> = {
-  Office: 'Kantor',
-  Field: 'Lapangan',
-  Remote: 'Remote / WFH',
-};
-
 export type AttendanceVerificationStatus = 'Pending' | 'Approved' | 'Rejected';
-
-export const ATTENDANCE_VERIFICATION_LABELS: Record<AttendanceVerificationStatus, string> = {
-  Pending: 'Menunggu',
-  Approved: 'Disetujui',
-  Rejected: 'Ditolak',
-};
 
 export const ATTENDANCE_VERIFICATION_VARIANTS: Record<AttendanceVerificationStatus, BadgeVariants['variant']> = {
   Pending: 'warning',

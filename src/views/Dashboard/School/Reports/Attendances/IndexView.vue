@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { h, ref, computed } from 'vue';
 import { useDebounce } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
 import * as z from 'zod';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -24,6 +25,7 @@ import type {
   AttendanceReportSummary,
 } from '@/types/School/Reports/Attendances/attendanceReport';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 
 const canExport = computed(() => authStore.hasPermission('rekap-attendances:export'));
@@ -47,15 +49,15 @@ const supervisorId = ref<number | undefined>(undefined);
 const startDate = ref('');
 const endDate = ref('');
 
-const dateRangeSchema = z
+const dateRangeSchema = computed(() => z
   .object({ start: z.string(), end: z.string() })
   .refine((v) => !v.start || !v.end || v.end >= v.start, {
-    message: 'Tanggal akhir tidak boleh lebih awal dari tanggal mulai',
+    message: t('schoolReports.reports.attendances.dateRangeError'),
     path: ['end'],
-  });
+  }));
 
 const dateRangeError = computed(() => {
-  const result = dateRangeSchema.safeParse({ start: startDate.value, end: endDate.value });
+  const result = dateRangeSchema.value.safeParse({ start: startDate.value, end: endDate.value });
   return result.success ? '' : result.error.issues[0]?.message ?? '';
 });
 
@@ -141,32 +143,32 @@ const handlePerPageChange = (newPerPage: number) => {
 
 const getPlacementLabel = (row: AttendanceReport) => {
   switch (row.placement_type) {
-    case 'Entrepreneurship': return 'Wirausaha';
-    case 'School': return 'Sekolah';
+    case 'Entrepreneurship': return t('schoolReports.reports.attendances.placement.entrepreneurship');
+    case 'School': return t('schoolReports.reports.attendances.placement.school');
     case 'Industry':
     default: return row.company_name || '-';
   }
 };
 
-const SUMMARY_BADGES: Array<{ key: keyof AttendanceReportSummary; label: string; variant: BadgeVariants['variant'] }> = [
-  { key: 'present', label: 'Hadir', variant: 'success' },
-  { key: 'late', label: 'Terlambat', variant: 'warning' },
-  { key: 'compensation', label: 'Kompensasi', variant: 'secondary' },
-  { key: 'sick', label: 'Sakit', variant: 'teal' },
-  { key: 'permission', label: 'Izin', variant: 'teal' },
-  { key: 'dispensation', label: 'Dispensasi', variant: 'outline' },
-  { key: 'alfa', label: 'Alfa', variant: 'destructive' },
+const SUMMARY_BADGES: Array<{ key: keyof AttendanceReportSummary; variant: BadgeVariants['variant'] }> = [
+  { key: 'present', variant: 'success' },
+  { key: 'late', variant: 'warning' },
+  { key: 'compensation', variant: 'secondary' },
+  { key: 'sick', variant: 'teal' },
+  { key: 'permission', variant: 'teal' },
+  { key: 'dispensation', variant: 'outline' },
+  { key: 'alfa', variant: 'destructive' },
 ];
 
-const columns: ColumnDef<AttendanceReport>[] = [
+const columns = computed<ColumnDef<AttendanceReport>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolReports.shared.no')),
     cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
   },
   {
     id: 'student',
-    header: 'Siswa',
+    header: t('schoolReports.shared.student'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.student_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.nis || '-'),
@@ -174,7 +176,7 @@ const columns: ColumnDef<AttendanceReport>[] = [
   },
   {
     id: 'class',
-    header: 'Kelas & Jurusan',
+    header: t('schoolReports.shared.classMajor'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'text-sm font-semibold text-navy-internity' }, row.original.class_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.major_name || '-'),
@@ -182,36 +184,36 @@ const columns: ColumnDef<AttendanceReport>[] = [
   },
   {
     id: 'placement',
-    header: 'Penempatan',
+    header: t('schoolReports.shared.placement'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, getPlacementLabel(row.original)),
   },
   {
     id: 'supervisor',
-    header: 'Guru Pembimbing',
+    header: t('schoolReports.shared.supervisor'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, row.original.school_supervisor_name || '-'),
   },
   {
     id: 'summary',
-    header: 'Rekap Kehadiran',
+    header: t('schoolReports.reports.attendances.summary'),
     cell: ({ row }) => h(
       'div',
       { class: 'flex flex-wrap gap-1' },
-      SUMMARY_BADGES.map((b) => h(Badge, { key: b.key, variant: b.variant }, () => `${b.label}: ${row.original.attendance_summary[b.key]}`))
+      SUMMARY_BADGES.map((b) => h(Badge, { key: b.key, variant: b.variant }, () => `${t(`schoolReports.reports.attendances.summaryLabels.${b.key}`)}: ${row.original.attendance_summary[b.key]}`))
     ),
   },
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Rekap Absensi"
-      subtitle="Ringkasan kehadiran siswa PKL berdasarkan penempatan, kelas, dan periode."
+      :title="t('schoolReports.reports.attendances.title')"
+      :subtitle="t('schoolReports.reports.attendances.subtitle')"
       :icon="CalendarCheck"
     >
       <template #action>
         <Button v-if="canExport" variant="outline" @click="showExportDialog = true">
-          <Download class="w-4 h-4 " /> Ekspor
+          <Download class="w-4 h-4 " /> {{ t('schoolReports.shared.export') }}
         </Button>
       </template>
     </PageHeader>
@@ -227,16 +229,16 @@ const columns: ColumnDef<AttendanceReport>[] = [
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
         <div class="w-full">
-          <Input v-model="search" placeholder="Cari nama siswa atau NIS..." class="w-full" @update:model-value="resetPage" />
+          <Input v-model="search" :placeholder="t('schoolReports.shared.searchStudentNis')" class="w-full" @update:model-value="resetPage" />
         </div>
 
         <div v-if="majors.length" class="w-full">
           <Select :model-value="majorId ? String(majorId) : 'all'" @update:model-value="handleMajorChange">
             <SelectTrigger class="w-full">
-              <SelectValue placeholder="Jurusan" />
+              <SelectValue :placeholder="t('schoolReports.shared.major')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Jurusan</SelectItem>
+              <SelectItem value="all">{{ t('schoolReports.shared.allMajors') }}</SelectItem>
               <SelectItem v-for="mj in majors" :key="mj.id" :value="String(mj.id)">{{ mj.name }}</SelectItem>
             </SelectContent>
           </Select>
@@ -248,10 +250,10 @@ const columns: ColumnDef<AttendanceReport>[] = [
             @update:model-value="(v) => { classId = v === 'all' ? undefined : Number(v); resetPage(); }"
           >
             <SelectTrigger class="w-full">
-              <SelectValue placeholder="Kelas" />
+              <SelectValue :placeholder="t('schoolReports.shared.class')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Kelas</SelectItem>
+              <SelectItem value="all">{{ t('schoolReports.shared.allClasses') }}</SelectItem>
               <SelectItem v-for="cl in classes" :key="cl.id" :value="String(cl.id)">{{ cl.name }}</SelectItem>
             </SelectContent>
           </Select>
@@ -263,10 +265,10 @@ const columns: ColumnDef<AttendanceReport>[] = [
             @update:model-value="(v) => { companyId = v === 'all' ? undefined : Number(v); resetPage(); }"
           >
             <SelectTrigger class="w-full">
-              <SelectValue placeholder="Perusahaan" />
+              <SelectValue :placeholder="t('schoolReports.shared.company')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Perusahaan</SelectItem>
+              <SelectItem value="all">{{ t('schoolReports.shared.allCompanies') }}</SelectItem>
               <SelectItem v-for="cmp in companies" :key="cmp.id" :value="String(cmp.id)">{{ cmp.name }}</SelectItem>
             </SelectContent>
           </Select>
@@ -278,10 +280,10 @@ const columns: ColumnDef<AttendanceReport>[] = [
             @update:model-value="(v) => { supervisorId = v === 'all' ? undefined : Number(v); resetPage(); }"
           >
             <SelectTrigger class="w-full">
-              <SelectValue placeholder="Guru Pembimbing" />
+              <SelectValue :placeholder="t('schoolReports.shared.supervisor')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Guru Pembimbing</SelectItem>
+              <SelectItem value="all">{{ t('schoolReports.shared.allSupervisors') }}</SelectItem>
               <SelectItem v-for="sv in supervisors" :key="sv.id" :value="String(sv.id)">{{ sv.name || '-' }}</SelectItem>
             </SelectContent>
           </Select>
@@ -290,11 +292,11 @@ const columns: ColumnDef<AttendanceReport>[] = [
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
         <div class="w-full">
-          <label class="text-xs font-medium text-slate-600" for="attendance-start-date">Tanggal Mulai</label>
+          <label class="text-xs font-medium text-slate-600" for="attendance-start-date">{{ t('schoolReports.reports.attendances.startDate') }}</label>
           <Input id="attendance-start-date" v-model="startDate" type="date" class="w-full" @update:model-value="resetPage" />
         </div>
         <div class="w-full">
-          <label class="text-xs font-medium text-slate-600" for="attendance-end-date">Tanggal Akhir</label>
+          <label class="text-xs font-medium text-slate-600" for="attendance-end-date">{{ t('schoolReports.reports.attendances.endDate') }}</label>
           <Input id="attendance-end-date" v-model="endDate" type="date" :min="startDate || undefined" class="w-full" @update:model-value="resetPage" />
           <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
         </div>

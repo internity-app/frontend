@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Key, Loader2, Save, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-vue-next';
@@ -9,6 +10,7 @@ import { useSyncRolePermissionsMutation } from '@/hooks/System/Roles/role.mutati
 
 const route = useRoute();
 const router = useRouter();
+const { t } = useI18n();
 const roleId = route.params.id as string;
 
 const { data: catalogData, isLoading: isLoadingCatalog } = usePermissionsCatalogQuery();
@@ -68,8 +70,8 @@ const handleSync = () => {
 <template>
   <div class="space-y-6 w-full pb-20">
     <SubpageHeader
-      title="Kelola Matriks Hak Akses"
-      subtitle="Centang aksi-aksi yang diizinkan untuk peran ini."
+      :title="t('system.roles.permissions.title')"
+      :subtitle="t('system.roles.permissions.subtitle')"
       backUrl="/dashboard/system/roles"
       :icon="Key"
     />
@@ -81,15 +83,15 @@ const handleSync = () => {
     <div v-else-if="catalogData?.data" class="space-y-4">
       <div class="flex justify-between items-center bg-white p-4 rounded-md border shadow-sm sticky top-0 z-10">
         <div>
-          <p class="text-sm font-semibold text-navy-internity">Total Akses Dipilih</p>
+          <p class="text-sm font-semibold text-navy-internity">{{ t('system.roles.permissions.totalSelected') }}</p>
           <p class="text-2xl font-black text-teal-internity">{{ selectedPermissions.length }}</p>
         </div>
         <div class="flex gap-3">
-          <Button variant="outline" @click="router.push('/dashboard/system/roles')">Batal</Button>
+          <Button variant="outline" @click="router.push('/dashboard/system/roles')">{{ t('common.actions.cancel') }}</Button>
           <Button variant="navy" @click="handleSync" :disabled="isSyncing">
             <Loader2 v-if="isSyncing" class="w-4 h-4 animate-spin" />
             <Save v-else class="w-4 h-4" />
-            Simpan Pembaruan
+            {{ t('system.roles.permissions.submit') }}
           </Button>
         </div>
       </div>
@@ -101,7 +103,7 @@ const handleSync = () => {
         >
           <div class="text-left">
             <h3 class="font-bold text-navy-internity text-base">{{ mod.name }}</h3>
-            <p class="text-xs text-slate-500 mt-0.5">{{ mod.description || 'Tidak ada deskripsi' }}</p>
+            <p class="text-xs text-slate-500 mt-0.5">{{ mod.description || t('system.roles.permissions.noDescription') }}</p>
           </div>
           <ChevronUp v-if="openModules[mod.id]" class="w-5 h-5 text-slate-400" />
           <ChevronDown v-else class="w-5 h-5 text-slate-400" />

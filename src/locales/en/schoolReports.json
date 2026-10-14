@@ -1,0 +1,224 @@
+{
+  "shared": {
+    "no": "No",
+    "student": "Student",
+    "classMajor": "Class & Major",
+    "class": "Class",
+    "placement": "Placement",
+    "supervisor": "School Supervisor",
+    "actions": "Actions",
+    "export": "Export",
+    "cancel": "Cancel",
+    "chooseFormat": "Select format",
+    "major": "Major",
+    "allMajors": "All Majors",
+    "allClasses": "All Classes",
+    "company": "Company",
+    "allCompanies": "All Companies",
+    "allSupervisors": "All School Supervisors",
+    "searchStudentNis": "Search student name or student ID...",
+    "status": "Status"
+  },
+  "reports": {
+    "attendances": {
+      "title": "Attendance Summary",
+      "subtitle": "Summary of internship student attendance by placement, class, and period.",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "dateRangeError": "End date cannot be earlier than the start date",
+      "summary": "Attendance Summary",
+      "placement": {
+        "entrepreneurship": "Entrepreneurship",
+        "school": "School"
+      },
+      "summaryLabels": {
+        "present": "Present",
+        "late": "Late",
+        "compensation": "Compensation",
+        "sick": "Sick",
+        "permission": "Permission",
+        "dispensation": "Dispensation",
+        "alfa": "Absent"
+      },
+      "export": {
+        "title": "Export Attendance Summary",
+        "description": "The export uses the currently active filters. The file is processed in the background and can be downloaded once it is ready.",
+        "fileFormat": "File Format",
+        "formatRequired": "Format is required"
+      }
+    },
+    "assessments": {
+      "title": "Assessment Report",
+      "subtitle": "Summary of school and company scores along with each student's final score.",
+      "placementStatus": "Placement Status",
+      "allPlacementStatus": "All Placement Statuses",
+      "evaluationStatus": "Evaluation Status",
+      "allEvaluationStatus": "All Evaluation Statuses",
+      "minScore": "Min score",
+      "maxScore": "Max score",
+      "predicate": "Grade",
+      "allPredicates": "All Grades",
+      "sortBy": "Sort by",
+      "schoolScore": "School Score",
+      "companyScore": "Company Score",
+      "finalScore": "Final Score",
+      "entrepreneurshipSchool": "Entrepreneurship / School",
+      "branch": "{name} Branch",
+      "industry": "Industry Partner",
+      "noPartner": "No industry partner",
+      "detailTitle": "Assessment Details",
+      "downloadSummary": "Download PDF Summary",
+      "scoreRange": "Score must be between 0 and 100.",
+      "scoreMinMax": "Minimum score cannot be greater than maximum score.",
+      "placementStatusLabels": {
+        "Draft": "Draft",
+        "Pending": "Pending",
+        "Active": "Active",
+        "Completed": "Completed",
+        "Cancelled": "Cancelled",
+        "Dropped": "Withdrawn"
+      },
+      "evaluationStatusLabels": {
+        "all": "All",
+        "completed": "Complete",
+        "pending_school": "Awaiting School Score",
+        "pending_company": "Awaiting Company Score",
+        "ungraded": "Not Yet Graded"
+      },
+      "sortLabels": {
+        "latest": "Newest",
+        "oldest": "Oldest",
+        "score_desc": "Highest Final Score",
+        "score_asc": "Lowest Final Score",
+        "student_name_asc": "Student Name (A-Z)",
+        "student_name_desc": "Student Name (Z-A)",
+        "nis_asc": "Lowest Student ID"
+      },
+      "export": {
+        "title": "Export Assessment Report",
+        "description": "The score summary will be exported using the currently active filters and processed in the background.",
+        "fileFormat": "File Format",
+        "formatRequired": "Format is required",
+        "formatInvalid": "Invalid format"
+      },
+      "detail": {
+        "schoolAssessment": "School Assessment",
+        "companyAssessment": "Company Assessment",
+        "noAssessment": "No assessment yet.",
+        "component": "Component",
+        "weight": "Weight",
+        "score": "Score",
+        "notesHeader": "Notes",
+        "loadingComponents": "Loading component details...",
+        "componentsUnavailable": "Component details are not available.",
+        "total": "Total:",
+        "notes": "Notes: {notes}"
+      }
+    }
+  },
+  "assessments": {
+    "title": "School Assessments",
+    "subtitle": "Enter and manage students' final internship scores based on assessment templates.",
+    "create": "Enter Assessment",
+    "searchPlaceholder": "Search by student...",
+    "editScore": "Edit Score",
+    "columns": {
+      "studentPlacement": "Student / Placement",
+      "template": "Assessment Template",
+      "finalScore": "Final Score",
+      "notes": "Assessment Notes",
+      "submitted": "Submitted",
+      "updated": "Updated"
+    },
+    "validation": {
+      "placementRequired": "Placement is required",
+      "notesMax": "Overall notes must be at most {max} characters",
+      "scoreRequired": "Score is required",
+      "scoreNumber": "Score must be a number",
+      "scoreMin": "Minimum 0",
+      "scoreMax": "Maximum 100",
+      "scoresMin": "At least one score component is required"
+    },
+    "form": {
+      "weight": "Weight: {weight}%",
+      "scoreLabel": "Score (0-100)",
+      "notesLabel": "Overall Notes (Optional)",
+      "notesPlaceholder": "Provide a conclusion or final notes for the assessment..."
+    },
+    "createView": {
+      "title": "Enter Student Assessment",
+      "subtitle": "Give the final internship score according to the major's component template.",
+      "selectLabel": "Select Student / Internship Placement",
+      "searchPlaceholder": "Search student name or student ID...",
+      "selectPlaceholder": "Select student...",
+      "noPlacement": "No placements available for assessment.",
+      "loadingTemplate": "Loading the related assessment template...",
+      "componentsTitle": "Score Components: {name}",
+      "fillRange": "Please enter a value from 0 to 100 for each of the following components.",
+      "noTemplate": "The selected placement has no linked assessment template. Please update the placement data first.",
+      "submit": "Submit Assessment"
+    },
+    "editView": {
+      "title": "Edit Student Assessment",
+      "subtitle": "Update the student's final internship score.",
+      "noPermission": "Assessment changes can only be saved by school supervisors who have permission to create and update assessments.",
+      "studentLabel": "Student / Internship Placement (Cannot be changed in Edit mode)",
+      "componentsTitle": "Score Components",
+      "updateRange": "Please update the value from 0 to 100 for each of the following components.",
+      "componentFallback": "Component #{number}",
+      "save": "Save Changes"
+    }
+  },
+  "dailyReports": {
+    "title": "Daily Journal Summary",
+    "subtitle": "Monitor all students' daily internship journals and their verification status.",
+    "searchPlaceholder": "Search student name, student ID, or description...",
+    "statusFilter": "Journal Status",
+    "allStatus": "All Statuses",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "dateRangeError": "End date cannot be before the start date",
+    "viewDetail": "View Details",
+    "verified": "Verified",
+    "notYet": "Not yet",
+    "placement": {
+      "entrepreneurship": "Entrepreneurship",
+      "school": "School"
+    },
+    "statusLabels": {
+      "Draft": "Draft",
+      "Submitted": "Awaiting Verification",
+      "Approved": "Approved",
+      "Revision": "Needs Revision",
+      "Rejected": "Rejected"
+    },
+    "columns": {
+      "date": "Date",
+      "time": "Time",
+      "description": "Description",
+      "verified": "Verified"
+    },
+    "export": {
+      "title": "Export Daily Journal Summary",
+      "description": "The exported data follows the currently active filters. The process runs in the background and the file can be downloaded once it is ready.",
+      "fileFormat": "File Format",
+      "formatRequired": "Export format is required"
+    },
+    "detail": {
+      "title": "Daily Journal Details",
+      "nis": "Student ID {nis}",
+      "classMajor": "Class / Major",
+      "workHours": "Working Hours",
+      "activity": "Activity Description",
+      "tools": "Tools / Equipment Used",
+      "skills": "Skills Acquired",
+      "obstacles": "Obstacles",
+      "solutions": "Solutions",
+      "verification": "Verification",
+      "notVerified": "Not Verified",
+      "verifiedBy": "Verified by:",
+      "time": "Time: {time}",
+      "supervisorNote": "Supervisor Notes"
+    }
+  }
+}

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -10,7 +11,6 @@ import { FormControl, FormField, FormItem, FormMessage } from '@/components/ui/f
 import QuestionOptionsAnswer from '@/components/ui/question/QuestionOptionsAnswer.vue';
 import QuestionScaleAnswer from '@/components/ui/question/QuestionScaleAnswer.vue';
 import { Loader2, Save, X } from 'lucide-vue-next';
-import { QUESTIONNAIRE_QUESTION_TYPE_LABELS as TYPE_LABELS } from '@/types/Company/Questionnaires/questionnaire';
 
 type QuestionKind = 'Options' | 'Essay' | 'Scale';
 
@@ -39,23 +39,25 @@ const emit = defineEmits<{
   (e: 'cancel'): void;
 }>();
 
+const { t } = useI18n();
+
 const isReadonly = computed(() => !!props.submittedAnswers);
 
 /** Kunci jawaban `q<id>` agar aman sebagai nama field vee-validate. */
 const answerKey = (id: number) => `q${id}`;
 
-const schema = toTypedSchema(z.object({
+const schema = computed(() => toTypedSchema(z.object({
   answers: z.object(
     Object.fromEntries(
       props.questions.map((q) => [
         answerKey(q.id),
         q.is_required
-          ? z.string({ required_error: 'Pertanyaan ini wajib diisi' }).trim().min(1, 'Pertanyaan ini wajib diisi')
+          ? z.string({ required_error: t('ui.question.required') }).trim().min(1, t('ui.question.required'))
           : z.string().optional(),
       ])
     )
   ),
-}));
+})));
 
 const { handleSubmit, setFieldValue, values } = useForm({
   validationSchema: schema,
@@ -84,7 +86,7 @@ const onSubmit = handleSubmit((formValues) => {
   <form class="space-y-4" @submit.prevent="onSubmit">
     <div v-if="!isReadonly && questions.length" class="rounded-md border bg-white p-4 shadow-sm space-y-2">
       <div class="flex items-center justify-between text-sm">
-        <span class="font-semibold text-navy-internity">Terisi {{ answeredCount }} dari {{ questions.length }} pertanyaan</span>
+        <span class="font-semibold text-navy-internity">{{ t('ui.question.answered', { answered: answeredCount, total: questions.length }) }}</span>
         <span class="text-slate-500">{{ progress }}%</span>
       </div>
       <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
@@ -98,7 +100,7 @@ const onSubmit = handleSubmit((formValues) => {
           {{ idx + 1 }}. {{ q.question }}
           <span v-if="q.is_required" class="text-red-600">*</span>
         </p>
-        <Badge variant="outline" class="shrink-0">{{ TYPE_LABELS[q.question_type] ?? q.question_type }}</Badge>
+        <Badge variant="outline" class="shrink-0">{{ t(`ui.question.types.${q.question_type}.title`) }}</Badge>
       </div>
 
       <!-- Mode hanya-baca: tampilkan jawaban yang sudah dikirim -->
@@ -129,7 +131,7 @@ const onSubmit = handleSubmit((formValues) => {
             @update:model-value="(val) => setAnswer(q.id, val)"
           />
           <FormControl v-else>
-            <Textarea v-bind="componentField" rows="4" placeholder="Tuliskan jawaban Anda..." />
+            <Textarea v-bind="componentField" rows="4" :placeholder="t('ui.question.answerPlaceholder')" />
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -139,7 +141,7 @@ const onSubmit = handleSubmit((formValues) => {
     <div class="pt-2 flex justify-end gap-3">
       <Button type="button" variant="outline" @click="emit('cancel')">
         <X class="w-4 h-4" />
-        {{ isReadonly ? 'Kembali' : 'Batal' }}
+        {{ isReadonly ? t('ui.question.back') : t('ui.question.cancel') }}
       </Button>
       <Button v-if="!isReadonly" type="submit" variant="navy" :disabled="isPending">
         <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />

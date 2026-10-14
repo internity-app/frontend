@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import type { AxiosError } from 'axios';
 import { Building2 } from 'lucide-vue-next';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
@@ -9,6 +10,7 @@ import type { ProvisionCompanyPayload } from '@/types/Platform/TenantProvisionin
 import type { ApiErrorResponse } from '@/types/api';
 
 const router = useRouter();
+const { t } = useI18n();
 const { mutate: provisionCompany, isPending } = useProvisionCompanyMutation();
 
 const handleSubmit = (payload: ProvisionCompanyPayload, applyErrors: (errors: ApiErrorResponse['errors']) => void) => {
@@ -26,8 +28,8 @@ const handleSubmit = (payload: ProvisionCompanyPayload, applyErrors: (errors: Ap
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Tambah Perusahaan"
-      subtitle="Daftarkan perusahaan baru beserta kantor pusat dan akun admin utamanya."
+      :title="t('platform.tenantProvisioning.createCompany.title')"
+      :subtitle="t('platform.tenantProvisioning.createCompany.subtitle')"
       back-url="/dashboard"
       :icon="Building2"
     />

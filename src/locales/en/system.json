@@ -1,0 +1,253 @@
+{
+  "common": {
+    "no": "No",
+    "action": "Actions",
+    "systemGuest": "System / Guest",
+    "ipAddress": "IP Address",
+    "userAgent": "User Agent"
+  },
+  "fileTrash": {
+    "title": "File Trash",
+    "subtitle": "Manage deleted files. Files are permanently destroyed automatically once the 30-day retention period ends.",
+    "retentionTitle": "30-Day Retention Period",
+    "retentionDescription": "All files in this trash are only kept temporarily. You can restore them before the remaining time indicator runs out. After that, the data will be permanently removed from the server.",
+    "searchPlaceholder": "Search file name...",
+    "allCategories": "All Categories",
+    "allTypes": "All Types",
+    "category": {
+      "Certificate": "Certificate",
+      "Report": "Report",
+      "Documentation": "Documentation",
+      "Letter": "Letter",
+      "Signature": "Signature",
+      "Avatar": "Avatar",
+      "Feedback": "Feedback"
+    },
+    "documentType": {
+      "Photo": "Photo",
+      "Video": "Video",
+      "PDF": "PDF",
+      "Word": "Word",
+      "Excel": "Excel"
+    },
+    "columns": {
+      "fileInfo": "File Information",
+      "uploader": "Uploader",
+      "deletedAt": "Date Deleted",
+      "retention": "Retention Time Left"
+    },
+    "unknownUploader": "Unknown",
+    "daysLeft": "{days} days left",
+    "restore": "Restore File",
+    "forceDelete": "Delete Permanently",
+    "confirmRestore": "Are you sure you want to restore this file?",
+    "confirmForceDelete": "WARNING: This action will permanently delete the file from the server and cannot be undone. Continue?",
+    "bytes": "Bytes"
+  },
+  "roles": {
+    "type": {
+      "admin": "Admin",
+      "school": "School",
+      "company": "Company",
+      "student": "Student",
+      "guardian": "Guardian"
+    },
+    "index": {
+      "title": "Role & Access Management",
+      "subtitle": "Manage the list of user roles and system access permissions (RBAC).",
+      "create": "Create New Role",
+      "info": "Shows all roles available on the platform. Super Admin access cannot be changed or deleted manually from this interface.",
+      "confirmDelete": "Are you sure you want to delete this role?"
+    },
+    "columns": {
+      "name": "Role Name",
+      "type": "Group Type",
+      "description": "Description"
+    },
+    "managePermissions": "Manage Permissions",
+    "delete": "Delete Role",
+    "create": {
+      "title": "Create New Role",
+      "subtitle": "Add a new custom role to the system.",
+      "name": "Role Name",
+      "namePlaceholder": "E.g.: school-admin, supervisor, etc.",
+      "roleType": "Role Group Type",
+      "roleTypePlaceholder": "Select Group Type",
+      "description": "Description (Optional)",
+      "descriptionPlaceholder": "Write a short description of this role...",
+      "submit": "Save Role"
+    },
+    "typeOptions": {
+      "student": "Student",
+      "school": "School",
+      "company": "Company (Industry Partner)",
+      "guardian": "Guardian"
+    },
+    "validation": {
+      "nameRequired": "Role name is required",
+      "nameMax": "Role name must be at most 100 characters",
+      "typeRequired": "Role group type is required",
+      "typeInvalid": "Role group type is invalid"
+    },
+    "permissions": {
+      "title": "Manage Permission Matrix",
+      "subtitle": "Check the actions allowed for this role.",
+      "totalSelected": "Total Permissions Selected",
+      "submit": "Save Changes",
+      "noDescription": "No description"
+    }
+  },
+  "security": {
+    "title": "System Security & Audit",
+    "subtitle": "Monitor activity history and user login traces for platform security.",
+    "tabs": {
+      "auditLogs": "Activity History (Audit)",
+      "loginHistories": "Login History"
+    },
+    "audit": {
+      "title": "Activity History (Audit)",
+      "searchPlaceholder": "Search user name/username, action, table, or IP...",
+      "columns": {
+        "user": "User",
+        "action": "Action",
+        "table": "Target Table",
+        "time": "Time"
+      },
+      "detailTitle": "Audit Log Detail",
+      "detailDescription": "Complete information about this system activity record.",
+      "tableRecord": "Table (Record ID)",
+      "ipAndTime": "IP & Time",
+      "oldValue": "Old Value",
+      "newValue": "New Value"
+    },
+    "login": {
+      "title": "Login History",
+      "searchPlaceholder": "Search user email...",
+      "columns": {
+        "user": "User",
+        "loginTime": "Login Time",
+        "sessionStatus": "Session Status"
+      },
+      "userNotFound": "User not found",
+      "unknownUser": "Unknown User",
+      "finished": "Ended",
+      "active": "Active",
+      "detailTitle": "Login Session Detail",
+      "detailDescription": "Complete information about this user login activity record.",
+      "logoutTime": "Logout Time",
+      "device": "User Agent / Device"
+    }
+  },
+  "users": {
+    "index": {
+      "title": "User Management",
+      "subtitle": "Manage all system users, account types, and role assignments.",
+      "create": "Add User",
+      "searchPlaceholder": "Search name, username, or email...",
+      "allTypes": "All Types",
+      "allRoles": "All Roles",
+      "confirmDelete": "Are you sure you want to delete this user?",
+      "unsuspendTitle": "Restore Account",
+      "unsuspendMessage": "Restore the account of {name}? The user will be able to sign in again."
+    },
+    "columns": {
+      "name": "User Name",
+      "email": "Email",
+      "roles": "Roles",
+      "status": "Status"
+    },
+    "status": {
+      "suspended": "Suspended",
+      "inactive": "Inactive",
+      "active": "Active"
+    },
+    "actions": {
+      "unsuspend": "Restore Account",
+      "suspend": "Suspend Account",
+      "edit": "Edit User",
+      "delete": "Delete User"
+    },
+    "form": {
+      "basicInfo": "Basic Account Information",
+      "roleAssignment": "Role Assignment",
+      "username": "Username",
+      "usernamePlaceholder": "Enter a unique username",
+      "fullName": "Full Name",
+      "fullNamePlaceholder": "Full Name",
+      "email": "Email",
+      "emailPlaceholder": "example@email.com",
+      "phone": "Phone Number (Optional)",
+      "phonePlaceholder": "08...",
+      "password": "Password",
+      "passwordPlaceholder": "At least 8 characters",
+      "passwordOptional": "Password (Optional)",
+      "passwordOptionalPlaceholder": "Leave blank to keep the current password",
+      "mainRole": "Primary Role",
+      "mainRolePlaceholder": "Select User Role",
+      "nis": "Student ID (NIS)",
+      "nip": "Employee ID (NIP)",
+      "class": "Class",
+      "classPlaceholder": "Select Class",
+      "homeroomClass": "Homeroom Class",
+      "headMajor": "Major Headed",
+      "majorPlaceholder": "Select Major",
+      "majorFollowsClass": "Major: {major} (follows the class)",
+      "company": "Company (Industry Partner)",
+      "companyPlaceholder": "Select Company",
+      "position": "Position (Optional)",
+      "positionPlaceholder": "E.g.: HR, Industry Supervisor",
+      "branches": "Placement Branches",
+      "selectCompanyFirst": "Select a company first to show its branches.",
+      "loadingBranches": "Loading branches...",
+      "noBranches": "This company has no branches yet."
+    },
+    "create": {
+      "title": "Add User",
+      "subtitle": "Create a new user account with its role specifications.",
+      "guideTitle": "Dynamic Guide",
+      "guideBefore": "The form below adapts automatically based on the selected ",
+      "guideBold": "Primary Role",
+      "guideAfter": ". Make sure to fill in the specific fields that appear.",
+      "submit": "Save User"
+    },
+    "edit": {
+      "title": "Edit User",
+      "subtitle": "Update the user's data and role specifications.",
+      "adminRoleLocked": "This user has an admin-type role that cannot be changed through this form, so role data cannot be saved.",
+      "roleTypeChanged": "Changing the role type will delete the user's old profile and create a new profile matching the selected role type.",
+      "submit": "Save Changes"
+    },
+    "validation": {
+      "usernameRequired": "Username is required",
+      "usernameMax": "Username must be at most 50 characters",
+      "fullNameRequired": "Full name is required",
+      "fullNameMax": "Name must be at most 100 characters",
+      "emailRequired": "Email is required",
+      "emailInvalid": "Invalid email format",
+      "emailMax": "Email must be at most 100 characters",
+      "phoneMax": "Phone number must be at most 20 characters",
+      "passwordRequired": "Password is required",
+      "passwordMin": "Password must be at least 8 characters",
+      "roleRequired": "Role is required",
+      "nisMax": "NIS must be at most 50 characters",
+      "nipMax": "NIP must be at most 50 characters",
+      "positionMax": "Position must be at most 100 characters",
+      "nisRequiredStudent": "NIS is required for students",
+      "classRequiredStudent": "Class is required for students",
+      "nipRequiredSchool": "NIP is required for school roles",
+      "classRequiredHomeroom": "Class is required for homeroom teachers",
+      "majorRequiredHead": "Major is required for heads of program",
+      "companyRequired": "Company is required for company roles"
+    },
+    "suspend": {
+      "title": "Suspend Account",
+      "description": "{name} will not be able to sign in and all active sessions will be ended. The reason will be recorded and shown to the user when they try to sign in.",
+      "reason": "Suspension Reason",
+      "reasonPlaceholder": "Explain the reason for suspending the account...",
+      "submit": "Suspend",
+      "reasonRequired": "Reason is required",
+      "reasonMin": "Reason must be at least 5 characters",
+      "reasonMax": "Reason must be at most 500 characters"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { watch, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm, useFieldArray } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -11,22 +12,23 @@ import { useSubmitCompanyAssessmentMutation } from '@/hooks/Company/Assessments/
 import { useCompanyAssessmentDetailQuery } from '@/hooks/Company/Assessments/assessment.queries';
 import { ClipboardCheck, Loader2, Save, X } from 'lucide-vue-next';
 
+const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
 const assessmentId = computed(() => Number(route.params.id));
 
-const optionalText = (max: number, label: string) => z.string().max(max, `${label} maksimal ${max} karakter`).nullable().optional()
+const optionalText = (max: number, message: string) => z.string().max(max, message).nullable().optional()
   .transform((v) => (v && v.trim() !== '' ? v.trim() : null));
 
-const schema = toTypedSchema(z.object({
+const schema = computed(() => toTypedSchema(z.object({
   internship_placement_id: z.number().int().min(1),
-  company_assessment_template_id: z.number({ required_error: 'Template penilaian wajib ada', invalid_type_error: 'Template penilaian wajib ada' }).int().min(1),
-  notes: optionalText(1000, 'Catatan keseluruhan'),
+  company_assessment_template_id: z.number({ required_error: t('companyAssessment.assessments.validation.templateMissing'), invalid_type_error: t('companyAssessment.assessments.validation.templateMissing') }).int().min(1),
+  notes: optionalText(1000, t('companyAssessment.assessments.validation.notesMax', { max: 1000 })),
   scores: z.array(z.object({
     template_item_id: z.number().int().min(1),
-    score: z.number({ required_error: 'Skor wajib diisi', invalid_type_error: 'Skor harus berupa angka' }).min(0, 'Minimal 0').max(100, 'Maksimal 100')
-  })).min(1, 'Minimal satu komponen nilai dibutuhkan')
-}));
+    score: z.number({ required_error: t('companyAssessment.assessments.validation.scoreRequired'), invalid_type_error: t('companyAssessment.assessments.validation.scoreNumber') }).min(0, t('companyAssessment.assessments.validation.scoreMin')).max(100, t('companyAssessment.assessments.validation.scoreMax'))
+  })).min(1, t('companyAssessment.assessments.validation.scoresMin'))
+})));
 
 const { handleSubmit, resetForm, values, errors } = useForm({
   validationSchema: schema,
@@ -84,8 +86,8 @@ const onSubmit = handleSubmit((formValues) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Edit Penilaian Siswa"
-      subtitle="Perbarui nilai siswa PKL pada template penilaian yang sama."
+      :title="t('companyAssessment.assessments.update.title')"
+      :subtitle="t('companyAssessment.assessments.update.subtitle')"
       backUrl="/dashboard/company/assessments"
       :icon="ClipboardCheck"
     />
@@ -97,7 +99,7 @@ const onSubmit = handleSubmit((formValues) => {
     <form v-else-if="detail" @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-8">
       <div class="flex flex-col pb-6 border-b border-slate-100">
         <span class="font-bold text-navy-internity">{{ studentName }}</span>
-        <span class="text-xs text-slate-500">NIS: {{ studentNumber }} | Template: {{ detail.company_assessment_template?.name || '-' }}</span>
+        <span class="text-xs text-slate-500">{{ t('companyAssessment.assessments.update.studentInfo', { nis: studentNumber, template: detail.company_assessment_template?.name || '-' }) }}</span>
       </div>
 
       <ScoreFields :items="fieldMeta" :total="totalPreview" :scores-error="errors.scores" />
@@ -105,12 +107,12 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="pt-6 flex justify-end gap-3 border-t border-slate-100">
         <Button type="button" variant="outline" @click="router.push({ name: 'company.assessments' })">
           <X class="w-4 h-4" />
-          Batal
+          {{ t('common.actions.cancel') }}
         </Button>
         <Button type="submit" variant="navy" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Save v-else class="w-4 h-4" />
-          Simpan Perubahan
+          {{ t('companyAssessment.assessments.update.submit') }}
         </Button>
       </div>
     </form>

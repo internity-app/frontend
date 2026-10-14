@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { h, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -16,6 +17,7 @@ import { confirmDialog } from '@/lib/confirm';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { GradeRule } from '@/types/School/GradeRules/gradeRule';
 
+const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
@@ -47,18 +49,18 @@ const handleEdit = (id: number) => {
 
 const handleDelete = async (id: number) => {
   const confirmed = await confirmDialog({
-    title: 'Hapus Aturan Nilai',
-    message: 'Apakah Anda yakin ingin menghapus aturan nilai ini?'
+    title: t('schoolAcademic.gradeRules.index.confirmTitle'),
+    message: t('schoolAcademic.gradeRules.index.confirmDelete')
   });
   if (confirmed) {
     deleteGradeRule(id);
   }
 };
 
-const columns: ColumnDef<GradeRule>[] = [
+const columns = computed<ColumnDef<GradeRule>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolAcademic.gradeRules.index.columns.no')),
     cell: ({ row }) => {
       const index = row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -66,53 +68,53 @@ const columns: ColumnDef<GradeRule>[] = [
   },
   {
     accessorKey: 'predicate',
-    header: 'Predikat',
+    header: t('schoolAcademic.gradeRules.index.columns.predicate'),
     cell: ({ row }) => h('span', { class: 'font-bold text-navy-internity' }, row.original.predicate)
   },
   {
     id: 'score_range',
-    header: 'Rentang Skor',
+    header: t('schoolAcademic.gradeRules.index.columns.scoreRange'),
     cell: ({ row }) => h(Badge, { variant: 'outline' }, () => `${row.original.min_score} - ${row.original.max_score}`)
   },
   {
     accessorKey: 'description',
-    header: 'Keterangan',
+    header: t('schoolAcademic.gradeRules.index.columns.description'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-500' }, row.original.description || '-')
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolAcademic.gradeRules.index.columns.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Edit',
+          title: t('common.actions.edit'),
           onClick: () => handleEdit(row.original.id)
         }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
-          title: 'Hapus',
+          title: t('common.actions.delete'),
           disabled: isDeleting.value,
           onClick: () => handleDelete(row.original.id)
         }, () => h(Trash2, { class: 'w-4 h-4' }))
       ]);
     }
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Aturan Nilai"
-      subtitle="Kelola konversi rentang skor ke predikat nilai huruf."
+      :title="t('schoolAcademic.gradeRules.index.title')"
+      :subtitle="t('schoolAcademic.gradeRules.index.subtitle')"
       :icon="FileSignature"
     >
       <template #action>
         <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.grade-rules.create' })">
-          <Plus class="w-4 h-4 " /> Tambah Aturan
+          <Plus class="w-4 h-4 " /> {{ t('schoolAcademic.gradeRules.index.add') }}
         </Button>
       </template>
     </PageHeader>
@@ -121,7 +123,7 @@ const columns: ColumnDef<GradeRule>[] = [
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Input
           v-model="search"
-          placeholder="Cari predikat atau keterangan..."
+          :placeholder="t('schoolAcademic.gradeRules.index.searchPlaceholder')"
           class="w-full"
         />
       </div>

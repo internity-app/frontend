@@ -1,0 +1,409 @@
+{
+  "placements": {
+    "columns": {
+      "no": "No",
+      "student": "Student",
+      "placement": "Internship Placement",
+      "period": "Period",
+      "duration": "Internship Duration",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "location": {
+      "branch": "{name} Branch",
+      "industry": "Industry (DUDI)",
+      "entrepreneurshipTitle": "Entrepreneurship",
+      "entrepreneurshipSubtitle": "Student's own business",
+      "schoolTitle": "School",
+      "schoolSubtitle": "Internship within the school"
+    },
+    "days": "{count} days",
+    "type": {
+      "Industry": {
+        "label": "Industry (DUDI)",
+        "description": "The student is placed at a partner company. A company must be selected."
+      },
+      "Entrepreneurship": {
+        "label": "Entrepreneurship",
+        "description": "The student runs their own business. No partner company is required."
+      },
+      "School": {
+        "label": "School",
+        "description": "The internship takes place within the school. No partner company is required."
+      }
+    },
+    "group": {
+      "student": "By Student",
+      "major": "By Major",
+      "company": "By Company",
+      "class": "By Class"
+    },
+    "exportFormat": {
+      "excel": "Excel (.xlsx)",
+      "pdf": "PDF"
+    },
+    "index": {
+      "title": "Internship Placements",
+      "subtitle": "Manage student placements at partner companies and monitor their status.",
+      "finalize": "Finalize",
+      "export": "Export",
+      "import": "Import Data",
+      "addManual": "Add Manually",
+      "searchPlaceholder": "Search student name or student ID...",
+      "statusPlaceholder": "Status",
+      "allStatuses": "All Statuses",
+      "companyPlaceholder": "Company",
+      "allCompanies": "All Companies",
+      "supervisorPlaceholder": "Supervising Teacher",
+      "allSupervisors": "All Supervising Teachers",
+      "edit": "Edit",
+      "downloadDocs": "Download Documentation",
+      "delete": "Delete",
+      "deleteConfirm": {
+        "title": "Cancel Placement",
+        "message": "Are you sure you want to delete or cancel this placement?"
+      }
+    },
+    "create": {
+      "title": "Add Internship Placement",
+      "subtitle": "Set the student, partner, and internship assignment details."
+    },
+    "edit": {
+      "title": "Edit Internship Placement",
+      "subtitle": "Update the student's placement data at the internship partner."
+    },
+    "finalize": {
+      "title": "Finalize Placements",
+      "subtitle": "Complete students' internship placements and archive students as alumni, one by one or in bulk.",
+      "finalizeSelected": "Finalize Selected ({count})",
+      "selectAll": "Select all on this page",
+      "finalizeThis": "Finalize this placement",
+      "finalizeAction": "Finalize",
+      "searchPlaceholder": "Search student name or student ID...",
+      "statusPlaceholder": "Status",
+      "allStatuses": "All Statuses",
+      "companyPlaceholder": "Company",
+      "allCompanies": "All Companies",
+      "supervisorPlaceholder": "Supervising Teacher",
+      "allSupervisors": "All Supervising Teachers",
+      "majorPlaceholder": "Major",
+      "allMajors": "All Majors",
+      "classPlaceholder": "Class",
+      "allClasses": "All Classes",
+      "studentFallback": "the student",
+      "effect": "The placement status will become Completed and the actual end date will be set to today. The student is archived as an alumnus (unless they still have another active placement). The placement must have an active school certificate, otherwise it will be rejected.",
+      "confirmOne": {
+        "title": "Finalize Placement",
+        "message": "Finalize the placement of {name}? {effect}",
+        "confirmText": "Finalize"
+      },
+      "confirmBatch": {
+        "title": "Finalize Selected Placements",
+        "message": "Finalize {count} selected placements? {effect} Placements that do not meet the requirements will be skipped.",
+        "confirmText": "Finalize All"
+      },
+      "result": {
+        "title": "Bulk Finalization Result",
+        "summary": "{finalized} of {requested} placements were finalized successfully.",
+        "skipped": "Skipped ({count})",
+        "item": "Placement #{id}: {reason}",
+        "close": "Close"
+      }
+    },
+    "form": {
+      "sections": {
+        "basic": "Basic & School Information",
+        "partner": "Partner Information",
+        "schedule": "Schedule & Notes"
+      },
+      "placementType": "Placement Type",
+      "placementTypePlaceholder": "Select Placement Type",
+      "period": "Internship Period",
+      "periodPlaceholder": "Select Period",
+      "student": "Student",
+      "studentPlaceholder": "Select Student",
+      "supervisor": "Supervising Teacher",
+      "supervisorPlaceholder": "Select Supervising Teacher",
+      "template": "Assessment Template",
+      "templatePlaceholder": "Select Template",
+      "status": "Status (Optional)",
+      "statusPlaceholder": "Select Status",
+      "statusHint": "To complete a placement, use the Finalize Placements menu.",
+      "company": "Company / Partner",
+      "companyPlaceholder": "Select Partner",
+      "recommendations": "View Recommendations",
+      "branch": "Branch (Optional)",
+      "branchPlaceholder": "Select Branch",
+      "companySupervisor": "Partner Supervisor (Optional)",
+      "companySupervisorPlaceholder": "Select Supervisor",
+      "supervisorFallback": "Supervisor #{id}",
+      "startDate": "Start Date",
+      "endDate": "Target End Date",
+      "notes": "Additional Notes (Optional)",
+      "notesPlaceholder": "Notes...",
+      "cancel": "Cancel",
+      "save": "Save Data",
+      "validation": {
+        "typeRequired": "Placement type is required",
+        "periodRequired": "Period is required",
+        "studentRequired": "Student is required",
+        "supervisorRequired": "Supervising teacher is required",
+        "templateRequired": "Assessment template is required",
+        "startDateRequired": "Start date is required",
+        "endDateRequired": "End date is required",
+        "companyRequired": "Company is required for the Industry type",
+        "endBeforeStart": "End date must be on or after the start date"
+      }
+    },
+    "export": {
+      "title": "Export Placements",
+      "description": "The file is processed in the background and can be downloaded once finished.",
+      "mode": "Export Type",
+      "modeReport": "Placement Report",
+      "modeZip": "Class Documentation (ZIP)",
+      "groupBy": "Group By",
+      "format": "Format",
+      "majorOptional": "Major (Optional)",
+      "allMajors": "All Majors",
+      "classOptional": "Class (Optional)",
+      "allClasses": "All Classes",
+      "reportHint": "The company, academic year, and search keyword filters on the table are applied. Period and status filters are not supported by this export.",
+      "class": "Class",
+      "classPlaceholder": "Select Class",
+      "zipHint": "All student documentation files in the selected class will be packaged into a single ZIP file.",
+      "cancel": "Cancel",
+      "submit": "Start Export"
+    },
+    "import": {
+      "title": "Import Placement Data",
+      "description": "Upload an Excel/CSV file to assign internship placements in bulk. The process runs in the background and its progress can be monitored.",
+      "step1": "1. Download the template",
+      "step1Hint": "Fill in the student data and related information according to the template columns.",
+      "downloadTemplate": "Download Template",
+      "step2": "2. Select the import file",
+      "cancel": "Cancel",
+      "submit": "Start Import"
+    },
+    "recommended": {
+      "title": "Recommended Companies",
+      "description": "Companies that match the categories mapped to the student's major.",
+      "major": "Major",
+      "majorPlaceholder": "Select Major",
+      "pickMajor": "Select a major to see the recommended companies.",
+      "emptyTitle": "No recommendations for this major yet.",
+      "emptyDescription": "This major has not been mapped to a company category, or there are no companies in the mapped categories.",
+      "mapMajors": "Configure major category mapping",
+      "quota": "Quota {quota} · Filled {filled} · Available {available}",
+      "quotaUnset": "Quota not set · Filled {filled}",
+      "select": "Select",
+      "close": "Close"
+    }
+  },
+  "companies": {
+    "partnershipStatus": {
+      "Active": "Active",
+      "Pending": "Pending",
+      "Expired": "Expired",
+      "Suspended": "Suspended"
+    },
+    "partnershipUnknown": "Unknown",
+    "notPartner": "Not a Partner",
+    "index": {
+      "title": "Partner Companies",
+      "subtitle": "Manage partner company data and the school's partnership status.",
+      "invitations": "Partner Invitations",
+      "importExcel": "Import Excel",
+      "searchDirectory": "Search from Directory",
+      "add": "Add Company",
+      "searchPlaceholder": "Search company name...",
+      "statusPlaceholder": "Partnership Status",
+      "allStatuses": "All Statuses",
+      "deleteConfirm": {
+        "title": "Delete Company",
+        "message": "Are you sure you want to delete {name}?"
+      },
+      "columns": {
+        "no": "No",
+        "company": "Company",
+        "partnership": "Partnership",
+        "mou": "MoU",
+        "quota": "Student Quota",
+        "createdAt": "Added On",
+        "actions": "Actions"
+      },
+      "mouExpiring": "MoU ends in {days} days",
+      "activeStudents": "{count} active students",
+      "quotaUnset": "Quota not set",
+      "full": "Full",
+      "actionDetail": "Company Details",
+      "actionEdit": "Edit Company",
+      "actionDelete": "Delete Company"
+    },
+    "detail": {
+      "title": "Company Details",
+      "subtitle": "Complete information about the partner company.",
+      "loading": "Loading company details...",
+      "joinedSince": "Joined since: {date}",
+      "partnershipStatus": "Partnership Status",
+      "website": "Website",
+      "email": "Email",
+      "mouNumber": "MoU Number",
+      "mouStart": "MoU Start",
+      "mouEnd": "MoU End",
+      "studentQuota": "Internship Student Quota",
+      "quotaUnset": "Quota not set",
+      "quotaSummary": "{available} available out of {total} total",
+      "admin": "Company Admin",
+      "noAdmin": "No admin yet",
+      "severAdmin": "Disconnect Admin",
+      "severConfirm": {
+        "title": "Disconnect Company Admin",
+        "message": "Disconnect the admin of {name}? The admin is detached from the company and the partnership with this school is automatically suspended."
+      },
+      "notes": "Notes",
+      "notFoundTitle": "Company data not found",
+      "notFoundDescription": "The company may have been deleted or you do not have access."
+    },
+    "form": {
+      "createTitle": "Add Company",
+      "createSubtitle": "Enter the data of the new partner company.",
+      "editTitle": "Edit Company",
+      "editSubtitle": "Update the partner company data.",
+      "name": "Company Name",
+      "namePlaceholder": "E.g.: PT Teknologi Maju",
+      "globalHint": "General company data is shared with other schools and can only be changed by the platform administrator.",
+      "email": "Email (Optional)",
+      "emailPlaceholder": "email@company.com",
+      "website": "Website (Optional)",
+      "websitePlaceholder": "www.company.com",
+      "partnershipStatus": "Partnership Status (Optional)",
+      "statusPlaceholder": "Select Status",
+      "quota": "Student Quota (Optional)",
+      "quotaPlaceholder": "How many students?",
+      "mouNumber": "MoU Number (Optional)",
+      "mouNumberPlaceholder": "MoU document number",
+      "mouStart": "MoU Start (Optional)",
+      "mouEnd": "MoU End (Optional)",
+      "notes": "Notes (Optional)",
+      "notesPlaceholder": "Internal notes...",
+      "cancel": "Cancel",
+      "save": "Save Data",
+      "validation": {
+        "nameRequired": "Company name is required",
+        "nameMax": "Company name must be at most 150 characters",
+        "emailInvalid": "Invalid email format",
+        "emailMax": "Email must be at most 150 characters",
+        "websiteMax": "Website must be at most 255 characters",
+        "quotaNumber": "Student quota must be a number",
+        "quotaInt": "Student quota must be a whole number",
+        "quotaMin": "Student quota must be at least 0",
+        "mouNumberMax": "MoU number must be at most 100 characters",
+        "notesMax": "Notes must be at most 1000 characters",
+        "mouEndBeforeStart": "MoU end date cannot be before the start date"
+      }
+    },
+    "connect": {
+      "title": "Connect a Company from the Directory",
+      "subtitle": "Search the application's global directory for a company and connect it as your school's partner.",
+      "infoTitle": "Global Directory:",
+      "infoBody": "You can search for companies already registered by other users or schools in the Internity system. This feature prevents duplicate company data. If the company you are looking for does not exist, you can add it using the {button} button.",
+      "infoButton": "Add Company",
+      "searchLabel": "Search Company",
+      "searchPlaceholder": "Type at least 2 characters (e.g. Telkom, Bank)...",
+      "typeToSearch": "Type a company name to start searching...",
+      "searching": "Searching...",
+      "noResults": "No company found for the keyword \"{query}\"",
+      "noWebsite": "No website",
+      "alreadyPartner": "Already a Partner · {status}",
+      "pickCompany": "Select a company from the list to set up the partnership.",
+      "alreadyPartnerNotice": "This company is already a partner of your school ({status} status). Change the quota, MoU, or partnership status from the edit company page.",
+      "pickOther": "Choose Another",
+      "editPartnership": "Edit Partnership",
+      "formHint": "Fill in the school's partnership data with this company.",
+      "partnershipStatus": "Partnership Status (Optional)",
+      "statusPlaceholder": "Select status",
+      "quota": "Student Quota (Optional)",
+      "quotaPlaceholder": "E.g.: 10",
+      "mouNumber": "MoU Number (Optional)",
+      "mouNumberPlaceholder": "Cooperation document number",
+      "mouStart": "MoU Start Date (Optional)",
+      "mouEnd": "MoU End Date (Optional)",
+      "notes": "Additional Notes (Optional)",
+      "notesPlaceholder": "Internal partnership notes",
+      "cancel": "Cancel",
+      "save": "Save Partnership"
+    },
+    "import": {
+      "title": "Import Company Data",
+      "description": "Upload an Excel/CSV file to add companies in bulk. The process runs in the background and its progress can be monitored.",
+      "step1": "1. Download the template",
+      "step1Hint": "Fill in the data according to the template columns.",
+      "downloadTemplate": "Download Template",
+      "step2": "2. Select the import file",
+      "step3": "3. If the company already exists",
+      "duplicate": {
+        "skip": {
+          "label": "Skip existing data",
+          "description": "Companies that are already registered are not changed."
+        },
+        "replace": {
+          "label": "Update existing data",
+          "description": "Data of the same company is overwritten with the file content."
+        }
+      },
+      "cancel": "Cancel",
+      "submit": "Start Import"
+    }
+  },
+  "certificates": {
+    "index": {
+      "title": "School Certificates",
+      "subtitle": "Issue, sign, and manage students' internship certificates.",
+      "create": "Create Certificate",
+      "searchPlaceholder": "Search student or company name...",
+      "statusPlaceholder": "Status",
+      "allStatuses": "All Statuses",
+      "columns": {
+        "no": "No",
+        "student": "Student",
+        "placement": "Internship Placement",
+        "numberDate": "Number & Date",
+        "scorePredicate": "Score & Predicate",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "branch": "{name} Branch",
+      "actionDetail": "Certificate Details",
+      "actionFile": "View / Download Certificate",
+      "actionSign": "Sign",
+      "actionDelete": "Delete",
+      "signConfirm": {
+        "title": "Sign Certificate",
+        "message": "Digitally sign the certificate of {name}? Make sure your signature is saved on the Settings page."
+      },
+      "deleteConfirm": {
+        "title": "Delete Certificate",
+        "message": "Are you sure you want to delete the certificate of {name}? The related file and digital signatures will also be deleted."
+      },
+      "studentFallback": "this student"
+    },
+    "detail": {
+      "title": "School Certificate Details"
+    },
+    "generate": {
+      "title": "Create School Certificate",
+      "description": "Select the student's internship placement. A draft certificate will be created automatically if the student's assessment is complete and no certificate has been issued yet.",
+      "searchPlaceholder": "Search student name or student ID...",
+      "statusPlaceholder": "Placement Status",
+      "field": "Student / Internship Placement",
+      "loadingPlacements": "Loading placements...",
+      "placementPlaceholder": "Select Student (Placement)",
+      "noCompany": "No company",
+      "cancel": "Cancel",
+      "submit": "Create Certificate",
+      "validation": {
+        "placementRequired": "Internship placement is required"
+      }
+    }
+  }
+}

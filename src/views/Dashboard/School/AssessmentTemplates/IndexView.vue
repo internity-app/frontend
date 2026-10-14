@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -18,6 +19,7 @@ import { confirmDialog } from '@/lib/confirm';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { AssessmentTemplate, AssessmentTemplateFilters } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 
+const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
@@ -85,18 +87,18 @@ const handleEdit = (id: number) => {
 
 const handleDelete = async (id: number) => {
   const confirmed = await confirmDialog({
-    title: 'Hapus Template',
-    message: 'Apakah Anda yakin ingin menghapus template penilaian ini? Perhatian: Aksi ini bisa berdampak pada penugasan aktif yang menggunakan template ini.'
+    title: t('schoolFeedback.assessmentTemplates.index.deleteTitle'),
+    message: t('schoolFeedback.assessmentTemplates.index.deleteMessage')
   });
   if (confirmed) {
     deleteTemplate(id);
   }
 };
 
-const columns: ColumnDef<AssessmentTemplate>[] = [
+const columns = computed<ColumnDef<AssessmentTemplate>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolFeedback.common.number')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -104,56 +106,56 @@ const columns: ColumnDef<AssessmentTemplate>[] = [
   },
   {
     accessorKey: 'name',
-    header: 'Nama Template',
+    header: t('schoolFeedback.assessmentTemplates.index.columns.name'),
     cell: ({ row }) => h('span', { class: 'font-bold text-navy-internity' }, row.original.name)
   },
   {
     id: 'major',
-    header: 'Jurusan',
+    header: t('schoolFeedback.assessmentTemplates.index.columns.major'),
     cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.major?.name || '-')
   },
   {
     id: 'items_count',
-    header: 'Jumlah Komponen',
+    header: t('schoolFeedback.assessmentTemplates.index.columns.itemsCount'),
     cell: ({ row }) => {
       const count = row.original.items?.length || 0;
-      return h(Badge, { variant: 'secondary' }, () => `${count} Komponen`);
+      return h(Badge, { variant: 'secondary' }, () => t('schoolFeedback.assessmentTemplates.index.itemsCount', { count }));
     }
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolFeedback.common.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Edit',
+          title: t('schoolFeedback.common.edit'),
           onClick: () => handleEdit(row.original.id)
         }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
-          title: 'Hapus',
+          title: t('schoolFeedback.common.delete'),
           disabled: isDeleting.value,
           onClick: () => handleDelete(row.original.id)
         }, () => h(Trash2, { class: 'w-4 h-4' }))
       ]);
     }
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Template Penilaian"
-      subtitle="Kelola komponen dan bobot standar penilaian PKL per jurusan."
+      :title="t('schoolFeedback.assessmentTemplates.index.title')"
+      :subtitle="t('schoolFeedback.assessmentTemplates.index.subtitle')"
       :icon="ClipboardList"
     >
       <template #action>
         <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.assessment-templates.create' })">
-          <Plus class="w-4 h-4 " /> Tambah Template
+          <Plus class="w-4 h-4 " /> {{ t('schoolFeedback.assessmentTemplates.index.create') }}
         </Button>
       </template>
     </PageHeader>
@@ -162,15 +164,15 @@ const columns: ColumnDef<AssessmentTemplate>[] = [
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Input 
           v-model="filters.search" 
-          placeholder="Cari nama template..." 
+          :placeholder="t('schoolFeedback.assessmentTemplates.index.searchPlaceholder')"
           class="w-full"
         />
         <Select v-model="majorFilterValue">
           <SelectTrigger class="w-full">
-            <SelectValue placeholder="Semua Jurusan" />
+            <SelectValue :placeholder="t('schoolFeedback.assessmentTemplates.index.allMajors')" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Semua Jurusan</SelectItem>
+            <SelectItem value="all">{{ t('schoolFeedback.assessmentTemplates.index.allMajors') }}</SelectItem>
             <SelectItem
               v-for="major in majorsData?.data?.data || []"
               :key="major.id"

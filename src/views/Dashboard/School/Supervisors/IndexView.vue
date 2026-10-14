@@ -2,6 +2,7 @@
 import { h, ref, computed, toRef, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -16,6 +17,7 @@ import { confirmDialog } from '@/lib/confirm';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Supervisor, SupervisorFilters } from '@/types/School/Supervisors/supervisor';
 
+const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
@@ -72,18 +74,18 @@ const handleEdit = (id: number) => {
 
 const handleDelete = async (id: number) => {
   const confirmed = await confirmDialog({
-    title: 'Hapus Pembimbing',
-    message: 'Apakah Anda yakin ingin menghapus akun guru pembimbing ini?'
+    title: t('schoolPeople.supervisors.index.deleteConfirm.title'),
+    message: t('schoolPeople.supervisors.index.deleteConfirm.message')
   });
   if (confirmed) {
     deleteSupervisor(id);
   }
 };
 
-const columns: ColumnDef<Supervisor>[] = [
+const columns = computed<ColumnDef<Supervisor>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolPeople.shared.no')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -91,12 +93,12 @@ const columns: ColumnDef<Supervisor>[] = [
   },
   {
     accessorKey: 'employee_number',
-    header: 'NIP',
+    header: t('schoolPeople.shared.nip'),
     cell: ({ row }) => h('span', { class: 'font-semibold text-slate-700' }, row.original.employee_number)
   },
   {
     id: 'full_name',
-    header: 'Nama Pembimbing',
+    header: t('schoolPeople.supervisors.index.columns.name'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.full_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.email || '-')
@@ -104,51 +106,51 @@ const columns: ColumnDef<Supervisor>[] = [
   },
   {
     id: 'phone',
-    header: 'Telepon',
+    header: t('schoolPeople.shared.phone'),
     cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.phone_number || '-')
   },
   {
     accessorKey: 'is_active',
-    header: 'Status Akun',
+    header: t('schoolPeople.supervisors.index.columns.accountStatus'),
     cell: ({ row }) => {
       const isActive = row.original.is_active;
-      return h(Badge, { variant: isActive ? 'default' : 'secondary' }, () => (isActive ? 'Aktif' : 'Nonaktif'));
+      return h(Badge, { variant: isActive ? 'default' : 'secondary' }, () => (isActive ? t('schoolPeople.shared.active') : t('schoolPeople.shared.inactive')));
     }
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolPeople.shared.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Edit',
+          title: t('schoolPeople.shared.edit'),
           onClick: () => handleEdit(row.original.id)
         }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
-          title: 'Hapus',
+          title: t('schoolPeople.shared.delete'),
           disabled: isDeleting.value,
           onClick: () => handleDelete(row.original.id)
         }, () => h(Trash2, { class: 'w-4 h-4' }))
       ]);
     }
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Guru Pembimbing"
-      subtitle="Kelola data guru pembimbing (supervisor) sekolah."
+      :title="t('schoolPeople.supervisors.index.title')"
+      :subtitle="t('schoolPeople.supervisors.index.subtitle')"
       :icon="UsersRound"
     >
       <template #action>
         <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.supervisors.create' })">
-          <Plus class="w-4 h-4 " /> Tambah Pembimbing
+          <Plus class="w-4 h-4 " /> {{ t('schoolPeople.supervisors.index.add') }}
         </Button>
       </template>
     </PageHeader>
@@ -156,9 +158,9 @@ const columns: ColumnDef<Supervisor>[] = [
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="flex flex-col sm:flex-row gap-4">
         <div class="flex-1 max-w-md">
-          <Input 
-            v-model="filters.search" 
-            placeholder="Cari nama atau NIP..." 
+          <Input
+            v-model="filters.search"
+            :placeholder="t('schoolPeople.supervisors.index.searchPlaceholder')"
             class="w-full"
           />
         </div>

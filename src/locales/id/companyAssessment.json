@@ -1,0 +1,258 @@
+{
+  "assessments": {
+    "index": {
+      "title": "Penilaian Siswa",
+      "subtitle": "Kelola penilaian siswa PKL oleh perusahaan berdasarkan template penilaian.",
+      "create": "Input Penilaian",
+      "searchPlaceholder": "Cari nama atau NIS siswa...",
+      "columns": {
+        "number": "No",
+        "student": "Siswa",
+        "template": "Template Penilaian",
+        "totalScore": "Nilai Akhir",
+        "submitted": "Dikirim",
+        "updated": "Diperbarui",
+        "actions": "Aksi"
+      },
+      "viewDetail": "Lihat Detail",
+      "editAssessment": "Edit Penilaian"
+    },
+    "detail": {
+      "title": "Detail Penilaian Siswa",
+      "subtitle": "Rincian nilai per komponen penilaian perusahaan.",
+      "nis": "NIS: {value}",
+      "template": "Template: {value}",
+      "submittedUpdated": "Dikirim: {submitted} | Diperbarui: {updated}",
+      "totalScore": "Nilai Akhir",
+      "editAssessment": "Edit Penilaian",
+      "weight": "Bobot: {weight}%",
+      "notes": "Catatan Keseluruhan"
+    },
+    "create": {
+      "title": "Input Penilaian Siswa",
+      "subtitle": "Berikan nilai siswa PKL sesuai template penilaian perusahaan.",
+      "searchStudent": "Cari Siswa",
+      "searchPlaceholder": "Cari nama atau NIS siswa...",
+      "placementLabel": "Pilih Siswa / Penempatan PKL",
+      "placementPlaceholder": "Pilih Siswa...",
+      "internal": "Internal",
+      "assessed": "(sudah dinilai)",
+      "templateLabel": "Template Penilaian",
+      "templatePlaceholder": "Pilih Template...",
+      "noTemplateAccess": "Anda tidak memiliki akses melihat template penilaian, sehingga komponen nilai tidak dapat dimuat.",
+      "loadingTemplate": "Memuat komponen template penilaian...",
+      "submit": "Submit Penilaian",
+      "overwriteTitle": "Timpa Penilaian",
+      "overwriteMessage": "Siswa ini sudah memiliki penilaian. Menyimpan akan menimpa nilai dan template penilaian sebelumnya. Lanjutkan?"
+    },
+    "update": {
+      "title": "Edit Penilaian Siswa",
+      "subtitle": "Perbarui nilai siswa PKL pada template penilaian yang sama.",
+      "studentInfo": "NIS: {nis} | Template: {template}",
+      "submit": "Simpan Perubahan"
+    },
+    "scoreFields": {
+      "weightRange": "Bobot: {weight}% | Rentang: 0-100",
+      "scoreLabel": "Skor (0-100)",
+      "totalPreview": "Pratinjau Nilai Akhir (terbobot)",
+      "notesLabel": "Catatan Keseluruhan (Opsional)",
+      "notesPlaceholder": "Berikan kesimpulan atau catatan akhir penilaian..."
+    },
+    "validation": {
+      "notesMax": "Catatan keseluruhan maksimal {max} karakter",
+      "placementRequired": "Penempatan wajib dipilih",
+      "templateRequired": "Template penilaian wajib dipilih",
+      "templateMissing": "Template penilaian wajib ada",
+      "scoreRequired": "Skor wajib diisi",
+      "scoreNumber": "Skor harus berupa angka",
+      "scoreMin": "Minimal 0",
+      "scoreMax": "Maksimal 100",
+      "scoresMin": "Minimal satu komponen nilai dibutuhkan"
+    }
+  },
+  "assessmentTemplates": {
+    "index": {
+      "title": "Template Penilaian Perusahaan",
+      "subtitle": "Kelola komponen dan bobot standar penilaian siswa PKL oleh perusahaan.",
+      "create": "Tambah Template",
+      "searchPlaceholder": "Cari nama template...",
+      "companyPlaceholder": "Perusahaan",
+      "allCompanies": "Semua Perusahaan",
+      "columns": {
+        "number": "No",
+        "name": "Nama Template",
+        "company": "Perusahaan",
+        "itemsCount": "Jumlah Komponen",
+        "totalWeight": "Total Bobot",
+        "created": "Dibuat",
+        "actions": "Aksi"
+      },
+      "itemsCount": "{count} Komponen",
+      "edit": "Edit",
+      "delete": "Hapus",
+      "deleteTitle": "Hapus Template",
+      "deleteMessage": "Hapus template penilaian {name}? Template yang sudah dipakai pada penilaian tidak dapat dihapus."
+    },
+    "create": {
+      "title": "Tambah Template Penilaian",
+      "subtitle": "Atur daftar komponen dan pembobotan untuk penilaian siswa PKL."
+    },
+    "edit": {
+      "title": "Edit Template Penilaian",
+      "subtitle": "Perbarui daftar komponen dan pembobotan untuk penilaian siswa PKL."
+    },
+    "form": {
+      "company": "Perusahaan",
+      "companyPlaceholder": "Pilih Perusahaan",
+      "companyIdPlaceholder": "ID perusahaan",
+      "name": "Nama Template",
+      "namePlaceholder": "Contoh: Template Penilaian Umum",
+      "itemsTitle": "Komponen Penilaian",
+      "itemsHint": "Tentukan komponen dan bobot (dalam %). Total bobot harus tepat 100%.",
+      "addItem": "Tambah Komponen",
+      "totalWeight": "Total Bobot",
+      "componentName": "Nama Komponen",
+      "componentPlaceholder": "Contoh: Kedisiplinan, Kemampuan Teknis...",
+      "weight": "Bobot (%)",
+      "saveChanges": "Simpan Perubahan",
+      "saveData": "Simpan Data"
+    },
+    "validation": {
+      "nameRequired": "Nama template wajib diisi",
+      "max100": "Maksimal 100 karakter",
+      "componentRequired": "Nama komponen wajib diisi",
+      "weightRequired": "Bobot wajib diisi",
+      "weightInt": "Bobot harus bilangan bulat",
+      "weightMin": "Minimal bobot 0",
+      "weightMax": "Maksimal bobot 100",
+      "companyRequired": "Perusahaan wajib dipilih",
+      "totalExact": "Total bobot harus tepat 100% (saat ini {total}%)",
+      "itemsMin": "Template harus memiliki minimal satu komponen"
+    }
+  },
+  "questionnaires": {
+    "index": {
+      "title": "Kuesioner Perusahaan",
+      "subtitle": "Kelola kuesioner dan pertanyaan yang akan diisi oleh siswa.",
+      "create": "Tambah Kuesioner",
+      "searchPlaceholder": "Cari judul kuesioner...",
+      "companyPlaceholder": "Perusahaan",
+      "allCompanies": "Semua Perusahaan",
+      "statusPlaceholder": "Status",
+      "allStatuses": "Semua Status",
+      "active": "Aktif",
+      "inactive": "Nonaktif",
+      "columns": {
+        "number": "No",
+        "title": "Judul Kuesioner",
+        "questions": "Pertanyaan",
+        "status": "Status",
+        "created": "Dibuat",
+        "actions": "Aksi"
+      },
+      "questionsCount": "{count} pertanyaan",
+      "edit": "Edit",
+      "delete": "Hapus",
+      "deleteTitle": "Hapus Kuesioner",
+      "deleteMessage": "Hapus kuesioner \"{title}\"? Kuesioner yang sudah memiliki jawaban tidak dapat dihapus."
+    },
+    "create": {
+      "title": "Tambah Kuesioner",
+      "subtitle": "Buat kuesioner perusahaan beserta daftar pertanyaannya.",
+      "submit": "Simpan Kuesioner"
+    },
+    "edit": {
+      "title": "Edit Kuesioner",
+      "subtitle": "Perbarui judul, status, dan pertanyaan kuesioner.",
+      "submit": "Simpan Perubahan"
+    },
+    "form": {
+      "info": "Informasi Kuesioner",
+      "company": "Perusahaan",
+      "companyPlaceholder": "Pilih Perusahaan",
+      "companyIdPlaceholder": "ID perusahaan",
+      "titleLabel": "Judul Kuesioner",
+      "titlePlaceholder": "Contoh: Kuesioner Kepuasan Siswa PKL",
+      "status": "Status",
+      "statusPlaceholder": "Pilih status",
+      "active": "Aktif",
+      "inactive": "Nonaktif",
+      "statusHint": "Hanya kuesioner aktif yang dapat diisi oleh siswa.",
+      "questionsTitle": "Daftar Pertanyaan (Opsional)",
+      "addQuestion": "Tambah Pertanyaan",
+      "noQuestions": "Belum ada pertanyaan. Pertanyaan dapat ditambahkan sekarang atau nanti.",
+      "questionNumber": "Pertanyaan {number}",
+      "removeQuestion": "Hapus pertanyaan",
+      "questionText": "Teks Pertanyaan",
+      "questionPlaceholder": "Tuliskan pertanyaan...",
+      "answerType": "Tipe Jawaban",
+      "requiredLabel": "Kewajiban",
+      "requiredPlaceholder": "Pilih kewajiban",
+      "requiredOption": "Wajib diisi",
+      "optionalOption": "Opsional",
+      "answerOptions": "Opsi Jawaban",
+      "optionsHint": "Minimal 2 opsi. Responden memilih salah satu.",
+      "scaleHint": "Responden menjawab dengan skala 1 (Sangat Kurang) sampai 5 (Sangat Baik).",
+      "essayHint": "Responden menuliskan jawaban dengan teks bebas."
+    },
+    "validation": {
+      "questionRequired": "Teks pertanyaan wajib diisi",
+      "typeRequired": "Tipe wajib dipilih",
+      "typeInvalid": "Tipe tidak valid",
+      "optionsMin": "Isi minimal 2 opsi jawaban",
+      "optionsUnique": "Opsi jawaban tidak boleh sama",
+      "titleRequired": "Judul wajib diisi",
+      "titleMax": "Judul maksimal 200 karakter",
+      "companyRequired": "Perusahaan wajib dipilih"
+    }
+  },
+  "feedbackResponses": {
+    "targetRole": {
+      "Student": "Siswa",
+      "Parent": "Orang Tua / Wali",
+      "SchoolSupervisor": "Guru Pembimbing",
+      "CompanySupervisor": "Pembimbing Industri"
+    },
+    "questionType": {
+      "Essay": "Esai",
+      "Options": "Pilihan",
+      "Scale": "Skala 1-5"
+    },
+    "scale": {
+      "1": "1 - Sangat Kurang",
+      "2": "2 - Kurang",
+      "3": "3 - Cukup",
+      "4": "4 - Baik",
+      "5": "5 - Sangat Baik"
+    },
+    "index": {
+      "title": "Isi Survei",
+      "subtitle": "Survei aktif yang perlu Anda isi sebagai Pembimbing Industri.",
+      "columns": {
+        "number": "No",
+        "title": "Judul Survei",
+        "target": "Target Responden",
+        "questions": "Pertanyaan",
+        "actions": "Aksi"
+      },
+      "questionsCount": "{count} pertanyaan",
+      "fill": "Isi Survei"
+    },
+    "fill": {
+      "defaultTitle": "Isi Survei",
+      "subtitle": "Pilih siswa PKL binaan Anda lalu isi pertanyaan evaluasi berikut.",
+      "studentLabel": "Siswa Binaan",
+      "studentPlaceholder": "Pilih Siswa",
+      "mainBranch": "Cabang Utama",
+      "loadingStudents": "Memuat daftar siswa...",
+      "studentHint": "Survei hanya dapat dikirim untuk siswa yang Anda bimbing; siswa lain akan ditolak oleh sistem.",
+      "submittedNotice": "Anda sudah mengisi survei ini untuk siswa yang dipilih. Jawaban ditampilkan hanya-baca.",
+      "answerPlaceholder": "Tuliskan masukan dan evaluasi Anda...",
+      "submit": "Kirim Survei"
+    },
+    "validation": {
+      "answerRequired": "Pertanyaan ini wajib diisi",
+      "studentRequired": "Siswa wajib dipilih"
+    }
+  }
+}

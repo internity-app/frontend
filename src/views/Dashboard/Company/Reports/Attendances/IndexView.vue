@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { h, ref, computed } from 'vue';
 import { useDebounce } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
@@ -13,6 +14,8 @@ import type {
   AttendanceReportSummary,
   CompanyAttendanceReportFilters,
 } from '@/types/Company/Reports/Attendances/attendanceReport';
+
+const { t } = useI18n();
 
 const pageIndex = ref(1);
 const perPage = ref(10);
@@ -51,32 +54,32 @@ const handlePerPageChange = (value: number) => {
 
 const getPlacementLabel = (row: AttendanceReport) => {
   switch (row.placement_type) {
-    case 'Entrepreneurship': return 'Wirausaha';
-    case 'School': return 'Sekolah';
+    case 'Entrepreneurship': return t('companyAdmin.reports.attendances.placement.Entrepreneurship');
+    case 'School': return t('companyAdmin.reports.attendances.placement.School');
     case 'Industry':
     default: return row.company_name || '-';
   }
 };
 
-const SUMMARY_BADGES: Array<{ key: keyof AttendanceReportSummary; label: string; variant: BadgeVariants['variant'] }> = [
-  { key: 'present', label: 'Hadir', variant: 'success' },
-  { key: 'late', label: 'Terlambat', variant: 'warning' },
-  { key: 'compensation', label: 'Kompensasi', variant: 'secondary' },
-  { key: 'sick', label: 'Sakit', variant: 'teal' },
-  { key: 'permission', label: 'Izin', variant: 'teal' },
-  { key: 'dispensation', label: 'Dispensasi', variant: 'outline' },
-  { key: 'alfa', label: 'Alfa', variant: 'destructive' },
-];
+const SUMMARY_BADGES = computed<Array<{ key: keyof AttendanceReportSummary; label: string; variant: BadgeVariants['variant'] }>>(() => [
+  { key: 'present', label: t('companyAdmin.reports.attendances.summary.present'), variant: 'success' },
+  { key: 'late', label: t('companyAdmin.reports.attendances.summary.late'), variant: 'warning' },
+  { key: 'compensation', label: t('companyAdmin.reports.attendances.summary.compensation'), variant: 'secondary' },
+  { key: 'sick', label: t('companyAdmin.reports.attendances.summary.sick'), variant: 'teal' },
+  { key: 'permission', label: t('companyAdmin.reports.attendances.summary.permission'), variant: 'teal' },
+  { key: 'dispensation', label: t('companyAdmin.reports.attendances.summary.dispensation'), variant: 'outline' },
+  { key: 'alfa', label: t('companyAdmin.reports.attendances.summary.alfa'), variant: 'destructive' },
+]);
 
-const columns: ColumnDef<AttendanceReport>[] = [
+const columns = computed<ColumnDef<AttendanceReport>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('companyAdmin.reports.columns.no')),
     cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
   },
   {
     id: 'student',
-    header: 'Siswa',
+    header: t('companyAdmin.reports.columns.student'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.student_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.nis || '-'),
@@ -84,7 +87,7 @@ const columns: ColumnDef<AttendanceReport>[] = [
   },
   {
     id: 'class',
-    header: 'Kelas & Jurusan',
+    header: t('companyAdmin.reports.columns.class'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'text-sm font-semibold text-navy-internity' }, row.original.class_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.major_name || '-'),
@@ -92,26 +95,26 @@ const columns: ColumnDef<AttendanceReport>[] = [
   },
   {
     id: 'placement',
-    header: 'Penempatan',
+    header: t('companyAdmin.reports.columns.placement'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, getPlacementLabel(row.original)),
   },
   {
     id: 'summary',
-    header: 'Rekap Kehadiran',
+    header: t('companyAdmin.reports.columns.summary'),
     cell: ({ row }) => h(
       'div',
       { class: 'flex flex-wrap gap-1' },
-      SUMMARY_BADGES.map((b) => h(Badge, { key: b.key, variant: b.variant }, () => `${b.label}: ${row.original.attendance_summary[b.key]}`))
+      SUMMARY_BADGES.value.map((b) => h(Badge, { key: b.key, variant: b.variant }, () => `${b.label}: ${row.original.attendance_summary[b.key]}`))
     ),
   },
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Rekap Absensi Siswa"
-      subtitle="Ringkasan kehadiran siswa PKL yang berada di perusahaan Anda."
+      :title="t('companyAdmin.reports.attendances.title')"
+      :subtitle="t('companyAdmin.reports.attendances.subtitle')"
       :icon="CalendarCheck"
     />
 
@@ -121,7 +124,7 @@ const columns: ColumnDef<AttendanceReport>[] = [
       v-model:period-id="periodId"
       v-model:start-date="startDate"
       v-model:end-date="endDate"
-      search-placeholder="Cari nama siswa, NIS, perusahaan, atau cabang..."
+      :search-placeholder="t('companyAdmin.reports.attendances.searchPlaceholder')"
       @change="resetPage"
     />
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import MapPicker from '@/components/ui/MapPicker.vue';
@@ -11,15 +12,18 @@ import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
 import { LOCATION_BADGE, formatAttendanceDate, formatAttendanceTime, mapsUrl } from './_components/attendanceHelpers';
 import { CalendarCheck, CircleAlert, CircleCheck, ExternalLink, Loader2, LogIn, LogOut, ShieldCheck, TriangleAlert } from 'lucide-vue-next';
 import {
-  ATTENDANCE_LOCATION_LABELS,
-  ATTENDANCE_STATUS_LABELS,
   ATTENDANCE_STATUS_VARIANTS,
-  ATTENDANCE_VERIFICATION_LABELS,
   ATTENDANCE_VERIFICATION_VARIANTS,
 } from '@/types/Student/Attendances/attendance';
 import type { MapPoint } from '@/types/map';
 
+const { t, te } = useI18n();
 const route = useRoute();
+
+const labelOf = (section: string, value: string): string => {
+  const key = `studentAttendance.attendances.${section}.${value}`;
+  return te(key) ? t(key) : value;
+};
 const authStore = useAuthStore();
 const canValidate = computed(() => authStore.hasPermission('validate-attendances:approve'));
 
@@ -34,8 +38,8 @@ const attendancePoints = computed<MapPoint[]>(() => {
   if (!item) return [];
 
   const candidates: Array<{ label: string; latitude: string | number | null; longitude: string | number | null }> = [
-    { label: 'Absen masuk', latitude: item.check_in_latitude, longitude: item.check_in_longitude },
-    { label: 'Absen pulang', latitude: item.check_out_latitude, longitude: item.check_out_longitude },
+    { label: t('studentAttendance.attendances.detail.pointCheckIn'), latitude: item.check_in_latitude, longitude: item.check_in_longitude },
+    { label: t('studentAttendance.attendances.detail.pointCheckOut'), latitude: item.check_out_latitude, longitude: item.check_out_longitude },
   ];
 
   return candidates.flatMap((candidate) => {
@@ -50,15 +54,15 @@ const attendancePoints = computed<MapPoint[]>(() => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Detail Absensi"
-      :subtitle="attendance ? `${attendance.internship_placement?.student?.full_name || 'Siswa'} · ${formatAttendanceDate(attendance.attendance_date ?? attendance.created_at)}` : 'Memuat data absensi...'"
+      :title="t('studentAttendance.attendances.detail.title')"
+      :subtitle="attendance ? `${attendance.internship_placement?.student?.full_name || t('studentAttendance.attendances.studentFallback')} · ${formatAttendanceDate(attendance.attendance_date ?? attendance.created_at)}` : t('studentAttendance.attendances.detail.loading')"
       backUrl="/dashboard/student/attendances"
       :icon="CalendarCheck"
     >
       <template #action>
         <Button v-if="canValidate && attendance && attendance.verification_status !== 'Approved'" variant="navy" @click="showVerifyDialog = true">
           <ShieldCheck class="w-4 h-4" />
-          Validasi
+          {{ t('studentAttendance.attendances.detail.validate') }}
         </Button>
       </template>
     </SubpageHeader>
@@ -70,10 +74,10 @@ const attendancePoints = computed<MapPoint[]>(() => {
     <div v-else-if="attendance" class="bg-white rounded-md border shadow-sm p-6 space-y-4 text-sm">
       <div class="flex flex-wrap gap-2">
         <Badge v-if="attendance.attendance_status" :variant="ATTENDANCE_STATUS_VARIANTS[attendance.attendance_status]">
-          {{ ATTENDANCE_STATUS_LABELS[attendance.attendance_status] }}
+          {{ labelOf('status', attendance.attendance_status) }}
         </Badge>
         <Badge v-if="attendance.verification_status" :variant="ATTENDANCE_VERIFICATION_VARIANTS[attendance.verification_status]">
-          {{ ATTENDANCE_VERIFICATION_LABELS[attendance.verification_status] }}
+          {{ labelOf('verification', attendance.verification_status) }}
         </Badge>
         <Badge
           v-if="attendance.attendance_location && LOCATION_BADGE[attendance.attendance_location]"
@@ -81,26 +85,26 @@ const attendancePoints = computed<MapPoint[]>(() => {
           class="gap-1.5 px-2.5 py-1"
         >
           <component :is="LOCATION_BADGE[attendance.attendance_location].icon" class="w-3.5 h-3.5" />
-          {{ ATTENDANCE_LOCATION_LABELS[attendance.attendance_location] }}
+          {{ labelOf('location', attendance.attendance_location) }}
         </Badge>
         <Badge v-if="attendance.geofence_id" :variant="attendance.is_inside_geofence ? 'success' : 'warning'" class="gap-1.5 px-2.5 py-1">
           <component :is="attendance.is_inside_geofence ? CircleCheck : CircleAlert" class="w-3.5 h-3.5" />
-          {{ attendance.is_inside_geofence ? 'Dalam radius' : 'Luar radius' }}{{ attendance.distance_meter !== null ? ` (${attendance.distance_meter} m)` : '' }}
+          {{ attendance.is_inside_geofence ? t('studentAttendance.attendances.insideRadius') : t('studentAttendance.attendances.outsideRadius') }}{{ attendance.distance_meter !== null ? ` (${attendance.distance_meter} m)` : '' }}
         </Badge>
-        <Badge v-if="attendance.is_overtime" variant="teal">Lembur</Badge>
+        <Badge v-if="attendance.is_overtime" variant="teal">{{ t('studentAttendance.attendances.overtime') }}</Badge>
         <Badge v-if="attendance.is_mock_location" variant="destructive">
-          <TriangleAlert class="w-3 h-3" /> Indikasi Fake GPS
+          <TriangleAlert class="w-3 h-3" /> {{ t('studentAttendance.attendances.detail.fakeGpsIndication') }}
         </Badge>
       </div>
 
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
-          <p class="text-xs text-slate-500">Siswa</p>
+          <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.detail.student') }}</p>
           <p class="font-bold text-navy-internity">{{ attendance.internship_placement?.student?.full_name || '-' }}</p>
           <p class="text-xs text-slate-500">{{ attendance.internship_placement?.student?.student_number || '-' }}</p>
         </div>
         <div>
-          <p class="text-xs text-slate-500">Penempatan</p>
+          <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.detail.placement') }}</p>
           <p class="font-semibold text-slate-700">{{ attendance.internship_placement?.company?.name || '-' }}</p>
         </div>
       </div>
@@ -108,12 +112,12 @@ const attendancePoints = computed<MapPoint[]>(() => {
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div class="space-y-2 rounded-xl border border-slate-200 p-3">
           <p class="flex items-center gap-2 font-bold text-navy-internity">
-            <LogIn class="w-4 h-4 text-teal-internity" /> Masuk {{ formatAttendanceTime(attendance.check_in_at) }}
+            <LogIn class="w-4 h-4 text-teal-internity" /> {{ t('studentAttendance.attendances.detail.checkInLabel', { time: formatAttendanceTime(attendance.check_in_at) }) }}
           </p>
           <a v-if="attendance.check_in_file" :href="attendance.check_in_file.file_path" target="_blank" rel="noopener noreferrer">
-            <img :src="attendance.check_in_file.file_path" alt="Foto check-in" class="h-64 w-full rounded-lg bg-slate-100 object-cover" />
+            <img :src="attendance.check_in_file.file_path" :alt="t('studentAttendance.attendances.detail.checkInPhoto')" class="h-64 w-full rounded-lg bg-slate-100 object-cover" />
           </a>
-          <p v-else class="text-xs text-slate-400">Tanpa foto</p>
+          <p v-else class="text-xs text-slate-400">{{ t('studentAttendance.attendances.detail.noPhoto') }}</p>
           <a
             v-if="mapsUrl(attendance.check_in_latitude, attendance.check_in_longitude)"
             :href="mapsUrl(attendance.check_in_latitude, attendance.check_in_longitude) ?? undefined"
@@ -121,19 +125,19 @@ const attendancePoints = computed<MapPoint[]>(() => {
             rel="noopener noreferrer"
             class="inline-flex items-center gap-1 text-xs text-teal-internity hover:underline"
           >
-            <ExternalLink class="w-3.5 h-3.5" /> Lihat lokasi di peta
+            <ExternalLink class="w-3.5 h-3.5" /> {{ t('studentAttendance.attendances.detail.viewOnMap') }}
           </a>
           <p v-if="attendance.check_in_notes" class="rounded-lg bg-slate-50 p-2 text-xs text-slate-600">"{{ attendance.check_in_notes }}"</p>
         </div>
 
         <div class="space-y-2 rounded-xl border border-slate-200 p-3">
           <p class="flex items-center gap-2 font-bold text-navy-internity">
-            <LogOut class="w-4 h-4 text-amber-600" /> Pulang {{ attendance.check_out_at ? formatAttendanceTime(attendance.check_out_at) : '(belum)' }}
+            <LogOut class="w-4 h-4 text-amber-600" /> {{ t('studentAttendance.attendances.detail.checkOutLabel', { time: attendance.check_out_at ? formatAttendanceTime(attendance.check_out_at) : t('studentAttendance.attendances.detail.notYet') }) }}
           </p>
           <a v-if="attendance.check_out_file" :href="attendance.check_out_file.file_path" target="_blank" rel="noopener noreferrer">
-            <img :src="attendance.check_out_file.file_path" alt="Foto check-out" class="h-64 w-full rounded-lg bg-slate-100 object-cover" />
+            <img :src="attendance.check_out_file.file_path" :alt="t('studentAttendance.attendances.detail.checkOutPhoto')" class="h-64 w-full rounded-lg bg-slate-100 object-cover" />
           </a>
-          <p v-else class="text-xs text-slate-400">Tanpa foto</p>
+          <p v-else class="text-xs text-slate-400">{{ t('studentAttendance.attendances.detail.noPhoto') }}</p>
           <a
             v-if="mapsUrl(attendance.check_out_latitude, attendance.check_out_longitude)"
             :href="mapsUrl(attendance.check_out_latitude, attendance.check_out_longitude) ?? undefined"
@@ -141,19 +145,19 @@ const attendancePoints = computed<MapPoint[]>(() => {
             rel="noopener noreferrer"
             class="inline-flex items-center gap-1 text-xs text-teal-internity hover:underline"
           >
-            <ExternalLink class="w-3.5 h-3.5" /> Lihat lokasi di peta
+            <ExternalLink class="w-3.5 h-3.5" /> {{ t('studentAttendance.attendances.detail.viewOnMap') }}
           </a>
           <p v-if="attendance.check_out_notes" class="rounded-lg bg-slate-50 p-2 text-xs text-slate-600">"{{ attendance.check_out_notes }}"</p>
         </div>
       </div>
 
       <div v-if="attendancePoints.length > 0" class="space-y-2">
-        <p class="text-xs text-slate-500">Lokasi Absensi</p>
+        <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.detail.mapLocation') }}</p>
         <MapPicker :points="attendancePoints" readonly />
       </div>
 
       <div v-if="attendance.notes">
-        <p class="text-xs text-slate-500">Catatan Pembimbing</p>
+        <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.detail.supervisorNotes') }}</p>
         <p class="whitespace-pre-line text-slate-700">{{ attendance.notes }}</p>
       </div>
     </div>

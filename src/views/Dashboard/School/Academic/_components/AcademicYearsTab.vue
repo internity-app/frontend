@@ -2,6 +2,7 @@
 import { confirmDialog } from '@/lib/confirm';
 import { h, ref, computed, toRef, watch, watchEffect } from 'vue';
 import { useDebounce } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
@@ -25,6 +26,7 @@ import {
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { AcademicYear, CreateAcademicYearPayload } from '@/types/School/Academic/academic';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const pageIndex = ref(1);
 
@@ -58,12 +60,12 @@ const { mutate: deleteYear } = useDeleteAcademicYearMutation();
 const isModalOpen = ref(false);
 const editingId = ref<number | null>(null);
 
-const schema = toTypedSchema(
+const schema = computed(() => toTypedSchema(
   z.object({
-    name: z.string().trim().min(1, 'Nama tahun ajaran wajib diisi').max(100, 'Nama tahun ajaran maksimal 100 karakter'),
+    name: z.string().trim().min(1, t('schoolAcademic.academic.years.validation.nameRequired')).max(100, t('schoolAcademic.academic.years.validation.nameMax')),
     is_active: z.boolean().optional(),
   })
-);
+));
 
 const { handleSubmit: submitForm, errors, resetForm, values, setFieldValue } = useForm({
   validationSchema: schema,
@@ -109,15 +111,15 @@ const handleSubmit = submitForm((formValues) => {
 });
 
 const handleDelete = async (id: number) => {
-  if (await confirmDialog({ title: 'Konfirmasi', message: 'Yakin ingin menghapus tahun ajaran ini?' })) {
+  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('schoolAcademic.academic.years.confirmDelete') })) {
     deleteYear(id);
   }
 };
 
-const columns: ColumnDef<AcademicYear>[] = [
+const columns = computed<ColumnDef<AcademicYear>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolAcademic.academic.years.columns.no')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * 10 + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -125,37 +127,37 @@ const columns: ColumnDef<AcademicYear>[] = [
   },
   {
     accessorKey: 'name',
-    header: 'Nama Tahun Ajaran',
+    header: t('schoolAcademic.academic.years.columns.name'),
     cell: ({ row }) => h('span', { class: 'font-medium text-slate-800' }, row.original.name)
   },
   {
     accessorKey: 'is_active',
-    header: 'Status',
+    header: t('schoolAcademic.academic.years.columns.status'),
     cell: ({ row }) => h(Badge, {
       variant: row.original.is_active ? 'success' : 'secondary'
-    }, () => row.original.is_active ? 'Aktif' : 'Tidak Aktif')
+    }, () => row.original.is_active ? t('schoolAcademic.academic.years.status.active') : t('schoolAcademic.academic.years.status.inactive'))
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolAcademic.academic.years.columns.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex items-center gap-2' }, [
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Edit Tahun Ajaran',
+          title: t('schoolAcademic.academic.years.editTitle'),
           onClick: () => openEdit(row.original)
         }, () => h(Edit, { class: 'w-4 h-4' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
-          title: 'Hapus Tahun Ajaran',
+          title: t('schoolAcademic.academic.years.deleteTitle'),
           onClick: () => handleDelete(row.original.id)
         }, () => h(Trash, { class: 'w-4 h-4' }))
       ]);
     }
   }
-];
+]);
 
 const handlePageChange = (newPage: number) => {
   filters.value.page = newPage;
@@ -166,16 +168,16 @@ const handlePageChange = (newPage: number) => {
 <template>
   <div class="space-y-4">
     <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
-      <h3 class="text-base font-bold text-navy-internity">Tahun Ajaran</h3>
+      <h3 class="text-base font-bold text-navy-internity">{{ t('schoolAcademic.academic.years.heading') }}</h3>
       <Button v-if="canCreate" variant="navy" @click="openCreate">
         <Plus class="w-4 h-4" />
-        Tambah Tahun Ajaran
+        {{ t('schoolAcademic.academic.years.add') }}
       </Button>
     </div>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="flex-1">
-        <Input v-model="filters.search" placeholder="Cari tahun ajaran..." class="w-full" />
+        <Input v-model="filters.search" :placeholder="t('schoolAcademic.academic.years.searchPlaceholder')" class="w-full" />
       </div>
     </FilterContainer>
 
@@ -195,17 +197,17 @@ const handlePageChange = (newPage: number) => {
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{{ editingId ? 'Edit Tahun Ajaran' : 'Tambah Tahun Ajaran' }}</DialogTitle>
+          <DialogTitle>{{ editingId ? t('schoolAcademic.academic.years.editTitle') : t('schoolAcademic.academic.years.add') }}</DialogTitle>
           <DialogDescription>
-            {{ editingId ? 'Perbarui data tahun ajaran.' : 'Masukkan nama tahun ajaran baru.' }}
+            {{ editingId ? t('schoolAcademic.academic.years.dialog.editDesc') : t('schoolAcademic.academic.years.dialog.addDesc') }}
           </DialogDescription>
         </DialogHeader>
 
         <div v-if="isLoadingDetail" class="flex justify-center py-8"><Loader2 class="w-6 h-6 animate-spin text-teal-600" /></div>
         <form v-else @submit.prevent="handleSubmit" class="space-y-4">
           <div class="space-y-2">
-            <Label for="ay-name">Nama Tahun Ajaran <span class="text-red-500">*</span></Label>
-            <Input id="ay-name" :model-value="values.name" @update:model-value="(val) => setFieldValue('name', String(val ?? ''))" placeholder="Contoh: 2025/2026" />
+            <Label for="ay-name">{{ t('schoolAcademic.academic.years.form.name') }} <span class="text-red-500">*</span></Label>
+            <Input id="ay-name" :model-value="values.name" @update:model-value="(val) => setFieldValue('name', String(val ?? ''))" :placeholder="t('schoolAcademic.academic.years.form.namePlaceholder')" />
             <p v-if="errors.name" class="text-xs text-red-500">{{ errors.name }}</p>
           </div>
 
@@ -217,14 +219,14 @@ const handlePageChange = (newPage: number) => {
               @change="(e) => setFieldValue('is_active', (e.target as HTMLInputElement).checked)"
               class="h-4 w-4 rounded border-slate-300 text-teal-internity focus:ring-teal-internity"
             />
-            <Label for="ay-active" class="cursor-pointer">Tandai sebagai aktif (Opsional)</Label>
+            <Label for="ay-active" class="cursor-pointer">{{ t('schoolAcademic.academic.years.form.activeLabel') }}</Label>
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" @click="isModalOpen = false">Batal</Button>
+            <Button type="button" variant="outline" @click="isModalOpen = false">{{ t('common.actions.cancel') }}</Button>
             <Button type="submit" variant="navy" :disabled="isCreating || isUpdating">
               <Loader2 v-if="isCreating || isUpdating" class="w-4 h-4 animate-spin" />
-              {{ editingId ? 'Simpan' : 'Tambah' }}
+              {{ editingId ? t('common.actions.save') : t('schoolAcademic.academic.years.submitAdd') }}
             </Button>
           </DialogFooter>
         </form>

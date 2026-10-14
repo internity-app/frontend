@@ -2,12 +2,6 @@ import type { Placement } from '@/types/School/Placements/placement';
 
 export type WeeklyApprovalStatus = 'Pending' | 'Approved' | 'Rejected';
 
-export const WEEKLY_APPROVAL_STATUS_LABELS: Record<WeeklyApprovalStatus, string> = {
-  Pending: 'Menunggu',
-  Approved: 'Disetujui',
-  Rejected: 'Ditolak',
-};
-
 export interface WeeklyApprovalSignature {
   id: number;
   file_path: string;

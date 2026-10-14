@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useQueryClient } from '@tanstack/vue-query';
 import { useDebounce } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
 import { ArrowLeft, CheckSquare, Info, Loader2, MessageSquareDashed, Search, Trash2, X } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/auth';
 import { useChatStore } from '@/stores/chat';
@@ -36,6 +37,7 @@ const MAX_BATCH_DELETE = 100;
 const NEAR_BOTTOM_PX = 120;
 const LOAD_OLDER_THRESHOLD_PX = 80;
 
+const { t } = useI18n();
 const queryClient = useQueryClient();
 const authStore = useAuthStore();
 const chatStore = useChatStore();
@@ -60,9 +62,9 @@ const counterpart = computed(() => room.value?.members.find((member) => member.i
 
 const subtitle = computed(() => {
   if (!room.value) return '';
-  if (isGroup.value) return `${room.value.members_count} anggota`;
+  if (isGroup.value) return t('chats.window.membersCount', { count: room.value.members_count });
   if (!counterpart.value) return '';
-  return counterpart.value.is_online ? 'Online' : formatChatLastSeen(counterpart.value.last_seen);
+  return counterpart.value.is_online ? t('chats.window.online') : formatChatLastSeen(counterpart.value.last_seen);
 });
 
 const isSelecting = ref(false);
@@ -89,8 +91,8 @@ const toggleSelect = (message: ChatMessage) => {
 const handleDeleteSelected = async () => {
   if (selectedIds.value.length === 0) return;
   const confirmed = await confirmDialog({
-    title: 'Hapus Pesan',
-    message: `${selectedIds.value.length} pesan akan dihapus untuk semua anggota percakapan.`,
+    title: t('chats.window.deleteTitle'),
+    message: t('chats.window.deleteMany', { count: selectedIds.value.length }),
   });
   if (confirmed) deleteMessages({ roomId: props.roomId, messageIds: selectedIds.value }, { onSuccess: exitSelection });
 };
@@ -202,7 +204,7 @@ const handleSaveEdit = (messageId: number, message: string) => {
 };
 
 const handleDelete = async (message: ChatMessage) => {
-  const confirmed = await confirmDialog({ title: 'Hapus Pesan', message: 'Pesan ini akan dihapus untuk semua anggota percakapan.' });
+  const confirmed = await confirmDialog({ title: t('chats.window.deleteTitle'), message: t('chats.window.deleteOne') });
   if (confirmed) deleteMessages({ roomId: props.roomId, messageIds: [message.id] });
 };
 
@@ -244,27 +246,27 @@ const closeSearch = () => {
         <Loader2 class="w-5 h-5 animate-spin text-teal-internity" />
       </div>
 
-      <button type="button" title="Pilih pesan" class="rounded-full p-2 text-slate-500 hover:bg-slate-100" @click="startSelection">
+      <button type="button" :title="t('chats.window.selectMessages')" class="rounded-full p-2 text-slate-500 hover:bg-slate-100" @click="startSelection">
         <CheckSquare class="w-5 h-5" />
       </button>
-      <button type="button" title="Cari pesan" class="rounded-full p-2 text-slate-500 hover:bg-slate-100" @click="isSearchOpen = !isSearchOpen">
+      <button type="button" :title="t('chats.window.searchMessages')" class="rounded-full p-2 text-slate-500 hover:bg-slate-100" @click="isSearchOpen = !isSearchOpen">
         <Search class="w-5 h-5" />
       </button>
-      <button type="button" title="Info percakapan" class="rounded-full p-2 text-slate-500 hover:bg-slate-100" @click="emit('open-info')">
+      <button type="button" :title="t('chats.window.roomInfo')" class="rounded-full p-2 text-slate-500 hover:bg-slate-100" @click="emit('open-info')">
         <Info class="w-5 h-5" />
       </button>
     </header>
 
     <div v-if="isSearchOpen" class="border-b border-slate-200 bg-white p-3">
       <div class="flex items-center gap-2">
-        <Input v-model="searchInput" :placeholder="`Cari pesan (minimal ${CHAT_MIN_SEARCH_LENGTH} karakter)`" class="flex-1" />
+        <Input v-model="searchInput" :placeholder="t('chats.window.searchPlaceholder', { min: CHAT_MIN_SEARCH_LENGTH })" class="flex-1" />
         <button type="button" class="rounded-full p-2 text-slate-400 hover:bg-slate-100" @click="closeSearch">
           <X class="w-4 h-4" />
         </button>
       </div>
       <div v-if="isSearchEnabled" class="mt-2 max-h-48 space-y-1 overflow-y-auto">
-        <p v-if="isSearching" class="py-2 text-center text-xs text-slate-500">Mencari...</p>
-        <p v-else-if="searchResults.length === 0" class="py-2 text-center text-xs text-slate-500">Tidak ada pesan yang cocok.</p>
+        <p v-if="isSearching" class="py-2 text-center text-xs text-slate-500">{{ t('chats.window.searching') }}</p>
+        <p v-else-if="searchResults.length === 0" class="py-2 text-center text-xs text-slate-500">{{ t('chats.window.noSearchResults') }}</p>
         <div v-for="result in searchResults" :key="result.id" class="rounded-lg bg-slate-50 px-3 py-2 text-xs">
           <p class="font-semibold text-slate-700">{{ result.sender?.full_name }} · {{ formatChatDayLabel(result.created_at) }}</p>
           <p class="line-clamp-2 text-slate-600">{{ getMessagePreview(result) }}</p>
@@ -284,7 +286,7 @@ const closeSearch = () => {
 
         <div v-if="messages.length === 0" class="flex h-full flex-col items-center justify-center gap-2 text-slate-400">
           <MessageSquareDashed class="w-10 h-10" />
-          <p class="text-sm">Belum ada pesan. Mulai percakapan sekarang.</p>
+          <p class="text-sm">{{ t('chats.window.empty') }}</p>
         </div>
 
         <template v-for="group in messageGroups" :key="group.label">
@@ -312,18 +314,18 @@ const closeSearch = () => {
 
     <div v-if="isSelecting" class="flex items-center justify-between gap-3 border-t border-slate-200 bg-white px-3 py-3">
       <p class="text-sm text-slate-600">
-        {{ selectedIds.length }} dipilih
-        <span v-if="selectedIds.length === 0" class="text-xs text-slate-400">· ketuk pesan Anda untuk memilih</span>
+        {{ t('chats.window.selectedCount', { count: selectedIds.length }) }}
+        <span v-if="selectedIds.length === 0" class="text-xs text-slate-400">{{ t('chats.window.selectHint') }}</span>
       </p>
       <div class="flex items-center gap-2">
-        <Button type="button" variant="outline" @click="exitSelection">Batal</Button>
+        <Button type="button" variant="outline" @click="exitSelection">{{ t('common.actions.cancel') }}</Button>
         <Button type="button" variant="destructive" :disabled="selectedIds.length === 0 || isDeleting" @click="handleDeleteSelected">
-          <Trash2 class="w-4 h-4" /> Hapus
+          <Trash2 class="w-4 h-4" /> {{ t('common.actions.delete') }}
         </Button>
       </div>
     </div>
     <div v-else-if="isLeft" class="border-t border-slate-200 bg-white p-4 text-center text-sm text-slate-500">
-      Anda sudah tidak menjadi anggota percakapan ini.
+      {{ t('chats.window.left') }}
     </div>
     <ChatComposer
       v-else

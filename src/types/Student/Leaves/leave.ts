@@ -14,17 +14,6 @@ export const LEAVE_TYPE_OPTIONS: LeaveType[] = [
   'Sick', 'Permission', 'Emergency', 'HalfDay', 'LateArrival', 'EarlyLeave', 'Compensation', 'Dispensation',
 ];
 
-export const LEAVE_TYPE_LABELS: Record<LeaveType, string> = {
-  Sick: 'Sakit',
-  Permission: 'Izin',
-  Emergency: 'Keperluan Mendesak',
-  HalfDay: 'Setengah Hari',
-  LateArrival: 'Datang Terlambat',
-  EarlyLeave: 'Pulang Lebih Awal',
-  Compensation: 'Kompensasi',
-  Dispensation: 'Dispensasi',
-};
-
 /**
  * Tipe berikut hanya berlaku pada satu hari (end_date harus sama dengan start_date).
  */
@@ -34,12 +23,6 @@ export const TIMED_LEAVE_TYPES: LeaveType[] = ['LateArrival', 'EarlyLeave'];
 export type LeaveApprovalStatus = 'Pending' | 'Approved' | 'Rejected';
 
 export const LEAVE_APPROVAL_STATUS_OPTIONS: LeaveApprovalStatus[] = ['Pending', 'Approved', 'Rejected'];
-
-export const LEAVE_APPROVAL_STATUS_LABELS: Record<LeaveApprovalStatus, string> = {
-  Pending: 'Menunggu',
-  Approved: 'Disetujui',
-  Rejected: 'Ditolak',
-};
 
 export interface LeaveAttachment {
   id: number;

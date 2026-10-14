@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -9,14 +11,16 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/comp
 import { Save } from 'lucide-vue-next';
 import type { ChangePasswordPayload } from '@/types/Authentication/Auth';
 
-const formSchema = toTypedSchema(z.object({
-  current_password: z.string({ required_error: 'Kata sandi saat ini wajib diisi' }).min(1, 'Kata sandi saat ini wajib diisi'),
-  password: z.string({ required_error: 'Kata sandi baru wajib diisi' }).min(8, 'Kata sandi minimal 8 karakter'),
-  password_confirmation: z.string({ required_error: 'Konfirmasi kata sandi wajib diisi' }).min(1, 'Konfirmasi kata sandi wajib diisi'),
+const { t } = useI18n();
+
+const formSchema = computed(() => toTypedSchema(z.object({
+  current_password: z.string({ required_error: t('settings.password.validation.currentRequired') }).min(1, t('settings.password.validation.currentRequired')),
+  password: z.string({ required_error: t('settings.password.validation.newRequired') }).min(8, t('settings.password.validation.newMin')),
+  password_confirmation: z.string({ required_error: t('settings.password.validation.confirmRequired') }).min(1, t('settings.password.validation.confirmRequired')),
 }).refine((data) => data.password === data.password_confirmation, {
-  message: 'Konfirmasi kata sandi tidak cocok',
+  message: t('settings.password.validation.mismatch'),
   path: ['password_confirmation'],
-}));
+})));
 
 const form = useForm({
   validationSchema: formSchema,
@@ -39,9 +43,9 @@ const onSubmit = form.handleSubmit((values) => {
   <form @submit="onSubmit" class="space-y-4">
     <FormField v-slot="{ componentField }" name="current_password">
       <FormItem class="space-y-2">
-        <FormLabel>Kata Sandi Saat Ini</FormLabel>
+        <FormLabel>{{ t('settings.password.current') }}</FormLabel>
         <FormControl>
-          <PasswordInput v-bind="componentField" placeholder="Masukkan kata sandi lama Anda" />
+          <PasswordInput v-bind="componentField" :placeholder="t('settings.password.currentPlaceholder')" />
         </FormControl>
         <FormMessage />
       </FormItem>
@@ -50,9 +54,9 @@ const onSubmit = form.handleSubmit((values) => {
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <FormField v-slot="{ componentField }" name="password">
         <FormItem class="space-y-2">
-          <FormLabel>Kata Sandi Baru</FormLabel>
+          <FormLabel>{{ t('settings.password.new') }}</FormLabel>
           <FormControl>
-            <PasswordInput v-bind="componentField" placeholder="Minimal 8 karakter" />
+            <PasswordInput v-bind="componentField" :placeholder="t('settings.password.newPlaceholder')" />
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -60,9 +64,9 @@ const onSubmit = form.handleSubmit((values) => {
 
       <FormField v-slot="{ componentField }" name="password_confirmation">
         <FormItem class="space-y-2">
-          <FormLabel>Konfirmasi Kata Sandi Baru</FormLabel>
+          <FormLabel>{{ t('settings.password.confirm') }}</FormLabel>
           <FormControl>
-            <PasswordInput v-bind="componentField" placeholder="Ulangi kata sandi baru" />
+            <PasswordInput v-bind="componentField" :placeholder="t('settings.password.confirmPlaceholder')" />
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -72,7 +76,7 @@ const onSubmit = form.handleSubmit((values) => {
     <div class="flex justify-end pt-3 border-t border-slate-200">
       <Button type="submit" variant="default" :disabled="isPending" class="flex items-center gap-1.5 cursor-pointer bg-teal-600 hover:bg-teal-700">
         <Save :size="14" />
-        Perbarui Kata Sandi
+        {{ t('settings.password.submit') }}
       </Button>
     </div>
   </form>

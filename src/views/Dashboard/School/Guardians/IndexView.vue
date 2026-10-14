@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { h, ref, computed, toRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -16,6 +17,7 @@ import { UserCheck, Plus, Edit, Eye, Trash2, Link2 } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Guardian, GuardianFilters } from '@/types/School/Guardians/guardian';
 
+const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
@@ -72,16 +74,18 @@ const handleEdit = (id: number) => {
 
 const handleDelete = async (guardian: Guardian) => {
   const confirmed = await confirmDialog({
-    title: 'Hapus Wali Murid',
-    message: `Hapus ${guardian.full_name ?? 'wali ini'}? Wali yang masih terhubung ke siswa tidak dapat dihapus.`
+    title: t('schoolPeople.guardians.index.deleteConfirm.title'),
+    message: t('schoolPeople.guardians.index.deleteConfirm.message', {
+      name: guardian.full_name ?? t('schoolPeople.guardians.index.deleteConfirm.fallbackName')
+    })
   });
   if (confirmed) deleteGuardian(guardian.id);
 };
 
-const columns: ColumnDef<Guardian>[] = [
+const columns = computed<ColumnDef<Guardian>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolPeople.shared.no')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -89,7 +93,7 @@ const columns: ColumnDef<Guardian>[] = [
   },
   {
     id: 'full_name',
-    header: 'Nama Wali',
+    header: t('schoolPeople.guardians.index.columns.name'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.full_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.email || '-')
@@ -97,65 +101,65 @@ const columns: ColumnDef<Guardian>[] = [
   },
   {
     accessorKey: 'relationship',
-    header: 'Hubungan',
-    cell: ({ row }) => h(Badge, { variant: 'outline' }, () => row.original.relationship || 'Wali')
+    header: t('schoolPeople.shared.relationship'),
+    cell: ({ row }) => h(Badge, { variant: 'outline' }, () => row.original.relationship || t('schoolPeople.guardians.index.defaultRelationship'))
   },
   {
     id: 'phone',
-    header: 'Telepon',
+    header: t('schoolPeople.shared.phone'),
     cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.phone_number || '-')
   },
   {
     id: 'students',
-    header: 'Siswa Terikat',
+    header: t('schoolPeople.guardians.index.columns.students'),
     cell: ({ row }) => {
       const count = row.original.students_count || 0;
-      return h('span', { class: 'text-sm font-semibold text-teal-700' }, `${count} Siswa`);
+      return h('span', { class: 'text-sm font-semibold text-teal-700' }, t('schoolPeople.guardians.index.studentsCount', { count }));
     }
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolPeople.shared.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
         h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Detail',
+          title: t('schoolPeople.shared.detail'),
           onClick: () => router.push({ name: 'school.guardians.detail', params: { id: row.original.id } })
         }, () => h(Eye, { class: 'w-4 h-4' })),
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Edit',
+          title: t('schoolPeople.shared.edit'),
           onClick: () => handleEdit(row.original.id)
         }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
-          title: 'Hapus',
+          title: t('schoolPeople.shared.delete'),
           disabled: isDeleting.value,
           onClick: () => handleDelete(row.original)
         }, () => h(Trash2, { class: 'w-4 h-4' }))
       ]);
     }
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Manajemen Wali Murid"
-      subtitle="Kelola data wali, kontak, dan tautan ke siswa."
+      :title="t('schoolPeople.guardians.index.title')"
+      :subtitle="t('schoolPeople.guardians.index.subtitle')"
       :icon="UserCheck"
     >
       <template #action>
         <Button variant="outline" @click="router.push({ name: 'school.guardians.pairing' })">
-          <Link2 class="w-4 h-4 " /> Status Pairing
+          <Link2 class="w-4 h-4 " /> {{ t('schoolPeople.guardians.index.pairingStatus') }}
         </Button>
         <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.guardians.create' })">
-          <Plus class="w-4 h-4 " /> Tambah Wali
+          <Plus class="w-4 h-4 " /> {{ t('schoolPeople.guardians.index.add') }}
         </Button>
       </template>
     </PageHeader>
@@ -163,9 +167,9 @@ const columns: ColumnDef<Guardian>[] = [
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="flex flex-col sm:flex-row gap-4">
         <div class="flex-1 max-w-md">
-          <Input 
-            v-model="filters.search" 
-            placeholder="Cari nama atau email..." 
+          <Input
+            v-model="filters.search"
+            :placeholder="t('schoolPeople.guardians.index.searchPlaceholder')"
             class="w-full"
           />
         </div>

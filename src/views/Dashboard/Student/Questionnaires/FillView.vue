@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import QuestionAnswerForm, { type AnswerPayload } from '@/components/ui/question/QuestionAnswerForm.vue';
 import { useStudentQuestionnaireDetailQuery } from '@/hooks/Student/Questionnaires/questionnaire.queries';
@@ -8,6 +9,7 @@ import { useSubmitStudentQuestionnaireMutation } from '@/hooks/Student/Questionn
 import { useOwnPlacementOptionsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
 import { CheckCircle2, ClipboardList, Loader2 } from 'lucide-vue-next';
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const questionnaireId = computed(() => Number(route.params.id));
@@ -43,8 +45,8 @@ const handleSubmit = (answers: AnswerPayload[]) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      :title="questionnaire?.title || 'Isi Kuesioner'"
-      subtitle="Jawaban Anda membantu perusahaan menilai dan meningkatkan pengalaman PKL."
+      :title="questionnaire?.title || t('studentServices.questionnaires.fill.fallbackTitle')"
+      :subtitle="t('studentServices.questionnaires.fill.subtitle')"
       backUrl="/dashboard/student/questionnaires"
       :icon="ClipboardList"
     />
@@ -56,14 +58,14 @@ const handleSubmit = (answers: AnswerPayload[]) => {
     <template v-else>
       <div v-if="questionnaire.is_submitted" class="flex items-center gap-3 rounded-md border border-teal-internity bg-white p-4 text-sm text-navy-internity">
         <CheckCircle2 class="w-5 h-5 text-teal-internity" />
-        <span>Anda sudah mengisi kuesioner ini. Jawaban ditampilkan hanya-baca.</span>
+        <span>{{ t('studentServices.questionnaires.fill.alreadySubmitted') }}</span>
       </div>
 
       <QuestionAnswerForm
         :questions="questionnaire.questions"
         :submitted-answers="submittedAnswers"
         :is-pending="isPending"
-        submit-label="Kirim Kuesioner"
+        :submit-label="t('studentServices.questionnaires.fill.submit')"
         @submit="handleSubmit"
         @cancel="goBack"
       />

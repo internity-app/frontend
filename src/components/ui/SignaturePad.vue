@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Eraser } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
+
+const { t } = useI18n();
 
 const props = withDefaults(defineProps<{
   width?: number;
@@ -124,10 +127,10 @@ const clear = () => {
       ></canvas>
     </div>
     <div class="flex justify-between w-full max-w-md">
-      <p class="text-xs text-slate-500 mt-2">Gambar tanda tangan Anda di atas.</p>
+      <p class="text-xs text-slate-500 mt-2">{{ t('ui.signature.hint') }}</p>
       <Button type="button" variant="ghost" size="sm" @click="clear" class="flex items-center gap-1.5 h-8">
         <Eraser :size="14" />
-        Bersihkan
+        {{ t('ui.signature.clear') }}
       </Button>
     </div>
   </div>

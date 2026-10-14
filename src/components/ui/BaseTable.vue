@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="TData, TValue">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import {
   FlexRender,
   getCoreRowModel,
@@ -26,6 +27,8 @@ import {
 
 import { Button } from '@/components/ui/button'
 import { ChevronLeft, ChevronRight, Loader2, Inbox } from 'lucide-vue-next'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   columns: ColumnDef<TData, TValue>[]
@@ -103,7 +106,7 @@ const endData = computed(() => {
               <TableCell :colspan="columns.length" class="h-32 text-center text-slate-500">
                 <div class="flex flex-col items-center justify-center gap-2">
                   <Inbox class="w-10 h-10 text-slate-300 mb-2" />
-                    <span>Tidak ada data ditemukan.</span>
+                    <span>{{ t('ui.table.noData') }}</span>
                 </div>
               </TableCell>
             </TableRow>
@@ -115,12 +118,15 @@ const endData = computed(() => {
     <!-- Pagination Controls -->
     <div v-if="pageCount !== undefined" class="flex flex-col sm:flex-row items-center justify-between px-4 py-3 gap-4 border-t bg-white">
       <div class="flex-1 text-sm text-slate-500">
-        <span v-if="totalData !== undefined">Menampilkan <b class="text-navy-internity">{{ startData }}-{{ endData }}</b> dari <b class="text-navy-internity">{{ totalData }}</b> data</span>
+        <i18n-t v-if="totalData !== undefined" keypath="ui.table.showing" tag="span">
+          <template #range><b class="text-navy-internity">{{ startData }}-{{ endData }}</b></template>
+          <template #total><b class="text-navy-internity">{{ totalData }}</b></template>
+        </i18n-t>
       </div>
 
       <div class="flex flex-wrap items-center gap-4 sm:gap-6">
         <div class="flex items-center space-x-2">
-          <span class="text-sm text-slate-500">Tampilkan</span>
+          <span class="text-sm text-slate-500">{{ t('ui.table.show') }}</span>
           <Select
             :model-value="perPage?.toString() || '10'"
             @update:model-value="(val) => emit('update:perPage', Number(val))"
@@ -136,11 +142,11 @@ const endData = computed(() => {
               <SelectItem value="100">100</SelectItem>
             </SelectContent>
           </Select>
-          <span class="text-sm text-slate-500">per halaman</span>
+          <span class="text-sm text-slate-500">{{ t('ui.table.perPage') }}</span>
         </div>
 
         <div class="flex items-center space-x-2 text-sm text-slate-500">
-          <span>Halaman {{ pageIndex }} dari {{ pageCount || 1 }}</span>
+          <span>{{ t('ui.table.page', { page: pageIndex, count: pageCount || 1 }) }}</span>
         </div>
 
         <div class="flex items-center space-x-2">

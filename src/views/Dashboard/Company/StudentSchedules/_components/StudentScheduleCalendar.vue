@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { intlLocale } from '@/lib/locale';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CalendarX2, ChevronLeft, ChevronRight, Clock, LayoutGrid, List, Loader2, Sparkles } from 'lucide-vue-next';
-import { LEAVE_TYPE_LABELS, type LeaveType } from '@/types/Student/Leaves/leave';
 import type { StudentScheduleDay } from '@/types/Company/StudentSchedules/studentSchedule';
 
 type DayState = 'leave' | 'off' | 'override' | 'regular';
@@ -25,16 +26,22 @@ const emit = defineEmits<{
   (e: 'select-day', day: StudentScheduleDay): void;
 }>();
 
-const MONTH_NAMES = [
-  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
-];
-const DAYS_SHORT = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-const DAYS_FULL = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+const { t, te } = useI18n();
+
+const MONDAY_REFERENCE_YEAR = 2024;
+const weekdayNames = (style: 'long' | 'short') => {
+  const formatter = new Intl.DateTimeFormat(intlLocale(), { weekday: style });
+  return Array.from({ length: 7 }, (_, i) => formatter.format(new Date(MONDAY_REFERENCE_YEAR, 0, 1 + i)));
+};
+
+const DAYS_SHORT = computed(() => weekdayNames('short'));
+const DAYS_FULL = computed(() => weekdayNames('long'));
 
 const viewMode = ref<ViewMode>('grid');
 
-const monthTitle = computed(() => `${MONTH_NAMES[props.month - 1] ?? ''} ${props.year}`);
+const monthTitle = computed(() =>
+  new Date(props.year, props.month - 1, 1).toLocaleDateString(intlLocale(), { month: 'long', year: 'numeric' })
+);
 
 const parseDate = (value: string) => {
   const [y, m, d] = value.split('-').map(Number);
@@ -65,11 +72,12 @@ const timeRange = (day: StudentScheduleDay) =>
 
 const leaveLabel = (day: StudentScheduleDay) => {
   const type = day.leave_info?.leave_type ?? '';
-  return LEAVE_TYPE_LABELS[type as LeaveType] ?? 'Izin';
+  const key = `companyAdmin.studentSchedules.leaveTypes.${type}`;
+  return te(key) ? t(key) : t('companyAdmin.studentSchedules.calendar.leaveShort');
 };
 
 const dayNumber = (day: StudentScheduleDay) => parseDate(day.date).getDate();
-const dayName = (day: StudentScheduleDay) => parseDate(day.date).toLocaleDateString('id-ID', { weekday: 'long' });
+const dayName = (day: StudentScheduleDay) => parseDate(day.date).toLocaleDateString(intlLocale(), { weekday: 'long' });
 
 const cellClass = (day: StudentScheduleDay) => {
   switch (getState(day)) {
@@ -112,8 +120,8 @@ const handleSelect = (day: StudentScheduleDay) => {
         <div>
           <h3 class="text-base md:text-lg font-bold text-navy-internity">{{ monthTitle }}</h3>
           <p class="text-xs text-slate-500">
-            Jadwal kerja harian dan override siswa
-            <span v-if="days.length > 0" class="font-semibold text-navy-internity">&middot; {{ totalWorkingDays }} hari kerja</span>
+            {{ t('companyAdmin.studentSchedules.calendar.subtitle') }}
+            <span v-if="days.length > 0" class="font-semibold text-navy-internity">&middot; {{ t('companyAdmin.studentSchedules.calendar.workingDays', { count: totalWorkingDays }) }}</span>
           </p>
         </div>
       </div>
@@ -124,29 +132,29 @@ const handleSelect = (day: StudentScheduleDay) => {
             type="button"
             size="sm"
             :variant="viewMode === 'grid' ? 'navy' : 'ghost'"
-            title="Tampilan Grid"
+            :title="t('companyAdmin.studentSchedules.calendar.viewGrid')"
             @click="viewMode = 'grid'"
           >
-            <LayoutGrid class="w-4 h-4 mr-1" /> Grid
+            <LayoutGrid class="w-4 h-4 mr-1" /> {{ t('companyAdmin.studentSchedules.calendar.grid') }}
           </Button>
           <Button
             type="button"
             size="sm"
             :variant="viewMode === 'list' ? 'navy' : 'ghost'"
-            title="Tampilan Daftar"
+            :title="t('companyAdmin.studentSchedules.calendar.viewList')"
             @click="viewMode = 'list'"
           >
-            <List class="w-4 h-4 mr-1" /> Daftar
+            <List class="w-4 h-4 mr-1" /> {{ t('companyAdmin.studentSchedules.calendar.list') }}
           </Button>
         </div>
 
-        <Button type="button" variant="outline" size="sm" @click="emit('today')">Bulan Ini</Button>
+        <Button type="button" variant="outline" size="sm" @click="emit('today')">{{ t('companyAdmin.studentSchedules.calendar.thisMonth') }}</Button>
 
         <div class="flex items-center gap-1">
-          <Button type="button" variant="outline" size="icon" title="Bulan Sebelumnya" @click="emit('prev-month')">
+          <Button type="button" variant="outline" size="icon" :title="t('companyAdmin.studentSchedules.calendar.prevMonth')" @click="emit('prev-month')">
             <ChevronLeft class="w-4 h-4" />
           </Button>
-          <Button type="button" variant="outline" size="icon" title="Bulan Selanjutnya" @click="emit('next-month')">
+          <Button type="button" variant="outline" size="icon" :title="t('companyAdmin.studentSchedules.calendar.nextMonth')" @click="emit('next-month')">
             <ChevronRight class="w-4 h-4" />
           </Button>
         </div>
@@ -155,15 +163,15 @@ const handleSelect = (day: StudentScheduleDay) => {
 
     <div v-if="isLoading && days.length === 0" class="flex flex-col items-center justify-center py-24 gap-3">
       <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
-      <span class="text-xs font-semibold text-slate-500">Memuat kalender jadwal siswa...</span>
+      <span class="text-xs font-semibold text-slate-500">{{ t('companyAdmin.studentSchedules.calendar.loading') }}</span>
     </div>
 
     <div v-else-if="days.length === 0" class="flex flex-col items-center justify-center text-center py-20 px-6">
       <div class="p-4 bg-slate-50 text-slate-500 rounded-full border border-slate-200 mb-4">
         <CalendarX2 class="w-7 h-7" />
       </div>
-      <h4 class="text-base font-bold text-navy-internity mb-1">Jadwal Tidak Ditemukan</h4>
-      <p class="text-xs text-slate-500 max-w-sm">Belum ada data jadwal untuk bulan ini.</p>
+      <h4 class="text-base font-bold text-navy-internity mb-1">{{ t('companyAdmin.studentSchedules.calendar.emptyTitle') }}</h4>
+      <p class="text-xs text-slate-500 max-w-sm">{{ t('companyAdmin.studentSchedules.calendar.emptyDescription') }}</p>
     </div>
 
     <div v-else-if="viewMode === 'list'" class="p-3 md:p-4 space-y-2 max-h-screen overflow-y-auto">
@@ -188,18 +196,18 @@ const handleSelect = (day: StudentScheduleDay) => {
 
             <template v-if="getState(day) === 'leave'">
               <p class="text-sm font-bold text-blue-700">
-                {{ day.leave_info?.is_full_day ? 'Izin sehari penuh' : 'Izin sebagian hari' }}
+                {{ day.leave_info?.is_full_day ? t('companyAdmin.studentSchedules.calendar.leaveFullDay') : t('companyAdmin.studentSchedules.calendar.leavePartialDay') }}
               </p>
               <p v-if="day.leave_info?.reason" class="text-xs text-slate-600">{{ day.leave_info.reason }}</p>
             </template>
             <p v-else-if="getState(day) === 'off'" class="text-sm font-bold text-red-600">
-              {{ day.notes || 'Hari libur / non-kerja' }}
+              {{ day.notes || t('companyAdmin.studentSchedules.calendar.holidayNote') }}
             </p>
             <p v-else class="text-sm font-bold text-navy-internity">
-              {{ day.work_schedule?.name || 'Jadwal Reguler' }}
+              {{ day.work_schedule?.name || t('companyAdmin.studentSchedules.calendar.regularSchedule') }}
             </p>
 
-            <p v-if="getState(day) !== 'off' && day.notes" class="text-xs text-slate-500">Catatan: {{ day.notes }}</p>
+            <p v-if="getState(day) !== 'off' && day.notes" class="text-xs text-slate-500">{{ t('companyAdmin.studentSchedules.calendar.notes', { notes: day.notes }) }}</p>
           </div>
         </div>
 
@@ -212,11 +220,11 @@ const handleSelect = (day: StudentScheduleDay) => {
           </span>
 
           <Badge v-if="getState(day) === 'leave'" variant="outline" class="border-transparent bg-blue-100 text-blue-700">{{ leaveLabel(day) }}</Badge>
-          <Badge v-else-if="getState(day) === 'off'" variant="outline" class="border-transparent bg-red-100 text-red-700">Libur</Badge>
+          <Badge v-else-if="getState(day) === 'off'" variant="outline" class="border-transparent bg-red-100 text-red-700">{{ t('companyAdmin.studentSchedules.calendar.holiday') }}</Badge>
           <Badge v-else-if="getState(day) === 'override'" variant="warning">
-            {{ day.override_source === 'student' ? 'Override Siswa' : 'Override Cabang' }}
+            {{ day.override_source === 'student' ? t('companyAdmin.studentSchedules.calendar.overrideStudent') : t('companyAdmin.studentSchedules.calendar.overrideBranch') }}
           </Badge>
-          <Badge v-else variant="outline">Reguler</Badge>
+          <Badge v-else variant="outline">{{ t('companyAdmin.studentSchedules.calendar.regularBadge') }}</Badge>
         </div>
       </div>
     </div>
@@ -226,7 +234,7 @@ const handleSelect = (day: StudentScheduleDay) => {
         <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200">
           <div
             v-for="(name, idx) in DAYS_FULL"
-            :key="name"
+            :key="idx"
             class="py-2 text-center text-xs font-bold text-navy-internity uppercase tracking-wider border-r border-slate-200 last:border-r-0"
           >
             <span class="hidden lg:inline">{{ name }}</span>
@@ -253,21 +261,21 @@ const handleSelect = (day: StudentScheduleDay) => {
                 {{ dayNumber(day) }}
               </span>
               <Badge v-if="getState(day) === 'leave'" variant="outline" class="border-transparent bg-blue-100 text-blue-700">{{ leaveLabel(day) }}</Badge>
-              <Badge v-else-if="getState(day) === 'override'" variant="warning">Ovr</Badge>
+              <Badge v-else-if="getState(day) === 'override'" variant="warning">{{ t('companyAdmin.studentSchedules.calendar.overrideShort') }}</Badge>
             </div>
 
             <template v-if="getState(day) === 'leave'">
               <span class="text-xs font-bold text-blue-700 leading-tight line-clamp-2" :title="day.leave_info?.reason ?? ''">
-                {{ day.leave_info?.reason || (day.leave_info?.is_full_day ? 'Izin' : 'Izin sebagian') }}
+                {{ day.leave_info?.reason || (day.leave_info?.is_full_day ? t('companyAdmin.studentSchedules.calendar.leaveShort') : t('companyAdmin.studentSchedules.calendar.leavePartialShort')) }}
               </span>
               <span v-if="!day.leave_info?.is_full_day && day.work_schedule" class="text-xs font-mono text-slate-500">{{ timeRange(day) }}</span>
             </template>
             <span v-else-if="getState(day) === 'off'" class="text-xs font-bold text-red-600 leading-tight line-clamp-2">
-              {{ day.notes || 'Libur' }}
+              {{ day.notes || t('companyAdmin.studentSchedules.calendar.holiday') }}
             </span>
             <template v-else>
               <span class="text-xs font-bold text-navy-internity leading-tight truncate">
-                {{ day.work_schedule?.name || 'Reguler' }}
+                {{ day.work_schedule?.name || t('companyAdmin.studentSchedules.calendar.regularShort') }}
               </span>
               <span v-if="day.work_schedule" class="text-xs font-mono text-slate-500">{{ timeRange(day) }}</span>
             </template>
@@ -285,20 +293,20 @@ const handleSelect = (day: StudentScheduleDay) => {
     <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
       <div class="flex flex-wrap items-center gap-4 text-slate-600 font-medium">
         <span class="flex items-center gap-1.5">
-          <span class="w-3 h-3 rounded-full bg-white border border-slate-300" /> Hari kerja reguler
+          <span class="w-3 h-3 rounded-full bg-white border border-slate-300" /> {{ t('companyAdmin.studentSchedules.calendar.legend.regular') }}
         </span>
         <span class="flex items-center gap-1.5">
-          <span class="w-3 h-3 rounded-full bg-amber-100 border border-amber-500" /> Override (siswa / cabang)
+          <span class="w-3 h-3 rounded-full bg-amber-100 border border-amber-500" /> {{ t('companyAdmin.studentSchedules.calendar.legend.override') }}
         </span>
         <span class="flex items-center gap-1.5">
-          <span class="w-3 h-3 rounded-full bg-blue-100 border border-blue-700" /> Izin / Sakit
+          <span class="w-3 h-3 rounded-full bg-blue-100 border border-blue-700" /> {{ t('companyAdmin.studentSchedules.calendar.legend.leave') }}
         </span>
         <span class="flex items-center gap-1.5">
-          <span class="w-3 h-3 rounded-full bg-red-100 border border-red-600" /> Libur
+          <span class="w-3 h-3 rounded-full bg-red-100 border border-red-600" /> {{ t('companyAdmin.studentSchedules.calendar.legend.holiday') }}
         </span>
       </div>
       <span v-if="canOverride" class="text-slate-500 italic">
-        Klik tanggal untuk mengubah jadwal harian siswa (kecuali izin sehari penuh).
+        {{ t('companyAdmin.studentSchedules.calendar.clickHint') }}
       </span>
     </div>
   </div>

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
-import { CAREER_STATUS_LABELS } from '@/types/School/TracerStudy/tracerStudy';
 import type { TracerStudySummary, TracerStudySummaryCounts } from '@/types/School/TracerStudy/tracerStudy';
+
+const { t } = useI18n();
 
 const props = defineProps<{
   summary?: TracerStudySummary;
@@ -15,21 +17,21 @@ interface SummaryRow {
   variant: BadgeVariants['variant'];
 }
 
-const statusRows: SummaryRow[] = [
-  { key: 'employed', label: CAREER_STATUS_LABELS.Employed, variant: 'success' },
-  { key: 'higher_education', label: CAREER_STATUS_LABELS.HigherEducation, variant: 'teal' },
-  { key: 'entrepreneur', label: CAREER_STATUS_LABELS.Entrepreneur, variant: 'navy' },
-  { key: 'other', label: CAREER_STATUS_LABELS.Other, variant: 'secondary' },
-];
+const statusRows = computed<SummaryRow[]>(() => [
+  { key: 'employed', label: t('schoolPeople.tracerStudy.careerStatus.Employed'), variant: 'success' },
+  { key: 'higher_education', label: t('schoolPeople.tracerStudy.careerStatus.HigherEducation'), variant: 'teal' },
+  { key: 'entrepreneur', label: t('schoolPeople.tracerStudy.careerStatus.Entrepreneur'), variant: 'navy' },
+  { key: 'other', label: t('schoolPeople.tracerStudy.careerStatus.Other'), variant: 'secondary' },
+]);
 
-const highlightRows: SummaryRow[] = [
-  { key: 'bmw_total', label: 'Bekerja, Melanjutkan, atau Berwirausaha (BMW)', variant: 'success' },
-  { key: 'major_aligned', label: 'Pekerjaan/Studi Sesuai Jurusan', variant: 'tealOutline' },
-];
+const highlightRows = computed<SummaryRow[]>(() => [
+  { key: 'bmw_total', label: t('schoolPeople.tracerStudy.summary.bmw'), variant: 'success' },
+  { key: 'major_aligned', label: t('schoolPeople.tracerStudy.summary.majorAligned'), variant: 'tealOutline' },
+]);
 
 const waitingLabel = computed(() => {
   const months = props.summary?.average_waiting_period_months;
-  return months === null || months === undefined ? '-' : `${months} bulan`;
+  return months === null || months === undefined ? '-' : t('schoolPeople.tracerStudy.months', { count: months });
 });
 
 const formatPercent = (value: number | undefined) => `${value ?? 0}%`;
@@ -37,17 +39,17 @@ const formatPercent = (value: number | undefined) => `${value ?? 0}%`;
 
 <template>
   <div v-if="isLoading && !summary" class="bg-white rounded-md border border-slate-200 p-6 text-sm text-slate-500">
-    Memuat ringkasan...
+    {{ t('schoolPeople.tracerStudy.summary.loading') }}
   </div>
 
   <div v-else-if="summary" class="space-y-6">
     <div class="bg-white rounded-md border border-slate-200 p-6 space-y-4">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
         <div>
-          <h3 class="text-base font-bold text-navy-internity">Ringkasan Tracer Study</h3>
-          <p class="text-xs text-slate-500">Rekap status karier alumni berdasarkan tahun ajaran terpilih.</p>
+          <h3 class="text-base font-bold text-navy-internity">{{ t('schoolPeople.tracerStudy.summary.title') }}</h3>
+          <p class="text-xs text-slate-500">{{ t('schoolPeople.tracerStudy.summary.subtitle') }}</p>
         </div>
-        <Badge variant="navyOutline">{{ summary.total_respondents }} responden</Badge>
+        <Badge variant="navyOutline">{{ t('schoolPeople.tracerStudy.summary.respondents', { count: summary.total_respondents }) }}</Badge>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -66,12 +68,12 @@ const formatPercent = (value: number | undefined) => `${value ?? 0}%`;
     </div>
 
     <div class="bg-white rounded-md border border-slate-200 p-6 space-y-4">
-      <h3 class="text-base font-bold text-navy-internity">Distribusi Status Karier</h3>
+      <h3 class="text-base font-bold text-navy-internity">{{ t('schoolPeople.tracerStudy.summary.distribution') }}</h3>
       <div v-for="row in statusRows" :key="row.key" class="space-y-1">
         <div class="flex items-center justify-between gap-4 text-sm">
           <Badge :variant="row.variant">{{ row.label }}</Badge>
           <span class="text-slate-700">
-            {{ summary.counts[row.key] }} alumni ({{ formatPercent(summary.percentages[row.key]) }})
+            {{ t('schoolPeople.tracerStudy.summary.alumniCount', { count: summary.counts[row.key], percent: formatPercent(summary.percentages[row.key]) }) }}
           </span>
         </div>
         <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
@@ -81,7 +83,7 @@ const formatPercent = (value: number | undefined) => `${value ?? 0}%`;
     </div>
 
     <div class="bg-white rounded-md border border-slate-200 p-6 flex items-center justify-between gap-4">
-      <span class="text-sm text-slate-700">Rata-rata masa tunggu mendapat pekerjaan/studi</span>
+      <span class="text-sm text-slate-700">{{ t('schoolPeople.tracerStudy.summary.averageWaiting') }}</span>
       <Badge variant="outline">{{ waitingLabel }}</Badge>
     </div>
   </div>

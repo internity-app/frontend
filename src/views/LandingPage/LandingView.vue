@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { MapPin, Check, ArrowUpRight,  } from 'lucide-vue-next'
+import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue'
+
+const { t } = useI18n()
 </script>
 
 <template>
@@ -8,20 +12,23 @@ import { MapPin, Check, ArrowUpRight,  } from 'lucide-vue-next'
          <header class="w-full relative z-50">
             <div class="mx-auto container flex h-24 items-center justify-between px-6 lg:px-10">
                <div class="flex items-center">
-                     <img src="/InternityLogoTransparant.svg" alt="Logo Internity" class="w-11 h-11 object-contain" />
-                  <span class="text-xl font-extrabold tracking-tight">Internity</span>
+                     <img src="/InternityLogoTransparant.svg" :alt="t('landing.logoAlt')" class="w-11 h-11 object-contain" />
+                  <span class="text-xl font-extrabold tracking-tight">{{ t('landing.brand') }}</span>
                </div>
 
                <nav class="hidden md:flex items-center gap-10 bg-white px-8 py-4 rounded-full shadow-sm border border-slate-200/50">
                   <a href="#fitur" class="text-sm font-bold text-slate-500 hover:text-navy-internity transition-colors">
-                     Fitur Utama
+                     {{ t('landing.nav.features') }}
                   </a>
                   <a href="#fakta" class="text-sm font-bold text-slate-500 hover:text-navy-internity transition-colors">
-                     Dampak Terukur
+                     {{ t('landing.nav.impact') }}
                   </a>
                </nav>
 
-               <div class="flex items-center gap-4"><RouterLink to="/login" class="bg-navy-internity text-white px-6 py-2.5 rounded-full font-bold text-sm hover:opacity-90 transition-opacity">Masuk</RouterLink></div>
+               <div class="flex items-center gap-3">
+                  <LocaleSwitcher />
+                  <RouterLink to="/login" class="bg-navy-internity text-white px-6 py-2.5 rounded-full font-bold text-sm hover:opacity-90 transition-opacity">{{ t('landing.nav.login') }}</RouterLink>
+               </div>
             </div>
          </header>
 
@@ -32,14 +39,14 @@ import { MapPin, Check, ArrowUpRight,  } from 'lucide-vue-next'
 
                <div class="relative z-10 w-full lg:w-1/2 flex flex-col items-start gap-8">
                   <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tighter text-white leading-none">
-                     Unlock Your <br />
+                     {{ t('landing.hero.titleLine1') }} <br />
                      <span class="text-transparent bg-clip-text bg-linear-to-r from-teal-internity to-teal-dark-internity">
-                        School Potential.
+                        {{ t('landing.hero.titleLine2') }}
                      </span>
                   </h1>
 
                   <p class="text-lg md:text-xl text-white/70 max-w-lg leading-relaxed font-medium">
-                     Internity memberdayakan perjalanan Praktek Kerja Lapangan siswa dengan integrasi geolokasi, jurnal cerdas, dan sinkronisasi industri.
+                     {{ t('landing.hero.description') }}
                   </p>
 
                   <div class="pt-4 flex flex-col sm:flex-row items-center gap-6">
@@ -56,7 +63,7 @@ import { MapPin, Check, ArrowUpRight,  } from 'lucide-vue-next'
                               <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mimi&backgroundColor=ffd5dc" alt="Image" class="object-contain" />
                            </div>
                         </div>
-                        <span class="text-white/80 text-sm font-medium"><strong class="text-white">10K+</strong> Terhubung</span>
+                        <span class="text-white/80 text-sm font-medium"><strong class="text-white">10K+</strong> {{ t('landing.hero.connected') }}</span>
                      </div>
                   </div>
                </div>
@@ -66,13 +73,13 @@ import { MapPin, Check, ArrowUpRight,  } from 'lucide-vue-next'
                   <div class="relative w-72 bg-white rounded-3xl shadow-2xl overflow-hidden border-8 border-white/10 z-20 transform -rotate-2 hover:rotate-0 transition-transform duration-700">
                      <div class="bg-teal-internity text-white p-6 pb-8 relative rounded-b-3xl">
                         <div class="flex justify-between items-center mb-6">
-                           <div class="font-bold text-lg tracking-tight">Hari Ini</div>
+                           <div class="font-bold text-lg tracking-tight">{{ t('landing.phone.today') }}</div>
                            <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-md">
                               <div class="w-2 h-2 rounded-full bg-teal-internity"></div>
                            </div>
                         </div>
                         <div class="text-3xl font-extrabold mb-1 tracking-tight">07:45 AM</div>
-                        <div class="text-teal-100 text-sm font-medium">Radius 50m Valid</div>
+                        <div class="text-teal-100 text-sm font-medium">{{ t('landing.phone.radius') }}</div>
                      </div>
                      <div class="p-6 space-y-4">
                         <div class="w-full bg-slate-50 rounded-2xl border border-slate-100 p-4 flex gap-4 items-center">
@@ -94,7 +101,7 @@ import { MapPin, Check, ArrowUpRight,  } from 'lucide-vue-next'
                            </div>
                         </div>
                         <div class="w-full h-12 bg-navy-internity rounded-xl flex items-center justify-center text-white font-bold text-sm">
-                           Check-out Sekarang
+                           {{ t('landing.phone.checkout') }}
                         </div>
                      </div>
                   </div>
@@ -104,8 +111,8 @@ import { MapPin, Check, ArrowUpRight,  } from 'lucide-vue-next'
                         <Check :size="24" :stroke-width="3" />
                      </div>
                      <div>
-                        <p class="text-navy-internity font-extrabold tracking-tight">Jurnal Disetujui</p>
-                        <p class="text-slate-500 text-xs font-semibold">Oleh Pembimbing</p>
+                        <p class="text-navy-internity font-extrabold tracking-tight">{{ t('landing.phone.journalApproved') }}</p>
+                        <p class="text-slate-500 text-xs font-semibold">{{ t('landing.phone.byMentor') }}</p>
                      </div>
                   </div>
                </div>
@@ -114,10 +121,10 @@ import { MapPin, Check, ArrowUpRight,  } from 'lucide-vue-next'
             <section id="fitur" class="py-24 space-y-16">
                <div class="max-w-3xl">
                   <h2 class="text-4xl md:text-5xl font-extrabold tracking-tighter text-navy-internity mb-6 leading-tight">
-                     Dashboard Responsif Dan<br class="hidden md:block" />Performa Tanpa Batas
+                     {{ t('landing.features.titleLine1') }}<br class="hidden md:block" />{{ t('landing.features.titleLine2') }}
                   </h2>
                   <p class="text-lg text-slate-500 font-medium leading-relaxed">
-                     Kami bangga menjadi aplikasi manajemen sekolah yang mengedepankan efisiensi. Didesain secara spesifik untuk mengatasi kekacauan rekapitulasi data magang konvensional.
+                     {{ t('landing.features.description') }}
                   </p>
                </div>
 
@@ -129,10 +136,10 @@ import { MapPin, Check, ArrowUpRight,  } from 'lucide-vue-next'
                            <MapPin class="text-teal-internity" :size="28" />
                         </div>
                         <h3 class="text-3xl lg:text-4xl font-extrabold tracking-tight mb-4 leading-tight">
-                           Absensi Presisi<br />dengan Geofencing
+                           {{ t('landing.features.geofenceTitleLine1') }}<br />{{ t('landing.features.geofenceTitleLine2') }}
                         </h3>
                         <p class="text-white/70 text-lg font-medium leading-relaxed">
-                           Siswa hanya dapat mengisi absen saat berada di dalam radius industri yang telah ditentukan. Validasi lokasi akurat, langsung dari device mereka.
+                           {{ t('landing.features.geofenceDescription') }}
                         </p>
                      </div>
 
@@ -154,18 +161,18 @@ import { MapPin, Check, ArrowUpRight,  } from 'lucide-vue-next'
                      <h3 class="text-3xl font-extrabold tracking-tight text-navy-internity mb-4">
                         100+
                      </h3>
-                     <p class="text-slate-800 font-bold text-lg mb-2">Kriteria Penilaian</p>
+                     <p class="text-slate-800 font-bold text-lg mb-2">{{ t('landing.features.criteriaTitle') }}</p>
                      <p class="text-slate-500 font-medium leading-relaxed mb-10">
-                        Kustomisasi kriteria penilaian PKL tanpa batas. Dari teknis hingga kepribadian, semua bisa diadaptasi sesuai standar DUDI.
+                        {{ t('landing.features.criteriaDescription') }}
                      </p>
 
                      <div class="mt-auto space-y-4 relative z-10 w-full transform group-hover:-translate-y-2 transition-transform duration-500">
                         <div class="w-full bg-slate-50 rounded-2xl p-4 border border-slate-100 flex items-center justify-between">
-                           <span class="font-bold text-navy-internity text-sm">Disiplin Kerja</span>
+                           <span class="font-bold text-navy-internity text-sm">{{ t('landing.features.criteriaDiscipline') }}</span>
                            <div class="flex gap-1"><span class="w-3 h-3 bg-teal-internity rounded-full"></span><span class="w-3 h-3 bg-teal-internity rounded-full"></span><span class="w-3 h-3 bg-teal-internity rounded-full"></span><span class="w-3 h-3 bg-teal-internity rounded-full"></span><span class="w-3 h-3 bg-slate-200 rounded-full"></span></div>
                         </div>
                         <div class="w-full bg-slate-50 rounded-2xl p-4 border border-slate-100 flex items-center justify-between">
-                           <span class="font-bold text-navy-internity text-sm">Pemecahan Masalah</span>
+                           <span class="font-bold text-navy-internity text-sm">{{ t('landing.features.criteriaProblemSolving') }}</span>
                            <div class="flex gap-1"><span class="w-3 h-3 bg-teal-internity rounded-full"></span><span class="w-3 h-3 bg-teal-internity rounded-full"></span><span class="w-3 h-3 bg-teal-internity rounded-full"></span><span class="w-3 h-3 bg-slate-200 rounded-full"></span><span class="w-3 h-3 bg-slate-200 rounded-full"></span></div>
                         </div>
                      </div>
@@ -174,27 +181,27 @@ import { MapPin, Check, ArrowUpRight,  } from 'lucide-vue-next'
                   <div class="lg:col-span-12 bg-white rounded-3xl p-8 sm:p-10 lg:p-14 border border-slate-200/80 shadow-xl shadow-slate-200/40 flex flex-col md:flex-row items-center justify-between gap-12 group">
                      <div class="w-full md:w-1/2 max-w-xl">
                         <h3 class="text-3xl lg:text-4xl font-extrabold tracking-tight text-navy-internity mb-6 leading-tight">
-                           Jurnal Harian Digital,<br />Bebas Kertas.
+                           {{ t('landing.features.journalTitleLine1') }}<br />{{ t('landing.features.journalTitleLine2') }}
                         </h3>
                         <p class="text-slate-500 text-lg font-medium leading-relaxed mb-8">
-                           Siswa melapor. Guru memantau. DUDI memvalidasi. Alur komunikasi 3 arah yang mulus memastikan kompetensi siswa terpantau setiap harinya.
+                           {{ t('landing.features.journalDescription') }}
                         </p>
                         <a href="#fitur" class="inline-flex items-center gap-2 font-bold text-teal-internity hover:text-teal-dark-internity transition-colors">
-                           Eksplorasi Jurnal <ArrowUpRight :size="20" />
+                           {{ t('landing.features.journalExplore') }} <ArrowUpRight :size="20" />
                         </a>
                      </div>
 
                      <div class="w-full md:w-1/2 bg-slate-50 rounded-3xl p-8 border border-slate-100 flex flex-col gap-4 transform group-hover:-translate-x-2 transition-transform duration-500">
                         <div class="flex items-center justify-between mb-2">
-                           <span class="font-bold text-navy-internity text-lg tracking-tight">Aktivitas Terbaru</span>
+                           <span class="font-bold text-navy-internity text-lg tracking-tight">{{ t('landing.features.recentActivity') }}</span>
                         </div>
                         <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-start gap-4">
                            <div class="w-12 h-12 bg-teal-internity/10 text-teal-internity rounded-xl flex items-center justify-center shrink-0">
                               <Check :size="24" :stroke-width="2.5" />
                            </div>
                            <div>
-                              <p class="font-bold text-navy-internity">Maintenance Server</p>
-                              <p class="text-sm text-slate-500 mt-1 font-medium">Disetujui oleh Supervisor 2 jam lalu</p>
+                              <p class="font-bold text-navy-internity">{{ t('landing.features.activityOneTitle') }}</p>
+                              <p class="text-sm text-slate-500 mt-1 font-medium">{{ t('landing.features.activityOneMeta') }}</p>
                            </div>
                         </div>
                         <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-start gap-4">
@@ -202,8 +209,8 @@ import { MapPin, Check, ArrowUpRight,  } from 'lucide-vue-next'
                               <Check :size="24" :stroke-width="2.5" />
                            </div>
                            <div>
-                              <p class="font-bold text-navy-internity">Setup Jaringan LAN</p>
-                              <p class="text-sm text-slate-500 mt-1 font-medium">Disetujui oleh Supervisor Kemarin</p>
+                              <p class="font-bold text-navy-internity">{{ t('landing.features.activityTwoTitle') }}</p>
+                              <p class="text-sm text-slate-500 mt-1 font-medium">{{ t('landing.features.activityTwoMeta') }}</p>
                            </div>
                         </div>
                      </div>
@@ -213,24 +220,24 @@ import { MapPin, Check, ArrowUpRight,  } from 'lucide-vue-next'
 
         <section id="fakta" class="py-24 border-t border-slate-200/50">
            <div class="text-center mb-16 px-4">
-              <h3 class="text-2xl font-bold tracking-tight text-navy-internity">A few more facts about us in numbers</h3>
+              <h3 class="text-2xl font-bold tracking-tight text-navy-internity">{{ t('landing.facts.title') }}</h3>
            </div>
            <div class="grid grid-cols-2 lg:grid-cols-4 gap-y-12 gap-x-6 md:gap-12 text-center md:divide-x divide-slate-200/50">
               <div class="px-2 md:px-6">
                  <div class="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tighter text-navy-internity mb-4">12M+</div>
-                 <div class="text-slate-500 font-bold text-xs md:text-sm">Jam Praktek Tercatat</div>
+                 <div class="text-slate-500 font-bold text-xs md:text-sm">{{ t('landing.facts.hours') }}</div>
               </div>
               <div class="px-2 md:px-6">
                  <div class="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tighter text-navy-internity mb-4">98%</div>
-                 <div class="text-slate-500 font-bold text-xs md:text-sm">Validasi Otomatis</div>
+                 <div class="text-slate-500 font-bold text-xs md:text-sm">{{ t('landing.facts.autoValidation') }}</div>
               </div>
               <div class="px-2 md:px-6">
                  <div class="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tighter text-navy-internity mb-4">1,500+</div>
-                 <div class="text-slate-500 font-bold text-xs md:text-sm">Mitra Industri</div>
+                 <div class="text-slate-500 font-bold text-xs md:text-sm">{{ t('landing.facts.partners') }}</div>
               </div>
               <div class="px-2 md:px-6">
                  <div class="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tighter text-navy-internity mb-4">40+</div>
-                 <div class="text-slate-500 font-bold text-xs md:text-sm">Sekolah Bergabung</div>
+                 <div class="text-slate-500 font-bold text-xs md:text-sm">{{ t('landing.facts.schools') }}</div>
               </div>
            </div>
         </section>
@@ -244,28 +251,28 @@ import { MapPin, Check, ArrowUpRight,  } from 'lucide-vue-next'
                         <div class="h-10 w-10 overflow-hidden rounded-xl bg-navy-internity flex items-center justify-center p-2">
                            <img src="/InternityLogoWhiteBG.svg" alt="Image" class="object-contain" />
                         </div>
-                        <span class="text-2xl font-extrabold tracking-tight">Internity</span>
+                        <span class="text-2xl font-extrabold tracking-tight">{{ t('landing.brand') }}</span>
                      </div>
-                     <p class="text-slate-500 font-medium max-w-sm">Membangun ekosistem magang yang transparan, akurat, dan terukur untuk masa depan vokasi Indonesia.</p>
+                     <p class="text-slate-500 font-medium max-w-sm">{{ t('landing.footer.description') }}</p>
                   </div>
 
                   <div class="flex gap-8">
                      <div class="flex flex-col gap-4">
-                        <div class="font-bold text-navy-internity">Platform</div>
-                        <a href="#fitur" class="text-sm font-medium text-slate-500 hover:text-teal-internity">Fitur</a>
-                        <a href="#" class="text-sm font-medium text-slate-500 hover:text-teal-internity">Panduan</a>
-                        <RouterLink to="/changelog" class="text-sm font-medium text-slate-500 hover:text-teal-internity">Catatan Rilis</RouterLink>
+                        <div class="font-bold text-navy-internity">{{ t('landing.footer.platform') }}</div>
+                        <a href="#fitur" class="text-sm font-medium text-slate-500 hover:text-teal-internity">{{ t('landing.footer.features') }}</a>
+                        <a href="#" class="text-sm font-medium text-slate-500 hover:text-teal-internity">{{ t('landing.footer.guide') }}</a>
+                        <RouterLink to="/changelog" class="text-sm font-medium text-slate-500 hover:text-teal-internity">{{ t('landing.footer.changelog') }}</RouterLink>
                      </div>
                      <div class="flex flex-col gap-4">
-                        <div class="font-bold text-navy-internity">Legal</div>
-                        <RouterLink to="/legal/privacy-policy" class="text-sm font-medium text-slate-500 hover:text-teal-internity">Privasi</RouterLink>
-                        <RouterLink to="/legal/terms-and-conditions" class="text-sm font-medium text-slate-500 hover:text-teal-internity">Ketentuan</RouterLink>
+                        <div class="font-bold text-navy-internity">{{ t('landing.footer.legal') }}</div>
+                        <RouterLink to="/legal/privacy-policy" class="text-sm font-medium text-slate-500 hover:text-teal-internity">{{ t('landing.footer.privacy') }}</RouterLink>
+                        <RouterLink to="/legal/terms-and-conditions" class="text-sm font-medium text-slate-500 hover:text-teal-internity">{{ t('landing.footer.terms') }}</RouterLink>
                      </div>
                   </div>
                </div>
 
                <div class="flex flex-col md:flex-row items-center justify-between gap-4 pt-8 border-t border-slate-200/60 text-sm font-medium text-slate-400">
-                  <p>&copy; 2026 SMK Negeri 1 Cibinong. All rights reserved.</p>
+                  <p>{{ t('landing.footer.copyright') }}</p>
                   <div class="flex gap-6">
                      <a href="#" class="hover:text-navy-internity">Twitter</a>
                      <a href="#" class="hover:text-navy-internity">LinkedIn</a>
@@ -276,9 +283,3 @@ import { MapPin, Check, ArrowUpRight,  } from 'lucide-vue-next'
          </footer>
       </div>
 </template>
-
-
-
-
-
-

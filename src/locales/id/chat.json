@@ -1,0 +1,21 @@
+{
+  "today": "Hari ini",
+  "yesterday": "Kemarin",
+  "offline": "Offline",
+  "connectionFailed": "Gagal menyambung ke server WebSocket",
+  "lastSeen": "Terakhir aktif {time}",
+  "noMessages": "Belum ada pesan",
+  "messageDeleted": "Pesan dihapus",
+  "message": "Pesan",
+  "types": {
+    "image": "Gambar",
+    "video": "Video",
+    "audio": "Audio",
+    "document": "Dokumen"
+  },
+  "validation": {
+    "maxAttachments": "Maksimal {max} lampiran dalam satu pesan.",
+    "unsupportedFormat": "Format berkas {name} tidak didukung.",
+    "fileTooLarge": "Ukuran {name} melebihi {max} MB."
+  }
+}

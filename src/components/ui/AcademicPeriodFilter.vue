@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface AcademicYearOption {
@@ -14,6 +15,8 @@ interface PeriodOption {
   name: string;
   is_active?: boolean;
 }
+
+const { t } = useI18n();
 
 const props = defineProps<{
   academicYears: AcademicYearOption[];
@@ -51,11 +54,11 @@ const onPeriodChange = (val: unknown) => {
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
   <div class="w-full">
     <Select :model-value="toModel(academicYearId)" @update:model-value="onYearChange">
-      <SelectTrigger class="w-full"><SelectValue placeholder="Tahun Ajaran" /></SelectTrigger>
+      <SelectTrigger class="w-full"><SelectValue :placeholder="t('ui.filters.academicYear')" /></SelectTrigger>
       <SelectContent>
-        <SelectItem value="all">Semua Tahun Ajaran</SelectItem>
+        <SelectItem value="all">{{ t('ui.filters.allAcademicYears') }}</SelectItem>
         <SelectItem v-for="ay in academicYears" :key="ay.id" :value="String(ay.id)">
-          {{ ay.name }}{{ ay.is_active ? ' (Aktif)' : '' }}
+          {{ ay.name }}{{ ay.is_active ? ` ${t('ui.filters.active')}` : '' }}
         </SelectItem>
       </SelectContent>
     </Select>
@@ -63,11 +66,11 @@ const onPeriodChange = (val: unknown) => {
 
   <div class="w-full">
     <Select :model-value="toModel(periodId)" @update:model-value="onPeriodChange">
-      <SelectTrigger class="w-full"><SelectValue placeholder="Periode PKL" /></SelectTrigger>
+      <SelectTrigger class="w-full"><SelectValue :placeholder="t('ui.filters.period')" /></SelectTrigger>
       <SelectContent>
-        <SelectItem value="all">Semua Periode PKL</SelectItem>
+        <SelectItem value="all">{{ t('ui.filters.allPeriods') }}</SelectItem>
         <SelectItem v-for="p in visiblePeriods" :key="p.id" :value="String(p.id)">
-          {{ p.name }}{{ p.is_active ? ' (Aktif)' : '' }}
+          {{ p.name }}{{ p.is_active ? ` ${t('ui.filters.active')}` : '' }}
         </SelectItem>
       </SelectContent>
     </Select>

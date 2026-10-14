@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Star } from 'lucide-vue-next';
 
-const SCALE_LABELS: Record<string, string> = {
-  '1': 'Sangat Kurang',
-  '2': 'Kurang',
-  '3': 'Cukup',
-  '4': 'Baik',
-  '5': 'Sangat Baik',
-};
-const SCALE_VALUES = Object.keys(SCALE_LABELS);
+const SCALE_VALUES = ['1', '2', '3', '4', '5'];
+
+const { t } = useI18n();
+const scaleLabel = (value: string) => t(`ui.question.scale.${value}`);
 
 const props = defineProps<{
   modelValue?: string;
@@ -53,9 +50,9 @@ const select = (value: string) => {
       </button>
     </div>
     <div class="flex items-center justify-between text-xs text-slate-500">
-      <span>1 - {{ SCALE_LABELS['1'] }}</span>
-      <span v-if="modelValue" class="font-semibold text-teal-internity">{{ SCALE_LABELS[modelValue] }}</span>
-      <span>5 - {{ SCALE_LABELS['5'] }}</span>
+      <span>1 - {{ scaleLabel('1') }}</span>
+      <span v-if="modelValue" class="font-semibold text-teal-internity">{{ scaleLabel(modelValue) }}</span>
+      <span>5 - {{ scaleLabel('5') }}</span>
     </div>
   </div>
 </template>

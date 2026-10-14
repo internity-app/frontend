@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -24,6 +25,7 @@ import { Building2, Save, Loader2 } from 'lucide-vue-next';
 import type { UpdateCompanyPayload } from '@/types/School/Companies/company';
 
 const router = useRouter();
+const { t } = useI18n();
 const route = useRoute();
 const authStore = useAuthStore();
 const companyId = computed(() => Number(route.params.id));
@@ -33,28 +35,28 @@ const companyId = computed(() => Number(route.params.id));
  */
 const canEditGlobalFields = computed(() => authStore.isSuperAdmin);
 
-const schema = toTypedSchema(
+const schema = computed(() => toTypedSchema(
   z.object({
-    name: z.string().min(1, 'Nama perusahaan wajib diisi').max(150, 'Nama perusahaan maksimal 150 karakter'),
-    email: z.string().email('Format email tidak valid').max(150, 'Email maksimal 150 karakter').nullable().optional().or(z.literal('')),
-    website: z.string().max(255, 'Website maksimal 255 karakter').nullable().optional(),
+    name: z.string().min(1, t('schoolPlacement.companies.form.validation.nameRequired')).max(150, t('schoolPlacement.companies.form.validation.nameMax')),
+    email: z.string().email(t('schoolPlacement.companies.form.validation.emailInvalid')).max(150, t('schoolPlacement.companies.form.validation.emailMax')).nullable().optional().or(z.literal('')),
+    website: z.string().max(255, t('schoolPlacement.companies.form.validation.websiteMax')).nullable().optional(),
     partnership_status: z.enum(['Active', 'Pending', 'Expired', 'Suspended']).nullable().optional(),
     student_quota: z.preprocess(
       (val) => (val === '' || val === undefined ? null : val),
-      z.number({ invalid_type_error: 'Kuota siswa harus berupa angka' })
-        .int('Kuota siswa harus bilangan bulat')
-        .min(0, 'Kuota siswa minimal 0')
+      z.number({ invalid_type_error: t('schoolPlacement.companies.form.validation.quotaNumber') })
+        .int(t('schoolPlacement.companies.form.validation.quotaInt'))
+        .min(0, t('schoolPlacement.companies.form.validation.quotaMin'))
         .nullable(),
     ).optional(),
-    mou_number: z.string().max(100, 'Nomor MoU maksimal 100 karakter').nullable().optional(),
+    mou_number: z.string().max(100, t('schoolPlacement.companies.form.validation.mouNumberMax')).nullable().optional(),
     mou_starts_at: z.string().nullable().optional(),
     mou_ends_at: z.string().nullable().optional(),
-    notes: z.string().max(1000, 'Catatan maksimal 1000 karakter').nullable().optional(),
+    notes: z.string().max(1000, t('schoolPlacement.companies.form.validation.notesMax')).nullable().optional(),
   }).refine(
     (val) => !val.mou_starts_at || !val.mou_ends_at || val.mou_ends_at >= val.mou_starts_at,
-    { message: 'Tanggal selesai MoU tidak boleh sebelum tanggal mulai', path: ['mou_ends_at'] },
+    { message: t('schoolPlacement.companies.form.validation.mouEndBeforeStart'), path: ['mou_ends_at'] },
   )
-);
+));
 
 const { handleSubmit, resetForm } = useForm({
   validationSchema: schema,
@@ -109,8 +111,8 @@ const onSubmit = handleSubmit((values) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Edit Perusahaan" 
-      subtitle="Perbarui data perusahaan mitra."
+      :title="t('schoolPlacement.companies.form.editTitle')"
+      :subtitle="t('schoolPlacement.companies.form.editSubtitle')"
       backUrl="/dashboard/school/companies"
       :icon="Building2"
     />
@@ -123,12 +125,12 @@ const onSubmit = handleSubmit((values) => {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField v-slot="{ componentField }" name="name">
           <FormItem class="md:col-span-2">
-            <FormLabel>Nama Perusahaan <span class="text-red-500">*</span></FormLabel>
+            <FormLabel>{{ t('schoolPlacement.companies.form.name') }} <span class="text-red-500">*</span></FormLabel>
             <FormControl>
-              <Input placeholder="Misal: PT Teknologi Maju" :disabled="!canEditGlobalFields" v-bind="componentField" />
+              <Input :placeholder="t('schoolPlacement.companies.form.namePlaceholder')" :disabled="!canEditGlobalFields" v-bind="componentField" />
             </FormControl>
             <p v-if="!canEditGlobalFields" class="text-xs text-slate-500">
-              Data umum perusahaan dipakai bersama sekolah lain dan hanya dapat diubah oleh administrator platform.
+              {{ t('schoolPlacement.companies.form.globalHint') }}
             </p>
             <FormMessage />
           </FormItem>
@@ -136,9 +138,9 @@ const onSubmit = handleSubmit((values) => {
         
         <FormField v-slot="{ componentField }" name="email">
           <FormItem>
-            <FormLabel>Email (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.companies.form.email') }}</FormLabel>
             <FormControl>
-              <Input type="email" placeholder="email@perusahaan.com" :disabled="!canEditGlobalFields" v-bind="componentField" />
+              <Input type="email" :placeholder="t('schoolPlacement.companies.form.emailPlaceholder')" :disabled="!canEditGlobalFields" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -146,9 +148,9 @@ const onSubmit = handleSubmit((values) => {
         
         <FormField v-slot="{ componentField }" name="website">
           <FormItem>
-            <FormLabel>Website (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.companies.form.website') }}</FormLabel>
             <FormControl>
-              <Input placeholder="www.perusahaan.com" :disabled="!canEditGlobalFields" v-bind="componentField" />
+              <Input :placeholder="t('schoolPlacement.companies.form.websitePlaceholder')" :disabled="!canEditGlobalFields" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -156,18 +158,18 @@ const onSubmit = handleSubmit((values) => {
 
         <FormField v-slot="{ componentField }" name="partnership_status">
           <FormItem>
-            <FormLabel>Status Kemitraan (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.companies.form.partnershipStatus') }}</FormLabel>
             <Select v-bind="componentField">
               <FormControl>
                 <SelectTrigger>
-                  <SelectValue placeholder="Pilih Status" />
+                  <SelectValue :placeholder="t('schoolPlacement.companies.form.statusPlaceholder')" />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
-                <SelectItem value="Active">Aktif</SelectItem>
-                <SelectItem value="Pending">Tertunda</SelectItem>
-                <SelectItem value="Expired">Kadaluarsa</SelectItem>
-                <SelectItem value="Suspended">Ditangguhkan</SelectItem>
+                <SelectItem value="Active">{{ t('schoolPlacement.companies.partnershipStatus.Active') }}</SelectItem>
+                <SelectItem value="Pending">{{ t('schoolPlacement.companies.partnershipStatus.Pending') }}</SelectItem>
+                <SelectItem value="Expired">{{ t('schoolPlacement.companies.partnershipStatus.Expired') }}</SelectItem>
+                <SelectItem value="Suspended">{{ t('schoolPlacement.companies.partnershipStatus.Suspended') }}</SelectItem>
               </SelectContent>
             </Select>
             <FormMessage />
@@ -176,9 +178,9 @@ const onSubmit = handleSubmit((values) => {
 
         <FormField v-slot="{ componentField }" name="student_quota">
           <FormItem>
-            <FormLabel>Kuota Siswa (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.companies.form.quota') }}</FormLabel>
             <FormControl>
-              <Input type="number" placeholder="Berapa siswa?" v-bind="componentField" />
+              <Input type="number" :placeholder="t('schoolPlacement.companies.form.quotaPlaceholder')" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -186,9 +188,9 @@ const onSubmit = handleSubmit((values) => {
 
         <FormField v-slot="{ componentField }" name="mou_number">
           <FormItem class="md:col-span-2">
-            <FormLabel>Nomor MoU (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.companies.form.mouNumber') }}</FormLabel>
             <FormControl>
-              <Input placeholder="Nomor dokumen MoU" v-bind="componentField" />
+              <Input :placeholder="t('schoolPlacement.companies.form.mouNumberPlaceholder')" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -196,7 +198,7 @@ const onSubmit = handleSubmit((values) => {
 
         <FormField v-slot="{ componentField }" name="mou_starts_at">
           <FormItem>
-            <FormLabel>Mulai MoU (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.companies.form.mouStart') }}</FormLabel>
             <FormControl>
               <Input type="date" v-bind="componentField" />
             </FormControl>
@@ -206,7 +208,7 @@ const onSubmit = handleSubmit((values) => {
 
         <FormField v-slot="{ componentField }" name="mou_ends_at">
           <FormItem>
-            <FormLabel>Selesai MoU (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.companies.form.mouEnd') }}</FormLabel>
             <FormControl>
               <Input type="date" v-bind="componentField" />
             </FormControl>
@@ -216,9 +218,9 @@ const onSubmit = handleSubmit((values) => {
         
         <FormField v-slot="{ componentField }" name="notes">
           <FormItem class="md:col-span-2">
-            <FormLabel>Catatan (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.companies.form.notes') }}</FormLabel>
             <FormControl>
-              <Textarea placeholder="Catatan internal..." v-bind="componentField" />
+              <Textarea :placeholder="t('schoolPlacement.companies.form.notesPlaceholder')" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -227,11 +229,11 @@ const onSubmit = handleSubmit((values) => {
 
       <div class="flex justify-end pt-4 border-t">
         <Button type="button" variant="outline" class="" @click="router.push('/dashboard/school/companies')">
-          Batal
+          {{ t('schoolPlacement.companies.form.cancel') }}
         </Button>
         <Button type="submit" variant="navy" :disabled="isPending">
           <Save class="w-4 h-4 " />
-          Simpan Data
+          {{ t('schoolPlacement.companies.form.save') }}
         </Button>
       </div>
     </form>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
 import { confirmDialog } from '@/lib/confirm';
@@ -19,22 +20,28 @@ import VerifyLeaveDialog from './_components/VerifyLeaveDialog.vue';
 import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getLeaveStatusVariant, isLeaveEditable, needsCompanyApproval } from './_components/leaveHelpers';
 import { CalendarOff, Plus, Eye, Edit, Trash2, ShieldCheck, Paperclip } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
-import {
-  LEAVE_APPROVAL_STATUS_OPTIONS,
-  LEAVE_APPROVAL_STATUS_LABELS,
-  LEAVE_TYPE_LABELS,
-} from '@/types/Student/Leaves/leave';
-import type { Leave, LeaveApprovalStatus, LeaveFilters } from '@/types/Student/Leaves/leave';
+import { LEAVE_APPROVAL_STATUS_OPTIONS } from '@/types/Student/Leaves/leave';
+import type { Leave, LeaveApprovalStatus, LeaveFilters, LeaveType } from '@/types/Student/Leaves/leave';
 
+const { t, te } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
+
+const statusLabel = (status: LeaveApprovalStatus) => {
+  const key = `studentServices.leaves.status.${status}`;
+  return te(key) ? t(key) : status;
+};
+const typeLabel = (type: LeaveType) => {
+  const key = `studentServices.leaves.type.${type}`;
+  return te(key) ? t(key) : type;
+};
 
 const isStudent = computed(() => authStore.hasRoleType('Student'));
 const isGuardian = computed(() => authStore.hasRoleType('Guardian'));
 const subtitle = computed(() => {
-  if (isStudent.value) return 'Ajukan izin atau cuti dan pantau persetujuan pembimbing.';
-  if (isGuardian.value) return 'Ajukan izin atau cuti untuk anak Anda dan pantau persetujuan pembimbing.';
-  return 'Tinjau dan setujui pengajuan izin siswa PKL.';
+  if (isStudent.value) return t('studentServices.leaves.index.subtitleStudent');
+  if (isGuardian.value) return t('studentServices.leaves.index.subtitleGuardian');
+  return t('studentServices.leaves.index.subtitleReviewer');
 });
 const canCreate = computed(() => authStore.hasPermission('leaves:create'));
 /**
@@ -58,7 +65,7 @@ const startDate = ref('');
 const endDate = ref('');
 
 const isDateRangeValid = computed(() => !startDate.value || !endDate.value || endDate.value >= startDate.value);
-const dateRangeError = computed(() => (isDateRangeValid.value ? '' : 'Tanggal akhir tidak boleh lebih awal dari tanggal mulai'));
+const dateRangeError = computed(() => (isDateRangeValid.value ? '' : t('studentServices.leaves.index.dateRangeError')));
 
 const queryFilters = computed<LeaveFilters>(() => {
   const f: LeaveFilters = { page: pageIndex.value, per_page: perPage.value };
@@ -127,8 +134,8 @@ const openVerify = (leave: Leave) => {
 
 const handleDelete = async (leave: Leave) => {
   const confirmed = await confirmDialog({
-    title: 'Batalkan Pengajuan Izin',
-    message: `Batalkan pengajuan ${LEAVE_TYPE_LABELS[leave.leave_type]} (${formatLeavePeriod(leave)})? Tindakan ini tidak dapat dibatalkan.`
+    title: t('studentServices.leaves.index.cancelTitle'),
+    message: t('studentServices.leaves.index.cancelMessage', { type: typeLabel(leave.leave_type), period: formatLeavePeriod(leave) }),
   });
   if (confirmed) deleteLeave(leave.id);
 };
@@ -136,18 +143,18 @@ const handleDelete = async (leave: Leave) => {
 const renderStatusBadge = (status: LeaveApprovalStatus) =>
   h(Badge, { variant: getLeaveStatusVariant(status), class: 'gap-1.5 px-2.5 py-1' }, () => [
     h(LEAVE_STATUS_ICON[status], { class: 'w-3.5 h-3.5' }),
-    LEAVE_APPROVAL_STATUS_LABELS[status],
+    statusLabel(status),
   ]);
 
 const columns = computed<ColumnDef<Leave>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('studentServices.leaves.index.columns.number')),
     cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
   },
   ...(isStudent.value ? [] : [{
     id: 'student',
-    header: 'Siswa',
+    header: t('studentServices.leaves.index.columns.student'),
     cell: ({ row }: { row: { original: Leave } }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.internship_placement?.student?.full_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.internship_placement?.student?.class?.name || row.original.internship_placement?.student?.student_number || '-'),
@@ -155,18 +162,18 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
   } satisfies ColumnDef<Leave>]),
   {
     id: 'leave_type',
-    header: 'Jenis & Waktu',
+    header: t('studentServices.leaves.index.columns.typeAndTime'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h(Badge, { variant: LEAVE_TYPE_BADGE[row.original.leave_type].variant, class: 'self-start gap-1.5 px-2.5 py-1' }, () => [
         h(LEAVE_TYPE_BADGE[row.original.leave_type].icon, { class: 'w-3.5 h-3.5' }),
-        LEAVE_TYPE_LABELS[row.original.leave_type],
+        typeLabel(row.original.leave_type),
       ]),
       h('span', { class: 'mt-1 text-xs text-slate-600' }, formatLeavePeriod(row.original)),
     ]),
   },
   {
     id: 'reason',
-    header: 'Alasan',
+    header: t('studentServices.leaves.index.columns.reason'),
     cell: ({ row }) => h('div', { class: 'flex items-start gap-1 max-w-xs' }, [
       h('p', { class: 'text-sm text-slate-600 line-clamp-2' }, row.original.reason || '-'),
       row.original.attachment ? h(Paperclip, { class: 'w-3.5 h-3.5 shrink-0 text-slate-400 mt-0.5' }) : null,
@@ -174,30 +181,30 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
   },
   {
     id: 'school_status',
-    header: 'Sekolah',
+    header: t('studentServices.leaves.index.columns.school'),
     cell: ({ row }) => renderStatusBadge(row.original.school_approval_status),
   },
   {
     id: 'company_status',
-    header: 'Perusahaan',
+    header: t('studentServices.leaves.index.columns.company'),
     cell: ({ row }) => needsCompanyApproval(row.original)
       ? renderStatusBadge(row.original.company_approval_status)
-      : h(Badge, { variant: 'outline', class: 'px-2.5 py-1 text-slate-500' }, () => 'Tidak diperlukan'),
+      : h(Badge, { variant: 'outline', class: 'px-2.5 py-1 text-slate-500' }, () => t('studentServices.leaves.notRequired')),
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('studentServices.leaves.index.columns.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      h(Button, { variant: 'outline', size: 'icon', title: 'Lihat Detail', onClick: () => openDetail(row.original) },
+      h(Button, { variant: 'outline', size: 'icon', title: t('studentServices.leaves.index.actions.view'), onClick: () => openDetail(row.original) },
         () => h(Eye, { class: 'w-4 h-4 text-teal-600' })),
-      canVerify.value && h(Button, { variant: 'outline', size: 'icon', title: 'Verifikasi', onClick: () => openVerify(row.original) },
+      canVerify.value && h(Button, { variant: 'outline', size: 'icon', title: t('studentServices.leaves.index.actions.verify'), onClick: () => openVerify(row.original) },
         () => h(ShieldCheck, { class: 'w-4 h-4 text-navy-internity' })),
       canUpdate.value && isLeaveEditable(row.original) && h(Button, {
-        variant: 'outline', size: 'icon', title: 'Edit',
+        variant: 'outline', size: 'icon', title: t('studentServices.leaves.index.actions.edit'),
         onClick: () => router.push({ name: 'student.leaves.edit', params: { id: row.original.id } })
       }, () => h(Edit, { class: 'w-4 h-4' })),
       canDelete.value && isLeaveEditable(row.original) && h(Button, {
-        variant: 'destructive', size: 'icon', title: 'Batalkan', disabled: isDeleting.value,
+        variant: 'destructive', size: 'icon', title: t('studentServices.leaves.index.actions.cancel'), disabled: isDeleting.value,
         onClick: () => handleDelete(row.original)
       }, () => h(Trash2, { class: 'w-4 h-4' })),
     ]),
@@ -208,13 +215,13 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Izin & Cuti"
+      :title="t('studentServices.leaves.index.title')"
       :subtitle="subtitle"
       :icon="CalendarOff"
     >
       <template #action>
         <Button v-if="canCreate && (isStudent || isGuardian)" variant="navy" @click="router.push({ name: 'student.leaves.create' })">
-          <Plus class="w-4 h-4" /> Ajukan Izin
+          <Plus class="w-4 h-4" /> {{ t('studentServices.leaves.index.create') }}
         </Button>
       </template>
     </PageHeader>
@@ -231,17 +238,17 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
         <div class="w-full md:col-span-2">
-          <Input v-model="search" placeholder="Cari alasan atau nama siswa..." class="w-full" />
+          <Input v-model="search" :placeholder="t('studentServices.leaves.index.searchPlaceholder')" class="w-full" />
         </div>
 
         <Select
           :model-value="schoolStatus ?? 'all'"
           @update:model-value="(v) => { schoolStatus = v === 'all' ? undefined : (v as LeaveApprovalStatus); resetPage(); }"
         >
-          <SelectTrigger class="w-full"><SelectValue placeholder="Persetujuan Sekolah" /></SelectTrigger>
+          <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentServices.leaves.index.schoolApproval')" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Semua Persetujuan Sekolah</SelectItem>
-            <SelectItem v-for="st in LEAVE_APPROVAL_STATUS_OPTIONS" :key="st" :value="st">{{ LEAVE_APPROVAL_STATUS_LABELS[st] }}</SelectItem>
+            <SelectItem value="all">{{ t('studentServices.leaves.index.allSchoolApproval') }}</SelectItem>
+            <SelectItem v-for="st in LEAVE_APPROVAL_STATUS_OPTIONS" :key="st" :value="st">{{ statusLabel(st) }}</SelectItem>
           </SelectContent>
         </Select>
 
@@ -249,19 +256,19 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
           :model-value="companyStatus ?? 'all'"
           @update:model-value="(v) => { companyStatus = v === 'all' ? undefined : (v as LeaveApprovalStatus); resetPage(); }"
         >
-          <SelectTrigger class="w-full"><SelectValue placeholder="Persetujuan Perusahaan" /></SelectTrigger>
+          <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentServices.leaves.index.companyApproval')" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Semua Persetujuan Perusahaan</SelectItem>
-            <SelectItem v-for="st in LEAVE_APPROVAL_STATUS_OPTIONS" :key="st" :value="st">{{ LEAVE_APPROVAL_STATUS_LABELS[st] }}</SelectItem>
+            <SelectItem value="all">{{ t('studentServices.leaves.index.allCompanyApproval') }}</SelectItem>
+            <SelectItem v-for="st in LEAVE_APPROVAL_STATUS_OPTIONS" :key="st" :value="st">{{ statusLabel(st) }}</SelectItem>
           </SelectContent>
         </Select>
 
         <div class="w-full">
-          <label class="text-xs font-medium text-slate-600" for="leave-start-date">Tanggal Mulai</label>
+          <label class="text-xs font-medium text-slate-600" for="leave-start-date">{{ t('studentServices.leaves.index.startDate') }}</label>
           <Input id="leave-start-date" v-model="startDate" type="date" class="w-full" @update:model-value="resetPage" />
         </div>
         <div class="w-full">
-          <label class="text-xs font-medium text-slate-600" for="leave-end-date">Tanggal Akhir</label>
+          <label class="text-xs font-medium text-slate-600" for="leave-end-date">{{ t('studentServices.leaves.index.endDate') }}</label>
           <Input id="leave-end-date" v-model="endDate" type="date" :min="startDate || undefined" class="w-full" @update:model-value="resetPage" />
           <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
         </div>

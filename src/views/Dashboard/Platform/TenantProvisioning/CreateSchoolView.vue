@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import type { AxiosError } from 'axios';
 import { School } from 'lucide-vue-next';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
@@ -9,6 +10,7 @@ import type { ProvisionSchoolPayload } from '@/types/Platform/TenantProvisioning
 import type { ApiErrorResponse } from '@/types/api';
 
 const router = useRouter();
+const { t } = useI18n();
 const { mutate: provisionSchool, isPending } = useProvisionSchoolMutation();
 
 const handleSubmit = (payload: ProvisionSchoolPayload, applyErrors: (errors: ApiErrorResponse['errors']) => void) => {
@@ -26,8 +28,8 @@ const handleSubmit = (payload: ProvisionSchoolPayload, applyErrors: (errors: Api
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Tambah Sekolah"
-      subtitle="Daftarkan sekolah baru beserta akun admin utamanya."
+      :title="t('platform.tenantProvisioning.createSchool.title')"
+      :subtitle="t('platform.tenantProvisioning.createSchool.subtitle')"
       back-url="/dashboard"
       :icon="School"
     />

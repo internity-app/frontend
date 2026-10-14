@@ -1,0 +1,299 @@
+{
+  "academic": {
+    "index": {
+      "title": "Academic & Internship Calendar",
+      "subtitle": "Manage the school's academic years and internship periods.",
+      "tabs": { "academicYears": "Academic Years", "internshipPeriods": "Internship Periods" }
+    },
+    "years": {
+      "heading": "Academic Years",
+      "add": "Add Academic Year",
+      "searchPlaceholder": "Search academic years...",
+      "columns": { "no": "No", "name": "Academic Year Name", "status": "Status", "actions": "Actions" },
+      "status": { "active": "Active", "inactive": "Inactive" },
+      "editTitle": "Edit Academic Year",
+      "deleteTitle": "Delete Academic Year",
+      "dialog": { "editDesc": "Update the academic year data.", "addDesc": "Enter the name of the new academic year." },
+      "form": { "name": "Academic Year Name", "namePlaceholder": "Example: 2025/2026", "activeLabel": "Mark as active (Optional)" },
+      "submitAdd": "Add",
+      "confirmDelete": "Are you sure you want to delete this academic year?",
+      "validation": { "nameRequired": "Academic year name is required", "nameMax": "Academic year name must be at most 100 characters" }
+    },
+    "periods": {
+      "heading": "Internship Periods",
+      "add": "Add Batch/Period",
+      "addTitle": "Add Internship Period",
+      "searchPlaceholder": "Search internship periods...",
+      "columns": { "no": "No", "name": "Period Name", "academicYear": "Academic Year", "dateRange": "Date Range", "status": "Status", "actions": "Actions" },
+      "status": { "active": "Active", "inactive": "Inactive" },
+      "editTitle": "Edit Internship Period",
+      "deleteTitle": "Delete Internship Period",
+      "dialog": { "editDesc": "Update the internship period data.", "addDesc": "Enter the new internship period data." },
+      "form": {
+        "academicYear": "Academic Year",
+        "academicYearPlaceholder": "Select Academic Year",
+        "name": "Period Name",
+        "namePlaceholder": "Example: Batch 1",
+        "startDate": "Start Date",
+        "endDate": "End Date",
+        "activeLabel": "Mark as active (Optional)"
+      },
+      "submitAdd": "Add",
+      "confirmDelete": "Are you sure you want to delete this internship period?",
+      "validation": {
+        "yearRequired": "Academic year is required",
+        "nameRequired": "Period name is required",
+        "nameMax": "Period name must be at most 100 characters",
+        "startRequired": "Start date is required",
+        "endRequired": "End date is required",
+        "endAfterStart": "End date must be on or after the start date"
+      }
+    }
+  },
+  "classesConfig": {
+    "index": {
+      "title": "Majors & Classes",
+      "subtitle": "Manage the school's majors and classes.",
+      "tabs": { "majors": "Majors", "classes": "Classes" }
+    },
+    "classes": {
+      "heading": "Classes",
+      "add": "Add Class",
+      "searchPlaceholder": "Search classes...",
+      "filters": { "major": "Major", "allMajors": "All Majors", "level": "Grade Level", "allLevels": "All Grade Levels" },
+      "levelLabel": "Grade {level}",
+      "columns": { "no": "No", "name": "Class Name", "level": "Grade Level", "major": "Major", "homeroomTeacher": "Homeroom Teacher", "actions": "Actions" },
+      "editTitle": "Edit Class",
+      "deleteTitle": "Delete Class",
+      "dialog": { "editDesc": "Update the class data.", "addDesc": "Enter the new class data." },
+      "form": {
+        "major": "Major",
+        "majorPlaceholder": "Select Major",
+        "name": "Class Name",
+        "namePlaceholder": "Example: XII RPL 1",
+        "level": "Grade Level",
+        "levelPlaceholder": "Select Grade Level",
+        "homeroomTeacher": "Homeroom Teacher (Optional)",
+        "homeroomPlaceholder": "Select Homeroom Teacher",
+        "none": "None"
+      },
+      "submitAdd": "Add",
+      "confirmDelete": "Are you sure you want to delete this class?",
+      "validation": {
+        "majorRequired": "Major is required",
+        "nameRequired": "Class name is required",
+        "nameMax": "Class name must be at most 100 characters",
+        "levelRequired": "Grade level is required"
+      }
+    },
+    "majors": {
+      "heading": "Majors",
+      "add": "Add Major",
+      "searchPlaceholder": "Search majors...",
+      "columns": { "no": "No", "code": "Code", "name": "Major Name", "headOfMajor": "Head of Program", "actions": "Actions" },
+      "editTitle": "Edit Major",
+      "deleteTitle": "Delete Major",
+      "dialog": { "editDesc": "Update the major data.", "addDesc": "Enter the new major data." },
+      "form": {
+        "code": "Major Code",
+        "codePlaceholder": "Example: RPL",
+        "name": "Major Name",
+        "namePlaceholder": "Example: Software Engineering",
+        "description": "Description (Optional)",
+        "descriptionPlaceholder": "Major description",
+        "headOfMajor": "Head of Program (Optional)",
+        "headPlaceholder": "Select Head of Program",
+        "none": "None"
+      },
+      "submitAdd": "Add",
+      "confirmDelete": "Are you sure you want to delete this major?",
+      "validation": {
+        "codeRequired": "Major code is required",
+        "codeMax": "Major code must be at most 20 characters",
+        "nameRequired": "Major name is required",
+        "nameMax": "Major name must be at most 100 characters"
+      }
+    }
+  },
+  "categories": {
+    "index": {
+      "title": "Field & Skill Categories",
+      "subtitle": "Manage field and skill categories used for mapping majors and companies.",
+      "mapMajors": "Major Mapping",
+      "mapCompanies": "Company Mapping",
+      "add": "Add Category",
+      "searchPlaceholder": "Search categories...",
+      "allMajors": "All Majors",
+      "allCompanies": "All Companies",
+      "columns": { "no": "No", "name": "Category Name", "description": "Description", "actions": "Actions" },
+      "noDescription": "No description",
+      "editTitle": "Edit Category",
+      "deleteTitle": "Delete Category",
+      "dialog": { "editDesc": "Update the category data.", "addDesc": "Enter the new category data." },
+      "form": {
+        "name": "Category Name",
+        "namePlaceholder": "E.g.: Information Technology",
+        "description": "Description (Optional)",
+        "descriptionPlaceholder": "Category description"
+      },
+      "confirmDelete": "Are you sure you want to delete this category?",
+      "validation": {
+        "nameRequired": "Category name is required",
+        "nameMax": "Category name must be at most 100 characters",
+        "descriptionMax": "Description must be at most 1000 characters"
+      }
+    },
+    "mapCompanies": {
+      "title": "Map Skill Categories to Companies",
+      "subtitle": "Select a partner company, then choose the skill field categories it offers.",
+      "guideLabel": "Industry Mapping Guide:",
+      "guideText": "Specify the skill fields offered by this company. The system will recommend students from relevant majors to be placed at this company during the internship period.",
+      "noPermission": "You do not have permission to view the company list, so mapping cannot be done.",
+      "selectLabel": "Select Company *",
+      "selectPlaceholder": "Select Company...",
+      "linkedLabel": "Linked Sector Skill Categories ({count} selected)",
+      "selectAll": "Select All",
+      "resetSelection": "Clear Selection",
+      "searchPlaceholder": "Search categories in this list...",
+      "loadingCategories": "Loading master category data...",
+      "selectFirst": "Please select a company from the dropdown above first to manage skill category mapping.",
+      "noCategories": "No master categories are registered at the school yet.",
+      "noResults": "No categories match the search \"{query}\".",
+      "submit": "Save Company Mapping",
+      "validation": { "companyRequired": "A company must be selected", "categoryMin": "Select at least one category" }
+    },
+    "mapMajors": {
+      "title": "Map Skill Categories to School Majors",
+      "subtitle": "Select a school major, then choose which skill field categories are studied in that major.",
+      "guideLabel": "Major Mapping Guide:",
+      "guideText": "Specify which skill field categories are studied in this major. The internship placement system will only match students of this major with partner industries that have matching categories.",
+      "noPermission": "You do not have permission to view the major list, so mapping cannot be done.",
+      "selectLabel": "Select School Major *",
+      "selectPlaceholder": "Select Major...",
+      "linkedLabel": "Linked Sector Skill Categories ({count} selected)",
+      "selectAll": "Select All",
+      "resetSelection": "Clear Selection",
+      "searchPlaceholder": "Search categories in this list...",
+      "loadingCategories": "Loading master category data...",
+      "selectFirst": "Please select a school major from the dropdown above first to manage skill category mapping.",
+      "noCategories": "No master categories are registered at the school yet.",
+      "noResults": "No categories match the search \"{query}\".",
+      "submit": "Save Major Mapping",
+      "validation": { "majorRequired": "A major must be selected", "categoryMin": "Select at least one category" }
+    }
+  },
+  "gradeRules": {
+    "index": {
+      "title": "Grade Rules",
+      "subtitle": "Manage the conversion of score ranges to letter grade predicates.",
+      "add": "Add Rule",
+      "searchPlaceholder": "Search predicate or description...",
+      "confirmTitle": "Delete Grade Rule",
+      "confirmDelete": "Are you sure you want to delete this grade rule?",
+      "columns": { "no": "No", "predicate": "Predicate", "scoreRange": "Score Range", "description": "Description", "actions": "Actions" }
+    },
+    "create": {
+      "title": "Add Grade Rule",
+      "subtitle": "Enter the score range and predicate configuration.",
+      "submit": "Save Data"
+    },
+    "edit": {
+      "title": "Edit Grade Rule",
+      "subtitle": "Update the score range and predicate configuration.",
+      "submit": "Save Changes"
+    },
+    "form": {
+      "predicate": "Grade Predicate",
+      "predicatePlaceholder": "Example: A, B+, Highly Competent...",
+      "minScore": "Minimum Score",
+      "maxScore": "Maximum Score",
+      "description": "Description (Optional)",
+      "descriptionPlaceholder": "Additional explanation of the predicate..."
+    },
+    "validation": {
+      "predicateRequired": "Predicate is required",
+      "predicateRequiredExample": "Predicate is required (e.g. A, B, Very Good)",
+      "predicateMax": "Predicate must be at most 50 characters",
+      "minScoreRequired": "Minimum score is required",
+      "minScoreNumber": "Minimum score must be a number",
+      "maxScoreRequired": "Maximum score is required",
+      "maxScoreNumber": "Maximum score must be a number",
+      "min0": "Minimum 0",
+      "max100": "Maximum 100",
+      "descriptionMax": "Description must be at most 255 characters",
+      "maxGteMin": "Maximum score must be greater than or equal to the minimum score"
+    }
+  },
+  "profile": {
+    "title": "School Profile & Geofence",
+    "subtitle": "Manage basic school information and the geofence radius configuration for student attendance.",
+    "schoolInfo": "School Information",
+    "geoSection": "Geo-Location & Geofence",
+    "form": {
+      "npsn": "NPSN",
+      "npsnPlaceholder": "Enter the school NPSN",
+      "name": "School Name",
+      "namePlaceholder": "Enter the school name",
+      "address": "Address (Optional)",
+      "addressPlaceholder": "Enter the school address",
+      "latitude": "Latitude (Optional)",
+      "longitude": "Longitude (Optional)",
+      "radius": "Geofence Radius (meters)",
+      "radiusHint": "Safe attendance radius for students (10 - 1000 meters)."
+    },
+    "submit": "Save Changes",
+    "validation": {
+      "npsnRequired": "NPSN is required",
+      "npsnMax": "NPSN must be at most 50 characters",
+      "nameRequired": "School name is required",
+      "nameMax": "School name must be at most 150 characters",
+      "latitudeNumber": "Latitude must be a number",
+      "latitudeMin": "Latitude must be at least -90",
+      "latitudeMax": "Latitude must be at most 90",
+      "longitudeNumber": "Longitude must be a number",
+      "longitudeMin": "Longitude must be at least -180",
+      "longitudeMax": "Longitude must be at most 180",
+      "radiusRequired": "Geofence radius is required",
+      "radiusNumber": "Geofence radius must be a number",
+      "radiusInt": "Geofence radius must be a whole number",
+      "radiusMin": "Radius must be at least 10 meters",
+      "radiusMax": "Radius must be at most 1000 meters"
+    }
+  },
+  "imports": {
+    "index": {
+      "title": "Data Import History",
+      "subtitle": "Track the processing status of Excel file uploads (Students, Placements) and view their failure logs.",
+      "columns": { "no": "No", "type": "Data Type", "status": "Processing Status", "rowStats": "Row Statistics", "uploadedAt": "Upload Date", "errorLog": "Error Log" },
+      "rowTotal": "Total: {count} rows",
+      "rowSuccess": "Success: {count}",
+      "rowFailed": "Failed: {count}",
+      "viewLog": "View Log",
+      "perfect": "Perfect",
+      "filters": { "allTypes": "All Types", "allStatuses": "All Statuses" },
+      "types": { "students": "Students", "placements": "Placements", "companies": "Companies" },
+      "statuses": { "pending": "Pending", "processing": "Processing", "completed": "Completed", "failed": "Failed" }
+    },
+    "errorLog": {
+      "title": "Data Import Error Log",
+      "description": "Below are the details of Excel rows that failed to import, along with the reason the system rejected them.",
+      "rowNumber": "Row No.",
+      "message": "Error Message / Issue",
+      "empty": "No error logs found, or the data was processed 100% successfully."
+    },
+    "progress": {
+      "status": { "pending": "Waiting in queue", "processing": "Processing", "completed": "Completed", "failed": "Processing failed" },
+      "processedRows": "{processed} of {total} rows processed",
+      "preparing": "Preparing the file for processing...",
+      "progress": "Progress",
+      "success": "Succeeded",
+      "skipped": "Skipped",
+      "failed": "Failed",
+      "errorDetails": "Problematic row details",
+      "rowLabel": "Row {row}",
+      "canClose": "You can close this window. The process keeps running in the background and its progress will appear in the bottom right corner.",
+      "importAgain": "Import Again",
+      "done": "Done"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -24,39 +25,40 @@ const emit = defineEmits<{
 }>();
 
 const router = useRouter();
+const { t } = useI18n();
 const isEdit = computed(() => !!props.version);
 
 const requiredInt = (message: string) =>
   z.preprocess(
     (value) => (value === '' || value === null || value === undefined || (typeof value === 'number' && Number.isNaN(value)) ? null : Number(value)),
-    z.number({ required_error: message, invalid_type_error: message }).int('Harus bilangan bulat').min(1, 'Minimal 1')
+    z.number({ required_error: message, invalid_type_error: message }).int(t('platform.appVersions.form.validation.integer')).min(1, t('platform.appVersions.form.validation.min1'))
   );
 
 const parseBlacklist = (text: string): number[] =>
   text.split(',').map((part) => part.trim()).filter((part) => part !== '').map(Number);
 
-const schema = toTypedSchema(z.object({
-  platform: z.enum(['Android', 'iOS', 'Web'], { required_error: 'Platform wajib dipilih', invalid_type_error: 'Platform wajib dipilih' }),
-  version: z.string({ required_error: 'Versi wajib diisi' }).trim().min(1, 'Versi wajib diisi').max(32, 'Versi maksimal 32 karakter'),
-  build_number: requiredInt('Build number wajib diisi'),
-  min_supported_build_number: requiredInt('Build minimum wajib diisi'),
-  title: z.string({ required_error: 'Judul wajib diisi' }).trim().min(1, 'Judul wajib diisi').max(255, 'Judul maksimal 255 karakter'),
+const schema = computed(() => toTypedSchema(z.object({
+  platform: z.enum(['Android', 'iOS', 'Web'], { required_error: t('platform.appVersions.form.validation.platformRequired'), invalid_type_error: t('platform.appVersions.form.validation.platformRequired') }),
+  version: z.string({ required_error: t('platform.appVersions.form.validation.versionRequired') }).trim().min(1, t('platform.appVersions.form.validation.versionRequired')).max(32, t('platform.appVersions.form.validation.versionMax')),
+  build_number: requiredInt(t('platform.appVersions.form.validation.buildNumberRequired')),
+  min_supported_build_number: requiredInt(t('platform.appVersions.form.validation.minBuildRequired')),
+  title: z.string({ required_error: t('platform.appVersions.form.validation.titleRequired') }).trim().min(1, t('platform.appVersions.form.validation.titleRequired')).max(255, t('platform.appVersions.form.validation.titleMax')),
   changelog: z
-    .array(z.string().max(500, 'Setiap butir maksimal 500 karakter'))
-    .refine((items) => items.some((item) => item.trim() !== ''), 'Isi minimal 1 butir catatan rilis'),
-  download_url: z.string({ required_error: 'URL unduhan wajib diisi' }).trim().min(1, 'URL unduhan wajib diisi').url('Format URL tidak valid'),
+    .array(z.string().max(500, t('platform.appVersions.form.validation.changelogItemMax')))
+    .refine((items) => items.some((item) => item.trim() !== ''), t('platform.appVersions.form.validation.changelogRequired')),
+  download_url: z.string({ required_error: t('platform.appVersions.form.validation.downloadUrlRequired') }).trim().min(1, t('platform.appVersions.form.validation.downloadUrlRequired')).url(t('platform.appVersions.form.validation.urlInvalid')),
   blacklisted_text: z.string().refine(
     (text) => parseBlacklist(text).every((n) => Number.isInteger(n) && n >= 1),
-    'Isi dengan angka build dipisah koma, contoh: 101, 102'
+    t('platform.appVersions.form.validation.blacklistInvalid')
   ),
   is_force_update: z.boolean(),
   is_active: z.boolean(),
   released_at: z.string().optional(),
 }).superRefine((data, ctx) => {
   if (!isEdit.value && data.min_supported_build_number > data.build_number) {
-    ctx.addIssue({ code: 'custom', path: ['min_supported_build_number'], message: 'Build minimum tidak boleh lebih besar dari build number' });
+    ctx.addIssue({ code: 'custom', path: ['min_supported_build_number'], message: t('platform.appVersions.form.validation.minBuildTooLarge') });
   }
-}));
+})));
 
 interface AppVersionFormValues {
   platform: AppVersionPlatform | undefined;
@@ -131,21 +133,21 @@ const onSubmit = handleSubmit((formValues) => {
   <form class="space-y-6" @submit.prevent="onSubmit">
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <div>
-        <h3 class="text-lg font-bold text-navy-internity">Identitas Rilis</h3>
-        <p v-if="isEdit" class="text-sm text-slate-500">Platform, versi, dan build tidak dapat diubah setelah rilis dibuat.</p>
+        <h3 class="text-lg font-bold text-navy-internity">{{ t('platform.appVersions.form.identity.title') }}</h3>
+        <p v-if="isEdit" class="text-sm text-slate-500">{{ t('platform.appVersions.form.identity.lockedHint') }}</p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField name="platform">
           <FormItem>
-            <FormLabel>Platform</FormLabel>
+            <FormLabel>{{ t('platform.appVersions.form.platformLabel') }}</FormLabel>
             <Select
               :model-value="values.platform"
               :disabled="isEdit"
               @update:model-value="(val) => setFieldValue('platform', String(val) as AppVersionPlatform)"
             >
               <FormControl>
-                <SelectTrigger class="w-full"><SelectValue placeholder="Pilih platform" /></SelectTrigger>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t('platform.appVersions.form.platformPlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
                 <SelectItem v-for="p in APP_VERSION_PLATFORM_OPTIONS" :key="p" :value="p">{{ APP_VERSION_PLATFORM_LABELS[p] }}</SelectItem>
@@ -157,9 +159,9 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="version">
           <FormItem>
-            <FormLabel>Versi</FormLabel>
+            <FormLabel>{{ t('platform.appVersions.form.versionLabel') }}</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" :disabled="isEdit" class="w-full" placeholder="Contoh: 1.4.0" />
+              <Input v-bind="componentField" :disabled="isEdit" class="w-full" :placeholder="t('platform.appVersions.form.versionPlaceholder')" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -167,33 +169,33 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="build_number">
           <FormItem>
-            <FormLabel>Build Number</FormLabel>
+            <FormLabel>{{ t('platform.appVersions.form.buildNumberLabel') }}</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" type="number" min="1" :disabled="isEdit" class="w-full" placeholder="Contoh: 140" />
+              <Input v-bind="componentField" type="number" min="1" :disabled="isEdit" class="w-full" :placeholder="t('platform.appVersions.form.buildNumberPlaceholder')" />
             </FormControl>
-            <FormDescription>Angka yang naik pada setiap rilis; dipakai klien untuk menentukan pembaruan.</FormDescription>
+            <FormDescription>{{ t('platform.appVersions.form.buildNumberHint') }}</FormDescription>
             <FormMessage />
           </FormItem>
         </FormField>
 
         <FormField v-slot="{ componentField }" name="min_supported_build_number">
           <FormItem>
-            <FormLabel>Build Minimum yang Didukung</FormLabel>
+            <FormLabel>{{ t('platform.appVersions.form.minBuildLabel') }}</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" type="number" min="1" :disabled="isEdit" class="w-full" placeholder="Contoh: 120" />
+              <Input v-bind="componentField" type="number" min="1" :disabled="isEdit" class="w-full" :placeholder="t('platform.appVersions.form.minBuildPlaceholder')" />
             </FormControl>
-            <FormDescription>Klien dengan build lebih rendah dipaksa memperbarui.</FormDescription>
+            <FormDescription>{{ t('platform.appVersions.form.minBuildHint') }}</FormDescription>
             <FormMessage />
           </FormItem>
         </FormField>
 
         <FormField v-if="!isEdit" v-slot="{ componentField }" name="released_at">
           <FormItem class="md:col-span-2">
-            <FormLabel>Tanggal Rilis (Opsional)</FormLabel>
+            <FormLabel>{{ t('platform.appVersions.form.releasedAtLabel') }}</FormLabel>
             <FormControl>
               <Input v-bind="componentField" type="datetime-local" class="w-full" />
             </FormControl>
-            <FormDescription>Kosongkan untuk memakai waktu saat rilis disimpan.</FormDescription>
+            <FormDescription>{{ t('platform.appVersions.form.releasedAtHint') }}</FormDescription>
             <FormMessage />
           </FormItem>
         </FormField>
@@ -201,13 +203,13 @@ const onSubmit = handleSubmit((formValues) => {
     </div>
 
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
-      <h3 class="text-lg font-bold text-navy-internity">Konten Rilis</h3>
+      <h3 class="text-lg font-bold text-navy-internity">{{ t('platform.appVersions.form.content.title') }}</h3>
 
       <FormField v-slot="{ componentField }" name="title">
         <FormItem>
-          <FormLabel>Judul Rilis</FormLabel>
+          <FormLabel>{{ t('platform.appVersions.form.titleLabel') }}</FormLabel>
           <FormControl>
-            <Input v-bind="componentField" class="w-full" placeholder="Contoh: Absensi lebih cepat dan perbaikan bug" />
+            <Input v-bind="componentField" class="w-full" :placeholder="t('platform.appVersions.form.titlePlaceholder')" />
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -215,27 +217,27 @@ const onSubmit = handleSubmit((formValues) => {
 
       <FormField name="changelog">
         <FormItem>
-          <FormLabel>Catatan Rilis</FormLabel>
+          <FormLabel>{{ t('platform.appVersions.form.changelogLabel') }}</FormLabel>
           <StringListEditor
             :model-value="values.changelog"
             :max-length="500"
             @update:model-value="(items) => setFieldValue('changelog', items)"
-            placeholder="Contoh: Perbaikan tampilan jurnal harian"
-            add-label="Tambah Catatan"
+            :placeholder="t('platform.appVersions.form.changelogPlaceholder')"
+            :add-label="t('platform.appVersions.form.changelogAdd')"
           />
-          <FormDescription>Satu perubahan per butir, maksimal 500 karakter.</FormDescription>
+          <FormDescription>{{ t('platform.appVersions.form.changelogHint') }}</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>
 
       <FormField name="download_url">
         <FormItem>
-          <FormLabel>URL Unduhan</FormLabel>
+          <FormLabel>{{ t('platform.appVersions.form.downloadUrlLabel') }}</FormLabel>
           <FormControl>
             <Input
               :model-value="values.download_url"
               class="w-full"
-              placeholder="Awali dengan https:// (tautan toko aplikasi atau berkas unduhan)"
+              :placeholder="t('platform.appVersions.form.downloadUrlPlaceholder')"
               @update:model-value="(val) => setFieldValue('download_url', String(val))"
             />
           </FormControl>
@@ -245,12 +247,12 @@ const onSubmit = handleSubmit((formValues) => {
     </div>
 
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
-      <h3 class="text-lg font-bold text-navy-internity">Kontrol Pembaruan</h3>
+      <h3 class="text-lg font-bold text-navy-internity">{{ t('platform.appVersions.form.control.title') }}</h3>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField name="is_force_update">
           <FormItem>
-            <FormLabel>Pembaruan Wajib</FormLabel>
+            <FormLabel>{{ t('platform.appVersions.form.control.forceLabel') }}</FormLabel>
             <Select
               :model-value="values.is_force_update ? 'yes' : 'no'"
               @update:model-value="(val) => setFieldValue('is_force_update', val === 'yes')"
@@ -259,8 +261,8 @@ const onSubmit = handleSubmit((formValues) => {
                 <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
               </FormControl>
               <SelectContent>
-                <SelectItem value="no">Tidak, pembaruan bersifat anjuran</SelectItem>
-                <SelectItem value="yes">Ya, pengguna wajib memperbarui</SelectItem>
+                <SelectItem value="no">{{ t('platform.appVersions.form.control.forceNo') }}</SelectItem>
+                <SelectItem value="yes">{{ t('platform.appVersions.form.control.forceYes') }}</SelectItem>
               </SelectContent>
             </Select>
             <FormMessage />
@@ -269,7 +271,7 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField name="is_active">
           <FormItem>
-            <FormLabel>Status Rilis</FormLabel>
+            <FormLabel>{{ t('platform.appVersions.form.control.statusLabel') }}</FormLabel>
             <Select
               :model-value="values.is_active ? 'active' : 'inactive'"
               @update:model-value="(val) => setFieldValue('is_active', val === 'active')"
@@ -278,8 +280,8 @@ const onSubmit = handleSubmit((formValues) => {
                 <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
               </FormControl>
               <SelectContent>
-                <SelectItem value="active">Aktif, tampil di catatan rilis</SelectItem>
-                <SelectItem value="inactive">Nonaktif</SelectItem>
+                <SelectItem value="active">{{ t('platform.appVersions.form.control.statusActive') }}</SelectItem>
+                <SelectItem value="inactive">{{ t('platform.appVersions.form.control.statusInactive') }}</SelectItem>
               </SelectContent>
             </Select>
             <FormMessage />
@@ -288,11 +290,11 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="blacklisted_text">
           <FormItem class="md:col-span-2">
-            <FormLabel>Build yang Diblokir (Opsional)</FormLabel>
+            <FormLabel>{{ t('platform.appVersions.form.control.blacklistLabel') }}</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" class="w-full" placeholder="Contoh: 101, 102" />
+              <Input v-bind="componentField" class="w-full" :placeholder="t('platform.appVersions.form.control.blacklistPlaceholder')" />
             </FormControl>
-            <FormDescription>Pisahkan dengan koma. Klien pada build ini selalu dipaksa memperbarui.</FormDescription>
+            <FormDescription>{{ t('platform.appVersions.form.control.blacklistHint') }}</FormDescription>
             <FormMessage />
           </FormItem>
         </FormField>
@@ -302,12 +304,12 @@ const onSubmit = handleSubmit((formValues) => {
     <div class="pt-2 flex justify-end gap-3">
       <Button type="button" variant="outline" @click="router.push({ name: 'platform.app-versions' })">
         <X class="w-4 h-4" />
-        Batal
+        {{ t('common.actions.cancel') }}
       </Button>
       <Button type="submit" variant="navy" :disabled="isPending">
         <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
         <Save v-else class="w-4 h-4" />
-        {{ isEdit ? 'Simpan Perubahan' : 'Simpan Rilis' }}
+        {{ isEdit ? t('platform.appVersions.form.submitEdit') : t('platform.appVersions.form.submitCreate') }}
       </Button>
     </div>
   </form>

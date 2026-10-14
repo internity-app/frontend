@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -14,7 +15,9 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/comp
 import { Loader2, Link2, CheckCircle2, AlertCircle, GraduationCap, School, LogIn } from 'lucide-vue-next';
 import type { ClaimPairingResult } from '@/types/Pairing/pairing';
 import GuardianRegisterForm from './_components/GuardianRegisterForm.vue';
+import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue';
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
@@ -25,12 +28,12 @@ const { data: previewData, isLoading, error: previewError } = usePairingPreviewQ
 const { mutate: claimPairing, isPending: isClaiming } = useClaimPairingMutation();
 
 const preview = computed(() => previewData.value?.data);
-const previewErrorMessage = computed(() => previewError.value?.response?.data?.message ?? 'Tautan tidak valid atau sudah kedaluwarsa.');
+const previewErrorMessage = computed(() => previewError.value?.response?.data?.message ?? t('pairing.invalid.defaultMessage'));
 const claimed = ref<ClaimPairingResult | null>(null);
 
-const codeSchema = toTypedSchema(z.object({
-  code: z.string().trim().min(1, 'Kode pairing wajib diisi').max(64, 'Kode maksimal 64 karakter'),
-}));
+const codeSchema = computed(() => toTypedSchema(z.object({
+  code: z.string().trim().min(1, t('pairing.code.required')).max(64, t('pairing.code.maxLength')),
+})));
 const { handleSubmit } = useForm<{ code: string }>({
   validationSchema: codeSchema,
   initialValues: { code: '' },
@@ -55,30 +58,34 @@ const handleClaim = () => {
 
 <template>
   <div class="relative flex min-h-screen items-center justify-center bg-slate-100 font-sans p-4 sm:p-8">
+    <div class="absolute right-4 top-4 sm:right-8 sm:top-8">
+      <LocaleSwitcher />
+    </div>
+
     <div class="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl shadow-navy-internity/10 space-y-6">
       <div class="flex items-center gap-3">
-        <img src="/InternityLogoTransparant.svg" alt="Internity Logo" class="w-9 h-9 object-contain" />
+        <img src="/InternityLogoTransparant.svg" :alt="t('pairing.logoAlt')" class="w-9 h-9 object-contain" />
         <div>
-          <h1 class="text-lg font-bold text-navy-internity leading-tight">Hubungkan Akun Wali</h1>
-          <p class="text-sm text-slate-500">Tautkan akun Anda ke data siswa.</p>
+          <h1 class="text-lg font-bold text-navy-internity leading-tight">{{ t('pairing.title') }}</h1>
+          <p class="text-sm text-slate-500">{{ t('pairing.subtitle') }}</p>
         </div>
       </div>
 
       <form v-if="!code" class="space-y-4" @submit.prevent="onSubmitCode">
         <FormField v-slot="{ componentField }" name="code">
           <FormItem>
-            <FormLabel>Kode Pairing</FormLabel>
+            <FormLabel>{{ t('pairing.code.label') }}</FormLabel>
             <FormControl>
-              <Input placeholder="Contoh: K7X9PQ" class="w-full font-mono tracking-widest" v-bind="componentField" />
+              <Input :placeholder="t('pairing.code.placeholder')" class="w-full font-mono tracking-widest" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
         </FormField>
         <Button type="submit" variant="navy" class="w-full">
           <Link2 class="w-4 h-4" />
-          Lanjutkan
+          {{ t('pairing.code.continue') }}
         </Button>
-        <p class="text-xs text-slate-500">Kode pairing diberikan oleh sekolah dan berlaku 7 hari, hanya untuk satu kali pemakaian.</p>
+        <p class="text-xs text-slate-500">{{ t('pairing.code.hint') }}</p>
       </form>
 
       <div v-else-if="isLoading" class="flex justify-center py-10">
@@ -88,37 +95,37 @@ const handleClaim = () => {
       <div v-else-if="claimed" class="space-y-5 text-center">
         <CheckCircle2 class="w-14 h-14 mx-auto text-teal-internity" />
         <div class="space-y-1">
-          <h2 class="text-lg font-bold text-navy-internity">Berhasil Terhubung</h2>
-          <p class="text-sm text-slate-600">
-            Akun Anda sekarang terhubung dengan <strong>{{ claimed.student_name }}</strong>
-            <span v-if="claimed.class_name"> ({{ claimed.class_name }})</span>
-            <span v-if="claimed.school_name">, {{ claimed.school_name }}</span>.
-          </p>
+          <h2 class="text-lg font-bold text-navy-internity">{{ t('pairing.claimed.title') }}</h2>
+          <i18n-t keypath="pairing.claimed.description" tag="p" class="text-sm text-slate-600">
+            <template #name><strong>{{ claimed.student_name }}</strong></template>
+            <template #className>{{ claimed.class_name ? t('pairing.claimed.classSuffix', { name: claimed.class_name }) : '' }}</template>
+            <template #schoolName>{{ claimed.school_name ? t('pairing.claimed.schoolSuffix', { name: claimed.school_name }) : '' }}</template>
+          </i18n-t>
         </div>
-        <Button variant="navy" class="w-full" @click="router.push('/dashboard')">Buka Dashboard</Button>
+        <Button variant="navy" class="w-full" @click="router.push('/dashboard')">{{ t('pairing.claimed.openDashboard') }}</Button>
       </div>
 
       <div v-else-if="previewError || !preview" class="space-y-5 text-center">
         <AlertCircle class="w-14 h-14 mx-auto text-red-500" />
         <div class="space-y-1">
-          <h2 class="text-lg font-bold text-navy-internity">Tautan Tidak Dapat Dipakai</h2>
+          <h2 class="text-lg font-bold text-navy-internity">{{ t('pairing.invalid.title') }}</h2>
           <p class="text-sm text-slate-600">{{ previewErrorMessage }}</p>
-          <p class="text-xs text-slate-500">Minta sekolah membuat tautan pairing yang baru.</p>
+          <p class="text-xs text-slate-500">{{ t('pairing.invalid.hint') }}</p>
         </div>
-        <Button variant="outline" class="w-full" @click="router.push({ name: 'pairing.claim' })">Masukkan Kode Lain</Button>
+        <Button variant="outline" class="w-full" @click="router.push({ name: 'pairing.claim' })">{{ t('pairing.invalid.enterAnother') }}</Button>
       </div>
 
       <div v-else class="space-y-5">
         <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase text-slate-500">Siswa</span>
-            <Badge variant="success">Tautan Valid</Badge>
+            <span class="text-xs font-semibold uppercase text-slate-500">{{ t('pairing.preview.student') }}</span>
+            <Badge variant="success">{{ t('pairing.preview.valid') }}</Badge>
           </div>
           <div class="flex items-center gap-3">
             <GraduationCap class="w-5 h-5 text-teal-internity shrink-0" />
             <div>
               <p class="font-bold text-navy-internity">{{ preview.student_name }}</p>
-              <p v-if="preview.class_name" class="text-sm text-slate-500">Kelas {{ preview.class_name }}</p>
+              <p v-if="preview.class_name" class="text-sm text-slate-500">{{ t('pairing.preview.class', { name: preview.class_name }) }}</p>
             </div>
           </div>
           <div v-if="preview.school_name" class="flex items-center gap-3">
@@ -129,24 +136,23 @@ const handleClaim = () => {
 
         <div v-if="authStore.isAuthenticated" class="space-y-3">
           <p class="text-sm text-slate-600">
-            Anda masuk sebagai <strong>{{ authStore.user?.full_name ?? 'pengguna' }}</strong>.
-            Hubungkan akun ini sebagai wali dari siswa di atas?
+            {{ t('pairing.authenticated.signedInAs', { name: authStore.user?.full_name ?? t('pairing.authenticated.defaultUser') }) }}
           </p>
           <Button variant="navy" class="w-full" :disabled="isClaiming" @click="handleClaim">
             <Loader2 v-if="isClaiming" class="w-4 h-4 animate-spin" />
             <Link2 v-else class="w-4 h-4" />
-            Hubungkan Sebagai Wali
+            {{ t('pairing.authenticated.connect') }}
           </Button>
         </div>
 
         <div v-else class="space-y-4">
-          <p class="text-sm text-slate-600">Buat akun wali untuk langsung terhubung dengan siswa ini.</p>
+          <p class="text-sm text-slate-600">{{ t('pairing.guest.createAccount') }}</p>
           <GuardianRegisterForm :code="code" @registered="claimed = $event" />
           <div class="space-y-2 border-t border-slate-200 pt-4">
-            <p class="text-sm text-slate-600">Sudah memiliki akun? Masuk untuk menghubungkan ke siswa ini.</p>
+            <p class="text-sm text-slate-600">{{ t('pairing.guest.haveAccount') }}</p>
             <Button variant="outline" class="w-full" @click="goToLogin">
               <LogIn class="w-4 h-4" />
-              Masuk untuk Melanjutkan
+              {{ t('pairing.guest.login') }}
             </Button>
           </div>
         </div>

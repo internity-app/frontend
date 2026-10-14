@@ -20,14 +20,6 @@ export const EVALUATION_STATUS_OPTIONS: AssessmentEvaluationStatus[] = [
   'ungraded',
 ];
 
-export const EVALUATION_STATUS_LABELS: Record<AssessmentEvaluationStatus, string> = {
-  all: 'Semua',
-  completed: 'Lengkap',
-  pending_school: 'Menunggu Nilai Sekolah',
-  pending_company: 'Menunggu Nilai Perusahaan',
-  ungraded: 'Belum Dinilai',
-};
-
 export const ASSESSMENT_SORT_OPTIONS: AssessmentReportSortBy[] = [
   'latest',
   'oldest',
@@ -37,16 +29,6 @@ export const ASSESSMENT_SORT_OPTIONS: AssessmentReportSortBy[] = [
   'student_name_desc',
   'nis_asc',
 ];
-
-export const ASSESSMENT_SORT_LABELS: Record<AssessmentReportSortBy, string> = {
-  latest: 'Terbaru',
-  oldest: 'Terlama',
-  score_desc: 'Nilai Akhir Tertinggi',
-  score_asc: 'Nilai Akhir Terendah',
-  student_name_asc: 'Nama Siswa (A-Z)',
-  student_name_desc: 'Nama Siswa (Z-A)',
-  nis_asc: 'NIS Terkecil',
-};
 
 export const ASSESSMENT_EXPORT_FORMAT_OPTIONS: Array<{ value: AssessmentExportFormat; label: string }> = [
   { value: 'excel', label: 'Excel (.xlsx)' },

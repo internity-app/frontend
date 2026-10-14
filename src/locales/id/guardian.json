@@ -1,0 +1,16 @@
+{
+  "title": "Siswa Saya",
+  "subtitle": "Daftar siswa yang terhubung dengan akun wali Anda.",
+  "columns": {
+    "number": "No",
+    "student": "Siswa",
+    "class": "Kelas",
+    "contact": "Kontak",
+    "status": "Status"
+  },
+  "status": {
+    "Active": "Aktif",
+    "Alumni": "Alumni",
+    "Inactive": "Tidak Aktif"
+  }
+}

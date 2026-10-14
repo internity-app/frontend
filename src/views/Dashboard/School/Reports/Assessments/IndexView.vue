@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { h, ref, computed } from 'vue';
 import { useDebounce } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
+import { intlLocale } from '@/lib/locale';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
@@ -22,13 +24,11 @@ import ExportAssessmentDialog from './_components/ExportAssessmentDialog.vue';
 import { ClipboardCheck, Download, Eye, FileText } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/auth';
 import type { ColumnDef } from '@tanstack/vue-table';
-import { PLACEMENT_STATUS_OPTIONS, PLACEMENT_STATUS_LABELS } from '@/types/School/Placements/placement';
+import { PLACEMENT_STATUS_OPTIONS } from '@/types/School/Placements/placement';
 import type { PlacementStatus } from '@/types/School/Placements/placement';
 import {
   EVALUATION_STATUS_OPTIONS,
-  EVALUATION_STATUS_LABELS,
   ASSESSMENT_SORT_OPTIONS,
-  ASSESSMENT_SORT_LABELS,
 } from '@/types/School/Reports/Assessments/assessmentReport';
 import type {
   AssessmentReportFilters,
@@ -38,6 +38,7 @@ import type {
   AssessmentReportSortBy,
 } from '@/types/School/Reports/Assessments/assessmentReport';
 
+const { t, te } = useI18n();
 const authStore = useAuthStore();
 
 const canRead = computed(() => authStore.hasPermission('sidang-assessments:read'));
@@ -81,10 +82,10 @@ const scoreError = computed(() => {
   const min = minScore.value;
   const max = maxScore.value;
   if ((min !== undefined && (min < 0 || min > 100)) || (max !== undefined && (max < 0 || max > 100))) {
-    return 'Nilai harus antara 0 sampai 100.';
+    return t('schoolReports.reports.assessments.scoreRange');
   }
   if (min !== undefined && max !== undefined && min > max) {
-    return 'Nilai minimum tidak boleh lebih besar dari nilai maksimum.';
+    return t('schoolReports.reports.assessments.scoreMinMax');
   }
   return null;
 });
@@ -191,7 +192,18 @@ const openDetail = (row: AssessmentReportItem) => {
 };
 
 const formatScore = (value: number | null) =>
-  value === null ? '-' : value.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+  value === null ? '-' : value.toLocaleString(intlLocale(), { maximumFractionDigits: 2 });
+
+const labelOrRaw = (key: string, raw: string): string => (te(key) ? t(key) : raw);
+
+const placementStatusLabel = (status: PlacementStatus): string =>
+  labelOrRaw(`schoolReports.reports.assessments.placementStatusLabels.${status}`, status);
+
+const evaluationStatusLabel = (status: AssessmentEvaluationStatus): string =>
+  labelOrRaw(`schoolReports.reports.assessments.evaluationStatusLabels.${status}`, status);
+
+const sortLabel = (sort: AssessmentReportSortBy): string =>
+  labelOrRaw(`schoolReports.reports.assessments.sortLabels.${sort}`, sort);
 
 const getEvaluationVariant = (status: AssessmentEvaluationStatus | null): BadgeVariants['variant'] => {
   switch (status) {
@@ -203,10 +215,10 @@ const getEvaluationVariant = (status: AssessmentEvaluationStatus | null): BadgeV
   }
 };
 
-const columns: ColumnDef<AssessmentReportItem>[] = [
+const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolReports.shared.no')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -214,7 +226,7 @@ const columns: ColumnDef<AssessmentReportItem>[] = [
   },
   {
     id: 'student',
-    header: 'Siswa',
+    header: t('schoolReports.shared.student'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.student?.name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.student?.nis || '-'),
@@ -222,7 +234,7 @@ const columns: ColumnDef<AssessmentReportItem>[] = [
   },
   {
     id: 'class',
-    header: 'Kelas & Jurusan',
+    header: t('schoolReports.shared.classMajor'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'text-sm font-semibold text-navy-internity' }, row.original.student?.class || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.student?.major || '-'),
@@ -230,83 +242,85 @@ const columns: ColumnDef<AssessmentReportItem>[] = [
   },
   {
     id: 'placement',
-    header: 'Penempatan',
+    header: t('schoolReports.shared.placement'),
     cell: ({ row }) => {
       const company = row.original.company;
       return h('div', { class: 'flex flex-col' }, [
-        h('span', { class: 'text-sm font-semibold text-navy-internity' }, company?.name || 'Wirausaha / Sekolah'),
+        h('span', { class: 'text-sm font-semibold text-navy-internity' }, company?.name || t('schoolReports.reports.assessments.entrepreneurshipSchool')),
         h(
           'span',
           { class: 'text-xs text-slate-500' },
           company
-            ? (row.original.company_branch?.name ? `Cabang ${row.original.company_branch.name}` : 'Industri (DUDI)')
-            : 'Tanpa mitra industri',
+            ? (row.original.company_branch?.name
+              ? t('schoolReports.reports.assessments.branch', { name: row.original.company_branch.name })
+              : t('schoolReports.reports.assessments.industry'))
+            : t('schoolReports.reports.assessments.noPartner'),
         ),
       ]);
     },
   },
   {
     id: 'school_score',
-    header: () => h('div', { class: 'text-right' }, 'Nilai Sekolah'),
+    header: () => h('div', { class: 'text-right' }, t('schoolReports.reports.assessments.schoolScore')),
     cell: ({ row }) => h('div', { class: 'text-right' }, formatScore(row.original.school_score)),
   },
   {
     id: 'company_score',
-    header: () => h('div', { class: 'text-right' }, 'Nilai Perusahaan'),
+    header: () => h('div', { class: 'text-right' }, t('schoolReports.reports.assessments.companyScore')),
     cell: ({ row }) => h('div', { class: 'text-right' }, formatScore(row.original.company_score)),
   },
   {
     id: 'final_score',
-    header: () => h('div', { class: 'text-right' }, 'Nilai Akhir'),
+    header: () => h('div', { class: 'text-right' }, t('schoolReports.reports.assessments.finalScore')),
     cell: ({ row }) => h('div', { class: 'text-right font-bold text-navy-internity' }, formatScore(row.original.final_score)),
   },
   {
     id: 'predicate',
-    header: 'Predikat',
+    header: t('schoolReports.reports.assessments.predicate'),
     cell: ({ row }) => row.original.predicate
       ? h(Badge, { variant: 'teal' }, () => row.original.predicate)
       : h('span', { class: 'text-slate-400' }, '-'),
   },
   {
     id: 'evaluation_status',
-    header: 'Status Evaluasi',
+    header: t('schoolReports.reports.assessments.evaluationStatus'),
     cell: ({ row }) => row.original.evaluation_status
       ? h(Badge, { variant: getEvaluationVariant(row.original.evaluation_status) }, () =>
-          EVALUATION_STATUS_LABELS[row.original.evaluation_status as AssessmentEvaluationStatus])
+          evaluationStatusLabel(row.original.evaluation_status as AssessmentEvaluationStatus))
       : h('span', { class: 'text-slate-400' }, '-'),
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolReports.shared.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       canRead.value && h(Button, {
         variant: 'outline',
         size: 'icon',
-        title: 'Detail Penilaian',
+        title: t('schoolReports.reports.assessments.detailTitle'),
         onClick: () => openDetail(row.original),
       }, () => h(Eye, { class: 'w-4 h-4 text-teal-600' })),
       canRead.value && row.original.student && h(Button, {
         variant: 'outline',
         size: 'icon',
-        title: 'Unduh Ringkasan PDF',
+        title: t('schoolReports.reports.assessments.downloadSummary'),
         disabled: isExportingSummary.value,
         onClick: () => exportStudentSummary(row.original.student?.id as number),
       }, () => h(FileText, { class: 'w-4 h-4 text-navy-internity' })),
     ]),
   },
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Laporan Penilaian"
-      subtitle="Rekap nilai sekolah dan perusahaan beserta nilai akhir setiap siswa."
+      :title="t('schoolReports.reports.assessments.title')"
+      :subtitle="t('schoolReports.reports.assessments.subtitle')"
       :icon="ClipboardCheck"
     >
       <template #action>
         <Button v-if="canExport" variant="navy" :disabled="!!scoreError" @click="showExportDialog = true">
-          <Download class="w-4 h-4 " /> Ekspor
+          <Download class="w-4 h-4 " /> {{ t('schoolReports.shared.export') }}
         </Button>
       </template>
     </PageHeader>
@@ -324,7 +338,7 @@ const columns: ColumnDef<AssessmentReportItem>[] = [
         <div class="w-full">
           <Input
             v-model="filters.search"
-            placeholder="Cari nama siswa atau NIS..."
+            :placeholder="t('schoolReports.shared.searchStudentNis')"
             class="w-full"
             @update:model-value="resetPage"
           />
@@ -335,9 +349,9 @@ const columns: ColumnDef<AssessmentReportItem>[] = [
             :model-value="filters.major_id ? String(filters.major_id) : 'all'"
             @update:model-value="(v) => { filters.major_id = v === 'all' ? undefined : Number(v); filters.class_id = undefined; resetPage(); }"
           >
-            <SelectTrigger class="w-full"><SelectValue placeholder="Jurusan" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.shared.major')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Jurusan</SelectItem>
+              <SelectItem value="all">{{ t('schoolReports.shared.allMajors') }}</SelectItem>
               <SelectItem v-for="mj in majorsData?.data?.data || []" :key="mj.id" :value="String(mj.id)">
                 {{ mj.name }}
               </SelectItem>
@@ -350,9 +364,9 @@ const columns: ColumnDef<AssessmentReportItem>[] = [
             :model-value="filters.class_id ? String(filters.class_id) : 'all'"
             @update:model-value="(v) => { filters.class_id = v === 'all' ? undefined : Number(v); resetPage(); }"
           >
-            <SelectTrigger class="w-full"><SelectValue placeholder="Kelas" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.shared.class')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Kelas</SelectItem>
+              <SelectItem value="all">{{ t('schoolReports.shared.allClasses') }}</SelectItem>
               <SelectItem v-for="cls in classOptions" :key="cls.id" :value="String(cls.id)">
                 {{ cls.name }}
               </SelectItem>
@@ -365,9 +379,9 @@ const columns: ColumnDef<AssessmentReportItem>[] = [
             :model-value="filters.company_id ? String(filters.company_id) : 'all'"
             @update:model-value="(v) => { filters.company_id = v === 'all' ? undefined : Number(v); resetPage(); }"
           >
-            <SelectTrigger class="w-full"><SelectValue placeholder="Perusahaan" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.shared.company')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Perusahaan</SelectItem>
+              <SelectItem value="all">{{ t('schoolReports.shared.allCompanies') }}</SelectItem>
               <SelectItem v-for="cmp in filterOptions?.data?.companies || []" :key="cmp.id" :value="String(cmp.id)">
                 {{ cmp.name }}
               </SelectItem>
@@ -380,9 +394,9 @@ const columns: ColumnDef<AssessmentReportItem>[] = [
             :model-value="filters.school_supervisor_id ? String(filters.school_supervisor_id) : 'all'"
             @update:model-value="(v) => { filters.school_supervisor_id = v === 'all' ? undefined : Number(v); resetPage(); }"
           >
-            <SelectTrigger class="w-full"><SelectValue placeholder="Guru Pembimbing" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.shared.supervisor')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Guru Pembimbing</SelectItem>
+              <SelectItem value="all">{{ t('schoolReports.shared.allSupervisors') }}</SelectItem>
               <SelectItem v-for="sv in filterOptions?.data?.supervisors || []" :key="sv.id" :value="String(sv.id)">
                 {{ sv.name }}
               </SelectItem>
@@ -395,11 +409,11 @@ const columns: ColumnDef<AssessmentReportItem>[] = [
             :model-value="filters.status ?? 'all'"
             @update:model-value="(v) => { filters.status = v === 'all' ? undefined : (v as PlacementStatus); resetPage(); }"
           >
-            <SelectTrigger class="w-full"><SelectValue placeholder="Status Penempatan" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.reports.assessments.placementStatus')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Status Penempatan</SelectItem>
+              <SelectItem value="all">{{ t('schoolReports.reports.assessments.allPlacementStatus') }}</SelectItem>
               <SelectItem v-for="st in PLACEMENT_STATUS_OPTIONS" :key="st" :value="st">
-                {{ PLACEMENT_STATUS_LABELS[st] }}
+                {{ placementStatusLabel(st) }}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -410,11 +424,11 @@ const columns: ColumnDef<AssessmentReportItem>[] = [
             :model-value="filters.evaluation_status ?? 'all'"
             @update:model-value="(v) => { filters.evaluation_status = v === 'all' ? undefined : (v as AssessmentEvaluationStatus); resetPage(); }"
           >
-            <SelectTrigger class="w-full"><SelectValue placeholder="Status Evaluasi" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.reports.assessments.evaluationStatus')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Status Evaluasi</SelectItem>
+              <SelectItem value="all">{{ t('schoolReports.reports.assessments.allEvaluationStatus') }}</SelectItem>
               <SelectItem v-for="ev in EVALUATION_STATUS_OPTIONS" :key="ev" :value="ev">
-                {{ EVALUATION_STATUS_LABELS[ev] }}
+                {{ evaluationStatusLabel(ev) }}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -426,7 +440,7 @@ const columns: ColumnDef<AssessmentReportItem>[] = [
             type="number"
             min="0"
             max="100"
-            placeholder="Nilai min"
+            :placeholder="t('schoolReports.reports.assessments.minScore')"
             @update:model-value="resetPage"
           />
         </div>
@@ -437,7 +451,7 @@ const columns: ColumnDef<AssessmentReportItem>[] = [
             type="number"
             min="0"
             max="100"
-            placeholder="Nilai maks"
+            :placeholder="t('schoolReports.reports.assessments.maxScore')"
             @update:model-value="resetPage"
           />
         </div>
@@ -448,9 +462,9 @@ const columns: ColumnDef<AssessmentReportItem>[] = [
             :model-value="filters.predicate ?? 'all'"
             @update:model-value="(v) => { filters.predicate = v === 'all' ? undefined : String(v); resetPage(); }"
           >
-            <SelectTrigger class="w-full"><SelectValue placeholder="Predikat" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.reports.assessments.predicate')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Predikat</SelectItem>
+              <SelectItem value="all">{{ t('schoolReports.reports.assessments.allPredicates') }}</SelectItem>
               <SelectItem v-for="pr in predicateOptions" :key="pr" :value="pr">{{ pr }}</SelectItem>
             </SelectContent>
           </Select>
@@ -458,7 +472,7 @@ const columns: ColumnDef<AssessmentReportItem>[] = [
             v-else
             v-model="filters.predicate"
             maxlength="10"
-            placeholder="Predikat"
+            :placeholder="t('schoolReports.reports.assessments.predicate')"
             @update:model-value="resetPage"
           />
         </div>
@@ -468,10 +482,10 @@ const columns: ColumnDef<AssessmentReportItem>[] = [
             :model-value="filters.sort_by ?? 'latest'"
             @update:model-value="(v) => { filters.sort_by = v as AssessmentReportSortBy; resetPage(); }"
           >
-            <SelectTrigger class="w-full"><SelectValue placeholder="Urutkan" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.reports.assessments.sortBy')" /></SelectTrigger>
             <SelectContent>
               <SelectItem v-for="so in ASSESSMENT_SORT_OPTIONS" :key="so" :value="so">
-                {{ ASSESSMENT_SORT_LABELS[so] }}
+                {{ sortLabel(so) }}
               </SelectItem>
             </SelectContent>
           </Select>

@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/vue-query';
 import { useAuthStore } from '@/stores/auth';
 import { useChatStore } from '@/stores/chat';
 import { connectEcho, disconnectEcho, getEcho } from '@/lib/echo';
+import { i18n } from '@/plugins/i18n';
 import { CHAT_QUERY_KEYS } from '@/constants/chatQueryKeys';
 import {
   applyChatDelivered,
@@ -157,7 +158,7 @@ export const useChatRealtime = () => {
 
     connection.bind('error', (event: { error?: { data?: { code?: number; message?: string } } }) => {
       const data = event.error?.data;
-      chatStore.setConnectionError(data ? `${data.code ?? ''} ${data.message ?? ''}`.trim() : 'Gagal menyambung ke server WebSocket');
+      chatStore.setConnectionError(data ? `${data.code ?? ''} ${data.message ?? ''}`.trim() : i18n.global.t('chat.connectionFailed'));
     });
 
     connection.bind('state_change', ({ current }: { current: string }) => {

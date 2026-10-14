@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { watch } from 'vue';
+import { computed, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { 
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue 
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from '@/components/ui/select';
-import { 
-  FormControl, FormField, FormItem, FormLabel, FormMessage 
+import {
+  FormControl, FormField, FormItem, FormLabel, FormMessage
 } from '@/components/ui/form';
 import { usePlatformAnnouncementDetailQuery } from '@/hooks/Platform/Announcements/platformAnnouncement.queries';
 import { useUpdatePlatformAnnouncementMutation } from '@/hooks/Platform/Announcements/platformAnnouncement.mutations';
@@ -21,24 +22,25 @@ import * as z from 'zod';
 
 const router = useRouter();
 const route = useRoute();
+const { t } = useI18n();
 const id = route.params.id as string;
 
 const emptyToNull = (v: string | null | undefined) => (v && v.trim() !== '' ? v.trim() : null);
 
-const formSchema = toTypedSchema(z.object({
-  title: z.string({ required_error: 'Judul wajib diisi' }).trim().min(1, 'Judul wajib diisi').max(255, 'Judul maksimal 255 karakter'),
-  message: z.string({ required_error: 'Pesan wajib diisi' }).trim().min(1, 'Pesan wajib diisi'),
-  type: z.enum(['maintenance', 'incident', 'announcement'], { required_error: 'Tipe wajib dipilih', invalid_type_error: 'Tipe tidak valid' }),
-  severity: z.enum(['info', 'warning', 'critical'], { required_error: 'Keparahan wajib dipilih', invalid_type_error: 'Keparahan tidak valid' }),
+const formSchema = computed(() => toTypedSchema(z.object({
+  title: z.string({ required_error: t('platform.announcements.form.validation.titleRequired') }).trim().min(1, t('platform.announcements.form.validation.titleRequired')).max(255, t('platform.announcements.form.validation.titleMax')),
+  message: z.string({ required_error: t('platform.announcements.form.validation.messageRequired') }).trim().min(1, t('platform.announcements.form.validation.messageRequired')),
+  type: z.enum(['maintenance', 'incident', 'announcement'], { required_error: t('platform.announcements.form.validation.typeRequired'), invalid_type_error: t('platform.announcements.form.validation.typeInvalid') }),
+  severity: z.enum(['info', 'warning', 'critical'], { required_error: t('platform.announcements.form.validation.severityRequired'), invalid_type_error: t('platform.announcements.form.validation.severityInvalid') }),
   is_blocking: z.boolean(),
   is_active: z.boolean(),
   action_url: z.string().nullable().optional()
-    .refine((v) => !v || v.trim() === '' || z.string().url().safeParse(v.trim()).success, 'URL aksi tidak valid (contoh: https://...)')
+    .refine((v) => !v || v.trim() === '' || z.string().url().safeParse(v.trim()).success, t('platform.announcements.form.validation.actionUrlInvalid'))
     .transform(emptyToNull),
-  action_label: z.string().max(64, 'Label aksi maksimal 64 karakter').nullable().optional().transform(emptyToNull),
+  action_label: z.string().max(64, t('platform.announcements.form.validation.actionLabelMax')).nullable().optional().transform(emptyToNull),
   starts_at: z.string().nullable().optional().transform(emptyToNull),
   ends_at: z.string().nullable().optional().transform(emptyToNull),
-}));
+})));
 
 const toLocalDatetime = (dateStr: string) => {
   const d = new Date(dateStr);
@@ -94,8 +96,8 @@ const onSubmit = form.handleSubmit((values) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Edit Pengumuman Platform"
-      subtitle="Perbarui pengumuman global."
+      :title="t('platform.announcements.edit.title')"
+      :subtitle="t('platform.announcements.edit.subtitle')"
       backUrl="/dashboard/platform/announcements"
       :icon="Megaphone"
     />
@@ -108,9 +110,9 @@ const onSubmit = form.handleSubmit((values) => {
       <form @submit="onSubmit" class="space-y-6">
         <FormField v-slot="{ field }" name="title">
           <FormItem class="space-y-2">
-            <FormLabel>Judul Pengumuman</FormLabel>
+            <FormLabel>{{ t('platform.announcements.form.titleLabel') }}</FormLabel>
             <FormControl>
-              <Input v-bind="field" placeholder="Masukkan judul..." />
+              <Input v-bind="field" :placeholder="t('platform.announcements.form.titlePlaceholder')" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -118,13 +120,13 @@ const onSubmit = form.handleSubmit((values) => {
 
         <FormField name="message">
           <FormItem class="space-y-2">
-            <FormLabel>Pesan Pengumuman</FormLabel>
+            <FormLabel>{{ t('platform.announcements.form.messageLabel') }}</FormLabel>
             <FormControl>
               <Textarea
                 :model-value="form.values.message"
                 @update:model-value="form.setFieldValue('message', $event as string)"
                 rows="6"
-                placeholder="Ketikkan pesan pengumuman..."
+                :placeholder="t('platform.announcements.form.messagePlaceholder')"
               />
             </FormControl>
             <FormMessage />
@@ -134,17 +136,17 @@ const onSubmit = form.handleSubmit((values) => {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <FormField name="type">
             <FormItem class="space-y-2">
-              <FormLabel>Tipe</FormLabel>
+              <FormLabel>{{ t('platform.announcements.form.typeLabel') }}</FormLabel>
               <Select :model-value="form.values.type" @update:model-value="form.setFieldValue('type', $event as PlatformAnnouncementType)">
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Pilih Tipe" />
+                    <SelectValue :placeholder="t('platform.announcements.form.typePlaceholder')" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="announcement">Pengumuman</SelectItem>
-                  <SelectItem value="maintenance">Maintenance</SelectItem>
-                  <SelectItem value="incident">Insiden</SelectItem>
+                  <SelectItem value="announcement">{{ t('platform.announcements.type.announcement') }}</SelectItem>
+                  <SelectItem value="maintenance">{{ t('platform.announcements.type.maintenance') }}</SelectItem>
+                  <SelectItem value="incident">{{ t('platform.announcements.type.incident') }}</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />
@@ -153,17 +155,17 @@ const onSubmit = form.handleSubmit((values) => {
 
           <FormField name="severity">
             <FormItem class="space-y-2">
-              <FormLabel>Keparahan</FormLabel>
+              <FormLabel>{{ t('platform.announcements.form.severityLabel') }}</FormLabel>
               <Select :model-value="form.values.severity" @update:model-value="form.setFieldValue('severity', $event as PlatformAnnouncementSeverity)">
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Pilih Keparahan" />
+                    <SelectValue :placeholder="t('platform.announcements.form.severityPlaceholder')" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="info">Info</SelectItem>
-                  <SelectItem value="warning">Warning</SelectItem>
-                  <SelectItem value="critical">Critical</SelectItem>
+                  <SelectItem value="info">{{ t('platform.announcements.severity.info') }}</SelectItem>
+                  <SelectItem value="warning">{{ t('platform.announcements.severity.warning') }}</SelectItem>
+                  <SelectItem value="critical">{{ t('platform.announcements.severity.critical') }}</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />
@@ -174,7 +176,7 @@ const onSubmit = form.handleSubmit((values) => {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <FormField v-slot="{ field }" name="starts_at">
             <FormItem class="space-y-2">
-              <FormLabel>Tanggal Mulai (Opsional)</FormLabel>
+              <FormLabel>{{ t('platform.announcements.form.startsAtLabel') }}</FormLabel>
               <FormControl>
                 <input type="datetime-local" v-bind="field" class="flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950" />
               </FormControl>
@@ -184,7 +186,7 @@ const onSubmit = form.handleSubmit((values) => {
 
           <FormField v-slot="{ field }" name="ends_at">
             <FormItem class="space-y-2">
-              <FormLabel>Tanggal Berakhir (Opsional)</FormLabel>
+              <FormLabel>{{ t('platform.announcements.form.endsAtLabel') }}</FormLabel>
               <FormControl>
                 <input type="datetime-local" v-bind="field" class="flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950" />
               </FormControl>
@@ -196,9 +198,9 @@ const onSubmit = form.handleSubmit((values) => {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <FormField v-slot="{ field }" name="action_label">
             <FormItem class="space-y-2">
-              <FormLabel>Label Aksi (Opsional)</FormLabel>
+              <FormLabel>{{ t('platform.announcements.form.actionLabelLabel') }}</FormLabel>
               <FormControl>
-                <Input v-bind="field" placeholder="Contoh: Selengkapnya" />
+                <Input v-bind="field" :placeholder="t('platform.announcements.form.actionLabelPlaceholder')" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -206,7 +208,7 @@ const onSubmit = form.handleSubmit((values) => {
 
           <FormField name="action_url">
             <FormItem class="space-y-2">
-              <FormLabel>URL Aksi (Opsional)</FormLabel>
+              <FormLabel>{{ t('platform.announcements.form.actionUrlLabel') }}</FormLabel>
               <FormControl>
                 <Input :model-value="form.values.action_url || ''" @update:model-value="form.setFieldValue('action_url', $event as string)" placeholder="https://..." />
               </FormControl>
@@ -222,7 +224,7 @@ const onSubmit = form.handleSubmit((values) => {
                 <input type="checkbox" :checked="value" @change="handleChange(($event.target as HTMLInputElement).checked)" class="rounded border-slate-300 mt-1 cursor-pointer" />
               </FormControl>
               <div class="space-y-1 leading-none">
-                <FormLabel class="cursor-pointer">Blocking (Halangi Interaksi)</FormLabel>
+                <FormLabel class="cursor-pointer">{{ t('platform.announcements.form.blockingLabel') }}</FormLabel>
               </div>
             </FormItem>
           </FormField>
@@ -233,7 +235,7 @@ const onSubmit = form.handleSubmit((values) => {
                 <input type="checkbox" :checked="value" @change="handleChange(($event.target as HTMLInputElement).checked)" class="rounded border-slate-300 mt-1 cursor-pointer" />
               </FormControl>
               <div class="space-y-1 leading-none">
-                <FormLabel class="cursor-pointer">Aktif Langsung</FormLabel>
+                <FormLabel class="cursor-pointer">{{ t('platform.announcements.form.activeImmediately') }}</FormLabel>
               </div>
             </FormItem>
           </FormField>
@@ -242,18 +244,15 @@ const onSubmit = form.handleSubmit((values) => {
         <div class="pt-4 flex justify-end gap-3">
           <Button type="button" variant="outline" @click="router.push('/dashboard/platform/announcements')">
             <X class="w-4 h-4" />
-            Batal
+            {{ t('common.actions.cancel') }}
           </Button>
           <Button variant="navy" type="submit" :disabled="isPending">
             <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
             <Save v-else class="w-4 h-4" />
-            Simpan Perubahan
+            {{ t('platform.announcements.edit.submit') }}
           </Button>
         </div>
       </form>
     </div>
   </div>
 </template>
-
-
-

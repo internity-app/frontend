@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { sanitizeHtml } from '@/lib/sanitize';
 import type { LegalDocumentType } from '@/types/LegalDocuments/legalDocument';
@@ -11,6 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { FileText, Loader2 } from 'lucide-vue-next';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const isOpen = ref(false);
 const currentDocumentId = ref<number | null>(null);
@@ -57,10 +59,10 @@ const handleConsent = () => {
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2 text-xl text-navy-internity">
           <FileText class="w-6 h-6 text-teal-internity" />
-          Pembaruan Dokumen Legal
+          {{ t('layout.legalConsent.title') }}
         </DialogTitle>
         <DialogDescription>
-          Kami telah memperbarui dokumen legal kami. Anda diwajibkan untuk membaca dan menyetujuinya untuk melanjutkan penggunaan aplikasi.
+          {{ t('layout.legalConsent.description') }}
         </DialogDescription>
       </DialogHeader>
 
@@ -71,7 +73,7 @@ const handleConsent = () => {
         <div v-else-if="data?.data" class="space-y-4">
           <div>
             <h3 class="text-lg font-bold text-slate-800">{{ data.data.title }}</h3>
-            <p class="text-xs text-slate-500 mb-4">Versi: {{ data.data.version }}</p>
+            <p class="text-xs text-slate-500 mb-4">{{ t('layout.legalConsent.version', { version: data.data.version }) }}</p>
           </div>
           <div class="prose prose-sm prose-slate max-w-none whitespace-pre-wrap font-sans" v-html="sanitizeHtml(data.data.content)"></div>
         </div>
@@ -80,7 +82,7 @@ const handleConsent = () => {
       <DialogFooter class="sm:justify-end gap-2">
         <Button variant="navy" @click="handleConsent" :disabled="isPending || isLoading">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
-          Saya Membaca dan Setuju
+          {{ t('layout.legalConsent.agree') }}
         </Button>
       </DialogFooter>
     </DialogContent>

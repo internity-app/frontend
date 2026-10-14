@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { h, ref, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import { formatDateTime as formatDateTimeLocale } from '@/lib/date';
+import { intlLocale } from '@/lib/locale';
 import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -21,10 +24,6 @@ import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.querie
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { ClipboardList, Edit, Eye, Loader2, FileSpreadsheet, FileText } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
-import {
-  FEEDBACK_TARGET_ROLE_LABELS,
-  FEEDBACK_QUESTION_TYPE_LABELS,
-} from '@/types/School/Feedbacks/feedback';
 import type {
   FeedbackResponse,
   FeedbackResponseFilters,
@@ -32,7 +31,11 @@ import type {
   FeedbackReportQuestion,
 } from '@/types/School/Feedbacks/feedback';
 
+const { t, te } = useI18n();
 const route = useRoute();
+
+const targetRoleLabel = (role: string) => (te(`schoolFeedback.feedbacks.targetRole.${role}`) ? t(`schoolFeedback.feedbacks.targetRole.${role}`) : role);
+const questionTypeLabel = (type: string) => (te(`schoolFeedback.feedbacks.questionType.${type}`) ? t(`schoolFeedback.feedbacks.questionType.${type}`) : type);
 const router = useRouter();
 const authStore = useAuthStore();
 
@@ -117,15 +120,12 @@ const handleExport = (format: FeedbackExportFormat) => {
   exportResponses({ ...baseFilters.value, format });
 };
 
-const formatDateTime = (value: string | null) =>
-  value
-    ? new Date(value).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-    : '-';
+const formatDateTime = (value: string | null) => formatDateTimeLocale(value) || '-';
 
-const columns: ColumnDef<FeedbackResponse>[] = [
+const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolFeedback.common.number')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -133,12 +133,12 @@ const columns: ColumnDef<FeedbackResponse>[] = [
   },
   {
     id: 'responder',
-    header: 'Responden',
+    header: t('schoolFeedback.feedbacks.detail.columns.responder'),
     cell: ({ row }) => h('span', { class: 'font-bold text-navy-internity' }, row.original.responder?.full_name || '-'),
   },
   {
     id: 'student',
-    header: 'Siswa Terkait',
+    header: t('schoolFeedback.feedbacks.detail.columns.student'),
     cell: ({ row }) => {
       const student = row.original.placement?.student;
       return h('div', { class: 'flex flex-col' }, [
@@ -149,25 +149,25 @@ const columns: ColumnDef<FeedbackResponse>[] = [
   },
   {
     id: 'submitted_at',
-    header: 'Dikirim',
+    header: t('schoolFeedback.feedbacks.detail.columns.submitted'),
     cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, formatDateTime(row.original.submitted_at)),
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolFeedback.common.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       h(Button, {
         variant: 'outline',
         size: 'icon',
-        title: 'Detail Respon',
+        title: t('schoolFeedback.feedbacks.detail.responseDetail'),
         onClick: () => router.push({ name: 'school.feedbacks.responses.detail', params: { id: feedbackId.value, responseId: row.original.id } }),
       }, () => h(Eye, { class: 'w-4 h-4' })),
     ]),
   },
-];
+]);
 
 const distributionEntries = (question: FeedbackReportQuestion) =>
-  Object.entries(question.summary.distribution ?? {}).sort(([a], [b]) => a.localeCompare(b, 'id', { numeric: true }));
+  Object.entries(question.summary.distribution ?? {}).sort(([a], [b]) => a.localeCompare(b, intlLocale(), { numeric: true }));
 
 const distributionPercent = (question: FeedbackReportQuestion, count: number) =>
   question.total_responses > 0 ? Math.round((count / question.total_responses) * 100) : 0;
@@ -176,8 +176,8 @@ const distributionPercent = (question: FeedbackReportQuestion, count: number) =>
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Detail Survei"
-      subtitle="Rekap jawaban dan daftar respon survei."
+      :title="t('schoolFeedback.feedbacks.detail.title')"
+      :subtitle="t('schoolFeedback.feedbacks.detail.subtitle')"
       backUrl="/dashboard/school/feedbacks"
       :icon="ClipboardList"
     >
@@ -185,15 +185,15 @@ const distributionPercent = (question: FeedbackReportQuestion, count: number) =>
         <div class="flex gap-2">
           <Button v-if="canExport" variant="outline" :disabled="isExporting" @click="handleExport('excel')">
             <FileSpreadsheet class="w-4 h-4" />
-            Ekspor Excel
+            {{ t('schoolFeedback.feedbacks.detail.exportExcel') }}
           </Button>
           <Button v-if="canExport" variant="outline" :disabled="isExporting" @click="handleExport('pdf')">
             <FileText class="w-4 h-4" />
-            Ekspor PDF
+            {{ t('schoolFeedback.feedbacks.detail.exportPdf') }}
           </Button>
           <Button v-if="canManage" variant="navy" @click="router.push({ name: 'school.feedbacks.edit', params: { id: feedbackId } })">
             <Edit class="w-4 h-4" />
-            Edit
+            {{ t('schoolFeedback.common.edit') }}
           </Button>
         </div>
       </template>
@@ -204,43 +204,43 @@ const distributionPercent = (question: FeedbackReportQuestion, count: number) =>
     </div>
 
     <div v-else-if="isFeedbackError" class="bg-white rounded-md border shadow-sm p-6 text-sm text-red-600">
-      Detail survei gagal dimuat. Muat ulang halaman untuk mencoba lagi.
+      {{ t('schoolFeedback.feedbacks.detail.loadError') }}
     </div>
 
     <div v-else-if="feedback" class="bg-white rounded-md border shadow-sm p-6 space-y-4">
       <div class="flex items-center justify-between gap-4">
         <h3 class="text-lg font-bold text-navy-internity">{{ feedback.title }}</h3>
-        <Badge :variant="feedback.is_active ? 'success' : 'secondary'">{{ feedback.is_active ? 'Aktif' : 'Nonaktif' }}</Badge>
+        <Badge :variant="feedback.is_active ? 'success' : 'secondary'">{{ feedback.is_active ? t('schoolFeedback.common.active') : t('schoolFeedback.common.inactive') }}</Badge>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t">
         <div>
-          <p class="text-xs font-semibold text-slate-500 uppercase">Target Responden</p>
-          <Badge variant="outline">{{ FEEDBACK_TARGET_ROLE_LABELS[feedback.target_role] ?? feedback.target_role }}</Badge>
+          <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolFeedback.feedbacks.detail.targetLabel') }}</p>
+          <Badge variant="outline">{{ targetRoleLabel(feedback.target_role) }}</Badge>
         </div>
         <div>
-          <p class="text-xs font-semibold text-slate-500 uppercase">Jumlah Pertanyaan</p>
+          <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolFeedback.feedbacks.detail.questionCount') }}</p>
           <p class="text-sm">{{ feedback.questions.length }}</p>
         </div>
         <div>
-          <p class="text-xs font-semibold text-slate-500 uppercase">Total Respon</p>
+          <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolFeedback.feedbacks.detail.totalResponses') }}</p>
           <p class="text-sm">{{ report?.total_responses ?? '-' }}</p>
         </div>
       </div>
     </div>
 
     <div class="space-y-3">
-      <h3 class="text-lg font-bold text-slate-800">Rekap Jawaban</h3>
+      <h3 class="text-lg font-bold text-slate-800">{{ t('schoolFeedback.feedbacks.detail.reportTitle') }}</h3>
 
       <div v-if="isLoadingReport" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
         <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
       </div>
 
       <div v-else-if="isReportError" class="bg-white rounded-md border shadow-sm p-6 text-sm text-red-600">
-        Rekap jawaban gagal dimuat. Muat ulang halaman untuk mencoba lagi.
+        {{ t('schoolFeedback.feedbacks.detail.reportError') }}
       </div>
 
       <div v-else-if="!report || report.report.length === 0" class="bg-white rounded-md border shadow-sm p-6 text-sm text-slate-500">
-        Survei ini belum memiliki pertanyaan.
+        {{ t('schoolFeedback.feedbacks.detail.noQuestions') }}
       </div>
 
       <div v-else class="space-y-4">
@@ -251,12 +251,12 @@ const distributionPercent = (question: FeedbackReportQuestion, count: number) =>
         >
           <div class="flex items-start justify-between gap-3">
             <p class="text-sm font-bold text-navy-internity">{{ idx + 1 }}. {{ item.question_text }}</p>
-            <Badge variant="outline">{{ FEEDBACK_QUESTION_TYPE_LABELS[item.type] ?? item.type }}</Badge>
+            <Badge variant="outline">{{ questionTypeLabel(item.type) }}</Badge>
           </div>
-          <p class="text-xs text-slate-500">{{ item.total_responses }} jawaban</p>
+          <p class="text-xs text-slate-500">{{ t('schoolFeedback.feedbacks.detail.answersCount', { count: item.total_responses }) }}</p>
 
           <template v-if="item.type === 'Scale'">
-            <p class="text-sm">Rata-rata: <span class="font-bold text-teal-700">{{ item.summary.average ?? 0 }}</span> / 5</p>
+            <p class="text-sm">{{ t('schoolFeedback.feedbacks.detail.average') }} <span class="font-bold text-teal-700">{{ item.summary.average ?? 0 }}</span> / 5</p>
           </template>
 
           <div v-if="item.type !== 'Essay'" class="space-y-2">
@@ -285,7 +285,7 @@ const distributionPercent = (question: FeedbackReportQuestion, count: number) =>
     </div>
 
     <div class="space-y-3">
-      <h3 class="text-lg font-bold text-slate-800">Daftar Respon</h3>
+      <h3 class="text-lg font-bold text-slate-800">{{ t('schoolFeedback.feedbacks.detail.responsesTitle') }}</h3>
 
       <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
         <AcademicPeriodFilter
@@ -300,7 +300,7 @@ const distributionPercent = (question: FeedbackReportQuestion, count: number) =>
           <div class="flex-1 min-w-64">
             <Input
               v-model="filters.search"
-              placeholder="Cari nama responden atau siswa..."
+              :placeholder="t('schoolFeedback.feedbacks.detail.searchPlaceholder')"
               class="w-full"
               @update:model-value="resetPage"
             />
@@ -312,10 +312,10 @@ const distributionPercent = (question: FeedbackReportQuestion, count: number) =>
               @update:model-value="(v) => { filters.major_id = v === 'all' ? undefined : Number(v); resetPage(); }"
             >
               <SelectTrigger class="w-full">
-                <SelectValue placeholder="Jurusan" />
+                <SelectValue :placeholder="t('schoolFeedback.feedbacks.detail.majorPlaceholder')" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Semua Jurusan</SelectItem>
+                <SelectItem value="all">{{ t('schoolFeedback.feedbacks.detail.allMajors') }}</SelectItem>
                 <SelectItem v-for="m in majorsData?.data?.data || []" :key="m.id" :value="String(m.id)">
                   {{ m.code }} - {{ m.name }}
                 </SelectItem>
@@ -329,10 +329,10 @@ const distributionPercent = (question: FeedbackReportQuestion, count: number) =>
               @update:model-value="(v) => { filters.class_id = v === 'all' ? undefined : Number(v); resetPage(); }"
             >
               <SelectTrigger class="w-full">
-                <SelectValue placeholder="Kelas" />
+                <SelectValue :placeholder="t('schoolFeedback.feedbacks.detail.classPlaceholder')" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Semua Kelas</SelectItem>
+                <SelectItem value="all">{{ t('schoolFeedback.feedbacks.detail.allClasses') }}</SelectItem>
                 <SelectItem v-for="c in classesData?.data?.data || []" :key="c.id" :value="String(c.id)">
                   {{ c.name }}
                 </SelectItem>

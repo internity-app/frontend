@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -14,7 +15,6 @@ import { useAllocationsQuery } from '@/hooks/Company/Allocations/allocation.quer
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { Loader2, Save, X, Paperclip } from 'lucide-vue-next';
 import {
-  DOCUMENTATION_CATEGORY_LABELS,
   DOCUMENTATION_CATEGORY_OPTIONS,
   DOCUMENTATION_FILE_ACCEPT,
   DOCUMENTATION_FILE_EXTENSIONS,
@@ -39,6 +39,7 @@ const emit = defineEmits<{
   (e: 'update', payload: UpdateDocumentationPayload): void;
 }>();
 
+const { t, te } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
@@ -60,33 +61,42 @@ const placementChoices = computed<PlacementChoice[]>(() => {
   const source = authStore.isCompanyUser ? allocationsData.value?.data?.data : placementsData.value?.data?.data;
   return (source ?? []).map((pl) => ({
     id: pl.id,
-    label: `${pl.student?.full_name || '-'} - ${pl.company?.name || pl.company_branch?.name || 'Tanpa perusahaan'}`,
+    label: `${pl.student?.full_name || '-'} - ${pl.company?.name || pl.company_branch?.name || t('studentJournal.documentations.form.noCompany')}`,
   }));
 });
 const isLoadingChoices = computed(() => isLoadingAllocations.value || isLoadingPlacements.value);
 
-const schema = toTypedSchema(z.object({
+const categoryLabel = (value: DocumentationCategory): string => {
+  const key = `studentJournal.documentations.category.${value}`;
+  return te(key) ? t(key) : value;
+};
+
+const schema = computed(() => toTypedSchema(z.object({
   internship_placement_id: z.number().nullable().optional(),
   category: z.enum(DOCUMENTATION_CATEGORY_OPTIONS as [DocumentationCategory, ...DocumentationCategory[]], {
-    required_error: 'Kategori wajib dipilih',
-    invalid_type_error: 'Kategori wajib dipilih',
+    required_error: t('studentJournal.documentations.form.validation.categoryRequired'),
+    invalid_type_error: t('studentJournal.documentations.form.validation.categoryRequired'),
   }),
-  title: z.string({ required_error: 'Judul wajib diisi' }).trim().min(1, 'Judul wajib diisi').max(200, 'Judul maksimal 200 karakter'),
+  title: z
+    .string({ required_error: t('studentJournal.documentations.form.validation.titleRequired') })
+    .trim()
+    .min(1, t('studentJournal.documentations.form.validation.titleRequired'))
+    .max(200, t('studentJournal.documentations.form.validation.titleMax')),
   description: z.string(),
   attachment_file: z
     .instanceof(File)
-    .refine((file) => DOCUMENTATION_FILE_EXTENSIONS.includes(file.name.split('.').pop()?.toLowerCase() ?? ''), 'Berkas harus berformat JPG, PNG, PDF, DOC, atau DOCX')
-    .refine((file) => file.size <= DOCUMENTATION_MAX_FILE_SIZE, 'Ukuran berkas maksimal 10 MB')
+    .refine((file) => DOCUMENTATION_FILE_EXTENSIONS.includes(file.name.split('.').pop()?.toLowerCase() ?? ''), t('studentJournal.documentations.form.validation.fileFormat'))
+    .refine((file) => file.size <= DOCUMENTATION_MAX_FILE_SIZE, t('studentJournal.documentations.form.validation.fileSize'))
     .nullable()
     .optional(),
 }).superRefine((data, ctx) => {
   if (needsPlacement.value && !data.internship_placement_id) {
-    ctx.addIssue({ code: 'custom', path: ['internship_placement_id'], message: 'Siswa wajib dipilih' });
+    ctx.addIssue({ code: 'custom', path: ['internship_placement_id'], message: t('studentJournal.documentations.form.validation.studentRequired') });
   }
   if (!isEdit.value && !data.attachment_file) {
-    ctx.addIssue({ code: 'custom', path: ['attachment_file'], message: 'Berkas dokumentasi wajib diunggah' });
+    ctx.addIssue({ code: 'custom', path: ['attachment_file'], message: t('studentJournal.documentations.form.validation.fileRequired') });
   }
-}));
+})));
 
 interface DocumentationFormValues {
   internship_placement_id: number | null;
@@ -137,19 +147,19 @@ const onSubmit = handleSubmit((formValues) => {
 <template>
   <form class="space-y-6" @submit.prevent="onSubmit">
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
-      <h3 class="text-lg font-bold text-navy-internity">Informasi Dokumentasi</h3>
+      <h3 class="text-lg font-bold text-navy-internity">{{ t('studentJournal.documentations.form.infoSection') }}</h3>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField v-if="needsPlacement" name="internship_placement_id">
           <FormItem class="md:col-span-2">
-            <FormLabel>Siswa / Penempatan PKL</FormLabel>
+            <FormLabel>{{ t('studentJournal.documentations.form.placement') }}</FormLabel>
             <Select
               :model-value="values.internship_placement_id ? String(values.internship_placement_id) : undefined"
               @update:model-value="(val) => setFieldValue('internship_placement_id', Number(val))"
             >
               <FormControl>
                 <SelectTrigger class="w-full">
-                  <SelectValue :placeholder="isLoadingChoices ? 'Memuat siswa...' : 'Pilih siswa'" />
+                  <SelectValue :placeholder="isLoadingChoices ? t('studentJournal.documentations.form.loadingStudents') : t('studentJournal.documentations.form.selectStudent')" />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
@@ -162,9 +172,9 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="title">
           <FormItem>
-            <FormLabel>Judul</FormLabel>
+            <FormLabel>{{ t('studentJournal.documentations.form.title') }}</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" class="w-full" placeholder="Contoh: Presentasi hasil proyek akhir" />
+              <Input v-bind="componentField" class="w-full" :placeholder="t('studentJournal.documentations.form.titlePlaceholder')" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -172,16 +182,16 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField name="category">
           <FormItem>
-            <FormLabel>Kategori</FormLabel>
+            <FormLabel>{{ t('studentJournal.documentations.form.category') }}</FormLabel>
             <Select
               :model-value="values.category"
               @update:model-value="(val) => setFieldValue('category', String(val) as DocumentationCategory)"
             >
               <FormControl>
-                <SelectTrigger class="w-full"><SelectValue placeholder="Pilih kategori" /></SelectTrigger>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentJournal.documentations.form.selectCategory')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
-                <SelectItem v-for="c in DOCUMENTATION_CATEGORY_OPTIONS" :key="c" :value="c">{{ DOCUMENTATION_CATEGORY_LABELS[c] }}</SelectItem>
+                <SelectItem v-for="c in DOCUMENTATION_CATEGORY_OPTIONS" :key="c" :value="c">{{ categoryLabel(c) }}</SelectItem>
               </SelectContent>
             </Select>
             <FormMessage />
@@ -190,9 +200,9 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="description">
           <FormItem class="md:col-span-2">
-            <FormLabel>Deskripsi (Opsional)</FormLabel>
+            <FormLabel>{{ t('studentJournal.documentations.form.description') }}</FormLabel>
             <FormControl>
-              <Textarea v-bind="componentField" rows="4" placeholder="Jelaskan dokumentasi ini..." />
+              <Textarea v-bind="componentField" rows="4" :placeholder="t('studentJournal.documentations.form.descriptionPlaceholder')" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -201,14 +211,14 @@ const onSubmit = handleSubmit((formValues) => {
     </div>
 
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-4">
-      <h3 class="text-lg font-bold text-navy-internity">Berkas</h3>
+      <h3 class="text-lg font-bold text-navy-internity">{{ t('studentJournal.documentations.form.fileSection') }}</h3>
 
       <div v-if="documentation?.attachment" class="flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm">
         <Paperclip class="w-4 h-4 text-slate-400" />
         <a :href="documentation.attachment.file_path" target="_blank" rel="noopener noreferrer" class="text-teal-internity hover:underline">
-          {{ documentation.attachment.file_name || 'Berkas saat ini' }}
+          {{ documentation.attachment.file_name || t('studentJournal.documentations.form.currentFile') }}
         </a>
-        <span class="text-xs text-amber-700">Memilih berkas baru akan menggantikan berkas ini.</span>
+        <span class="text-xs text-amber-700">{{ t('studentJournal.documentations.form.replaceNote') }}</span>
       </div>
 
       <FormField name="attachment_file">
@@ -217,7 +227,7 @@ const onSubmit = handleSubmit((formValues) => {
             <Input type="file" :accept="DOCUMENTATION_FILE_ACCEPT" class="w-full" @change="onFileChange" />
           </FormControl>
           <FormDescription>
-            {{ isEdit ? 'Kosongkan bila tidak ingin mengganti berkas. ' : '' }}Format JPG, PNG, PDF, DOC, atau DOCX, maksimal 10 MB.
+            {{ isEdit ? t('studentJournal.documentations.form.fileHintEdit') : t('studentJournal.documentations.form.fileHintCreate') }}
           </FormDescription>
           <FormMessage />
         </FormItem>
@@ -227,12 +237,12 @@ const onSubmit = handleSubmit((formValues) => {
     <div class="pt-2 flex justify-end gap-3">
       <Button type="button" variant="outline" @click="router.push({ name: 'student.documentations' })">
         <X class="w-4 h-4" />
-        Batal
+        {{ t('common.actions.cancel') }}
       </Button>
       <Button type="submit" variant="navy" :disabled="isPending">
         <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
         <Save v-else class="w-4 h-4" />
-        {{ isEdit ? 'Simpan Perubahan' : 'Simpan Dokumentasi' }}
+        {{ isEdit ? t('studentJournal.documentations.form.saveChanges') : t('studentJournal.documentations.form.submit') }}
       </Button>
     </div>
   </form>

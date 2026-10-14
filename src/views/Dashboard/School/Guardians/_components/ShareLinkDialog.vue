@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
@@ -10,6 +11,8 @@ import { useGeneratePairingShareUrlMutation } from '@/hooks/School/Guardians/gua
 import { toast } from '@/lib/toast';
 import { Loader2, Link2, Copy, MessageCircle } from 'lucide-vue-next';
 import type { PairingShareUrlResult } from '@/types/School/Guardians/guardian';
+
+const { t } = useI18n();
 
 const props = defineProps<{
   open: boolean;
@@ -39,7 +42,7 @@ const handleGenerate = () => {
   if (!props.studentId) return;
   const phone = targetPhone.value.trim();
   if (phone.length > 30) {
-    phoneError.value = 'Nomor telepon maksimal 30 karakter';
+    phoneError.value = t('schoolPeople.guardians.share.phoneMax');
     return;
   }
   phoneError.value = '';
@@ -54,9 +57,9 @@ const handleGenerate = () => {
 const copyText = async (text: string) => {
   try {
     await navigator.clipboard.writeText(text);
-    toast.success('Berhasil disalin ke clipboard');
+    toast.success(t('schoolPeople.guardians.share.copySuccess'));
   } catch {
-    toast.error('Gagal menyalin, salin secara manual');
+    toast.error(t('schoolPeople.guardians.share.copyFailed'));
   }
 };
 
@@ -69,51 +72,53 @@ const openWhatsapp = () => {
   <Dialog :open="open" @update:open="emit('update:open', $event)">
     <DialogContent class="sm:max-w-lg">
       <DialogHeader>
-        <DialogTitle>Bagikan Tautan Pairing</DialogTitle>
+        <DialogTitle>{{ t('schoolPeople.guardians.share.title') }}</DialogTitle>
         <DialogDescription>
-          Buat tautan agar orang tua / wali dari <strong>{{ studentName }}</strong> dapat menghubungkan akunnya ke siswa ini.
+          <i18n-t keypath="schoolPeople.guardians.share.description" tag="span">
+            <template #name><strong>{{ studentName }}</strong></template>
+          </i18n-t>
         </DialogDescription>
       </DialogHeader>
 
       <div class="space-y-4">
         <div class="space-y-2">
-          <Label for="target-phone">Nomor WhatsApp Tujuan (Opsional)</Label>
-          <Input id="target-phone" v-model="targetPhone" placeholder="Contoh: 08123456789" class="w-full" />
+          <Label for="target-phone">{{ t('schoolPeople.guardians.share.phoneLabel') }}</Label>
+          <Input id="target-phone" v-model="targetPhone" :placeholder="t('schoolPeople.guardians.share.phonePlaceholder')" class="w-full" />
           <p v-if="phoneError" class="text-sm font-medium text-destructive">{{ phoneError }}</p>
         </div>
 
         <div v-if="result" class="space-y-3 rounded-md border bg-slate-50 p-4">
           <div class="space-y-1">
-            <Label>Tautan Pairing</Label>
+            <Label>{{ t('schoolPeople.guardians.share.link') }}</Label>
             <div class="flex gap-2">
               <Input :model-value="result.pairing_url" readonly class="w-full" />
-              <Button type="button" variant="outline" size="icon" title="Salin tautan" @click="copyText(result.pairing_url)">
+              <Button type="button" variant="outline" size="icon" :title="t('schoolPeople.guardians.share.copyLink')" @click="copyText(result.pairing_url)">
                 <Copy class="w-4 h-4" />
               </Button>
             </div>
           </div>
           <div class="space-y-1">
-            <Label>Kode Pendek</Label>
+            <Label>{{ t('schoolPeople.guardians.share.shortCode') }}</Label>
             <div class="flex gap-2">
               <Input :model-value="result.short_code" readonly class="w-full font-mono tracking-widest" />
-              <Button type="button" variant="outline" size="icon" title="Salin kode" @click="copyText(result.short_code)">
+              <Button type="button" variant="outline" size="icon" :title="t('schoolPeople.guardians.share.copyCode')" @click="copyText(result.short_code)">
                 <Copy class="w-4 h-4" />
               </Button>
             </div>
           </div>
           <Button type="button" variant="teal" class="w-full" @click="openWhatsapp">
             <MessageCircle class="w-4 h-4" />
-            Kirim via WhatsApp
+            {{ t('schoolPeople.guardians.share.sendWhatsapp') }}
           </Button>
         </div>
       </div>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">Tutup</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('schoolPeople.shared.close') }}</Button>
         <Button type="button" variant="navy" :disabled="isPending" @click="handleGenerate">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Link2 v-else class="w-4 h-4" />
-          {{ result ? 'Buat Ulang Tautan' : 'Buat Tautan' }}
+          {{ result ? t('schoolPeople.guardians.share.regenerate') : t('schoolPeople.guardians.share.generate') }}
         </Button>
       </DialogFooter>
     </DialogContent>

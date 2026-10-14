@@ -2,12 +2,6 @@ export type QuestionnaireQuestionType = 'Essay' | 'Options' | 'Scale';
 
 export const QUESTIONNAIRE_QUESTION_TYPE_OPTIONS = ['Essay', 'Options', 'Scale'] as const;
 
-export const QUESTIONNAIRE_QUESTION_TYPE_LABELS: Record<QuestionnaireQuestionType, string> = {
-  Essay: 'Esai',
-  Options: 'Pilihan',
-  Scale: 'Skala 1-5',
-};
-
 /**
  * Bentuk baca; bentuk tulis memakai question_text/type.
  */

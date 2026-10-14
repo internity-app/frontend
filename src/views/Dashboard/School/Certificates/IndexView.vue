@@ -2,6 +2,7 @@
 import { formatDate } from '@/lib/date';
 import { h, ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
@@ -20,9 +21,10 @@ import { confirmDialog } from '@/lib/confirm';
 import { resolveStorageUrl } from '@/lib/chat';
 import { useAuthStore } from '@/stores/auth';
 import type { ColumnDef } from '@tanstack/vue-table';
-import { CERTIFICATE_STATUS_OPTIONS, CERTIFICATE_STATUS_LABELS } from '@/types/School/Certificates/certificate';
+import { CERTIFICATE_STATUS_OPTIONS } from '@/types/School/Certificates/certificate';
 import type { Certificate, CertificateFilters, CertificateStatus } from '@/types/School/Certificates/certificate';
 
+const { t, te } = useI18n();
 const authStore = useAuthStore();
 const router = useRouter();
 
@@ -92,16 +94,20 @@ const handlePerPageChange = (newPerPage: number) => {
 
 const handleSign = async (certificate: Certificate) => {
   const confirmed = await confirmDialog({
-    title: 'Tanda Tangan Sertifikat',
-    message: `Tandatangani sertifikat ${certificate.student_name ?? 'siswa ini'} secara digital? Pastikan tanda tangan Anda sudah tersimpan di halaman Pengaturan.`
+    title: t('schoolPlacement.certificates.index.signConfirm.title'),
+    message: t('schoolPlacement.certificates.index.signConfirm.message', {
+      name: certificate.student_name ?? t('schoolPlacement.certificates.index.studentFallback')
+    })
   });
   if (confirmed) signCertificate(certificate.id);
 };
 
 const handleDelete = async (certificate: Certificate) => {
   const confirmed = await confirmDialog({
-    title: 'Hapus Sertifikat',
-    message: `Apakah Anda yakin ingin menghapus sertifikat ${certificate.student_name ?? 'siswa ini'}? File dan tanda tangan digital terkait ikut terhapus.`
+    title: t('schoolPlacement.certificates.index.deleteConfirm.title'),
+    message: t('schoolPlacement.certificates.index.deleteConfirm.message', {
+      name: certificate.student_name ?? t('schoolPlacement.certificates.index.studentFallback')
+    })
   });
   if (confirmed) deleteCertificate(certificate.id);
 };
@@ -119,10 +125,15 @@ const getStatusVariant = (status: CertificateStatus): BadgeVariants['variant'] =
   }
 };
 
-const columns: ColumnDef<Certificate>[] = [
+const getStatusLabel = (status: CertificateStatus) => {
+  const key = `studentServices.certificates.status.${status}`;
+  return te(key) ? t(key) : status;
+};
+
+const columns = computed<ColumnDef<Certificate>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolPlacement.certificates.index.columns.no')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -130,7 +141,7 @@ const columns: ColumnDef<Certificate>[] = [
   },
   {
     id: 'student',
-    header: 'Siswa',
+    header: t('schoolPlacement.certificates.index.columns.student'),
     cell: ({ row }) => {
       const student = row.original.internship_placement?.student;
       return h('div', { class: 'flex flex-col' }, [
@@ -142,18 +153,18 @@ const columns: ColumnDef<Certificate>[] = [
   },
   {
     id: 'company',
-    header: 'Penempatan PKL',
+    header: t('schoolPlacement.certificates.index.columns.placement'),
     cell: ({ row }) => {
       const placement = row.original.internship_placement;
       return h('div', { class: 'flex flex-col' }, [
         h('span', { class: 'text-sm font-semibold text-navy-internity' }, placement?.company?.name || '-'),
-        placement?.company_branch?.name ? h('span', { class: 'text-xs text-slate-500' }, `Cabang ${placement.company_branch.name}`) : null
+        placement?.company_branch?.name ? h('span', { class: 'text-xs text-slate-500' }, t('schoolPlacement.certificates.index.branch', { name: placement.company_branch.name })) : null
       ]);
     }
   },
   {
     id: 'number',
-    header: 'Nomor & Tanggal',
+    header: t('schoolPlacement.certificates.index.columns.numberDate'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-mono text-sm font-bold text-navy-internity' }, row.original.certificate_number || '-'),
       h('span', { class: 'text-xs text-slate-500' }, formatDate(row.original.issue_date))
@@ -161,7 +172,7 @@ const columns: ColumnDef<Certificate>[] = [
   },
   {
     id: 'score',
-    header: 'Nilai & Predikat',
+    header: t('schoolPlacement.certificates.index.columns.scorePredicate'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'text-sm font-bold text-navy-internity' }, row.original.final_score !== null ? row.original.final_score.toFixed(1) : '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.predicate || '-')
@@ -169,59 +180,59 @@ const columns: ColumnDef<Certificate>[] = [
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: t('schoolPlacement.certificates.index.columns.status'),
     cell: ({ row }) => h(Badge, {
       variant: getStatusVariant(row.original.status)
-    }, () => CERTIFICATE_STATUS_LABELS[row.original.status] ?? row.original.status)
+    }, () => getStatusLabel(row.original.status))
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolPlacement.certificates.index.columns.actions'),
     cell: ({ row }) => {
       const certificate = row.original;
       return h('div', { class: 'flex gap-2' }, [
         h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Detail Sertifikat',
+          title: t('schoolPlacement.certificates.index.actionDetail'),
           onClick: () => router.push({ name: 'school.certificates.detail', params: { id: certificate.id } })
         }, () => h(Eye, { class: 'w-4 h-4 text-navy-internity' })),
         certificate.file?.file_path && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Lihat / Unduh Sertifikat',
+          title: t('schoolPlacement.certificates.index.actionFile'),
           onClick: () => handleOpenFile(certificate)
         }, () => h(ExternalLink, { class: 'w-4 h-4 text-blue-600' })),
         canSign.value && certificate.status === 'Draft' && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Tanda Tangan',
+          title: t('schoolPlacement.certificates.index.actionSign'),
           disabled: isSigning.value,
           onClick: () => handleSign(certificate)
         }, () => h(PenLine, { class: 'w-4 h-4 text-teal-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
-          title: 'Hapus',
+          title: t('schoolPlacement.certificates.index.actionDelete'),
           disabled: isDeleting.value,
           onClick: () => handleDelete(certificate)
         }, () => h(Trash2, { class: 'w-4 h-4' }))
       ]);
     }
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Sertifikat Sekolah"
-      subtitle="Terbitkan, tandatangani, dan kelola sertifikat PKL siswa."
+      :title="t('schoolPlacement.certificates.index.title')"
+      :subtitle="t('schoolPlacement.certificates.index.subtitle')"
       :icon="Award"
     >
       <template #action>
         <Button v-if="canCreate" variant="navy" @click="isGenerateOpen = true">
-          <Plus class="w-4 h-4 " /> Buat Sertifikat
+          <Plus class="w-4 h-4 " /> {{ t('schoolPlacement.certificates.index.create') }}
         </Button>
       </template>
     </PageHeader>
@@ -239,7 +250,7 @@ const columns: ColumnDef<Certificate>[] = [
         <div class="flex-1 min-w-64">
           <Input
             v-model="filters.search"
-            placeholder="Cari nama siswa atau perusahaan..."
+            :placeholder="t('schoolPlacement.certificates.index.searchPlaceholder')"
             class="w-full"
           />
         </div>
@@ -250,12 +261,12 @@ const columns: ColumnDef<Certificate>[] = [
             @update:model-value="(v) => { filters.status = v === 'all' ? undefined : String(v); resetPage(); }"
           >
             <SelectTrigger class="w-full">
-              <SelectValue placeholder="Status" />
+              <SelectValue :placeholder="t('schoolPlacement.certificates.index.statusPlaceholder')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Status</SelectItem>
+              <SelectItem value="all">{{ t('schoolPlacement.certificates.index.allStatuses') }}</SelectItem>
               <SelectItem v-for="st in CERTIFICATE_STATUS_OPTIONS" :key="st" :value="st">
-                {{ CERTIFICATE_STATUS_LABELS[st] }}
+                {{ getStatusLabel(st) }}
               </SelectItem>
             </SelectContent>
           </Select>

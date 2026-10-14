@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { watch, computed, ref } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm, useFieldArray } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -21,26 +22,27 @@ import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { ClipboardList, Loader2, Save, X, Plus, Trash2 } from 'lucide-vue-next';
 import type { AssessmentTemplatePayload, AssessmentTemplateItemPayload } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 
+const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
 const templateId = computed(() => Number(route.params.id));
 
-const schema = toTypedSchema(z.object({
-  major_id: z.number().min(1, 'Jurusan tidak valid').optional(),
-  name: z.string().min(1, 'Nama template wajib diisi').max(100, 'Maksimal 100 karakter'),
+const schema = computed(() => toTypedSchema(z.object({
+  major_id: z.number().min(1, t('schoolFeedback.assessmentTemplates.validation.majorInvalid')).optional(),
+  name: z.string().min(1, t('schoolFeedback.assessmentTemplates.validation.nameRequired')).max(100, t('schoolFeedback.assessmentTemplates.validation.max100')),
   items: z.array(z.object({
-    component_name: z.string().min(1, 'Nama komponen wajib diisi').max(100, 'Maksimal 100 karakter'),
-    weight: z.number({ message: 'Bobot wajib diisi' }).int('Bobot harus bilangan bulat').min(0, 'Minimal bobot 0').max(100, 'Maksimal bobot 100'),
+    component_name: z.string().min(1, t('schoolFeedback.assessmentTemplates.validation.componentRequired')).max(100, t('schoolFeedback.assessmentTemplates.validation.max100')),
+    weight: z.number({ message: t('schoolFeedback.assessmentTemplates.validation.weightRequired') }).int(t('schoolFeedback.assessmentTemplates.validation.weightInt')).min(0, t('schoolFeedback.assessmentTemplates.validation.weightMin')).max(100, t('schoolFeedback.assessmentTemplates.validation.weightMax')),
   })).optional()
 }).superRefine((data, ctx) => {
   const items = data.items ?? [];
   if (items.length > 0) {
     const total = items.reduce((sum, item) => sum + (item.weight || 0), 0);
     if (total !== 100) {
-      ctx.addIssue({ code: 'custom', path: ['items'], message: `Total bobot harus tepat 100% (saat ini ${total}%)` });
+      ctx.addIssue({ code: 'custom', path: ['items'], message: t('schoolFeedback.assessmentTemplates.validation.totalExact', { total }) });
     }
   }
-}));
+})));
 
 const { handleSubmit, setFieldValue, resetForm, values, errors } = useForm<AssessmentTemplatePayload>({
   validationSchema: schema,
@@ -104,8 +106,8 @@ const handleAddItem = () => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Edit Template Penilaian"
-      subtitle="Perbarui daftar komponen dan pembobotan untuk penilaian akhir PKL."
+      :title="t('schoolFeedback.assessmentTemplates.edit.title')"
+      :subtitle="t('schoolFeedback.assessmentTemplates.edit.subtitle')"
       backUrl="/dashboard/school/assessment-templates"
       :icon="ClipboardList"
     />
@@ -118,9 +120,9 @@ const handleAddItem = () => {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b border-slate-100">
         <FormField v-slot="{ componentField }" name="name">
           <FormItem>
-            <FormLabel>Nama Template</FormLabel>
+            <FormLabel>{{ t('schoolFeedback.assessmentTemplates.form.name') }}</FormLabel>
             <FormControl>
-              <Input placeholder="Contoh: Template TKJ Umum..." v-bind="componentField" />
+              <Input :placeholder="t('schoolFeedback.assessmentTemplates.form.namePlaceholder')" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -128,14 +130,14 @@ const handleAddItem = () => {
 
         <FormField v-slot="{ componentField }" name="major_id">
           <FormItem>
-            <FormLabel>Jurusan (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolFeedback.assessmentTemplates.form.majorOptional') }}</FormLabel>
             <Select 
               :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
               @update:model-value="(val) => setFieldValue('major_id', Number(val))"
             >
               <FormControl>
                 <SelectTrigger>
-                  <SelectValue placeholder="Pilih Jurusan Terikat" />
+                  <SelectValue :placeholder="t('schoolFeedback.assessmentTemplates.form.majorPlaceholder')" />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
@@ -156,16 +158,16 @@ const handleAddItem = () => {
       <div class="space-y-4">
         <div class="flex items-center justify-between">
           <div>
-            <h3 class="text-lg font-bold text-slate-800">Komponen Penilaian</h3>
-            <p class="text-sm text-slate-500">Tentukan elemen dan bobotnya (dalam %). Setiap komponen dinilai dengan skala 0-100. Komponen tidak dapat diubah bila template sudah dipakai penilaian.</p>
+            <h3 class="text-lg font-bold text-slate-800">{{ t('schoolFeedback.assessmentTemplates.form.itemsTitle') }}</h3>
+            <p class="text-sm text-slate-500">{{ t('schoolFeedback.assessmentTemplates.edit.itemsHint') }}</p>
           </div>
           <Button type="button" variant="outline" size="sm" @click="handleAddItem">
-            <Plus class="w-4 h-4 " /> Tambah Komponen
+            <Plus class="w-4 h-4 " /> {{ t('schoolFeedback.assessmentTemplates.form.addItem') }}
           </Button>
         </div>
 
         <div class="flex items-center justify-between rounded-md border px-4 py-2 text-sm" :class="totalWeight === 100 ? 'border-teal-internity text-teal-internity' : 'border-slate-200 text-slate-600'">
-          <span>Total Bobot</span>
+          <span>{{ t('schoolFeedback.assessmentTemplates.form.totalWeight') }}</span>
           <span class="font-bold">{{ totalWeight }} / 100%</span>
         </div>
         <p v-if="errors.items" class="text-sm font-medium text-destructive">{{ errors.items }}</p>
@@ -174,9 +176,9 @@ const handleAddItem = () => {
           <div class="md:col-span-7">
             <FormField :name="`items[${index}].component_name`" v-slot="{ componentField }">
               <FormItem>
-                <FormLabel>Nama Komponen</FormLabel>
+                <FormLabel>{{ t('schoolFeedback.assessmentTemplates.form.componentName') }}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Contoh: Kedisiplinan, Technical Skill..." v-bind="componentField" />
+                  <Input :placeholder="t('schoolFeedback.assessmentTemplates.form.componentPlaceholder')" v-bind="componentField" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -186,7 +188,7 @@ const handleAddItem = () => {
           <div class="md:col-span-4">
             <FormField :name="`items[${index}].weight`" v-slot="{ componentField }">
               <FormItem>
-                <FormLabel>Bobot (%)</FormLabel>
+                <FormLabel>{{ t('schoolFeedback.assessmentTemplates.form.weight') }}</FormLabel>
                 <FormControl>
                   <Input type="number" min="0" max="100" step="1" v-bind="componentField" @update:model-value="(v) => componentField.onInput(Number(v))" />
                 </FormControl>
@@ -211,12 +213,12 @@ const handleAddItem = () => {
       <div class="pt-6 flex justify-end gap-3 border-t border-slate-100">
         <Button type="button" variant="outline" @click="router.push('/dashboard/school/assessment-templates')">
           <X class="w-4 h-4 " />
-          Batal
+          {{ t('schoolFeedback.common.cancel') }}
         </Button>
         <Button type="submit" variant="navy" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
           <Save v-else class="w-4 h-4 " />
-          Simpan Perubahan
+          {{ t('schoolFeedback.assessmentTemplates.edit.submit') }}
         </Button>
       </div>
     </form>

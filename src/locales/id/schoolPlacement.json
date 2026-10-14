@@ -1,0 +1,409 @@
+{
+  "placements": {
+    "columns": {
+      "no": "No",
+      "student": "Siswa",
+      "placement": "Penempatan PKL",
+      "period": "Periode",
+      "duration": "Waktu PKL",
+      "status": "Status",
+      "actions": "Aksi"
+    },
+    "location": {
+      "branch": "Cabang {name}",
+      "industry": "Industri (DUDI)",
+      "entrepreneurshipTitle": "Wirausaha",
+      "entrepreneurshipSubtitle": "Usaha mandiri siswa",
+      "schoolTitle": "Sekolah",
+      "schoolSubtitle": "PKL di lingkungan sekolah"
+    },
+    "days": "{count} hari",
+    "type": {
+      "Industry": {
+        "label": "Industri (DUDI)",
+        "description": "Siswa ditempatkan di perusahaan mitra. Perusahaan wajib dipilih."
+      },
+      "Entrepreneurship": {
+        "label": "Wirausaha",
+        "description": "Siswa menjalankan usaha sendiri. Tidak memerlukan perusahaan mitra."
+      },
+      "School": {
+        "label": "Sekolah",
+        "description": "PKL dilakukan di lingkungan sekolah. Tidak memerlukan perusahaan mitra."
+      }
+    },
+    "group": {
+      "student": "Per Siswa",
+      "major": "Per Jurusan",
+      "company": "Per Perusahaan",
+      "class": "Per Kelas"
+    },
+    "exportFormat": {
+      "excel": "Excel (.xlsx)",
+      "pdf": "PDF"
+    },
+    "index": {
+      "title": "Penempatan PKL",
+      "subtitle": "Kelola ploting siswa ke mitra perusahaan dan awasi statusnya.",
+      "finalize": "Finalisasi",
+      "export": "Ekspor",
+      "import": "Impor Data",
+      "addManual": "Tambah Manual",
+      "searchPlaceholder": "Cari nama siswa atau NIS...",
+      "statusPlaceholder": "Status",
+      "allStatuses": "Semua Status",
+      "companyPlaceholder": "Perusahaan",
+      "allCompanies": "Semua Perusahaan",
+      "supervisorPlaceholder": "Guru Pembimbing",
+      "allSupervisors": "Semua Guru Pembimbing",
+      "edit": "Edit",
+      "downloadDocs": "Unduh Dokumentasi",
+      "delete": "Hapus",
+      "deleteConfirm": {
+        "title": "Batalkan Penempatan",
+        "message": "Apakah Anda yakin ingin menghapus atau membatalkan penempatan ini?"
+      }
+    },
+    "create": {
+      "title": "Tambah Penempatan PKL",
+      "subtitle": "Tentukan siswa, mitra, dan detail penugasan magang."
+    },
+    "edit": {
+      "title": "Edit Penempatan PKL",
+      "subtitle": "Perbarui data plotting siswa ke mitra magang."
+    },
+    "finalize": {
+      "title": "Finalisasi Penempatan",
+      "subtitle": "Selesaikan penempatan PKL siswa dan arsipkan siswa sebagai alumni, satu per satu atau massal.",
+      "finalizeSelected": "Finalisasi Terpilih ({count})",
+      "selectAll": "Pilih semua di halaman ini",
+      "finalizeThis": "Finalisasi penempatan ini",
+      "finalizeAction": "Finalisasi",
+      "searchPlaceholder": "Cari nama siswa atau NIS...",
+      "statusPlaceholder": "Status",
+      "allStatuses": "Semua Status",
+      "companyPlaceholder": "Perusahaan",
+      "allCompanies": "Semua Perusahaan",
+      "supervisorPlaceholder": "Guru Pembimbing",
+      "allSupervisors": "Semua Guru Pembimbing",
+      "majorPlaceholder": "Jurusan",
+      "allMajors": "Semua Jurusan",
+      "classPlaceholder": "Kelas",
+      "allClasses": "Semua Kelas",
+      "studentFallback": "siswa",
+      "effect": "Status penempatan akan menjadi Selesai dan tanggal berakhir aktual diisi dengan hari ini. Siswa diarsipkan sebagai alumni (kecuali masih memiliki penempatan aktif lain). Penempatan wajib memiliki sertifikat sekolah yang aktif, jika tidak akan ditolak.",
+      "confirmOne": {
+        "title": "Finalisasi Penempatan",
+        "message": "Finalisasi penempatan {name}? {effect}",
+        "confirmText": "Finalisasi"
+      },
+      "confirmBatch": {
+        "title": "Finalisasi Penempatan Terpilih",
+        "message": "Finalisasi {count} penempatan terpilih? {effect} Penempatan yang tidak memenuhi syarat akan dilewati.",
+        "confirmText": "Finalisasi Semua"
+      },
+      "result": {
+        "title": "Hasil Finalisasi Massal",
+        "summary": "{finalized} dari {requested} penempatan berhasil difinalisasi.",
+        "skipped": "Dilewati ({count})",
+        "item": "Penempatan #{id}: {reason}",
+        "close": "Tutup"
+      }
+    },
+    "form": {
+      "sections": {
+        "basic": "Informasi Dasar & Sekolah",
+        "partner": "Informasi Mitra",
+        "schedule": "Jadwal & Catatan"
+      },
+      "placementType": "Tipe Penempatan",
+      "placementTypePlaceholder": "Pilih Tipe Penempatan",
+      "period": "Periode PKL",
+      "periodPlaceholder": "Pilih Periode",
+      "student": "Siswa",
+      "studentPlaceholder": "Pilih Siswa",
+      "supervisor": "Guru Pembimbing",
+      "supervisorPlaceholder": "Pilih Guru Pembimbing",
+      "template": "Template Penilaian",
+      "templatePlaceholder": "Pilih Template",
+      "status": "Status (Opsional)",
+      "statusPlaceholder": "Pilih Status",
+      "statusHint": "Untuk menyelesaikan penempatan, gunakan menu Finalisasi Penempatan.",
+      "company": "Perusahaan / Mitra",
+      "companyPlaceholder": "Pilih Mitra",
+      "recommendations": "Lihat Rekomendasi",
+      "branch": "Cabang (Opsional)",
+      "branchPlaceholder": "Pilih Cabang",
+      "companySupervisor": "Supervisor Mitra (Opsional)",
+      "companySupervisorPlaceholder": "Pilih Supervisor",
+      "supervisorFallback": "Supervisor #{id}",
+      "startDate": "Tanggal Mulai",
+      "endDate": "Tanggal Selesai Target",
+      "notes": "Catatan Tambahan (Opsional)",
+      "notesPlaceholder": "Keterangan...",
+      "cancel": "Batal",
+      "save": "Simpan Data",
+      "validation": {
+        "typeRequired": "Tipe penempatan wajib dipilih",
+        "periodRequired": "Periode wajib dipilih",
+        "studentRequired": "Siswa wajib dipilih",
+        "supervisorRequired": "Guru pembimbing wajib dipilih",
+        "templateRequired": "Template penilaian wajib dipilih",
+        "startDateRequired": "Tanggal mulai wajib diisi",
+        "endDateRequired": "Tanggal selesai wajib diisi",
+        "companyRequired": "Perusahaan wajib dipilih untuk tipe Industri",
+        "endBeforeStart": "Tanggal selesai harus sama atau setelah tanggal mulai"
+      }
+    },
+    "export": {
+      "title": "Ekspor Penempatan",
+      "description": "Berkas diproses di latar belakang dan dapat diunduh setelah selesai.",
+      "mode": "Jenis Ekspor",
+      "modeReport": "Laporan Penempatan",
+      "modeZip": "Dokumentasi Kelas (ZIP)",
+      "groupBy": "Kelompokkan Berdasarkan",
+      "format": "Format",
+      "majorOptional": "Jurusan (Opsional)",
+      "allMajors": "Semua Jurusan",
+      "classOptional": "Kelas (Opsional)",
+      "allClasses": "Semua Kelas",
+      "reportHint": "Filter perusahaan, tahun ajaran, dan kata kunci pencarian pada tabel ikut diterapkan. Filter periode dan status tidak didukung oleh ekspor ini.",
+      "class": "Kelas",
+      "classPlaceholder": "Pilih Kelas",
+      "zipHint": "Seluruh berkas dokumentasi siswa pada kelas terpilih akan dikemas dalam satu berkas ZIP.",
+      "cancel": "Batal",
+      "submit": "Proses Ekspor"
+    },
+    "import": {
+      "title": "Impor Data Penempatan",
+      "description": "Unggah file Excel/CSV untuk memplot penempatan PKL secara massal. Proses berjalan di latar belakang dan progresnya dapat dipantau.",
+      "step1": "1. Unduh template",
+      "step1Hint": "Isi data siswa dan relasinya sesuai kolom pada template.",
+      "downloadTemplate": "Unduh Template",
+      "step2": "2. Pilih file impor",
+      "cancel": "Batal",
+      "submit": "Proses Impor"
+    },
+    "recommended": {
+      "title": "Rekomendasi Perusahaan",
+      "description": "Perusahaan yang sesuai dengan kategori yang dipetakan ke jurusan siswa.",
+      "major": "Jurusan",
+      "majorPlaceholder": "Pilih Jurusan",
+      "pickMajor": "Pilih jurusan untuk melihat perusahaan yang direkomendasikan.",
+      "emptyTitle": "Belum ada rekomendasi untuk jurusan ini.",
+      "emptyDescription": "Jurusan ini belum dipetakan ke kategori perusahaan, atau belum ada perusahaan pada kategori yang dipetakan.",
+      "mapMajors": "Atur pemetaan kategori jurusan",
+      "quota": "Kuota {quota} · Terisi {filled} · Tersedia {available}",
+      "quotaUnset": "Kuota belum diatur · Terisi {filled}",
+      "select": "Pilih",
+      "close": "Tutup"
+    }
+  },
+  "companies": {
+    "partnershipStatus": {
+      "Active": "Aktif",
+      "Pending": "Tertunda",
+      "Expired": "Kedaluwarsa",
+      "Suspended": "Ditangguhkan"
+    },
+    "partnershipUnknown": "Tidak Diketahui",
+    "notPartner": "Belum Bermitra",
+    "index": {
+      "title": "Perusahaan Kemitraan",
+      "subtitle": "Kelola data perusahaan mitra dan status kemitraan sekolah.",
+      "invitations": "Undangan Mitra",
+      "importExcel": "Import Excel",
+      "searchDirectory": "Cari dari Direktori",
+      "add": "Tambah Perusahaan",
+      "searchPlaceholder": "Cari nama perusahaan...",
+      "statusPlaceholder": "Status Kemitraan",
+      "allStatuses": "Semua Status",
+      "deleteConfirm": {
+        "title": "Hapus Perusahaan",
+        "message": "Yakin ingin menghapus {name}?"
+      },
+      "columns": {
+        "no": "No",
+        "company": "Perusahaan",
+        "partnership": "Kemitraan",
+        "mou": "MoU",
+        "quota": "Kuota Siswa",
+        "createdAt": "Ditambahkan",
+        "actions": "Aksi"
+      },
+      "mouExpiring": "MoU berakhir {days} hari lagi",
+      "activeStudents": "{count} siswa aktif",
+      "quotaUnset": "Kuota belum diatur",
+      "full": "Penuh",
+      "actionDetail": "Detail Perusahaan",
+      "actionEdit": "Edit Perusahaan",
+      "actionDelete": "Hapus Perusahaan"
+    },
+    "detail": {
+      "title": "Detail Perusahaan",
+      "subtitle": "Informasi lengkap mengenai mitra perusahaan.",
+      "loading": "Memuat detail perusahaan...",
+      "joinedSince": "Bergabung sejak: {date}",
+      "partnershipStatus": "Status Kemitraan",
+      "website": "Website",
+      "email": "Email",
+      "mouNumber": "Nomor MoU",
+      "mouStart": "Mulai MoU",
+      "mouEnd": "Selesai MoU",
+      "studentQuota": "Kuota Siswa PKL",
+      "quotaUnset": "Kuota belum diatur",
+      "quotaSummary": "{available} tersedia dari total {total}",
+      "admin": "Admin Perusahaan",
+      "noAdmin": "Belum ada admin",
+      "severAdmin": "Putuskan Admin",
+      "severConfirm": {
+        "title": "Putuskan Admin Perusahaan",
+        "message": "Putuskan admin {name}? Admin dilepas dari perusahaan dan kemitraan dengan sekolah ini otomatis ditangguhkan."
+      },
+      "notes": "Catatan",
+      "notFoundTitle": "Data perusahaan tidak ditemukan",
+      "notFoundDescription": "Perusahaan mungkin sudah dihapus atau Anda tidak memiliki akses."
+    },
+    "form": {
+      "createTitle": "Tambah Perusahaan",
+      "createSubtitle": "Masukkan data perusahaan mitra baru.",
+      "editTitle": "Edit Perusahaan",
+      "editSubtitle": "Perbarui data perusahaan mitra.",
+      "name": "Nama Perusahaan",
+      "namePlaceholder": "Misal: PT Teknologi Maju",
+      "globalHint": "Data umum perusahaan dipakai bersama sekolah lain dan hanya dapat diubah oleh administrator platform.",
+      "email": "Email (Opsional)",
+      "emailPlaceholder": "email@perusahaan.com",
+      "website": "Website (Opsional)",
+      "websitePlaceholder": "www.perusahaan.com",
+      "partnershipStatus": "Status Kemitraan (Opsional)",
+      "statusPlaceholder": "Pilih Status",
+      "quota": "Kuota Siswa (Opsional)",
+      "quotaPlaceholder": "Berapa siswa?",
+      "mouNumber": "Nomor MoU (Opsional)",
+      "mouNumberPlaceholder": "Nomor dokumen MoU",
+      "mouStart": "Mulai MoU (Opsional)",
+      "mouEnd": "Selesai MoU (Opsional)",
+      "notes": "Catatan (Opsional)",
+      "notesPlaceholder": "Catatan internal...",
+      "cancel": "Batal",
+      "save": "Simpan Data",
+      "validation": {
+        "nameRequired": "Nama perusahaan wajib diisi",
+        "nameMax": "Nama perusahaan maksimal 150 karakter",
+        "emailInvalid": "Format email tidak valid",
+        "emailMax": "Email maksimal 150 karakter",
+        "websiteMax": "Website maksimal 255 karakter",
+        "quotaNumber": "Kuota siswa harus berupa angka",
+        "quotaInt": "Kuota siswa harus bilangan bulat",
+        "quotaMin": "Kuota siswa minimal 0",
+        "mouNumberMax": "Nomor MoU maksimal 100 karakter",
+        "notesMax": "Catatan maksimal 1000 karakter",
+        "mouEndBeforeStart": "Tanggal selesai MoU tidak boleh sebelum tanggal mulai"
+      }
+    },
+    "connect": {
+      "title": "Hubungkan Perusahaan dari Direktori",
+      "subtitle": "Cari perusahaan di dalam direktori global aplikasi dan hubungkan sebagai mitra sekolah Anda.",
+      "infoTitle": "Direktori Global:",
+      "infoBody": "Anda dapat mencari perusahaan yang sudah didaftarkan oleh pengguna atau sekolah lain di sistem Internity. Fitur ini mencegah duplikasi data perusahaan. Jika perusahaan yang dicari tidak ada, Anda dapat menambahkannya melalui tombol {button}.",
+      "infoButton": "Tambah Perusahaan",
+      "searchLabel": "Cari Perusahaan",
+      "searchPlaceholder": "Ketik minimal 2 karakter (cth: Telkom, Bank)...",
+      "typeToSearch": "Ketik nama perusahaan untuk mulai mencari...",
+      "searching": "Mencari...",
+      "noResults": "Tidak ditemukan perusahaan dengan kata kunci \"{query}\"",
+      "noWebsite": "Tidak ada website",
+      "alreadyPartner": "Sudah Mitra · {status}",
+      "pickCompany": "Pilih perusahaan dari daftar untuk mengatur kemitraan.",
+      "alreadyPartnerNotice": "Perusahaan ini sudah menjadi mitra sekolah Anda (status {status}). Ubah kuota, MoU, atau status kemitraan melalui halaman ubah perusahaan.",
+      "pickOther": "Pilih Lainnya",
+      "editPartnership": "Ubah Kemitraan",
+      "formHint": "Isi data kemitraan sekolah dengan perusahaan ini.",
+      "partnershipStatus": "Status Kemitraan (Opsional)",
+      "statusPlaceholder": "Pilih status",
+      "quota": "Kuota Siswa (Opsional)",
+      "quotaPlaceholder": "Misal: 10",
+      "mouNumber": "Nomor MoU (Opsional)",
+      "mouNumberPlaceholder": "Nomor dokumen kerjasama",
+      "mouStart": "Tanggal Mulai MoU (Opsional)",
+      "mouEnd": "Tanggal Selesai MoU (Opsional)",
+      "notes": "Catatan Tambahan (Opsional)",
+      "notesPlaceholder": "Catatan internal kemitraan",
+      "cancel": "Batal",
+      "save": "Simpan Kemitraan"
+    },
+    "import": {
+      "title": "Impor Data Perusahaan",
+      "description": "Unggah file Excel/CSV untuk menambahkan perusahaan secara massal. Proses berjalan di latar belakang dan progresnya dapat dipantau.",
+      "step1": "1. Unduh template",
+      "step1Hint": "Isi data sesuai kolom pada template.",
+      "downloadTemplate": "Unduh Template",
+      "step2": "2. Pilih file impor",
+      "step3": "3. Jika perusahaan sudah ada",
+      "duplicate": {
+        "skip": {
+          "label": "Lewati data yang sudah ada",
+          "description": "Perusahaan yang sudah terdaftar tidak diubah."
+        },
+        "replace": {
+          "label": "Perbarui data yang sudah ada",
+          "description": "Data perusahaan yang sama ditimpa dengan isi file."
+        }
+      },
+      "cancel": "Batal",
+      "submit": "Proses Impor"
+    }
+  },
+  "certificates": {
+    "index": {
+      "title": "Sertifikat Sekolah",
+      "subtitle": "Terbitkan, tandatangani, dan kelola sertifikat PKL siswa.",
+      "create": "Buat Sertifikat",
+      "searchPlaceholder": "Cari nama siswa atau perusahaan...",
+      "statusPlaceholder": "Status",
+      "allStatuses": "Semua Status",
+      "columns": {
+        "no": "No",
+        "student": "Siswa",
+        "placement": "Penempatan PKL",
+        "numberDate": "Nomor & Tanggal",
+        "scorePredicate": "Nilai & Predikat",
+        "status": "Status",
+        "actions": "Aksi"
+      },
+      "branch": "Cabang {name}",
+      "actionDetail": "Detail Sertifikat",
+      "actionFile": "Lihat / Unduh Sertifikat",
+      "actionSign": "Tanda Tangan",
+      "actionDelete": "Hapus",
+      "signConfirm": {
+        "title": "Tanda Tangan Sertifikat",
+        "message": "Tandatangani sertifikat {name} secara digital? Pastikan tanda tangan Anda sudah tersimpan di halaman Pengaturan."
+      },
+      "deleteConfirm": {
+        "title": "Hapus Sertifikat",
+        "message": "Apakah Anda yakin ingin menghapus sertifikat {name}? File dan tanda tangan digital terkait ikut terhapus."
+      },
+      "studentFallback": "siswa ini"
+    },
+    "detail": {
+      "title": "Detail Sertifikat Sekolah"
+    },
+    "generate": {
+      "title": "Buat Sertifikat Sekolah",
+      "description": "Pilih penempatan PKL siswa. Sertifikat berstatus draf akan dibuat otomatis jika penilaian siswa sudah lengkap dan belum pernah dibuatkan sertifikat.",
+      "searchPlaceholder": "Cari nama siswa atau NIS...",
+      "statusPlaceholder": "Status Penempatan",
+      "field": "Siswa / Penempatan PKL",
+      "loadingPlacements": "Memuat penempatan...",
+      "placementPlaceholder": "Pilih Siswa (Penempatan)",
+      "noCompany": "Tanpa perusahaan",
+      "cancel": "Batal",
+      "submit": "Buat Sertifikat",
+      "validation": {
+        "placementRequired": "Penempatan PKL wajib dipilih"
+      }
+    }
+  }
+}

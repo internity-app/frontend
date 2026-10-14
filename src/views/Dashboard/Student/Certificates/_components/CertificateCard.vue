@@ -3,17 +3,27 @@ import { formatDateLong as formatDate } from '@/lib/date';
 import { resolveStorageUrl } from '@/lib/chat';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { Award, Building2, CalendarDays, Download, Eye, ShieldCheck } from 'lucide-vue-next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { CERTIFICATE_STATUS_LABELS } from '@/types/School/Certificates/certificate';
-import { CERTIFICATE_TYPE_LABELS } from '@/types/Student/Certificates/certificate';
 import type { Certificate } from '@/types/Student/Certificates/certificate';
 
 const props = defineProps<{
   certificate: Certificate;
   showStudent?: boolean;
 }>();
+
+const { t, te } = useI18n();
+
+const typeLabel = computed(() => {
+  const key = `studentServices.certificates.type.${props.certificate.type}`;
+  return te(key) ? t(key) : props.certificate.type;
+});
+const statusLabel = computed(() => {
+  const key = `studentServices.certificates.status.${props.certificate.status}`;
+  return te(key) ? t(key) : props.certificate.status;
+});
 
 const isSchool = computed(() => props.certificate.type === 'School');
 const placement = computed(() => props.certificate.internship_placement);
@@ -29,10 +39,10 @@ const fileUrl = computed(() => resolveStorageUrl(props.certificate.file?.file_pa
       </div>
       <div class="min-w-0">
         <p class="text-xs font-semibold uppercase tracking-wider text-white/80">
-          {{ CERTIFICATE_TYPE_LABELS[certificate.type] ?? certificate.type }}
+          {{ typeLabel }}
         </p>
         <p class="truncate font-mono text-sm font-bold" :title="certificate.certificate_number ?? ''">
-          {{ certificate.certificate_number || 'Nomor belum tersedia' }}
+          {{ certificate.certificate_number || t('ui.certificate.numberUnavailable') }}
         </p>
       </div>
     </div>
@@ -47,34 +57,34 @@ const fileUrl = computed(() => resolveStorageUrl(props.certificate.file?.file_pa
 
       <div class="flex items-center gap-2 text-slate-600">
         <CalendarDays class="w-4 h-4 shrink-0 text-slate-400" />
-        <span>Terbit {{ formatDate(certificate.issue_date) }}</span>
+        <span>{{ t('studentServices.certificates.card.issued', { date: formatDate(certificate.issue_date) }) }}</span>
       </div>
 
       <div v-if="isSchool && certificate.final_score !== null" class="flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2">
         <div>
-          <p class="text-xs text-slate-500">Nilai Akhir</p>
+          <p class="text-xs text-slate-500">{{ t('ui.certificate.finalScore') }}</p>
           <p class="text-lg font-bold text-navy-internity">{{ certificate.final_score.toFixed(1) }}</p>
         </div>
-        <Badge v-if="certificate.predicate" variant="navy" class="ml-auto">Predikat {{ certificate.predicate }}</Badge>
+        <Badge v-if="certificate.predicate" variant="navy" class="ml-auto">{{ t('ui.certificate.predicate', { value: certificate.predicate }) }}</Badge>
       </div>
 
       <div v-if="signer" class="flex items-center gap-2 text-xs text-slate-500">
         <ShieldCheck class="w-4 h-4 text-teal-internity" />
-        Ditandatangani digital oleh {{ signer }}
+        {{ t('studentServices.certificates.card.signedBy', { name: signer }) }}
       </div>
 
       <div class="mt-auto flex items-center justify-between gap-2 pt-2">
-        <Badge v-if="certificate.status !== 'Active'" variant="warning">{{ CERTIFICATE_STATUS_LABELS[certificate.status] ?? certificate.status }}</Badge>
+        <Badge v-if="certificate.status !== 'Active'" variant="warning">{{ statusLabel }}</Badge>
         <span v-else />
         <div class="flex items-center gap-2">
           <Button as-child variant="navy" size="sm">
             <RouterLink :to="{ name: 'student.certificates.detail', params: { id: certificate.id } }">
-              <Eye class="w-4 h-4" /> Detail
+              <Eye class="w-4 h-4" /> {{ t('common.actions.detail') }}
             </RouterLink>
           </Button>
           <Button v-if="certificate.file?.file_path" as-child variant="outline" size="sm">
             <a :href="fileUrl" target="_blank" rel="noopener noreferrer">
-              <Download class="w-4 h-4" /> Unduh
+              <Download class="w-4 h-4" /> {{ t('studentServices.certificates.card.download') }}
             </a>
           </Button>
         </div>

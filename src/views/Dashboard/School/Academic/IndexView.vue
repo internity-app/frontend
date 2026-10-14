@@ -1,18 +1,20 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { Calendar } from 'lucide-vue-next';
 import AcademicYearsTab from './_components/AcademicYearsTab.vue';
 import InternshipPeriodsTab from './_components/InternshipPeriodsTab.vue';
 
+const { t } = useI18n();
 const activeTab = ref<'academic_years' | 'internship_periods'>('academic_years');
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Kalender Akademik & PKL"
-      subtitle="Kelola tahun ajaran dan periode praktik kerja lapangan sekolah."
+      :title="t('schoolAcademic.academic.index.title')"
+      :subtitle="t('schoolAcademic.academic.index.subtitle')"
       :icon="Calendar"
     />
 
@@ -21,13 +23,13 @@ const activeTab = ref<'academic_years' | 'internship_periods'>('academic_years')
         @click="activeTab = 'academic_years'"
         :class="['px-4 py-2 text-sm font-bold border-b-2 transition-colors', activeTab === 'academic_years' ? 'border-teal-internity text-teal-internity' : 'border-transparent text-slate-500 hover:text-slate-700']"
       >
-        Tahun Ajaran
+        {{ t('schoolAcademic.academic.index.tabs.academicYears') }}
       </button>
       <button
         @click="activeTab = 'internship_periods'"
         :class="['px-4 py-2 text-sm font-bold border-b-2 transition-colors', activeTab === 'internship_periods' ? 'border-teal-internity text-teal-internity' : 'border-transparent text-slate-500 hover:text-slate-700']"
       >
-        Periode PKL
+        {{ t('schoolAcademic.academic.index.tabs.internshipPeriods') }}
       </button>
     </div>
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { CheckCircle2, AlertTriangle, XCircle, Info, X } from 'lucide-vue-next'
 import type { ToastType } from '@/lib/toast'
 
@@ -19,6 +20,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits(['close'])
 
+const { t } = useI18n()
 const animate = ref(false)
 const isHovered = ref(false)
 const isDragging = ref(false)
@@ -173,7 +175,7 @@ const isPaused = computed(() => isHovered.value || isDragging.value)
         <button
           @click.stop="closeToast"
           class="shrink-0 rounded-md p-1 text-slate-500 hover:bg-slate-50 hover:text-slate-500 transition-colors"
-          title="Tutup"
+          :title="t('ui.toast.close')"
         >
           <X :size="14" />
         </button>

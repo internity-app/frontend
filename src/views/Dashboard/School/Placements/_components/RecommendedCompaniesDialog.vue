@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -10,6 +11,7 @@ import { useRecommendedCompaniesQuery } from '@/hooks/School/Placements/placemen
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { Loader2, Sparkles, Building2 } from 'lucide-vue-next';
 import { PARTNERSHIP_STATUS_BADGE } from '@/types/School/Companies/company';
+import type { PartnershipStatus } from '@/types/School/Companies/company';
 import type { RecommendedCompany } from '@/types/School/Placements/placement';
 
 defineProps<{
@@ -20,6 +22,13 @@ const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
   (e: 'select', company: RecommendedCompany): void;
 }>();
+
+const { t, te } = useI18n();
+
+const getPartnershipLabel = (status: PartnershipStatus) => {
+  const key = `schoolPlacement.companies.partnershipStatus.${status}`;
+  return te(key) ? t(key) : PARTNERSHIP_STATUS_BADGE[status].label;
+};
 
 const majorId = ref<number | null>(null);
 
@@ -42,22 +51,22 @@ const handleSelect = (company: RecommendedCompany) => {
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
           <Sparkles class="w-5 h-5 text-teal-600" />
-          Rekomendasi Perusahaan
+          {{ t('schoolPlacement.placements.recommended.title') }}
         </DialogTitle>
         <DialogDescription>
-          Perusahaan yang sesuai dengan kategori yang dipetakan ke jurusan siswa.
+          {{ t('schoolPlacement.placements.recommended.description') }}
         </DialogDescription>
       </DialogHeader>
 
       <div class="space-y-4 py-4">
         <div class="space-y-2">
-          <Label>Jurusan</Label>
+          <Label>{{ t('schoolPlacement.placements.recommended.major') }}</Label>
           <Select
             :model-value="majorId ? String(majorId) : undefined"
             :disabled="isLoadingMajors"
             @update:model-value="(v) => { majorId = Number(v); }"
           >
-            <SelectTrigger class="w-full"><SelectValue placeholder="Pilih Jurusan" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.recommended.majorPlaceholder')" /></SelectTrigger>
             <SelectContent>
               <SelectItem v-for="m in majors" :key="m.id" :value="String(m.id)">{{ m.name }}</SelectItem>
             </SelectContent>
@@ -65,7 +74,7 @@ const handleSelect = (company: RecommendedCompany) => {
         </div>
 
         <div v-if="!majorId" class="text-sm text-slate-500 text-center py-6">
-          Pilih jurusan untuk melihat perusahaan yang direkomendasikan.
+          {{ t('schoolPlacement.placements.recommended.pickMajor') }}
         </div>
 
         <div v-else-if="isFetching" class="flex justify-center py-8">
@@ -73,12 +82,12 @@ const handleSelect = (company: RecommendedCompany) => {
         </div>
 
         <div v-else-if="showEmpty" class="text-sm text-slate-600 text-center py-6 space-y-2 border rounded-md bg-slate-50 px-4">
-          <p class="font-semibold text-slate-800">Belum ada rekomendasi untuk jurusan ini.</p>
+          <p class="font-semibold text-slate-800">{{ t('schoolPlacement.placements.recommended.emptyTitle') }}</p>
           <p>
-            Jurusan ini belum dipetakan ke kategori perusahaan, atau belum ada perusahaan pada kategori yang dipetakan.
+            {{ t('schoolPlacement.placements.recommended.emptyDescription') }}
           </p>
           <RouterLink :to="{ name: 'school.categories.map-majors' }" class="text-teal-600 underline font-medium" @click="emit('update:open', false)">
-            Atur pemetaan kategori jurusan
+            {{ t('schoolPlacement.placements.recommended.mapMajors') }}
           </RouterLink>
         </div>
 
@@ -90,23 +99,23 @@ const handleSelect = (company: RecommendedCompany) => {
                 <span class="font-semibold text-navy-internity truncate">{{ c.name }}</span>
                 <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
                   <Badge v-if="c.partnership_status" :variant="PARTNERSHIP_STATUS_BADGE[c.partnership_status].variant">
-                    {{ PARTNERSHIP_STATUS_BADGE[c.partnership_status].label }}
+                    {{ getPartnershipLabel(c.partnership_status) }}
                   </Badge>
                   <span v-if="c.student_quota !== null">
-                    Kuota {{ c.student_quota }} &middot; Terisi {{ c.active_placements_count }} &middot; Tersedia {{ c.available_quota ?? 0 }}
+                    {{ t('schoolPlacement.placements.recommended.quota', { quota: c.student_quota, filled: c.active_placements_count, available: c.available_quota ?? 0 }) }}
                   </span>
-                  <span v-else>Kuota belum diatur &middot; Terisi {{ c.active_placements_count }}</span>
+                  <span v-else>{{ t('schoolPlacement.placements.recommended.quotaUnset', { filled: c.active_placements_count }) }}</span>
                 </div>
               </div>
             </div>
-            <Button type="button" variant="navy" size="sm" @click="handleSelect(c)">Pilih</Button>
+            <Button type="button" variant="navy" size="sm" @click="handleSelect(c)">{{ t('schoolPlacement.placements.recommended.select') }}</Button>
           </li>
         </ul>
       </div>
 
       <div class="flex justify-end">
         <DialogClose as-child>
-          <Button type="button" variant="outline">Tutup</Button>
+          <Button type="button" variant="outline">{{ t('schoolPlacement.placements.recommended.close') }}</Button>
         </DialogClose>
       </div>
     </DialogContent>

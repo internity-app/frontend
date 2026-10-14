@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { h, ref, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -20,7 +21,6 @@ import {
 } from './_components/weeklyApprovalHelpers';
 import { CalendarCheck2, Eye, PenLine } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
-import { WEEKLY_APPROVAL_STATUS_LABELS } from '@/types/Student/WeeklyApprovals/weeklyApproval';
 import type {
   WeeklyApproval,
   WeeklyApprovalFilterOptionsParams,
@@ -28,6 +28,7 @@ import type {
   WeeklyApprovalStatus,
 } from '@/types/Student/WeeklyApprovals/weeklyApproval';
 
+const { t, te } = useI18n();
 const authStore = useAuthStore();
 const router = useRouter();
 
@@ -114,26 +115,31 @@ const openSign = (approval: WeeklyApproval) => {
   showSignDialog.value = true;
 };
 
+const statusLabel = (status: string, fallback?: string): string => {
+  const key = `studentJournal.weeklyApprovals.status.${status}`;
+  return te(key) ? t(key) : (fallback ?? status);
+};
+
 const statusBadge = (status: WeeklyApprovalStatus) =>
-  h(Badge, { variant: getWeeklyStatusVariant(status) }, () => WEEKLY_APPROVAL_STATUS_LABELS[status]);
+  h(Badge, { variant: getWeeklyStatusVariant(status) }, () => statusLabel(status));
 
 const columns = computed<ColumnDef<WeeklyApproval>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('studentJournal.weeklyApprovals.index.columns.no')),
     cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
   },
   {
     id: 'week',
-    header: 'Minggu',
+    header: t('studentJournal.weeklyApprovals.index.columns.week'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, `Minggu ke-${row.original.week_number}`),
+      h('span', { class: 'font-bold text-navy-internity' }, t('studentJournal.weeklyApprovals.weekNumber', { week: row.original.week_number })),
       h('span', { class: 'text-xs text-slate-500' }, getWeekRangeLabel(row.original)),
     ]),
   },
   ...(isStudent.value ? [] : [{
     id: 'student',
-    header: 'Siswa',
+    header: t('studentJournal.weeklyApprovals.index.columns.student'),
     cell: ({ row }: { row: { original: WeeklyApproval } }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.internship_placement?.student?.full_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.internship_placement?.student?.class?.name || '-'),
@@ -141,7 +147,7 @@ const columns = computed<ColumnDef<WeeklyApproval>[]>(() => [
   } satisfies ColumnDef<WeeklyApproval>]),
   {
     id: 'placement',
-    header: 'Penempatan',
+    header: t('studentJournal.weeklyApprovals.index.columns.placement'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'text-sm font-semibold text-slate-700' }, row.original.internship_placement?.company?.name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.internship_placement?.company_branch?.name || ''),
@@ -149,29 +155,29 @@ const columns = computed<ColumnDef<WeeklyApproval>[]>(() => [
   },
   {
     id: 'school_status',
-    header: 'Guru Pembimbing',
+    header: t('studentJournal.weeklyApprovals.index.columns.schoolSupervisor'),
     cell: ({ row }) => statusBadge(row.original.school_status),
   },
   {
     id: 'company_status',
-    header: 'Pembimbing Perusahaan',
+    header: t('studentJournal.weeklyApprovals.index.columns.companySupervisor'),
     cell: ({ row }) => needsCompanySignature(row.original)
       ? statusBadge(row.original.company_status)
       : h('span', { class: 'text-sm text-slate-400' }, '-'),
   },
   {
     id: 'approved_at',
-    header: 'Disetujui',
+    header: t('studentJournal.weeklyApprovals.index.columns.approved'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-600 whitespace-nowrap' }, formatWeeklyDateTime(row.original.approved_at)),
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('studentJournal.weeklyApprovals.index.columns.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      h(Button, { variant: 'outline', size: 'icon', title: 'Lihat Detail', onClick: () => openDetail(row.original) },
+      h(Button, { variant: 'outline', size: 'icon', title: t('studentJournal.weeklyApprovals.index.actions.detail'), onClick: () => openDetail(row.original) },
         () => h(Eye, { class: 'w-4 h-4 text-teal-600' })),
       canSign.value && !isFullyApproved(row.original) && h(Button, {
-        variant: 'outline', size: 'icon', title: 'Tandatangani', onClick: () => openSign(row.original)
+        variant: 'outline', size: 'icon', title: t('studentJournal.weeklyApprovals.index.actions.sign'), onClick: () => openSign(row.original)
       }, () => h(PenLine, { class: 'w-4 h-4 text-navy-internity' })),
     ]),
   },
@@ -181,8 +187,8 @@ const columns = computed<ColumnDef<WeeklyApproval>[]>(() => [
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Persetujuan Mingguan"
-      :subtitle="isStudent ? 'Pantau persetujuan rekap kegiatan mingguan Anda oleh pembimbing.' : 'Tandatangani rekap kegiatan mingguan siswa PKL.'"
+      :title="t('studentJournal.weeklyApprovals.index.title')"
+      :subtitle="isStudent ? t('studentJournal.weeklyApprovals.index.subtitleStudent') : t('studentJournal.weeklyApprovals.index.subtitleStaff')"
       :icon="CalendarCheck2"
     />
 
@@ -203,9 +209,9 @@ const columns = computed<ColumnDef<WeeklyApproval>[]>(() => [
             :model-value="majorId ? String(majorId) : 'all'"
             @update:model-value="(v) => { majorId = v === 'all' ? undefined : Number(v); classId = undefined; resetPage(); }"
           >
-            <SelectTrigger class="w-full"><SelectValue placeholder="Jurusan" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentJournal.weeklyApprovals.index.major')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Jurusan</SelectItem>
+              <SelectItem value="all">{{ t('studentJournal.weeklyApprovals.index.allMajors') }}</SelectItem>
               <SelectItem v-for="mj in majors" :key="mj.id" :value="String(mj.id)">{{ mj.name }}</SelectItem>
             </SelectContent>
           </Select>
@@ -215,9 +221,9 @@ const columns = computed<ColumnDef<WeeklyApproval>[]>(() => [
             :model-value="classId ? String(classId) : 'all'"
             @update:model-value="(v) => { classId = v === 'all' ? undefined : Number(v); resetPage(); }"
           >
-            <SelectTrigger class="w-full"><SelectValue placeholder="Kelas" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentJournal.weeklyApprovals.index.class')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Kelas</SelectItem>
+              <SelectItem value="all">{{ t('studentJournal.weeklyApprovals.index.allClasses') }}</SelectItem>
               <SelectItem v-for="cl in classes" :key="cl.id" :value="String(cl.id)">{{ cl.name }}</SelectItem>
             </SelectContent>
           </Select>
@@ -227,9 +233,9 @@ const columns = computed<ColumnDef<WeeklyApproval>[]>(() => [
             :model-value="companyId ? String(companyId) : 'all'"
             @update:model-value="(v) => { companyId = v === 'all' ? undefined : Number(v); resetPage(); }"
           >
-            <SelectTrigger class="w-full"><SelectValue placeholder="Perusahaan" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentJournal.weeklyApprovals.index.company')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Perusahaan</SelectItem>
+              <SelectItem value="all">{{ t('studentJournal.weeklyApprovals.index.allCompanies') }}</SelectItem>
               <SelectItem v-for="cmp in companies" :key="cmp.id" :value="String(cmp.id)">{{ cmp.name }}</SelectItem>
             </SelectContent>
           </Select>
@@ -240,10 +246,10 @@ const columns = computed<ColumnDef<WeeklyApproval>[]>(() => [
           :model-value="schoolStatus ?? 'all'"
           @update:model-value="(v) => { schoolStatus = v === 'all' ? undefined : (v as WeeklyApprovalStatus); resetPage(); }"
         >
-          <SelectTrigger class="w-full"><SelectValue placeholder="Status Guru Pembimbing" /></SelectTrigger>
+          <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentJournal.weeklyApprovals.index.schoolStatus')" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Semua Status Guru Pembimbing</SelectItem>
-            <SelectItem v-for="st in statuses" :key="st.value" :value="st.value">{{ WEEKLY_APPROVAL_STATUS_LABELS[st.value] ?? st.label }}</SelectItem>
+            <SelectItem value="all">{{ t('studentJournal.weeklyApprovals.index.allSchoolStatuses') }}</SelectItem>
+            <SelectItem v-for="st in statuses" :key="st.value" :value="st.value">{{ statusLabel(st.value, st.label) }}</SelectItem>
           </SelectContent>
         </Select>
 
@@ -252,10 +258,10 @@ const columns = computed<ColumnDef<WeeklyApproval>[]>(() => [
           :model-value="companyStatus ?? 'all'"
           @update:model-value="(v) => { companyStatus = v === 'all' ? undefined : (v as WeeklyApprovalStatus); resetPage(); }"
         >
-          <SelectTrigger class="w-full"><SelectValue placeholder="Status Pembimbing Perusahaan" /></SelectTrigger>
+          <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentJournal.weeklyApprovals.index.companyStatus')" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Semua Status Pembimbing Perusahaan</SelectItem>
-            <SelectItem v-for="st in statuses" :key="st.value" :value="st.value">{{ WEEKLY_APPROVAL_STATUS_LABELS[st.value] ?? st.label }}</SelectItem>
+            <SelectItem value="all">{{ t('studentJournal.weeklyApprovals.index.allCompanyStatuses') }}</SelectItem>
+            <SelectItem v-for="st in statuses" :key="st.value" :value="st.value">{{ statusLabel(st.value, st.label) }}</SelectItem>
           </SelectContent>
         </Select>
       </div>

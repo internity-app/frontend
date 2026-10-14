@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { watch, computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm, useFieldArray } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -25,17 +26,19 @@ import type { PlacementFilters } from '@/types/School/Placements/placement';
 
 const router = useRouter();
 
-const optionalText = (max: number, label: string) => z.string().max(max, `${label} maksimal ${max} karakter`).nullable().optional()
+const { t } = useI18n();
+
+const optionalText = (max: number) => z.string().max(max, t('schoolReports.assessments.validation.notesMax', { max })).nullable().optional()
   .transform((v) => (v && v.trim() !== '' ? v.trim() : null));
 
-const schema = toTypedSchema(z.object({
-  internship_placement_id: z.number({ required_error: 'Penempatan wajib dipilih', invalid_type_error: 'Penempatan wajib dipilih' }).int().min(1, 'Penempatan wajib dipilih'),
-  notes: optionalText(1000, 'Catatan keseluruhan'),
+const schema = computed(() => toTypedSchema(z.object({
+  internship_placement_id: z.number({ required_error: t('schoolReports.assessments.validation.placementRequired'), invalid_type_error: t('schoolReports.assessments.validation.placementRequired') }).int().min(1, t('schoolReports.assessments.validation.placementRequired')),
+  notes: optionalText(1000),
   scores: z.array(z.object({
     template_item_id: z.number().int().min(1),
-    score: z.number({ required_error: 'Skor wajib diisi', invalid_type_error: 'Skor harus berupa angka' }).min(0, 'Minimal 0').max(100, 'Maksimal 100'),
-  })).min(1, 'Minimal satu komponen nilai dibutuhkan')
-}));
+    score: z.number({ required_error: t('schoolReports.assessments.validation.scoreRequired'), invalid_type_error: t('schoolReports.assessments.validation.scoreNumber') }).min(0, t('schoolReports.assessments.validation.scoreMin')).max(100, t('schoolReports.assessments.validation.scoreMax')),
+  })).min(1, t('schoolReports.assessments.validation.scoresMin'))
+})));
 
 const { handleSubmit, setFieldValue, values, errors } = useForm({
   validationSchema: schema,
@@ -86,8 +89,8 @@ const onSubmit = handleSubmit((formValues) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Input Penilaian Siswa"
-      subtitle="Berikan nilai akhir PKL sesuai template komponen jurusan."
+      :title="t('schoolReports.assessments.createView.title')"
+      :subtitle="t('schoolReports.assessments.createView.subtitle')"
       backUrl="/dashboard/school/assessments"
       :icon="ClipboardCheck"
     />
@@ -97,15 +100,15 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b border-slate-100">
         <FormField v-slot="{ componentField }" name="internship_placement_id">
           <FormItem class="md:col-span-2">
-            <FormLabel>Pilih Siswa / Penempatan PKL</FormLabel>
-            <Input v-model="placementSearch" placeholder="Cari nama atau NIS siswa..." />
+            <FormLabel>{{ t('schoolReports.assessments.createView.selectLabel') }}</FormLabel>
+            <Input v-model="placementSearch" :placeholder="t('schoolReports.assessments.createView.searchPlaceholder')" />
             <Select 
               :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
               @update:model-value="(val) => setFieldValue('internship_placement_id', Number(val))"
             >
               <FormControl>
                 <SelectTrigger>
-                  <SelectValue placeholder="Pilih Siswa..." />
+                  <SelectValue :placeholder="t('schoolReports.assessments.createView.selectPlaceholder')" />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
@@ -117,7 +120,7 @@ const onSubmit = handleSubmit((formValues) => {
                   {{ pl.student?.full_name || '-' }} - {{ pl.company?.name || pl.school_name || '-' }}
                 </SelectItem>
                 <div v-if="assessablePlacements.length === 0" class="px-2 py-1.5 text-sm text-slate-500">
-                  Tidak ada penempatan yang dapat dinilai.
+                  {{ t('schoolReports.assessments.createView.noPlacement') }}
                 </div>
               </SelectContent>
             </Select>
@@ -128,26 +131,26 @@ const onSubmit = handleSubmit((formValues) => {
 
       <div v-if="isGeneratingForm" class="flex flex-col items-center justify-center p-8 bg-slate-50 rounded-lg">
         <Loader2 class="w-8 h-8 animate-spin text-teal-600 mb-2" />
-        <p class="text-sm text-slate-500">Memuat template penilaian terkait...</p>
+        <p class="text-sm text-slate-500">{{ t('schoolReports.assessments.createView.loadingTemplate') }}</p>
       </div>
 
       <div v-else-if="templateDetail?.data" class="space-y-6">
         <div>
-          <h3 class="text-lg font-bold text-slate-800">Komponen Nilai: {{ templateDetail.data.name }}</h3>
-          <p class="text-sm text-slate-500">Mohon isi rentang 0-100 untuk masing-masing komponen berikut.</p>
+          <h3 class="text-lg font-bold text-slate-800">{{ t('schoolReports.assessments.createView.componentsTitle', { name: templateDetail.data.name }) }}</h3>
+          <p class="text-sm text-slate-500">{{ t('schoolReports.assessments.createView.fillRange') }}</p>
         </div>
 
         <div class="space-y-4">
           <div v-for="(field, index) in fields" :key="field.key" class="grid grid-cols-1 md:grid-cols-12 gap-4 p-4 rounded-lg border border-slate-200 bg-slate-50">
             <div class="md:col-span-8 flex flex-col justify-center">
               <span class="font-bold text-navy-internity">{{ templateDetail.data.items[index]?.component_name }}</span>
-              <span class="text-xs text-slate-500">Bobot: {{ templateDetail.data.items[index]?.weight }}%</span>
+              <span class="text-xs text-slate-500">{{ t('schoolReports.assessments.form.weight', { weight: templateDetail.data.items[index]?.weight }) }}</span>
             </div>
             
             <div class="md:col-span-4">
               <FormField :name="`scores[${index}].score`" v-slot="{ componentField }">
                 <FormItem>
-                  <FormLabel>Skor (0-100)</FormLabel>
+                  <FormLabel>{{ t('schoolReports.assessments.form.scoreLabel') }}</FormLabel>
                   <FormControl>
                     <Input type="number" min="0" max="100" v-bind="componentField" @update:model-value="(v) => componentField.onInput(Number(v))" />
                   </FormControl>
@@ -163,12 +166,12 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="notes">
           <FormItem>
-            <FormLabel>Catatan Keseluruhan (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolReports.assessments.form.notesLabel') }}</FormLabel>
             <FormControl>
               <Textarea
                 v-bind="componentField"
                 rows="3"
-                placeholder="Berikan kesimpulan atau catatan akhir penilaian..."
+                :placeholder="t('schoolReports.assessments.form.notesPlaceholder')"
               />
             </FormControl>
             <FormMessage />
@@ -177,18 +180,18 @@ const onSubmit = handleSubmit((formValues) => {
       </div>
 
       <div v-else-if="values.internship_placement_id && !templateId" class="text-center p-8 bg-amber-50 text-amber-800 rounded-lg">
-        Penempatan yang dipilih tidak memiliki Template Penilaian yang terikat. Harap perbarui data penempatan terlebih dahulu.
+        {{ t('schoolReports.assessments.createView.noTemplate') }}
       </div>
 
       <div class="pt-6 flex justify-end gap-3 border-t border-slate-100">
         <Button type="button" variant="outline" @click="router.push('/dashboard/school/assessments')">
           <X class="w-4 h-4 " />
-          Batal
+          {{ t('schoolReports.shared.cancel') }}
         </Button>
         <Button type="submit" variant="navy" :disabled="isPending || !templateDetail?.data || isGeneratingForm">
           <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
           <Save v-else class="w-4 h-4 " />
-          Submit Penilaian
+          {{ t('schoolReports.assessments.createView.submit') }}
         </Button>
       </div>
     </form>

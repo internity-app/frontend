@@ -8,6 +8,7 @@ import type {
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
+import { i18n } from '@/plugins/i18n';
 import { useJobTrackerStore } from '@/stores/jobTracker';
 
 const onMutationError = (error: AxiosError<ApiErrorResponse>) => {
@@ -65,7 +66,7 @@ export const useExportFeedbackResponsesMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message);
       if (res.data?.id) {
-        jobStore.addJob(res.data.id, 'export', 'Ekspor Respon Survei');
+        jobStore.addJob(res.data.id, 'export', i18n.global.t('layout.jobs.titles.feedbackResponsesExport'));
       }
     },
     onError: onMutationError,

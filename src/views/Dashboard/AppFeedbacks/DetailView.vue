@@ -1,24 +1,21 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { useUserAppFeedbackDetailQuery } from '@/hooks/AppFeedbacks/appFeedback.queries';
+import { formatDate, formatDateLong } from '@/lib/date';
 import { MessageSquare } from 'lucide-vue-next';
 
 const route = useRoute();
+const { t, te } = useI18n();
 const id = route.params.id as string;
 
 const { data: feedbackData, isLoading } = useUserAppFeedbackDetailQuery(id);
 
-const getStatusLabel = (status: string): string => {
-  switch (status) {
-    case 'pending': return 'Menunggu';
-    case 'in_investigation': return 'Dalam Investigasi';
-    case 'resolved': return 'Selesai';
-    case 'rejected': return 'Ditolak';
-    default: return status;
-  }
-};
+const getStatusLabel = (status: string): string => (te(`feedback.status.${status}`) ? t(`feedback.status.${status}`) : status);
+const getCategoryLabel = (category: string): string => (te(`feedback.category.${category}`) ? t(`feedback.category.${category}`) : category);
+const getClientLabel = (client: string): string => (te(`feedback.client.${client}`) ? t(`feedback.client.${client}`) : client);
 
 const getStatusVariant = (s: string): BadgeVariants['variant'] => {
   switch (s) {
@@ -34,8 +31,8 @@ const getStatusVariant = (s: string): BadgeVariants['variant'] => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Detail Umpan Balik"
-      subtitle="Lihat rincian laporan dan tanggapan dari administrator."
+      :title="t('feedback.detail.title')"
+      :subtitle="t('feedback.detail.subtitle')"
       backUrl="/dashboard/app-feedbacks"
       :icon="MessageSquare"
     />
@@ -51,7 +48,7 @@ const getStatusVariant = (s: string): BadgeVariants['variant'] => {
             <div>
               <h2 class="text-xl font-bold text-navy-internity">{{ feedbackData.data.title }}</h2>
               <p class="text-sm text-slate-500 mt-1">
-                Dikirim pada {{ new Date(feedbackData.data.created_at).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) }}
+                {{ t('feedback.detail.sentAt', { date: formatDateLong(feedbackData.data.created_at) }) }}
               </p>
             </div>
             <Badge :variant="getStatusVariant(feedbackData.data.status)" class="uppercase tracking-wider">
@@ -61,14 +58,14 @@ const getStatusVariant = (s: string): BadgeVariants['variant'] => {
 
           <div class="space-y-4">
             <div>
-              <h3 class="text-sm font-semibold text-slate-700 mb-2">Deskripsi:</h3>
+              <h3 class="text-sm font-semibold text-slate-700 mb-2">{{ t('feedback.detail.description') }}</h3>
               <div class="p-4 bg-slate-50 rounded-md text-slate-700 whitespace-pre-wrap text-sm leading-relaxed border border-slate-100">
                 {{ feedbackData.data.description }}
               </div>
             </div>
 
             <div v-if="feedbackData.data.screenshot">
-              <h3 class="text-sm font-semibold text-slate-700 mb-2">Lampiran Gambar:</h3>
+              <h3 class="text-sm font-semibold text-slate-700 mb-2">{{ t('feedback.detail.attachment') }}</h3>
               <a :href="feedbackData.data.screenshot.url" target="_blank" rel="noopener" class="inline-block">
                 <img
                   :src="feedbackData.data.screenshot.url"
@@ -84,7 +81,7 @@ const getStatusVariant = (s: string): BadgeVariants['variant'] => {
         <div v-if="feedbackData.data.admin_notes" class="bg-teal-50/50 rounded-md border border-teal-100 shadow-sm p-6">
           <h3 class="text-sm font-semibold text-teal-800 mb-3 flex items-center gap-2">
             <MessageSquare class="w-4 h-4" />
-            Tanggapan Administrator
+            {{ t('feedback.detail.adminResponse') }}
           </h3>
           <div class="p-4 bg-white rounded-md text-teal-900 whitespace-pre-wrap text-sm leading-relaxed border border-teal-100 shadow-sm">
             {{ feedbackData.data.admin_notes }}
@@ -94,20 +91,20 @@ const getStatusVariant = (s: string): BadgeVariants['variant'] => {
 
       <div class="space-y-6">
         <div class="bg-white rounded-md border shadow-sm p-6">
-          <h3 class="font-semibold text-navy-internity mb-4">Informasi Tambahan</h3>
+          <h3 class="font-semibold text-navy-internity mb-4">{{ t('feedback.detail.additionalInfo') }}</h3>
           <dl class="space-y-4">
             <div>
-              <dt class="text-xs text-slate-500 mb-1 uppercase tracking-wider">Kategori</dt>
-              <dd class="text-sm font-medium capitalize">{{ feedbackData.data.category }}</dd>
+              <dt class="text-xs text-slate-500 mb-1 uppercase tracking-wider">{{ t('feedback.detail.category') }}</dt>
+              <dd class="text-sm font-medium">{{ getCategoryLabel(feedbackData.data.category) }}</dd>
             </div>
             <div>
-              <dt class="text-xs text-slate-500 mb-1 uppercase tracking-wider">Platform</dt>
-              <dd class="text-sm font-medium capitalize">{{ feedbackData.data.client_type }}</dd>
+              <dt class="text-xs text-slate-500 mb-1 uppercase tracking-wider">{{ t('feedback.detail.platform') }}</dt>
+              <dd class="text-sm font-medium">{{ getClientLabel(feedbackData.data.client_type) }}</dd>
             </div>
             <div>
-              <dt class="text-xs text-slate-500 mb-1 uppercase tracking-wider">Terakhir Diperbarui</dt>
+              <dt class="text-xs text-slate-500 mb-1 uppercase tracking-wider">{{ t('feedback.detail.updatedAt') }}</dt>
               <dd class="text-sm font-medium">
-                {{ new Date(feedbackData.data.updated_at).toLocaleDateString('id-ID') }}
+                {{ formatDate(feedbackData.data.updated_at) }}
               </dd>
             </div>
           </dl>

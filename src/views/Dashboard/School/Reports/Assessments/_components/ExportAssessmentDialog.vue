@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -20,14 +22,16 @@ const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
 }>();
 
-const schema = toTypedSchema(
+const { t } = useI18n();
+
+const schema = computed(() => toTypedSchema(
   z.object({
     format: z.enum(['excel', 'pdf'], {
-      required_error: 'Format wajib dipilih',
-      invalid_type_error: 'Format tidak valid',
+      required_error: t('schoolReports.reports.assessments.export.formatRequired'),
+      invalid_type_error: t('schoolReports.reports.assessments.export.formatInvalid'),
     }),
   }),
-);
+));
 
 const { handleSubmit, resetForm } = useForm({
   validationSchema: schema,
@@ -55,21 +59,21 @@ const onSubmit = handleSubmit((values) => {
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
           <Download class="w-5 h-5 text-teal-600" />
-          Ekspor Laporan Penilaian
+          {{ t('schoolReports.reports.assessments.export.title') }}
         </DialogTitle>
         <DialogDescription>
-          Rekap nilai akan diekspor sesuai filter yang sedang aktif dan diproses di latar belakang.
+          {{ t('schoolReports.reports.assessments.export.description') }}
         </DialogDescription>
       </DialogHeader>
 
       <form class="space-y-4 py-4" @submit.prevent="onSubmit">
         <FormField v-slot="{ componentField }" name="format">
           <FormItem>
-            <FormLabel>Format Berkas</FormLabel>
+            <FormLabel>{{ t('schoolReports.reports.assessments.export.fileFormat') }}</FormLabel>
             <Select v-bind="componentField">
               <FormControl>
                 <SelectTrigger class="w-full">
-                  <SelectValue placeholder="Pilih format" />
+                  <SelectValue :placeholder="t('schoolReports.shared.chooseFormat')" />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
@@ -84,12 +88,12 @@ const onSubmit = handleSubmit((values) => {
 
         <div class="flex justify-end gap-2 pt-2">
           <DialogClose as-child>
-            <Button type="button" variant="outline" :disabled="isPending">Batal</Button>
+            <Button type="button" variant="outline" :disabled="isPending">{{ t('schoolReports.shared.cancel') }}</Button>
           </DialogClose>
           <Button type="submit" variant="navy" :disabled="isPending">
             <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
             <Download v-else class="w-4 h-4 " />
-            Ekspor
+            {{ t('schoolReports.shared.export') }}
           </Button>
         </div>
       </form>

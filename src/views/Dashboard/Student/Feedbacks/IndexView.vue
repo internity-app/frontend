@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { h, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -13,6 +14,7 @@ import { ClipboardCheck, PenLine, Eye, TriangleAlert } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Feedback } from '@/types/Student/Feedbacks/feedback';
 
+const { t } = useI18n();
 const router = useRouter();
 
 const { options: placementOptions, isLoading: isLoadingPlacements } = useOwnPlacementOptionsQuery();
@@ -39,36 +41,36 @@ const openFill = (feedback: Feedback) => {
 const columns = computed<ColumnDef<Feedback>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('studentServices.feedbacks.index.columns.number')),
     cell: ({ row }) => h('div', { class: 'text-center' }, row.index + 1),
   },
   {
     id: 'title',
-    header: 'Judul Survei',
+    header: t('studentServices.feedbacks.index.columns.title'),
     cell: ({ row }) => h('span', { class: 'font-bold text-navy-internity' }, row.original.title),
   },
   {
     id: 'questions',
-    header: 'Pertanyaan',
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, `${row.original.questions?.length ?? 0} pertanyaan`),
+    header: t('studentServices.feedbacks.index.columns.questions'),
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, t('studentServices.feedbacks.index.questionsCount', { count: row.original.questions?.length ?? 0 })),
   },
   {
     id: 'status',
-    header: 'Status',
+    header: t('studentServices.feedbacks.index.columns.status'),
     cell: ({ row }) => h(Badge, { variant: row.original.is_submitted ? 'success' : 'warning' },
-      () => row.original.is_submitted ? 'Sudah Diisi' : 'Belum Diisi'),
+      () => row.original.is_submitted ? t('studentServices.feedbacks.index.submitted') : t('studentServices.feedbacks.index.notSubmitted')),
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('studentServices.feedbacks.index.columns.actions'),
     cell: ({ row }) => h(Button, {
       variant: row.original.is_submitted ? 'outline' : 'navy',
       size: 'sm',
       disabled: !placementId.value,
       onClick: () => openFill(row.original),
     }, () => row.original.is_submitted
-      ? [h(Eye, { class: 'w-4 h-4' }), 'Lihat Jawaban']
-      : [h(PenLine, { class: 'w-4 h-4' }), 'Isi Survei']),
+      ? [h(Eye, { class: 'w-4 h-4' }), t('studentServices.feedbacks.index.viewAnswers')]
+      : [h(PenLine, { class: 'w-4 h-4' }), t('studentServices.feedbacks.index.fill')]),
   },
 ]);
 </script>
@@ -76,8 +78,8 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Survei Sekolah"
-      subtitle="Isi survei dari sekolah untuk membantu meningkatkan kualitas pelaksanaan PKL."
+      :title="t('studentServices.feedbacks.index.title')"
+      :subtitle="t('studentServices.feedbacks.index.subtitle')"
       :icon="ClipboardCheck"
     />
 
@@ -86,7 +88,7 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
       class="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
     >
       <TriangleAlert class="w-4 h-4 mt-0.5 shrink-0" />
-      <p>Belum ada penempatan PKL aktif, sehingga survei belum dapat diisi.</p>
+      <p>{{ t('studentServices.feedbacks.index.noPlacement') }}</p>
     </div>
 
     <FilterContainer v-if="placementOptions.length > 1" :has-active-filters="hasActiveFilters" @reset="selectedPlacementId = undefined">
@@ -94,7 +96,7 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
         :model-value="placementId ? String(placementId) : undefined"
         @update:model-value="(v) => { selectedPlacementId = Number(v); }"
       >
-        <SelectTrigger class="w-full"><SelectValue placeholder="Pilih siswa" /></SelectTrigger>
+        <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentServices.feedbacks.index.selectStudent')" /></SelectTrigger>
         <SelectContent>
           <SelectItem v-for="opt in placementOptions" :key="opt.placementId" :value="String(opt.placementId)">
             {{ opt.studentName }} - {{ opt.companyName }}

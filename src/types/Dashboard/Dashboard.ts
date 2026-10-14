@@ -2,14 +2,6 @@ export type RoleType = 'student' | 'guardian' | 'company' | 'school' | 'admin';
 
 export const DASHBOARD_ROLE_OPTIONS: RoleType[] = ['admin', 'school', 'company', 'student', 'guardian'];
 
-export const DASHBOARD_ROLE_LABELS: Record<RoleType, string> = {
-  admin: 'Admin',
-  school: 'Sekolah',
-  company: 'Perusahaan',
-  student: 'Siswa',
-  guardian: 'Wali Murid',
-};
-
 export interface DashboardParams {
   period_id?: number;
   role_type?: RoleType;

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -21,7 +22,6 @@ import RecommendedCompaniesDialog from './RecommendedCompaniesDialog.vue';
 import { Loader2, Save, X, Sparkles } from 'lucide-vue-next';
 import {
   type RecommendedCompany,
-  PLACEMENT_STATUS_LABELS,
   PLACEMENT_STATUS_OPTIONS,
   PLACEMENT_TYPE_OPTIONS,
   type Placement,
@@ -40,6 +40,7 @@ const emit = defineEmits<{
 }>();
 
 const router = useRouter();
+const { t, te } = useI18n();
 const isEdit = computed(() => !!props.placement);
 
 /**
@@ -50,14 +51,19 @@ const statusOptions = computed(() =>
   PLACEMENT_STATUS_OPTIONS.filter((st) => st !== 'Completed' || props.placement?.status === 'Completed')
 );
 
-const schema = toTypedSchema(z.object({
-  placement_type: z.enum(['Industry', 'Entrepreneurship', 'School'], { message: 'Tipe penempatan wajib dipilih' }),
-  internship_period_id: z.number({ message: 'Periode wajib dipilih' }).min(1, 'Periode wajib dipilih'),
-  student_id: z.number({ message: 'Siswa wajib dipilih' }).min(1, 'Siswa wajib dipilih'),
-  school_supervisor_id: z.number({ message: 'Guru pembimbing wajib dipilih' }).min(1, 'Guru pembimbing wajib dipilih'),
-  school_assessment_template_id: z.number({ message: 'Template penilaian wajib dipilih' }).min(1, 'Template penilaian wajib dipilih'),
-  start_date: z.string().min(1, 'Tanggal mulai wajib diisi'),
-  end_date: z.string().min(1, 'Tanggal selesai wajib diisi'),
+const getStatusLabel = (status: PlacementStatus) => {
+  const key = `companyOps.allocations.status.${status}`;
+  return te(key) ? t(key) : status;
+};
+
+const schema = computed(() => toTypedSchema(z.object({
+  placement_type: z.enum(['Industry', 'Entrepreneurship', 'School'], { message: t('schoolPlacement.placements.form.validation.typeRequired') }),
+  internship_period_id: z.number({ message: t('schoolPlacement.placements.form.validation.periodRequired') }).min(1, t('schoolPlacement.placements.form.validation.periodRequired')),
+  student_id: z.number({ message: t('schoolPlacement.placements.form.validation.studentRequired') }).min(1, t('schoolPlacement.placements.form.validation.studentRequired')),
+  school_supervisor_id: z.number({ message: t('schoolPlacement.placements.form.validation.supervisorRequired') }).min(1, t('schoolPlacement.placements.form.validation.supervisorRequired')),
+  school_assessment_template_id: z.number({ message: t('schoolPlacement.placements.form.validation.templateRequired') }).min(1, t('schoolPlacement.placements.form.validation.templateRequired')),
+  start_date: z.string().min(1, t('schoolPlacement.placements.form.validation.startDateRequired')),
+  end_date: z.string().min(1, t('schoolPlacement.placements.form.validation.endDateRequired')),
   company_id: z.number().nullable().optional(),
   company_branch_id: z.number().nullable().optional(),
   company_supervisor_id: z.number().nullable().optional(),
@@ -65,12 +71,12 @@ const schema = toTypedSchema(z.object({
   notes: z.string().nullable().optional(),
 }).superRefine((data, ctx) => {
   if (data.placement_type === 'Industry' && !data.company_id) {
-    ctx.addIssue({ code: 'custom', path: ['company_id'], message: 'Perusahaan wajib dipilih untuk tipe Industri' });
+    ctx.addIssue({ code: 'custom', path: ['company_id'], message: t('schoolPlacement.placements.form.validation.companyRequired') });
   }
   if (data.start_date && data.end_date && data.end_date < data.start_date) {
-    ctx.addIssue({ code: 'custom', path: ['end_date'], message: 'Tanggal selesai harus sama atau setelah tanggal mulai' });
+    ctx.addIssue({ code: 'custom', path: ['end_date'], message: t('schoolPlacement.placements.form.validation.endBeforeStart') });
   }
-}));
+})));
 
 interface PlacementFormValues {
   placement_type: PlacementType;
@@ -176,10 +182,10 @@ const branchOptions = computed(() => {
 const companySupervisorOptions = computed(() => {
   const list: Array<{ id: number; name: string }> = [];
   const admin = companyDetail.value?.data?.admin_supervisor;
-  if (admin) list.push({ id: admin.id, name: admin.full_name ?? `Supervisor #${admin.id}` });
+  if (admin) list.push({ id: admin.id, name: admin.full_name ?? t('schoolPlacement.placements.form.supervisorFallback', { id: admin.id }) });
   const current = props.placement?.company_supervisor;
   if (current && values.company_id === props.placement?.company?.id && !list.some(o => o.id === current.id)) {
-    list.unshift({ id: current.id, name: current.full_name ?? `Supervisor #${current.id}` });
+    list.unshift({ id: current.id, name: current.full_name ?? t('schoolPlacement.placements.form.supervisorFallback', { id: current.id }) });
   }
   return list;
 });
@@ -240,35 +246,35 @@ const onSubmit = handleSubmit((formValues) => {
 
   <form v-else class="bg-white rounded-md border shadow-sm p-6 space-y-8" @submit.prevent="onSubmit">
     <div class="space-y-4">
-      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Informasi Dasar &amp; Sekolah</h3>
+      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('schoolPlacement.placements.form.sections.basic') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField name="placement_type">
           <FormItem class="md:col-span-2">
-            <FormLabel>Tipe Penempatan</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.placements.form.placementType') }}</FormLabel>
             <Select :model-value="values.placement_type" @update:model-value="onTypeChange">
               <FormControl>
-                <SelectTrigger class="w-full"><SelectValue placeholder="Pilih Tipe Penempatan" /></SelectTrigger>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.form.placementTypePlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
                 <SelectItem v-for="opt in PLACEMENT_TYPE_OPTIONS" :key="opt.value" :value="opt.value">
-                  {{ opt.label }}
+                  {{ t(`schoolPlacement.placements.type.${opt.value}.label`) }}
                 </SelectItem>
               </SelectContent>
             </Select>
-            <p v-if="selectedType" class="text-xs text-slate-500">{{ selectedType.description }}</p>
+            <p v-if="selectedType" class="text-xs text-slate-500">{{ t(`schoolPlacement.placements.type.${selectedType.value}.description`) }}</p>
             <FormMessage />
           </FormItem>
         </FormField>
 
         <FormField name="internship_period_id">
           <FormItem>
-            <FormLabel>Periode PKL</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.placements.form.period') }}</FormLabel>
             <Select
               :model-value="toStr(values.internship_period_id)"
               @update:model-value="(val) => setFieldValue('internship_period_id', Number(val))"
             >
               <FormControl>
-                <SelectTrigger class="w-full"><SelectValue placeholder="Pilih Periode" /></SelectTrigger>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.form.periodPlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
                 <SelectItem v-for="opt in periodOptions" :key="opt.id" :value="String(opt.id)">
@@ -282,13 +288,13 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField name="student_id">
           <FormItem>
-            <FormLabel>Siswa</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.placements.form.student') }}</FormLabel>
             <Select
               :model-value="toStr(values.student_id)"
               @update:model-value="(val) => setFieldValue('student_id', Number(val))"
             >
               <FormControl>
-                <SelectTrigger class="w-full"><SelectValue placeholder="Pilih Siswa" /></SelectTrigger>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.form.studentPlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
                 <SelectItem v-for="opt in studentOptions" :key="opt.id" :value="String(opt.id)">
@@ -302,13 +308,13 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField name="school_supervisor_id">
           <FormItem>
-            <FormLabel>Guru Pembimbing</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.placements.form.supervisor') }}</FormLabel>
             <Select
               :model-value="toStr(values.school_supervisor_id)"
               @update:model-value="(val) => setFieldValue('school_supervisor_id', Number(val))"
             >
               <FormControl>
-                <SelectTrigger class="w-full"><SelectValue placeholder="Pilih Guru Pembimbing" /></SelectTrigger>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.form.supervisorPlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
                 <SelectItem v-for="opt in supervisorOptions" :key="opt.id" :value="String(opt.id)">
@@ -322,13 +328,13 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField name="school_assessment_template_id">
           <FormItem>
-            <FormLabel>Template Penilaian</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.placements.form.template') }}</FormLabel>
             <Select
               :model-value="toStr(values.school_assessment_template_id)"
               @update:model-value="(val) => setFieldValue('school_assessment_template_id', Number(val))"
             >
               <FormControl>
-                <SelectTrigger class="w-full"><SelectValue placeholder="Pilih Template" /></SelectTrigger>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.form.templatePlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
                 <SelectItem v-for="opt in templateOptions" :key="opt.id" :value="String(opt.id)">
@@ -342,19 +348,19 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-if="isEdit" name="status">
           <FormItem>
-            <FormLabel>Status (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.placements.form.status') }}</FormLabel>
             <Select
               :model-value="values.status"
               @update:model-value="(val) => setFieldValue('status', String(val) as PlacementStatus)"
             >
               <FormControl>
-                <SelectTrigger class="w-full"><SelectValue placeholder="Pilih Status" /></SelectTrigger>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.form.statusPlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
-                <SelectItem v-for="st in statusOptions" :key="st" :value="st">{{ PLACEMENT_STATUS_LABELS[st] }}</SelectItem>
+                <SelectItem v-for="st in statusOptions" :key="st" :value="st">{{ getStatusLabel(st) }}</SelectItem>
               </SelectContent>
             </Select>
-            <p class="text-xs text-slate-500">Untuk menyelesaikan penempatan, gunakan menu Finalisasi Penempatan.</p>
+            <p class="text-xs text-slate-500">{{ t('schoolPlacement.placements.form.statusHint') }}</p>
             <FormMessage />
           </FormItem>
         </FormField>
@@ -362,15 +368,15 @@ const onSubmit = handleSubmit((formValues) => {
     </div>
 
     <div v-if="isIndustry" class="space-y-4">
-      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Informasi Mitra</h3>
+      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('schoolPlacement.placements.form.sections.partner') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField name="company_id">
           <FormItem class="md:col-span-2">
-            <FormLabel>Perusahaan / Mitra</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.placements.form.company') }}</FormLabel>
             <div class="flex flex-col sm:flex-row gap-2">
               <Select :model-value="toStr(values.company_id)" @update:model-value="onCompanyChange">
                 <FormControl>
-                  <SelectTrigger class="w-full"><SelectValue placeholder="Pilih Mitra" /></SelectTrigger>
+                  <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.form.companyPlaceholder')" /></SelectTrigger>
                 </FormControl>
                 <SelectContent>
                   <SelectItem v-for="opt in companyOptions" :key="opt.id" :value="String(opt.id)">
@@ -379,7 +385,7 @@ const onSubmit = handleSubmit((formValues) => {
                 </SelectContent>
               </Select>
               <Button type="button" variant="outline" @click="showRecommendations = true">
-                <Sparkles class="w-4 h-4 " /> Lihat Rekomendasi
+                <Sparkles class="w-4 h-4 " /> {{ t('schoolPlacement.placements.form.recommendations') }}
               </Button>
             </div>
             <FormMessage />
@@ -388,14 +394,14 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField name="company_branch_id">
           <FormItem>
-            <FormLabel>Cabang (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.placements.form.branch') }}</FormLabel>
             <Select
               :model-value="toStr(values.company_branch_id)"
               :disabled="!values.company_id || isLoadingCompany"
               @update:model-value="(val) => setFieldValue('company_branch_id', Number(val))"
             >
               <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="isLoadingCompany ? 'Memuat...' : 'Pilih Cabang'" /></SelectTrigger>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="isLoadingCompany ? t('common.state.loading') : t('schoolPlacement.placements.form.branchPlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
                 <SelectItem v-for="opt in branchOptions" :key="opt.id" :value="String(opt.id)">
@@ -409,14 +415,14 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField name="company_supervisor_id">
           <FormItem>
-            <FormLabel>Supervisor Mitra (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.placements.form.companySupervisor') }}</FormLabel>
             <Select
               :model-value="toStr(values.company_supervisor_id)"
               :disabled="!values.company_id || isLoadingCompany"
               @update:model-value="(val) => setFieldValue('company_supervisor_id', Number(val))"
             >
               <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="isLoadingCompany ? 'Memuat...' : 'Pilih Supervisor'" /></SelectTrigger>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="isLoadingCompany ? t('common.state.loading') : t('schoolPlacement.placements.form.companySupervisorPlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
                 <SelectItem v-for="opt in companySupervisorOptions" :key="opt.id" :value="String(opt.id)">
@@ -431,11 +437,11 @@ const onSubmit = handleSubmit((formValues) => {
     </div>
 
     <div class="space-y-4">
-      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Jadwal &amp; Catatan</h3>
+      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('schoolPlacement.placements.form.sections.schedule') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField v-slot="{ componentField }" name="start_date">
           <FormItem>
-            <FormLabel>Tanggal Mulai</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.placements.form.startDate') }}</FormLabel>
             <FormControl>
               <Input type="date" v-bind="componentField" />
             </FormControl>
@@ -445,7 +451,7 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="end_date">
           <FormItem>
-            <FormLabel>Tanggal Selesai Target</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.placements.form.endDate') }}</FormLabel>
             <FormControl>
               <Input type="date" v-bind="componentField" />
             </FormControl>
@@ -455,9 +461,9 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="notes">
           <FormItem class="md:col-span-2">
-            <FormLabel>Catatan Tambahan (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolPlacement.placements.form.notes') }}</FormLabel>
             <FormControl>
-              <Textarea v-bind="componentField" rows="3" placeholder="Keterangan..." />
+              <Textarea v-bind="componentField" rows="3" :placeholder="t('schoolPlacement.placements.form.notesPlaceholder')" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -468,12 +474,12 @@ const onSubmit = handleSubmit((formValues) => {
     <div class="pt-6 flex justify-end gap-3 border-t border-slate-100">
       <Button type="button" variant="outline" @click="router.push('/dashboard/school/placements')">
         <X class="w-4 h-4 " />
-        Batal
+        {{ t('schoolPlacement.placements.form.cancel') }}
       </Button>
       <Button type="submit" variant="navy" :disabled="isPending">
         <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
         <Save v-else class="w-4 h-4 " />
-        Simpan Data
+        {{ t('schoolPlacement.placements.form.save') }}
       </Button>
     </div>
 

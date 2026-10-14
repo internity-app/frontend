@@ -4,6 +4,8 @@ import { REFRESH_MARGIN_MS, refreshAccessToken, setSessionExpiredHandler } from 
 import type { InternalAxiosRequestConfig } from 'axios';
 import { toast } from '@/lib/toast';
 import { getSocketId } from '@/lib/echo';
+import { currentLocale } from '@/lib/locale';
+import { i18n } from '@/plugins/i18n';
 import router from '@/router';
 
 type RetriableRequestConfig = InternalAxiosRequestConfig & { _retry?: boolean };
@@ -32,7 +34,7 @@ const isPublicAuthRequest = (url?: string) =>
   !!url && PUBLIC_AUTH_PATHS.some((path) => url.includes(path));
 
 setSessionExpiredHandler((message) => {
-  toast.error(message || 'Sesi Anda telah berakhir. Silakan masuk kembali.');
+  toast.error(message || i18n.global.t('auth.sessionExpired'));
 
   const current = router.currentRoute.value;
   if (current.name !== 'login') {
@@ -60,7 +62,7 @@ api.interceptors.request.use(
       }
     }
 
-    config.headers['Accept-Language'] = authStore.user?.locale ?? 'id';
+    config.headers['Accept-Language'] = currentLocale.value;
 
     const socketId = getSocketId();
     if (socketId) {

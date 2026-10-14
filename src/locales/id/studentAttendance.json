@@ -1,0 +1,206 @@
+{
+  "attendances": {
+    "status": {
+      "Present": "Hadir",
+      "Late": "Terlambat",
+      "Absent": "Alfa",
+      "Leave": "Izin / Sakit",
+      "Compensation": "Kompensasi"
+    },
+    "verification": {
+      "Pending": "Menunggu",
+      "Approved": "Disetujui",
+      "Rejected": "Ditolak"
+    },
+    "location": {
+      "Office": "Kantor",
+      "Field": "Lapangan",
+      "Remote": "Remote / WFH"
+    },
+    "locationDescription": {
+      "Office": "Absen di lokasi penempatan (dicek radius geofence).",
+      "Field": "Tugas di luar kantor. Catatan wajib diisi.",
+      "Remote": "Bekerja dari rumah. Catatan wajib diisi."
+    },
+    "insideRadius": "Dalam radius",
+    "outsideRadius": "Luar radius",
+    "overtime": "Lembur",
+    "fakeGps": "Fake GPS",
+    "studentFallback": "Siswa",
+    "mobileOnly": {
+      "title": "Khusus Perangkat Seluler",
+      "description": "Demi keamanan dan akurasi, absensi wajah hanya dapat dilakukan dari HP atau tablet yang memiliki kamera depan, GPS, dan sensor gerak. Silakan buka halaman ini dari perangkat seluler Anda."
+    },
+    "index": {
+      "title": "Absensi",
+      "subtitleStudent": "Riwayat absensi harian Anda beserta status validasinya.",
+      "subtitleStaff": "Pantau dan validasi absensi harian siswa PKL.",
+      "checkInToday": "Absen Hari Ini",
+      "manualInput": "Input Manual",
+      "searchPlaceholder": "Cari nama siswa atau NIS...",
+      "startDate": "Tanggal Mulai",
+      "endDate": "Tanggal Akhir",
+      "dateRangeError": "Tanggal akhir tidak boleh lebih awal dari tanggal mulai",
+      "columns": {
+        "no": "No",
+        "student": "Siswa",
+        "dateLocation": "Tanggal & Lokasi",
+        "checkIn": "Masuk",
+        "checkOut": "Pulang",
+        "attendance": "Kehadiran",
+        "verification": "Validasi",
+        "actions": "Aksi"
+      },
+      "checkInPhoto": "Foto check-in",
+      "checkOutPhoto": "Foto check-out",
+      "notYet": "Belum",
+      "viewDetail": "Lihat Detail",
+      "validate": "Validasi"
+    },
+    "today": {
+      "title": "Absensi Hari Ini",
+      "subtitle": "Absen masuk dan pulang dengan verifikasi wajah. Wajib berkedip dan menoleh agar tidak dapat diwakilkan dengan foto.",
+      "history": "Riwayat Absensi",
+      "noPlacementTitle": "Tidak ada penempatan PKL aktif hari ini",
+      "noPlacementDescription": "Absensi dapat dilakukan setelah penempatan PKL Anda aktif.",
+      "done": "Selesai",
+      "working": "Sedang Bekerja",
+      "notCheckedIn": "Belum Absen",
+      "workStart": "Jam Masuk",
+      "lateAfter": "Batas Terlambat",
+      "workEnd": "Jam Pulang",
+      "checkIn": "Check-In",
+      "checkOut": "Check-Out",
+      "notYet": "Belum",
+      "geofenceRadius": "{name} (radius {radius} m)",
+      "checkOutTitle": "Absen Pulang",
+      "checkInTitle": "Absen Masuk",
+      "locationLabel": "Lokasi Absen",
+      "checkOutLocationHint": "Lokasi absen pulang mengikuti lokasi saat absen masuk.",
+      "tipLight": "Siapkan wajah di tempat yang cukup terang.",
+      "tipInstruction": "Ikuti instruksi: kedipkan mata, tolehkan kepala kiri-kanan, lalu hadap depan.",
+      "tipGps": "Aktifkan GPS dan pegang HP dengan tangan (bukan diletakkan).",
+      "motionDenied": "Izin sensor gerak ditolak. Izinkan sensor gerak agar absensi dapat diverifikasi.",
+      "checkOutNow": "Absen Pulang Sekarang",
+      "checkInNow": "Absen Masuk Sekarang"
+    },
+    "detail": {
+      "title": "Detail Absensi",
+      "loading": "Memuat data absensi...",
+      "validate": "Validasi",
+      "fakeGpsIndication": "Indikasi Fake GPS",
+      "student": "Siswa",
+      "placement": "Penempatan",
+      "checkInLabel": "Masuk {time}",
+      "checkOutLabel": "Pulang {time}",
+      "notYet": "(belum)",
+      "noPhoto": "Tanpa foto",
+      "viewOnMap": "Lihat lokasi di peta",
+      "mapLocation": "Lokasi Absensi",
+      "supervisorNotes": "Catatan Pembimbing",
+      "pointCheckIn": "Absen masuk",
+      "pointCheckOut": "Absen pulang",
+      "checkInPhoto": "Foto check-in",
+      "checkOutPhoto": "Foto check-out"
+    },
+    "camera": {
+      "checkOutTitle": "Absen Pulang",
+      "checkInTitle": "Absen Masuk",
+      "subtitle": "Verifikasi wajah · Lokasi {location}",
+      "photoAlt": "Foto absensi",
+      "gpsAccuracy": "Akurasi GPS ±{meters} m",
+      "insideRadiusOf": "Dalam radius {area} ({meters} m)",
+      "outsideRadiusOf": "Di luar radius {area} ({meters} m)",
+      "notesRequiredTitle": "Catatan wajib diisi",
+      "notesLabelRequired": "Catatan (Wajib)",
+      "notesLabelOptional": "Catatan (Opsional)",
+      "notesPlaceholder": "Tuliskan keterangan kehadiran Anda...",
+      "charCount": "{count}/1000 karakter",
+      "retake": "Ulangi",
+      "submit": "Kirim",
+      "reasonMock": "Lokasi terindikasi tiruan (mock location).",
+      "reasonLocation": "Absen dari lokasi {location}.",
+      "reasonOutsideRadius": "Anda berada {meters} m dari {area}, di luar radius {radius} m.",
+      "reasonEarlyCheckout": "Absen pulang sebelum jam pulang.",
+      "validation": {
+        "notesMax": "Catatan maksimal 1000 karakter",
+        "notesRequired": "Catatan wajib diisi untuk kondisi di atas"
+      }
+    },
+    "manualDialog": {
+      "title": "Input Absensi Manual",
+      "description": "Untuk siswa yang tidak dapat absen (misalnya HP rusak). Jam masuk dan pulang mengikuti jadwal kerja dan langsung disetujui.",
+      "student": "Siswa",
+      "loadingStudents": "Memuat siswa...",
+      "selectStudent": "Pilih siswa",
+      "noCompany": "Tanpa perusahaan",
+      "date": "Tanggal",
+      "dateHint": "Satu absensi per tanggal; tanggal yang sudah memiliki absensi akan ditolak.",
+      "notes": "Alasan / Catatan (Opsional)",
+      "notesPlaceholder": "Contoh: HP siswa rusak, hadir dikonfirmasi pembimbing",
+      "submit": "Simpan Absensi",
+      "validation": {
+        "studentRequired": "Siswa wajib dipilih",
+        "dateRequired": "Tanggal wajib diisi",
+        "notesMax": "Catatan maksimal 500 karakter"
+      }
+    },
+    "verifyDialog": {
+      "title": "Validasi Absensi",
+      "studentFallback": "Siswa",
+      "decision": "Keputusan",
+      "approve": "Setujui Kehadiran",
+      "approveDescription": "Status kehadiran mengikuti usulan sistem (hadir/terlambat).",
+      "reject": "Tolak Kehadiran",
+      "rejectDescription": "Kehadiran tidak diakui.",
+      "missingSignature": "Anda belum memiliki tanda tangan tersimpan, sehingga persetujuan akan ditolak.",
+      "setSignature": "Atur tanda tangan",
+      "checkOutTime": "Jam Pulang (Siswa Belum Absen Pulang)",
+      "checkOutTimeHint": "Isi jam pulang sebenarnya bila siswa lupa absen pulang. Kosongkan bila tidak perlu.",
+      "overtime": "Lembur",
+      "noOvertime": "Tidak lembur",
+      "approveOvertime": "Setujui sebagai lembur",
+      "notes": "Catatan Pembimbing (Opsional)",
+      "notesPlaceholder": "Tuliskan catatan validasi...",
+      "submit": "Simpan Validasi",
+      "validation": {
+        "decisionRequired": "Pilih keputusan validasi",
+        "timeInvalid": "Format jam tidak valid",
+        "notesMax": "Catatan maksimal 2000 karakter"
+      }
+    }
+  },
+  "schedules": {
+    "title": "Jadwal PKL",
+    "subtitle": "Lihat jadwal kerja harian, hari libur, dan izin Anda dalam tampilan kalender."
+  },
+  "pairing": {
+    "title": "Hubungkan Wali",
+    "subtitle": "Bagikan kode pairing agar orang tua atau wali dapat memantau kegiatan PKL Anda.",
+    "steps": {
+      "share": "Bagikan kode atau tautan kepada orang tua / wali.",
+      "enter": "Wali membuka tautan atau memasukkan kode di halaman pairing.",
+      "done": "Setelah berhasil, nama wali muncul di daftar Wali Terhubung."
+    },
+    "codeTitle": "Kode Pairing",
+    "codeHint": "Berlaku 7 hari dan hanya dapat dipakai satu kali.",
+    "expired": "Kode sudah kedaluwarsa. Buat kode baru untuk dibagikan ke wali.",
+    "remainingDaysHours": "{days} hari {hours} jam lagi",
+    "remainingHours": "{hours} jam lagi",
+    "validUntil": "Berlaku hingga {date} ({remaining})",
+    "copyCode": "Salin Kode",
+    "codeCopied": "Kode Tersalin",
+    "copyLink": "Salin Tautan",
+    "linkCopied": "Tautan Tersalin",
+    "share": "Bagikan",
+    "generateNew": "Buat Kode Baru",
+    "generateNewMessage": "Kode baru akan dibuat dan ditampilkan. Kode lama tetap dapat dipakai sampai masa berlakunya habis.",
+    "noActiveCode": "Belum ada kode aktif",
+    "noActiveCodeHint": "Buat kode pairing lalu bagikan kepada orang tua atau wali Anda.",
+    "generate": "Buat Kode Pairing",
+    "shareTitle": "Kode Pairing Internity",
+    "shareText": "Gunakan kode {code} untuk terhubung sebagai wali saya di Internity.",
+    "connectedGuardians": "Wali Terhubung",
+    "noGuardians": "Belum ada wali yang terhubung."
+  }
+}

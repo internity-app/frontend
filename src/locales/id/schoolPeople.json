@@ -1,0 +1,360 @@
+{
+  "shared": {
+    "no": "No",
+    "actions": "Aksi",
+    "detail": "Detail",
+    "edit": "Edit",
+    "delete": "Hapus",
+    "cancel": "Batal",
+    "close": "Tutup",
+    "saveData": "Simpan Data",
+    "saveChanges": "Simpan Perubahan",
+    "active": "Aktif",
+    "inactive": "Nonaktif",
+    "nis": "NIS",
+    "nip": "NIP",
+    "phone": "Telepon",
+    "relationship": "Hubungan",
+    "class": "Kelas",
+    "major": "Jurusan",
+    "status": "Status",
+    "form": {
+      "fullName": "Nama Lengkap",
+      "fullNamePlaceholder": "Masukkan nama lengkap...",
+      "username": "Username",
+      "usernamePlaceholder": "Masukkan username unik...",
+      "email": "Email",
+      "emailOptional": "Email (Opsional)",
+      "emailPlaceholderSchool": "contoh{'@'}sekolah.com...",
+      "emailPlaceholderDomain": "contoh{'@'}domain.com...",
+      "phoneOptional": "Nomor Telepon (Opsional)",
+      "phonePlaceholder": "08123456789...",
+      "password": "Kata Sandi",
+      "passwordPlaceholder": "Minimal 8 karakter...",
+      "newPasswordOptional": "Kata Sandi Baru (Opsional)"
+    },
+    "validation": {
+      "usernameRequired": "Username wajib diisi",
+      "usernameMax": "Username maksimal 100 karakter",
+      "fullNameRequired": "Nama lengkap wajib diisi",
+      "fullNameMax": "Nama lengkap maksimal 150 karakter",
+      "emailRequired": "Email wajib diisi",
+      "emailInvalid": "Format email tidak valid",
+      "emailMax": "Email maksimal 150 karakter",
+      "phoneMax": "Nomor telepon maksimal 30 karakter",
+      "passwordRequired": "Kata sandi wajib diisi",
+      "passwordMin": "Kata sandi minimal 8 karakter"
+    }
+  },
+  "students": {
+    "index": {
+      "title": "Manajemen Siswa",
+      "subtitle": "Kelola data siswa, informasi kelas, dan status keaktifan.",
+      "import": "Impor Excel",
+      "add": "Tambah Siswa",
+      "searchPlaceholder": "Cari nama atau NIS...",
+      "allMajors": "Semua Jurusan",
+      "allClasses": "Semua Kelas",
+      "allStatuses": "Semua Status",
+      "columns": {
+        "name": "Nama Siswa"
+      },
+      "deleteConfirm": {
+        "title": "Hapus Siswa",
+        "message": "Hapus {name} beserta akunnya? Tindakan ini tidak dapat dibatalkan.",
+        "fallbackName": "siswa ini",
+        "confirm": "Hapus"
+      }
+    },
+    "status": {
+      "Active": "Aktif",
+      "Alumni": "Alumni",
+      "Inactive": "Tidak Aktif"
+    },
+    "form": {
+      "createTitle": "Tambah Siswa",
+      "createSubtitle": "Masukkan data siswa baru.",
+      "editTitle": "Edit Siswa",
+      "editSubtitle": "Perbarui informasi data siswa.",
+      "nisPlaceholder": "Masukkan NIS...",
+      "passwordKeepPlaceholder": "Kosongkan jika tidak ingin mengubah sandi...",
+      "class": "Kelas",
+      "classOptional": "Kelas (Opsional)",
+      "classPlaceholder": "Pilih Kelas",
+      "guardian": "Wali Murid Utama (Opsional)",
+      "guardianHint": "Wali lain dapat ditautkan dari halaman Wali Murid (maks. 5 wali per siswa).",
+      "guardianPlaceholder": "Pilih Wali Murid",
+      "noGuardian": "Tanpa Wali Murid",
+      "statusOptional": "Status (Opsional)",
+      "statusPlaceholder": "Pilih Status",
+      "validation": {
+        "nisRequired": "NIS wajib diisi",
+        "nisMax": "NIS maksimal 50 karakter",
+        "classRequired": "Kelas wajib dipilih"
+      }
+    },
+    "detail": {
+      "title": "Detail Siswa",
+      "subtitle": "Informasi siswa dan wali yang terhubung.",
+      "tabProfile": "Profil",
+      "tabGuardians": "Wali ({count})",
+      "accountStatus": "Status Akun",
+      "columns": {
+        "guardian": "Wali"
+      },
+      "revokeConfirm": {
+        "title": "Cabut Wali",
+        "message": "Cabut {name} dari siswa ini?",
+        "fallbackName": "wali ini",
+        "confirm": "Cabut"
+      }
+    },
+    "import": {
+      "title": "Impor Data Siswa",
+      "description": "Unggah file Excel/CSV untuk menambahkan data siswa secara massal. Proses berjalan di latar belakang dan progresnya dapat dipantau.",
+      "step1": "1. Unduh template",
+      "step1Hint": "Isi data siswa sesuai kolom pada template.",
+      "downloadTemplate": "Unduh Template",
+      "step2": "2. Pilih file impor",
+      "process": "Proses Impor"
+    }
+  },
+  "guardians": {
+    "index": {
+      "title": "Manajemen Wali Murid",
+      "subtitle": "Kelola data wali, kontak, dan tautan ke siswa.",
+      "pairingStatus": "Status Pairing",
+      "add": "Tambah Wali",
+      "searchPlaceholder": "Cari nama atau email...",
+      "defaultRelationship": "Wali",
+      "studentsCount": "{count} Siswa",
+      "columns": {
+        "name": "Nama Wali",
+        "students": "Siswa Terikat"
+      },
+      "deleteConfirm": {
+        "title": "Hapus Wali Murid",
+        "message": "Hapus {name}? Wali yang masih terhubung ke siswa tidak dapat dihapus.",
+        "fallbackName": "wali ini"
+      }
+    },
+    "form": {
+      "createTitle": "Tambah Wali Murid",
+      "createSubtitle": "Masukkan data wali baru.",
+      "editTitle": "Edit Wali Murid",
+      "editSubtitle": "Perbarui informasi data wali murid.",
+      "passwordKeepPlaceholder": "Kosongkan jika tidak diubah...",
+      "relationshipOptional": "Hubungan (Opsional)",
+      "relationshipPlaceholder": "Pilih Hubungan",
+      "relationshipFather": "Ayah",
+      "relationshipMother": "Ibu",
+      "relationshipOther": "Wali Lainnya",
+      "addressOptional": "Alamat Lengkap (Opsional)",
+      "addressPlaceholder": "Masukkan alamat lengkap...",
+      "activeAccount": "Akun aktif (Opsional)",
+      "validation": {
+        "relationshipMax": "Hubungan maksimal 50 karakter",
+        "addressMax": "Alamat maksimal 500 karakter"
+      }
+    },
+    "detail": {
+      "title": "Detail Wali Murid",
+      "subtitle": "Informasi wali dan siswa yang terhubung.",
+      "attach": "Tautkan Siswa",
+      "address": "Alamat",
+      "linkedStudents": "Siswa Terhubung",
+      "columns": {
+        "student": "Siswa"
+      },
+      "detachConfirm": {
+        "title": "Lepas Siswa",
+        "message": "Lepas {name} dari wali ini?",
+        "fallbackName": "siswa ini"
+      },
+      "detachTitle": "Lepas Siswa"
+    },
+    "pairing": {
+      "title": "Status Pairing Wali",
+      "subtitle": "Pantau siswa per kelas yang sudah atau belum terhubung ke wali, dan bagikan tautan pairing.",
+      "backToList": "Daftar Wali Murid",
+      "classPlaceholder": "Pilih Kelas",
+      "statusPlaceholder": "Status Pairing",
+      "allStatuses": "Semua Status",
+      "linked": "Terhubung",
+      "unlinked": "Belum Terhubung",
+      "searchPlaceholder": "Cari nama atau NIS siswa...",
+      "selectClassFirst": "Pilih kelas terlebih dahulu untuk melihat status pairing wali.",
+      "verifiedAt": "Verifikasi {date}",
+      "shareTitle": "Bagikan Tautan Pairing",
+      "revokeTitle": "Cabut Wali",
+      "columns": {
+        "student": "Siswa",
+        "guardians": "Wali Terhubung"
+      },
+      "revokeConfirm": {
+        "title": "Cabut Wali",
+        "message": "Cabut {guardian} dari siswa {student}?",
+        "fallbackGuardian": "wali ini"
+      }
+    },
+    "attach": {
+      "title": "Tautkan Siswa",
+      "description": "Pilih satu atau lebih siswa untuk dihubungkan ke wali ini. Satu siswa dapat memiliki maksimal {max} wali.",
+      "searchPlaceholder": "Cari nama atau NIS siswa...",
+      "notFound": "Siswa tidak ditemukan.",
+      "alreadyLinked": "Sudah terhubung",
+      "previous": "Sebelumnya",
+      "next": "Berikutnya",
+      "page": "Halaman {page} dari {total}",
+      "submit": "Tautkan",
+      "submitCount": "Tautkan ({count})"
+    },
+    "share": {
+      "title": "Bagikan Tautan Pairing",
+      "description": "Buat tautan agar orang tua / wali dari {name} dapat menghubungkan akunnya ke siswa ini.",
+      "phoneLabel": "Nomor WhatsApp Tujuan (Opsional)",
+      "phonePlaceholder": "Contoh: 08123456789",
+      "phoneMax": "Nomor telepon maksimal 30 karakter",
+      "link": "Tautan Pairing",
+      "copyLink": "Salin tautan",
+      "shortCode": "Kode Pendek",
+      "copyCode": "Salin kode",
+      "sendWhatsapp": "Kirim via WhatsApp",
+      "regenerate": "Buat Ulang Tautan",
+      "generate": "Buat Tautan",
+      "copySuccess": "Berhasil disalin ke clipboard",
+      "copyFailed": "Gagal menyalin, salin secara manual"
+    }
+  },
+  "supervisors": {
+    "index": {
+      "title": "Guru Pembimbing",
+      "subtitle": "Kelola data guru pembimbing (supervisor) sekolah.",
+      "add": "Tambah Pembimbing",
+      "searchPlaceholder": "Cari nama atau NIP...",
+      "columns": {
+        "name": "Nama Pembimbing",
+        "accountStatus": "Status Akun"
+      },
+      "deleteConfirm": {
+        "title": "Hapus Pembimbing",
+        "message": "Apakah Anda yakin ingin menghapus akun guru pembimbing ini?"
+      }
+    },
+    "form": {
+      "createTitle": "Tambah Guru Pembimbing",
+      "createSubtitle": "Masukkan data akun guru pembimbing baru.",
+      "editTitle": "Edit Guru Pembimbing",
+      "editSubtitle": "Perbarui data akun guru pembimbing.",
+      "nipPlaceholder": "Masukkan NIP...",
+      "fullNamePlaceholder": "Masukkan nama lengkap beserta gelar...",
+      "passwordKeepPlaceholder": "Kosongkan jika tidak diubah...",
+      "validation": {
+        "nipRequired": "NIP wajib diisi",
+        "nipMax": "NIP maksimal 50 karakter"
+      }
+    }
+  },
+  "companyInvitations": {
+    "title": "Undangan Perusahaan",
+    "subtitle": "Pantau undangan aktivasi akun untuk perusahaan mitra, kirim ulang, atau kirim semua undangan yang tertunda.",
+    "backToCompanies": "Perusahaan Kemitraan",
+    "dispatchAll": "Kirim Semua Undangan",
+    "searchPlaceholder": "Cari email atau nama perusahaan...",
+    "allStatuses": "Semua Status",
+    "linkExpired": "Tautan kedaluwarsa",
+    "status": {
+      "Pending": "Menunggu Dikirim",
+      "Sent": "Terkirim",
+      "Accepted": "Diterima",
+      "Expired": "Kedaluwarsa",
+      "Cancelled": "Dibatalkan"
+    },
+    "columns": {
+      "company": "Perusahaan",
+      "sentAt": "Dikirim",
+      "expiresAt": "Berlaku Hingga",
+      "acceptedAt": "Diterima"
+    },
+    "actions": {
+      "resend": "Kirim Ulang",
+      "cancel": "Batalkan Undangan"
+    },
+    "dispatchConfirm": {
+      "title": "Kirim Undangan",
+      "message": "Kirim semua undangan yang masih menunggu atau belum diterima? Email dikirim bertahap dengan jeda beberapa detik per undangan."
+    },
+    "resendConfirm": {
+      "title": "Kirim Ulang Undangan",
+      "message": "Kirim ulang undangan ke {email}? Tautan lama akan diganti dengan tautan baru yang berlaku 7 hari."
+    },
+    "cancelConfirm": {
+      "title": "Batalkan Undangan",
+      "message": "Batalkan undangan untuk {email}? Tautan aktivasi yang sudah dikirim tidak dapat dipakai lagi."
+    }
+  },
+  "tracerStudy": {
+    "months": "{count} bulan",
+    "careerStatus": {
+      "Employed": "Bekerja",
+      "HigherEducation": "Melanjutkan Pendidikan",
+      "Entrepreneur": "Berwirausaha",
+      "Other": "Lainnya"
+    },
+    "index": {
+      "title": "Tracer Study Alumni",
+      "subtitle": "Pantau keterserapan alumni (bekerja, kuliah, wirausaha) dan unduh arsip dokumen PKL.",
+      "downloadArchive": "Unduh Arsip",
+      "export": "Ekspor",
+      "tabData": "Data Alumni",
+      "tabSummary": "Ringkasan",
+      "academicYear": "Tahun Ajaran",
+      "allAcademicYears": "Semua Tahun Ajaran",
+      "activeSuffix": "(Aktif)",
+      "searchPlaceholder": "Cari nama, NIS, instansi, atau posisi...",
+      "major": "Jurusan",
+      "allMajors": "Semua Jurusan",
+      "careerStatus": "Status Karier",
+      "allCareerStatuses": "Semua Status Karier",
+      "alignment": "Kesesuaian Jurusan",
+      "allAlignments": "Semua Kesesuaian",
+      "aligned": "Sesuai Jurusan",
+      "notAligned": "Tidak Sesuai Jurusan",
+      "alignedBadge": "Sesuai",
+      "notAlignedBadge": "Tidak Sesuai",
+      "columns": {
+        "alumni": "Alumni",
+        "classMajor": "Kelas / Jurusan",
+        "academicYear": "Tahun Ajaran",
+        "careerStatus": "Status Karier",
+        "institution": "Instansi / Posisi",
+        "alignment": "Kesesuaian Jurusan",
+        "waiting": "Masa Tunggu",
+        "submittedAt": "Diisi Pada"
+      }
+    },
+    "summary": {
+      "loading": "Memuat ringkasan...",
+      "title": "Ringkasan Tracer Study",
+      "subtitle": "Rekap status karier alumni berdasarkan tahun ajaran terpilih.",
+      "respondents": "{count} responden",
+      "bmw": "Bekerja, Melanjutkan, atau Berwirausaha (BMW)",
+      "majorAligned": "Pekerjaan/Studi Sesuai Jurusan",
+      "distribution": "Distribusi Status Karier",
+      "alumniCount": "{count} alumni ({percent})",
+      "averageWaiting": "Rata-rata masa tunggu mendapat pekerjaan/studi"
+    },
+    "archive": {
+      "title": "Unduh Arsip Alumni",
+      "description": "Unduh sertifikat dan laporan PKL alumni dalam satu file ZIP. Kosongkan filter untuk mengunduh semua alumni.",
+      "major": "Jurusan",
+      "allMajors": "Semua Jurusan",
+      "class": "Kelas",
+      "allClasses": "Semua Kelas",
+      "certificates": "Sertifikat PKL",
+      "reports": "Laporan PKL",
+      "minOne": "Pilih minimal satu jenis dokumen untuk diunduh",
+      "submit": "Unduh ZIP"
+    }
+  }
+}

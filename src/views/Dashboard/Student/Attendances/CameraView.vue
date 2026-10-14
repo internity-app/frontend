@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -15,10 +16,16 @@ import { useCheckInMutation, useCheckOutMutation } from '@/hooks/Student/Attenda
 import { isMobileDevice } from '@/lib/device';
 import { findNearestArea } from '@/lib/geo';
 import { Camera, Loader2, MapPin, RotateCcw, Send, TriangleAlert, CheckCircle2 } from 'lucide-vue-next';
-import { ATTENDANCE_LOCATION_LABELS, ATTENDANCE_LOCATION_OPTIONS } from '@/types/Student/Attendances/attendance';
+import { ATTENDANCE_LOCATION_OPTIONS } from '@/types/Student/Attendances/attendance';
 import type { AttendanceLocation } from '@/types/Student/Attendances/attendance';
 
+const { t, te } = useI18n();
 const route = useRoute();
+
+const locationLabel = (value: string): string => {
+  const key = `studentAttendance.attendances.location.${value}`;
+  return te(key) ? t(key) : value;
+};
 const router = useRouter();
 const isMobile = isMobileDevice();
 
@@ -80,21 +87,27 @@ const isEarlyCheckout = computed(() => {
 
 const noteReasons = computed(() => {
   const reasons: string[] = [];
-  if (captured.value?.isMockLocation) reasons.push('Lokasi terindikasi tiruan (mock location).');
-  if (!isCheckedIn.value && locationType.value !== 'Office') reasons.push(`Absen dari lokasi ${ATTENDANCE_LOCATION_LABELS[locationType.value]}.`);
-  if (nearest.value && !nearest.value.isInside) reasons.push(`Anda berada ${Math.round(nearest.value.distance)} m dari ${nearest.value.area.name}, di luar radius ${nearest.value.area.radius_meter} m.`);
-  if (isEarlyCheckout.value) reasons.push('Absen pulang sebelum jam pulang.');
+  if (captured.value?.isMockLocation) reasons.push(t('studentAttendance.attendances.camera.reasonMock'));
+  if (!isCheckedIn.value && locationType.value !== 'Office') reasons.push(t('studentAttendance.attendances.camera.reasonLocation', { location: locationLabel(locationType.value) }));
+  if (nearest.value && !nearest.value.isInside) {
+    reasons.push(t('studentAttendance.attendances.camera.reasonOutsideRadius', {
+      meters: Math.round(nearest.value.distance),
+      area: nearest.value.area.name,
+      radius: nearest.value.area.radius_meter,
+    }));
+  }
+  if (isEarlyCheckout.value) reasons.push(t('studentAttendance.attendances.camera.reasonEarlyCheckout'));
   return reasons;
 });
 const notesRequired = computed(() => noteReasons.value.length > 0);
 
-const schema = toTypedSchema(z.object({
-  notes: z.string().max(1000, 'Catatan maksimal 1000 karakter'),
+const schema = computed(() => toTypedSchema(z.object({
+  notes: z.string().max(1000, t('studentAttendance.attendances.camera.validation.notesMax')),
 }).superRefine((data, ctx) => {
   if (notesRequired.value && !data.notes.trim()) {
-    ctx.addIssue({ code: 'custom', path: ['notes'], message: 'Catatan wajib diisi untuk kondisi di atas' });
+    ctx.addIssue({ code: 'custom', path: ['notes'], message: t('studentAttendance.attendances.camera.validation.notesRequired') });
   }
-}));
+})));
 
 const { handleSubmit, values } = useForm({
   validationSchema: schema,
@@ -130,8 +143,8 @@ const onSubmit = handleSubmit((formValues) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      :title="isCheckedIn ? 'Absen Pulang' : 'Absen Masuk'"
-      :subtitle="`Verifikasi wajah · Lokasi ${ATTENDANCE_LOCATION_LABELS[locationType]}`"
+      :title="isCheckedIn ? t('studentAttendance.attendances.camera.checkOutTitle') : t('studentAttendance.attendances.camera.checkInTitle')"
+      :subtitle="t('studentAttendance.attendances.camera.subtitle', { location: locationLabel(locationType) })"
       backUrl="/dashboard/student/attendances/today"
       :icon="Camera"
     />
@@ -148,22 +161,22 @@ const onSubmit = handleSubmit((formValues) => {
 
     <form v-else class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" @submit.prevent="onSubmit">
       <div class="overflow-hidden rounded-xl bg-slate-900">
-        <img v-if="previewUrl" :src="previewUrl" alt="Foto absensi" class="mx-auto max-h-96 w-full object-contain" />
+        <img v-if="previewUrl" :src="previewUrl" :alt="t('studentAttendance.attendances.camera.photoAlt')" class="mx-auto max-h-96 w-full object-contain" />
       </div>
 
       <div class="flex flex-wrap gap-2 text-xs">
         <span class="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-slate-600">
-          <MapPin class="w-3.5 h-3.5" /> Akurasi GPS ±{{ Math.round(captured.accuracy) }} m
+          <MapPin class="w-3.5 h-3.5" /> {{ t('studentAttendance.attendances.camera.gpsAccuracy', { meters: Math.round(captured.accuracy) }) }}
         </span>
         <span v-if="nearest" class="flex items-center gap-1.5 rounded-full px-3 py-1" :class="nearest.isInside ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'">
           <CheckCircle2 v-if="nearest.isInside" class="w-3.5 h-3.5" />
           <TriangleAlert v-else class="w-3.5 h-3.5" />
-          {{ nearest.isInside ? 'Dalam radius' : 'Di luar radius' }} {{ nearest.area.name }} ({{ Math.round(nearest.distance) }} m)
+          {{ t(nearest.isInside ? 'studentAttendance.attendances.camera.insideRadiusOf' : 'studentAttendance.attendances.camera.outsideRadiusOf', { area: nearest.area.name, meters: Math.round(nearest.distance) }) }}
         </span>
       </div>
 
       <div v-if="notesRequired" class="space-y-1 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-        <p class="flex items-center gap-2 font-bold"><TriangleAlert class="w-4 h-4" /> Catatan wajib diisi</p>
+        <p class="flex items-center gap-2 font-bold"><TriangleAlert class="w-4 h-4" /> {{ t('studentAttendance.attendances.camera.notesRequiredTitle') }}</p>
         <ul class="list-disc pl-6 text-xs">
           <li v-for="reason in noteReasons" :key="reason">{{ reason }}</li>
         </ul>
@@ -171,23 +184,23 @@ const onSubmit = handleSubmit((formValues) => {
 
       <FormField v-slot="{ componentField }" name="notes">
         <FormItem>
-          <FormLabel>Catatan {{ notesRequired ? '(Wajib)' : '(Opsional)' }}</FormLabel>
+          <FormLabel>{{ notesRequired ? t('studentAttendance.attendances.camera.notesLabelRequired') : t('studentAttendance.attendances.camera.notesLabelOptional') }}</FormLabel>
           <FormControl>
-            <Textarea v-bind="componentField" rows="3" :disabled="isSubmitting" placeholder="Tuliskan keterangan kehadiran Anda..." />
+            <Textarea v-bind="componentField" rows="3" :disabled="isSubmitting" :placeholder="t('studentAttendance.attendances.camera.notesPlaceholder')" />
           </FormControl>
-          <FormDescription>{{ values.notes?.length ?? 0 }}/1000 karakter</FormDescription>
+          <FormDescription>{{ t('studentAttendance.attendances.camera.charCount', { count: values.notes?.length ?? 0 }) }}</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>
 
       <div class="grid grid-cols-2 gap-3">
         <Button type="button" variant="outline" size="lg" :disabled="isSubmitting" @click="handleRetake">
-          <RotateCcw class="w-4 h-4" /> Ulangi
+          <RotateCcw class="w-4 h-4" /> {{ t('studentAttendance.attendances.camera.retake') }}
         </Button>
         <Button type="submit" variant="navy" size="lg" :disabled="isSubmitting">
           <Loader2 v-if="isSubmitting" class="w-4 h-4 animate-spin" />
           <Send v-else class="w-4 h-4" />
-          Kirim
+          {{ t('studentAttendance.attendances.camera.submit') }}
         </Button>
       </div>
     </form>

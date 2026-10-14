@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -10,14 +11,19 @@ import { useTodayAttendanceQuery } from '@/hooks/Student/Attendances/attendance.
 import { isMobileDevice, requestMotionPermission } from '@/lib/device';
 import { Building2, CalendarClock, Camera, Clock, History, Laptop, Loader2, LogIn, LogOut, MapPin, TriangleAlert, Trees } from 'lucide-vue-next';
 import {
-  ATTENDANCE_LOCATION_LABELS,
   ATTENDANCE_LOCATION_OPTIONS,
-  ATTENDANCE_STATUS_LABELS,
   ATTENDANCE_STATUS_VARIANTS,
 } from '@/types/Student/Attendances/attendance';
 import type { AttendanceLocation } from '@/types/Student/Attendances/attendance';
+import { intlLocale } from '@/lib/locale';
 
+const { t, te } = useI18n();
 const router = useRouter();
+
+const labelOf = (section: string, value: string): string => {
+  const key = `studentAttendance.attendances.${section}.${value}`;
+  return te(key) ? t(key) : value;
+};
 const isMobile = isMobileDevice();
 
 const { data, isLoading } = useTodayAttendanceQuery();
@@ -37,9 +43,9 @@ const isPreparing = ref(false);
 
 const formatTime = (value: string | null | undefined) => (value ? value.slice(0, 5) : '-');
 const formatDateTime = (value: string | null | undefined) =>
-  value ? new Date(value).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '-';
+  value ? new Date(value).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' }) : '-';
 const formatDate = (value: string | null | undefined) =>
-  value ? new Date(value).toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }) : '-';
+  value ? new Date(value).toLocaleDateString(intlLocale(), { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }) : '-';
 
 /**
  * Izin sensor gerak iOS harus diminta dari klik pengguna, jadi dilakukan sebelum membuka kamera.
@@ -50,7 +56,7 @@ const startAttendance = async () => {
   const permission = await requestMotionPermission();
   isPreparing.value = false;
   if (permission === 'denied') {
-    motionError.value = 'Izin sensor gerak ditolak. Izinkan sensor gerak agar absensi dapat diverifikasi.';
+    motionError.value = t('studentAttendance.attendances.today.motionDenied');
     return;
   }
   router.push({ name: 'student.attendances.camera', query: { location: currentLocation.value } });
@@ -60,13 +66,13 @@ const startAttendance = async () => {
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Absensi Hari Ini"
-      subtitle="Absen masuk dan pulang dengan verifikasi wajah. Wajib berkedip dan menoleh agar tidak dapat diwakilkan dengan foto."
+      :title="t('studentAttendance.attendances.today.title')"
+      :subtitle="t('studentAttendance.attendances.today.subtitle')"
       :icon="Camera"
     >
       <template #action>
         <Button variant="outline" @click="router.push({ name: 'student.attendances' })">
-          <History class="w-4 h-4" /> Riwayat Absensi
+          <History class="w-4 h-4" /> {{ t('studentAttendance.attendances.today.history') }}
         </Button>
       </template>
     </PageHeader>
@@ -79,8 +85,8 @@ const startAttendance = async () => {
 
     <div v-else-if="!today" class="flex flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
       <TriangleAlert class="w-10 h-10 text-amber-500" />
-      <p class="font-bold text-navy-internity">Tidak ada penempatan PKL aktif hari ini</p>
-      <p class="max-w-sm text-sm text-slate-500">Absensi dapat dilakukan setelah penempatan PKL Anda aktif.</p>
+      <p class="font-bold text-navy-internity">{{ t('studentAttendance.attendances.today.noPlacementTitle') }}</p>
+      <p class="max-w-sm text-sm text-slate-500">{{ t('studentAttendance.attendances.today.noPlacementDescription') }}</p>
     </div>
 
     <template v-else>
@@ -90,22 +96,22 @@ const startAttendance = async () => {
             <CalendarClock class="w-5 h-5 text-teal-internity" />
             <h2 class="text-lg font-bold text-navy-internity">{{ formatDate(today.schedule_date) }}</h2>
           </div>
-          <Badge v-if="isCheckedOut" variant="success">Selesai</Badge>
-          <Badge v-else-if="isCheckedIn" variant="warning">Sedang Bekerja</Badge>
-          <Badge v-else variant="secondary">Belum Absen</Badge>
+          <Badge v-if="isCheckedOut" variant="success">{{ t('studentAttendance.attendances.today.done') }}</Badge>
+          <Badge v-else-if="isCheckedIn" variant="warning">{{ t('studentAttendance.attendances.today.working') }}</Badge>
+          <Badge v-else variant="secondary">{{ t('studentAttendance.attendances.today.notCheckedIn') }}</Badge>
         </div>
 
         <div class="grid grid-cols-3 gap-3 text-center">
           <div class="rounded-xl bg-slate-50 p-3">
-            <p class="text-xs text-slate-500">Jam Masuk</p>
+            <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.today.workStart') }}</p>
             <p class="font-mono text-lg font-bold text-navy-internity">{{ formatTime(today.work_schedule?.work_start_time) }}</p>
           </div>
           <div class="rounded-xl bg-slate-50 p-3">
-            <p class="text-xs text-slate-500">Batas Terlambat</p>
+            <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.today.lateAfter') }}</p>
             <p class="font-mono text-lg font-bold text-amber-600">{{ formatTime(today.work_schedule?.late_after) }}</p>
           </div>
           <div class="rounded-xl bg-slate-50 p-3">
-            <p class="text-xs text-slate-500">Jam Pulang</p>
+            <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.today.workEnd') }}</p>
             <p class="font-mono text-lg font-bold text-navy-internity">{{ formatTime(today.work_schedule?.work_end_time) }}</p>
           </div>
         </div>
@@ -114,37 +120,37 @@ const startAttendance = async () => {
           <div class="flex items-center gap-3 rounded-xl border border-teal-200 bg-teal-50 p-3">
             <LogIn class="w-5 h-5 text-teal-internity" />
             <div>
-              <p class="text-xs text-slate-500">Check-In</p>
+              <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.today.checkIn') }}</p>
               <p class="font-mono font-bold text-navy-internity">{{ formatDateTime(attendance.check_in_at) }}</p>
             </div>
             <Badge :variant="ATTENDANCE_STATUS_VARIANTS[attendance.attendance_status]" class="ml-auto">
-              {{ ATTENDANCE_STATUS_LABELS[attendance.attendance_status] }}
+              {{ labelOf('status', attendance.attendance_status) }}
             </Badge>
           </div>
           <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
             <LogOut class="w-5 h-5 text-amber-600" />
             <div>
-              <p class="text-xs text-slate-500">Check-Out</p>
-              <p class="font-mono font-bold text-navy-internity">{{ isCheckedOut ? formatDateTime(attendance.check_out_at) : 'Belum' }}</p>
+              <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.today.checkOut') }}</p>
+              <p class="font-mono font-bold text-navy-internity">{{ isCheckedOut ? formatDateTime(attendance.check_out_at) : t('studentAttendance.attendances.today.notYet') }}</p>
             </div>
             <span class="ml-auto flex items-center gap-1 text-xs text-slate-500">
-              <MapPin class="w-3.5 h-3.5" /> {{ ATTENDANCE_LOCATION_LABELS[attendance.attendance_location] }}
+              <MapPin class="w-3.5 h-3.5" /> {{ labelOf('location', attendance.attendance_location) }}
             </span>
           </div>
         </div>
 
         <div v-if="today.geofences.length" class="flex flex-wrap gap-2 text-xs text-slate-500">
           <span v-for="area in today.geofences" :key="`${area.id}-${area.name}`" class="flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1">
-            <MapPin class="w-3.5 h-3.5 text-teal-internity" /> {{ area.name }} (radius {{ area.radius_meter }} m)
+            <MapPin class="w-3.5 h-3.5 text-teal-internity" /> {{ t('studentAttendance.attendances.today.geofenceRadius', { name: area.name, radius: area.radius_meter }) }}
           </span>
         </div>
       </section>
 
       <section v-if="!isCheckedOut" class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 class="text-lg font-bold text-navy-internity">{{ isCheckedIn ? 'Absen Pulang' : 'Absen Masuk' }}</h2>
+        <h2 class="text-lg font-bold text-navy-internity">{{ isCheckedIn ? t('studentAttendance.attendances.today.checkOutTitle') : t('studentAttendance.attendances.today.checkInTitle') }}</h2>
 
         <div class="space-y-2">
-          <p class="text-sm font-semibold text-navy-internity">Lokasi Absen</p>
+          <p class="text-sm font-semibold text-navy-internity">{{ t('studentAttendance.attendances.today.locationLabel') }}</p>
           <RadioGroup
             :model-value="currentLocation"
             :disabled="isCheckedIn"
@@ -164,19 +170,19 @@ const startAttendance = async () => {
               <div>
                 <p class="flex items-center gap-2 text-sm font-bold text-navy-internity">
                   <component :is="LOCATION_ICONS[option.value]" class="w-4 h-4 text-teal-internity" />
-                  {{ option.label }}
+                  {{ labelOf('location', option.value) }}
                 </p>
-                <p class="text-xs text-slate-500">{{ option.description }}</p>
+                <p class="text-xs text-slate-500">{{ labelOf('locationDescription', option.value) }}</p>
               </div>
             </label>
           </RadioGroup>
-          <p v-if="isCheckedIn" class="text-xs text-slate-500">Lokasi absen pulang mengikuti lokasi saat absen masuk.</p>
+          <p v-if="isCheckedIn" class="text-xs text-slate-500">{{ t('studentAttendance.attendances.today.checkOutLocationHint') }}</p>
         </div>
 
         <ul class="space-y-1 rounded-xl bg-slate-50 p-4 text-xs text-slate-600">
-          <li class="flex items-center gap-2"><Clock class="w-3.5 h-3.5" /> Siapkan wajah di tempat yang cukup terang.</li>
-          <li class="flex items-center gap-2"><Camera class="w-3.5 h-3.5" /> Ikuti instruksi: kedipkan mata, tolehkan kepala kiri-kanan, lalu hadap depan.</li>
-          <li class="flex items-center gap-2"><MapPin class="w-3.5 h-3.5" /> Aktifkan GPS dan pegang HP dengan tangan (bukan diletakkan).</li>
+          <li class="flex items-center gap-2"><Clock class="w-3.5 h-3.5" /> {{ t('studentAttendance.attendances.today.tipLight') }}</li>
+          <li class="flex items-center gap-2"><Camera class="w-3.5 h-3.5" /> {{ t('studentAttendance.attendances.today.tipInstruction') }}</li>
+          <li class="flex items-center gap-2"><MapPin class="w-3.5 h-3.5" /> {{ t('studentAttendance.attendances.today.tipGps') }}</li>
         </ul>
 
         <p v-if="motionError" class="text-sm text-red-600">{{ motionError }}</p>
@@ -184,7 +190,7 @@ const startAttendance = async () => {
         <Button variant="navy" size="lg" class="w-full" :disabled="isPreparing" @click="startAttendance">
           <Loader2 v-if="isPreparing" class="w-5 h-5 animate-spin" />
           <Camera v-else class="w-5 h-5" />
-          {{ isCheckedIn ? 'Absen Pulang Sekarang' : 'Absen Masuk Sekarang' }}
+          {{ isCheckedIn ? t('studentAttendance.attendances.today.checkOutNow') : t('studentAttendance.attendances.today.checkInNow') }}
         </Button>
       </section>
     </template>

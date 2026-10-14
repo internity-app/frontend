@@ -1,0 +1,21 @@
+{
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "offline": "Offline",
+  "connectionFailed": "Failed to connect to the WebSocket server",
+  "lastSeen": "Last seen {time}",
+  "noMessages": "No messages yet",
+  "messageDeleted": "Message deleted",
+  "message": "Message",
+  "types": {
+    "image": "Image",
+    "video": "Video",
+    "audio": "Audio",
+    "document": "Document"
+  },
+  "validation": {
+    "maxAttachments": "A maximum of {max} attachments per message.",
+    "unsupportedFormat": "The format of {name} is not supported.",
+    "fileTooLarge": "{name} exceeds {max} MB."
+  }
+}

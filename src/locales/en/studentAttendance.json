@@ -1,0 +1,206 @@
+{
+  "attendances": {
+    "status": {
+      "Present": "Present",
+      "Late": "Late",
+      "Absent": "Absent",
+      "Leave": "Leave / Sick",
+      "Compensation": "Compensation"
+    },
+    "verification": {
+      "Pending": "Pending",
+      "Approved": "Approved",
+      "Rejected": "Rejected"
+    },
+    "location": {
+      "Office": "Office",
+      "Field": "Field",
+      "Remote": "Remote / WFH"
+    },
+    "locationDescription": {
+      "Office": "Check in at the placement location (geofence radius is checked).",
+      "Field": "Assignment outside the office. Notes are required.",
+      "Remote": "Working from home. Notes are required."
+    },
+    "insideRadius": "Inside radius",
+    "outsideRadius": "Outside radius",
+    "overtime": "Overtime",
+    "fakeGps": "Fake GPS",
+    "studentFallback": "Student",
+    "mobileOnly": {
+      "title": "Mobile Devices Only",
+      "description": "For security and accuracy, face attendance can only be done from a phone or tablet with a front camera, GPS, and motion sensor. Please open this page from your mobile device."
+    },
+    "index": {
+      "title": "Attendance",
+      "subtitleStudent": "Your daily attendance history and its validation status.",
+      "subtitleStaff": "Monitor and validate daily attendance of internship students.",
+      "checkInToday": "Check In Today",
+      "manualInput": "Manual Entry",
+      "searchPlaceholder": "Search student name or student ID...",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "dateRangeError": "End date cannot be earlier than start date",
+      "columns": {
+        "no": "No",
+        "student": "Student",
+        "dateLocation": "Date & Location",
+        "checkIn": "Check-In",
+        "checkOut": "Check-Out",
+        "attendance": "Attendance",
+        "verification": "Validation",
+        "actions": "Actions"
+      },
+      "checkInPhoto": "Check-in photo",
+      "checkOutPhoto": "Check-out photo",
+      "notYet": "Not yet",
+      "viewDetail": "View Details",
+      "validate": "Validate"
+    },
+    "today": {
+      "title": "Today's Attendance",
+      "subtitle": "Check in and out with face verification. You must blink and turn your head so it cannot be faked with a photo.",
+      "history": "Attendance History",
+      "noPlacementTitle": "No active internship placement today",
+      "noPlacementDescription": "Attendance is available once your internship placement is active.",
+      "done": "Completed",
+      "working": "Working",
+      "notCheckedIn": "Not Checked In",
+      "workStart": "Start Time",
+      "lateAfter": "Late After",
+      "workEnd": "End Time",
+      "checkIn": "Check-In",
+      "checkOut": "Check-Out",
+      "notYet": "Not yet",
+      "geofenceRadius": "{name} (radius {radius} m)",
+      "checkOutTitle": "Check Out",
+      "checkInTitle": "Check In",
+      "locationLabel": "Attendance Location",
+      "checkOutLocationHint": "The check-out location follows the location used at check-in.",
+      "tipLight": "Position your face in a well-lit place.",
+      "tipInstruction": "Follow the instructions: blink, turn your head left and right, then face forward.",
+      "tipGps": "Turn on GPS and hold your phone in your hand (do not place it down).",
+      "motionDenied": "Motion sensor permission was denied. Allow the motion sensor so attendance can be verified.",
+      "checkOutNow": "Check Out Now",
+      "checkInNow": "Check In Now"
+    },
+    "detail": {
+      "title": "Attendance Details",
+      "loading": "Loading attendance data...",
+      "validate": "Validate",
+      "fakeGpsIndication": "Fake GPS Indication",
+      "student": "Student",
+      "placement": "Placement",
+      "checkInLabel": "Check-In {time}",
+      "checkOutLabel": "Check-Out {time}",
+      "notYet": "(not yet)",
+      "noPhoto": "No photo",
+      "viewOnMap": "View location on map",
+      "mapLocation": "Attendance Location",
+      "supervisorNotes": "Supervisor Notes",
+      "pointCheckIn": "Check-in",
+      "pointCheckOut": "Check-out",
+      "checkInPhoto": "Check-in photo",
+      "checkOutPhoto": "Check-out photo"
+    },
+    "camera": {
+      "checkOutTitle": "Check Out",
+      "checkInTitle": "Check In",
+      "subtitle": "Face verification · Location {location}",
+      "photoAlt": "Attendance photo",
+      "gpsAccuracy": "GPS accuracy ±{meters} m",
+      "insideRadiusOf": "Inside radius of {area} ({meters} m)",
+      "outsideRadiusOf": "Outside radius of {area} ({meters} m)",
+      "notesRequiredTitle": "Notes are required",
+      "notesLabelRequired": "Notes (Required)",
+      "notesLabelOptional": "Notes (Optional)",
+      "notesPlaceholder": "Write a note about your attendance...",
+      "charCount": "{count}/1000 characters",
+      "retake": "Retake",
+      "submit": "Submit",
+      "reasonMock": "Location appears to be spoofed (mock location).",
+      "reasonLocation": "Checking in from {location} location.",
+      "reasonOutsideRadius": "You are {meters} m from {area}, outside the {radius} m radius.",
+      "reasonEarlyCheckout": "Checking out before the end time.",
+      "validation": {
+        "notesMax": "Notes must be at most 1000 characters",
+        "notesRequired": "Notes are required for the conditions above"
+      }
+    },
+    "manualDialog": {
+      "title": "Manual Attendance Entry",
+      "description": "For students who cannot check in (for example a broken phone). Start and end times follow the work schedule and are approved immediately.",
+      "student": "Student",
+      "loadingStudents": "Loading students...",
+      "selectStudent": "Select student",
+      "noCompany": "No company",
+      "date": "Date",
+      "dateHint": "One attendance per date; dates that already have attendance will be rejected.",
+      "notes": "Reason / Notes (Optional)",
+      "notesPlaceholder": "Example: student's phone is broken, attendance confirmed by supervisor",
+      "submit": "Save Attendance",
+      "validation": {
+        "studentRequired": "Student is required",
+        "dateRequired": "Date is required",
+        "notesMax": "Notes must be at most 500 characters"
+      }
+    },
+    "verifyDialog": {
+      "title": "Validate Attendance",
+      "studentFallback": "Student",
+      "decision": "Decision",
+      "approve": "Approve Attendance",
+      "approveDescription": "Attendance status follows the system suggestion (present/late).",
+      "reject": "Reject Attendance",
+      "rejectDescription": "Attendance is not recognized.",
+      "missingSignature": "You do not have a saved signature, so the approval will be rejected.",
+      "setSignature": "Set up signature",
+      "checkOutTime": "Check-Out Time (Student Has Not Checked Out)",
+      "checkOutTimeHint": "Enter the actual check-out time if the student forgot to check out. Leave empty if not needed.",
+      "overtime": "Overtime",
+      "noOvertime": "No overtime",
+      "approveOvertime": "Approve as overtime",
+      "notes": "Supervisor Notes (Optional)",
+      "notesPlaceholder": "Write validation notes...",
+      "submit": "Save Validation",
+      "validation": {
+        "decisionRequired": "Select a validation decision",
+        "timeInvalid": "Invalid time format",
+        "notesMax": "Notes must be at most 2000 characters"
+      }
+    }
+  },
+  "schedules": {
+    "title": "Internship Schedule",
+    "subtitle": "View your daily work schedule, holidays, and leave in a calendar view."
+  },
+  "pairing": {
+    "title": "Connect Guardian",
+    "subtitle": "Share the pairing code so your parent or guardian can monitor your internship activities.",
+    "steps": {
+      "share": "Share the code or link with your parent / guardian.",
+      "enter": "The guardian opens the link or enters the code on the pairing page.",
+      "done": "Once successful, the guardian's name appears in the Connected Guardians list."
+    },
+    "codeTitle": "Pairing Code",
+    "codeHint": "Valid for 7 days and can only be used once.",
+    "expired": "The code has expired. Generate a new code to share with the guardian.",
+    "remainingDaysHours": "{days} days {hours} hours left",
+    "remainingHours": "{hours} hours left",
+    "validUntil": "Valid until {date} ({remaining})",
+    "copyCode": "Copy Code",
+    "codeCopied": "Code Copied",
+    "copyLink": "Copy Link",
+    "linkCopied": "Link Copied",
+    "share": "Share",
+    "generateNew": "Generate New Code",
+    "generateNewMessage": "A new code will be generated and shown. The old code can still be used until it expires.",
+    "noActiveCode": "No active code yet",
+    "noActiveCodeHint": "Generate a pairing code and share it with your parent or guardian.",
+    "generate": "Generate Pairing Code",
+    "shareTitle": "Internity Pairing Code",
+    "shareText": "Use code {code} to connect as my guardian on Internity.",
+    "connectedGuardians": "Connected Guardians",
+    "noGuardians": "No guardians connected yet."
+  }
+}

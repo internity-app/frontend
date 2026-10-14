@@ -1,0 +1,34 @@
+{
+  "language": {
+    "label": "Bahasa",
+    "id": "Bahasa Indonesia",
+    "en": "English"
+  },
+  "roleType": {
+    "admin": "Admin",
+    "school": "Sekolah",
+    "company": "Perusahaan",
+    "student": "Siswa",
+    "guardian": "Wali"
+  },
+  "actions": {
+    "save": "Simpan",
+    "cancel": "Batal",
+    "back": "Kembali",
+    "delete": "Hapus",
+    "edit": "Ubah",
+    "detail": "Detail",
+    "search": "Cari",
+    "reset": "Atur Ulang"
+  },
+  "state": {
+    "loading": "Memuat...",
+    "empty": "Belum ada data.",
+    "notFound": "Tidak ditemukan"
+  },
+  "notFound": {
+    "title": "Halaman Tidak Ditemukan",
+    "description": "Alamat yang Anda buka tidak tersedia atau sudah dipindahkan. Periksa kembali tautan atau kembali ke dashboard.",
+    "back": "Kembali ke Dashboard Utama"
+  }
+}

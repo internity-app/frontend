@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { h, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -17,9 +18,10 @@ import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import ImportStudentModal from './_components/ImportStudentModal.vue';
 import { Users, Plus, Edit, FileUp, Eye, Trash2 } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
-import { STUDENT_STATUS_OPTIONS, STUDENT_STATUS_LABELS } from '@/types/School/Students/student';
+import { STUDENT_STATUS_OPTIONS } from '@/types/School/Students/student';
 import type { Student, StudentFilters, StudentStatus } from '@/types/School/Students/student';
 
+const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
@@ -108,13 +110,17 @@ const { mutate: deleteStudent, isPending: isDeleting } = useDeleteStudentMutatio
 
 const handleDelete = async (student: Student) => {
   const confirmed = await confirmDialog({
-    title: 'Hapus Siswa',
-    message: `Hapus ${student.full_name ?? 'siswa ini'} beserta akunnya? Tindakan ini tidak dapat dibatalkan.`,
-    confirmText: 'Hapus',
+    title: t('schoolPeople.students.index.deleteConfirm.title'),
+    message: t('schoolPeople.students.index.deleteConfirm.message', {
+      name: student.full_name ?? t('schoolPeople.students.index.deleteConfirm.fallbackName')
+    }),
+    confirmText: t('schoolPeople.students.index.deleteConfirm.confirm'),
     variant: 'destructive'
   });
   if (confirmed) deleteStudent(student.id);
 };
+
+const statusLabel = (status: StudentStatus) => t(`schoolPeople.students.status.${status}`);
 
 const STATUS_BADGE_VARIANTS: Record<StudentStatus, BadgeVariants['variant']> = {
   Active: 'success',
@@ -122,10 +128,10 @@ const STATUS_BADGE_VARIANTS: Record<StudentStatus, BadgeVariants['variant']> = {
   Inactive: 'destructive'
 };
 
-const columns: ColumnDef<Student>[] = [
+const columns = computed<ColumnDef<Student>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolPeople.shared.no')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -133,12 +139,12 @@ const columns: ColumnDef<Student>[] = [
   },
   {
     accessorKey: 'student_number',
-    header: 'NIS',
+    header: t('schoolPeople.shared.nis'),
     cell: ({ row }) => h('span', { class: 'font-semibold text-slate-700' }, row.original.student_number)
   },
   {
     id: 'full_name',
-    header: 'Nama Siswa',
+    header: t('schoolPeople.students.index.columns.name'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.full_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.email || '-')
@@ -146,67 +152,67 @@ const columns: ColumnDef<Student>[] = [
   },
   {
     id: 'class',
-    header: 'Kelas',
+    header: t('schoolPeople.shared.class'),
     cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.class?.name || '-')
   },
   {
     id: 'major',
-    header: 'Jurusan',
+    header: t('schoolPeople.shared.major'),
     cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.class?.major?.name || '-')
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: t('schoolPeople.shared.status'),
     cell: ({ row }) => {
       const status = row.original.status;
       if (!status) return h('span', { class: 'text-sm' }, '-');
-      return h(Badge, { variant: STATUS_BADGE_VARIANTS[status] }, () => STUDENT_STATUS_LABELS[status]);
+      return h(Badge, { variant: STATUS_BADGE_VARIANTS[status] }, () => statusLabel(status));
     }
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolPeople.shared.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
         h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Detail',
+          title: t('schoolPeople.shared.detail'),
           onClick: () => router.push({ name: 'school.students.detail', params: { id: row.original.id } })
         }, () => h(Eye, { class: 'w-4 h-4' })),
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Edit',
+          title: t('schoolPeople.shared.edit'),
           onClick: () => handleEdit(row.original.id)
         }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
-          title: 'Hapus',
+          title: t('schoolPeople.shared.delete'),
           disabled: isDeleting.value,
           onClick: () => handleDelete(row.original)
         }, () => h(Trash2, { class: 'w-4 h-4' }))
       ]);
     }
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Manajemen Siswa"
-      subtitle="Kelola data siswa, informasi kelas, dan status keaktifan."
+      :title="t('schoolPeople.students.index.title')"
+      :subtitle="t('schoolPeople.students.index.subtitle')"
       :icon="Users"
     >
       <template #action>
         <div class="flex gap-2">
           <Button v-if="canCreate" variant="outline" @click="showImportModal = true">
-            <FileUp class="w-4 h-4 " /> Impor Excel
+            <FileUp class="w-4 h-4 " /> {{ t('schoolPeople.students.index.import') }}
           </Button>
           <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.students.create' })">
-            <Plus class="w-4 h-4 " /> Tambah Siswa
+            <Plus class="w-4 h-4 " /> {{ t('schoolPeople.students.index.add') }}
           </Button>
         </div>
       </template>
@@ -217,7 +223,7 @@ const columns: ColumnDef<Student>[] = [
         <div class="flex-1 min-w-64">
           <Input
             v-model="filters.search"
-            placeholder="Cari nama atau NIS..."
+            :placeholder="t('schoolPeople.students.index.searchPlaceholder')"
             class="w-full"
             @update:model-value="resetPage"
           />
@@ -229,10 +235,10 @@ const columns: ColumnDef<Student>[] = [
             @update:model-value="handleMajorChange"
           >
             <SelectTrigger class="w-full">
-              <SelectValue placeholder="Jurusan" />
+              <SelectValue :placeholder="t('schoolPeople.shared.major')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Jurusan</SelectItem>
+              <SelectItem value="all">{{ t('schoolPeople.students.index.allMajors') }}</SelectItem>
               <SelectItem v-for="mj in majorsData?.data?.data || []" :key="mj.id" :value="String(mj.id)">
                 {{ mj.name }}
               </SelectItem>
@@ -246,10 +252,10 @@ const columns: ColumnDef<Student>[] = [
             @update:model-value="handleClassChange"
           >
             <SelectTrigger class="w-full">
-              <SelectValue placeholder="Kelas" />
+              <SelectValue :placeholder="t('schoolPeople.shared.class')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Kelas</SelectItem>
+              <SelectItem value="all">{{ t('schoolPeople.students.index.allClasses') }}</SelectItem>
               <SelectItem v-for="cls in classesData?.data?.data || []" :key="cls.id" :value="String(cls.id)">
                 {{ cls.name }}
               </SelectItem>
@@ -263,12 +269,12 @@ const columns: ColumnDef<Student>[] = [
             @update:model-value="handleStatusChange"
           >
             <SelectTrigger class="w-full">
-              <SelectValue placeholder="Status" />
+              <SelectValue :placeholder="t('schoolPeople.shared.status')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Status</SelectItem>
+              <SelectItem value="all">{{ t('schoolPeople.students.index.allStatuses') }}</SelectItem>
               <SelectItem v-for="st in STUDENT_STATUS_OPTIONS" :key="st" :value="st">
-                {{ STUDENT_STATUS_LABELS[st] }}
+                {{ statusLabel(st) }}
               </SelectItem>
             </SelectContent>
           </Select>

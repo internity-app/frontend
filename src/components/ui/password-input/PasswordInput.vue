@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { ref } from "vue"
 import type { HTMLAttributes } from "vue"
+import { useI18n } from "vue-i18n"
 import { Eye, EyeOff } from "lucide-vue-next"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 
 defineOptions({ inheritAttrs: false })
+
+const { t } = useI18n()
 
 const props = defineProps<{
   modelValue?: string | number | null
@@ -34,7 +37,7 @@ const isVisible = ref(false)
       type="button"
       class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-navy-internity disabled:pointer-events-none disabled:opacity-50"
       :disabled="props.disabled"
-      :aria-label="isVisible ? 'Sembunyikan password' : 'Tampilkan password'"
+      :aria-label="isVisible ? t('ui.password.hide') : t('ui.password.show')"
       :aria-pressed="isVisible"
       @click="isVisible = !isVisible"
     >

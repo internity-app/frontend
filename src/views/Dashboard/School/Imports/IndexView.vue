@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { h, ref, computed, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { formatDateTime } from '@/lib/date';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -14,6 +16,7 @@ import type { ColumnDef } from '@tanstack/vue-table';
 import type { ImportBatch, ImportBatchFilters } from '@/types/School/Imports/importBatch';
 import ErrorLogModal from './_components/ErrorLogModal.vue';
 
+const { t } = useI18n();
 const pageIndex = ref(1);
 
 const filters = ref<ImportBatchFilters>({
@@ -61,10 +64,10 @@ const getStatusVariant = (status: string) => {
   }
 };
 
-const columns: ColumnDef<ImportBatch>[] = [
+const columns = computed<ColumnDef<ImportBatch>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolAcademic.imports.index.columns.no')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -72,34 +75,34 @@ const columns: ColumnDef<ImportBatch>[] = [
   },
   {
     accessorKey: 'type',
-    header: 'Jenis Data',
+    header: t('schoolAcademic.imports.index.columns.type'),
     cell: ({ row }) => h('span', { class: 'font-bold text-navy-internity capitalize' }, row.original.type)
   },
   {
     accessorKey: 'status',
-    header: 'Status Pemrosesan',
+    header: t('schoolAcademic.imports.index.columns.status'),
     cell: ({ row }) => h(Badge, { variant: getStatusVariant(row.original.status), class: 'uppercase tracking-wider' }, () => row.original.status)
   },
   {
     id: 'progress',
-    header: 'Statistik Baris',
+    header: t('schoolAcademic.imports.index.columns.rowStats'),
     cell: ({ row }) => {
       const r = row.original;
       return h('div', { class: 'flex flex-col gap-1 text-xs' }, [
-        h('span', { class: 'text-slate-600' }, `Total: ${r.total_rows} baris`),
-        h('span', { class: 'text-emerald-600 font-medium' }, `Sukses: ${r.success_count}`),
-        r.failed_count > 0 ? h('span', { class: 'text-red-600 font-bold' }, `Gagal: ${r.failed_count}`) : null,
+        h('span', { class: 'text-slate-600' }, t('schoolAcademic.imports.index.rowTotal', { count: r.total_rows })),
+        h('span', { class: 'text-emerald-600 font-medium' }, t('schoolAcademic.imports.index.rowSuccess', { count: r.success_count })),
+        r.failed_count > 0 ? h('span', { class: 'text-red-600 font-bold' }, t('schoolAcademic.imports.index.rowFailed', { count: r.failed_count })) : null,
       ]);
     }
   },
   {
     accessorKey: 'created_at',
-    header: 'Tanggal Unggah',
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, new Date(row.original.created_at).toLocaleString('id-ID'))
+    header: t('schoolAcademic.imports.index.columns.uploadedAt'),
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, formatDateTime(row.original.created_at))
   },
   {
     id: 'actions',
-    header: 'Log Error',
+    header: t('schoolAcademic.imports.index.columns.errorLog'),
     cell: ({ row }) => {
       if (row.original.failed_count > 0) {
         return h(Button, {
@@ -107,17 +110,17 @@ const columns: ColumnDef<ImportBatch>[] = [
           size: 'sm',
           class: 'text-red-600 border-red-200 hover:bg-red-50',
           onClick: () => openErrorLog(row.original.id)
-        }, () => [h(AlertCircle, { class: 'w-4 h-4' }), 'Lihat Log']);
+        }, () => [h(AlertCircle, { class: 'w-4 h-4' }), t('schoolAcademic.imports.index.viewLog')]);
       }
       if (row.original.status === 'completed') {
         return h('div', { class: 'flex items-center text-emerald-600 text-xs font-bold' }, [
-          h(CheckCircle2, { class: 'w-4 h-4 mr-1' }), 'Sempurna'
+          h(CheckCircle2, { class: 'w-4 h-4 mr-1' }), t('schoolAcademic.imports.index.perfect')
         ]);
       }
       return h('span', { class: 'text-slate-400 text-xs italic' }, '-');
     }
   }
-];
+]);
 
 const handlePageChange = (newPage: number) => {
   filters.value.page = newPage;
@@ -134,8 +137,8 @@ const handlePerPageChange = (newPerPage: number) => {
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Riwayat Impor Data"
-      subtitle="Pantau status pemrosesan unggahan file Excel (Siswa, Penempatan) dan lihat log kegagalannya."
+      :title="t('schoolAcademic.imports.index.title')"
+      :subtitle="t('schoolAcademic.imports.index.subtitle')"
       :icon="UploadCloud"
     />
 
@@ -144,27 +147,27 @@ const handlePerPageChange = (newPerPage: number) => {
         <div class="w-full sm:w-48">
           <Select v-model="filters.type">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Jenis" />
+              <SelectValue :placeholder="t('schoolAcademic.imports.index.filters.allTypes')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Jenis</SelectItem>
-              <SelectItem value="students">Siswa</SelectItem>
-              <SelectItem value="placements">Penempatan</SelectItem>
-              <SelectItem value="companies">Perusahaan</SelectItem>
+              <SelectItem value="all">{{ t('schoolAcademic.imports.index.filters.allTypes') }}</SelectItem>
+              <SelectItem value="students">{{ t('schoolAcademic.imports.index.types.students') }}</SelectItem>
+              <SelectItem value="placements">{{ t('schoolAcademic.imports.index.types.placements') }}</SelectItem>
+              <SelectItem value="companies">{{ t('schoolAcademic.imports.index.types.companies') }}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div class="w-full sm:w-48">
           <Select v-model="filters.status">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Status" />
+              <SelectValue :placeholder="t('schoolAcademic.imports.index.filters.allStatuses')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Status</SelectItem>
-              <SelectItem value="pending">Menunggu</SelectItem>
-              <SelectItem value="processing">Diproses</SelectItem>
-              <SelectItem value="completed">Selesai</SelectItem>
-              <SelectItem value="failed">Gagal</SelectItem>
+              <SelectItem value="all">{{ t('schoolAcademic.imports.index.filters.allStatuses') }}</SelectItem>
+              <SelectItem value="pending">{{ t('schoolAcademic.imports.index.statuses.pending') }}</SelectItem>
+              <SelectItem value="processing">{{ t('schoolAcademic.imports.index.statuses.processing') }}</SelectItem>
+              <SelectItem value="completed">{{ t('schoolAcademic.imports.index.statuses.completed') }}</SelectItem>
+              <SelectItem value="failed">{{ t('schoolAcademic.imports.index.statuses.failed') }}</SelectItem>
             </SelectContent>
           </Select>
         </div>

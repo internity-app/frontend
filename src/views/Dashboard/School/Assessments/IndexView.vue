@@ -2,6 +2,7 @@
 import { formatDate } from '@/lib/date';
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -19,6 +20,7 @@ import type { ColumnDef } from '@tanstack/vue-table';
 import type { Assessment, AssessmentFilters } from '@/types/School/Assessments/assessment';
 
 const router = useRouter();
+const { t } = useI18n();
 const authStore = useAuthStore();
 
 /**
@@ -80,10 +82,10 @@ const handleEdit = (id: number) => {
   router.push({ name: 'school.assessments.edit', params: { id } });
 };
 
-const columns: ColumnDef<Assessment>[] = [
+const columns = computed<ColumnDef<Assessment>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolReports.shared.no')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -91,7 +93,7 @@ const columns: ColumnDef<Assessment>[] = [
   },
   {
     id: 'placement',
-    header: 'Siswa / Penempatan',
+    header: t('schoolReports.assessments.columns.studentPlacement'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.internship_placement?.student?.full_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.internship_placement?.student?.student_number || '-')
@@ -99,12 +101,12 @@ const columns: ColumnDef<Assessment>[] = [
   },
   {
     id: 'template',
-    header: 'Template Penilaian',
+    header: t('schoolReports.assessments.columns.template'),
     cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.school_assessment_template?.name || '-')
   },
   {
     id: 'total_score',
-    header: 'Nilai Akhir',
+    header: t('schoolReports.assessments.columns.finalScore'),
     cell: ({ row }) => {
       const score = row.original.total_score;
       return h(Badge, { variant: getScoreVariant(score) }, () => (score === null ? '-' : score.toFixed(2)));
@@ -112,46 +114,46 @@ const columns: ColumnDef<Assessment>[] = [
   },
   {
     accessorKey: 'notes',
-    header: 'Catatan Penilaian',
+    header: t('schoolReports.assessments.columns.notes'),
     cell: ({ row }) => h('span', { class: 'text-sm line-clamp-2' }, row.original.notes || '-')
   },
   {
     id: 'submitted_at',
-    header: 'Dikirim',
+    header: t('schoolReports.assessments.columns.submitted'),
     cell: ({ row }) => h('span', { class: 'text-sm' }, formatDate(row.original.created_at))
   },
   {
     id: 'updated_at',
-    header: 'Diperbarui',
+    header: t('schoolReports.assessments.columns.updated'),
     cell: ({ row }) => h('span', { class: 'text-sm' }, formatDate(row.original.updated_at))
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolReports.shared.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Edit Nilai',
+          title: t('schoolReports.assessments.editScore'),
           onClick: () => handleEdit(row.original.id)
         }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' }))
       ]);
     }
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Penilaian Sekolah"
-      subtitle="Input dan kelola nilai akhir PKL siswa berdasarkan template penilaian."
+      :title="t('schoolReports.assessments.title')"
+      :subtitle="t('schoolReports.assessments.subtitle')"
       :icon="ClipboardCheck"
     >
       <template #action>
         <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.assessments.create' })">
-          <Plus class="w-4 h-4 " /> Input Penilaian
+          <Plus class="w-4 h-4 " /> {{ t('schoolReports.assessments.create') }}
         </Button>
       </template>
     </PageHeader>
@@ -169,7 +171,7 @@ const columns: ColumnDef<Assessment>[] = [
         <div class="flex-1 min-w-64">
           <Input
             v-model="filters.search"
-            placeholder="Cari berdasarkan siswa..."
+            :placeholder="t('schoolReports.assessments.searchPlaceholder')"
             class="w-full"
           />
         </div>

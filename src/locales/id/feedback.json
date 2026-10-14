@@ -1,0 +1,70 @@
+{
+  "status": {
+    "pending": "Menunggu",
+    "in_investigation": "Dalam Investigasi",
+    "resolved": "Selesai",
+    "rejected": "Ditolak"
+  },
+  "category": {
+    "bug": "Bug / Masalah",
+    "suggestion": "Saran / Ide",
+    "other": "Lainnya"
+  },
+  "client": {
+    "web": "Web",
+    "mobile": "Mobile"
+  },
+  "index": {
+    "title": "Umpan Balik Saya",
+    "subtitle": "Pantau riwayat saran atau laporan masalah yang telah Anda kirim.",
+    "create": "Buat Baru",
+    "searchPlaceholder": "Cari judul...",
+    "allCategories": "Semua Kategori",
+    "allStatuses": "Semua Status",
+    "allClients": "Semua Klien",
+    "columns": {
+      "number": "No",
+      "title": "Judul",
+      "category": "Kategori",
+      "status": "Status",
+      "createdAt": "Tanggal Dibuat",
+      "actions": "Aksi"
+    },
+    "detail": "Detail"
+  },
+  "create": {
+    "title": "Buat Umpan Balik",
+    "subtitle": "Kirimkan saran atau laporkan masalah yang Anda temui.",
+    "titleLabel": "Judul Laporan / Saran",
+    "titlePlaceholder": "Masukkan judul yang singkat dan jelas...",
+    "categoryLabel": "Kategori",
+    "categoryPlaceholder": "Pilih Kategori",
+    "descriptionLabel": "Deskripsi Lengkap",
+    "descriptionPlaceholder": "Ceritakan secara detail umpan balik atau kendala yang Anda alami...",
+    "attachmentLabel": "Lampiran Gambar (Opsional)",
+    "attachmentHint": "Satu gambar, format JPG, PNG, atau WEBP, maksimal 5 MB. Contoh: tangkapan layar masalah.",
+    "cancel": "Batal",
+    "submit": "Kirim Umpan Balik",
+    "validation": {
+      "titleRequired": "Judul wajib diisi",
+      "titleMax": "Judul maksimal 255 karakter",
+      "descriptionMin": "Deskripsi minimal 10 karakter",
+      "descriptionMax": "Deskripsi maksimal 5000 karakter",
+      "screenshotMax": "Hanya satu gambar yang dapat dilampirkan",
+      "screenshotType": "Format gambar harus JPG, PNG, atau WEBP",
+      "screenshotSize": "Ukuran gambar maksimal 5 MB"
+    }
+  },
+  "detail": {
+    "title": "Detail Umpan Balik",
+    "subtitle": "Lihat rincian laporan dan tanggapan dari administrator.",
+    "sentAt": "Dikirim pada {date}",
+    "description": "Deskripsi:",
+    "attachment": "Lampiran Gambar:",
+    "adminResponse": "Tanggapan Administrator",
+    "additionalInfo": "Informasi Tambahan",
+    "category": "Kategori",
+    "platform": "Platform",
+    "updatedAt": "Terakhir Diperbarui"
+  }
+}

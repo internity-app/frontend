@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -7,6 +8,8 @@ import ImportFileField from '@/components/ui/ImportFileField.vue';
 import ImportProgressPanel from '@/views/Dashboard/School/Imports/_components/ImportProgressPanel.vue';
 import { useImportStudentMutation, useDownloadStudentImportTemplateMutation } from '@/hooks/School/Students/student.mutations';
 import { Upload, Download, Loader2, FileSpreadsheet } from 'lucide-vue-next';
+
+const { t } = useI18n();
 
 const props = defineProps<{
   open: boolean;
@@ -39,7 +42,7 @@ const handleReset = () => {
 
 const handleUpload = () => {
   if (!selectedFile.value) {
-    fileError.value = 'Pilih file terlebih dahulu.';
+    fileError.value = t('ui.importFile.required');
     return;
   }
 
@@ -58,17 +61,17 @@ const handleUpload = () => {
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
           <FileSpreadsheet class="w-5 h-5 text-teal-internity" />
-          Impor Data Siswa
+          {{ t('schoolPeople.students.import.title') }}
         </DialogTitle>
         <DialogDescription>
-          Unggah file Excel/CSV untuk menambahkan data siswa secara massal. Proses berjalan di latar belakang dan progresnya dapat dipantau.
+          {{ t('schoolPeople.students.import.description') }}
         </DialogDescription>
       </DialogHeader>
 
       <ImportProgressPanel
         v-if="batchId"
         :batch-id="batchId"
-        title="Impor Data Siswa"
+        :title="t('schoolPeople.students.import.title')"
         @completed="emit('imported')"
         @reset="handleReset"
         @close="emit('update:open', false)"
@@ -77,28 +80,28 @@ const handleUpload = () => {
       <div v-else class="space-y-4">
         <div class="flex flex-col gap-3 rounded-lg border bg-slate-50 p-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <p class="text-sm font-semibold text-navy-internity">1. Unduh template</p>
-            <p class="text-xs text-slate-500">Isi data siswa sesuai kolom pada template.</p>
+            <p class="text-sm font-semibold text-navy-internity">{{ t('schoolPeople.students.import.step1') }}</p>
+            <p class="text-xs text-slate-500">{{ t('schoolPeople.students.import.step1Hint') }}</p>
           </div>
           <Button type="button" variant="outline" size="sm" :disabled="isDownloading" @click="downloadTemplate()">
             <Loader2 v-if="isDownloading" class="w-4 h-4 animate-spin" />
             <Download v-else class="w-4 h-4" />
-            Unduh Template
+            {{ t('schoolPeople.students.import.downloadTemplate') }}
           </Button>
         </div>
 
         <div class="space-y-2">
-          <Label>2. Pilih file impor</Label>
+          <Label>{{ t('schoolPeople.students.import.step2') }}</Label>
           <ImportFileField v-model="selectedFile" v-model:error="fileError" :disabled="isPending" />
         </div>
       </div>
 
       <DialogFooter v-if="!batchId">
-        <Button type="button" variant="outline" :disabled="isPending" @click="emit('update:open', false)">Batal</Button>
+        <Button type="button" variant="outline" :disabled="isPending" @click="emit('update:open', false)">{{ t('schoolPeople.shared.cancel') }}</Button>
         <Button type="button" variant="navy" :disabled="!selectedFile || isPending" @click="handleUpload">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Upload v-else class="w-4 h-4" />
-          Proses Impor
+          {{ t('schoolPeople.students.import.process') }}
         </Button>
       </DialogFooter>
     </DialogContent>

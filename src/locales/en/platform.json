@@ -1,0 +1,397 @@
+{
+  "announcements": {
+    "type": {
+      "announcement": "Announcement",
+      "maintenance": "Maintenance",
+      "incident": "Incident"
+    },
+    "severity": {
+      "info": "Info",
+      "warning": "Warning",
+      "critical": "Critical"
+    },
+    "index": {
+      "title": "Platform Announcements",
+      "subtitle": "Manage global announcements for all platform users.",
+      "create": "Create New",
+      "allTypes": "All Types",
+      "allSeverities": "All Severities",
+      "allStatuses": "All Statuses",
+      "allBlocking": "All Blocking Modes",
+      "blocking": "Blocking",
+      "nonBlocking": "Non-blocking",
+      "active": "Active",
+      "inactive": "Inactive",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "confirmDelete": "Are you sure you want to delete this announcement?",
+      "confirmActivate": "Are you sure you want to activate this announcement?",
+      "confirmDeactivate": "Are you sure you want to deactivate this announcement?",
+      "columns": {
+        "number": "No",
+        "title": "Title",
+        "type": "Type",
+        "severity": "Severity",
+        "status": "Status",
+        "createdAt": "Created At",
+        "actions": "Actions"
+      }
+    },
+    "create": {
+      "title": "Create Platform Announcement",
+      "subtitle": "Add a new global announcement."
+    },
+    "edit": {
+      "title": "Edit Platform Announcement",
+      "subtitle": "Update the global announcement.",
+      "submit": "Save Changes"
+    },
+    "form": {
+      "titleLabel": "Announcement Title",
+      "titlePlaceholder": "Enter a title...",
+      "messageLabel": "Announcement Message",
+      "messagePlaceholder": "Type the announcement message...",
+      "typeLabel": "Type",
+      "typePlaceholder": "Select Type",
+      "severityLabel": "Severity",
+      "severityPlaceholder": "Select Severity",
+      "startsAtLabel": "Start Date (Optional)",
+      "endsAtLabel": "End Date (Optional)",
+      "actionLabelLabel": "Action Label (Optional)",
+      "actionLabelPlaceholder": "E.g. Learn more",
+      "actionUrlLabel": "Action URL (Optional)",
+      "blockingLabel": "Blocking (Prevent Interaction)",
+      "activeImmediately": "Activate Immediately",
+      "validation": {
+        "titleRequired": "Title is required",
+        "titleMax": "Title must be at most 255 characters",
+        "messageRequired": "Message is required",
+        "typeRequired": "Type is required",
+        "typeInvalid": "Invalid type",
+        "severityRequired": "Severity is required",
+        "severityInvalid": "Invalid severity",
+        "actionUrlInvalid": "Invalid action URL (e.g. https://...)",
+        "actionLabelMax": "Action label must be at most 64 characters"
+      }
+    }
+  },
+  "appFeedbacks": {
+    "anonymous": "Anonymous",
+    "adminNotes": "Admin Notes",
+    "index": {
+      "title": "App Feedback",
+      "subtitle": "Manage and respond to bug reports and suggestions from users.",
+      "searchPlaceholder": "Search feedback...",
+      "allCategories": "All Categories",
+      "allStatuses": "All Statuses",
+      "allClients": "All Clients",
+      "respond": "Respond",
+      "viewDetail": "View Details",
+      "statusRequired": "Status is required",
+      "columns": {
+        "number": "No",
+        "user": "User",
+        "category": "Category",
+        "status": "Status",
+        "createdAt": "Created At",
+        "actions": "Actions"
+      },
+      "dialog": {
+        "title": "Admin Response",
+        "description": "Change the status and add internal notes for this feedback.",
+        "statusLabel": "Status",
+        "statusPlaceholder": "Select Status",
+        "notesPlaceholder": "Add internal notes or a response...",
+        "submit": "Save Changes"
+      }
+    },
+    "detail": {
+      "title": "Feedback Details",
+      "subtitle": "View complete information about the user report.",
+      "loading": "Loading details...",
+      "reportInfo": "Report Information",
+      "user": "User",
+      "category": "Category",
+      "clientType": "Client Type",
+      "createdAt": "Created At",
+      "titleLabel": "Title",
+      "message": "Message",
+      "attachment": "Image Attachment",
+      "deviceInfo": "Device Information"
+    }
+  },
+  "appVersions": {
+    "index": {
+      "title": "App Versions",
+      "subtitle": "Manage app releases, changelogs, and mandatory update rules per platform.",
+      "checkVersion": "Test Version Check",
+      "add": "Add Release",
+      "allPlatforms": "All Platforms",
+      "allStatuses": "All Statuses",
+      "active": "Active",
+      "inactive": "Inactive",
+      "forced": "Required",
+      "optional": "Optional",
+      "openDownloadUrl": "Open download URL",
+      "buildInfo": "Build {build} (min {min})",
+      "changelogCount": "{count} notes",
+      "blockedCount": "{count} blocked builds",
+      "columns": {
+        "number": "No",
+        "version": "Version",
+        "platform": "Platform",
+        "release": "Release",
+        "update": "Update",
+        "status": "Status",
+        "releasedAt": "Released",
+        "actions": "Actions"
+      }
+    },
+    "create": {
+      "title": "Add App Release",
+      "subtitle": "Register a new version along with its release notes and update rules."
+    },
+    "edit": {
+      "title": "Edit App Release",
+      "subtitle": "Update release notes, download URL, and update rules.",
+      "notFound": "Release not found."
+    },
+    "form": {
+      "identity": {
+        "title": "Release Identity",
+        "lockedHint": "Platform, version, and build cannot be changed after the release is created."
+      },
+      "platformLabel": "Platform",
+      "platformPlaceholder": "Select platform",
+      "versionLabel": "Version",
+      "versionPlaceholder": "E.g. 1.4.0",
+      "buildNumberLabel": "Build Number",
+      "buildNumberPlaceholder": "E.g. 140",
+      "buildNumberHint": "A number that increases with every release; clients use it to determine updates.",
+      "minBuildLabel": "Minimum Supported Build",
+      "minBuildPlaceholder": "E.g. 120",
+      "minBuildHint": "Clients with a lower build are forced to update.",
+      "releasedAtLabel": "Release Date (Optional)",
+      "releasedAtHint": "Leave empty to use the time the release is saved.",
+      "content": {
+        "title": "Release Content"
+      },
+      "titleLabel": "Release Title",
+      "titlePlaceholder": "E.g. Faster attendance and bug fixes",
+      "changelogLabel": "Release Notes",
+      "changelogPlaceholder": "E.g. Improved daily journal layout",
+      "changelogAdd": "Add Note",
+      "changelogHint": "One change per item, up to 500 characters.",
+      "downloadUrlLabel": "Download URL",
+      "downloadUrlPlaceholder": "Start with https:// (app store link or download file)",
+      "control": {
+        "title": "Update Controls",
+        "forceLabel": "Required Update",
+        "forceNo": "No, the update is optional",
+        "forceYes": "Yes, users must update",
+        "statusLabel": "Release Status",
+        "statusActive": "Active, shown in release notes",
+        "statusInactive": "Inactive",
+        "blacklistLabel": "Blocked Builds (Optional)",
+        "blacklistPlaceholder": "E.g. 101, 102",
+        "blacklistHint": "Separate with commas. Clients on these builds are always forced to update."
+      },
+      "submitEdit": "Save Changes",
+      "submitCreate": "Save Release",
+      "validation": {
+        "integer": "Must be a whole number",
+        "min1": "Minimum 1",
+        "platformRequired": "Platform is required",
+        "versionRequired": "Version is required",
+        "versionMax": "Version must be at most 32 characters",
+        "buildNumberRequired": "Build number is required",
+        "minBuildRequired": "Minimum build is required",
+        "titleRequired": "Title is required",
+        "titleMax": "Title must be at most 255 characters",
+        "changelogItemMax": "Each item must be at most 500 characters",
+        "changelogRequired": "Enter at least 1 release note",
+        "downloadUrlRequired": "Download URL is required",
+        "urlInvalid": "Invalid URL format",
+        "blacklistInvalid": "Enter build numbers separated by commas, e.g. 101, 102",
+        "minBuildTooLarge": "Minimum build cannot be greater than the build number"
+      }
+    },
+    "check": {
+      "title": "Test Version Check",
+      "description": "Simulate what the client app receives when checking for updates with a specific platform and build.",
+      "platformLabel": "Platform",
+      "buildNumberLabel": "Client Build Number",
+      "buildNumberPlaceholder": "E.g. 120",
+      "latestVersion": "Latest version:",
+      "latestBuild": "(build {build})",
+      "noActiveRelease": "There is no active release for this platform yet.",
+      "submit": "Check",
+      "verdict": {
+        "blacklisted": {
+          "label": "Build Blocked",
+          "description": "This build is on the block list. The client must update."
+        },
+        "forced": {
+          "label": "Update Required",
+          "description": "The client cannot continue until it updates."
+        },
+        "available": {
+          "label": "Update Available",
+          "description": "A newer version is available; the update is optional."
+        },
+        "upToDate": {
+          "label": "Up to Date",
+          "description": "There is no update for this build."
+        }
+      },
+      "validation": {
+        "platformRequired": "Platform is required",
+        "buildNumberRequired": "Build number is required",
+        "buildNumberInvalid": "Build number must be a whole number of at least 1"
+      }
+    }
+  },
+  "legalDocuments": {
+    "type": {
+      "terms_and_conditions": "Terms & Conditions",
+      "privacy_policy": "Privacy Policy"
+    },
+    "index": {
+      "title": "Legal Documents",
+      "subtitle": "Manage versions of the Terms & Conditions and Privacy Policy documents.",
+      "create": "Create New Draft",
+      "allTypes": "All Types",
+      "allStatuses": "All Statuses",
+      "activePublished": "Active (Published)",
+      "active": "Active",
+      "draft": "Draft",
+      "publish": "Publish",
+      "confirmPublish": "Are you sure you want to publish this document? A published document will replace the previously active version.",
+      "columns": {
+        "number": "No",
+        "title": "Document Title",
+        "version": "Version",
+        "type": "Type",
+        "status": "Status",
+        "createdAt": "Created",
+        "actions": "Actions"
+      }
+    },
+    "create": {
+      "title": "Create Legal Document Draft",
+      "subtitle": "Create a new version of the Terms & Conditions or Privacy Policy.",
+      "titleLabel": "Document Title",
+      "titlePlaceholder": "E.g. Terms and Conditions V2",
+      "versionLabel": "Version",
+      "versionPlaceholder": "E.g. v2.0.0",
+      "typeLabel": "Document Type",
+      "typePlaceholder": "Select Type",
+      "contentLabel": "Document Content",
+      "contentPlaceholder": "Type the full document content here (Markdown supported if implemented)...",
+      "submit": "Save Draft",
+      "validation": {
+        "titleRequired": "Title is required",
+        "titleMax": "Title must be at most 255 characters",
+        "versionRequired": "Version is required",
+        "versionMax": "Version must be at most 32 characters",
+        "typeRequired": "Document type is required",
+        "typeInvalid": "Invalid document type",
+        "contentRequired": "Content is required"
+      }
+    }
+  },
+  "tenantProvisioning": {
+    "createCompany": {
+      "title": "Add Company",
+      "subtitle": "Register a new company along with its headquarters and primary admin account."
+    },
+    "createSchool": {
+      "title": "Add School",
+      "subtitle": "Register a new school along with its primary admin account."
+    },
+    "common": {
+      "addressLabel": "Address (Optional)",
+      "latitudeLabel": "Latitude (Optional)",
+      "longitudeLabel": "Longitude (Optional)",
+      "radiusLabel": "Geofence Radius, meters (Optional)",
+      "fullNameLabel": "Full Name",
+      "usernameLabel": "Username",
+      "usernamePlaceholder": "At least 3 characters",
+      "emailLabel": "Email",
+      "passwordLabel": "Initial Password",
+      "passwordPlaceholder": "At least 8 characters",
+      "validation": {
+        "emailRequired": "Email is required",
+        "emailInvalid": "Invalid email format",
+        "latitudeNumber": "Latitude must be a number",
+        "latitudeMin": "Latitude must be at least -90",
+        "latitudeMax": "Latitude must be at most 90",
+        "longitudeNumber": "Longitude must be a number",
+        "longitudeMin": "Longitude must be at least -180",
+        "longitudeMax": "Longitude must be at most 180",
+        "radiusNumber": "Radius must be a number",
+        "radiusInteger": "Radius must be a whole number",
+        "radiusMin": "Radius must be at least 10 meters",
+        "radiusMax": "Radius must be at most 1000 meters",
+        "usernameMin": "Username must be at least 3 characters",
+        "usernameMax": "Username must be at most 50 characters",
+        "fullNameRequired": "Full name is required",
+        "fullNameMax": "Name must be at most 150 characters",
+        "passwordMin": "Password must be at least 8 characters"
+      }
+    },
+    "company": {
+      "sectionCompany": "Company Data",
+      "sectionHeadquarter": "Headquarters",
+      "sectionAdmin": "Company Admin Account",
+      "nameLabel": "Company Name",
+      "namePlaceholder": "E.g. PT Teknologi Nusantara",
+      "emailLabel": "Company Email (Optional)",
+      "emailPlaceholder": "info{'@'}company.com",
+      "websiteLabel": "Website (Optional, starting with https)",
+      "websitePlaceholder": "company.com (start with https)",
+      "descriptionLabel": "Description (Optional)",
+      "descriptionPlaceholder": "Short description of the company...",
+      "hqNameLabel": "Headquarters Name",
+      "hqNamePlaceholder": "E.g. Jakarta Headquarters",
+      "hqAddressPlaceholder": "Full headquarters address",
+      "adminNamePlaceholder": "Company admin name",
+      "adminEmailPlaceholder": "admin{'@'}company.com",
+      "positionLabel": "Position (Optional)",
+      "positionPlaceholder": "E.g. HR Manager",
+      "submit": "Create Company",
+      "validation": {
+        "nameRequired": "Company name is required",
+        "nameMax": "Company name must be at most 150 characters",
+        "emailMax": "Email must be at most 150 characters",
+        "urlInvalid": "Invalid URL format",
+        "websiteMax": "Website must be at most 255 characters",
+        "hqNameRequired": "Headquarters name is required",
+        "hqNameMax": "Name must be at most 150 characters",
+        "positionMax": "Position must be at most 100 characters"
+      }
+    },
+    "school": {
+      "sectionSchool": "School Data",
+      "sectionLocation": "Location & Radius",
+      "sectionAdmin": "School Admin Account",
+      "nameLabel": "School Name",
+      "namePlaceholder": "E.g. State Vocational School 1 Jakarta",
+      "npsnLabel": "NPSN",
+      "npsnPlaceholder": "National School Principal Number",
+      "addressPlaceholder": "Full school address...",
+      "adminNamePlaceholder": "School admin name",
+      "adminEmailPlaceholder": "admin{'@'}school.sch.id",
+      "phoneLabel": "Phone Number (Optional)",
+      "submit": "Create School",
+      "validation": {
+        "nameRequired": "School name is required",
+        "nameMax": "School name must be at most 150 characters",
+        "npsnRequired": "NPSN is required",
+        "npsnMax": "NPSN must be at most 50 characters",
+        "emailMax": "Email must be at most 150 characters",
+        "phoneMax": "Phone number must be at most 30 characters"
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -12,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useAllocationFormOptionsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { Loader2, Save, X } from 'lucide-vue-next';
-import { PLACEMENT_STATUS_OPTIONS, PLACEMENT_STATUS_LABELS } from '@/types/School/Placements/placement';
+import { PLACEMENT_STATUS_OPTIONS } from '@/types/School/Placements/placement';
 import type { PlacementStatus } from '@/types/School/Placements/placement';
 import type { Allocation, AllocationPayload } from '@/types/Company/Allocations/allocation';
 
@@ -26,17 +27,21 @@ const emit = defineEmits<{
 }>();
 
 const router = useRouter();
+const { t, te } = useI18n();
 const authStore = useAuthStore();
 
 const a = props.allocation;
 
-const schema = toTypedSchema(z.object({
-  company_branch_id: z.number({ message: 'Cabang wajib dipilih' }).nullable().refine((val) => val !== null, 'Cabang wajib dipilih'),
-  company_supervisor_id: z.number({ message: 'Pembimbing perusahaan wajib dipilih' }).nullable().refine((val) => val !== null, 'Pembimbing perusahaan wajib dipilih'),
-  default_work_schedule_id: z.number({ message: 'Jadwal kerja wajib dipilih' }).nullable().refine((val) => val !== null, 'Jadwal kerja wajib dipilih'),
+const statusLabel = (value: string) =>
+  te(`companyOps.allocations.status.${value}`) ? t(`companyOps.allocations.status.${value}`) : value;
+
+const schema = computed(() => toTypedSchema(z.object({
+  company_branch_id: z.number({ message: t('companyOps.allocations.form.validation.branchRequired') }).nullable().refine((val) => val !== null, t('companyOps.allocations.form.validation.branchRequired')),
+  company_supervisor_id: z.number({ message: t('companyOps.allocations.form.validation.supervisorRequired') }).nullable().refine((val) => val !== null, t('companyOps.allocations.form.validation.supervisorRequired')),
+  default_work_schedule_id: z.number({ message: t('companyOps.allocations.form.validation.scheduleRequired') }).nullable().refine((val) => val !== null, t('companyOps.allocations.form.validation.scheduleRequired')),
   status: z.enum(['Draft', 'Pending', 'Active', 'Completed', 'Cancelled', 'Dropped']),
-  status_reason: z.string().trim().max(255, 'Alasan maksimal 255 karakter'),
-}));
+  status_reason: z.string().trim().max(255, t('companyOps.allocations.form.validation.reasonMax')),
+})));
 
 interface AllocationFormValues {
   company_branch_id: number | null;
@@ -97,50 +102,50 @@ const onSubmit = handleSubmit((formValues) => {
 <template>
   <div class="space-y-6 w-full">
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-4">
-      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Informasi Siswa</h3>
+      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('companyOps.allocations.form.studentInfo') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="flex flex-col">
-          <span class="text-xs text-slate-500">Siswa</span>
+          <span class="text-xs text-slate-500">{{ t('companyOps.allocations.form.student') }}</span>
           <span class="font-bold text-navy-internity">{{ allocation.student?.full_name || '-' }}</span>
           <span class="text-xs text-slate-500">{{ allocation.student?.student_number || '-' }}</span>
         </div>
         <div class="flex flex-col">
-          <span class="text-xs text-slate-500">Kelas</span>
+          <span class="text-xs text-slate-500">{{ t('companyOps.allocations.form.class') }}</span>
           <span class="text-sm text-slate-700">{{ allocation.student?.class?.name || '-' }}</span>
           <span class="text-xs text-slate-500">{{ allocation.student?.class?.major?.name || '-' }}</span>
         </div>
         <div class="flex flex-col">
-          <span class="text-xs text-slate-500">Perusahaan</span>
+          <span class="text-xs text-slate-500">{{ t('companyOps.allocations.form.company') }}</span>
           <span class="text-sm text-slate-700">{{ allocation.company?.name || '-' }}</span>
         </div>
         <div class="flex flex-col">
-          <span class="text-xs text-slate-500">Periode</span>
+          <span class="text-xs text-slate-500">{{ t('companyOps.allocations.form.period') }}</span>
           <span class="text-sm text-slate-700">{{ allocation.internship_period?.name || '-' }}</span>
         </div>
         <div class="flex flex-col">
-          <span class="text-xs text-slate-500">Waktu PKL</span>
-          <span class="text-sm text-slate-700">{{ allocation.start_date || '-' }} s.d. {{ allocation.end_date || '-' }}</span>
+          <span class="text-xs text-slate-500">{{ t('companyOps.allocations.form.internshipTime') }}</span>
+          <span class="text-sm text-slate-700">{{ t('companyOps.allocations.form.dateRange', { start: allocation.start_date || '-', end: allocation.end_date || '-' }) }}</span>
         </div>
         <div class="flex flex-col gap-1">
-          <span class="text-xs text-slate-500">Status Saat Ini</span>
-          <Badge variant="secondary">{{ PLACEMENT_STATUS_LABELS[allocation.status] ?? allocation.status }}</Badge>
+          <span class="text-xs text-slate-500">{{ t('companyOps.allocations.form.currentStatus') }}</span>
+          <Badge variant="secondary">{{ statusLabel(allocation.status) }}</Badge>
         </div>
       </div>
     </div>
 
     <form class="bg-white rounded-md border shadow-sm p-6 space-y-8" @submit.prevent="onSubmit">
       <div class="space-y-4">
-        <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Alokasi</h3>
+        <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('companyOps.allocations.form.allocation') }}</h3>
         <div v-if="isLoadingOptions" class="flex justify-center p-6">
           <Loader2 class="w-6 h-6 animate-spin text-teal-600" />
         </div>
         <div v-else class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <FormField name="company_branch_id">
             <FormItem>
-              <FormLabel>Cabang</FormLabel>
+              <FormLabel>{{ t('companyOps.allocations.form.branch') }}</FormLabel>
               <Select :model-value="toStr(values.company_branch_id)" @update:model-value="handleBranchChange">
                 <FormControl>
-                  <SelectTrigger class="w-full"><SelectValue placeholder="Pilih Cabang" /></SelectTrigger>
+                  <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.allocations.form.branchPlaceholder')" /></SelectTrigger>
                 </FormControl>
                 <SelectContent>
                   <SelectItem v-for="branch in branches" :key="branch.id" :value="String(branch.id)">
@@ -154,13 +159,13 @@ const onSubmit = handleSubmit((formValues) => {
 
           <FormField name="company_supervisor_id">
             <FormItem>
-              <FormLabel>Pembimbing Perusahaan</FormLabel>
+              <FormLabel>{{ t('companyOps.allocations.form.companySupervisor') }}</FormLabel>
               <Select
                 :model-value="toStr(values.company_supervisor_id)"
                 @update:model-value="(val) => setFieldValue('company_supervisor_id', Number(val))"
               >
                 <FormControl>
-                  <SelectTrigger class="w-full"><SelectValue placeholder="Pilih Pembimbing" /></SelectTrigger>
+                  <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.allocations.form.supervisorPlaceholder')" /></SelectTrigger>
                 </FormControl>
                 <SelectContent>
                   <SelectItem v-for="sv in supervisors" :key="sv.id" :value="String(sv.id)">
@@ -174,13 +179,13 @@ const onSubmit = handleSubmit((formValues) => {
 
           <FormField name="default_work_schedule_id">
             <FormItem>
-              <FormLabel>Jadwal Kerja</FormLabel>
+              <FormLabel>{{ t('companyOps.allocations.form.workSchedule') }}</FormLabel>
               <Select
                 :model-value="toStr(values.default_work_schedule_id)"
                 @update:model-value="(val) => setFieldValue('default_work_schedule_id', Number(val))"
               >
                 <FormControl>
-                  <SelectTrigger class="w-full"><SelectValue placeholder="Pilih Jadwal Kerja" /></SelectTrigger>
+                  <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.allocations.form.schedulePlaceholder')" /></SelectTrigger>
                 </FormControl>
                 <SelectContent>
                   <SelectItem v-for="sc in schedules" :key="sc.id" :value="String(sc.id)">
@@ -195,18 +200,18 @@ const onSubmit = handleSubmit((formValues) => {
       </div>
 
       <div class="space-y-4">
-        <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Status Penempatan</h3>
+        <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('companyOps.allocations.form.placementStatus') }}</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <FormField name="status">
             <FormItem>
-              <FormLabel>Status</FormLabel>
+              <FormLabel>{{ t('companyOps.allocations.form.status') }}</FormLabel>
               <Select :model-value="values.status" @update:model-value="(val) => setFieldValue('status', val as PlacementStatus)">
                 <FormControl>
-                  <SelectTrigger class="w-full"><SelectValue placeholder="Pilih Status" /></SelectTrigger>
+                  <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.allocations.form.statusPlaceholder')" /></SelectTrigger>
                 </FormControl>
                 <SelectContent>
                   <SelectItem v-for="st in PLACEMENT_STATUS_OPTIONS" :key="st" :value="st">
-                    {{ PLACEMENT_STATUS_LABELS[st] }}
+                    {{ statusLabel(st) }}
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -216,9 +221,9 @@ const onSubmit = handleSubmit((formValues) => {
 
           <FormField v-slot="{ componentField }" name="status_reason">
             <FormItem>
-              <FormLabel>Alasan Perubahan Status {{ statusChanged ? '' : '(opsional)' }}</FormLabel>
+              <FormLabel>{{ statusChanged ? t('companyOps.allocations.form.reason') : t('companyOps.allocations.form.reasonOptional') }}</FormLabel>
               <FormControl>
-                <Textarea placeholder="Contoh: Penyesuaian penempatan" class="w-full" v-bind="componentField" />
+                <Textarea :placeholder="t('companyOps.allocations.form.reasonPlaceholder')" class="w-full" v-bind="componentField" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -229,12 +234,12 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="pt-6 flex justify-end gap-3 border-t border-slate-100">
         <Button type="button" variant="outline" @click="router.push({ name: 'company.allocations' })">
           <X class="w-4 h-4 " />
-          Batal
+          {{ t('common.actions.cancel') }}
         </Button>
         <Button type="submit" variant="navy" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
           <Save v-else class="w-4 h-4 " />
-          Simpan Alokasi
+          {{ t('companyOps.allocations.form.save') }}
         </Button>
       </div>
     </form>

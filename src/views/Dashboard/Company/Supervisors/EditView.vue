@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import SupervisorForm from './_components/SupervisorForm.vue';
 import type { SupervisorFormPayload } from '@/types/Company/Supervisors/supervisor';
@@ -10,6 +11,7 @@ import { UserCog, Loader2 } from 'lucide-vue-next';
 
 const route = useRoute();
 const router = useRouter();
+const { t } = useI18n();
 const supervisorId = computed(() => Number(route.params.id));
 
 const { data: detailData, isLoading } = useSupervisorDetailQuery(supervisorId);
@@ -27,8 +29,8 @@ const handleSubmit = (payload: SupervisorFormPayload) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Edit Staf Perusahaan"
-      subtitle="Perbarui data akun dan cabang yang dibimbing."
+      :title="t('companyAdmin.supervisors.edit.title')"
+      :subtitle="t('companyAdmin.supervisors.edit.subtitle')"
       backUrl="/dashboard/company/supervisors"
       :icon="UserCog"
     />

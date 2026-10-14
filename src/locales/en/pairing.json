@@ -1,0 +1,66 @@
+{
+  "logoAlt": "Internity Logo",
+  "title": "Link Guardian Account",
+  "subtitle": "Link your account to the student's data.",
+  "code": {
+    "label": "Pairing Code",
+    "placeholder": "Example: K7X9PQ",
+    "continue": "Continue",
+    "hint": "The pairing code is issued by the school, valid for 7 days, and can only be used once.",
+    "required": "Pairing code is required",
+    "maxLength": "The code must be at most 64 characters"
+  },
+  "claimed": {
+    "title": "Successfully Linked",
+    "description": "Your account is now linked to {name}{className}{schoolName}.",
+    "classSuffix": " ({name})",
+    "schoolSuffix": ", {name}",
+    "openDashboard": "Open Dashboard"
+  },
+  "invalid": {
+    "title": "Link Cannot Be Used",
+    "defaultMessage": "The link is invalid or has expired.",
+    "hint": "Ask the school to create a new pairing link.",
+    "enterAnother": "Enter Another Code"
+  },
+  "preview": {
+    "student": "Student",
+    "valid": "Valid Link",
+    "class": "Class {name}"
+  },
+  "authenticated": {
+    "signedInAs": "You are signed in as {name}. Link this account as the guardian of the student above?",
+    "defaultUser": "user",
+    "connect": "Link as Guardian"
+  },
+  "guest": {
+    "createAccount": "Create a guardian account to be linked to this student right away.",
+    "haveAccount": "Already have an account? Log in to link it to this student.",
+    "login": "Log in to Continue"
+  },
+  "register": {
+    "fullName": "Full Name",
+    "fullNamePlaceholder": "Guardian's full name",
+    "email": "Email",
+    "emailPlaceholder": "email@example.com",
+    "phone": "Phone Number (Optional)",
+    "phonePlaceholder": "0812xxxxxxxx",
+    "relationship": "Relationship (Optional)",
+    "relationshipPlaceholder": "Example: Father",
+    "password": "Password",
+    "passwordPlaceholder": "At least 8 characters",
+    "submit": "Register and Link",
+    "or": "Or",
+    "validation": {
+      "fullNameRequired": "Full name is required",
+      "fullNameMax": "Full name must be at most 100 characters",
+      "emailRequired": "Email is required",
+      "emailInvalid": "Invalid email format",
+      "emailMax": "Email must be at most 255 characters",
+      "phoneMax": "Phone number must be at most 20 characters",
+      "relationshipMax": "Relationship must be at most 50 characters",
+      "passwordRequired": "Password is required",
+      "passwordMin": "Password must be at least 8 characters"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -26,7 +27,13 @@ const emit = defineEmits<{
 }>();
 
 const router = useRouter();
+const { t, te } = useI18n();
 const authStore = useAuthStore();
+
+const policyText = (value: string, field: 'label' | 'description') => {
+  const key = `companyOps.branches.holidayPolicy.${value}.${field}`;
+  return te(key) ? t(key) : '';
+};
 
 const isEdit = computed(() => !!props.branch);
 const needsCompanyField = computed(() => !isEdit.value && !authStore.isCompanyUser);
@@ -41,19 +48,19 @@ const optionalNumber = (schema: z.ZodNumber) =>
     schema.nullable()
   );
 
-const schema = toTypedSchema(z.object({
+const schema = computed(() => toTypedSchema(z.object({
   company_id: z.number().nullable().optional(),
-  name: z.string().trim().min(1, 'Nama cabang wajib diisi').max(150, 'Nama cabang maksimal 150 karakter'),
+  name: z.string().trim().min(1, t('companyOps.branches.form.validation.nameRequired')).max(150, t('companyOps.branches.form.validation.nameMax')),
   address: z.string().nullable().optional(),
-  latitude: optionalNumber(z.number({ message: 'Latitude harus berupa angka' }).min(-90, 'Latitude minimal -90').max(90, 'Latitude maksimal 90')),
-  longitude: optionalNumber(z.number({ message: 'Longitude harus berupa angka' }).min(-180, 'Longitude minimal -180').max(180, 'Longitude maksimal 180')),
-  geofence_radius: optionalNumber(z.number({ message: 'Radius harus berupa angka' }).int('Radius harus bilangan bulat').min(1, 'Radius minimal 1 meter')),
+  latitude: optionalNumber(z.number({ message: t('companyOps.branches.form.validation.latitudeNumber') }).min(-90, t('companyOps.branches.form.validation.latitudeMin')).max(90, t('companyOps.branches.form.validation.latitudeMax'))),
+  longitude: optionalNumber(z.number({ message: t('companyOps.branches.form.validation.longitudeNumber') }).min(-180, t('companyOps.branches.form.validation.longitudeMin')).max(180, t('companyOps.branches.form.validation.longitudeMax'))),
+  geofence_radius: optionalNumber(z.number({ message: t('companyOps.branches.form.validation.radiusNumber') }).int(t('companyOps.branches.form.validation.radiusInt')).min(1, t('companyOps.branches.form.validation.radiusMin'))),
   holiday_policy: z.enum(['AllHolidays', 'NationalHolidaysOnly', 'NoHolidays']).nullable().optional(),
 }).superRefine((data, ctx) => {
   if (needsCompanyField.value && !data.company_id) {
-    ctx.addIssue({ code: 'custom', path: ['company_id'], message: 'Perusahaan wajib dipilih' });
+    ctx.addIssue({ code: 'custom', path: ['company_id'], message: t('companyOps.branches.form.validation.companyRequired') });
   }
-}));
+})));
 
 interface BranchFormValues {
   company_id: number | null;
@@ -110,18 +117,18 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 <template>
   <form class="bg-white rounded-md border shadow-sm p-6 space-y-8" @submit.prevent="onSubmit">
     <div class="space-y-4">
-      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Informasi Cabang</h3>
+      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('companyOps.branches.form.info') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField v-if="needsCompanyField" name="company_id">
           <FormItem class="md:col-span-2">
-            <FormLabel>Perusahaan</FormLabel>
+            <FormLabel>{{ t('companyOps.shared.company') }}</FormLabel>
             <Select
               v-if="companyOptions.length > 0"
               :model-value="toStr(values.company_id)"
               @update:model-value="(val) => setFieldValue('company_id', Number(val))"
             >
               <FormControl>
-                <SelectTrigger class="w-full"><SelectValue placeholder="Pilih Perusahaan" /></SelectTrigger>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.branches.form.companyPlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
                 <SelectItem v-for="company in companyOptions" :key="company.id" :value="String(company.id)">
@@ -133,7 +140,7 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
               <Input
                 type="number"
                 min="1"
-                placeholder="ID perusahaan"
+                :placeholder="t('companyOps.branches.form.companyIdPlaceholder')"
                 class="w-full"
                 :model-value="values.company_id ?? ''"
                 @update:model-value="(val) => setFieldValue('company_id', val === '' ? null : Number(val))"
@@ -145,9 +152,9 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 
         <FormField v-slot="{ componentField }" name="name">
           <FormItem class="md:col-span-2">
-            <FormLabel>Nama Cabang</FormLabel>
+            <FormLabel>{{ t('companyOps.branches.form.name') }}</FormLabel>
             <FormControl>
-              <Input placeholder="Contoh: Kantor Pusat Jakarta" class="w-full" v-bind="componentField" />
+              <Input :placeholder="t('companyOps.branches.form.namePlaceholder')" class="w-full" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -155,9 +162,9 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 
         <FormField v-slot="{ componentField }" name="address">
           <FormItem class="md:col-span-2">
-            <FormLabel>Alamat (Opsional)</FormLabel>
+            <FormLabel>{{ t('companyOps.branches.form.address') }}</FormLabel>
             <FormControl>
-              <Textarea rows="3" placeholder="Alamat lengkap cabang..." v-bind="componentField" />
+              <Textarea rows="3" :placeholder="t('companyOps.branches.form.addressPlaceholder')" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -165,22 +172,22 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 
         <FormField name="holiday_policy">
           <FormItem class="md:col-span-2">
-            <FormLabel>Kebijakan Libur (Opsional)</FormLabel>
+            <FormLabel>{{ t('companyOps.branches.form.holidayPolicy') }}</FormLabel>
             <Select
               :model-value="values.holiday_policy ?? 'none'"
               @update:model-value="(val) => setFieldValue('holiday_policy', val === 'none' ? null : (String(val) as HolidayPolicy))"
             >
               <FormControl>
-                <SelectTrigger class="w-full"><SelectValue placeholder="Pilih kebijakan libur" /></SelectTrigger>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.branches.form.holidayPolicyPlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
-                <SelectItem value="none">Tidak diatur</SelectItem>
+                <SelectItem value="none">{{ t('companyOps.branches.form.holidayPolicyNone') }}</SelectItem>
                 <SelectItem v-for="opt in HOLIDAY_POLICY_OPTIONS" :key="opt.value" :value="opt.value">
-                  {{ opt.label }}
+                  {{ policyText(opt.value, 'label') || opt.value }}
                 </SelectItem>
               </SelectContent>
             </Select>
-            <p class="text-xs text-slate-500">{{ HOLIDAY_POLICY_OPTIONS.find(o => o.value === values.holiday_policy)?.description }}</p>
+            <p class="text-xs text-slate-500">{{ values.holiday_policy ? policyText(values.holiday_policy, 'description') : '' }}</p>
             <FormMessage />
           </FormItem>
         </FormField>
@@ -188,7 +195,7 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
     </div>
 
     <div class="space-y-4">
-      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Lokasi &amp; Radius</h3>
+      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('companyOps.shared.locationRadius') }}</h3>
 
       <MapPicker
         :latitude="values.latitude"
@@ -200,7 +207,7 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <FormField v-slot="{ componentField }" name="latitude">
           <FormItem>
-            <FormLabel>Latitude (Opsional)</FormLabel>
+            <FormLabel>{{ t('companyOps.branches.form.latitude') }}</FormLabel>
             <FormControl>
               <Input type="number" step="any" placeholder="-6.2088" class="w-full" v-bind="componentField" />
             </FormControl>
@@ -210,7 +217,7 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 
         <FormField v-slot="{ componentField }" name="longitude">
           <FormItem>
-            <FormLabel>Longitude (Opsional)</FormLabel>
+            <FormLabel>{{ t('companyOps.branches.form.longitude') }}</FormLabel>
             <FormControl>
               <Input type="number" step="any" placeholder="106.8456" class="w-full" v-bind="componentField" />
             </FormControl>
@@ -220,7 +227,7 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 
         <FormField v-slot="{ componentField }" name="geofence_radius">
           <FormItem>
-            <FormLabel>Radius Geofence, meter (Opsional)</FormLabel>
+            <FormLabel>{{ t('companyOps.branches.form.radius') }}</FormLabel>
             <FormControl>
               <Input type="number" min="1" step="1" placeholder="100" class="w-full" v-bind="componentField" />
             </FormControl>
@@ -233,12 +240,12 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
     <div class="pt-6 flex justify-end gap-3 border-t border-slate-100">
       <Button type="button" variant="outline" @click="router.push({ name: 'company.branches' })">
         <X class="w-4 h-4 " />
-        Batal
+        {{ t('common.actions.cancel') }}
       </Button>
       <Button type="submit" variant="navy" :disabled="isPending">
         <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
         <Save v-else class="w-4 h-4 " />
-        Simpan Data
+        {{ t('companyOps.shared.saveData') }}
       </Button>
     </div>
   </form>

@@ -1,3 +1,5 @@
+import { i18n } from '@/plugins/i18n'
+
 export type ToastType = 'success' | 'error' | 'info' | 'warning'
 
 export interface ToastItem {
@@ -9,28 +11,28 @@ export interface ToastItem {
 }
 
 export const toast = {
-  success: (message: string, title = 'Berhasil', duration = 3500) => {
+  success: (message: string, title = i18n.global.t('ui.toast.success'), duration = 3500) => {
     window.dispatchEvent(
       new CustomEvent('api-toast', {
         detail: { title, message, type: 'success', duration }
       })
     )
   },
-  error: (message: string, title = 'Gagal', duration = 4000) => {
+  error: (message: string, title = i18n.global.t('ui.toast.error'), duration = 4000) => {
     window.dispatchEvent(
       new CustomEvent('api-toast', {
         detail: { title, message, type: 'error', duration }
       })
     )
   },
-  info: (message: string, title = 'Informasi', duration = 3500) => {
+  info: (message: string, title = i18n.global.t('ui.toast.info'), duration = 3500) => {
     window.dispatchEvent(
       new CustomEvent('api-toast', {
         detail: { title, message, type: 'info', duration }
       })
     )
   },
-  warning: (message: string, title = 'Peringatan', duration = 3500) => {
+  warning: (message: string, title = i18n.global.t('ui.toast.warning'), duration = 3500) => {
     window.dispatchEvent(
       new CustomEvent('api-toast', {
         detail: { title, message, type: 'warning', duration }

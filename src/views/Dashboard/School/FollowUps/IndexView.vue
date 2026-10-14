@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { h, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -18,9 +19,14 @@ import { confirmDialog } from '@/lib/confirm';
 import { FOLLOW_UP_CATEGORY_BADGE } from './_components/followUpHelpers';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { FollowUp, FollowUpFilters } from '@/types/School/FollowUps/followUp';
-import { FOLLOW_UP_STATUS_LABELS, FOLLOW_UP_CATEGORY_LABELS, type FollowUpCategory } from '@/types/School/FollowUps/followUp';
 
+const { t, te } = useI18n();
 const router = useRouter();
+
+const categoryLabel = (value: string, fallback?: string) =>
+  te(`schoolFeedback.followUps.category.${value}`) ? t(`schoolFeedback.followUps.category.${value}`) : (fallback ?? value);
+const statusLabel = (value: string, fallback?: string) =>
+  te(`schoolFeedback.followUps.status.${value}`) ? t(`schoolFeedback.followUps.status.${value}`) : (fallback ?? value);
 const authStore = useAuthStore();
 
 const canCreate = computed(() => authStore.hasPermission('follow-ups:create'));
@@ -79,23 +85,23 @@ const handleEdit = (id: number) => {
 
 const handleDelete = async (id: number) => {
   const confirmed = await confirmDialog({
-    title: 'Hapus Tindak Lanjut',
-    message: 'Apakah Anda yakin ingin menghapus data tindak lanjut/monitoring ini?'
+    title: t('schoolFeedback.followUps.index.deleteTitle'),
+    message: t('schoolFeedback.followUps.index.deleteMessage')
   });
   if (confirmed) {
     deleteFollowUp(id);
   }
 };
 
-const columns: ColumnDef<FollowUp>[] = [
+const columns = computed<ColumnDef<FollowUp>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolFeedback.common.number')),
     cell: ({ row }) => h('div', { class: 'text-center' }, row.index + 1),
   },
   {
     id: 'placement',
-    header: 'Siswa / Penempatan',
+    header: t('schoolFeedback.followUps.index.columns.placement'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.student_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.company_name || '-')
@@ -103,63 +109,63 @@ const columns: ColumnDef<FollowUp>[] = [
   },
   {
     accessorKey: 'category',
-    header: 'Kategori',
+    header: t('schoolFeedback.followUps.index.columns.category'),
     cell: ({ row }) => {
       const badge = FOLLOW_UP_CATEGORY_BADGE[row.original.category];
       return h(Badge, { variant: badge?.variant ?? 'outline', class: 'gap-1.5 px-2.5 py-1' }, () => [
         badge ? h(badge.icon, { class: 'w-3.5 h-3.5' }) : null,
-        FOLLOW_UP_CATEGORY_LABELS[row.original.category] ?? row.original.category,
+        categoryLabel(row.original.category),
       ]);
     }
   },
   {
     accessorKey: 'content',
-    header: 'Isi / Catatan',
+    header: t('schoolFeedback.followUps.index.columns.content'),
     cell: ({ row }) => h('span', { class: 'text-sm line-clamp-2' }, row.original.content)
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: t('schoolFeedback.followUps.index.columns.status'),
     cell: ({ row }) => h(
       Badge,
       { variant: row.original.status === 'Completed' ? 'success' : 'warning' },
-      () => FOLLOW_UP_STATUS_LABELS[row.original.status] ?? row.original.status
+      () => statusLabel(row.original.status)
     )
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolFeedback.common.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Edit',
+          title: t('schoolFeedback.common.edit'),
           onClick: () => handleEdit(row.original.id)
         }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
-          title: 'Hapus',
+          title: t('schoolFeedback.common.delete'),
           disabled: isDeleting.value,
           onClick: () => handleDelete(row.original.id)
         }, () => h(Trash2, { class: 'w-4 h-4' }))
       ]);
     }
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Tindak Lanjut & Monitoring"
-      subtitle="Kelola laporan, kendala, atau monitoring terhadap siswa PKL."
+      :title="t('schoolFeedback.followUps.index.title')"
+      :subtitle="t('schoolFeedback.followUps.index.subtitle')"
       :icon="MessageSquareText"
     >
       <template #action>
         <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.follow-ups.create' })">
-          <Plus class="w-4 h-4 " /> Tambah Catatan
+          <Plus class="w-4 h-4 " /> {{ t('schoolFeedback.followUps.index.create') }}
         </Button>
       </template>
     </PageHeader>
@@ -175,7 +181,7 @@ const columns: ColumnDef<FollowUp>[] = [
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Input
           v-model="filters.search"
-          placeholder="Cari nama siswa atau perusahaan..."
+          :placeholder="t('schoolFeedback.followUps.index.searchPlaceholder')"
           class="w-full"
         />
 
@@ -183,11 +189,11 @@ const columns: ColumnDef<FollowUp>[] = [
           :model-value="filters.category ?? 'all'"
           @update:model-value="(v) => { filters.category = v === 'all' ? undefined : String(v); }"
         >
-          <SelectTrigger class="w-full"><SelectValue placeholder="Kategori" /></SelectTrigger>
+          <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.followUps.index.categoryPlaceholder')" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Semua Kategori</SelectItem>
+            <SelectItem value="all">{{ t('schoolFeedback.followUps.index.allCategories') }}</SelectItem>
             <SelectItem v-for="cat in filterOptions?.data?.categories || []" :key="cat.value" :value="cat.value">
-              {{ FOLLOW_UP_CATEGORY_LABELS[cat.value as FollowUpCategory] ?? cat.label }}
+              {{ categoryLabel(cat.value, cat.label) }}
             </SelectItem>
           </SelectContent>
         </Select>
@@ -196,11 +202,11 @@ const columns: ColumnDef<FollowUp>[] = [
           :model-value="filters.status ?? 'all'"
           @update:model-value="(v) => { filters.status = v === 'all' ? undefined : String(v); }"
         >
-          <SelectTrigger class="w-full"><SelectValue placeholder="Status" /></SelectTrigger>
+          <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.followUps.index.statusPlaceholder')" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Semua Status</SelectItem>
+            <SelectItem value="all">{{ t('schoolFeedback.followUps.index.allStatuses') }}</SelectItem>
             <SelectItem v-for="st in filterOptions?.data?.statuses || []" :key="st.value" :value="st.value">
-              {{ st.value in FOLLOW_UP_STATUS_LABELS ? FOLLOW_UP_STATUS_LABELS[st.value as keyof typeof FOLLOW_UP_STATUS_LABELS] : st.label }}
+              {{ statusLabel(st.value, st.label) }}
             </SelectItem>
           </SelectContent>
         </Select>

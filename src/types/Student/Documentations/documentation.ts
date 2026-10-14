@@ -2,13 +2,6 @@ export type DocumentationCategory = 'Activity' | 'Presentation' | 'Event' | 'Rep
 
 export const DOCUMENTATION_CATEGORY_OPTIONS: DocumentationCategory[] = ['Activity', 'Presentation', 'Event', 'Report'];
 
-export const DOCUMENTATION_CATEGORY_LABELS: Record<DocumentationCategory, string> = {
-  Activity: 'Kegiatan',
-  Presentation: 'Presentasi',
-  Event: 'Acara',
-  Report: 'Laporan',
-};
-
 export interface DocumentationAttachment {
   id: number;
   file_path: string;

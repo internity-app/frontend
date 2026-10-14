@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
@@ -11,6 +12,8 @@ import { useAttachGuardianStudentsMutation } from '@/hooks/School/Guardians/guar
 import { Loader2, Link2 } from 'lucide-vue-next';
 import { MAX_GUARDIANS_PER_STUDENT } from '@/types/School/Guardians/guardian';
 import type { StudentFilters } from '@/types/School/Students/student';
+
+const { t } = useI18n();
 
 const props = defineProps<{
   open: boolean;
@@ -68,20 +71,20 @@ const handleSubmit = () => {
   <Dialog :open="open" @update:open="emit('update:open', $event)">
     <DialogContent class="sm:max-w-xl">
       <DialogHeader>
-        <DialogTitle>Tautkan Siswa</DialogTitle>
+        <DialogTitle>{{ t('schoolPeople.guardians.attach.title') }}</DialogTitle>
         <DialogDescription>
-          Pilih satu atau lebih siswa untuk dihubungkan ke wali ini. Satu siswa dapat memiliki maksimal {{ MAX_GUARDIANS_PER_STUDENT }} wali.
+          {{ t('schoolPeople.guardians.attach.description', { max: MAX_GUARDIANS_PER_STUDENT }) }}
         </DialogDescription>
       </DialogHeader>
 
       <div class="space-y-3">
-        <Input v-model="filters.search" placeholder="Cari nama atau NIS siswa..." class="w-full" />
+        <Input v-model="filters.search" :placeholder="t('schoolPeople.guardians.attach.searchPlaceholder')" class="w-full" />
 
         <div class="border rounded-md divide-y max-h-80 overflow-y-auto">
           <div v-if="isLoading" class="flex justify-center p-6">
             <Loader2 class="w-5 h-5 animate-spin text-teal-600" />
           </div>
-          <p v-else-if="students.length === 0" class="p-6 text-center text-sm text-slate-500">Siswa tidak ditemukan.</p>
+          <p v-else-if="students.length === 0" class="p-6 text-center text-sm text-slate-500">{{ t('schoolPeople.guardians.attach.notFound') }}</p>
 
           <label
             v-for="student in students"
@@ -99,27 +102,27 @@ const handleSubmit = () => {
               <span class="font-semibold text-navy-internity">{{ student.full_name || '-' }}</span>
               <span class="text-xs text-slate-500">{{ student.student_number }}{{ student.class ? ` - ${student.class.name}` : '' }}</span>
             </div>
-            <Badge v-if="isLinked(student.id)" variant="secondary">Sudah terhubung</Badge>
+            <Badge v-if="isLinked(student.id)" variant="secondary">{{ t('schoolPeople.guardians.attach.alreadyLinked') }}</Badge>
           </label>
         </div>
 
         <div v-if="lastPage > 1" class="flex items-center justify-between text-sm text-slate-500">
           <Button type="button" variant="outline" size="sm" :disabled="(filters.page || 1) <= 1" @click="filters.page = (filters.page || 1) - 1">
-            Sebelumnya
+            {{ t('schoolPeople.guardians.attach.previous') }}
           </Button>
-          <span>Halaman {{ filters.page }} dari {{ lastPage }}</span>
+          <span>{{ t('schoolPeople.guardians.attach.page', { page: filters.page, total: lastPage }) }}</span>
           <Button type="button" variant="outline" size="sm" :disabled="(filters.page || 1) >= lastPage" @click="filters.page = (filters.page || 1) + 1">
-            Berikutnya
+            {{ t('schoolPeople.guardians.attach.next') }}
           </Button>
         </div>
       </div>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">Batal</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('schoolPeople.shared.cancel') }}</Button>
         <Button type="button" variant="navy" :disabled="selectedIds.length === 0 || isPending" @click="handleSubmit">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Link2 v-else class="w-4 h-4" />
-          Tautkan {{ selectedIds.length > 0 ? `(${selectedIds.length})` : '' }}
+          {{ selectedIds.length > 0 ? t('schoolPeople.guardians.attach.submitCount', { count: selectedIds.length }) : t('schoolPeople.guardians.attach.submit') }}
         </Button>
       </DialogFooter>
     </DialogContent>

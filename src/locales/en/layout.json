@@ -1,0 +1,85 @@
+{
+  "topbar": {
+    "search": "Search",
+    "chat": "Consultation Chat",
+    "chatEmpty": "No conversations yet.",
+    "chatOpenPage": "Open Consultation Chat Page",
+    "announcements": "Announcements",
+    "announcementsTitle": "Announcements & Vacancies",
+    "announcementsLoading": "Loading announcements...",
+    "announcementsEmpty": "No announcements yet",
+    "announcementHint": "Click to view the announcement details.",
+    "announcementsAll": "View All Announcements",
+    "announcementTypeVacancy": "Vacancy",
+    "announcementTypeAnnouncement": "Announcement",
+    "notifications": "Notifications",
+    "notificationsLoading": "Loading notifications...",
+    "notificationsEmpty": "No notifications yet",
+    "notificationsAll": "View All Notifications",
+    "unread": "{count} unread",
+    "allRead": "All caught up",
+    "markRead": "Mark as Read",
+    "profileSettings": "Profile Settings",
+    "defaultUser": "User",
+    "logout": "Log out"
+  },
+  "search": {
+    "title": "Search",
+    "description": "Search students, companies, classes, majors, announcements, or supervisors.",
+    "placeholder": "Type at least {min} characters...",
+    "hint": "Search results will appear here.",
+    "empty": "No matching results.",
+    "categories": {
+      "all": "All",
+      "students": "Students",
+      "companies": "Companies",
+      "classes": "Classes",
+      "majors": "Majors",
+      "announcements": "Announcements",
+      "supervisors": "Supervisors"
+    }
+  },
+  "jobs": {
+    "processing": "Processing...",
+    "done": "Completed",
+    "download": "Download",
+    "successCount": "{count} succeeded",
+    "failedCount": "{count} failed",
+    "partialFailure": "Some rows could not be imported.",
+    "viewDetail": "View details",
+    "failed": "Processing failed",
+    "titles": {
+      "feedbackResponsesExport": "Export Survey Responses",
+      "placementsExport": "Export Placements",
+      "documentationZip": "Download Documentation (ZIP)",
+      "assessmentReportExport": "Export Assessment Report",
+      "studentSummaryPdf": "Student Summary (PDF)",
+      "attendanceReportExport": "Export Attendance Recap",
+      "dailyReportExport": "Export Daily Journal Recap"
+    }
+  },
+  "announcementBanner": {
+    "types": {
+      "maintenance": "Maintenance",
+      "incident": "Incident",
+      "announcement": "Announcement"
+    },
+    "validUntil": "Valid until {date}",
+    "readMore": "Read more",
+    "checkAgain": "Check Again",
+    "logout": "Log out",
+    "blocking": "Blocking",
+    "close": "Close announcement"
+  },
+  "legalConsent": {
+    "title": "Legal Document Update",
+    "description": "We have updated our legal documents. You are required to read and accept them to continue using the application.",
+    "version": "Version: {version}",
+    "agree": "I Have Read and Agree"
+  },
+  "companyLocked": {
+    "title": "Page Locked",
+    "description": "Your account is not linked to any company, so company data cannot be displayed. Contact your school admin or company admin to link your account to a company.",
+    "back": "Back to Dashboard"
+  }
+}

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useJobStatusPolling } from '@/hooks/System/BackgroundJobs/job.queries';
 import { FileUp, FileDown, CheckCircle, XCircle, Loader2, X, Download, TriangleAlert } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
@@ -11,6 +12,7 @@ import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import type { ExportBatch, ImportBatch, TrackedJob } from '@/types/System/BackgroundJobs/job';
 
+const { t } = useI18n();
 const { jobStore } = useJobStatusPolling();
 
 const errorLogBatchId = ref<number | null>(null);
@@ -71,7 +73,7 @@ const handleDownload = async (id: number) => {
 
         <div v-if="job.status === 'processing'">
           <div class="mb-1 flex justify-between text-xs text-slate-500 md:text-sm">
-            <span class="flex items-center gap-1"><Loader2 class="w-3 h-3 animate-spin md:w-4 md:h-4" /> Sedang memproses...</span>
+            <span class="flex items-center gap-1"><Loader2 class="w-3 h-3 animate-spin md:w-4 md:h-4" /> {{ t('layout.jobs.processing') }}</span>
             <span>{{ job.progress }}%</span>
           </div>
           <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 md:h-2">
@@ -83,7 +85,7 @@ const handleDownload = async (id: number) => {
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 md:text-sm">
               <CheckCircle class="w-4 h-4 md:w-5 md:h-5" />
-              Selesai
+              {{ t('layout.jobs.done') }}
             </div>
             <Button
               v-if="job.type === 'export' && (job.details as { download_stream_url?: string })?.download_stream_url"
@@ -92,30 +94,30 @@ const handleDownload = async (id: number) => {
               class="border-emerald-200 text-xs text-emerald-700 hover:bg-emerald-50 md:text-sm"
               @click="handleDownload(job.id)"
             >
-              <Download class="w-3 h-3 mr-1 md:w-4 md:h-4" /> Unduh
+              <Download class="w-3 h-3 mr-1 md:w-4 md:h-4" /> {{ t('layout.jobs.download') }}
             </Button>
             <span v-else-if="job.type === 'import'" class="text-xs text-slate-500 md:text-sm">
-              {{ successCount(job) }} berhasil<template v-if="failedCount(job) > 0"> · {{ failedCount(job) }} gagal</template>
+              {{ t('layout.jobs.successCount', { count: successCount(job) }) }}<template v-if="failedCount(job) > 0"> · {{ t('layout.jobs.failedCount', { count: failedCount(job) }) }}</template>
             </span>
           </div>
 
           <div v-if="failedCount(job) > 0" class="flex items-start justify-between gap-2 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800 md:text-sm">
             <span class="flex items-start gap-1.5">
               <TriangleAlert class="mt-0.5 w-4 h-4 shrink-0" />
-              <span>{{ failureReason(job) ?? 'Sebagian baris tidak dapat diimpor.' }}</span>
+              <span>{{ failureReason(job) ?? t('layout.jobs.partialFailure') }}</span>
             </span>
-            <button type="button" class="shrink-0 font-semibold underline" @click="openErrorLog(job)">Lihat detail</button>
+            <button type="button" class="shrink-0 font-semibold underline" @click="openErrorLog(job)">{{ t('layout.jobs.viewDetail') }}</button>
           </div>
         </div>
 
         <div v-else-if="job.status === 'failed'" class="mt-2 space-y-2">
           <div class="flex items-center gap-1.5 text-xs font-semibold text-red-600 md:text-sm">
             <XCircle class="w-4 h-4 md:w-5 md:h-5" />
-            Gagal diproses
+            {{ t('layout.jobs.failed') }}
           </div>
           <div v-if="failureReason(job) || canShowErrorLog(job)" class="flex items-start justify-between gap-2 rounded-md bg-red-50 px-3 py-2 text-xs text-red-700 md:text-sm">
             <span class="wrap-break-word">{{ failureReason(job) }}</span>
-            <button v-if="canShowErrorLog(job)" type="button" class="shrink-0 font-semibold underline" @click="openErrorLog(job)">Lihat detail</button>
+            <button v-if="canShowErrorLog(job)" type="button" class="shrink-0 font-semibold underline" @click="openErrorLog(job)">{{ t('layout.jobs.viewDetail') }}</button>
           </div>
         </div>
       </div>

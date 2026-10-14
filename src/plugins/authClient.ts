@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { currentLocale } from '@/lib/locale';
 
 /**
  * Klien tanpa interceptor khusus endpoint refresh token, dipisahkan dari `plugins/axios.ts`
@@ -13,4 +14,9 @@ export const authClient = axios.create({
     'Accept-Language': 'id',
     'X-Client-Type': 'web',
   },
+});
+
+authClient.interceptors.request.use((config) => {
+  config.headers['Accept-Language'] = currentLocale.value;
+  return config;
 });

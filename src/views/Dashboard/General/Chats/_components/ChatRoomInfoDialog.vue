@@ -4,6 +4,7 @@ import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { useDebounce } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
 import {
   Bell,
   BellOff,
@@ -62,12 +63,15 @@ const emit = defineEmits<{
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MUTE_OPTIONS = [
-  { value: '1h', label: '1 jam' },
-  { value: '8h', label: '8 jam' },
-  { value: '1w', label: '1 minggu' },
-  { value: 'forever', label: 'Selamanya' },
-];
+
+const { t } = useI18n();
+
+const muteOptions = computed(() => [
+  { value: '1h', label: t('chats.roomInfo.mute.1h') },
+  { value: '8h', label: t('chats.roomInfo.mute.8h') },
+  { value: '1w', label: t('chats.roomInfo.mute.1w') },
+  { value: 'forever', label: t('chats.roomInfo.mute.forever') },
+]);
 
 const authStore = useAuthStore();
 const currentUserId = computed(() => authStore.user?.id ?? null);
@@ -94,13 +98,13 @@ const { mutate: transferOwnership } = useTransferGroupOwnershipMutation();
 const { mutate: leaveGroup, isPending: isLeaving } = useLeaveGroupMutation();
 const { mutate: disbandGroup } = useDisbandGroupMutation();
 
-const groupSchema = toTypedSchema(z.object({
-  name: z.string({ required_error: 'Nama grup wajib diisi' }).trim().min(1, 'Nama grup wajib diisi').max(150, 'Nama grup maksimal 150 karakter'),
+const groupSchema = computed(() => toTypedSchema(z.object({
+  name: z.string({ required_error: t('chats.roomInfo.groupNameRequired') }).trim().min(1, t('chats.roomInfo.groupNameRequired')).max(150, t('chats.roomInfo.groupNameMax')),
   avatar: z.custom<File | null>().nullable().optional().refine(
     (file) => !file || (AVATAR_TYPES.includes(file.type) && file.size <= MAX_AVATAR_BYTES),
-    'Foto grup harus berupa JPG, PNG, atau WEBP maksimal 2 MB'
+    t('chats.roomInfo.avatarInvalid')
   ),
-}));
+})));
 
 const groupForm = useForm({
   validationSchema: groupSchema,
@@ -148,7 +152,7 @@ const handleMute = (value: string) => {
 
 const handleClear = async () => {
   if (!props.roomId) return;
-  const confirmed = await confirmDialog({ title: 'Bersihkan Percakapan', message: 'Riwayat pesan hanya dihapus dari tampilan Anda.' });
+  const confirmed = await confirmDialog({ title: t('chats.roomInfo.clearTitle'), message: t('chats.roomInfo.clearMessage') });
   if (confirmed) clearChat(props.roomId);
 };
 
@@ -160,7 +164,7 @@ const canKick = (member: ChatRoomMember): boolean =>
 
 const handleKick = async (member: ChatRoomMember) => {
   if (!props.roomId) return;
-  const confirmed = await confirmDialog({ title: 'Keluarkan Anggota', message: `Keluarkan ${member.full_name} dari grup?` });
+  const confirmed = await confirmDialog({ title: t('chats.roomInfo.kickTitle'), message: t('chats.roomInfo.kickMessage', { name: member.full_name }) });
   if (confirmed) kickMember({ roomId: props.roomId, memberId: member.id });
 };
 
@@ -171,7 +175,7 @@ const handleRole = (member: ChatRoomMember) => {
 
 const handleTransfer = async (member: ChatRoomMember) => {
   if (!props.roomId) return;
-  const confirmed = await confirmDialog({ title: 'Pindahkan Kepemilikan', message: `Jadikan ${member.full_name} sebagai pembuat grup? Anda tidak lagi menjadi pembuat.` });
+  const confirmed = await confirmDialog({ title: t('chats.roomInfo.transferTitle'), message: t('chats.roomInfo.transferMessage', { name: member.full_name }) });
   if (confirmed) transferOwnership({ roomId: props.roomId, newOwnerId: member.id });
 };
 
@@ -209,7 +213,7 @@ const handleLeave = async () => {
   if (room.value.is_creator && !successorId.value && successorOptions.value.length > 0) {
     return;
   }
-  const confirmed = await confirmDialog({ title: 'Keluar dari Grup', message: 'Anda tidak akan menerima pesan baru dari grup ini.' });
+  const confirmed = await confirmDialog({ title: t('chats.roomInfo.leaveTitle'), message: t('chats.roomInfo.leaveMessage') });
   if (!confirmed) return;
   leaveGroup(
     { roomId: props.roomId, payload: { new_creator_id: room.value.is_creator && successorId.value ? Number(successorId.value) : null } },
@@ -224,7 +228,7 @@ const handleLeave = async () => {
 
 const handleDisband = async () => {
   if (!props.roomId) return;
-  const confirmed = await confirmDialog({ title: 'Bubarkan Grup', message: 'Grup dan seluruh percakapannya akan dibubarkan untuk semua anggota.' });
+  const confirmed = await confirmDialog({ title: t('chats.roomInfo.disbandTitle'), message: t('chats.roomInfo.disbandMessage') });
   if (!confirmed) return;
   disbandGroup(props.roomId, {
     onSuccess: () => {
@@ -249,8 +253,8 @@ watch(
   <Dialog :open="open" @update:open="emit('update:open', $event)">
     <DialogContent class="sm:max-w-xl">
       <DialogHeader>
-        <DialogTitle>Info Percakapan</DialogTitle>
-        <DialogDescription>{{ isGroup ? 'Kelola grup, anggota, dan media.' : 'Pengaturan dan media percakapan.' }}</DialogDescription>
+        <DialogTitle>{{ t('chats.roomInfo.title') }}</DialogTitle>
+        <DialogDescription>{{ isGroup ? t('chats.roomInfo.descriptionGroup') : t('chats.roomInfo.descriptionPrivate') }}</DialogDescription>
       </DialogHeader>
 
       <div v-if="!room" class="flex justify-center py-10">
@@ -263,8 +267,8 @@ watch(
           <div class="min-w-0">
             <p class="truncate text-base font-bold text-navy-internity">{{ room.name }}</p>
             <p class="text-xs text-slate-500">
-              {{ isGroup ? `Grup · ${room.members_count} anggota` : 'Percakapan pribadi' }}
-              <template v-if="isGroup && room.creator_name"> · dibuat oleh {{ room.creator_name }}</template>
+              {{ isGroup ? t('chats.roomInfo.groupSummary', { count: room.members_count }) : t('chats.roomInfo.privateChat') }}
+              <template v-if="isGroup && room.creator_name"> · {{ t('chats.roomInfo.createdBy', { name: room.creator_name }) }}</template>
             </p>
           </div>
         </div>
@@ -273,36 +277,36 @@ watch(
           <Button type="button" variant="outline" size="sm" @click="handlePin">
             <PinOff v-if="room.is_pinned" class="w-4 h-4" />
             <Pin v-else class="w-4 h-4" />
-            {{ room.is_pinned ? 'Lepas Sematan' : 'Sematkan' }}
+            {{ room.is_pinned ? t('chats.roomInfo.unpin') : t('chats.roomInfo.pin') }}
           </Button>
           <Button v-if="room.is_muted" type="button" variant="outline" size="sm" @click="handleMute('off')">
-            <Bell class="w-4 h-4" /> Aktifkan Notifikasi
+            <Bell class="w-4 h-4" /> {{ t('chats.roomInfo.unmute') }}
           </Button>
           <Select v-else @update:model-value="handleMute(String($event))">
             <SelectTrigger class="w-44">
               <BellOff class="w-4 h-4" />
-              <SelectValue placeholder="Bisukan notifikasi" />
+              <SelectValue :placeholder="t('chats.roomInfo.mutePlaceholder')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem v-for="option in MUTE_OPTIONS" :key="option.value" :value="option.value">{{ option.label }}</SelectItem>
+              <SelectItem v-for="option in muteOptions" :key="option.value" :value="option.value">{{ option.label }}</SelectItem>
             </SelectContent>
           </Select>
           <Button type="button" variant="outline" size="sm" @click="handleClear">
-            <Eraser class="w-4 h-4" /> Bersihkan Riwayat
+            <Eraser class="w-4 h-4" /> {{ t('chats.roomInfo.clearHistory') }}
           </Button>
         </div>
 
         <form v-if="isGroup && permissions?.can_edit_group" class="space-y-3 rounded-lg border border-slate-200 p-3" @submit="handleUpdateGroup">
-          <p class="text-sm font-semibold text-navy-internity">Info Grup</p>
+          <p class="text-sm font-semibold text-navy-internity">{{ t('chats.roomInfo.groupInfo') }}</p>
           <div class="flex items-start gap-3">
             <label class="relative flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-dashed border-slate-300 bg-slate-50 text-slate-400 hover:border-teal-internity">
-              <img v-if="avatarPreview || room.avatar" :src="avatarPreview ?? resolveStorageUrl(room.avatar)" alt="Foto grup" class="h-full w-full object-cover" />
+              <img v-if="avatarPreview || room.avatar" :src="avatarPreview ?? resolveStorageUrl(room.avatar)" :alt="t('chats.roomInfo.groupPhotoAlt')" class="h-full w-full object-cover" />
               <ImagePlus v-else class="w-5 h-5" />
               <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="handleAvatarChange" />
             </label>
             <FormField v-slot="{ componentField }" name="name">
               <FormItem class="flex-1 space-y-1">
-                <FormLabel>Nama Grup</FormLabel>
+                <FormLabel>{{ t('chats.roomInfo.groupNameLabel') }}</FormLabel>
                 <FormControl>
                   <Input v-bind="componentField" />
                 </FormControl>
@@ -315,16 +319,16 @@ watch(
             <Button type="submit" variant="navy" size="sm" :disabled="isUpdatingGroup">
               <Loader2 v-if="isUpdatingGroup" class="w-4 h-4 animate-spin" />
               <Save v-else class="w-4 h-4" />
-              Simpan
+              {{ t('chats.roomInfo.save') }}
             </Button>
           </div>
         </form>
 
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <p class="text-sm font-semibold text-navy-internity">Anggota ({{ room.members_count }})</p>
+            <p class="text-sm font-semibold text-navy-internity">{{ t('chats.roomInfo.members', { count: room.members_count }) }}</p>
             <Button v-if="isGroup && permissions?.can_add_members && !isAddOpen" type="button" variant="outline" size="sm" @click="isAddOpen = true">
-              <Plus class="w-4 h-4" /> Tambah
+              <Plus class="w-4 h-4" /> {{ t('chats.roomInfo.add') }}
             </Button>
           </div>
 
@@ -332,13 +336,13 @@ watch(
             <div class="flex items-center gap-2">
               <div class="relative flex-1">
                 <Search class="absolute left-3 top-1/2 w-4 h-4 -translate-y-1/2 text-slate-400" />
-                <Input v-model="addSearch" placeholder="Cari kontak..." class="pl-9" />
+                <Input v-model="addSearch" :placeholder="t('chats.roomInfo.searchContacts')" class="pl-9" />
               </div>
               <button type="button" class="rounded-full p-2 text-slate-400 hover:bg-slate-100" @click="closeAdd"><X class="w-4 h-4" /></button>
             </div>
             <div class="max-h-40 space-y-1 overflow-y-auto">
-              <p v-if="isFetchingContacts && addCandidates.length === 0" class="py-3 text-center text-xs text-slate-500">Memuat...</p>
-              <p v-else-if="addCandidates.length === 0" class="py-3 text-center text-xs text-slate-500">Tidak ada kontak yang bisa ditambahkan.</p>
+              <p v-if="isFetchingContacts && addCandidates.length === 0" class="py-3 text-center text-xs text-slate-500">{{ t('chats.roomInfo.loading') }}</p>
+              <p v-else-if="addCandidates.length === 0" class="py-3 text-center text-xs text-slate-500">{{ t('chats.roomInfo.noCandidates') }}</p>
               <button
                 v-for="contact in addCandidates"
                 :key="contact.id"
@@ -355,7 +359,7 @@ watch(
             </div>
             <Button type="button" variant="navy" size="sm" class="w-full" :disabled="selectedNewMembers.length === 0 || isAddingMembers" @click="handleAddMembers">
               <Loader2 v-if="isAddingMembers" class="w-4 h-4 animate-spin" />
-              Tambahkan {{ selectedNewMembers.length || '' }} Anggota
+              {{ selectedNewMembers.length ? t('chats.roomInfo.addMembers', { count: selectedNewMembers.length }) : t('chats.roomInfo.addMembersNoCount') }}
             </Button>
           </div>
 
@@ -364,19 +368,19 @@ watch(
             <div class="min-w-0 flex-1">
               <p class="flex items-center gap-1.5 truncate text-sm font-medium text-navy-internity">
                 {{ member.full_name }}
-                <span v-if="member.id === currentUserId" class="text-xs font-normal text-slate-400">(Anda)</span>
+                <span v-if="member.id === currentUserId" class="text-xs font-normal text-slate-400">{{ t('chats.roomInfo.you') }}</span>
                 <Crown v-if="member.id === room.created_by" class="w-3.5 h-3.5 text-amber-500" />
                 <Shield v-else-if="member.is_admin" class="w-3.5 h-3.5 text-teal-internity" />
               </p>
               <p class="truncate text-xs text-slate-500">
-                {{ getRoleTypeLabel(member.role_type) }} · {{ member.is_online ? 'Online' : formatChatLastSeen(member.last_seen) }}
+                {{ getRoleTypeLabel(member.role_type) }} · {{ member.is_online ? t('chats.window.online') : formatChatLastSeen(member.last_seen) }}
               </p>
             </div>
             <div v-if="isGroup" class="flex shrink-0 gap-1">
               <button
                 v-if="permissions?.can_change_roles && canManageMember(member)"
                 type="button"
-                :title="member.is_admin ? 'Cabut admin' : 'Jadikan admin'"
+                :title="member.is_admin ? t('chats.roomInfo.revokeAdmin') : t('chats.roomInfo.makeAdmin')"
                 class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-teal-internity"
                 @click="handleRole(member)"
               >
@@ -386,7 +390,7 @@ watch(
               <button
                 v-if="permissions?.can_transfer_ownership && member.id !== currentUserId"
                 type="button"
-                title="Jadikan pembuat grup"
+                :title="t('chats.roomInfo.makeOwner')"
                 class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-amber-500"
                 @click="handleTransfer(member)"
               >
@@ -395,7 +399,7 @@ watch(
               <button
                 v-if="canKick(member)"
                 type="button"
-                title="Keluarkan"
+                :title="t('chats.roomInfo.kick')"
                 class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-red-500"
                 @click="handleKick(member)"
               >
@@ -406,7 +410,7 @@ watch(
         </div>
 
         <div class="space-y-2">
-          <p class="text-sm font-semibold text-navy-internity">Media</p>
+          <p class="text-sm font-semibold text-navy-internity">{{ t('chats.roomInfo.media') }}</p>
           <div class="flex flex-wrap gap-1.5">
             <button
               v-for="option in CHAT_MEDIA_TYPE_OPTIONS"
@@ -418,11 +422,11 @@ watch(
               ]"
               @click="mediaType = option.value"
             >
-              {{ option.label }}
+              {{ t(`chats.roomInfo.mediaTypes.${option.value}`) }}
             </button>
           </div>
           <div v-if="isLoadingMedia" class="flex justify-center py-4"><Loader2 class="w-5 h-5 animate-spin text-teal-internity" /></div>
-          <p v-else-if="mediaItems.length === 0" class="py-4 text-center text-xs text-slate-500">Belum ada media.</p>
+          <p v-else-if="mediaItems.length === 0" class="py-4 text-center text-xs text-slate-500">{{ t('chats.roomInfo.noMedia') }}</p>
           <div v-else class="grid grid-cols-3 gap-2">
             <a
               v-for="item in mediaItems"
@@ -432,7 +436,7 @@ watch(
               rel="noopener noreferrer"
               class="flex aspect-square items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 text-slate-400 hover:border-teal-internity"
             >
-              <img v-if="item.message_type === 'image'" :src="resolveStorageUrl(item.attachment?.file_path)" :alt="item.attachment?.file_name ?? 'Gambar'" class="h-full w-full object-cover" />
+              <img v-if="item.message_type === 'image'" :src="resolveStorageUrl(item.attachment?.file_path)" :alt="item.attachment?.file_name ?? t('chats.roomInfo.imageAlt')" class="h-full w-full object-cover" />
               <span v-else class="flex flex-col items-center gap-1 px-1 text-center">
                 <FileText class="w-6 h-6" />
                 <span class="line-clamp-2 text-xs">{{ item.attachment?.file_name }}</span>
@@ -444,9 +448,9 @@ watch(
         <div v-if="isGroup" class="space-y-2 border-t border-slate-200 pt-3">
           <div v-if="permissions?.can_leave" class="space-y-2">
             <div v-if="room.is_creator && successorOptions.length > 0" class="space-y-1">
-              <p class="text-xs text-slate-500">Pilih pembuat grup pengganti sebelum keluar:</p>
+              <p class="text-xs text-slate-500">{{ t('chats.roomInfo.successorHint') }}</p>
               <Select v-model="successorId">
-                <SelectTrigger class="w-full"><SelectValue placeholder="Pilih anggota" /></SelectTrigger>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t('chats.roomInfo.successorPlaceholder')" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem v-for="member in successorOptions" :key="member.id" :value="String(member.id)">{{ member.full_name }}</SelectItem>
                 </SelectContent>
@@ -461,11 +465,11 @@ watch(
             >
               <Loader2 v-if="isLeaving" class="w-4 h-4 animate-spin" />
               <DoorOpen v-else class="w-4 h-4" />
-              Keluar dari Grup
+              {{ t('chats.roomInfo.leaveGroup') }}
             </Button>
           </div>
           <Button v-if="permissions?.can_disband" type="button" variant="destructive" class="w-full" @click="handleDisband">
-            <Trash2 class="w-4 h-4" /> Bubarkan Grup
+            <Trash2 class="w-4 h-4" /> {{ t('chats.roomInfo.disbandGroup') }}
           </Button>
         </div>
       </template>

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { h, ref, computed, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
+import { formatDateLong } from '@/lib/date';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
 import { confirmDialog } from '@/lib/confirm';
@@ -18,14 +20,14 @@ import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placem
 import VerifyDailyReportDialog from './_components/VerifyDailyReportDialog.vue';
 import {
   getDailyReportStatusVariant,
-  formatReportDate,
   formatReportTime,
 } from '@/views/Dashboard/School/Reports/DailyReports/_components/dailyReportHelpers';
 import { BookOpen, Plus, Eye, Edit, Trash2, ShieldCheck, Paperclip } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
-import { DAILY_REPORT_STATUS_OPTIONS, DAILY_REPORT_STATUS_LABELS } from '@/types/Student/DailyReports/dailyReport';
+import { DAILY_REPORT_STATUS_OPTIONS } from '@/types/Student/DailyReports/dailyReport';
 import type { DailyReport, DailyReportFilters, DailyReportStatus } from '@/types/Student/DailyReports/dailyReport';
 
+const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
@@ -46,7 +48,7 @@ const startDate = ref('');
 const endDate = ref('');
 
 const isDateRangeValid = computed(() => !startDate.value || !endDate.value || endDate.value >= startDate.value);
-const dateRangeError = computed(() => (isDateRangeValid.value ? '' : 'Tanggal akhir tidak boleh lebih awal dari tanggal mulai'));
+const dateRangeError = computed(() => (isDateRangeValid.value ? '' : t('studentJournal.dailyReports.index.dateRangeError')));
 
 const queryFilters = computed<DailyReportFilters>(() => {
   const f: DailyReportFilters = { page: pageIndex.value, per_page: perPage.value };
@@ -112,8 +114,8 @@ const openVerify = (report: DailyReport) => {
 
 const handleDelete = async (report: DailyReport) => {
   const confirmed = await confirmDialog({
-    title: 'Hapus Jurnal',
-    message: `Hapus jurnal tanggal ${formatReportDate(report.report_date)}? Lampiran ikut terhapus dan tindakan ini tidak dapat dibatalkan.`
+    title: t('studentJournal.dailyReports.index.deleteTitle'),
+    message: t('studentJournal.dailyReports.index.deleteMessage', { date: formatDateLong(report.report_date) })
   });
   if (confirmed) deleteReport(report.id);
 };
@@ -127,20 +129,20 @@ const canModify = (report: DailyReport) =>
 const columns = computed<ColumnDef<DailyReport>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('studentJournal.dailyReports.index.columns.no')),
     cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
   },
   {
     id: 'report_date',
-    header: 'Tanggal',
+    header: t('studentJournal.dailyReports.index.columns.date'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'text-sm font-semibold text-navy-internity whitespace-nowrap' }, formatReportDate(row.original.report_date)),
+      h('span', { class: 'text-sm font-semibold text-navy-internity whitespace-nowrap' }, formatDateLong(row.original.report_date)),
       h('span', { class: 'text-xs text-slate-500' }, `${formatReportTime(row.original.start_time)} - ${formatReportTime(row.original.end_time)}`),
     ]),
   },
   ...(isStudent.value ? [] : [{
     id: 'student',
-    header: 'Siswa',
+    header: t('studentJournal.dailyReports.index.columns.student'),
     cell: ({ row }: { row: { original: DailyReport } }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.student_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.class_name || row.original.nis || '-'),
@@ -148,40 +150,40 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
   } satisfies ColumnDef<DailyReport>]),
   {
     id: 'work_description',
-    header: 'Uraian',
+    header: t('studentJournal.dailyReports.index.columns.description'),
     cell: ({ row }) => h('p', { class: 'text-sm text-slate-600 line-clamp-2 max-w-sm' }, row.original.work_description || '-'),
   },
   {
     id: 'attachments',
-    header: 'Lampiran',
+    header: t('studentJournal.dailyReports.index.columns.attachments'),
     cell: ({ row }) => row.original.attachments.length
       ? h('span', { class: 'flex items-center gap-1 text-sm text-slate-600' }, [h(Paperclip, { class: 'w-3.5 h-3.5' }), String(row.original.attachments.length)])
       : h('span', { class: 'text-sm text-slate-400' }, '-'),
   },
   {
     id: 'report_status',
-    header: 'Status',
+    header: t('studentJournal.dailyReports.index.columns.status'),
     cell: ({ row }) => h(
       Badge,
       { variant: getDailyReportStatusVariant(row.original.report_status) },
-      () => (row.original.report_status ? DAILY_REPORT_STATUS_LABELS[row.original.report_status] : '-')
+      () => (row.original.report_status ? t(`studentJournal.dailyReports.status.${row.original.report_status}`) : '-')
     ),
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('studentJournal.dailyReports.index.columns.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      h(Button, { variant: 'outline', size: 'icon', title: 'Lihat Detail', onClick: () => openDetail(row.original) },
+      h(Button, { variant: 'outline', size: 'icon', title: t('studentJournal.dailyReports.index.actions.detail'), onClick: () => openDetail(row.original) },
         () => h(Eye, { class: 'w-4 h-4 text-teal-600' })),
       canVerify.value && row.original.report_status !== 'Draft' && h(Button, {
-        variant: 'outline', size: 'icon', title: 'Verifikasi', onClick: () => openVerify(row.original)
+        variant: 'outline', size: 'icon', title: t('studentJournal.dailyReports.index.actions.verify'), onClick: () => openVerify(row.original)
       }, () => h(ShieldCheck, { class: 'w-4 h-4 text-navy-internity' })),
       canUpdate.value && canModify(row.original) && h(Button, {
-        variant: 'outline', size: 'icon', title: 'Edit',
+        variant: 'outline', size: 'icon', title: t('studentJournal.dailyReports.index.actions.edit'),
         onClick: () => router.push({ name: 'student.daily-reports.edit', params: { id: row.original.id } })
       }, () => h(Edit, { class: 'w-4 h-4' })),
       canDelete.value && canModify(row.original) && h(Button, {
-        variant: 'destructive', size: 'icon', title: 'Hapus', disabled: isDeleting.value,
+        variant: 'destructive', size: 'icon', title: t('studentJournal.dailyReports.index.actions.delete'), disabled: isDeleting.value,
         onClick: () => handleDelete(row.original)
       }, () => h(Trash2, { class: 'w-4 h-4' })),
     ]),
@@ -192,13 +194,13 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Jurnal Harian"
-      :subtitle="isStudent ? 'Catat kegiatan PKL harian Anda dan pantau status verifikasinya.' : 'Pantau dan verifikasi jurnal harian siswa PKL.'"
+      :title="t('studentJournal.dailyReports.index.title')"
+      :subtitle="isStudent ? t('studentJournal.dailyReports.index.subtitleStudent') : t('studentJournal.dailyReports.index.subtitleStaff')"
       :icon="BookOpen"
     >
       <template #action>
         <Button v-if="canCreate && isStudent" variant="navy" @click="router.push({ name: 'student.daily-reports.create' })">
-          <Plus class="w-4 h-4" /> Tulis Jurnal
+          <Plus class="w-4 h-4" /> {{ t('studentJournal.dailyReports.index.write') }}
         </Button>
       </template>
     </PageHeader>
@@ -214,25 +216,25 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
       />
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-        <Input v-model="search" :placeholder="isStudent ? 'Cari uraian, kendala, atau solusi...' : 'Cari nama siswa, NIS, atau uraian...'" class="w-full" />
+        <Input v-model="search" :placeholder="isStudent ? t('studentJournal.dailyReports.index.searchStudent') : t('studentJournal.dailyReports.index.searchStaff')" class="w-full" />
 
         <Select
           :model-value="status ?? 'all'"
           @update:model-value="(v) => { status = v === 'all' ? undefined : (v as DailyReportStatus); resetPage(); }"
         >
-          <SelectTrigger class="w-full"><SelectValue placeholder="Status" /></SelectTrigger>
+          <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentJournal.dailyReports.index.statusPlaceholder')" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Semua Status</SelectItem>
-            <SelectItem v-for="st in DAILY_REPORT_STATUS_OPTIONS" :key="st" :value="st">{{ DAILY_REPORT_STATUS_LABELS[st] }}</SelectItem>
+            <SelectItem value="all">{{ t('studentJournal.dailyReports.index.allStatuses') }}</SelectItem>
+            <SelectItem v-for="st in DAILY_REPORT_STATUS_OPTIONS" :key="st" :value="st">{{ t(`studentJournal.dailyReports.status.${st}`) }}</SelectItem>
           </SelectContent>
         </Select>
 
         <div class="w-full">
-          <label class="text-xs font-medium text-slate-600" for="daily-report-start-date">Tanggal Mulai</label>
+          <label class="text-xs font-medium text-slate-600" for="daily-report-start-date">{{ t('studentJournal.dailyReports.index.startDate') }}</label>
           <Input id="daily-report-start-date" v-model="startDate" type="date" class="w-full" @update:model-value="resetPage" />
         </div>
         <div class="w-full">
-          <label class="text-xs font-medium text-slate-600" for="daily-report-end-date">Tanggal Akhir</label>
+          <label class="text-xs font-medium text-slate-600" for="daily-report-end-date">{{ t('studentJournal.dailyReports.index.endDate') }}</label>
           <Input id="daily-report-end-date" v-model="endDate" type="date" :min="startDate || undefined" class="w-full" @update:model-value="resetPage" />
           <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
         </div>

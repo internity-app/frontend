@@ -3,6 +3,7 @@ import { confirmDialog } from '@/lib/confirm';
 import { getRoleTypeVariant } from '@/lib/role';
 import { resolveStorageUrl } from '@/lib/chat';
 import { ref, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { useUploadSignatureMutation, useDeleteSignatureMutation } from '@/hooks/Authentication/settings.mutations';
 import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
@@ -15,6 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import SignaturePad from '@/components/ui/SignaturePad.vue';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const avatarUrl = computed(() => resolveStorageUrl(authStore.user?.avatar));
 const mustChangePassword = computed(() => !!authStore.user?.must_change_password);
@@ -39,7 +41,7 @@ const handleUploadSignatureFile = async () => {
 };
 
 const handleDeleteSignature = async () => {
-  if (await confirmDialog({ title: 'Konfirmasi', message: 'Apakah Anda yakin ingin menghapus tanda tangan master Anda?' })) {
+  if (await confirmDialog({ title: t('settings.signature.confirmTitle'), message: t('settings.signature.confirmDelete') })) {
     try {
       await deleteSignature();
     } catch (e) {
@@ -60,15 +62,15 @@ const roleName = computed(() => {
     const r = roles[0];
     return typeof r === 'string' ? r : r.name;
   }
-  return 'Peran Pengguna';
+  return t('settings.defaultRole');
 });
 </script>
 
 <template>
   <div class="space-y-6 animate-in fade-in duration-200">
     <PageHeader
-      title="Pengaturan Profil"
-      subtitle="Kelola data profil personal, kontak telepon, serta master tanda tangan digital Anda."
+      :title="t('settings.title')"
+      :subtitle="t('settings.subtitle')"
       :icon="Settings"
     />
 
@@ -79,7 +81,7 @@ const roleName = computed(() => {
           
           <div class="relative -mt-12 mb-4">
             <div class="h-24 w-24 rounded-full border-4 border-white bg-slate-50 flex items-center justify-center overflow-hidden shadow-md">
-              <img v-if="avatarUrl" :src="avatarUrl" alt="Foto profil" class="h-full w-full object-cover" />
+              <img v-if="avatarUrl" :src="avatarUrl" :alt="t('settings.profilePhotoAlt')" class="h-full w-full object-cover" />
               <span v-else class="text-3xl font-bold text-slate-400">
                 {{ authStore.user?.full_name?.charAt(0)?.toUpperCase() || 'U' }}
               </span>
@@ -88,7 +90,7 @@ const roleName = computed(() => {
 
           <div class="space-y-1.5 text-center px-6 pb-5 w-full">
             <h2 class="text-lg font-bold text-navy-internity tracking-tight line-clamp-1">
-              {{ authStore.user?.full_name || 'Nama Pengguna' }}
+              {{ authStore.user?.full_name || t('settings.defaultName') }}
             </h2>
             <div class="flex items-center justify-center gap-1.5" v-if="authStore.user?.username">
               <Badge variant="secondary">@{{ authStore.user?.username }}</Badge>
@@ -99,7 +101,7 @@ const roleName = computed(() => {
             <div class="flex justify-between items-center">
               <span class="text-slate-500 font-semibold flex items-center gap-1.5">
                 <UserCheck :size="14" class="text-slate-500" />
-                Role:
+                {{ t('settings.summary.role') }}
               </span>
               <Badge :variant="getRoleTypeVariant(authStore.user?.role_type)" class="px-2.5 py-1 uppercase tracking-wide">
                 {{ roleName }}
@@ -108,7 +110,7 @@ const roleName = computed(() => {
             <div class="flex justify-between items-center">
               <span class="text-slate-500 font-semibold flex items-center gap-1.5">
                 <Mail :size="14" class="text-slate-500" />
-                Email:
+                {{ t('settings.summary.email') }}
               </span>
               <span class="font-mono text-navy-internity truncate max-w-40" :title="authStore.user?.email">
                 {{ authStore.user?.email }}
@@ -117,7 +119,7 @@ const roleName = computed(() => {
             <div class="flex justify-between items-center" v-if="authStore.user?.phone_number">
               <span class="text-slate-500 font-semibold flex items-center gap-1.5">
                 <Phone :size="14" class="text-slate-500" />
-                No. Telepon:
+                {{ t('settings.summary.phone') }}
               </span>
               <span class="font-mono text-navy-internity">{{ authStore.user?.phone_number }}</span>
             </div>
@@ -126,7 +128,7 @@ const roleName = computed(() => {
           <div class="p-4 bg-slate-50 border-t border-slate-200 w-full text-xs text-slate-500 flex items-start gap-2">
             <Shield :size="16" class="text-slate-500 shrink-0 mt-0.5" />
             <p class="leading-relaxed">
-              Keamanan akun diatur standar industri. Hubungi admin sekolah jika memerlukan penyesuaian email.
+              {{ t('settings.summary.securityNote') }}
             </p>
           </div>
         </div>
@@ -138,19 +140,19 @@ const roleName = computed(() => {
             @click="activeTab = 'profile'"
             :class="['px-4 py-2 text-sm font-bold border-b-2 transition-colors', activeTab === 'profile' ? 'border-teal-internity text-teal-internity' : 'border-transparent text-slate-500 hover:text-slate-700']"
           >
-            Profil
+            {{ t('settings.tabs.profile') }}
           </button>
           <button 
             @click="activeTab = 'password'"
             :class="['px-4 py-2 text-sm font-bold border-b-2 transition-colors', activeTab === 'password' ? 'border-teal-internity text-teal-internity' : 'border-transparent text-slate-500 hover:text-slate-700']"
           >
-            Kata Sandi
+            {{ t('settings.tabs.password') }}
           </button>
           <button 
             @click="activeTab = 'signature'"
             :class="['px-4 py-2 text-sm font-bold border-b-2 transition-colors', activeTab === 'signature' ? 'border-teal-internity text-teal-internity' : 'border-transparent text-slate-500 hover:text-slate-700']"
           >
-            Tanda Tangan
+            {{ t('settings.tabs.signature') }}
           </button>
         </div>
 
@@ -159,7 +161,7 @@ const roleName = computed(() => {
             <div class="border-b border-slate-200 pb-3 flex items-center gap-2">
               <Settings :size="18" class="text-navy-internity" />
               <h3 class="text-sm font-bold text-navy-internity uppercase tracking-wider">
-                Pengaturan Akun & Kontak
+                {{ t('settings.profile.sectionTitle') }}
               </h3>
             </div>
             
@@ -171,16 +173,16 @@ const roleName = computed(() => {
               <Lock :size="18" class="text-navy-internity" />
               <div>
                 <h3 class="text-sm font-bold text-navy-internity uppercase tracking-wider">
-                  Ganti Kata Sandi
+                  {{ t('settings.password.sectionTitle') }}
                 </h3>
                 <p class="text-xs text-slate-500 mt-0.5">
-                  Perbarui kata sandi Anda secara berkala demi keamanan akun. Setelah berhasil, Anda akan diminta masuk kembali.
+                  {{ t('settings.password.sectionDescription') }}
                 </p>
               </div>
             </div>
 
             <div v-if="mustChangePassword" class="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-              Akun Anda masih memakai kata sandi awal. Ganti kata sandi terlebih dahulu sebelum menggunakan fitur lain.
+              {{ t('settings.password.mustChange') }}
             </div>
 
             <PasswordForm />
@@ -190,7 +192,7 @@ const roleName = computed(() => {
             <div class="border-b border-slate-200 pb-3 flex items-center gap-2">
               <PenTool :size="18" class="text-navy-internity" />
               <h3 class="text-sm font-bold text-navy-internity uppercase tracking-wider">
-                Tanda Tangan Digital
+                {{ t('settings.signature.sectionTitle') }}
               </h3>
             </div>
 
@@ -200,22 +202,22 @@ const roleName = computed(() => {
             
             <div v-else-if="signatureUrl" class="space-y-4">
               <p class="text-sm text-slate-500">
-                Tanda tangan Anda telah didaftarkan di sistem. Tanda tangan ini akan ditempelkan pada dokumen persetujuan secara otomatis.
+                {{ t('settings.signature.registered') }}
               </p>
               <div class="flex flex-col items-center justify-center p-6 border border-slate-200 rounded-lg bg-slate-50 space-y-3">
-                <img :src="getStorageUrl(signatureUrl)" alt="Signature" class="max-w-75 h-auto border border-slate-200 rounded-lg bg-white p-2" />
+                <img :src="getStorageUrl(signatureUrl)" :alt="t('settings.signature.alt')" class="max-w-75 h-auto border border-slate-200 rounded-lg bg-white p-2" />
               </div>
               <div class="flex justify-end pt-3 border-t border-slate-200">
                 <Button type="button" variant="destructive" @click="handleDeleteSignature" :disabled="isDeletingSignature" class="flex items-center gap-1.5 cursor-pointer">
                   <Trash2 :size="14" />
-                  Hapus Tanda Tangan
+                  {{ t('settings.signature.delete') }}
                 </Button>
               </div>
             </div>
 
             <div v-else class="space-y-4">
               <p class="text-sm text-slate-500">
-                Gambarkan tanda tangan Anda di kotak berikut.
+                {{ t('settings.signature.drawHint') }}
               </p>
               <div class="flex justify-center">
                 <SignaturePad @save="blob => signatureBlob = blob" />
@@ -223,7 +225,7 @@ const roleName = computed(() => {
               <div v-if="signatureBlob" class="mt-4 flex flex-col items-center gap-3">
                 <Button variant="default" @click="handleUploadSignatureFile" :disabled="isUploadingSignature" class="cursor-pointer shadow-sm bg-teal-600 hover:bg-teal-700">
                   <Save :size="14" />
-                  Simpan Tanda Tangan
+                  {{ t('settings.signature.save') }}
                 </Button>
               </div>
             </div>

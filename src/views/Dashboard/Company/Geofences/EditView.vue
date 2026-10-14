@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import GeofenceForm from './_components/GeofenceForm.vue';
 import type { GeofenceFormPayload } from '@/types/Company/Geofences/geofence';
@@ -10,6 +11,7 @@ import { MapPinned, Loader2 } from 'lucide-vue-next';
 
 const route = useRoute();
 const router = useRouter();
+const { t } = useI18n();
 const geofenceId = computed(() => Number(route.params.id));
 
 const { data: detailData, isLoading } = useGeofenceDetailQuery(geofenceId);
@@ -27,8 +29,8 @@ const handleSubmit = (payload: GeofenceFormPayload) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Edit Geofence"
-      subtitle="Perbarui lokasi dan radius area absensi."
+      :title="t('companyOps.geofences.edit.title')"
+      :subtitle="t('companyOps.geofences.edit.subtitle')"
       backUrl="/dashboard/company/geofences"
       :icon="MapPinned"
     />

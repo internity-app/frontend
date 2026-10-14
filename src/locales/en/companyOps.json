@@ -1,0 +1,305 @@
+{
+  "shared": {
+    "no": "No.",
+    "actions": "Actions",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "edit": "Edit",
+    "saveData": "Save Data",
+    "branch": "Branch",
+    "allBranches": "All Branches",
+    "company": "Company",
+    "allCompanies": "All Companies",
+    "selectBranch": "Select Branch",
+    "locationRadius": "Location & Radius",
+    "daysCount": "{count} day(s)"
+  },
+  "allocations": {
+    "index": {
+      "title": "Supervisor Allocation",
+      "subtitle": "Assign company supervisors, branches, and work schedules to internship students.",
+      "searchPlaceholder": "Search student name, student ID, company, or branch...",
+      "statusPlaceholder": "Status",
+      "allStatuses": "All Statuses",
+      "notAllocated": "Not Allocated",
+      "change": "Change",
+      "allocate": "Allocate"
+    },
+    "columns": {
+      "student": "Student",
+      "placement": "Placement",
+      "period": "Period",
+      "duration": "Internship Period",
+      "companySupervisor": "Company Supervisor",
+      "schoolSupervisor": "School Supervisor"
+    },
+    "status": {
+      "Draft": "Draft",
+      "Pending": "Pending",
+      "Active": "Active",
+      "Completed": "Completed",
+      "Cancelled": "Cancelled",
+      "Dropped": "Withdrawn"
+    },
+    "update": {
+      "title": "Supervisor Allocation",
+      "subtitle": "Assign the company supervisor, branch, and work schedule for the student."
+    },
+    "form": {
+      "studentInfo": "Student Information",
+      "student": "Student",
+      "class": "Class",
+      "company": "Company",
+      "period": "Period",
+      "internshipTime": "Internship Period",
+      "dateRange": "{start} to {end}",
+      "currentStatus": "Current Status",
+      "allocation": "Allocation",
+      "branch": "Branch",
+      "branchPlaceholder": "Select Branch",
+      "companySupervisor": "Company Supervisor",
+      "supervisorPlaceholder": "Select Supervisor",
+      "workSchedule": "Work Schedule",
+      "schedulePlaceholder": "Select Work Schedule",
+      "placementStatus": "Placement Status",
+      "status": "Status",
+      "statusPlaceholder": "Select Status",
+      "reason": "Reason for Status Change",
+      "reasonOptional": "Reason for Status Change (optional)",
+      "reasonPlaceholder": "Example: Placement adjustment",
+      "save": "Save Allocation",
+      "validation": {
+        "branchRequired": "Branch is required",
+        "supervisorRequired": "Company supervisor is required",
+        "scheduleRequired": "Work schedule is required",
+        "reasonMax": "Reason must be at most 255 characters"
+      }
+    }
+  },
+  "branches": {
+    "index": {
+      "title": "Company Branches",
+      "subtitle": "Manage company branches, locations, geofence radius, and holiday policies.",
+      "add": "Add Branch",
+      "searchPlaceholder": "Search branch name, address, or company...",
+      "notSet": "Not set",
+      "viewGeofences": "View Branch Geofences",
+      "deleteTitle": "Delete Branch",
+      "deleteMessage": "Delete branch {name}? Branches that still have geofences, work schedules, or placements cannot be deleted."
+    },
+    "columns": {
+      "address": "Address",
+      "location": "Location",
+      "radius": "Radius",
+      "holidayPolicy": "Holiday Policy"
+    },
+    "holidayPolicy": {
+      "AllHolidays": {
+        "label": "All Holidays",
+        "description": "National holidays and branch-specific holidays."
+      },
+      "NationalHolidaysOnly": {
+        "label": "National Holidays Only",
+        "description": "National holidays only."
+      },
+      "NoHolidays": {
+        "label": "No Holidays",
+        "description": "No automatic holidays."
+      }
+    },
+    "create": {
+      "title": "Add Company Branch",
+      "subtitle": "Register a branch along with its location and geofence radius for student attendance."
+    },
+    "edit": {
+      "title": "Edit Company Branch",
+      "subtitle": "Update the branch information, location, and geofence radius."
+    },
+    "form": {
+      "info": "Branch Information",
+      "companyPlaceholder": "Select Company",
+      "companyIdPlaceholder": "Company ID",
+      "name": "Branch Name",
+      "namePlaceholder": "Example: Jakarta Head Office",
+      "address": "Address (Optional)",
+      "addressPlaceholder": "Full branch address...",
+      "holidayPolicy": "Holiday Policy (Optional)",
+      "holidayPolicyPlaceholder": "Select holiday policy",
+      "holidayPolicyNone": "Not set",
+      "latitude": "Latitude (Optional)",
+      "longitude": "Longitude (Optional)",
+      "radius": "Geofence Radius, meters (Optional)",
+      "validation": {
+        "nameRequired": "Branch name is required",
+        "nameMax": "Branch name must be at most 150 characters",
+        "latitudeNumber": "Latitude must be a number",
+        "latitudeMin": "Latitude must be at least -90",
+        "latitudeMax": "Latitude must be at most 90",
+        "longitudeNumber": "Longitude must be a number",
+        "longitudeMin": "Longitude must be at least -180",
+        "longitudeMax": "Longitude must be at most 180",
+        "radiusNumber": "Radius must be a number",
+        "radiusInt": "Radius must be a whole number",
+        "radiusMin": "Radius must be at least 1 meter",
+        "companyRequired": "Company is required"
+      }
+    }
+  },
+  "geofences": {
+    "index": {
+      "title": "Attendance Geofences",
+      "subtitle": "Manage student attendance location areas per company branch.",
+      "add": "Add Geofence",
+      "searchPlaceholder": "Search area name...",
+      "deleteTitle": "Delete Geofence",
+      "deleteMessage": "Delete geofence {name}?",
+      "unnamed": "Unnamed"
+    },
+    "columns": {
+      "area": "Area",
+      "coordinates": "Coordinates",
+      "radius": "Radius"
+    },
+    "create": {
+      "title": "Add Geofence",
+      "subtitle": "Set the location point and attendance area radius for a branch."
+    },
+    "edit": {
+      "title": "Edit Geofence",
+      "subtitle": "Update the attendance area location and radius."
+    },
+    "form": {
+      "info": "Geofence Information",
+      "loadingBranches": "Loading branches...",
+      "areaName": "Area Name (Optional)",
+      "areaNamePlaceholder": "Example: Main Building",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "radius": "Radius (meters)",
+      "activeLabel": "Geofence active (Optional)",
+      "saveChanges": "Save Changes",
+      "validation": {
+        "branchRequired": "Branch is required",
+        "nameMax": "Name must be at most 100 characters",
+        "latitudeRequired": "Latitude is required",
+        "latitudeMin": "Latitude must be at least -90",
+        "latitudeMax": "Latitude must be at most 90",
+        "longitudeRequired": "Longitude is required",
+        "longitudeMin": "Longitude must be at least -180",
+        "longitudeMax": "Longitude must be at most 180",
+        "radiusRequired": "Radius is required",
+        "radiusInt": "Radius must be a whole number",
+        "radiusMin": "Radius must be at least 1 meter"
+      }
+    }
+  },
+  "workSchedules": {
+    "index": {
+      "title": "Work Schedules",
+      "subtitle": "Manage work hours, late thresholds, and work days per company branch.",
+      "add": "Add Schedule",
+      "searchPlaceholder": "Search schedule name...",
+      "deleteTitle": "Delete Work Schedule",
+      "deleteMessage": "Delete schedule {name}? Schedules still used by student placements cannot be deleted."
+    },
+    "columns": {
+      "schedule": "Schedule",
+      "workHours": "Work Hours",
+      "lateAfter": "Late Threshold",
+      "workDays": "Work Days"
+    },
+    "days": {
+      "is_monday": { "short": "Mon", "label": "Monday" },
+      "is_tuesday": { "short": "Tue", "label": "Tuesday" },
+      "is_wednesday": { "short": "Wed", "label": "Wednesday" },
+      "is_thursday": { "short": "Thu", "label": "Thursday" },
+      "is_friday": { "short": "Fri", "label": "Friday" },
+      "is_saturday": { "short": "Sat", "label": "Saturday" },
+      "is_sunday": { "short": "Sun", "label": "Sunday" }
+    },
+    "create": {
+      "title": "Add Work Schedule",
+      "subtitle": "Set the work hours, late threshold, and work days for a branch."
+    },
+    "edit": {
+      "title": "Edit Work Schedule",
+      "subtitle": "Update the work hours, late threshold, and work days."
+    },
+    "form": {
+      "info": "Schedule Information",
+      "branchIdPlaceholder": "Branch ID",
+      "name": "Schedule Name",
+      "namePlaceholder": "Example: Morning Shift",
+      "workHours": "Work Hours",
+      "startTime": "Start Time",
+      "endTime": "End Time",
+      "lateAfter": "Late Threshold",
+      "lateAfterHint": "Check-ins after this time are counted as late.",
+      "workDays": "Work Days",
+      "noWorkDayWarning": "No work days selected. We recommend selecting at least one day.",
+      "statusSection": "Status",
+      "activeLabel": "Schedule active",
+      "validation": {
+        "branchRequired": "Branch is required",
+        "nameRequired": "Schedule name is required",
+        "nameMax": "Schedule name must be at most 100 characters",
+        "startRequired": "Start time is required",
+        "endRequired": "End time is required",
+        "lateAfterRequired": "Late threshold is required",
+        "timeFormat": "Time format must be HH:mm"
+      }
+    }
+  },
+  "calendarOverrides": {
+    "index": {
+      "title": "Branch Holidays & Exceptions",
+      "subtitle": "Set special holidays and substitute work days for each company branch.",
+      "add": "Add Exception",
+      "typePlaceholder": "Type",
+      "allTypes": "All Types",
+      "deleteTitle": "Delete Calendar Exception",
+      "deleteMessage": "Delete the calendar exception for branch {branch} for the period {range}?"
+    },
+    "columns": {
+      "dateRange": "Date Range",
+      "type": "Type",
+      "notes": "Notes"
+    },
+    "types": {
+      "Holiday": {
+        "label": "Holiday",
+        "description": "The branch is closed during this date range."
+      },
+      "Workday": {
+        "label": "Substitute Work Day",
+        "description": "The branch stays open during this date range, even if it coincides with a holiday."
+      }
+    },
+    "create": {
+      "title": "Add Calendar Exception",
+      "subtitle": "Set a special holiday or substitute work day for a branch."
+    },
+    "edit": {
+      "title": "Edit Calendar Exception",
+      "subtitle": "Update the branch, date range, or exception type."
+    },
+    "form": {
+      "info": "Exception Information",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "type": "Type",
+      "typePlaceholder": "Select type",
+      "notes": "Notes (Optional)",
+      "notesPlaceholder": "Example: Eid al-Fitr collective leave",
+      "validation": {
+        "branchRequired": "Branch is required",
+        "startRequired": "Start date is required",
+        "endRequired": "End date is required",
+        "typeRequired": "Type is required",
+        "notesMax": "Notes must be at most 500 characters",
+        "endBeforeStart": "End date cannot be before start date"
+      }
+    }
+  }
+}

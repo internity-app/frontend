@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import { formatDateLong, formatDateTime } from '@/lib/date';
 import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -9,14 +11,12 @@ import { useStudentDailyReportDetailQuery } from '@/hooks/Student/DailyReports/d
 import VerifyDailyReportDialog from './_components/VerifyDailyReportDialog.vue';
 import {
   getDailyReportStatusVariant,
-  getDailyReportPlacementLabel,
-  formatReportDate,
-  formatReportDateTime,
   formatReportTime,
 } from '@/views/Dashboard/School/Reports/DailyReports/_components/dailyReportHelpers';
 import { BookOpen, Loader2, ShieldCheck } from 'lucide-vue-next';
-import { DAILY_REPORT_STATUS_LABELS } from '@/types/Student/DailyReports/dailyReport';
+import type { DailyReport } from '@/types/Student/DailyReports/dailyReport';
 
+const { t } = useI18n();
 const route = useRoute();
 const authStore = useAuthStore();
 const canVerify = computed(() => authStore.hasPermission('validate-daily-reports:approve'));
@@ -30,27 +30,36 @@ const showVerifyDialog = ref(false);
 const textSections = computed(() => {
   if (!report.value) return [];
   return [
-    { label: 'Uraian Kegiatan', value: report.value.work_description },
-    { label: 'Alat / Perangkat yang Digunakan', value: report.value.tools },
-    { label: 'Keterampilan yang Diperoleh', value: report.value.skills },
-    { label: 'Kendala', value: report.value.obstacles },
-    { label: 'Solusi', value: report.value.solutions },
+    { label: t('studentJournal.dailyReports.detail.sections.workDescription'), value: report.value.work_description },
+    { label: t('studentJournal.dailyReports.detail.sections.tools'), value: report.value.tools },
+    { label: t('studentJournal.dailyReports.detail.sections.skills'), value: report.value.skills },
+    { label: t('studentJournal.dailyReports.detail.sections.obstacles'), value: report.value.obstacles },
+    { label: t('studentJournal.dailyReports.detail.sections.solutions'), value: report.value.solutions },
   ];
 });
+
+const placementLabel = (item: DailyReport): string => {
+  switch (item.placement_type) {
+    case 'Entrepreneurship': return t('studentJournal.dailyReports.placementType.Entrepreneurship');
+    case 'School': return t('studentJournal.dailyReports.placementType.School');
+    case 'Industry':
+    default: return item.company_name || '-';
+  }
+};
 </script>
 
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Detail Jurnal Harian"
-      :subtitle="report ? formatReportDate(report.report_date) : 'Memuat data jurnal...'"
+      :title="t('studentJournal.dailyReports.detail.title')"
+      :subtitle="report ? formatDateLong(report.report_date) : t('studentJournal.dailyReports.detail.loading')"
       backUrl="/dashboard/student/daily-reports"
       :icon="BookOpen"
     >
       <template #action>
         <Button v-if="canVerify && report && report.report_status !== 'Draft'" variant="navy" @click="showVerifyDialog = true">
           <ShieldCheck class="w-4 h-4" />
-          Verifikasi
+          {{ t('studentJournal.dailyReports.detail.verify') }}
         </Button>
       </template>
     </SubpageHeader>
@@ -62,31 +71,31 @@ const textSections = computed(() => {
     <div v-else-if="report" class="bg-white rounded-md border shadow-sm p-6 space-y-6 text-sm">
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
-          <p class="text-xs text-slate-500">Siswa</p>
+          <p class="text-xs text-slate-500">{{ t('studentJournal.dailyReports.detail.student') }}</p>
           <p class="font-bold text-navy-internity">{{ report.student_name || '-' }}</p>
-          <p class="text-xs text-slate-500">NIS {{ report.nis || '-' }}</p>
+          <p class="text-xs text-slate-500">{{ t('studentJournal.dailyReports.detail.nis', { nis: report.nis || '-' }) }}</p>
         </div>
         <div>
-          <p class="text-xs text-slate-500">Kelas / Jurusan</p>
+          <p class="text-xs text-slate-500">{{ t('studentJournal.dailyReports.detail.classMajor') }}</p>
           <p class="font-semibold text-slate-700">{{ report.class_name || '-' }}</p>
           <p class="text-xs text-slate-500">{{ report.major_name || '-' }}</p>
         </div>
         <div>
-          <p class="text-xs text-slate-500">Penempatan</p>
-          <p class="font-semibold text-slate-700">{{ getDailyReportPlacementLabel(report) }}</p>
+          <p class="text-xs text-slate-500">{{ t('studentJournal.dailyReports.detail.placement') }}</p>
+          <p class="font-semibold text-slate-700">{{ placementLabel(report) }}</p>
         </div>
         <div>
-          <p class="text-xs text-slate-500">Guru Pembimbing</p>
+          <p class="text-xs text-slate-500">{{ t('studentJournal.dailyReports.detail.supervisor') }}</p>
           <p class="font-semibold text-slate-700">{{ report.school_supervisor_name || '-' }}</p>
         </div>
         <div>
-          <p class="text-xs text-slate-500">Jam Kerja</p>
+          <p class="text-xs text-slate-500">{{ t('studentJournal.dailyReports.detail.workHours') }}</p>
           <p class="font-semibold text-slate-700">{{ formatReportTime(report.start_time) }} - {{ formatReportTime(report.end_time) }}</p>
         </div>
         <div>
-          <p class="text-xs text-slate-500">Status</p>
+          <p class="text-xs text-slate-500">{{ t('studentJournal.dailyReports.detail.status') }}</p>
           <Badge :variant="getDailyReportStatusVariant(report.report_status)">
-            {{ report.report_status ? DAILY_REPORT_STATUS_LABELS[report.report_status] : '-' }}
+            {{ report.report_status ? t(`studentJournal.dailyReports.status.${report.report_status}`) : '-' }}
           </Badge>
         </div>
       </div>
@@ -97,7 +106,7 @@ const textSections = computed(() => {
       </div>
 
       <div>
-        <p class="text-xs text-slate-500 mb-2">Lampiran Foto</p>
+        <p class="text-xs text-slate-500 mb-2">{{ t('studentJournal.dailyReports.detail.photoAttachments') }}</p>
         <div v-if="report.attachments.length" class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
           <a
             v-for="attachment in report.attachments"
@@ -109,28 +118,28 @@ const textSections = computed(() => {
           >
             <img
               :src="attachment.file_path"
-              :alt="attachment.file_name || 'Lampiran jurnal'"
+              :alt="attachment.file_name || t('studentJournal.dailyReports.detail.attachmentAlt')"
               class="h-40 w-full rounded-lg border border-slate-200 bg-slate-100 object-cover"
             />
             <p v-if="attachment.file_name" class="mt-1 truncate text-xs text-slate-500">{{ attachment.file_name }}</p>
           </a>
         </div>
-        <p v-else class="text-slate-400">Tidak ada lampiran</p>
+        <p v-else class="text-slate-400">{{ t('studentJournal.dailyReports.detail.noAttachments') }}</p>
       </div>
 
       <div class="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2">
         <div class="flex items-center gap-2">
-          <p class="text-xs font-bold text-slate-500">Verifikasi</p>
+          <p class="text-xs font-bold text-slate-500">{{ t('studentJournal.dailyReports.detail.verification') }}</p>
           <Badge :variant="report.verified_by ? 'success' : 'secondary'">
-            {{ report.verified_by ? 'Terverifikasi' : 'Belum Diverifikasi' }}
+            {{ report.verified_by ? t('studentJournal.dailyReports.detail.verified') : t('studentJournal.dailyReports.detail.notVerified') }}
           </Badge>
         </div>
         <template v-if="report.verified_by">
-          <p class="text-slate-700">Diverifikasi oleh: <span class="font-semibold">{{ report.verifier?.full_name || '-' }}</span></p>
-          <p class="text-slate-700">Waktu: {{ formatReportDateTime(report.verified_at) }}</p>
+          <p class="text-slate-700">{{ t('studentJournal.dailyReports.detail.verifiedBy') }} <span class="font-semibold">{{ report.verifier?.full_name || '-' }}</span></p>
+          <p class="text-slate-700">{{ t('studentJournal.dailyReports.detail.verifiedAt', { time: formatDateTime(report.verified_at) || '-' }) }}</p>
         </template>
         <div v-if="report.feedback">
-          <p class="text-xs text-slate-500">Catatan Pembimbing</p>
+          <p class="text-xs text-slate-500">{{ t('studentJournal.dailyReports.detail.supervisorNote') }}</p>
           <p class="whitespace-pre-line text-slate-700">{{ report.feedback }}</p>
         </div>
       </div>

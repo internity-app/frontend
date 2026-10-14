@@ -1,0 +1,16 @@
+{
+  "title": "My Students",
+  "subtitle": "The list of students linked to your guardian account.",
+  "columns": {
+    "number": "No",
+    "student": "Student",
+    "class": "Class",
+    "contact": "Contact",
+    "status": "Status"
+  },
+  "status": {
+    "Active": "Active",
+    "Alumni": "Alumni",
+    "Inactive": "Inactive"
+  }
+}

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import BranchForm from './_components/BranchForm.vue';
 import type { BranchFormPayload } from '@/types/Company/Branches/branch';
@@ -10,6 +11,7 @@ import { Store, Loader2 } from 'lucide-vue-next';
 
 const route = useRoute();
 const router = useRouter();
+const { t } = useI18n();
 const branchId = computed(() => Number(route.params.id));
 
 const { data: detailData, isLoading } = useBranchDetailQuery(branchId);
@@ -27,8 +29,8 @@ const handleSubmit = (payload: BranchFormPayload) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Edit Cabang Perusahaan"
-      subtitle="Perbarui informasi cabang, lokasi, dan radius geofence."
+      :title="t('companyOps.branches.edit.title')"
+      :subtitle="t('companyOps.branches.edit.subtitle')"
       backUrl="/dashboard/company/branches"
       :icon="Store"
     />

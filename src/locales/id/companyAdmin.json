@@ -1,0 +1,266 @@
+{
+  "certificates": {
+    "status": {
+      "Draft": "Draf (Belum Ditandatangani)",
+      "Active": "Aktif (Sudah Ditandatangani)",
+      "Revoked": "Dicabut"
+    },
+    "index": {
+      "title": "Sertifikat Industri",
+      "subtitle": "Unggah dan kelola sertifikat PKL yang diterbitkan perusahaan untuk siswa.",
+      "upload": "Unggah Sertifikat",
+      "searchPlaceholder": "Cari nama siswa atau perusahaan...",
+      "statusPlaceholder": "Status",
+      "allStatuses": "Semua Status",
+      "deleteTitle": "Hapus Sertifikat",
+      "deleteMessage": "Apakah Anda yakin ingin menghapus sertifikat {name}? Berkas sertifikat ikut terhapus.",
+      "fallbackStudent": "siswa ini",
+      "columns": {
+        "no": "No",
+        "student": "Siswa",
+        "branch": "Cabang",
+        "numberDate": "Nomor & Tanggal",
+        "status": "Status",
+        "actions": "Aksi"
+      },
+      "actions": {
+        "detail": "Detail Sertifikat",
+        "viewDownload": "Lihat / Unduh Sertifikat"
+      }
+    },
+    "detail": {
+      "title": "Detail Sertifikat Industri",
+      "loading": "Memuat data sertifikat...",
+      "notFound": "Sertifikat tidak ditemukan."
+    },
+    "upload": {
+      "title": "Unggah Sertifikat Industri",
+      "description": "Pilih siswa PKL lalu unggah sertifikat dari perusahaan dalam format PDF. Satu siswa hanya dapat memiliki satu sertifikat industri.",
+      "searchPlaceholder": "Cari nama siswa...",
+      "placementLabel": "Siswa / Penempatan PKL",
+      "loadingStudents": "Memuat siswa...",
+      "selectStudent": "Pilih Siswa",
+      "mainBranch": "Cabang Utama",
+      "fileLabel": "Berkas Sertifikat (PDF)",
+      "fileHint": "Format PDF, ukuran maksimal 5 MB.",
+      "submit": "Unggah Sertifikat",
+      "validation": {
+        "studentRequired": "Siswa wajib dipilih",
+        "fileRequired": "Berkas sertifikat wajib dipilih",
+        "fileMustBePdf": "Berkas harus berformat PDF",
+        "fileTooLarge": "Ukuran berkas maksimal 5 MB"
+      }
+    }
+  },
+  "reports": {
+    "columns": {
+      "no": "No",
+      "student": "Siswa",
+      "class": "Kelas & Jurusan",
+      "placement": "Penempatan",
+      "summary": "Rekap Kehadiran",
+      "date": "Tanggal",
+      "time": "Jam",
+      "description": "Uraian",
+      "status": "Status",
+      "actions": "Aksi"
+    },
+    "filters": {
+      "statusPlaceholder": "Status Jurnal",
+      "allStatuses": "Semua Status Jurnal",
+      "startDate": "Tanggal Mulai",
+      "endDate": "Tanggal Akhir",
+      "dateRangeError": "Tanggal akhir tidak boleh lebih awal dari tanggal mulai"
+    },
+    "attendances": {
+      "title": "Rekap Absensi Siswa",
+      "subtitle": "Ringkasan kehadiran siswa PKL yang berada di perusahaan Anda.",
+      "searchPlaceholder": "Cari nama siswa, NIS, perusahaan, atau cabang...",
+      "placement": {
+        "Entrepreneurship": "Wirausaha",
+        "School": "Sekolah"
+      },
+      "summary": {
+        "present": "Hadir",
+        "late": "Terlambat",
+        "compensation": "Kompensasi",
+        "sick": "Sakit",
+        "permission": "Izin",
+        "dispensation": "Dispensasi",
+        "alfa": "Alfa"
+      }
+    },
+    "dailyReports": {
+      "title": "Rekap Jurnal Harian Siswa",
+      "subtitle": "Pantau jurnal harian siswa PKL di perusahaan Anda beserta status verifikasinya.",
+      "searchPlaceholder": "Cari nama siswa, NIS, atau uraian...",
+      "viewDetail": "Lihat Detail",
+      "status": {
+        "Draft": "Draf",
+        "Submitted": "Menunggu Verifikasi",
+        "Approved": "Disetujui",
+        "Revision": "Perlu Revisi",
+        "Rejected": "Ditolak"
+      }
+    }
+  },
+  "studentSchedules": {
+    "leaveTypes": {
+      "Sick": "Sakit",
+      "Permission": "Izin",
+      "Emergency": "Keperluan Mendesak",
+      "HalfDay": "Setengah Hari",
+      "LateArrival": "Datang Terlambat",
+      "EarlyLeave": "Pulang Lebih Awal",
+      "Compensation": "Kompensasi",
+      "Dispensation": "Dispensasi"
+    },
+    "index": {
+      "title": "Jadwal Siswa PKL",
+      "subtitle": "Lihat kalender jadwal kerja harian siswa dan atur override shift per tanggal.",
+      "companyPlaceholder": "Perusahaan",
+      "allCompanies": "Semua Perusahaan",
+      "selectStudent": "Pilih Siswa...",
+      "loadingStudents": "Memuat daftar siswa...",
+      "noStudents": "Tidak ada siswa yang cocok dengan filter.",
+      "emptyTitle": "Pilih siswa untuk melihat kalender jadwal",
+      "emptyDescription": "Cari dan pilih siswa pada filter di atas untuk menampilkan jadwal kerja bulanannya.",
+      "selectedStudent": "Siswa terpilih",
+      "placementNumber": "Penempatan #{id}"
+    },
+    "override": {
+      "title": "Override Jadwal Siswa",
+      "subtitle": "Ganti jadwal kerja siswa pada tanggal tertentu.",
+      "defaultStudent": "Siswa PKL",
+      "placementNumber": "Penempatan #{id}",
+      "currentSchedule": "Jadwal saat ini ({date})",
+      "holiday": "Libur",
+      "regularSchedule": "Jadwal Reguler",
+      "overrideStudent": "Override Siswa",
+      "overrideBranch": "Override Cabang",
+      "notes": "Catatan: {notes}",
+      "detailTitle": "Detail Override",
+      "date": "Tanggal",
+      "workSchedule": "Jadwal Kerja",
+      "loadingSchedules": "Memuat jadwal kerja...",
+      "selectSchedule": "Pilih Jadwal Kerja",
+      "notesOptional": "Catatan (Opsional)",
+      "notesPlaceholder": "Alasan perubahan jadwal...",
+      "submit": "Simpan Override",
+      "validation": {
+        "dateRequired": "Tanggal wajib diisi",
+        "dateInvalid": "Tanggal wajib diisi dengan format yang valid",
+        "scheduleRequired": "Jadwal kerja wajib dipilih",
+        "notesMax": "Catatan maksimal 1000 karakter"
+      }
+    },
+    "calendar": {
+      "subtitle": "Jadwal kerja harian dan override siswa",
+      "workingDays": "{count} hari kerja",
+      "viewGrid": "Tampilan Grid",
+      "grid": "Grid",
+      "viewList": "Tampilan Daftar",
+      "list": "Daftar",
+      "thisMonth": "Bulan Ini",
+      "prevMonth": "Bulan Sebelumnya",
+      "nextMonth": "Bulan Selanjutnya",
+      "loading": "Memuat kalender jadwal siswa...",
+      "emptyTitle": "Jadwal Tidak Ditemukan",
+      "emptyDescription": "Belum ada data jadwal untuk bulan ini.",
+      "leaveFullDay": "Izin sehari penuh",
+      "leavePartialDay": "Izin sebagian hari",
+      "holidayNote": "Hari libur / non-kerja",
+      "regularSchedule": "Jadwal Reguler",
+      "notes": "Catatan: {notes}",
+      "holiday": "Libur",
+      "overrideStudent": "Override Siswa",
+      "overrideBranch": "Override Cabang",
+      "regularBadge": "Reguler",
+      "regularShort": "Reguler",
+      "overrideShort": "Ovr",
+      "leaveShort": "Izin",
+      "leavePartialShort": "Izin sebagian",
+      "legend": {
+        "regular": "Hari kerja reguler",
+        "override": "Override (siswa / cabang)",
+        "leave": "Izin / Sakit",
+        "holiday": "Libur"
+      },
+      "clickHint": "Klik tanggal untuk mengubah jadwal harian siswa (kecuali izin sehari penuh)."
+    }
+  },
+  "supervisors": {
+    "index": {
+      "title": "Staf Perusahaan",
+      "subtitle": "Kelola akun pembimbing industri beserta cabang yang dibimbingnya.",
+      "add": "Tambah Staf",
+      "searchPlaceholder": "Cari nama, username, atau email...",
+      "companyPlaceholder": "Pilih Perusahaan",
+      "selectCompanyFirst": "Pilih perusahaan terlebih dahulu untuk menampilkan staf.",
+      "deleteTitle": "Hapus Staf Perusahaan",
+      "deleteMessage": "Hapus staf {name} dari daftar staf perusahaan?",
+      "fallbackName": "ini",
+      "edit": "Edit",
+      "active": "Aktif",
+      "inactive": "Nonaktif",
+      "columns": {
+        "no": "No",
+        "staff": "Staf",
+        "contact": "Kontak",
+        "branches": "Cabang",
+        "role": "Peran",
+        "status": "Status",
+        "actions": "Aksi"
+      }
+    },
+    "create": {
+      "title": "Tambah Staf Perusahaan",
+      "subtitle": "Buat akun pembimbing industri dan tentukan cabang yang dibimbingnya."
+    },
+    "edit": {
+      "title": "Edit Staf Perusahaan",
+      "subtitle": "Perbarui data akun dan cabang yang dibimbing."
+    },
+    "form": {
+      "accountInfo": "Informasi Akun",
+      "company": "Perusahaan",
+      "companyPlaceholder": "Pilih Perusahaan",
+      "companyIdPlaceholder": "ID perusahaan",
+      "fullName": "Nama Lengkap",
+      "fullNamePlaceholder": "Nama lengkap pembimbing",
+      "username": "Username",
+      "usernamePlaceholder": "Username untuk login",
+      "email": "Email",
+      "emailPlaceholder": "nama{'@'}perusahaan.com",
+      "password": "Password",
+      "passwordPlaceholder": "Minimal 8 karakter",
+      "passwordEditHint": "Kosongkan jika tidak ingin mengubah password.",
+      "position": "Jabatan (Opsional)",
+      "positionPlaceholder": "Contoh: Supervisor Produksi",
+      "branchesTitle": "Cabang yang Dibimbing",
+      "noBranchAccess": "Anda tidak memiliki akses melihat cabang, sehingga pilihan cabang tidak dapat dimuat.",
+      "selectCompanyFirst": "Pilih perusahaan terlebih dahulu untuk menampilkan cabang.",
+      "loadingBranches": "Memuat cabang...",
+      "noBranches": "Belum ada cabang pada perusahaan ini.",
+      "branchesHint": "Pilih minimal satu cabang tempat staf ini bertugas.",
+      "submitEdit": "Simpan Perubahan",
+      "submitCreate": "Simpan Staf",
+      "validation": {
+        "fullNameRequired": "Nama lengkap wajib diisi",
+        "fullNameMax": "Nama lengkap maksimal 100 karakter",
+        "usernameRequired": "Username wajib diisi",
+        "usernameMax": "Username maksimal 50 karakter",
+        "emailRequired": "Email wajib diisi",
+        "emailInvalid": "Format email tidak valid",
+        "emailMax": "Email maksimal 100 karakter",
+        "passwordTooLong": "Password terlalu panjang",
+        "positionMax": "Jabatan maksimal 100 karakter",
+        "phoneMax": "Nomor telepon maksimal 30 karakter",
+        "branchMin": "Pilih minimal 1 cabang",
+        "companyRequired": "Perusahaan wajib dipilih",
+        "passwordRequired": "Password wajib diisi",
+        "passwordMin": "Password minimal 8 karakter"
+      }
+    }
+  }
+}

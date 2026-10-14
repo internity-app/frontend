@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { h, ref, computed, watch, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import { formatDate } from '@/lib/date';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -28,6 +30,7 @@ import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 
 const router = useRouter();
+const { t, te } = useI18n();
 const authStore = useAuthStore();
 
 const canUpdate = computed(() => authStore.hasPermission('platform-app-feedbacks:update'));
@@ -71,15 +74,7 @@ const handleResetFilters = () => {
   pageIndex.value = 1;
 };
 
-const getStatusLabel = (status: string): string => {
-  switch (status) {
-    case 'pending': return 'Menunggu';
-    case 'in_investigation': return 'Dalam Investigasi';
-    case 'resolved': return 'Selesai';
-    case 'rejected': return 'Ditolak';
-    default: return status;
-  }
-};
+const getStatusLabel = (status: string): string => (te(`feedback.status.${status}`) ? t(`feedback.status.${status}`) : status);
 
 const getStatusVariant = (status: string): BadgeVariants['variant'] => {
   switch (status) {
@@ -91,22 +86,15 @@ const getStatusVariant = (status: string): BadgeVariants['variant'] => {
   }
 };
 
-const getCategoryLabel = (category: string) => {
-  switch (category) {
-    case 'bug': return 'Bug';
-    case 'suggestion': return 'Saran';
-    case 'other': return 'Lainnya';
-    default: return category;
-  }
-};
+const getCategoryLabel = (category: string): string => (te(`feedback.category.${category}`) ? t(`feedback.category.${category}`) : category);
 
 const isResponseModalOpen = ref(false);
 const selectedFeedback = ref<AppFeedback | null>(null);
 
-const formSchema = toTypedSchema(z.object({
-  status: z.enum(['pending', 'in_investigation', 'resolved', 'rejected'], { required_error: 'Status wajib dipilih' }),
+const formSchema = computed(() => toTypedSchema(z.object({
+  status: z.enum(['pending', 'in_investigation', 'resolved', 'rejected'], { required_error: t('platform.appFeedbacks.index.statusRequired') }),
   admin_notes: z.string().optional(),
-}));
+})));
 
 const form = useForm({
   validationSchema: formSchema,
@@ -150,10 +138,10 @@ const onModalSubmit = form.handleSubmit((values) => {
   });
 });
 
-const columns: ColumnDef<AppFeedback>[] = [
+const columns = computed<ColumnDef<AppFeedback>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('platform.appFeedbacks.index.columns.number')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * filters.value.per_page + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -161,45 +149,45 @@ const columns: ColumnDef<AppFeedback>[] = [
   },
   {
     accessorKey: 'user.full_name',
-    header: 'Pengguna',
-    cell: ({ row }) => h('span', row.original.user?.full_name || 'Anonim'),
+    header: t('platform.appFeedbacks.index.columns.user'),
+    cell: ({ row }) => h('span', row.original.user?.full_name || t('platform.appFeedbacks.anonymous')),
   },
   {
     accessorKey: 'category',
-    header: 'Kategori',
+    header: t('platform.appFeedbacks.index.columns.category'),
     cell: ({ row }) => h('span', getCategoryLabel(row.original.category)),
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: t('platform.appFeedbacks.index.columns.status'),
     cell: ({ row }) => h(Badge, { variant: getStatusVariant(row.original.status) }, () => getStatusLabel(row.original.status)),
   },
   {
     accessorKey: 'created_at',
-    header: 'Tanggal Dibuat',
-    cell: ({ row }) => h('span', new Date(row.original.created_at).toLocaleDateString()),
+    header: t('platform.appFeedbacks.index.columns.createdAt'),
+    cell: ({ row }) => h('span', formatDate(row.original.created_at)),
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('platform.appFeedbacks.index.columns.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Tanggapi',
+          title: t('platform.appFeedbacks.index.respond'),
           onClick: () => openResponseModal(row.original)
         }, () => h(MessageSquarePlus, { class: 'w-4 h-4' })),
         h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Lihat Detail',
+          title: t('platform.appFeedbacks.index.viewDetail'),
           onClick: () => router.push({ name: 'platform.app-feedbacks.detail', params: { id: row.original.id } })
         }, () => h(Eye, { class: 'w-4 h-4' }))
       ]);
     }
   }
-];
+]);
 
 const handlePageChange = (newPage: number) => {
   filters.value.page = newPage;
@@ -215,50 +203,50 @@ const handlePerPageChange = (newPerPage: number) => {
 
 <template>
   <div class="space-y-6">
-    <PageHeader title="Umpan Balik Aplikasi" subtitle="Kelola dan tanggapi laporan bug serta saran dari pengguna."
+    <PageHeader :title="t('platform.appFeedbacks.index.title')" :subtitle="t('platform.appFeedbacks.index.subtitle')"
       :icon="MessageSquare" />
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="flex flex-col sm:flex-row gap-4">
         <div class="flex-1">
-          <Input v-model="filters.search" placeholder="Cari umpan balik..." class="w-full" />
+          <Input v-model="filters.search" :placeholder="t('platform.appFeedbacks.index.searchPlaceholder')" class="w-full" />
         </div>
         <div class="w-full sm:w-48">
           <Select v-model="filters.category">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Kategori" />
+              <SelectValue :placeholder="t('platform.appFeedbacks.index.allCategories')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Kategori</SelectItem>
-              <SelectItem value="bug">Bug</SelectItem>
-              <SelectItem value="suggestion">Saran</SelectItem>
-              <SelectItem value="other">Lainnya</SelectItem>
+              <SelectItem value="all">{{ t('platform.appFeedbacks.index.allCategories') }}</SelectItem>
+              <SelectItem value="bug">{{ t('feedback.category.bug') }}</SelectItem>
+              <SelectItem value="suggestion">{{ t('feedback.category.suggestion') }}</SelectItem>
+              <SelectItem value="other">{{ t('feedback.category.other') }}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div class="w-full sm:w-48">
           <Select v-model="filters.status">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Status" />
+              <SelectValue :placeholder="t('platform.appFeedbacks.index.allStatuses')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Status</SelectItem>
-              <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="in_investigation">Dalam Investigasi</SelectItem>
-              <SelectItem value="resolved">Selesai</SelectItem>
-              <SelectItem value="rejected">Ditolak</SelectItem>
+              <SelectItem value="all">{{ t('platform.appFeedbacks.index.allStatuses') }}</SelectItem>
+              <SelectItem value="pending">{{ t('feedback.status.pending') }}</SelectItem>
+              <SelectItem value="in_investigation">{{ t('feedback.status.in_investigation') }}</SelectItem>
+              <SelectItem value="resolved">{{ t('feedback.status.resolved') }}</SelectItem>
+              <SelectItem value="rejected">{{ t('feedback.status.rejected') }}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div class="w-full sm:w-48">
           <Select v-model="filters.client_type">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Klien" />
+              <SelectValue :placeholder="t('platform.appFeedbacks.index.allClients')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Klien</SelectItem>
-              <SelectItem value="web">Web</SelectItem>
-              <SelectItem value="mobile">Mobile</SelectItem>
+              <SelectItem value="all">{{ t('platform.appFeedbacks.index.allClients') }}</SelectItem>
+              <SelectItem value="web">{{ t('feedback.client.web') }}</SelectItem>
+              <SelectItem value="mobile">{{ t('feedback.client.mobile') }}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -273,9 +261,9 @@ const handlePerPageChange = (newPerPage: number) => {
     <Dialog :open="isResponseModalOpen" @update:open="isResponseModalOpen = $event">
       <DialogContent class="overflow-x-hidden wrap-break-words">
         <DialogHeader>
-          <DialogTitle>Tanggapan Admin</DialogTitle>
+          <DialogTitle>{{ t('platform.appFeedbacks.index.dialog.title') }}</DialogTitle>
           <DialogDescription>
-            Ubah status dan tambahkan catatan internal untuk umpan balik ini.
+            {{ t('platform.appFeedbacks.index.dialog.description') }}
           </DialogDescription>
         </DialogHeader>
 
@@ -283,19 +271,19 @@ const handlePerPageChange = (newPerPage: number) => {
         <form v-else @submit.prevent="onModalSubmit" class="space-y-4 py-4">
           <FormField name="status">
             <FormItem class="space-y-2">
-              <FormLabel>Status</FormLabel>
+              <FormLabel>{{ t('platform.appFeedbacks.index.dialog.statusLabel') }}</FormLabel>
               <Select :model-value="form.values.status"
                 @update:model-value="form.setFieldValue('status', $event as AppFeedbackStatus)">
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Pilih Status" />
+                    <SelectValue :placeholder="t('platform.appFeedbacks.index.dialog.statusPlaceholder')" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="in_investigation">Dalam Investigasi</SelectItem>
-                  <SelectItem value="resolved">Selesai</SelectItem>
-                  <SelectItem value="rejected">Ditolak</SelectItem>
+                  <SelectItem value="pending">{{ t('feedback.status.pending') }}</SelectItem>
+                  <SelectItem value="in_investigation">{{ t('feedback.status.in_investigation') }}</SelectItem>
+                  <SelectItem value="resolved">{{ t('feedback.status.resolved') }}</SelectItem>
+                  <SelectItem value="rejected">{{ t('feedback.status.rejected') }}</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />
@@ -304,12 +292,12 @@ const handlePerPageChange = (newPerPage: number) => {
 
           <FormField name="admin_notes">
             <FormItem class="space-y-2">
-              <FormLabel>Catatan Admin</FormLabel>
+              <FormLabel>{{ t('platform.appFeedbacks.adminNotes') }}</FormLabel>
               <FormControl>
                 <Textarea
                   :model-value="form.values.admin_notes"
                   @update:model-value="form.setFieldValue('admin_notes', $event as string)"
-                  placeholder="Tambahkan catatan internal atau tanggapan..."
+                  :placeholder="t('platform.appFeedbacks.index.dialog.notesPlaceholder')"
                   rows="4"
                 />
               </FormControl>
@@ -320,7 +308,7 @@ const handlePerPageChange = (newPerPage: number) => {
           <div class="flex justify-end pt-4">
             <Button type="submit" :disabled="isPending">
               <Save class="w-4 h-4" />
-              Simpan Perubahan
+              {{ t('platform.appFeedbacks.index.dialog.submit') }}
             </Button>
           </div>
         </form>

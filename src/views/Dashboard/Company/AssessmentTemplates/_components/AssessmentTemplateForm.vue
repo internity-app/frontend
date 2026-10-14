@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm, useFieldArray } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -26,6 +27,7 @@ const emit = defineEmits<{
   (e: 'submit', payload: AssessmentTemplateFormPayload): void;
 }>();
 
+const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
@@ -36,27 +38,27 @@ const canListCompanies = computed(() => needsCompanyField.value && authStore.has
 const { data: companiesData } = useCompanyOptionsQuery(canListCompanies);
 const companyOptions = computed(() => companiesData.value?.data?.data ?? []);
 
-const schema = toTypedSchema(z.object({
+const schema = computed(() => toTypedSchema(z.object({
   company_id: z.number().nullable().optional(),
-  name: z.string().trim().min(1, 'Nama template wajib diisi').max(100, 'Maksimal 100 karakter'),
+  name: z.string().trim().min(1, t('companyAssessment.assessmentTemplates.validation.nameRequired')).max(100, t('companyAssessment.assessmentTemplates.validation.max100')),
   items: z.array(z.object({
-    component_name: z.string().trim().min(1, 'Nama komponen wajib diisi').max(100, 'Maksimal 100 karakter'),
-    weight: z.number({ message: 'Bobot wajib diisi' }).int('Bobot harus bilangan bulat').min(0, 'Minimal bobot 0').max(100, 'Maksimal bobot 100')
+    component_name: z.string().trim().min(1, t('companyAssessment.assessmentTemplates.validation.componentRequired')).max(100, t('companyAssessment.assessmentTemplates.validation.max100')),
+    weight: z.number({ message: t('companyAssessment.assessmentTemplates.validation.weightRequired') }).int(t('companyAssessment.assessmentTemplates.validation.weightInt')).min(0, t('companyAssessment.assessmentTemplates.validation.weightMin')).max(100, t('companyAssessment.assessmentTemplates.validation.weightMax'))
   })).optional()
 }).superRefine((data, ctx) => {
   if (needsCompanyField.value && !data.company_id) {
-    ctx.addIssue({ code: 'custom', path: ['company_id'], message: 'Perusahaan wajib dipilih' });
+    ctx.addIssue({ code: 'custom', path: ['company_id'], message: t('companyAssessment.assessmentTemplates.validation.companyRequired') });
   }
   const items = data.items ?? [];
   if (items.length > 0) {
     const total = items.reduce((sum, item) => sum + (item.weight || 0), 0);
     if (total !== 100) {
-      ctx.addIssue({ code: 'custom', path: ['items'], message: `Total bobot harus tepat 100% (saat ini ${total}%)` });
+      ctx.addIssue({ code: 'custom', path: ['items'], message: t('companyAssessment.assessmentTemplates.validation.totalExact', { total }) });
     }
   } else if (isEdit.value && (props.template?.items.length ?? 0) > 0) {
-    ctx.addIssue({ code: 'custom', path: ['items'], message: 'Template harus memiliki minimal satu komponen' });
+    ctx.addIssue({ code: 'custom', path: ['items'], message: t('companyAssessment.assessmentTemplates.validation.itemsMin') });
   }
-}));
+})));
 
 interface AssessmentTemplateFormValues {
   company_id: number | null;
@@ -64,15 +66,15 @@ interface AssessmentTemplateFormValues {
   items: CompanyAssessmentTemplateItemPayload[];
 }
 
-const t = props.template;
+const tpl = props.template;
 
 const { handleSubmit, setFieldValue, values, errors } = useForm<AssessmentTemplateFormValues>({
   validationSchema: schema,
   initialValues: {
-    company_id: t?.company?.id ?? null,
-    name: t?.name ?? '',
-    items: t
-      ? t.items.map(item => ({ component_name: item.component_name, weight: Number(item.weight) }))
+    company_id: tpl?.company?.id ?? null,
+    name: tpl?.name ?? '',
+    items: tpl
+      ? tpl.items.map(item => ({ component_name: item.component_name, weight: Number(item.weight) }))
       : [{ component_name: '', weight: 0 }]
   }
 });
@@ -91,7 +93,7 @@ const handleAddItem = () => {
  */
 const toItemPayload = (items: CompanyAssessmentTemplateItemPayload[] | undefined) =>
   (items ?? []).map(item => ({ component_name: item.component_name.trim(), weight: Number(item.weight) }));
-const initialItemsJson = JSON.stringify(toItemPayload(t?.items.map(item => ({ component_name: item.component_name, weight: Number(item.weight) }))));
+const initialItemsJson = JSON.stringify(toItemPayload(tpl?.items.map(item => ({ component_name: item.component_name, weight: Number(item.weight) }))));
 
 const onSubmit = handleSubmit((formValues) => {
   const items = toItemPayload(formValues.items);
@@ -115,14 +117,14 @@ const onSubmit = handleSubmit((formValues) => {
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b border-slate-100">
       <FormField v-if="needsCompanyField" name="company_id">
         <FormItem class="md:col-span-2">
-          <FormLabel>Perusahaan</FormLabel>
+          <FormLabel>{{ t('companyAssessment.assessmentTemplates.form.company') }}</FormLabel>
           <Select
             v-if="companyOptions.length > 0"
             :model-value="values.company_id ? String(values.company_id) : undefined"
             @update:model-value="(val) => setFieldValue('company_id', Number(val))"
           >
             <FormControl>
-              <SelectTrigger class="w-full"><SelectValue placeholder="Pilih Perusahaan" /></SelectTrigger>
+              <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyAssessment.assessmentTemplates.form.companyPlaceholder')" /></SelectTrigger>
             </FormControl>
             <SelectContent>
               <SelectItem v-for="company in companyOptions" :key="company.id" :value="String(company.id)">
@@ -134,7 +136,7 @@ const onSubmit = handleSubmit((formValues) => {
             <Input
               type="number"
               min="1"
-              placeholder="ID perusahaan"
+              :placeholder="t('companyAssessment.assessmentTemplates.form.companyIdPlaceholder')"
               class="w-full"
               :model-value="values.company_id ?? ''"
               @update:model-value="(val) => setFieldValue('company_id', val === '' ? null : Number(val))"
@@ -146,9 +148,9 @@ const onSubmit = handleSubmit((formValues) => {
 
       <FormField v-slot="{ componentField }" name="name">
         <FormItem class="md:col-span-2">
-          <FormLabel>Nama Template</FormLabel>
+          <FormLabel>{{ t('companyAssessment.assessmentTemplates.form.name') }}</FormLabel>
           <FormControl>
-            <Input placeholder="Contoh: Template Penilaian Umum" class="w-full" v-bind="componentField" />
+            <Input :placeholder="t('companyAssessment.assessmentTemplates.form.namePlaceholder')" class="w-full" v-bind="componentField" />
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -158,11 +160,11 @@ const onSubmit = handleSubmit((formValues) => {
     <div class="space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-slate-800">Komponen Penilaian</h3>
-          <p class="text-sm text-slate-500">Tentukan komponen dan bobot (dalam %). Total bobot harus tepat 100%.</p>
+          <h3 class="text-lg font-bold text-slate-800">{{ t('companyAssessment.assessmentTemplates.form.itemsTitle') }}</h3>
+          <p class="text-sm text-slate-500">{{ t('companyAssessment.assessmentTemplates.form.itemsHint') }}</p>
         </div>
         <Button type="button" variant="outline" size="sm" @click="handleAddItem">
-          <Plus class="w-4 h-4 " /> Tambah Komponen
+          <Plus class="w-4 h-4 " /> {{ t('companyAssessment.assessmentTemplates.form.addItem') }}
         </Button>
       </div>
 
@@ -170,7 +172,7 @@ const onSubmit = handleSubmit((formValues) => {
         class="flex items-center justify-between rounded-md border px-4 py-2 text-sm"
         :class="totalWeight === 100 ? 'border-teal-internity text-teal-internity' : 'border-slate-200 text-slate-600'"
       >
-        <span>Total Bobot</span>
+        <span>{{ t('companyAssessment.assessmentTemplates.form.totalWeight') }}</span>
         <span class="font-bold">{{ totalWeight }} / 100%</span>
       </div>
       <p v-if="errors.items" class="text-sm font-medium text-destructive">{{ errors.items }}</p>
@@ -183,9 +185,9 @@ const onSubmit = handleSubmit((formValues) => {
         <div class="md:col-span-7">
           <FormField v-slot="{ componentField }" :name="`items[${index}].component_name`">
             <FormItem>
-              <FormLabel>Nama Komponen</FormLabel>
+              <FormLabel>{{ t('companyAssessment.assessmentTemplates.form.componentName') }}</FormLabel>
               <FormControl>
-                <Input placeholder="Contoh: Kedisiplinan, Kemampuan Teknis..." class="w-full" v-bind="componentField" />
+                <Input :placeholder="t('companyAssessment.assessmentTemplates.form.componentPlaceholder')" class="w-full" v-bind="componentField" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -195,7 +197,7 @@ const onSubmit = handleSubmit((formValues) => {
         <div class="md:col-span-4">
           <FormField v-slot="{ componentField }" :name="`items[${index}].weight`">
             <FormItem>
-              <FormLabel>Bobot (%)</FormLabel>
+              <FormLabel>{{ t('companyAssessment.assessmentTemplates.form.weight') }}</FormLabel>
               <FormControl>
                 <Input
                   type="number"
@@ -228,12 +230,12 @@ const onSubmit = handleSubmit((formValues) => {
     <div class="pt-6 flex justify-end gap-3 border-t border-slate-100">
       <Button type="button" variant="outline" @click="router.push({ name: 'company.assessment-templates' })">
         <X class="w-4 h-4 " />
-        Batal
+        {{ t('common.actions.cancel') }}
       </Button>
       <Button type="submit" variant="navy" :disabled="isPending">
         <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
         <Save v-else class="w-4 h-4 " />
-        {{ isEdit ? 'Simpan Perubahan' : 'Simpan Data' }}
+        {{ isEdit ? t('companyAssessment.assessmentTemplates.form.saveChanges') : t('companyAssessment.assessmentTemplates.form.saveData') }}
       </Button>
     </div>
   </form>

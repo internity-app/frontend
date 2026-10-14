@@ -3,6 +3,7 @@ import { formatDate } from '@/lib/date';
 import { h, ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
@@ -19,10 +20,11 @@ import { MapPin, Plus, Edit, Trash2, Download, GraduationCap, FileDown, FileArch
 import { confirmDialog } from '@/lib/confirm';
 import { useAuthStore } from '@/stores/auth';
 import type { ColumnDef } from '@tanstack/vue-table';
-import { PLACEMENT_STATUS_OPTIONS, PLACEMENT_STATUS_LABELS } from '@/types/School/Placements/placement';
+import { PLACEMENT_STATUS_OPTIONS } from '@/types/School/Placements/placement';
 import type { Placement, PlacementFilters, PlacementStatus } from '@/types/School/Placements/placement';
 
 const router = useRouter();
+const { t, te } = useI18n();
 const authStore = useAuthStore();
 
 const canCreate = computed(() => authStore.hasPermission('placements:create'));
@@ -111,8 +113,8 @@ const handleEdit = (id: number) => {
 
 const handleDelete = async (id: number) => {
   const confirmed = await confirmDialog({
-    title: 'Batalkan Penempatan',
-    message: 'Apakah Anda yakin ingin menghapus atau membatalkan penempatan ini?'
+    title: t('schoolPlacement.placements.index.deleteConfirm.title'),
+    message: t('schoolPlacement.placements.index.deleteConfirm.message')
   });
   if (confirmed) {
     deletePlacement(id);
@@ -131,17 +133,30 @@ const getStatusVariant = (status: PlacementStatus): BadgeVariants['variant'] => 
   }
 };
 
+const getStatusLabel = (status: PlacementStatus) => {
+  const key = `companyOps.allocations.status.${status}`;
+  return te(key) ? t(key) : status;
+};
+
 const getPlacementLocation = (placement: Placement) => {
   switch (placement.placement_type) {
     case 'Industry':
       return {
         title: placement.company?.name || '-',
-        subtitle: placement.company_branch?.name ? `Cabang ${placement.company_branch.name}` : 'Industri (DUDI)'
+        subtitle: placement.company_branch?.name
+          ? t('schoolPlacement.placements.location.branch', { name: placement.company_branch.name })
+          : t('schoolPlacement.placements.location.industry')
       };
     case 'Entrepreneurship':
-      return { title: 'Wirausaha', subtitle: 'Usaha mandiri siswa' };
+      return {
+        title: t('schoolPlacement.placements.location.entrepreneurshipTitle'),
+        subtitle: t('schoolPlacement.placements.location.entrepreneurshipSubtitle')
+      };
     case 'School':
-      return { title: placement.school_name || 'Sekolah', subtitle: 'PKL di lingkungan sekolah' };
+      return {
+        title: placement.school_name || t('schoolPlacement.placements.location.schoolTitle'),
+        subtitle: t('schoolPlacement.placements.location.schoolSubtitle')
+      };
     default:
       return { title: placement.company?.name || '-', subtitle: '' };
   }
@@ -153,10 +168,10 @@ const getDurationDays = (start: string | null, end: string | null) => {
   return diff > 0 ? diff : null;
 };
 
-const columns: ColumnDef<Placement>[] = [
+const columns = computed<ColumnDef<Placement>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolPlacement.placements.columns.no')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -164,7 +179,7 @@ const columns: ColumnDef<Placement>[] = [
   },
   {
     id: 'student',
-    header: 'Siswa',
+    header: t('schoolPlacement.placements.columns.student'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.student?.full_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.student?.student_number || '-')
@@ -172,7 +187,7 @@ const columns: ColumnDef<Placement>[] = [
   },
   {
     id: 'placement',
-    header: 'Penempatan PKL',
+    header: t('schoolPlacement.placements.columns.placement'),
     cell: ({ row }) => {
       const location = getPlacementLocation(row.original);
       return h('div', { class: 'flex flex-col' }, [
@@ -183,79 +198,79 @@ const columns: ColumnDef<Placement>[] = [
   },
   {
     id: 'period',
-    header: 'Periode',
+    header: t('schoolPlacement.placements.columns.period'),
     cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, row.original.internship_period?.name || '-')
   },
   {
     id: 'duration',
-    header: 'Waktu PKL',
+    header: t('schoolPlacement.placements.columns.duration'),
     cell: ({ row }) => {
       const days = getDurationDays(row.original.start_date, row.original.end_date);
       return h('div', { class: 'flex flex-col' }, [
         h('span', { class: 'text-sm text-slate-700' }, `${formatDate(row.original.start_date)} - ${formatDate(row.original.end_date)}`),
-        days ? h('span', { class: 'text-xs text-slate-500' }, `${days} hari`) : null
+        days ? h('span', { class: 'text-xs text-slate-500' }, t('schoolPlacement.placements.days', { count: days })) : null
       ]);
     }
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: t('schoolPlacement.placements.columns.status'),
     cell: ({ row }) => h(Badge, {
       variant: getStatusVariant(row.original.status),
       class: row.original.status === 'Dropped' ? 'border-red-300 text-red-600' : undefined
-    }, () => PLACEMENT_STATUS_LABELS[row.original.status] ?? row.original.status)
+    }, () => getStatusLabel(row.original.status))
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolPlacement.placements.columns.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Edit',
+          title: t('schoolPlacement.placements.index.edit'),
           onClick: () => handleEdit(row.original.id)
         }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
         canExport.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Unduh Dokumentasi',
+          title: t('schoolPlacement.placements.index.downloadDocs'),
           disabled: isExportingDocs.value,
           onClick: () => exportDocumentations({ internship_placement_id: row.original.id })
         }, () => h(FileArchive, { class: 'w-4 h-4 text-navy-internity' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
-          title: 'Hapus',
+          title: t('schoolPlacement.placements.index.delete'),
           disabled: isDeleting.value,
           onClick: () => handleDelete(row.original.id)
         }, () => h(Trash2, { class: 'w-4 h-4' }))
       ]);
     }
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Penempatan PKL"
-      subtitle="Kelola ploting siswa ke mitra perusahaan dan awasi statusnya."
+      :title="t('schoolPlacement.placements.index.title')"
+      :subtitle="t('schoolPlacement.placements.index.subtitle')"
       :icon="MapPin"
     >
       <template #action>
         <div class="flex gap-2">
           <Button v-if="canFinalize" variant="outline" @click="router.push({ name: 'school.placements.finalize' })">
-            <GraduationCap class="w-4 h-4 " /> Finalisasi
+            <GraduationCap class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.finalize') }}
           </Button>
           <Button v-if="canExport" variant="outline" @click="showExportDialog = true">
-            <FileDown class="w-4 h-4 " /> Ekspor
+            <FileDown class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.export') }}
           </Button>
           <Button v-if="canCreate" variant="outline" @click="showImportModal = true">
-            <Download class="w-4 h-4 " /> Impor Data
+            <Download class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.import') }}
           </Button>
           <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.placements.create' })">
-            <Plus class="w-4 h-4 " /> Tambah Manual
+            <Plus class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.addManual') }}
           </Button>
         </div>
       </template>
@@ -274,7 +289,7 @@ const columns: ColumnDef<Placement>[] = [
         <div class="flex-1 min-w-64">
           <Input
             v-model="filters.search"
-            placeholder="Cari nama siswa atau NIS..."
+            :placeholder="t('schoolPlacement.placements.index.searchPlaceholder')"
             class="w-full"
           />
         </div>
@@ -285,12 +300,12 @@ const columns: ColumnDef<Placement>[] = [
             @update:model-value="(v) => { filters.status = v === 'all' ? undefined : String(v); resetPage(); }"
           >
             <SelectTrigger class="w-full">
-              <SelectValue placeholder="Status" />
+              <SelectValue :placeholder="t('schoolPlacement.placements.index.statusPlaceholder')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Status</SelectItem>
+              <SelectItem value="all">{{ t('schoolPlacement.placements.index.allStatuses') }}</SelectItem>
               <SelectItem v-for="st in PLACEMENT_STATUS_OPTIONS" :key="st" :value="st">
-                {{ PLACEMENT_STATUS_LABELS[st] }}
+                {{ getStatusLabel(st) }}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -302,10 +317,10 @@ const columns: ColumnDef<Placement>[] = [
             @update:model-value="(v) => { filters.company_id = v === 'all' ? undefined : Number(v); resetPage(); }"
           >
             <SelectTrigger class="w-full">
-              <SelectValue placeholder="Perusahaan" />
+              <SelectValue :placeholder="t('schoolPlacement.placements.index.companyPlaceholder')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Perusahaan</SelectItem>
+              <SelectItem value="all">{{ t('schoolPlacement.placements.index.allCompanies') }}</SelectItem>
               <SelectItem v-for="cmp in filterOptions?.data?.companies || []" :key="cmp.id" :value="String(cmp.id)">
                 {{ cmp.name }}
               </SelectItem>
@@ -319,10 +334,10 @@ const columns: ColumnDef<Placement>[] = [
             @update:model-value="(v) => { filters.school_supervisor_id = v === 'all' ? undefined : Number(v); resetPage(); }"
           >
             <SelectTrigger class="w-full">
-              <SelectValue placeholder="Guru Pembimbing" />
+              <SelectValue :placeholder="t('schoolPlacement.placements.index.supervisorPlaceholder')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Guru Pembimbing</SelectItem>
+              <SelectItem value="all">{{ t('schoolPlacement.placements.index.allSupervisors') }}</SelectItem>
               <SelectItem v-for="sv in filterOptions?.data?.supervisors || []" :key="sv.id" :value="String(sv.id)">
                 {{ sv.name }}
               </SelectItem>

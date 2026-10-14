@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import LeaveForm from './_components/LeaveForm.vue';
 import { useStudentLeaveDetailQuery } from '@/hooks/Student/Leaves/leave.queries';
@@ -8,6 +9,7 @@ import { useUpdateStudentLeaveMutation } from '@/hooks/Student/Leaves/leave.muta
 import { FilePen, Loader2 } from 'lucide-vue-next';
 import type { UpdateLeavePayload } from '@/types/Student/Leaves/leave';
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const leaveId = computed(() => Number(route.params.id));
@@ -27,8 +29,8 @@ const handleUpdate = (payload: UpdateLeavePayload) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Edit Pengajuan Izin"
-      subtitle="Pengajuan hanya dapat diubah selama belum diproses oleh pembimbing."
+      :title="t('studentServices.leaves.edit.title')"
+      :subtitle="t('studentServices.leaves.edit.subtitle')"
       backUrl="/dashboard/student/leaves"
       :icon="FilePen"
     />

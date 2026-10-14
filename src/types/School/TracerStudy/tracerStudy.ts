@@ -2,13 +2,6 @@ export type AlumniCareerStatus = 'Employed' | 'HigherEducation' | 'Entrepreneur'
 
 export const CAREER_STATUS_OPTIONS: AlumniCareerStatus[] = ['Employed', 'HigherEducation', 'Entrepreneur', 'Other'];
 
-export const CAREER_STATUS_LABELS: Record<AlumniCareerStatus, string> = {
-  Employed: 'Bekerja',
-  HigherEducation: 'Melanjutkan Pendidikan',
-  Entrepreneur: 'Berwirausaha',
-  Other: 'Lainnya',
-};
-
 export interface TracerStudyStudent {
   id: number;
   student_number: string | null;

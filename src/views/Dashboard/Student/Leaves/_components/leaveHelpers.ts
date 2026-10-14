@@ -1,5 +1,6 @@
 import { AlarmClock, BadgeCheck, CircleCheck, CircleX, ClipboardList, Clock, HeartPulse, LogOut, Repeat, Siren, SunMedium } from 'lucide-vue-next';
 import type { Component } from 'vue';
+import { intlLocale } from '@/lib/locale';
 import type { BadgeVariants } from '@/components/ui/badge';
 import type { Leave, LeaveApprovalStatus, LeaveType } from '@/types/Student/Leaves/leave';
 
@@ -30,11 +31,11 @@ export const getLeaveStatusVariant = (status: LeaveApprovalStatus | null): Badge
 };
 
 export const formatLeaveDate = (value: string | null): string =>
-  value ? new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+  value ? new Date(value).toLocaleDateString(intlLocale(), { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
 
 export const formatLeaveDateTime = (value: string | null): string =>
   value
-    ? new Date(value).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    ? new Date(value).toLocaleString(intlLocale(), { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
     : '-';
 
 export const formatLeaveTime = (value: string | null): string => (value ? value.slice(0, 5) : '');

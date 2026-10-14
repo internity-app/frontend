@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import AssessmentTemplateForm from './_components/AssessmentTemplateForm.vue';
 import type { AssessmentTemplateFormPayload } from '@/types/Company/AssessmentTemplates/assessmentTemplate';
@@ -8,6 +9,7 @@ import { useCompanyAssessmentTemplateDetailQuery } from '@/hooks/Company/Assessm
 import { useUpdateCompanyAssessmentTemplateMutation } from '@/hooks/Company/AssessmentTemplates/assessmentTemplate.mutations';
 import { ClipboardList, Loader2 } from 'lucide-vue-next';
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const templateId = computed(() => Number(route.params.id));
@@ -27,8 +29,8 @@ const handleSubmit = (payload: AssessmentTemplateFormPayload) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Edit Template Penilaian"
-      subtitle="Perbarui daftar komponen dan pembobotan untuk penilaian siswa PKL."
+      :title="t('companyAssessment.assessmentTemplates.edit.title')"
+      :subtitle="t('companyAssessment.assessmentTemplates.edit.subtitle')"
       backUrl="/dashboard/company/assessment-templates"
       :icon="ClipboardList"
     />

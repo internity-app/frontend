@@ -3,6 +3,7 @@ import { formatDate } from '@/lib/date';
 import { h, ref, computed } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -16,6 +17,7 @@ import { ClipboardCheck, Plus, Edit, Eye } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { CompanyAssessment, CompanyAssessmentFilters } from '@/types/Company/Assessments/assessment';
 
+const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
@@ -79,10 +81,10 @@ const getScoreVariant = (score: number | null): BadgeVariants['variant'] => {
   return 'destructive';
 };
 
-const columns: ColumnDef<CompanyAssessment>[] = [
+const columns = computed<ColumnDef<CompanyAssessment>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('companyAssessment.assessments.index.columns.number')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -90,7 +92,7 @@ const columns: ColumnDef<CompanyAssessment>[] = [
   },
   {
     id: 'student',
-    header: 'Siswa',
+    header: t('companyAssessment.assessments.index.columns.student'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.internship_placement?.student?.full_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.internship_placement?.student?.student_number || '-')
@@ -98,12 +100,12 @@ const columns: ColumnDef<CompanyAssessment>[] = [
   },
   {
     id: 'template',
-    header: 'Template Penilaian',
+    header: t('companyAssessment.assessments.index.columns.template'),
     cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.company_assessment_template?.name || '-')
   },
   {
     id: 'total_score',
-    header: 'Nilai Akhir',
+    header: t('companyAssessment.assessments.index.columns.totalScore'),
     cell: ({ row }) => {
       const score = row.original.total_score;
       return h(Badge, { variant: getScoreVariant(score) }, () => (score === null ? '-' : score.toFixed(2)));
@@ -111,47 +113,47 @@ const columns: ColumnDef<CompanyAssessment>[] = [
   },
   {
     id: 'submitted_at',
-    header: 'Dikirim',
+    header: t('companyAssessment.assessments.index.columns.submitted'),
     cell: ({ row }) => h('span', { class: 'text-sm' }, formatDate(row.original.created_at))
   },
   {
     id: 'updated_at',
-    header: 'Diperbarui',
+    header: t('companyAssessment.assessments.index.columns.updated'),
     cell: ({ row }) => h('span', { class: 'text-sm' }, formatDate(row.original.updated_at))
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('companyAssessment.assessments.index.columns.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
         canRead.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Lihat Detail',
+          title: t('companyAssessment.assessments.index.viewDetail'),
           onClick: () => router.push({ name: 'company.assessments.detail', params: { id: row.original.id } })
         }, () => h(Eye, { class: 'w-4 h-4 text-navy-internity' })),
         canCreate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Edit Penilaian',
+          title: t('companyAssessment.assessments.index.editAssessment'),
           onClick: () => router.push({ name: 'company.assessments.edit', params: { id: row.original.id } })
         }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' }))
       ]);
     }
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Penilaian Siswa"
-      subtitle="Kelola penilaian siswa PKL oleh perusahaan berdasarkan template penilaian."
+      :title="t('companyAssessment.assessments.index.title')"
+      :subtitle="t('companyAssessment.assessments.index.subtitle')"
       :icon="ClipboardCheck"
     >
       <template #action>
         <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'company.assessments.create' })">
-          <Plus class="w-4 h-4" /> Input Penilaian
+          <Plus class="w-4 h-4" /> {{ t('companyAssessment.assessments.index.create') }}
         </Button>
       </template>
     </PageHeader>
@@ -169,7 +171,7 @@ const columns: ColumnDef<CompanyAssessment>[] = [
         <div class="flex-1 min-w-64">
           <Input
             v-model="filters.search"
-            placeholder="Cari nama atau NIS siswa..."
+            :placeholder="t('companyAssessment.assessments.index.searchPlaceholder')"
             class="w-full"
             @update:model-value="resetPage"
           />

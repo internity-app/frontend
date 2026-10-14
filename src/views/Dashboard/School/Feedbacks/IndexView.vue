@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { h, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import { formatDate } from '@/lib/date';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -14,13 +16,13 @@ import { useFeedbacksQuery } from '@/hooks/School/Feedbacks/feedback.queries';
 import { useDeleteFeedbackMutation } from '@/hooks/School/Feedbacks/feedback.mutations';
 import { ClipboardList, Plus, Edit, Eye, Trash2, PenLine } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
-import {
-  FEEDBACK_TARGET_ROLE_OPTIONS,
-  FEEDBACK_TARGET_ROLE_LABELS,
-} from '@/types/School/Feedbacks/feedback';
+import { FEEDBACK_TARGET_ROLE_OPTIONS } from '@/types/School/Feedbacks/feedback';
 import type { Feedback, FeedbackFilters, FeedbackTargetRole } from '@/types/School/Feedbacks/feedback';
 
+const { t, te } = useI18n();
 const router = useRouter();
+
+const targetRoleLabel = (role: string) => (te(`schoolFeedback.feedbacks.targetRole.${role}`) ? t(`schoolFeedback.feedbacks.targetRole.${role}`) : role);
 const authStore = useAuthStore();
 
 /**
@@ -82,16 +84,16 @@ const handlePerPageChange = (newPerPage: number) => {
 
 const handleDelete = async (feedback: Feedback) => {
   const confirmed = await confirmDialog({
-    title: 'Hapus Survei',
-    message: `Hapus survei "${feedback.title}"? Survei yang sudah memiliki respon tidak dapat dihapus.`,
+    title: t('schoolFeedback.feedbacks.index.deleteTitle'),
+    message: t('schoolFeedback.feedbacks.index.deleteMessage', { title: feedback.title }),
   });
   if (confirmed) deleteFeedback(feedback.id);
 };
 
-const columns: ColumnDef<Feedback>[] = [
+const columns = computed<ColumnDef<Feedback>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolFeedback.common.number')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -99,75 +101,73 @@ const columns: ColumnDef<Feedback>[] = [
   },
   {
     accessorKey: 'title',
-    header: 'Judul Survei',
+    header: t('schoolFeedback.feedbacks.index.columns.title'),
     cell: ({ row }) => h('span', { class: 'font-bold text-navy-internity' }, row.original.title),
   },
   {
     accessorKey: 'target_role',
-    header: 'Target Responden',
-    cell: ({ row }) => h(Badge, { variant: 'outline' }, () => FEEDBACK_TARGET_ROLE_LABELS[row.original.target_role] ?? row.original.target_role),
+    header: t('schoolFeedback.feedbacks.index.columns.target'),
+    cell: ({ row }) => h(Badge, { variant: 'outline' }, () => targetRoleLabel(row.original.target_role)),
   },
   {
     id: 'questions',
-    header: 'Pertanyaan',
-    cell: ({ row }) => h('span', { class: 'text-sm' }, `${row.original.questions?.length ?? 0} pertanyaan`),
+    header: t('schoolFeedback.feedbacks.index.columns.questions'),
+    cell: ({ row }) => h('span', { class: 'text-sm' }, t('schoolFeedback.feedbacks.index.questionsCount', { count: row.original.questions?.length ?? 0 })),
   },
   {
     accessorKey: 'is_active',
-    header: 'Status',
-    cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => (row.original.is_active ? 'Aktif' : 'Nonaktif')),
+    header: t('schoolFeedback.feedbacks.index.columns.status'),
+    cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => (row.original.is_active ? t('schoolFeedback.common.active') : t('schoolFeedback.common.inactive'))),
   },
   {
     id: 'created_at',
-    header: 'Dibuat',
-    cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, row.original.created_at
-      ? new Date(row.original.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
-      : '-'),
+    header: t('schoolFeedback.feedbacks.index.columns.created'),
+    cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, formatDate(row.original.created_at)),
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolFeedback.common.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
         canRead.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Detail & Respon',
+          title: t('schoolFeedback.feedbacks.index.detailResponse'),
           onClick: () => router.push({ name: 'school.feedbacks.detail', params: { id: row.original.id } }),
         }, () => h(Eye, { class: 'w-4 h-4' })),
         canManage.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Edit',
+          title: t('schoolFeedback.common.edit'),
           onClick: () => router.push({ name: 'school.feedbacks.edit', params: { id: row.original.id } }),
         }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
         canManage.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
-          title: 'Hapus',
+          title: t('schoolFeedback.common.delete'),
           disabled: isDeleting.value,
           onClick: () => handleDelete(row.original),
         }, () => h(Trash2, { class: 'w-4 h-4' })),
       ]);
     },
   },
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Survei & Feedback"
-      subtitle="Kelola survei evaluasi PKL dan pantau respon yang masuk."
+      :title="t('schoolFeedback.feedbacks.index.title')"
+      :subtitle="t('schoolFeedback.feedbacks.index.subtitle')"
       :icon="ClipboardList"
     >
       <template #action>
         <div class="flex gap-2">
           <Button v-if="canRead" variant="outline" @click="router.push({ name: 'school.feedbacks.fill' })">
-            <PenLine class="w-4 h-4 " /> Isi Survei
+            <PenLine class="w-4 h-4 " /> {{ t('schoolFeedback.feedbacks.index.fill') }}
           </Button>
           <Button v-if="canManage" variant="navy" @click="router.push({ name: 'school.feedbacks.create' })">
-            <Plus class="w-4 h-4 " /> Buat Survei
+            <Plus class="w-4 h-4 " /> {{ t('schoolFeedback.feedbacks.index.create') }}
           </Button>
         </div>
       </template>
@@ -178,7 +178,7 @@ const columns: ColumnDef<Feedback>[] = [
         <div class="flex-1 min-w-64">
           <Input
             v-model="filters.search"
-            placeholder="Cari judul survei..."
+            :placeholder="t('schoolFeedback.feedbacks.index.searchPlaceholder')"
             class="w-full"
             @update:model-value="resetPage"
           />
@@ -190,12 +190,12 @@ const columns: ColumnDef<Feedback>[] = [
             @update:model-value="(v) => { filters.target_role = v === 'all' ? undefined : (String(v) as FeedbackTargetRole); resetPage(); }"
           >
             <SelectTrigger class="w-full">
-              <SelectValue placeholder="Target Responden" />
+              <SelectValue :placeholder="t('schoolFeedback.feedbacks.index.targetPlaceholder')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Target</SelectItem>
+              <SelectItem value="all">{{ t('schoolFeedback.feedbacks.index.allTargets') }}</SelectItem>
               <SelectItem v-for="role in FEEDBACK_TARGET_ROLE_OPTIONS" :key="role" :value="role">
-                {{ FEEDBACK_TARGET_ROLE_LABELS[role] }}
+                {{ targetRoleLabel(role) }}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -207,12 +207,12 @@ const columns: ColumnDef<Feedback>[] = [
             @update:model-value="(v) => { filters.is_active = v === 'all' ? undefined : (Number(v) === 1 ? 1 : 0); resetPage(); }"
           >
             <SelectTrigger class="w-full">
-              <SelectValue placeholder="Status" />
+              <SelectValue :placeholder="t('schoolFeedback.feedbacks.index.statusPlaceholder')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Status</SelectItem>
-              <SelectItem value="1">Aktif</SelectItem>
-              <SelectItem value="0">Nonaktif</SelectItem>
+              <SelectItem value="all">{{ t('schoolFeedback.feedbacks.index.allStatuses') }}</SelectItem>
+              <SelectItem value="1">{{ t('schoolFeedback.common.active') }}</SelectItem>
+              <SelectItem value="0">{{ t('schoolFeedback.common.inactive') }}</SelectItem>
             </SelectContent>
           </Select>
         </div>

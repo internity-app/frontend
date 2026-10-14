@@ -1,0 +1,287 @@
+{
+  "dailyReports": {
+    "status": {
+      "Draft": "Draf",
+      "Submitted": "Menunggu Verifikasi",
+      "Approved": "Disetujui",
+      "Revision": "Perlu Revisi",
+      "Rejected": "Ditolak"
+    },
+    "placementType": {
+      "Entrepreneurship": "Wirausaha",
+      "School": "Sekolah"
+    },
+    "index": {
+      "title": "Jurnal Harian",
+      "subtitleStudent": "Catat kegiatan PKL harian Anda dan pantau status verifikasinya.",
+      "subtitleStaff": "Pantau dan verifikasi jurnal harian siswa PKL.",
+      "write": "Tulis Jurnal",
+      "searchStudent": "Cari uraian, kendala, atau solusi...",
+      "searchStaff": "Cari nama siswa, NIS, atau uraian...",
+      "statusPlaceholder": "Status",
+      "allStatuses": "Semua Status",
+      "startDate": "Tanggal Mulai",
+      "endDate": "Tanggal Akhir",
+      "dateRangeError": "Tanggal akhir tidak boleh lebih awal dari tanggal mulai",
+      "deleteTitle": "Hapus Jurnal",
+      "deleteMessage": "Hapus jurnal tanggal {date}? Lampiran ikut terhapus dan tindakan ini tidak dapat dibatalkan.",
+      "columns": {
+        "no": "No",
+        "date": "Tanggal",
+        "student": "Siswa",
+        "description": "Uraian",
+        "attachments": "Lampiran",
+        "status": "Status",
+        "actions": "Aksi"
+      },
+      "actions": {
+        "detail": "Lihat Detail",
+        "verify": "Verifikasi",
+        "edit": "Edit",
+        "delete": "Hapus"
+      }
+    },
+    "create": {
+      "title": "Tulis Jurnal Harian",
+      "subtitle": "Catat kegiatan PKL Anda hari ini. Jurnal langsung dikirim ke pembimbing untuk diverifikasi."
+    },
+    "edit": {
+      "title": "Edit Jurnal Harian",
+      "subtitle": "Perbarui jurnal. Jurnal yang sudah disetujui tidak dapat diubah."
+    },
+    "detail": {
+      "title": "Detail Jurnal Harian",
+      "loading": "Memuat data jurnal...",
+      "verify": "Verifikasi",
+      "student": "Siswa",
+      "nis": "NIS {nis}",
+      "classMajor": "Kelas / Jurusan",
+      "placement": "Penempatan",
+      "supervisor": "Guru Pembimbing",
+      "workHours": "Jam Kerja",
+      "status": "Status",
+      "sections": {
+        "workDescription": "Uraian Kegiatan",
+        "tools": "Alat / Perangkat yang Digunakan",
+        "skills": "Keterampilan yang Diperoleh",
+        "obstacles": "Kendala",
+        "solutions": "Solusi"
+      },
+      "photoAttachments": "Lampiran Foto",
+      "attachmentAlt": "Lampiran jurnal",
+      "noAttachments": "Tidak ada lampiran",
+      "verification": "Verifikasi",
+      "verified": "Terverifikasi",
+      "notVerified": "Belum Diverifikasi",
+      "verifiedBy": "Diverifikasi oleh:",
+      "verifiedAt": "Waktu: {time}",
+      "supervisorNote": "Catatan Pembimbing"
+    },
+    "verifyDialog": {
+      "title": "Verifikasi Jurnal Harian",
+      "studentFallback": "Siswa",
+      "decision": "Keputusan",
+      "options": {
+        "Approved": {
+          "label": "Setujui",
+          "description": "Jurnal dinyatakan valid. Memerlukan tanda tangan tersimpan di akun Anda."
+        },
+        "Revision": {
+          "label": "Perlu Revisi",
+          "description": "Siswa diminta memperbaiki jurnal lalu mengirim ulang."
+        },
+        "Rejected": {
+          "label": "Tolak",
+          "description": "Jurnal ditolak. Siswa dapat memperbaiki dan mengirim ulang."
+        }
+      },
+      "missingSignature": "Anda belum memiliki tanda tangan tersimpan, sehingga persetujuan akan ditolak.",
+      "setSignature": "Atur tanda tangan",
+      "feedbackLabel": "Catatan untuk Siswa (Opsional)",
+      "feedbackPlaceholder": "Berikan masukan atau alasan keputusan...",
+      "characters": "{count}/{max} karakter",
+      "submit": "Simpan Keputusan",
+      "validation": {
+        "decisionRequired": "Pilih keputusan verifikasi",
+        "feedbackMax": "Catatan maksimal 2000 karakter"
+      }
+    },
+    "form": {
+      "statusLabel": "Status jurnal:",
+      "supervisorNote": "Catatan pembimbing: {note}",
+      "resubmitInfo": "Setelah disimpan, jurnal otomatis dikirim ulang untuk diverifikasi.",
+      "timeSection": "Waktu Kegiatan",
+      "date": "Tanggal",
+      "datePerDay": "Satu jurnal per hari.",
+      "startTime": "Jam Mulai (Opsional)",
+      "endTime": "Jam Selesai (Opsional)",
+      "activitySection": "Uraian Kegiatan",
+      "workDescription": "Uraian Pekerjaan",
+      "workDescriptionPlaceholder": "Ceritakan pekerjaan yang Anda lakukan hari ini...",
+      "characters": "{count}/{max} karakter",
+      "tools": "Alat / Bahan yang Digunakan (Opsional)",
+      "toolsPlaceholder": "Contoh: Laptop, Figma, Postman",
+      "skills": "Keterampilan yang Dipelajari (Opsional)",
+      "skillsPlaceholder": "Contoh: Membuat query database",
+      "obstacles": "Kendala (Opsional)",
+      "obstaclesPlaceholder": "Kendala yang dihadapi hari ini",
+      "solutions": "Solusi (Opsional)",
+      "solutionsPlaceholder": "Cara Anda mengatasi kendala",
+      "photoSection": "Lampiran Foto (Opsional)",
+      "currentAttachments": "Lampiran saat ini",
+      "attachmentFallback": "Lampiran",
+      "replaceNote": "Memilih gambar baru akan menggantikan seluruh lampiran saat ini.",
+      "saveChanges": "Simpan Perubahan",
+      "submit": "Kirim Jurnal",
+      "validation": {
+        "timeInvalid": "Format jam tidak valid",
+        "dateRequired": "Tanggal jurnal wajib diisi",
+        "dateFuture": "Tanggal jurnal tidak boleh melebihi hari ini",
+        "descriptionRequired": "Uraian pekerjaan wajib diisi",
+        "descriptionMax": "Uraian pekerjaan maksimal 5000 karakter",
+        "max1000": "Maksimal 1000 karakter",
+        "notImage": "\"{name}\" bukan gambar JPG atau PNG",
+        "tooLarge": "\"{name}\" melebihi 5 MB",
+        "endAfterStart": "Jam selesai harus setelah jam mulai"
+      }
+    }
+  },
+  "documentations": {
+    "category": {
+      "Activity": "Kegiatan",
+      "Presentation": "Presentasi",
+      "Event": "Acara",
+      "Report": "Laporan"
+    },
+    "index": {
+      "title": "Dokumentasi PKL",
+      "subtitle": "Arsip foto dan dokumen kegiatan PKL: kegiatan harian, presentasi, acara, dan laporan.",
+      "add": "Tambah Dokumentasi",
+      "search": "Cari judul dokumentasi...",
+      "categoryPlaceholder": "Kategori",
+      "allCategories": "Semua Kategori",
+      "deleteTitle": "Hapus Dokumentasi",
+      "deleteMessage": "Hapus dokumentasi \"{title}\"? Berkasnya ikut terhapus dan tindakan ini tidak dapat dibatalkan.",
+      "columns": {
+        "no": "No",
+        "file": "Berkas",
+        "title": "Judul",
+        "student": "Siswa",
+        "category": "Kategori",
+        "uploaded": "Diunggah",
+        "actions": "Aksi"
+      },
+      "actions": {
+        "openFile": "Buka Berkas",
+        "edit": "Edit",
+        "delete": "Hapus"
+      }
+    },
+    "create": {
+      "title": "Tambah Dokumentasi PKL",
+      "subtitle": "Unggah foto atau dokumen kegiatan PKL sebagai bukti dan arsip."
+    },
+    "edit": {
+      "title": "Edit Dokumentasi PKL",
+      "subtitle": "Perbarui informasi atau ganti berkas dokumentasi."
+    },
+    "form": {
+      "infoSection": "Informasi Dokumentasi",
+      "placement": "Siswa / Penempatan PKL",
+      "loadingStudents": "Memuat siswa...",
+      "selectStudent": "Pilih siswa",
+      "noCompany": "Tanpa perusahaan",
+      "title": "Judul",
+      "titlePlaceholder": "Contoh: Presentasi hasil proyek akhir",
+      "category": "Kategori",
+      "selectCategory": "Pilih kategori",
+      "description": "Deskripsi (Opsional)",
+      "descriptionPlaceholder": "Jelaskan dokumentasi ini...",
+      "fileSection": "Berkas",
+      "currentFile": "Berkas saat ini",
+      "replaceNote": "Memilih berkas baru akan menggantikan berkas ini.",
+      "fileHintEdit": "Kosongkan bila tidak ingin mengganti berkas. Format JPG, PNG, PDF, DOC, atau DOCX, maksimal 10 MB.",
+      "fileHintCreate": "Format JPG, PNG, PDF, DOC, atau DOCX, maksimal 10 MB.",
+      "saveChanges": "Simpan Perubahan",
+      "submit": "Simpan Dokumentasi",
+      "validation": {
+        "categoryRequired": "Kategori wajib dipilih",
+        "titleRequired": "Judul wajib diisi",
+        "titleMax": "Judul maksimal 200 karakter",
+        "fileFormat": "Berkas harus berformat JPG, PNG, PDF, DOC, atau DOCX",
+        "fileSize": "Ukuran berkas maksimal 10 MB",
+        "studentRequired": "Siswa wajib dipilih",
+        "fileRequired": "Berkas dokumentasi wajib diunggah"
+      }
+    }
+  },
+  "weeklyApprovals": {
+    "status": {
+      "Pending": "Menunggu",
+      "Approved": "Disetujui",
+      "Rejected": "Ditolak"
+    },
+    "weekNumber": "Minggu ke-{week}",
+    "index": {
+      "title": "Persetujuan Mingguan",
+      "subtitleStudent": "Pantau persetujuan rekap kegiatan mingguan Anda oleh pembimbing.",
+      "subtitleStaff": "Tandatangani rekap kegiatan mingguan siswa PKL.",
+      "major": "Jurusan",
+      "allMajors": "Semua Jurusan",
+      "class": "Kelas",
+      "allClasses": "Semua Kelas",
+      "company": "Perusahaan",
+      "allCompanies": "Semua Perusahaan",
+      "schoolStatus": "Status Guru Pembimbing",
+      "allSchoolStatuses": "Semua Status Guru Pembimbing",
+      "companyStatus": "Status Pembimbing Perusahaan",
+      "allCompanyStatuses": "Semua Status Pembimbing Perusahaan",
+      "columns": {
+        "no": "No",
+        "week": "Minggu",
+        "student": "Siswa",
+        "placement": "Penempatan",
+        "schoolSupervisor": "Guru Pembimbing",
+        "companySupervisor": "Pembimbing Perusahaan",
+        "approved": "Disetujui",
+        "actions": "Aksi"
+      },
+      "actions": {
+        "detail": "Lihat Detail",
+        "sign": "Tandatangani"
+      }
+    },
+    "detail": {
+      "title": "Persetujuan Minggu ke-{week}",
+      "titleFallback": "Detail Persetujuan Mingguan",
+      "loading": "Memuat data persetujuan...",
+      "sign": "Tandatangani",
+      "student": "Siswa",
+      "placement": "Penempatan",
+      "schoolSupervisor": "Guru Pembimbing",
+      "companySupervisor": "Pembimbing Perusahaan",
+      "schoolSignatureAlt": "Tanda tangan guru pembimbing",
+      "companySignatureAlt": "Tanda tangan pembimbing perusahaan",
+      "notRequired": "Tidak diperlukan",
+      "fullyApprovedAt": "Disetujui penuh pada {time}"
+    },
+    "signDialog": {
+      "title": "Tanda Tangan Persetujuan Mingguan",
+      "studentFallback": "Siswa",
+      "week": "Minggu ke-{week}",
+      "info": "Menandatangani akan menyetujui kegiatan siswa pada minggu ini. Setelah seluruh pembimbing menandatangani, absensi dan jurnal minggu tersebut ikut disetujui.",
+      "savedSignatureUsed": "Tanda tangan tersimpan akan dipakai",
+      "savedSignatureAlt": "Tanda tangan tersimpan",
+      "missingSignature": "Anda belum memiliki tanda tangan tersimpan. Unggah berkas tanda tangan di bawah atau",
+      "setSignature": "atur tanda tangan",
+      "useOther": "Gunakan Tanda Tangan Lain (Opsional)",
+      "upload": "Unggah Tanda Tangan",
+      "fileHint": "Format JPG atau PNG, maksimal 5 MB.",
+      "submit": "Tandatangani",
+      "validation": {
+        "format": "Tanda tangan harus berformat JPG atau PNG",
+        "size": "Ukuran berkas maksimal 5 MB"
+      }
+    }
+  }
+}

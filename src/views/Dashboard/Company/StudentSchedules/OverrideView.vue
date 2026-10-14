@@ -4,6 +4,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
+import { useI18n } from 'vue-i18n';
+import { intlLocale } from '@/lib/locale';
 import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Badge } from '@/components/ui/badge';
@@ -28,6 +30,7 @@ import type {
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
+const { t } = useI18n();
 
 const parsePositiveInt = (value: unknown) => {
   const parsed = Number(Array.isArray(value) ? value[0] : value);
@@ -59,11 +62,11 @@ const scheduleOptions = computed(() => (scheduleOptionsData.value?.data?.data ??
 
 const { mutate: overrideSchedule, isPending } = useOverrideScheduleMutation();
 
-const schema = toTypedSchema(z.object({
-  schedule_date: z.string({ message: 'Tanggal wajib diisi' }).regex(/^\d{4}-\d{2}-\d{2}$/, 'Tanggal wajib diisi dengan format yang valid'),
-  work_schedule_id: z.number({ message: 'Jadwal kerja wajib dipilih' }).min(1, 'Jadwal kerja wajib dipilih'),
-  notes: z.string().trim().max(1000, 'Catatan maksimal 1000 karakter').nullable().optional(),
-}));
+const schema = computed(() => toTypedSchema(z.object({
+  schedule_date: z.string({ message: t('companyAdmin.studentSchedules.override.validation.dateRequired') }).regex(/^\d{4}-\d{2}-\d{2}$/, t('companyAdmin.studentSchedules.override.validation.dateInvalid')),
+  work_schedule_id: z.number({ message: t('companyAdmin.studentSchedules.override.validation.scheduleRequired') }).min(1, t('companyAdmin.studentSchedules.override.validation.scheduleRequired')),
+  notes: z.string().trim().max(1000, t('companyAdmin.studentSchedules.override.validation.notesMax')).nullable().optional(),
+})));
 
 interface OverrideFormValues {
   schedule_date: string;
@@ -109,7 +112,7 @@ const formatDate = (value: string) => {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return value;
   return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
-    .toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    .toLocaleDateString(intlLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 };
 
 const backQuery = computed(() => {
@@ -143,8 +146,8 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Override Jadwal Siswa"
-      subtitle="Ganti jadwal kerja siswa pada tanggal tertentu."
+      :title="t('companyAdmin.studentSchedules.override.title')"
+      :subtitle="t('companyAdmin.studentSchedules.override.subtitle')"
       :back-url="backUrl"
       :icon="CalendarClock"
     />
@@ -156,7 +159,7 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
           <UserRound v-else class="w-5 h-5" />
         </div>
         <div class="flex flex-col">
-          <span class="text-sm font-bold text-navy-internity">{{ placement?.student?.full_name || 'Siswa PKL' }}</span>
+          <span class="text-sm font-bold text-navy-internity">{{ placement?.student?.full_name || t('companyAdmin.studentSchedules.override.defaultStudent') }}</span>
           <span class="text-xs text-slate-500">
             <template v-if="placement">
               {{ placement.student?.student_number || '-' }}
@@ -164,37 +167,37 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
               &middot; {{ placement.company?.name || '-' }}
               <template v-if="placement.company_branch">&middot; {{ placement.company_branch.name }}</template>
             </template>
-            <template v-else>Penempatan #{{ placementId }}</template>
+            <template v-else>{{ t('companyAdmin.studentSchedules.override.placementNumber', { id: placementId }) }}</template>
           </span>
         </div>
       </div>
 
       <div v-if="currentDay" class="flex flex-col md:items-end gap-1">
-        <span class="text-xs text-slate-500">Jadwal saat ini ({{ formatDate(currentDay.date) }})</span>
+        <span class="text-xs text-slate-500">{{ t('companyAdmin.studentSchedules.override.currentSchedule', { date: formatDate(currentDay.date) }) }}</span>
         <div class="flex items-center gap-2">
-          <Badge v-if="!currentDay.is_working_day" variant="outline" class="border-transparent bg-red-100 text-red-700">Libur</Badge>
+          <Badge v-if="!currentDay.is_working_day" variant="outline" class="border-transparent bg-red-100 text-red-700">{{ t('companyAdmin.studentSchedules.override.holiday') }}</Badge>
           <template v-else>
-            <span class="text-sm font-bold text-navy-internity">{{ currentDay.work_schedule?.name || 'Jadwal Reguler' }}</span>
+            <span class="text-sm font-bold text-navy-internity">{{ currentDay.work_schedule?.name || t('companyAdmin.studentSchedules.override.regularSchedule') }}</span>
             <span v-if="currentDay.work_schedule" class="flex items-center gap-1 text-xs font-mono text-slate-600">
               <Clock class="w-3 h-3 text-teal-internity" />
               {{ timeRange(currentDay.work_schedule.work_start_time, currentDay.work_schedule.work_end_time) }}
             </span>
           </template>
           <Badge v-if="currentDay.override_source" variant="warning">
-            {{ currentDay.override_source === 'student' ? 'Override Siswa' : 'Override Cabang' }}
+            {{ currentDay.override_source === 'student' ? t('companyAdmin.studentSchedules.override.overrideStudent') : t('companyAdmin.studentSchedules.override.overrideBranch') }}
           </Badge>
         </div>
-        <span v-if="currentDay.notes" class="text-xs text-slate-500">Catatan: {{ currentDay.notes }}</span>
+        <span v-if="currentDay.notes" class="text-xs text-slate-500">{{ t('companyAdmin.studentSchedules.override.notes', { notes: currentDay.notes }) }}</span>
       </div>
     </div>
 
     <form class="bg-white rounded-md border shadow-sm p-6 space-y-8" @submit.prevent="onSubmit">
       <div class="space-y-4">
-        <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Detail Override</h3>
+        <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('companyAdmin.studentSchedules.override.detailTitle') }}</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <FormField v-slot="{ componentField }" name="schedule_date">
             <FormItem>
-              <FormLabel>Tanggal</FormLabel>
+              <FormLabel>{{ t('companyAdmin.studentSchedules.override.date') }}</FormLabel>
               <FormControl>
                 <Input type="date" class="w-full" v-bind="componentField" />
               </FormControl>
@@ -204,7 +207,7 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 
           <FormField name="work_schedule_id">
             <FormItem>
-              <FormLabel>Jadwal Kerja</FormLabel>
+              <FormLabel>{{ t('companyAdmin.studentSchedules.override.workSchedule') }}</FormLabel>
               <Select
                 :model-value="toStr(values.work_schedule_id)"
                 :disabled="isLoadingSchedules || !canReadWorkSchedules"
@@ -212,7 +215,7 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
               >
                 <FormControl>
                   <SelectTrigger class="w-full">
-                    <SelectValue :placeholder="isLoadingSchedules ? 'Memuat jadwal kerja...' : 'Pilih Jadwal Kerja'" />
+                    <SelectValue :placeholder="isLoadingSchedules ? t('companyAdmin.studentSchedules.override.loadingSchedules') : t('companyAdmin.studentSchedules.override.selectSchedule')" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -228,9 +231,9 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 
         <FormField v-slot="{ componentField }" name="notes">
           <FormItem>
-            <FormLabel>Catatan (Opsional)</FormLabel>
+            <FormLabel>{{ t('companyAdmin.studentSchedules.override.notesOptional') }}</FormLabel>
             <FormControl>
-              <Textarea rows="3" placeholder="Alasan perubahan jadwal..." class="w-full" v-bind="componentField" />
+              <Textarea rows="3" :placeholder="t('companyAdmin.studentSchedules.override.notesPlaceholder')" class="w-full" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -240,12 +243,12 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
       <div class="pt-6 flex justify-end gap-3 border-t border-slate-100">
         <Button type="button" variant="outline" @click="goBack">
           <X class="w-4 h-4 " />
-          Batal
+          {{ t('common.actions.cancel') }}
         </Button>
         <Button type="submit" variant="navy" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
           <Save v-else class="w-4 h-4 " />
-          Simpan Override
+          {{ t('companyAdmin.studentSchedules.override.submit') }}
         </Button>
       </div>
     </form>

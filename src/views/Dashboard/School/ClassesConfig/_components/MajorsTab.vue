@@ -2,6 +2,7 @@
 import { confirmDialog } from '@/lib/confirm';
 import { h, ref, computed, toRef, watch, watchEffect } from 'vue';
 import { useDebounce } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { Badge } from '@/components/ui/badge';
 import { useForm } from 'vee-validate';
@@ -30,6 +31,7 @@ import { useSupervisorsQuery } from '@/hooks/School/Supervisors/supervisor.queri
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Major, CreateMajorPayload } from '@/types/School/Majors/major';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const pageIndex = ref(1);
 
@@ -70,14 +72,14 @@ const supervisors = computed(() => supervisorsData.value?.data?.data || []);
 const isModalOpen = ref(false);
 const editingId = ref<number | null>(null);
 
-const schema = toTypedSchema(
+const schema = computed(() => toTypedSchema(
   z.object({
-    code: z.string().trim().min(1, 'Kode jurusan wajib diisi').max(20, 'Kode jurusan maksimal 20 karakter'),
-    name: z.string().trim().min(1, 'Nama jurusan wajib diisi').max(100, 'Nama jurusan maksimal 100 karakter'),
+    code: z.string().trim().min(1, t('schoolAcademic.classesConfig.majors.validation.codeRequired')).max(20, t('schoolAcademic.classesConfig.majors.validation.codeMax')),
+    name: z.string().trim().min(1, t('schoolAcademic.classesConfig.majors.validation.nameRequired')).max(100, t('schoolAcademic.classesConfig.majors.validation.nameMax')),
     description: z.string().optional(),
     head_of_major_id: z.string().optional(),
   })
-);
+));
 
 const { handleSubmit: submitForm, errors, resetForm, values, setFieldValue } = useForm({
   validationSchema: schema,
@@ -132,15 +134,15 @@ const handleSubmit = submitForm((formValues) => {
 });
 
 const handleDelete = async (id: number) => {
-  if (await confirmDialog({ title: 'Konfirmasi', message: 'Yakin ingin menghapus jurusan ini?' })) {
+  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('schoolAcademic.classesConfig.majors.confirmDelete') })) {
     deleteMajor(id);
   }
 };
 
-const columns: ColumnDef<Major>[] = [
+const columns = computed<ColumnDef<Major>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolAcademic.classesConfig.majors.columns.no')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * 10 + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -148,42 +150,42 @@ const columns: ColumnDef<Major>[] = [
   },
   {
     accessorKey: 'code',
-    header: 'Kode',
+    header: t('schoolAcademic.classesConfig.majors.columns.code'),
     cell: ({ row }) => h(Badge, { variant: 'secondary', class: 'font-mono' }, () => row.original.code)
   },
   {
     accessorKey: 'name',
-    header: 'Nama Jurusan',
+    header: t('schoolAcademic.classesConfig.majors.columns.name'),
     cell: ({ row }) => h('span', { class: 'font-medium text-slate-800' }, row.original.name)
   },
   {
     id: 'head_of_major',
-    header: 'Kepala Program',
+    header: t('schoolAcademic.classesConfig.majors.columns.headOfMajor'),
     cell: ({ row }) => h('span', { class: 'text-slate-600' },
       row.original.head_of_major?.full_name || '—'
     )
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolAcademic.classesConfig.majors.columns.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex items-center gap-2' }, [
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Edit Jurusan',
+          title: t('schoolAcademic.classesConfig.majors.editTitle'),
           onClick: () => openEdit(row.original)
         }, () => h(Edit, { class: 'w-4 h-4' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
-          title: 'Hapus Jurusan',
+          title: t('schoolAcademic.classesConfig.majors.deleteTitle'),
           onClick: () => handleDelete(row.original.id)
         }, () => h(Trash, { class: 'w-4 h-4' }))
       ]);
     }
   }
-];
+]);
 
 const handlePageChange = (newPage: number) => {
   filters.value.page = newPage;
@@ -194,16 +196,16 @@ const handlePageChange = (newPage: number) => {
 <template>
   <div class="space-y-4">
     <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
-      <h3 class="text-base font-bold text-navy-internity">Jurusan</h3>
+      <h3 class="text-base font-bold text-navy-internity">{{ t('schoolAcademic.classesConfig.majors.heading') }}</h3>
       <Button v-if="canCreate" variant="navy" @click="openCreate">
         <Plus class="w-4 h-4" />
-        Tambah Jurusan
+        {{ t('schoolAcademic.classesConfig.majors.add') }}
       </Button>
     </div>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="flex-1">
-        <Input v-model="filters.search" placeholder="Cari jurusan..." class="w-full" />
+        <Input v-model="filters.search" :placeholder="t('schoolAcademic.classesConfig.majors.searchPlaceholder')" class="w-full" />
       </div>
     </FilterContainer>
 
@@ -223,9 +225,9 @@ const handlePageChange = (newPage: number) => {
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{{ editingId ? 'Edit Jurusan' : 'Tambah Jurusan' }}</DialogTitle>
+          <DialogTitle>{{ editingId ? t('schoolAcademic.classesConfig.majors.editTitle') : t('schoolAcademic.classesConfig.majors.add') }}</DialogTitle>
           <DialogDescription>
-            {{ editingId ? 'Perbarui data jurusan.' : 'Masukkan data jurusan baru.' }}
+            {{ editingId ? t('schoolAcademic.classesConfig.majors.dialog.editDesc') : t('schoolAcademic.classesConfig.majors.dialog.addDesc') }}
           </DialogDescription>
         </DialogHeader>
 
@@ -233,30 +235,30 @@ const handlePageChange = (newPage: number) => {
         <form v-else @submit.prevent="handleSubmit" class="space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="space-y-2">
-              <Label for="mj-code">Kode Jurusan <span class="text-red-500">*</span></Label>
-              <Input id="mj-code" :model-value="values.code" @update:model-value="(val) => setFieldValue('code', String(val ?? ''))" placeholder="Contoh: RPL" />
+              <Label for="mj-code">{{ t('schoolAcademic.classesConfig.majors.form.code') }} <span class="text-red-500">*</span></Label>
+              <Input id="mj-code" :model-value="values.code" @update:model-value="(val) => setFieldValue('code', String(val ?? ''))" :placeholder="t('schoolAcademic.classesConfig.majors.form.codePlaceholder')" />
               <p v-if="errors.code" class="text-xs text-red-500">{{ errors.code }}</p>
             </div>
             <div class="space-y-2">
-              <Label for="mj-name">Nama Jurusan <span class="text-red-500">*</span></Label>
-              <Input id="mj-name" :model-value="values.name" @update:model-value="(val) => setFieldValue('name', String(val ?? ''))" placeholder="Contoh: Rekayasa Perangkat Lunak" />
+              <Label for="mj-name">{{ t('schoolAcademic.classesConfig.majors.form.name') }} <span class="text-red-500">*</span></Label>
+              <Input id="mj-name" :model-value="values.name" @update:model-value="(val) => setFieldValue('name', String(val ?? ''))" :placeholder="t('schoolAcademic.classesConfig.majors.form.namePlaceholder')" />
               <p v-if="errors.name" class="text-xs text-red-500">{{ errors.name }}</p>
             </div>
           </div>
 
           <div class="space-y-2">
-            <Label for="mj-desc">Deskripsi (Opsional)</Label>
-            <Textarea id="mj-desc" :model-value="values.description ?? ''" @update:model-value="(val) => setFieldValue('description', String(val ?? ''))" placeholder="Deskripsi jurusan" />
+            <Label for="mj-desc">{{ t('schoolAcademic.classesConfig.majors.form.description') }}</Label>
+            <Textarea id="mj-desc" :model-value="values.description ?? ''" @update:model-value="(val) => setFieldValue('description', String(val ?? ''))" :placeholder="t('schoolAcademic.classesConfig.majors.form.descriptionPlaceholder')" />
           </div>
 
           <div class="space-y-2">
-            <Label for="mj-head">Kepala Program (Opsional)</Label>
+            <Label for="mj-head">{{ t('schoolAcademic.classesConfig.majors.form.headOfMajor') }}</Label>
             <Select :model-value="values.head_of_major_id" @update:model-value="(val) => setFieldValue('head_of_major_id', String(val ?? 'none'))">
               <SelectTrigger>
-                <SelectValue placeholder="Pilih Kepala Program" />
+                <SelectValue :placeholder="t('schoolAcademic.classesConfig.majors.form.headPlaceholder')" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">Tidak Ada</SelectItem>
+                <SelectItem value="none">{{ t('schoolAcademic.classesConfig.majors.form.none') }}</SelectItem>
                 <SelectItem
                   v-for="sv in supervisors"
                   :key="sv.id"
@@ -270,10 +272,10 @@ const handlePageChange = (newPage: number) => {
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" @click="isModalOpen = false">Batal</Button>
+            <Button type="button" variant="outline" @click="isModalOpen = false">{{ t('common.actions.cancel') }}</Button>
             <Button type="submit" variant="navy" :disabled="isCreating || isUpdating">
               <Loader2 v-if="isCreating || isUpdating" class="w-4 h-4 animate-spin" />
-              {{ editingId ? 'Simpan' : 'Tambah' }}
+              {{ editingId ? t('common.actions.save') : t('schoolAcademic.classesConfig.majors.submitAdd') }}
             </Button>
           </DialogFooter>
         </form>

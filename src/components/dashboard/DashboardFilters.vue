@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useAllocationFilterOptionsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { DASHBOARD_ROLE_LABELS, DASHBOARD_ROLE_OPTIONS } from '@/types/Dashboard/Dashboard';
+import { DASHBOARD_ROLE_OPTIONS } from '@/types/Dashboard/Dashboard';
 import type { RoleType } from '@/types/Dashboard/Dashboard';
 import type { AllocationFilterOptionsParams } from '@/types/Company/Allocations/allocation';
 
@@ -18,6 +19,7 @@ const props = defineProps<{
 const periodId = defineModel<number | undefined>('periodId');
 const requestedRole = defineModel<RoleType | undefined>('requestedRole');
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const academicYearId = ref<number | undefined>(undefined);
 
@@ -48,7 +50,10 @@ const hasActiveFilters = computed(() => periodId.value !== undefined || academic
 const roleFallbackNotice = computed(() => {
   if (!requestedRole.value || props.isFetching) return '';
   if (props.activeRole === requestedRole.value) return '';
-  return `Akun Anda tidak memiliki peran ${DASHBOARD_ROLE_LABELS[requestedRole.value]}, sehingga ditampilkan dashboard ${DASHBOARD_ROLE_LABELS[props.activeRole]}.`;
+  return t('dashboard.filters.fallbackNotice', {
+    requested: t(`dashboard.roles.${requestedRole.value}`),
+    active: t(`dashboard.roles.${props.activeRole}`),
+  });
 });
 
 const handleRoleChange = (value: unknown) => {
@@ -80,11 +85,11 @@ const handleResetFilters = () => {
           :model-value="periodId ? String(periodId) : 'all'"
           @update:model-value="(v) => { periodId = v === 'all' ? undefined : Number(v); }"
         >
-          <SelectTrigger class="w-full"><SelectValue placeholder="Periode PKL" /></SelectTrigger>
+          <SelectTrigger class="w-full"><SelectValue :placeholder="t('ui.filters.period')" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Semua Periode PKL</SelectItem>
+            <SelectItem value="all">{{ t('ui.filters.allPeriods') }}</SelectItem>
             <SelectItem v-for="p in periods" :key="p.id" :value="String(p.id)">
-              {{ p.name }}{{ p.is_active ? ' (Aktif)' : '' }}
+              {{ p.name }}{{ p.is_active ? ` ${t('ui.filters.active')}` : '' }}
             </SelectItem>
           </SelectContent>
         </Select>
@@ -93,11 +98,11 @@ const handleResetFilters = () => {
 
     <div v-if="showRoleFilter" class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
       <Select :model-value="requestedRole ?? 'default'" @update:model-value="handleRoleChange">
-        <SelectTrigger class="w-full"><SelectValue placeholder="Tampilan Dashboard" /></SelectTrigger>
+        <SelectTrigger class="w-full"><SelectValue :placeholder="t('dashboard.filters.view')" /></SelectTrigger>
         <SelectContent>
-          <SelectItem value="default">Peran Bawaan</SelectItem>
+          <SelectItem value="default">{{ t('dashboard.filters.defaultRole') }}</SelectItem>
           <SelectItem v-for="role in DASHBOARD_ROLE_OPTIONS" :key="role" :value="role">
-            Dashboard {{ DASHBOARD_ROLE_LABELS[role] }}
+            {{ t('dashboard.filters.dashboardOf', { role: t(`dashboard.roles.${role}`) }) }}
           </SelectItem>
         </SelectContent>
       </Select>

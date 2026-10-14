@@ -2,6 +2,7 @@
 import { h, ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { confirmDialog } from '@/lib/confirm';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -20,6 +21,7 @@ import type { BranchFilters } from '@/types/Company/Branches/branch';
 import { WORK_SCHEDULE_DAYS, type WorkSchedule, type WorkScheduleFilters } from '@/types/Company/WorkSchedules/workSchedule';
 
 const router = useRouter();
+const { t } = useI18n();
 const authStore = useAuthStore();
 
 const canWrite = computed(() => authStore.isCompanyUser || authStore.isSuperAdmin);
@@ -89,23 +91,23 @@ const handlePerPageChange = (value: number) => {
 
 const handleDelete = async (schedule: WorkSchedule) => {
   const confirmed = await confirmDialog({
-    title: 'Hapus Jadwal Kerja',
-    message: `Hapus jadwal ${schedule.name}? Jadwal yang masih dipakai penempatan siswa tidak dapat dihapus.`
+    title: t('companyOps.workSchedules.index.deleteTitle'),
+    message: t('companyOps.workSchedules.index.deleteMessage', { name: schedule.name })
   });
   if (confirmed) deleteSchedule(schedule.id);
 };
 
 const formatTime = (value: string | null | undefined) => (value ? value.slice(0, 5) : '-');
 
-const columns: ColumnDef<WorkSchedule>[] = [
+const columns = computed<ColumnDef<WorkSchedule>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('companyOps.shared.no')),
     cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
   },
   {
     id: 'name',
-    header: 'Jadwal',
+    header: t('companyOps.workSchedules.columns.schedule'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.name),
       row.original.company_branch
@@ -115,71 +117,71 @@ const columns: ColumnDef<WorkSchedule>[] = [
   },
   {
     id: 'work_time',
-    header: 'Jam Kerja',
+    header: t('companyOps.workSchedules.columns.workHours'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, `${formatTime(row.original.work_start_time)} - ${formatTime(row.original.work_end_time)}`)
   },
   {
     id: 'late_after',
-    header: 'Batas Terlambat',
+    header: t('companyOps.workSchedules.columns.lateAfter'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, formatTime(row.original.late_after))
   },
   {
     id: 'days',
-    header: 'Hari Kerja',
+    header: t('companyOps.workSchedules.columns.workDays'),
     cell: ({ row }) => h('div', { class: 'flex flex-wrap gap-1' }, WORK_SCHEDULE_DAYS.map((day) =>
-      h(Badge, { key: day.key, variant: row.original[day.key] ? 'teal' : 'outline' }, () => day.short)
+      h(Badge, { key: day.key, variant: row.original[day.key] ? 'teal' : 'outline' }, () => t(`companyOps.workSchedules.days.${day.key}.short`))
     ))
   },
   {
     id: 'is_active',
-    header: 'Status',
-    cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => row.original.is_active ? 'Aktif' : 'Nonaktif')
+    header: t('companyOps.shared.status'),
+    cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => row.original.is_active ? t('companyOps.shared.active') : t('companyOps.shared.inactive'))
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('companyOps.shared.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       canUpdate.value && h(Button, {
         variant: 'outline',
         size: 'icon',
-        title: 'Edit',
+        title: t('companyOps.shared.edit'),
         onClick: () => router.push({ name: 'company.work-schedules.edit', params: { id: row.original.id } })
       }, () => h(Edit, { class: 'w-4 h-4' })),
       canDelete.value && h(Button, {
         variant: 'destructive',
         size: 'icon',
-        title: 'Hapus',
+        title: t('common.actions.delete'),
         disabled: isDeleting.value,
         onClick: () => handleDelete(row.original)
       }, () => h(Trash2, { class: 'w-4 h-4' }))
     ])
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Jadwal Kerja"
-      subtitle="Kelola jam kerja, batas terlambat, dan hari kerja per cabang perusahaan."
+      :title="t('companyOps.workSchedules.index.title')"
+      :subtitle="t('companyOps.workSchedules.index.subtitle')"
       :icon="CalendarClock"
     >
       <template #action>
         <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'company.work-schedules.create' })">
-          <Plus class="w-4 h-4 " /> Tambah Jadwal
+          <Plus class="w-4 h-4 " /> {{ t('companyOps.workSchedules.index.add') }}
         </Button>
       </template>
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="flex flex-col sm:flex-row gap-4">
-        <Input v-model="search" placeholder="Cari nama jadwal..." class="flex-1" @update:model-value="pageIndex = 1" />
+        <Input v-model="search" :placeholder="t('companyOps.workSchedules.index.searchPlaceholder')" class="flex-1" @update:model-value="pageIndex = 1" />
 
         <div v-if="showCompanyFilter && companyOptions.length > 0" class="w-full sm:w-64">
           <Select :model-value="companyId ? String(companyId) : 'all'" @update:model-value="handleCompanyChange">
-            <SelectTrigger class="w-full"><SelectValue placeholder="Perusahaan" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.shared.company')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Perusahaan</SelectItem>
+              <SelectItem value="all">{{ t('companyOps.shared.allCompanies') }}</SelectItem>
               <SelectItem v-for="company in companyOptions" :key="company.id" :value="String(company.id)">
                 {{ company.name }}
               </SelectItem>
@@ -189,9 +191,9 @@ const columns: ColumnDef<WorkSchedule>[] = [
 
         <div v-if="branchOptions.length > 0" class="w-full sm:w-64">
           <Select :model-value="branchId ? String(branchId) : 'all'" @update:model-value="handleBranchChange">
-            <SelectTrigger class="w-full"><SelectValue placeholder="Cabang" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.shared.branch')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Cabang</SelectItem>
+              <SelectItem value="all">{{ t('companyOps.shared.allBranches') }}</SelectItem>
               <SelectItem v-for="branch in branchOptions" :key="branch.id" :value="String(branch.id)">
                 {{ branch.name }}
               </SelectItem>

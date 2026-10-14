@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { watch, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -21,34 +22,35 @@ import { useUpdateSchoolProfileMutation } from '@/hooks/School/Profile/schoolPro
 import type { UpdateSchoolProfilePayload } from '@/types/School/Profile/schoolProfile';
 import type { MapCoordinate } from '@/types/map';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const canUpdate = computed(() => authStore.hasPermission('school-profile:update'));
 
 const { data, isLoading } = useSchoolProfileQuery();
 const { mutate: updateProfile, isPending } = useUpdateSchoolProfileMutation();
 
-const optionalNumber = (label: string, schema: z.ZodNumber) => z.preprocess(
+const optionalNumber = (message: string, schema: z.ZodNumber) => z.preprocess(
   (v) => (v === '' || v === null || v === undefined ? null : Number(v)),
   schema.nullable()
-).refine((v) => v === null || !Number.isNaN(v), `${label} harus berupa angka`);
+).refine((v) => v === null || !Number.isNaN(v), message);
 
-const schema = toTypedSchema(z.object({
-  npsn: z.string({ required_error: 'NPSN wajib diisi' }).trim().min(1, 'NPSN wajib diisi').max(50, 'NPSN maksimal 50 karakter'),
-  name: z.string({ required_error: 'Nama sekolah wajib diisi' }).trim().min(1, 'Nama sekolah wajib diisi').max(150, 'Nama sekolah maksimal 150 karakter'),
+const schema = computed(() => toTypedSchema(z.object({
+  npsn: z.string({ required_error: t('schoolAcademic.profile.validation.npsnRequired') }).trim().min(1, t('schoolAcademic.profile.validation.npsnRequired')).max(50, t('schoolAcademic.profile.validation.npsnMax')),
+  name: z.string({ required_error: t('schoolAcademic.profile.validation.nameRequired') }).trim().min(1, t('schoolAcademic.profile.validation.nameRequired')).max(150, t('schoolAcademic.profile.validation.nameMax')),
   address: z.string().nullable().optional().transform((v) => (v && v.trim() !== '' ? v.trim() : null)),
-  latitude: optionalNumber('Latitude', z.number({ invalid_type_error: 'Latitude harus berupa angka' }).min(-90, 'Latitude minimal -90').max(90, 'Latitude maksimal 90')),
-  longitude: optionalNumber('Longitude', z.number({ invalid_type_error: 'Longitude harus berupa angka' }).min(-180, 'Longitude minimal -180').max(180, 'Longitude maksimal 180')),
+  latitude: optionalNumber(t('schoolAcademic.profile.validation.latitudeNumber'), z.number({ invalid_type_error: t('schoolAcademic.profile.validation.latitudeNumber') }).min(-90, t('schoolAcademic.profile.validation.latitudeMin')).max(90, t('schoolAcademic.profile.validation.latitudeMax'))),
+  longitude: optionalNumber(t('schoolAcademic.profile.validation.longitudeNumber'), z.number({ invalid_type_error: t('schoolAcademic.profile.validation.longitudeNumber') }).min(-180, t('schoolAcademic.profile.validation.longitudeMin')).max(180, t('schoolAcademic.profile.validation.longitudeMax'))),
   /**
    * Wajib diisi: kolom geofence_radius di database NOT NULL (default 50), nilai null membuat backend gagal (500).
    */
   geofence_radius: z.preprocess(
     (v) => (v === '' || v === null || v === undefined ? undefined : Number(v)),
-    z.number({ required_error: 'Radius geofence wajib diisi', invalid_type_error: 'Radius geofence harus berupa angka' })
-      .int('Radius geofence harus bilangan bulat')
-      .min(10, 'Radius minimal 10 meter')
-      .max(1000, 'Radius maksimal 1000 meter')
+    z.number({ required_error: t('schoolAcademic.profile.validation.radiusRequired'), invalid_type_error: t('schoolAcademic.profile.validation.radiusNumber') })
+      .int(t('schoolAcademic.profile.validation.radiusInt'))
+      .min(10, t('schoolAcademic.profile.validation.radiusMin'))
+      .max(1000, t('schoolAcademic.profile.validation.radiusMax'))
   ),
-}));
+})));
 
 const { handleSubmit, resetForm, setFieldValue, values } = useForm({
   validationSchema: schema,
@@ -94,8 +96,8 @@ const onSubmit = handleSubmit((formValues) => {
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Profil & Geofence Sekolah"
-      subtitle="Kelola informasi dasar sekolah dan konfigurasi radius geofence untuk absensi siswa."
+      :title="t('schoolAcademic.profile.title')"
+      :subtitle="t('schoolAcademic.profile.subtitle')"
       :icon="MapPin"
     />
 
@@ -105,23 +107,23 @@ const onSubmit = handleSubmit((formValues) => {
 
     <form v-else @submit.prevent="onSubmit" class="space-y-6">
       <div class="bg-white border border-slate-200 rounded-lg shadow-sm p-6 space-y-5">
-        <h3 class="text-base font-bold text-navy-internity">Informasi Sekolah</h3>
+        <h3 class="text-base font-bold text-navy-internity">{{ t('schoolAcademic.profile.schoolInfo') }}</h3>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <FormField v-slot="{ componentField }" name="npsn">
             <FormItem>
-              <FormLabel>NPSN</FormLabel>
+              <FormLabel>{{ t('schoolAcademic.profile.form.npsn') }}</FormLabel>
               <FormControl>
-                <Input placeholder="Masukkan NPSN sekolah" v-bind="componentField" />
+                <Input :placeholder="t('schoolAcademic.profile.form.npsnPlaceholder')" v-bind="componentField" />
               </FormControl>
               <FormMessage />
             </FormItem>
           </FormField>
           <FormField v-slot="{ componentField }" name="name">
             <FormItem>
-              <FormLabel>Nama Sekolah</FormLabel>
+              <FormLabel>{{ t('schoolAcademic.profile.form.name') }}</FormLabel>
               <FormControl>
-                <Input placeholder="Masukkan nama sekolah" v-bind="componentField" />
+                <Input :placeholder="t('schoolAcademic.profile.form.namePlaceholder')" v-bind="componentField" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -130,9 +132,9 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="address">
           <FormItem>
-            <FormLabel>Alamat (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolAcademic.profile.form.address') }}</FormLabel>
             <FormControl>
-              <Input placeholder="Masukkan alamat sekolah" v-bind="componentField" />
+              <Input :placeholder="t('schoolAcademic.profile.form.addressPlaceholder')" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -140,7 +142,7 @@ const onSubmit = handleSubmit((formValues) => {
       </div>
 
       <div class="bg-white border border-slate-200 rounded-lg shadow-sm p-6 space-y-5">
-        <h3 class="text-base font-bold text-navy-internity">Geo-Location & Geofence</h3>
+        <h3 class="text-base font-bold text-navy-internity">{{ t('schoolAcademic.profile.geoSection') }}</h3>
 
         <MapPicker
           :latitude="toMapValue(values.latitude)"
@@ -153,7 +155,7 @@ const onSubmit = handleSubmit((formValues) => {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <FormField v-slot="{ componentField }" name="latitude">
             <FormItem>
-              <FormLabel>Latitude (Opsional)</FormLabel>
+              <FormLabel>{{ t('schoolAcademic.profile.form.latitude') }}</FormLabel>
               <FormControl>
                 <Input type="number" step="any" placeholder="-6.xxxxxx" :disabled="!canUpdate" v-bind="componentField" />
               </FormControl>
@@ -162,7 +164,7 @@ const onSubmit = handleSubmit((formValues) => {
           </FormField>
           <FormField v-slot="{ componentField }" name="longitude">
             <FormItem>
-              <FormLabel>Longitude (Opsional)</FormLabel>
+              <FormLabel>{{ t('schoolAcademic.profile.form.longitude') }}</FormLabel>
               <FormControl>
                 <Input type="number" step="any" placeholder="106.xxxxxx" :disabled="!canUpdate" v-bind="componentField" />
               </FormControl>
@@ -173,11 +175,11 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="geofence_radius">
           <FormItem>
-            <FormLabel>Radius Geofence (meter) <span class="text-red-500">*</span></FormLabel>
+            <FormLabel>{{ t('schoolAcademic.profile.form.radius') }} <span class="text-red-500">*</span></FormLabel>
             <FormControl>
               <Input type="number" min="10" max="1000" placeholder="50" :disabled="!canUpdate" v-bind="componentField" />
             </FormControl>
-            <p class="text-xs text-slate-500">Radius batas aman absensi siswa (10 - 1000 meter).</p>
+            <p class="text-xs text-slate-500">{{ t('schoolAcademic.profile.form.radiusHint') }}</p>
             <FormMessage />
           </FormItem>
         </FormField>
@@ -187,7 +189,7 @@ const onSubmit = handleSubmit((formValues) => {
         <Button type="submit" variant="navy" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Save v-else class="w-4 h-4" />
-          Simpan Pembaruan
+          {{ t('schoolAcademic.profile.submit') }}
         </Button>
       </div>
     </form>

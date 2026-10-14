@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import StudentScheduleCalendar from '@/views/Dashboard/Company/StudentSchedules/_components/StudentScheduleCalendar.vue';
 import { useStudentMonthlyScheduleQuery } from '@/hooks/Student/Schedules/schedule.queries';
 import { CalendarDays } from 'lucide-vue-next';
 import type { StudentMonthlyScheduleParams } from '@/types/Student/Schedules/schedule';
+
+const { t } = useI18n();
 
 const today = new Date();
 const year = ref(today.getFullYear());
@@ -32,8 +35,8 @@ const goToToday = () => {
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Jadwal PKL"
-      subtitle="Lihat jadwal kerja harian, hari libur, dan izin Anda dalam tampilan kalender."
+      :title="t('studentAttendance.schedules.title')"
+      :subtitle="t('studentAttendance.schedules.subtitle')"
       :icon="CalendarDays"
     />
 

@@ -2,7 +2,6 @@ import type { DailyReportStatus } from '@/types/School/Reports/DailyReports/dail
 
 export {
   DAILY_REPORT_STATUS_OPTIONS,
-  DAILY_REPORT_STATUS_LABELS,
 } from '@/types/School/Reports/DailyReports/dailyReport';
 export type {
   DailyReport,

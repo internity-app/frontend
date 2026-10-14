@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { h, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import { intlLocale } from '@/lib/locale';
 import { useAuthStore } from '@/stores/auth';
 import { confirmDialog } from '@/lib/confirm';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -23,7 +25,13 @@ import {
 } from '@/types/Company/CalendarOverrides/calendarOverride';
 
 const router = useRouter();
+const { t, te } = useI18n();
 const authStore = useAuthStore();
+
+const typeLabel = (value: string) => {
+  const key = `companyOps.calendarOverrides.types.${value}.label`;
+  return te(key) ? t(key) : value;
+};
 
 const canWrite = computed(() => authStore.isCompanyUser || authStore.isSuperAdmin);
 const canCreate = computed(() => canWrite.value && authStore.hasPermission('schedules-override:create'));
@@ -95,8 +103,8 @@ const handlePerPageChange = (value: number) => {
 
 const handleDelete = async (item: CalendarOverride) => {
   const confirmed = await confirmDialog({
-    title: 'Hapus Pengecualian Kalender',
-    message: `Hapus pengecualian kalender cabang ${item.branch_name ?? ''} untuk periode ${formatRange(item)}?`
+    title: t('companyOps.calendarOverrides.index.deleteTitle'),
+    message: t('companyOps.calendarOverrides.index.deleteMessage', { branch: item.branch_name ?? '', range: formatRange(item) })
   });
   if (confirmed) deleteOverride(item.id);
 };
@@ -109,7 +117,7 @@ const parseDate = (value: string) => {
 };
 
 const formatDate = (value: string) =>
-  new Date(parseDate(value)).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  new Date(parseDate(value)).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 const dayCount = (item: CalendarOverride) => Math.round((parseDate(item.end_date) - parseDate(item.start_date)) / MS_PER_DAY) + 1;
 
@@ -119,71 +127,70 @@ function formatRange(item: CalendarOverride) {
     : `${formatDate(item.start_date)} - ${formatDate(item.end_date)}`;
 }
 
-const columns: ColumnDef<CalendarOverride>[] = [
+const columns = computed<ColumnDef<CalendarOverride>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('companyOps.shared.no')),
     cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
   },
   {
     id: 'branch',
-    header: 'Cabang',
+    header: t('companyOps.shared.branch'),
     cell: ({ row }) => h('span', { class: 'font-bold text-navy-internity' }, row.original.branch_name || '-')
   },
   {
     id: 'range',
-    header: 'Rentang Tanggal',
+    header: t('companyOps.calendarOverrides.columns.dateRange'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'text-sm text-slate-700' }, formatRange(row.original)),
-      h('span', { class: 'text-xs text-slate-500' }, `${dayCount(row.original)} hari`)
+      h('span', { class: 'text-xs text-slate-500' }, t('companyOps.shared.daysCount', { count: dayCount(row.original) }))
     ])
   },
   {
     id: 'type',
-    header: 'Tipe',
+    header: t('companyOps.calendarOverrides.columns.type'),
     cell: ({ row }) => {
       const isHoliday = row.original.override_type === 'Holiday';
-      const option = OVERRIDE_TYPE_OPTIONS.find(o => o.value === row.original.override_type);
-      return h(Badge, { variant: isHoliday ? 'destructive' : 'success' }, () => option?.label ?? row.original.override_type);
+      return h(Badge, { variant: isHoliday ? 'destructive' : 'success' }, () => typeLabel(row.original.override_type));
     }
   },
   {
     id: 'notes',
-    header: 'Catatan',
+    header: t('companyOps.calendarOverrides.columns.notes'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-600 line-clamp-2' }, row.original.notes || '-')
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('companyOps.shared.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       canUpdate.value && h(Button, {
         variant: 'outline',
         size: 'icon',
-        title: 'Edit',
+        title: t('companyOps.shared.edit'),
         onClick: () => router.push({ name: 'company.calendar-overrides.edit', params: { id: row.original.id } })
       }, () => h(Edit, { class: 'w-4 h-4' })),
       canDelete.value && h(Button, {
         variant: 'destructive',
         size: 'icon',
-        title: 'Hapus',
+        title: t('common.actions.delete'),
         disabled: isDeleting.value,
         onClick: () => handleDelete(row.original)
       }, () => h(Trash2, { class: 'w-4 h-4' }))
     ])
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Libur & Pengecualian Cabang"
-      subtitle="Atur hari libur khusus dan hari kerja pengganti untuk setiap cabang perusahaan."
+      :title="t('companyOps.calendarOverrides.index.title')"
+      :subtitle="t('companyOps.calendarOverrides.index.subtitle')"
       :icon="CalendarOff"
     >
       <template #action>
         <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'company.calendar-overrides.create' })">
-          <Plus class="w-4 h-4 " /> Tambah Pengecualian
+          <Plus class="w-4 h-4 " /> {{ t('companyOps.calendarOverrides.index.add') }}
         </Button>
       </template>
     </PageHeader>
@@ -192,9 +199,9 @@ const columns: ColumnDef<CalendarOverride>[] = [
       <div class="flex flex-col sm:flex-row gap-4">
         <div v-if="showCompanyFilter && companyOptions.length > 0" class="w-full sm:w-64">
           <Select :model-value="companyId ? String(companyId) : 'all'" @update:model-value="handleCompanyChange">
-            <SelectTrigger class="w-full"><SelectValue placeholder="Perusahaan" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.shared.company')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Perusahaan</SelectItem>
+              <SelectItem value="all">{{ t('companyOps.shared.allCompanies') }}</SelectItem>
               <SelectItem v-for="company in companyOptions" :key="company.id" :value="String(company.id)">
                 {{ company.name }}
               </SelectItem>
@@ -204,9 +211,9 @@ const columns: ColumnDef<CalendarOverride>[] = [
 
         <div class="w-full">
           <Select :model-value="branchId ? String(branchId) : 'all'" @update:model-value="handleBranchChange">
-            <SelectTrigger class="w-full"><SelectValue placeholder="Cabang" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.shared.branch')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Cabang</SelectItem>
+              <SelectItem value="all">{{ t('companyOps.shared.allBranches') }}</SelectItem>
               <SelectItem v-for="branch in branchOptions" :key="branch.id" :value="String(branch.id)">
                 {{ branch.name }}
               </SelectItem>
@@ -216,11 +223,11 @@ const columns: ColumnDef<CalendarOverride>[] = [
 
         <div class="w-full">
           <Select :model-value="overrideType ?? 'all'" @update:model-value="handleTypeChange">
-            <SelectTrigger class="w-full"><SelectValue placeholder="Tipe" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.calendarOverrides.index.typePlaceholder')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Tipe</SelectItem>
+              <SelectItem value="all">{{ t('companyOps.calendarOverrides.index.allTypes') }}</SelectItem>
               <SelectItem v-for="opt in OVERRIDE_TYPE_OPTIONS" :key="opt.value" :value="opt.value">
-                {{ opt.label }}
+                {{ typeLabel(opt.value) }}
               </SelectItem>
             </SelectContent>
           </Select>

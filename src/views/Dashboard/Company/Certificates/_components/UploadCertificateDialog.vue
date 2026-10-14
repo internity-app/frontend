@@ -4,6 +4,7 @@ import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import { useDebounce } from '@vueuse/core';
 import * as z from 'zod';
+import { useI18n } from 'vue-i18n';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
@@ -26,16 +27,18 @@ const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
 }>();
 
-const schema = toTypedSchema(z.object({
+const { t } = useI18n();
+
+const schema = computed(() => toTypedSchema(z.object({
   internship_placement_id: z
-    .number({ required_error: 'Siswa wajib dipilih', invalid_type_error: 'Siswa wajib dipilih' })
+    .number({ required_error: t('companyAdmin.certificates.upload.validation.studentRequired'), invalid_type_error: t('companyAdmin.certificates.upload.validation.studentRequired') })
     .int()
-    .min(1, 'Siswa wajib dipilih'),
+    .min(1, t('companyAdmin.certificates.upload.validation.studentRequired')),
   certificate_file: z
-    .instanceof(File, { message: 'Berkas sertifikat wajib dipilih' })
-    .refine((file) => file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'), 'Berkas harus berformat PDF')
-    .refine((file) => file.size <= COMPANY_CERTIFICATE_MAX_SIZE, 'Ukuran berkas maksimal 5 MB'),
-}));
+    .instanceof(File, { message: t('companyAdmin.certificates.upload.validation.fileRequired') })
+    .refine((file) => file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'), t('companyAdmin.certificates.upload.validation.fileMustBePdf'))
+    .refine((file) => file.size <= COMPANY_CERTIFICATE_MAX_SIZE, t('companyAdmin.certificates.upload.validation.fileTooLarge')),
+})));
 
 const { handleSubmit, setFieldValue, resetForm } = useForm({
   validationSchema: schema
@@ -83,30 +86,30 @@ const onSubmit = handleSubmit((values) => {
   <Dialog :open="open" @update:open="emit('update:open', $event)">
     <DialogContent class="sm:max-w-xl">
       <DialogHeader>
-        <DialogTitle>Unggah Sertifikat Industri</DialogTitle>
+        <DialogTitle>{{ t('companyAdmin.certificates.upload.title') }}</DialogTitle>
         <DialogDescription>
-          Pilih siswa PKL lalu unggah sertifikat dari perusahaan dalam format PDF. Satu siswa hanya dapat memiliki satu sertifikat industri.
+          {{ t('companyAdmin.certificates.upload.description') }}
         </DialogDescription>
       </DialogHeader>
 
       <form id="upload-company-certificate-form" class="space-y-4" @submit.prevent="onSubmit">
-        <Input v-model="search" placeholder="Cari nama siswa..." class="w-full" />
+        <Input v-model="search" :placeholder="t('companyAdmin.certificates.upload.searchPlaceholder')" class="w-full" />
 
         <FormField v-slot="{ componentField }" name="internship_placement_id">
           <FormItem>
-            <FormLabel>Siswa / Penempatan PKL</FormLabel>
+            <FormLabel>{{ t('companyAdmin.certificates.upload.placementLabel') }}</FormLabel>
             <Select
               :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
               @update:model-value="(val) => setFieldValue('internship_placement_id', Number(val))"
             >
               <FormControl>
                 <SelectTrigger class="w-full">
-                  <SelectValue :placeholder="isLoadingPlacements ? 'Memuat siswa...' : 'Pilih Siswa'" />
+                  <SelectValue :placeholder="isLoadingPlacements ? t('companyAdmin.certificates.upload.loadingStudents') : t('companyAdmin.certificates.upload.selectStudent')" />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
                 <SelectItem v-for="pl in placements" :key="pl.id" :value="String(pl.id)">
-                  {{ pl.student?.full_name || '-' }} - {{ pl.company_branch?.name || 'Cabang Utama' }}
+                  {{ pl.student?.full_name || '-' }} - {{ pl.company_branch?.name || t('companyAdmin.certificates.upload.mainBranch') }}
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -116,22 +119,22 @@ const onSubmit = handleSubmit((values) => {
 
         <FormField name="certificate_file">
           <FormItem>
-            <FormLabel>Berkas Sertifikat (PDF)</FormLabel>
+            <FormLabel>{{ t('companyAdmin.certificates.upload.fileLabel') }}</FormLabel>
             <FormControl>
               <Input type="file" accept="application/pdf,.pdf" class="w-full" @change="onFileChange" />
             </FormControl>
-            <FormDescription>Format PDF, ukuran maksimal 5 MB.</FormDescription>
+            <FormDescription>{{ t('companyAdmin.certificates.upload.fileHint') }}</FormDescription>
             <FormMessage />
           </FormItem>
         </FormField>
       </form>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">Batal</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('common.actions.cancel') }}</Button>
         <Button type="submit" form="upload-company-certificate-form" variant="navy" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Upload v-else class="w-4 h-4" />
-          Unggah Sertifikat
+          {{ t('companyAdmin.certificates.upload.submit') }}
         </Button>
       </DialogFooter>
     </DialogContent>

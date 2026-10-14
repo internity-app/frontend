@@ -1,15 +1,9 @@
 import type { AlumniCareerStatus, TracerStudy } from '@/types/School/TracerStudy/tracerStudy';
 
-export { CAREER_STATUS_OPTIONS, CAREER_STATUS_LABELS } from '@/types/School/TracerStudy/tracerStudy';
+export { CAREER_STATUS_OPTIONS } from '@/types/School/TracerStudy/tracerStudy';
 export type { AlumniCareerStatus, TracerStudy } from '@/types/School/TracerStudy/tracerStudy';
 
 export type StudentStatus = 'Active' | 'Alumni' | 'Inactive';
-
-export const STUDENT_STATUS_LABELS: Record<StudentStatus, string> = {
-  Active: 'Siswa Aktif',
-  Alumni: 'Alumni',
-  Inactive: 'Tidak Aktif',
-};
 
 export interface AlumniProfile {
   student_id: number;

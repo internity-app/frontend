@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -16,24 +17,22 @@ import type { AppLocale } from '@/types/Authentication/Auth';
 const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 
-const LOCALE_OPTIONS: Array<{ value: AppLocale; label: string }> = [
-  { value: 'id', label: 'Bahasa Indonesia' },
-  { value: 'en', label: 'English' },
-];
+const LOCALE_OPTIONS: AppLocale[] = ['id', 'en'];
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 
 const fullName = computed(() => authStore.user?.full_name || '');
 const email = computed(() => authStore.user?.email || '');
 
-const formSchema = toTypedSchema(z.object({
-  phone_number: z.string().trim().max(20, 'Nomor telepon maksimal 20 karakter'),
+const formSchema = computed(() => toTypedSchema(z.object({
+  phone_number: z.string().trim().max(20, t('settings.profile.validation.phoneMax')),
   locale: z.enum(['id', 'en']),
   avatar: z.custom<File | null>().nullable().optional().refine(
     (file) => !file || (AVATAR_TYPES.includes(file.type) && file.size <= MAX_AVATAR_BYTES),
-    'Foto profil harus berupa JPG, PNG, atau WEBP maksimal 5 MB'
+    t('settings.profile.validation.avatarInvalid')
   ),
-}));
+})));
 
 const form = useForm({
   validationSchema: formSchema,
@@ -84,7 +83,7 @@ const onSubmit = form.handleSubmit((values) => {
   <form @submit="onSubmit" class="space-y-6">
     <div class="flex items-center gap-4">
       <label class="relative flex h-20 w-20 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-dashed border-slate-300 bg-slate-50 text-slate-400 hover:border-teal-internity">
-        <img v-if="avatarSource" :src="avatarSource" alt="Foto profil" class="h-full w-full object-cover" />
+        <img v-if="avatarSource" :src="avatarSource" :alt="t('settings.profilePhotoAlt')" class="h-full w-full object-cover" />
         <span v-else class="text-2xl font-bold">{{ initial }}</span>
         <span class="absolute inset-x-0 bottom-0 flex justify-center bg-black/40 py-1 text-white">
           <ImagePlus class="w-4 h-4" />
@@ -92,44 +91,44 @@ const onSubmit = form.handleSubmit((values) => {
         <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="handleAvatarChange" />
       </label>
       <div class="space-y-1">
-        <p class="text-sm font-medium leading-none">Foto Profil</p>
-        <p class="text-xs text-slate-500">Format JPG, PNG, atau WEBP, maksimal 5 MB.</p>
+        <p class="text-sm font-medium leading-none">{{ t('settings.profile.photo') }}</p>
+        <p class="text-xs text-slate-500">{{ t('settings.profile.photoHint') }}</p>
         <p v-if="form.errors.value.avatar" class="text-xs text-red-500">{{ form.errors.value.avatar }}</p>
       </div>
     </div>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div class="space-y-2">
-        <label class="text-sm font-medium leading-none">Nama Lengkap</label>
+        <label class="text-sm font-medium leading-none">{{ t('settings.profile.fullName') }}</label>
         <Input :model-value="fullName" disabled />
       </div>
 
       <FormField v-slot="{ componentField }" name="phone_number">
         <FormItem class="space-y-2">
-          <FormLabel>Nomor Telepon</FormLabel>
+          <FormLabel>{{ t('settings.profile.phone') }}</FormLabel>
           <FormControl>
-            <Input v-bind="componentField" type="tel" placeholder="Contoh: 0812xxxxxxxx" />
+            <Input v-bind="componentField" type="tel" :placeholder="t('settings.profile.phonePlaceholder')" />
           </FormControl>
           <FormMessage />
         </FormItem>
       </FormField>
 
       <div class="space-y-2">
-        <label class="text-sm font-medium leading-none">Email</label>
+        <label class="text-sm font-medium leading-none">{{ t('settings.profile.email') }}</label>
         <Input :model-value="email" disabled class="font-mono" />
       </div>
 
       <FormField name="locale">
         <FormItem class="space-y-2">
-          <FormLabel>Bahasa</FormLabel>
+          <FormLabel>{{ t('settings.profile.language') }}</FormLabel>
           <Select :model-value="form.values.locale" @update:model-value="(value) => form.setFieldValue('locale', value as AppLocale)">
             <FormControl>
               <SelectTrigger class="w-full">
-                <SelectValue placeholder="Pilih bahasa" />
+                <SelectValue :placeholder="t('settings.profile.languagePlaceholder')" />
               </SelectTrigger>
             </FormControl>
             <SelectContent>
-              <SelectItem v-for="option in LOCALE_OPTIONS" :key="option.value" :value="option.value">{{ option.label }}</SelectItem>
+              <SelectItem v-for="option in LOCALE_OPTIONS" :key="option" :value="option">{{ t(`common.language.${option}`) }}</SelectItem>
             </SelectContent>
           </Select>
           <FormMessage />
@@ -140,7 +139,7 @@ const onSubmit = form.handleSubmit((values) => {
     <div class="flex justify-end pt-3 border-t border-slate-200">
       <Button type="submit" variant="default" :disabled="isPending" class="flex items-center gap-1.5 cursor-pointer bg-teal-600 hover:bg-teal-700">
         <Save :size="14" />
-        Simpan Profil
+        {{ t('settings.profile.save') }}
       </Button>
     </div>
   </form>

@@ -59,27 +59,39 @@ These rules apply specifically to all work done within the `frontend/` directory
   - Example: `src/hooks/Authentication/auth.mutations.ts`
 - **NO COMBINED FILES:** Never place `useQuery` and `useMutation` hooks in the same file. They must remain isolated in their respective files.
 
-## 9. Frontend Folder Structure Standard (dari Root)
-Untuk menjaga kerapian arsitektur frontend, semua pembuatan modul baru (misal berdasarkan endpoint `/v1/[module_name]`) WAJIB mengikuti standar struktur folder berbasis modul berikut:
+## 9. Frontend Folder Structure Standard (from Root)
+To keep the frontend architecture tidy, every new module (for example one based on an endpoint `/v1/[module_name]`) MUST follow this module-based folder structure:
 
-1. **Hooks (TanStack Query)**: Buat folder modul di `src/hooks/[ModuleName]/`. Di dalamnya, **JANGAN** buat sub-folder `queries/` atau `mutations/` lagi, melainkan letakkan file langsung di dalamnya.
-2. **Services (Axios)**: Buat folder modul di `src/services/[ModuleName]/`. Struktur direktori **WAJIB** sama persis dengan struktur hierarki modul di hooks/views.
-3. **Types/Interfaces**: Buat folder modul di `src/types/[ModuleName]/`. Struktur direktori **WAJIB** sama persis dengan struktur hierarki modul di hooks/views.
-4. **Views (Pages)**: Buat folder modul di `src/views/Dashboard/[ModuleName]/`. Letakkan file utama atau *entry point* UI di dalamnya.
+1. **Hooks (TanStack Query)**: Create a module folder at `src/hooks/[ModuleName]/`. Do **NOT** create `queries/` or `mutations/` sub-folders inside it; place the files directly in the module folder.
+2. **Services (Axios)**: Create a module folder at `src/services/[ModuleName]/`. The directory structure **MUST** exactly mirror the module hierarchy used in hooks/views.
+3. **Types/Interfaces**: Create a module folder at `src/types/[ModuleName]/`. The directory structure **MUST** exactly mirror the module hierarchy used in hooks/views.
+4. **Views (Pages)**: Create a module folder at `src/views/Dashboard/[ModuleName]/`. Place the main file or UI *entry point* inside it.
 
-## 10. Frontend CRUD UI Standard (dari Root)
-Untuk menjaga konsistensi tampilan antar halaman manajemen (CRUD) di dalam Dasbor, seluruh pembuatan halaman CRUD WAJIB mengikuti hierarki komponen berikut:
+## 10. Frontend CRUD UI Standard (from Root)
+To keep management (CRUD) pages visually consistent across the Dashboard, every CRUD page MUST follow this component hierarchy:
 
-### 1. Halaman Indeks (CRUD Index / Table View)
-Struktur dasar dari halaman daftar/indeks harus urut secara vertikal:
-1. `PageHeader`: Komponen *header* utama halaman.
-2. `FilterContainer`: Wadah untuk menempatkan *input* filter atau pencarian (jika ada fitur pencarian/filter).
-3. `Table` / `DataGrid`: Komponen tabel untuk menampilkan data utama.
-4. **Catatan Penting**: Penambahan komponen `StatCard` (Kartu Statistik) di atas tabel **tidak diizinkan secara bawaan**. Anda WAJIB bertanya dan meminta persetujuan *User* terlebih dahulu sebelum menambahkan `StatCard` ke dalam halaman indeks.
+### 1. Index Page (CRUD Index / Table View)
+The base structure of a list/index page must be ordered vertically as follows:
+1. `PageHeader`: the main page header component.
+2. `FilterContainer`: the container for filter or search inputs (if the page has search/filter features).
+3. `Table` / `DataGrid`: the table component that displays the main data.
+4. **Important Note**: Adding a `StatCard` component above the table is **not allowed by default**. You MUST ask the *User* and get approval before adding a `StatCard` to an index page.
 
-### 2. Halaman Formulir (Create / Update View)
-Struktur dasar untuk halaman pembuatan atau penyuntingan data:
-1. `SubpageHeader`: Komponen *header* khusus sub-halaman yang biasanya memiliki tombol ''Kembali''.
-2. `Form`: Elemen formulir dinamis tempat *user* memasukkan data.
+### 2. Form Page (Create / Update View)
+The base structure of a page for creating or editing data:
+1. `SubpageHeader`: the sub-page header component, which usually has a "Back" button.
+2. `Form`: the dynamic form element where the *user* enters data.
 
-3. **Validasi & Formulir**: Seluruh formulir WAJIB menggunakan **vee-validate** dan **zod** untuk skema validasi. Dilarang keras menggunakan tipe `any` dalam *codebase*.
+3. **Validation & Forms**: Every form MUST use **vee-validate** and **zod** for its validation schema. The `any` type is strictly forbidden in the *codebase*.
+
+## 11. Internationalization (i18n)
+The application supports the `id` and `en` languages (matching the backend `AppLocale` enum) using **vue-i18n**. All user-visible text MUST go through i18n.
+
+1. **Never hard-code UI text** in templates, scripts, or constants: titles, labels, placeholders, buttons, tooltips, `aria-label`, empty-state messages, table column headers, zod validation messages, and confirm-dialog text. Use `const { t } = useI18n()` and then `t('namespace.section.key')`. Outside components (`.ts` helpers) use `i18n.global.t(...)` from `@/plugins/i18n`.
+2. **Translation files** live in `src/locales/id/<name>.json` and `src/locales/en/<name>.json`, split per module, and MUST be registered in `src/plugins/i18n.ts`. The `id` and `en` files must have **exactly the same keys**. Keys use camelCase and are grouped by section (example: `studentServices.leaves.index.title`). Reuse shared keys (`ui.*`, `common.*`) only when the wording is truly identical.
+3. **Reactive to language changes**: TanStack column definitions (`ColumnDef[]` built with `h()`), zod schemas that contain messages, and lists of labelled options MUST be `computed` so they update when the language changes. Do not name a callback parameter `t`.
+4. **Label constants**: constants in `src/types/` may only hold technical values (enum values, badge variants, icons), never display text. Translations of status, type, and similar labels live in the `locales` files, with a fallback to the raw value via `te()`.
+5. **Dates and numbers**: use the helpers in `@/lib/date` (`formatDate`, `formatDateLong`, `formatDateTime`, `formatTime`) or `intlLocale()` from `@/lib/locale`. Never hard-code a locale such as `'id-ID'`.
+6. **What is not translated**: data from the backend (names, notes, document content) and toast messages from the backend (`res.message`, `error.response?.data?.message`). Only text written in the frontend source is translated. Toast messages still follow rule 6 of this document.
+7. **Language header**: `Accept-Language` is sent automatically from the active language in `plugins/axios.ts`. Do not set it manually on other requests.
+8. **Technical notes**: a literal `@` inside a JSON message must be written as `{'@'}`. Text that contains markup (for example bold text) uses the `<i18n-t>` component. Do not put `https://` in an attribute on the same line as `v-bind="componentField"`, because it triggers a false `vue-tsc` error.

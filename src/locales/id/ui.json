@@ -1,0 +1,139 @@
+{
+  "toast": {
+    "success": "Berhasil",
+    "error": "Gagal",
+    "info": "Informasi",
+    "warning": "Peringatan",
+    "default": "Pemberitahuan",
+    "close": "Tutup"
+  },
+  "confirm": {
+    "title": "Konfirmasi",
+    "cancel": "Batal",
+    "confirm": "Ya, Lanjutkan"
+  },
+  "table": {
+    "noData": "Tidak ada data ditemukan.",
+    "showing": "Menampilkan {range} dari {total} data",
+    "show": "Tampilkan",
+    "perPage": "per halaman",
+    "page": "Halaman {page} dari {count}"
+  },
+  "filters": {
+    "academicYear": "Tahun Ajaran",
+    "allAcademicYears": "Semua Tahun Ajaran",
+    "period": "Periode PKL",
+    "allPeriods": "Semua Periode PKL",
+    "active": "(Aktif)",
+    "reset": "Reset Filter",
+    "resetTitle": "Reset semua filter"
+  },
+  "header": {
+    "back": "Kembali"
+  },
+  "dialog": {
+    "close": "Tutup"
+  },
+  "password": {
+    "hide": "Sembunyikan password",
+    "show": "Tampilkan password"
+  },
+  "camera": {
+    "capture": "Ambil Foto",
+    "loadingModel": "Memuat pendeteksi wajah...",
+    "modelError": "Pendeteksi wajah gagal dimuat. Periksa koneksi internet lalu coba lagi.",
+    "reload": "Muat Ulang",
+    "multipleFaces": "Terdeteksi lebih dari 1 wajah. Pastikan hanya Anda di kamera.",
+    "noFace": "Arahkan wajah Anda ke dalam bingkai",
+    "tooFar": "Dekatkan wajah ke kamera",
+    "blink": "Kedipkan mata Anda",
+    "turn": "Tolehkan kepala perlahan ke kiri dan ke kanan",
+    "front": "Hadap lurus ke kamera dengan mata terbuka",
+    "waitingGps": "Menunggu lokasi GPS...",
+    "moveDevice": "Gerakkan HP Anda sedikit",
+    "holding": "Tahan posisi, foto diambil...",
+    "verified": "Wajah terverifikasi",
+    "checklist": {
+      "face": "Wajah terdeteksi",
+      "blink": "Berkedip",
+      "turn": "Menoleh kiri & kanan",
+      "front": "Hadap depan"
+    },
+    "gpsUnsupported": "Peramban tidak mendukung GPS.",
+    "gpsDenied": "Akses lokasi ditolak. Aktifkan GPS dan izinkan lokasi pada peramban.",
+    "httpsRequired": "Kamera tidak dapat diakses (membutuhkan koneksi HTTPS).",
+    "cameraDenied": "Akses kamera ditolak. Izinkan kamera pada peramban Anda.",
+    "gpsActive": "GPS aktif (akurasi ±{accuracy} m)",
+    "searchingGps": "Mencari lokasi GPS...",
+    "motionVerified": "Sensor gerak terverifikasi",
+    "motionHint": "Pegang HP dengan tangan dan gerakkan sedikit"
+  },
+  "map": {
+    "useMyLocation": "Gunakan Lokasi Saya",
+    "hint": "Klik peta atau seret penanda untuk menentukan titik lokasi. Latitude dan longitude terisi otomatis.",
+    "geolocationUnsupported": "Peramban tidak mendukung pengambilan lokasi.",
+    "geolocationFailed": "Tidak dapat mengambil lokasi. Izinkan akses lokasi pada peramban."
+  },
+  "signature": {
+    "hint": "Gambar tanda tangan Anda di atas.",
+    "clear": "Bersihkan"
+  },
+  "image": {
+    "pick": "Klik untuk memilih gambar",
+    "hint": "Format JPG atau PNG, maksimal 5 MB per gambar.",
+    "remove": "Hapus gambar"
+  },
+  "importFile": {
+    "required": "Pilih file terlebih dahulu.",
+    "invalidFormat": "Format file harus .xlsx, .xls, atau .csv.",
+    "tooLarge": "Ukuran file maksimal 10 MB.",
+    "invalid": "File tidak valid.",
+    "remove": "Hapus file",
+    "drop": "Klik atau seret file ke sini",
+    "formats": "Format .xlsx, .xls, atau .csv (maks. 10 MB)"
+  },
+  "stringList": {
+    "placeholder": "Tulis butir...",
+    "add": "Tambah Butir",
+    "remove": "Hapus butir"
+  },
+  "question": {
+    "optionPlaceholder": "Opsi {letter}",
+    "addOption": "Tambah Opsi",
+    "removeOption": "Hapus opsi",
+    "types": {
+      "Essay": { "title": "Esai", "description": "Jawaban berupa teks bebas" },
+      "Options": { "title": "Pilihan Ganda", "description": "Pilih satu dari beberapa opsi" },
+      "Scale": { "title": "Skala 1-5", "description": "Penilaian dari sangat kurang hingga sangat baik" }
+    },
+    "scale": {
+      "1": "Sangat Kurang",
+      "2": "Kurang",
+      "3": "Cukup",
+      "4": "Baik",
+      "5": "Sangat Baik"
+    },
+    "required": "Pertanyaan ini wajib diisi",
+    "answered": "Terisi {answered} dari {total} pertanyaan",
+    "answerPlaceholder": "Tuliskan jawaban Anda...",
+    "cancel": "Batal",
+    "back": "Kembali"
+  },
+  "certificate": {
+    "number": "Nomor Sertifikat",
+    "numberUnavailable": "Nomor belum tersedia",
+    "student": "Siswa",
+    "placement": "Tempat PKL",
+    "issueDate": "Tanggal Terbit",
+    "type": "Jenis",
+    "finalScore": "Nilai Akhir",
+    "predicate": "Predikat {value}",
+    "signatures": "Tanda Tangan Digital",
+    "noSignatures": "Belum ada tanda tangan digital pada sertifikat ini.",
+    "nip": "NIP {nip}",
+    "file": "Berkas",
+    "fileDefaultName": "Sertifikat",
+    "viewDownload": "Lihat / Unduh",
+    "noFile": "Berkas belum tersedia."
+  }
+}

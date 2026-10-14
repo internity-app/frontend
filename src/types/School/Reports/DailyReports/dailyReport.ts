@@ -6,14 +6,6 @@ export type DailyReportExportFormat = 'excel' | 'pdf';
 
 export const DAILY_REPORT_STATUS_OPTIONS: DailyReportStatus[] = ['Draft', 'Submitted', 'Approved', 'Revision', 'Rejected'];
 
-export const DAILY_REPORT_STATUS_LABELS: Record<DailyReportStatus, string> = {
-  Draft: 'Draf',
-  Submitted: 'Menunggu Verifikasi',
-  Approved: 'Disetujui',
-  Revision: 'Perlu Revisi',
-  Rejected: 'Ditolak',
-};
-
 export const DAILY_REPORT_EXPORT_FORMAT_OPTIONS: Array<{ value: DailyReportExportFormat; label: string }> = [
   { value: 'excel', label: 'Excel (.xlsx)' },
   { value: 'pdf', label: 'PDF (.pdf)' },

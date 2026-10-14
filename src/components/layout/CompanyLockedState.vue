@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { Lock } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 
 const router = useRouter();
+const { t } = useI18n();
 </script>
 
 <template>
@@ -12,12 +14,11 @@ const router = useRouter();
       <Lock class="w-8 h-8" />
     </div>
     <div class="space-y-1 max-w-md">
-      <h2 class="text-lg font-bold text-navy-internity">Halaman Terkunci</h2>
+      <h2 class="text-lg font-bold text-navy-internity">{{ t('layout.companyLocked.title') }}</h2>
       <p class="text-sm text-slate-500">
-        Akun Anda belum terhubung dengan perusahaan mana pun, sehingga data perusahaan tidak dapat ditampilkan.
-        Hubungi admin sekolah atau admin perusahaan Anda untuk menautkan akun ke perusahaan.
+        {{ t('layout.companyLocked.description') }}
       </p>
     </div>
-    <Button variant="outline" @click="router.push({ name: 'dashboard' })">Kembali ke Dashboard</Button>
+    <Button variant="outline" @click="router.push({ name: 'dashboard' })">{{ t('layout.companyLocked.back') }}</Button>
   </div>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -9,9 +10,19 @@ import { useStudentLeaveDetailQuery } from '@/hooks/Student/Leaves/leave.queries
 import VerifyLeaveDialog from './_components/VerifyLeaveDialog.vue';
 import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, formatLeaveDateTime, getLeaveStatusVariant, needsCompanyApproval } from './_components/leaveHelpers';
 import { CalendarOff, Loader2, Paperclip, ShieldCheck } from 'lucide-vue-next';
-import { LEAVE_TYPE_LABELS, LEAVE_APPROVAL_STATUS_LABELS } from '@/types/Student/Leaves/leave';
+import type { LeaveApprovalStatus, LeaveType } from '@/types/Student/Leaves/leave';
 
+const { t, te } = useI18n();
 const route = useRoute();
+
+const statusLabel = (status: LeaveApprovalStatus) => {
+  const key = `studentServices.leaves.status.${status}`;
+  return te(key) ? t(key) : status;
+};
+const typeLabel = (type: LeaveType) => {
+  const key = `studentServices.leaves.type.${type}`;
+  return te(key) ? t(key) : type;
+};
 const authStore = useAuthStore();
 const canVerify = computed(() => authStore.hasPermission('leaves:approve'));
 
@@ -31,15 +42,15 @@ const isImageAttachment = computed(() => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Detail Pengajuan Izin"
-      :subtitle="leave ? LEAVE_TYPE_LABELS[leave.leave_type] : 'Memuat data pengajuan...'"
+      :title="t('studentServices.leaves.detail.title')"
+      :subtitle="leave ? typeLabel(leave.leave_type) : t('studentServices.leaves.detail.loading')"
       backUrl="/dashboard/student/leaves"
       :icon="CalendarOff"
     >
       <template #action>
         <Button v-if="canVerify && leave" variant="navy" @click="showVerifyDialog = true">
           <ShieldCheck class="w-4 h-4" />
-          Verifikasi
+          {{ t('studentServices.leaves.detail.verify') }}
         </Button>
       </template>
     </SubpageHeader>
@@ -51,39 +62,39 @@ const isImageAttachment = computed(() => {
     <div v-else-if="leave" class="bg-white rounded-md border shadow-sm p-6 space-y-6 text-sm">
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
-          <p class="text-xs text-slate-500">Siswa</p>
+          <p class="text-xs text-slate-500">{{ t('studentServices.leaves.detail.student') }}</p>
           <p class="font-bold text-navy-internity">{{ leave.internship_placement?.student?.full_name || '-' }}</p>
           <p class="text-xs text-slate-500">{{ leave.internship_placement?.student?.student_number || '-' }}</p>
         </div>
         <div>
-          <p class="text-xs text-slate-500">Penempatan</p>
+          <p class="text-xs text-slate-500">{{ t('studentServices.leaves.detail.placement') }}</p>
           <p class="font-semibold text-slate-700">{{ leave.internship_placement?.company?.name || '-' }}</p>
         </div>
         <div>
-          <p class="text-xs text-slate-500">Jenis</p>
+          <p class="text-xs text-slate-500">{{ t('studentServices.leaves.detail.type') }}</p>
           <Badge :variant="LEAVE_TYPE_BADGE[leave.leave_type].variant" class="gap-1.5 px-2.5 py-1">
             <component :is="LEAVE_TYPE_BADGE[leave.leave_type].icon" class="w-3.5 h-3.5" />
-            {{ LEAVE_TYPE_LABELS[leave.leave_type] }}
+            {{ typeLabel(leave.leave_type) }}
           </Badge>
         </div>
         <div>
-          <p class="text-xs text-slate-500">Waktu Izin</p>
+          <p class="text-xs text-slate-500">{{ t('studentServices.leaves.detail.period') }}</p>
           <p class="font-semibold text-slate-700">{{ formatLeavePeriod(leave) }}</p>
         </div>
       </div>
 
       <div>
-        <p class="text-xs text-slate-500">Alasan</p>
+        <p class="text-xs text-slate-500">{{ t('studentServices.leaves.detail.reason') }}</p>
         <p class="whitespace-pre-line text-slate-700">{{ leave.reason || '-' }}</p>
       </div>
 
       <div>
-        <p class="text-xs text-slate-500 mb-2">Lampiran</p>
+        <p class="text-xs text-slate-500 mb-2">{{ t('studentServices.leaves.detail.attachment') }}</p>
         <template v-if="leave.attachment">
           <a v-if="isImageAttachment" :href="leave.attachment.file_path" target="_blank" rel="noopener noreferrer" class="inline-block">
             <img
               :src="leave.attachment.file_path"
-              :alt="leave.attachment.file_name || 'Lampiran izin'"
+              :alt="leave.attachment.file_name || t('studentServices.leaves.detail.attachmentAlt')"
               class="max-h-80 rounded-lg border border-slate-200 bg-slate-100 object-contain"
             />
           </a>
@@ -93,31 +104,31 @@ const isImageAttachment = computed(() => {
             rel="noopener noreferrer"
             class="mt-1 flex items-center gap-1 text-teal-internity hover:underline"
           >
-            <Paperclip class="w-4 h-4" /> {{ leave.attachment.file_name || 'Lihat lampiran' }}
+            <Paperclip class="w-4 h-4" /> {{ leave.attachment.file_name || t('studentServices.leaves.detail.viewAttachment') }}
           </a>
         </template>
-        <p v-else class="text-slate-400">Tidak ada lampiran</p>
+        <p v-else class="text-slate-400">{{ t('studentServices.leaves.detail.noAttachment') }}</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-md border border-slate-200 bg-slate-50 p-4">
         <div class="space-y-1">
-          <p class="text-xs text-slate-500">Persetujuan Sekolah</p>
+          <p class="text-xs text-slate-500">{{ t('studentServices.leaves.detail.schoolApproval') }}</p>
           <Badge :variant="getLeaveStatusVariant(leave.school_approval_status)" class="gap-1.5 px-2.5 py-1">
             <component :is="LEAVE_STATUS_ICON[leave.school_approval_status]" class="w-3.5 h-3.5" />
-            {{ LEAVE_APPROVAL_STATUS_LABELS[leave.school_approval_status] }}
+            {{ statusLabel(leave.school_approval_status) }}
           </Badge>
           <p v-if="leave.school_verified_at" class="text-xs text-slate-500">{{ formatLeaveDateTime(leave.school_verified_at) }}</p>
         </div>
         <div class="space-y-1">
-          <p class="text-xs text-slate-500">Persetujuan Perusahaan</p>
+          <p class="text-xs text-slate-500">{{ t('studentServices.leaves.detail.companyApproval') }}</p>
           <template v-if="needsCompanyApproval(leave)">
             <Badge :variant="getLeaveStatusVariant(leave.company_approval_status)" class="gap-1.5 px-2.5 py-1">
               <component :is="LEAVE_STATUS_ICON[leave.company_approval_status]" class="w-3.5 h-3.5" />
-              {{ LEAVE_APPROVAL_STATUS_LABELS[leave.company_approval_status] }}
+              {{ statusLabel(leave.company_approval_status) }}
             </Badge>
             <p v-if="leave.company_verified_at" class="text-xs text-slate-500">{{ formatLeaveDateTime(leave.company_verified_at) }}</p>
           </template>
-          <Badge v-else variant="outline" class="px-2.5 py-1 text-slate-500">Tidak diperlukan</Badge>
+          <Badge v-else variant="outline" class="px-2.5 py-1 text-slate-500">{{ t('studentServices.leaves.notRequired') }}</Badge>
         </div>
       </div>
     </div>

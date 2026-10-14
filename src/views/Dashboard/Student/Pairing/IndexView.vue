@@ -2,7 +2,9 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useIntervalFn, useTimeoutFn } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
+import { formatDateTime } from '@/lib/date';
 import { confirmDialog } from '@/lib/confirm';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -11,11 +13,13 @@ import { useActivePairingTokenQuery, useConnectedGuardiansQuery } from '@/hooks/
 import { useGeneratePairingTokenMutation } from '@/hooks/Student/Pairing/pairing.mutations';
 import { Check, Copy, KeyRound, Link2, Loader2, Mail, Phone, RefreshCw, Share2, UserRound, Users } from 'lucide-vue-next';
 
-const PAIRING_STEPS = [
-  'Bagikan kode atau tautan kepada orang tua / wali.',
-  'Wali membuka tautan atau memasukkan kode di halaman pairing.',
-  'Setelah berhasil, nama wali muncul di daftar Wali Terhubung.',
-];
+const { t } = useI18n();
+
+const pairingSteps = computed(() => [
+  t('studentAttendance.pairing.steps.share'),
+  t('studentAttendance.pairing.steps.enter'),
+  t('studentAttendance.pairing.steps.done'),
+]);
 
 const router = useRouter();
 
@@ -42,12 +46,14 @@ const expiresText = computed(() => {
   if (!token.value) return '';
   const expires = new Date(token.value.expires_at);
   const diffMs = expires.getTime() - now.value;
-  if (diffMs <= 0) return 'Kode sudah kedaluwarsa. Buat kode baru untuk dibagikan ke wali.';
+  if (diffMs <= 0) return t('studentAttendance.pairing.expired');
   const days = Math.floor(diffMs / (24 * 60 * 60 * 1000));
   const hours = Math.floor((diffMs % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
-  const remaining = days > 0 ? `${days} hari ${hours} jam lagi` : `${Math.max(hours, 0)} jam lagi`;
-  const date = expires.toLocaleString('id-ID', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-  return `Berlaku hingga ${date} (${remaining})`;
+  const remaining = days > 0
+    ? t('studentAttendance.pairing.remainingDaysHours', { days, hours })
+    : t('studentAttendance.pairing.remainingHours', { hours: Math.max(hours, 0) });
+  const date = formatDateTime(token.value.expires_at);
+  return t('studentAttendance.pairing.validUntil', { date, remaining });
 });
 
 const copied = ref<'code' | 'link' | null>(null);
@@ -69,8 +75,8 @@ const shareLink = async () => {
   if (!token.value) return;
   try {
     await navigator.share({
-      title: 'Kode Pairing Internity',
-      text: `Gunakan kode ${token.value.short_code} untuk terhubung sebagai wali saya di Internity.`,
+      title: t('studentAttendance.pairing.shareTitle'),
+      text: t('studentAttendance.pairing.shareText', { code: token.value.short_code }),
       url: pairingLink.value,
     });
   } catch {
@@ -81,9 +87,9 @@ const shareLink = async () => {
 const handleGenerate = async () => {
   if (token.value) {
     const confirmed = await confirmDialog({
-      title: 'Buat Kode Baru',
-      message: 'Kode baru akan dibuat dan ditampilkan. Kode lama tetap dapat dipakai sampai masa berlakunya habis.',
-      confirmText: 'Buat Kode Baru',
+      title: t('studentAttendance.pairing.generateNew'),
+      message: t('studentAttendance.pairing.generateNewMessage'),
+      confirmText: t('studentAttendance.pairing.generateNew'),
       variant: 'navy',
     });
     if (!confirmed) return;
@@ -95,8 +101,8 @@ const handleGenerate = async () => {
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Hubungkan Wali"
-      subtitle="Bagikan kode pairing agar orang tua atau wali dapat memantau kegiatan PKL Anda."
+      :title="t('studentAttendance.pairing.title')"
+      :subtitle="t('studentAttendance.pairing.subtitle')"
       :icon="Users"
     />
 
@@ -107,8 +113,8 @@ const handleGenerate = async () => {
             <KeyRound class="w-5 h-5" />
           </div>
           <div>
-            <h2 class="text-lg font-bold text-navy-internity">Kode Pairing</h2>
-            <p class="text-xs text-slate-500">Berlaku 7 hari dan hanya dapat dipakai satu kali.</p>
+            <h2 class="text-lg font-bold text-navy-internity">{{ t('studentAttendance.pairing.codeTitle') }}</h2>
+            <p class="text-xs text-slate-500">{{ t('studentAttendance.pairing.codeHint') }}</p>
           </div>
         </div>
 
@@ -131,36 +137,36 @@ const handleGenerate = async () => {
             <Button variant="outline" @click="copyText(token.short_code, 'code')">
               <Check v-if="copied === 'code'" class="w-4 h-4 text-teal-internity" />
               <Copy v-else class="w-4 h-4" />
-              {{ copied === 'code' ? 'Kode Tersalin' : 'Salin Kode' }}
+              {{ copied === 'code' ? t('studentAttendance.pairing.codeCopied') : t('studentAttendance.pairing.copyCode') }}
             </Button>
             <Button variant="outline" @click="copyText(pairingLink, 'link')">
               <Check v-if="copied === 'link'" class="w-4 h-4 text-teal-internity" />
               <Link2 v-else class="w-4 h-4" />
-              {{ copied === 'link' ? 'Tautan Tersalin' : 'Salin Tautan' }}
+              {{ copied === 'link' ? t('studentAttendance.pairing.linkCopied') : t('studentAttendance.pairing.copyLink') }}
             </Button>
             <Button v-if="canShare" variant="navy" @click="shareLink">
-              <Share2 class="w-4 h-4" /> Bagikan
+              <Share2 class="w-4 h-4" /> {{ t('studentAttendance.pairing.share') }}
             </Button>
             <Button variant="ghost" :disabled="isGenerating" @click="handleGenerate">
               <Loader2 v-if="isGenerating" class="w-4 h-4 animate-spin" />
               <RefreshCw v-else class="w-4 h-4" />
-              Buat Kode Baru
+              {{ t('studentAttendance.pairing.generateNew') }}
             </Button>
           </div>
         </template>
 
         <div v-else class="flex flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-6 py-10 text-center">
-          <p class="font-bold text-navy-internity">Belum ada kode aktif</p>
-          <p class="max-w-sm text-sm text-slate-500">Buat kode pairing lalu bagikan kepada orang tua atau wali Anda.</p>
+          <p class="font-bold text-navy-internity">{{ t('studentAttendance.pairing.noActiveCode') }}</p>
+          <p class="max-w-sm text-sm text-slate-500">{{ t('studentAttendance.pairing.noActiveCodeHint') }}</p>
           <Button variant="navy" :disabled="isGenerating" @click="handleGenerate">
             <Loader2 v-if="isGenerating" class="w-4 h-4 animate-spin" />
             <KeyRound v-else class="w-4 h-4" />
-            Buat Kode Pairing
+            {{ t('studentAttendance.pairing.generate') }}
           </Button>
         </div>
 
         <ol class="space-y-3 border-t border-slate-100 pt-4 text-sm text-slate-600">
-          <li v-for="(step, index) in PAIRING_STEPS" :key="step" class="flex items-start gap-3">
+          <li v-for="(step, index) in pairingSteps" :key="step" class="flex items-start gap-3">
             <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy-internity text-xs font-bold text-white">{{ index + 1 }}</span>
             <span class="pt-0.5">{{ step }}</span>
           </li>
@@ -168,14 +174,14 @@ const handleGenerate = async () => {
       </section>
 
       <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
-        <h2 class="text-lg font-bold text-navy-internity">Wali Terhubung</h2>
+        <h2 class="text-lg font-bold text-navy-internity">{{ t('studentAttendance.pairing.connectedGuardians') }}</h2>
 
         <div v-if="isLoadingGuardians" class="flex justify-center py-10">
           <Loader2 class="w-7 h-7 animate-spin text-teal-600" />
         </div>
 
         <p v-else-if="guardians.length === 0" class="rounded-lg bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
-          Belum ada wali yang terhubung.
+          {{ t('studentAttendance.pairing.noGuardians') }}
         </p>
 
         <ul v-else class="space-y-3">

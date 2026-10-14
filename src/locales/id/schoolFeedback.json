@@ -1,0 +1,364 @@
+{
+  "common": {
+    "number": "No",
+    "actions": "Aksi",
+    "edit": "Edit",
+    "delete": "Hapus",
+    "cancel": "Batal",
+    "back": "Kembali",
+    "backToList": "Kembali ke Daftar",
+    "active": "Aktif",
+    "inactive": "Nonaktif",
+    "placementLabel": "Siswa / Penempatan PKL",
+    "placementPlaceholder": "Pilih Siswa (Penempatan)",
+    "placementRequired": "Siswa/Penempatan wajib dipilih"
+  },
+  "feedbacks": {
+    "targetRole": {
+      "Student": "Siswa",
+      "Parent": "Orang Tua / Wali",
+      "SchoolSupervisor": "Guru Pembimbing",
+      "CompanySupervisor": "Pembimbing Industri"
+    },
+    "questionType": {
+      "Essay": "Esai",
+      "Options": "Pilihan",
+      "Scale": "Skala 1-5"
+    },
+    "scale": {
+      "1": "1 - Sangat Kurang",
+      "2": "2 - Kurang",
+      "3": "3 - Cukup",
+      "4": "4 - Baik",
+      "5": "5 - Sangat Baik"
+    },
+    "index": {
+      "title": "Survei & Feedback",
+      "subtitle": "Kelola survei evaluasi PKL dan pantau respon yang masuk.",
+      "fill": "Isi Survei",
+      "create": "Buat Survei",
+      "searchPlaceholder": "Cari judul survei...",
+      "targetPlaceholder": "Target Responden",
+      "allTargets": "Semua Target",
+      "statusPlaceholder": "Status",
+      "allStatuses": "Semua Status",
+      "columns": {
+        "title": "Judul Survei",
+        "target": "Target Responden",
+        "questions": "Pertanyaan",
+        "status": "Status",
+        "created": "Dibuat"
+      },
+      "questionsCount": "{count} pertanyaan",
+      "detailResponse": "Detail & Respon",
+      "deleteTitle": "Hapus Survei",
+      "deleteMessage": "Hapus survei \"{title}\"? Survei yang sudah memiliki respon tidak dapat dihapus."
+    },
+    "create": {
+      "title": "Buat Survei",
+      "subtitle": "Susun survei evaluasi beserta pertanyaannya untuk responden.",
+      "submit": "Simpan Survei"
+    },
+    "edit": {
+      "title": "Edit Survei",
+      "subtitle": "Perbarui informasi dan pertanyaan survei. Pertanyaan tidak dapat diubah jika survei sudah memiliki respon.",
+      "submit": "Simpan Perubahan",
+      "loadError": "Survei gagal dimuat atau tidak ditemukan."
+    },
+    "form": {
+      "info": "Informasi Survei",
+      "titleLabel": "Judul Survei",
+      "titlePlaceholder": "Contoh: Evaluasi Pelaksanaan PKL Semester Ganjil",
+      "targetLabel": "Target Responden",
+      "targetPlaceholder": "Pilih target responden",
+      "statusLabel": "Status",
+      "statusPlaceholder": "Pilih status",
+      "statusHint": "Hanya survei aktif yang dapat diisi oleh responden.",
+      "questionsTitle": "Daftar Pertanyaan",
+      "addQuestion": "Tambah Pertanyaan",
+      "questionNumber": "Pertanyaan {number}",
+      "removeQuestion": "Hapus pertanyaan",
+      "questionText": "Teks Pertanyaan",
+      "questionPlaceholder": "Tuliskan pertanyaan...",
+      "answerType": "Tipe Jawaban",
+      "requiredLabel": "Kewajiban",
+      "requiredPlaceholder": "Pilih kewajiban",
+      "requiredOption": "Wajib diisi",
+      "optionalOption": "Opsional",
+      "answerOptions": "Opsi Jawaban",
+      "optionsHint": "Minimal 2 opsi. Responden memilih salah satu.",
+      "scaleHint": "Responden menjawab dengan skala 1 (Sangat Kurang) sampai 5 (Sangat Baik).",
+      "essayHint": "Responden menuliskan jawaban dengan teks bebas."
+    },
+    "validation": {
+      "questionRequired": "Teks pertanyaan wajib diisi",
+      "typeRequired": "Tipe wajib dipilih",
+      "typeInvalid": "Tipe tidak valid",
+      "optionsMin": "Isi minimal 2 opsi jawaban",
+      "optionsUnique": "Opsi jawaban tidak boleh sama",
+      "titleRequired": "Judul wajib diisi",
+      "titleMax": "Judul maksimal 200 karakter",
+      "targetRequired": "Target responden wajib dipilih",
+      "targetInvalid": "Target responden tidak valid",
+      "questionsMin": "Tambahkan minimal 1 pertanyaan"
+    },
+    "detail": {
+      "title": "Detail Survei",
+      "subtitle": "Rekap jawaban dan daftar respon survei.",
+      "exportExcel": "Ekspor Excel",
+      "exportPdf": "Ekspor PDF",
+      "loadError": "Detail survei gagal dimuat. Muat ulang halaman untuk mencoba lagi.",
+      "targetLabel": "Target Responden",
+      "questionCount": "Jumlah Pertanyaan",
+      "totalResponses": "Total Respon",
+      "reportTitle": "Rekap Jawaban",
+      "reportError": "Rekap jawaban gagal dimuat. Muat ulang halaman untuk mencoba lagi.",
+      "noQuestions": "Survei ini belum memiliki pertanyaan.",
+      "answersCount": "{count} jawaban",
+      "average": "Rata-rata:",
+      "responsesTitle": "Daftar Respon",
+      "searchPlaceholder": "Cari nama responden atau siswa...",
+      "majorPlaceholder": "Jurusan",
+      "allMajors": "Semua Jurusan",
+      "classPlaceholder": "Kelas",
+      "allClasses": "Semua Kelas",
+      "columns": {
+        "responder": "Responden",
+        "student": "Siswa Terkait",
+        "submitted": "Dikirim"
+      },
+      "responseDetail": "Detail Respon"
+    },
+    "response": {
+      "title": "Detail Respon Survei",
+      "subtitle": "Jawaban lengkap dari satu responden.",
+      "notFound": "Respon tidak ditemukan atau tidak termasuk dalam survei ini.",
+      "responder": "Responden",
+      "submitted": "Dikirim",
+      "student": "Siswa Terkait",
+      "class": "Kelas",
+      "answersTitle": "Jawaban",
+      "noAnswers": "Tidak ada jawaban."
+    },
+    "fill": {
+      "index": {
+        "title": "Isi Survei",
+        "subtitle": "Survei aktif yang perlu Anda isi sebagai Guru Pembimbing.",
+        "fill": "Isi Survei"
+      },
+      "form": {
+        "defaultTitle": "Isi Survei",
+        "subtitle": "Pilih siswa PKL binaan Anda lalu isi pertanyaan evaluasi berikut.",
+        "studentPlaceholder": "Pilih Siswa (Penempatan)",
+        "loadingStudents": "Memuat daftar siswa...",
+        "noStudents": "Tidak ada siswa PKL aktif yang Anda bimbing.",
+        "selectFirst": "Pilih siswa terlebih dahulu untuk menampilkan pertanyaan survei.",
+        "submittedNotice": "Anda sudah mengisi survei ini untuk siswa yang dipilih. Jawaban ditampilkan hanya-baca.",
+        "answerPlaceholder": "Tuliskan masukan dan evaluasi Anda...",
+        "submit": "Kirim Survei"
+      },
+      "validation": {
+        "answerRequired": "Pertanyaan ini wajib diisi",
+        "atLeastOne": "Isi minimal satu jawaban"
+      }
+    }
+  },
+  "followUps": {
+    "category": {
+      "Recommendation": "Rekomendasi",
+      "Coaching": "Pembinaan",
+      "Note": "Catatan",
+      "Evaluation": "Evaluasi"
+    },
+    "status": {
+      "Completed": "Selesai",
+      "Pending": "Tertunda"
+    },
+    "index": {
+      "title": "Tindak Lanjut & Monitoring",
+      "subtitle": "Kelola laporan, kendala, atau monitoring terhadap siswa PKL.",
+      "create": "Tambah Catatan",
+      "searchPlaceholder": "Cari nama siswa atau perusahaan...",
+      "categoryPlaceholder": "Kategori",
+      "allCategories": "Semua Kategori",
+      "statusPlaceholder": "Status",
+      "allStatuses": "Semua Status",
+      "columns": {
+        "placement": "Siswa / Penempatan",
+        "category": "Kategori",
+        "content": "Isi / Catatan",
+        "status": "Status"
+      },
+      "deleteTitle": "Hapus Tindak Lanjut",
+      "deleteMessage": "Apakah Anda yakin ingin menghapus data tindak lanjut/monitoring ini?"
+    },
+    "create": {
+      "title": "Tambah Catatan Tindak Lanjut",
+      "subtitle": "Dokumentasikan kendala atau laporan monitoring siswa.",
+      "submit": "Simpan Catatan"
+    },
+    "edit": {
+      "title": "Edit Catatan Tindak Lanjut",
+      "subtitle": "Perbarui dokumentasi kendala atau hasil monitoring.",
+      "submit": "Simpan Perubahan",
+      "loadError": "Catatan tindak lanjut gagal dimuat atau tidak ditemukan."
+    },
+    "form": {
+      "category": "Kategori Kendala",
+      "categoryPlaceholder": "Pilih Kategori",
+      "status": "Status Tindak Lanjut (Opsional)",
+      "statusPlaceholder": "Pilih Status",
+      "content": "Isi Laporan / Catatan",
+      "contentPlaceholder": "Jelaskan detail kendala atau hasil monitoring secara lengkap..."
+    },
+    "validation": {
+      "categoryRequired": "Kategori wajib dipilih",
+      "categoryInvalid": "Kategori tidak valid",
+      "contentRequired": "Isi catatan wajib diisi",
+      "statusInvalid": "Status tidak valid"
+    }
+  },
+  "announcements": {
+    "type": {
+      "announcement": "Pengumuman",
+      "vacancy": "Lowongan"
+    },
+    "status": {
+      "published": "Terbit",
+      "scheduled": "Terjadwal",
+      "expired": "Kedaluwarsa"
+    },
+    "target": {
+      "all": "Semua",
+      "specificMajors": "Jurusan Spesifik"
+    },
+    "index": {
+      "title": "Manajemen Pengumuman",
+      "subtitle": "Kelola pengumuman dan lowongan magang sekolah.",
+      "create": "Buat Baru",
+      "searchPlaceholder": "Cari judul pengumuman...",
+      "allTypes": "Semua Tipe",
+      "allStatuses": "Semua Status",
+      "columns": {
+        "title": "Judul",
+        "type": "Tipe",
+        "target": "Target",
+        "status": "Status",
+        "created": "Tanggal Dibuat"
+      },
+      "deleteMessage": "Yakin ingin menghapus pengumuman ini?"
+    },
+    "board": {
+      "title": "Papan Pengumuman",
+      "subtitle": "Informasi terbaru seputar pengumuman dan lowongan magang.",
+      "empty": "Belum ada pengumuman saat ini.",
+      "attachment": "Lampiran",
+      "previous": "Sebelumnya",
+      "next": "Selanjutnya",
+      "detailTitle": "Detail Pengumuman",
+      "detailDescription": "Menampilkan detail pengumuman yang dipilih.",
+      "publishedBy": "Diterbitkan oleh: {name}",
+      "targetMajors": "Target Jurusan:",
+      "downloadAttachment": "Unduh Lampiran"
+    },
+    "create": {
+      "title": "Buat Pengumuman",
+      "subtitle": "Tambahkan pengumuman atau lowongan baru.",
+      "submit": "Simpan Pengumuman"
+    },
+    "edit": {
+      "title": "Ubah Pengumuman",
+      "subtitle": "Ubah data pengumuman atau lowongan yang sudah ada.",
+      "submit": "Simpan Perubahan",
+      "newAttachment": "Lampiran Berkas Baru (Opsional)",
+      "currentFile": "Berkas saat ini: {name} (Pilih untuk mengganti)"
+    },
+    "form": {
+      "titleLabel": "Judul Pengumuman",
+      "titlePlaceholder": "Masukkan judul...",
+      "contentLabel": "Isi Pengumuman",
+      "contentPlaceholder": "Ketikkan isi pengumuman secara rinci...",
+      "typeLabel": "Tipe",
+      "typePlaceholder": "Pilih Tipe",
+      "typeVacancy": "Lowongan Magang",
+      "targetLabel": "Target Audiens",
+      "targetPlaceholder": "Pilih Target",
+      "targetAllSchool": "Semua Warga Sekolah",
+      "selectMajors": "Pilih Jurusan",
+      "loadingMajors": "Memuat jurusan...",
+      "publishedAt": "Tanggal Terbit (Opsional)",
+      "expiresAt": "Tanggal Berakhir (Opsional)",
+      "attachment": "Lampiran Berkas (Opsional)",
+      "pickFile": "Pilih Berkas",
+      "noFile": "Belum ada berkas yang dipilih.",
+      "fileHint": "Format: jpg, jpeg, png, pdf, doc, docx. Maksimal 10 MB."
+    },
+    "validation": {
+      "titleRequired": "Judul wajib diisi",
+      "titleMax": "Judul maksimal 200 karakter",
+      "contentRequired": "Isi pengumuman wajib diisi",
+      "typeRequired": "Tipe wajib dipilih",
+      "typeInvalid": "Tipe tidak valid",
+      "targetRequired": "Target audiens wajib dipilih",
+      "targetInvalid": "Target audiens tidak valid",
+      "fileTooLarge": "Ukuran berkas maksimal 10 MB",
+      "fileFormat": "Format berkas harus jpg, jpeg, png, pdf, doc, atau docx",
+      "majorsMin": "Pilih setidaknya satu jurusan",
+      "expiresBeforePublished": "Tanggal berakhir tidak boleh sebelum tanggal terbit"
+    }
+  },
+  "assessmentTemplates": {
+    "index": {
+      "title": "Template Penilaian",
+      "subtitle": "Kelola komponen dan bobot standar penilaian PKL per jurusan.",
+      "create": "Tambah Template",
+      "searchPlaceholder": "Cari nama template...",
+      "allMajors": "Semua Jurusan",
+      "columns": {
+        "name": "Nama Template",
+        "major": "Jurusan",
+        "itemsCount": "Jumlah Komponen"
+      },
+      "itemsCount": "{count} Komponen",
+      "deleteTitle": "Hapus Template",
+      "deleteMessage": "Apakah Anda yakin ingin menghapus template penilaian ini? Perhatian: Aksi ini bisa berdampak pada penugasan aktif yang menggunakan template ini."
+    },
+    "create": {
+      "title": "Tambah Template Penilaian",
+      "subtitle": "Atur daftar komponen dan pembobotan untuk penilaian akhir PKL.",
+      "submit": "Simpan Data"
+    },
+    "edit": {
+      "title": "Edit Template Penilaian",
+      "subtitle": "Perbarui daftar komponen dan pembobotan untuk penilaian akhir PKL.",
+      "submit": "Simpan Perubahan",
+      "itemsHint": "Tentukan elemen dan bobotnya (dalam %). Setiap komponen dinilai dengan skala 0-100. Komponen tidak dapat diubah bila template sudah dipakai penilaian."
+    },
+    "form": {
+      "name": "Nama Template",
+      "namePlaceholder": "Contoh: Template TKJ Umum...",
+      "major": "Jurusan",
+      "majorOptional": "Jurusan (Opsional)",
+      "majorPlaceholder": "Pilih Jurusan Terikat",
+      "itemsTitle": "Komponen Penilaian",
+      "itemsHint": "Tentukan elemen dan bobotnya (dalam %). Setiap komponen dinilai dengan skala 0-100.",
+      "addItem": "Tambah Komponen",
+      "totalWeight": "Total Bobot",
+      "componentName": "Nama Komponen",
+      "componentPlaceholder": "Contoh: Kedisiplinan, Technical Skill...",
+      "weight": "Bobot (%)"
+    },
+    "validation": {
+      "majorRequired": "Jurusan wajib dipilih",
+      "majorInvalid": "Jurusan tidak valid",
+      "nameRequired": "Nama template wajib diisi",
+      "max100": "Maksimal 100 karakter",
+      "componentRequired": "Nama komponen wajib diisi",
+      "weightRequired": "Bobot wajib diisi",
+      "weightInt": "Bobot harus bilangan bulat",
+      "weightMin": "Minimal bobot 0",
+      "weightMax": "Maksimal bobot 100",
+      "totalExact": "Total bobot harus tepat 100% (saat ini {total}%)"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import AllocationForm from './_components/AllocationForm.vue';
 import { useAllocationDetailQuery } from '@/hooks/Company/Allocations/allocation.queries';
@@ -10,6 +11,7 @@ import type { AllocationPayload } from '@/types/Company/Allocations/allocation';
 
 const route = useRoute();
 const router = useRouter();
+const { t } = useI18n();
 const allocationId = computed(() => Number(route.params.id));
 
 const { data: detailData, isLoading } = useAllocationDetailQuery(allocationId);
@@ -27,8 +29,8 @@ const handleSubmit = (payload: AllocationPayload) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Alokasi Pembimbing"
-      subtitle="Tetapkan pembimbing perusahaan, cabang, dan jadwal kerja siswa."
+      :title="t('companyOps.allocations.update.title')"
+      :subtitle="t('companyOps.allocations.update.subtitle')"
       backUrl="/dashboard/company/allocations"
       :icon="UserCheck"
     />

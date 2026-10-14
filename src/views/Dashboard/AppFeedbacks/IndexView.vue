@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -11,11 +12,13 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from '@/components/ui/select';
 import { useUserAppFeedbacksQuery } from '@/hooks/AppFeedbacks/appFeedback.queries';
+import { formatDate } from '@/lib/date';
 import { MessageSquare, Plus, Eye } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { AppFeedback, AppFeedbackFilters } from '@/types/AppFeedbacks/appFeedback';
 
 const router = useRouter();
+const { t, te } = useI18n();
 const pageIndex = ref(1);
 
 const filters = ref<AppFeedbackFilters>({
@@ -60,20 +63,13 @@ const getStatusVariant = (s: string): BadgeVariants['variant'] => {
   }
 };
 
-const getStatusLabel = (status: string): string => {
-  switch (status) {
-    case 'pending': return 'Menunggu';
-    case 'in_investigation': return 'Dalam Investigasi';
-    case 'resolved': return 'Selesai';
-    case 'rejected': return 'Ditolak';
-    default: return status;
-  }
-};
+const getStatusLabel = (status: string): string => (te(`feedback.status.${status}`) ? t(`feedback.status.${status}`) : status);
+const getCategoryLabel = (category: string): string => (te(`feedback.category.${category}`) ? t(`feedback.category.${category}`) : category);
 
-const columns: ColumnDef<AppFeedback>[] = [
+const columns = computed<ColumnDef<AppFeedback>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('feedback.index.columns.number')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * (filters.value.per_page ?? 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -81,36 +77,36 @@ const columns: ColumnDef<AppFeedback>[] = [
   },
   {
     accessorKey: 'title',
-    header: 'Judul',
+    header: t('feedback.index.columns.title'),
   },
   {
     accessorKey: 'category',
-    header: 'Kategori',
-    cell: ({ row }) => h('span', { class: 'capitalize' }, row.original.category),
+    header: t('feedback.index.columns.category'),
+    cell: ({ row }) => h('span', getCategoryLabel(row.original.category)),
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: t('feedback.index.columns.status'),
     cell: ({ row }) => h(Badge, { variant: getStatusVariant(row.original.status) }, () => getStatusLabel(row.original.status)),
   },
   {
     accessorKey: 'created_at',
-    header: 'Tanggal Dibuat',
-    cell: ({ row }) => h('span', new Date(row.original.created_at).toLocaleDateString()),
+    header: t('feedback.index.columns.createdAt'),
+    cell: ({ row }) => h('span', formatDate(row.original.created_at)),
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('feedback.index.columns.actions'),
     cell: ({ row }) => {
       return h(Button, {
         variant: 'outline',
         size: 'icon',
-        title: 'Detail',
+        title: t('feedback.index.detail'),
         onClick: () => router.push({ name: 'app-feedbacks.detail', params: { id: row.original.id } })
       }, () => h(Eye, { class: 'w-4 h-4' }));
     }
   }
-];
+]);
 
 const handlePageChange = (newPage: number) => {
   filters.value.page = newPage;
@@ -127,14 +123,14 @@ const handlePerPageChange = (newPerPage: number) => {
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Umpan Balik Saya"
-      subtitle="Pantau riwayat saran atau laporan masalah yang telah Anda kirim."
+      :title="t('feedback.index.title')"
+      :subtitle="t('feedback.index.subtitle')"
       :icon="MessageSquare"
     >
       <template #action>
         <Button variant="navy" @click="router.push({ name: 'app-feedbacks.create' })">
           <Plus class="w-4 h-4" />
-          Buat Baru
+          {{ t('feedback.index.create') }}
         </Button>
       </template>
     </PageHeader>
@@ -142,48 +138,48 @@ const handlePerPageChange = (newPerPage: number) => {
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="flex flex-col sm:flex-row gap-4">
         <div class="flex-1">
-          <Input 
-            v-model="filters.search" 
-            placeholder="Cari judul..." 
+          <Input
+            v-model="filters.search"
+            :placeholder="t('feedback.index.searchPlaceholder')"
             class="w-full"
           />
         </div>
         <div class="w-full sm:w-48">
           <Select v-model="filters.category">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Kategori" />
+              <SelectValue :placeholder="t('feedback.index.allCategories')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Kategori</SelectItem>
-              <SelectItem value="bug">Bug / Masalah</SelectItem>
-              <SelectItem value="suggestion">Saran / Ide</SelectItem>
-              <SelectItem value="other">Lainnya</SelectItem>
+              <SelectItem value="all">{{ t('feedback.index.allCategories') }}</SelectItem>
+              <SelectItem value="bug">{{ t('feedback.category.bug') }}</SelectItem>
+              <SelectItem value="suggestion">{{ t('feedback.category.suggestion') }}</SelectItem>
+              <SelectItem value="other">{{ t('feedback.category.other') }}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div class="w-full sm:w-48">
           <Select v-model="filters.status">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Status" />
+              <SelectValue :placeholder="t('feedback.index.allStatuses')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Status</SelectItem>
-              <SelectItem value="pending">Menunggu</SelectItem>
-              <SelectItem value="in_investigation">Dalam Investigasi</SelectItem>
-              <SelectItem value="resolved">Selesai</SelectItem>
-              <SelectItem value="rejected">Ditolak</SelectItem>
+              <SelectItem value="all">{{ t('feedback.index.allStatuses') }}</SelectItem>
+              <SelectItem value="pending">{{ t('feedback.status.pending') }}</SelectItem>
+              <SelectItem value="in_investigation">{{ t('feedback.status.in_investigation') }}</SelectItem>
+              <SelectItem value="resolved">{{ t('feedback.status.resolved') }}</SelectItem>
+              <SelectItem value="rejected">{{ t('feedback.status.rejected') }}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div class="w-full sm:w-48">
           <Select v-model="filters.client_type">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Klien" />
+              <SelectValue :placeholder="t('feedback.index.allClients')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Klien</SelectItem>
-              <SelectItem value="web">Web</SelectItem>
-              <SelectItem value="mobile">Mobile</SelectItem>
+              <SelectItem value="all">{{ t('feedback.index.allClients') }}</SelectItem>
+              <SelectItem value="web">{{ t('feedback.client.web') }}</SelectItem>
+              <SelectItem value="mobile">{{ t('feedback.client.mobile') }}</SelectItem>
             </SelectContent>
           </Select>
         </div>

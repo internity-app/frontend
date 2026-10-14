@@ -3,6 +3,7 @@ import { confirmDialog } from '@/lib/confirm';
 import { getRoleTypeVariant } from '@/lib/role';
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -21,6 +22,7 @@ import type { User, UserFilters } from '@/types/System/Users/user';
 import SuspendUserDialog from './_components/SuspendUserDialog.vue';
 
 const router = useRouter();
+const { t } = useI18n();
 const authStore = useAuthStore();
 const pageIndex = ref(1);
 
@@ -66,7 +68,7 @@ const handleResetFilters = () => {
 };
 
 const handleDelete = async (id: number) => {
-  if (await confirmDialog({ title: 'Konfirmasi', message: 'Yakin ingin menghapus pengguna ini?' })) {
+  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('system.users.index.confirmDelete') })) {
     deleteUser(id);
   }
 };
@@ -77,15 +79,15 @@ const openSuspendDialog = (user: User) => {
 };
 
 const handleUnsuspend = async (user: User) => {
-  if (await confirmDialog({ title: 'Pulihkan Akun', message: `Pulihkan akun ${user.full_name}? Pengguna dapat masuk kembali.` })) {
+  if (await confirmDialog({ title: t('system.users.index.unsuspendTitle'), message: t('system.users.index.unsuspendMessage', { name: user.full_name }) })) {
     unsuspendUser(user.id);
   }
 };
 
-const columns: ColumnDef<User>[] = [
+const columns = computed<ColumnDef<User>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('system.common.no')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -93,7 +95,7 @@ const columns: ColumnDef<User>[] = [
   },
   {
     id: 'name',
-    header: 'Nama Pengguna',
+    header: t('system.users.columns.name'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.full_name),
       h('span', { class: 'text-xs text-slate-500' }, row.original.username)
@@ -101,12 +103,12 @@ const columns: ColumnDef<User>[] = [
   },
   {
     accessorKey: 'email',
-    header: 'Email',
+    header: t('system.users.columns.email'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, row.original.email)
   },
   {
     id: 'roles',
-    header: 'Peran',
+    header: t('system.users.columns.roles'),
     cell: ({ row }) => {
       const roles = row.original.roles || [];
       if (roles.length === 0) return h('span', { class: 'text-xs text-slate-400 italic' }, '-');
@@ -117,53 +119,53 @@ const columns: ColumnDef<User>[] = [
   },
   {
     id: 'status',
-    header: 'Status',
+    header: t('system.users.columns.status'),
     cell: ({ row }) => {
       if (row.original.is_suspended) {
         return h('div', { class: 'flex flex-col gap-1' }, [
-          h(Badge, { variant: 'destructive', class: 'w-fit' }, () => 'Ditangguhkan'),
+          h(Badge, { variant: 'destructive', class: 'w-fit' }, () => t('system.users.status.suspended')),
           row.original.suspension_reason && h('span', { class: 'text-xs text-slate-500 line-clamp-2', title: row.original.suspension_reason }, row.original.suspension_reason)
         ]);
       }
-      return h(Badge, { variant: row.original.is_active === false ? 'secondary' : 'success' }, () => (row.original.is_active === false ? 'Nonaktif' : 'Aktif'));
+      return h(Badge, { variant: row.original.is_active === false ? 'secondary' : 'success' }, () => (row.original.is_active === false ? t('system.users.status.inactive') : t('system.users.status.active')));
     }
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('system.common.action'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
         canSuspend.value && row.original.id !== authStore.user?.id && (row.original.is_suspended
           ? h(Button, {
             variant: 'outline',
             size: 'icon',
-            title: 'Pulihkan Akun',
+            title: t('system.users.actions.unsuspend'),
             disabled: isUnsuspending.value,
             onClick: () => handleUnsuspend(row.original)
           }, () => h(ShieldCheck, { class: 'w-4 h-4 text-teal-600' }))
           : h(Button, {
             variant: 'outline',
             size: 'icon',
-            title: 'Tangguhkan Akun',
+            title: t('system.users.actions.suspend'),
             onClick: () => openSuspendDialog(row.original)
           }, () => h(Ban, { class: 'w-4 h-4 text-red-500' }))),
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Edit Pengguna',
+          title: t('system.users.actions.edit'),
           onClick: () => router.push({ name: 'system.users.edit', params: { id: row.original.id } })
         }, () => h(Edit, { class: 'w-4 h-4' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
-          title: 'Hapus Pengguna',
+          title: t('system.users.actions.delete'),
           disabled: isDeleting.value,
           onClick: () => handleDelete(row.original.id)
         }, () => h(Trash, { class: 'w-4 h-4' }))
       ]);
     }
   }
-];
+]);
 
 const handlePageChange = (newPage: number) => {
   filters.value.page = newPage;
@@ -180,14 +182,14 @@ const handlePerPageChange = (newPerPage: number) => {
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Manajemen Pengguna"
-      subtitle="Kelola seluruh pengguna sistem, tipe akun, dan penugasan peran."
+      :title="t('system.users.index.title')"
+      :subtitle="t('system.users.index.subtitle')"
       :icon="Users"
     >
       <template #action>
         <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'system.users.create' })">
           <Plus class="w-4 h-4" />
-          Tambah Pengguna
+          {{ t('system.users.index.create') }}
         </Button>
       </template>
     </PageHeader>
@@ -197,7 +199,7 @@ const handlePerPageChange = (newPerPage: number) => {
         <div class="flex-1">
           <Input 
             v-model="filters.search" 
-            placeholder="Cari nama, username, atau email..." 
+            :placeholder="t('system.users.index.searchPlaceholder')"
             class="w-full"
           />
         </div>
@@ -205,10 +207,10 @@ const handlePerPageChange = (newPerPage: number) => {
         <div class="w-full sm:w-48">
           <Select v-model="filters.role_type">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Tipe" />
+              <SelectValue :placeholder="t('system.users.index.allTypes')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Tipe</SelectItem>
+              <SelectItem value="all">{{ t('system.users.index.allTypes') }}</SelectItem>
               <SelectItem 
                 v-for="rt in filterOptions?.data?.role_types || []" 
                 :key="rt.value" 
@@ -224,10 +226,10 @@ const handlePerPageChange = (newPerPage: number) => {
         <div class="w-full sm:w-48">
           <Select v-model="filters.role_id">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Peran" />
+              <SelectValue :placeholder="t('system.users.index.allRoles')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Peran</SelectItem>
+              <SelectItem value="all">{{ t('system.users.index.allRoles') }}</SelectItem>
               <SelectItem 
                 v-for="role in filterOptions?.data?.roles || []" 
                 :key="role.id.toString()" 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -8,6 +9,7 @@ import { useStudentCertificatesQuery } from '@/hooks/Student/Certificates/certif
 import { Award, ChevronLeft, ChevronRight, Loader2 } from 'lucide-vue-next';
 import type { StudentCertificateFilters } from '@/types/Student/Certificates/certificate';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const isGuardian = computed(() => authStore.hasRoleType('Guardian'));
 
@@ -24,8 +26,8 @@ const total = computed(() => data.value?.data?.meta?.total ?? 0);
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Sertifikat PKL"
-      :subtitle="isGuardian ? 'Sertifikat PKL anak Anda yang sudah diterbitkan.' : 'Sertifikat sekolah dan industri Anda yang sudah diterbitkan.'"
+      :title="t('studentServices.certificates.index.title')"
+      :subtitle="isGuardian ? t('studentServices.certificates.index.subtitleGuardian') : t('studentServices.certificates.index.subtitleStudent')"
       :icon="Award"
     />
 
@@ -37,9 +39,9 @@ const total = computed(() => data.value?.data?.meta?.total ?? 0);
       <div class="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400">
         <Award class="w-7 h-7" />
       </div>
-      <p class="font-bold text-navy-internity">Belum ada sertifikat</p>
+      <p class="font-bold text-navy-internity">{{ t('studentServices.certificates.index.emptyTitle') }}</p>
       <p class="max-w-sm text-sm text-slate-500">
-        Sertifikat akan muncul di sini setelah diterbitkan dan ditandatangani oleh sekolah atau diunggah oleh perusahaan.
+        {{ t('studentServices.certificates.index.emptyDescription') }}
       </p>
     </div>
 
@@ -49,13 +51,13 @@ const total = computed(() => data.value?.data?.meta?.total ?? 0);
       </div>
 
       <div v-if="lastPage > 1" class="flex items-center justify-between gap-3 text-sm text-slate-600">
-        <span>{{ total }} sertifikat</span>
+        <span>{{ t('studentServices.certificates.index.total', { count: total }) }}</span>
         <div class="flex items-center gap-2">
-          <Button variant="outline" size="icon" title="Halaman sebelumnya" :disabled="page <= 1" @click="page -= 1">
+          <Button variant="outline" size="icon" :title="t('studentServices.certificates.index.previousPage')" :disabled="page <= 1" @click="page -= 1">
             <ChevronLeft class="w-4 h-4" />
           </Button>
-          <span>Halaman {{ page }} dari {{ lastPage }}</span>
-          <Button variant="outline" size="icon" title="Halaman berikutnya" :disabled="page >= lastPage" @click="page += 1">
+          <span>{{ t('ui.table.page', { page, count: lastPage }) }}</span>
+          <Button variant="outline" size="icon" :title="t('studentServices.certificates.index.nextPage')" :disabled="page >= lastPage" @click="page += 1">
             <ChevronRight class="w-4 h-4" />
           </Button>
         </div>

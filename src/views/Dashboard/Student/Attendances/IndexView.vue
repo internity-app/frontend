@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -17,15 +18,18 @@ import { LOCATION_BADGE, formatAttendanceDate, formatAttendanceTime } from './_c
 import { CalendarCheck, Camera, CircleAlert, CircleCheck, Eye, Plus, ShieldCheck, TriangleAlert } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import {
-  ATTENDANCE_LOCATION_LABELS,
-  ATTENDANCE_STATUS_LABELS,
   ATTENDANCE_STATUS_VARIANTS,
-  ATTENDANCE_VERIFICATION_LABELS,
   ATTENDANCE_VERIFICATION_VARIANTS,
 } from '@/types/Student/Attendances/attendance';
 import type { Attendance, AttendanceFile, AttendanceFilterOptionsParams, AttendanceFilters, AttendanceLocation } from '@/types/Student/Attendances/attendance';
 
+const { t, te } = useI18n();
 const router = useRouter();
+
+const labelOf = (section: string, value: string): string => {
+  const key = `studentAttendance.attendances.${section}.${value}`;
+  return te(key) ? t(key) : value;
+};
 const authStore = useAuthStore();
 
 const isStudent = computed(() => authStore.hasRoleType('Student'));
@@ -42,7 +46,7 @@ const startDate = ref('');
 const endDate = ref('');
 
 const isDateRangeValid = computed(() => !startDate.value || !endDate.value || endDate.value >= startDate.value);
-const dateRangeError = computed(() => (isDateRangeValid.value ? '' : 'Tanggal akhir tidak boleh lebih awal dari tanggal mulai'));
+const dateRangeError = computed(() => (isDateRangeValid.value ? '' : t('studentAttendance.attendances.index.dateRangeError')));
 
 const queryFilters = computed<AttendanceFilters>(() => {
   const f: AttendanceFilters = { page: pageIndex.value, per_page: perPage.value };
@@ -114,12 +118,12 @@ const photoThumb = (file: AttendanceFile | null, alt: string) =>
 const columns = computed<ColumnDef<Attendance>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('studentAttendance.attendances.index.columns.no')),
     cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
   },
   ...(isStudent.value ? [] : [{
     id: 'student',
-    header: 'Siswa',
+    header: t('studentAttendance.attendances.index.columns.student'),
     cell: ({ row }: { row: { original: Attendance } }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.internship_placement?.student?.full_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.internship_placement?.student?.class?.name || '-'),
@@ -128,20 +132,20 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
   } satisfies ColumnDef<Attendance>]),
   {
     id: 'date',
-    header: 'Tanggal & Lokasi',
+    header: t('studentAttendance.attendances.index.columns.dateLocation'),
     cell: ({ row }) => h('div', { class: 'flex flex-col gap-1' }, [
       h('span', { class: 'text-sm font-semibold text-navy-internity whitespace-nowrap' }, formatAttendanceDate(row.original.attendance_date ?? row.original.created_at)),
       h('div', { class: 'flex flex-wrap items-center gap-1.5' }, [
         row.original.attendance_location && LOCATION_BADGE[row.original.attendance_location]
           ? h(Badge, { variant: LOCATION_BADGE[row.original.attendance_location].variant, class: 'gap-1.5 px-2.5 py-1' }, () => [
             h(LOCATION_BADGE[row.original.attendance_location as AttendanceLocation].icon, { class: 'w-3.5 h-3.5' }),
-            ATTENDANCE_LOCATION_LABELS[row.original.attendance_location as AttendanceLocation],
+            labelOf('location', row.original.attendance_location as AttendanceLocation),
           ])
           : null,
         row.original.geofence_id
           ? h(Badge, { variant: row.original.is_inside_geofence ? 'success' : 'warning', class: 'gap-1.5 px-2.5 py-1' }, () => [
             h(row.original.is_inside_geofence ? CircleCheck : CircleAlert, { class: 'w-3.5 h-3.5' }),
-            row.original.is_inside_geofence ? 'Dalam radius' : 'Luar radius',
+            row.original.is_inside_geofence ? t('studentAttendance.attendances.insideRadius') : t('studentAttendance.attendances.outsideRadius'),
           ])
           : null,
       ]),
@@ -149,50 +153,50 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
   },
   {
     id: 'check_in',
-    header: 'Masuk',
+    header: t('studentAttendance.attendances.index.columns.checkIn'),
     cell: ({ row }) => h('div', { class: 'flex items-center gap-2' }, [
-      photoThumb(row.original.check_in_file, 'Foto check-in'),
+      photoThumb(row.original.check_in_file, t('studentAttendance.attendances.index.checkInPhoto')),
       h('span', { class: 'font-mono text-sm font-bold text-teal-internity' }, formatAttendanceTime(row.original.check_in_at)),
     ]),
   },
   {
     id: 'check_out',
-    header: 'Pulang',
+    header: t('studentAttendance.attendances.index.columns.checkOut'),
     cell: ({ row }) => h('div', { class: 'flex items-center gap-2' }, [
-      photoThumb(row.original.check_out_file, 'Foto check-out'),
-      h('span', { class: 'font-mono text-sm font-bold text-amber-600' }, row.original.check_out_at ? formatAttendanceTime(row.original.check_out_at) : 'Belum'),
+      photoThumb(row.original.check_out_file, t('studentAttendance.attendances.index.checkOutPhoto')),
+      h('span', { class: 'font-mono text-sm font-bold text-amber-600' }, row.original.check_out_at ? formatAttendanceTime(row.original.check_out_at) : t('studentAttendance.attendances.index.notYet')),
     ]),
   },
   {
     id: 'status',
-    header: 'Kehadiran',
+    header: t('studentAttendance.attendances.index.columns.attendance'),
     cell: ({ row }) => h('div', { class: 'flex flex-col items-start gap-1' }, [
       row.original.attendance_status
-        ? h(Badge, { variant: ATTENDANCE_STATUS_VARIANTS[row.original.attendance_status] }, () => ATTENDANCE_STATUS_LABELS[row.original.attendance_status as keyof typeof ATTENDANCE_STATUS_LABELS])
+        ? h(Badge, { variant: ATTENDANCE_STATUS_VARIANTS[row.original.attendance_status] }, () => labelOf('status', row.original.attendance_status as string))
         : h('span', { class: 'text-sm text-slate-400' }, '-'),
       row.original.is_mock_location
-        ? h('span', { class: 'flex items-center gap-1 text-xs font-semibold text-red-600' }, [h(TriangleAlert, { class: 'w-3 h-3' }), 'Fake GPS'])
+        ? h('span', { class: 'flex items-center gap-1 text-xs font-semibold text-red-600' }, [h(TriangleAlert, { class: 'w-3 h-3' }), t('studentAttendance.attendances.fakeGps')])
         : null,
     ]),
   },
   {
     id: 'verification',
-    header: 'Validasi',
+    header: t('studentAttendance.attendances.index.columns.verification'),
     cell: ({ row }) => h('div', { class: 'flex flex-col items-start gap-1' }, [
       row.original.verification_status
-        ? h(Badge, { variant: ATTENDANCE_VERIFICATION_VARIANTS[row.original.verification_status] }, () => ATTENDANCE_VERIFICATION_LABELS[row.original.verification_status as keyof typeof ATTENDANCE_VERIFICATION_LABELS])
+        ? h(Badge, { variant: ATTENDANCE_VERIFICATION_VARIANTS[row.original.verification_status] }, () => labelOf('verification', row.original.verification_status as string))
         : h('span', { class: 'text-sm text-slate-400' }, '-'),
-      row.original.is_overtime ? h(Badge, { variant: 'teal' }, () => 'Lembur') : null,
+      row.original.is_overtime ? h(Badge, { variant: 'teal' }, () => t('studentAttendance.attendances.overtime')) : null,
     ]),
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('studentAttendance.attendances.index.columns.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      h(Button, { variant: 'outline', size: 'icon', title: 'Lihat Detail', onClick: () => openDetail(row.original) },
+      h(Button, { variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.viewDetail'), onClick: () => openDetail(row.original) },
         () => h(Eye, { class: 'w-4 h-4 text-teal-600' })),
       canValidate.value && row.original.verification_status !== 'Approved' && h(Button, {
-        variant: 'outline', size: 'icon', title: 'Validasi', onClick: () => openVerify(row.original)
+        variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.validate'), onClick: () => openVerify(row.original)
       }, () => h(ShieldCheck, { class: 'w-4 h-4 text-navy-internity' })),
     ]),
   },
@@ -202,17 +206,17 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Absensi"
-      :subtitle="isStudent ? 'Riwayat absensi harian Anda beserta status validasinya.' : 'Pantau dan validasi absensi harian siswa PKL.'"
+      :title="t('studentAttendance.attendances.index.title')"
+      :subtitle="isStudent ? t('studentAttendance.attendances.index.subtitleStudent') : t('studentAttendance.attendances.index.subtitleStaff')"
       :icon="CalendarCheck"
     >
       <template #action>
         <div class="flex flex-wrap gap-2">
           <Button v-if="canCheckIn" variant="navy" @click="router.push({ name: 'student.attendances.today' })">
-            <Camera class="w-4 h-4" /> Absen Hari Ini
+            <Camera class="w-4 h-4" /> {{ t('studentAttendance.attendances.index.checkInToday') }}
           </Button>
           <Button v-if="canValidate" variant="navy" @click="showManualDialog = true">
-            <Plus class="w-4 h-4" /> Input Manual
+            <Plus class="w-4 h-4" /> {{ t('studentAttendance.attendances.index.manualInput') }}
           </Button>
         </div>
       </template>
@@ -230,14 +234,14 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
         <div class="w-full md:col-span-2">
-          <Input v-model="search" placeholder="Cari nama siswa atau NIS..." class="w-full" />
+          <Input v-model="search" :placeholder="t('studentAttendance.attendances.index.searchPlaceholder')" class="w-full" />
         </div>
         <div class="w-full">
-          <label class="text-xs font-medium text-slate-600" for="attendance-history-start">Tanggal Mulai</label>
+          <label class="text-xs font-medium text-slate-600" for="attendance-history-start">{{ t('studentAttendance.attendances.index.startDate') }}</label>
           <Input id="attendance-history-start" v-model="startDate" type="date" class="w-full" @update:model-value="resetPage" />
         </div>
         <div class="w-full">
-          <label class="text-xs font-medium text-slate-600" for="attendance-history-end">Tanggal Akhir</label>
+          <label class="text-xs font-medium text-slate-600" for="attendance-history-end">{{ t('studentAttendance.attendances.index.endDate') }}</label>
           <Input id="attendance-history-end" v-model="endDate" type="date" :min="startDate || undefined" class="w-full" @update:model-value="resetPage" />
           <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
         </div>

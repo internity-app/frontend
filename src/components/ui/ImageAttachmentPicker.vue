@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { ImagePlus, X } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 
@@ -10,8 +11,10 @@ const props = withDefaults(defineProps<{
   disabled?: boolean;
 }>(), {
   accept: 'image/jpeg,image/png',
-  hint: 'Format JPG atau PNG, maksimal 5 MB per gambar.',
+  hint: undefined,
 });
+
+const { t } = useI18n();
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: File[]): void;
@@ -70,8 +73,8 @@ const formatSize = (size: number) => (size >= 1024 * 1024 ? `${(size / (1024 * 1
       @click="openPicker"
     >
       <ImagePlus class="w-7 h-7 text-teal-internity" />
-      <span class="text-sm font-semibold text-navy-internity">Klik untuk memilih gambar</span>
-      <span class="text-xs text-slate-500">{{ hint }}</span>
+      <span class="text-sm font-semibold text-navy-internity">{{ t('ui.image.pick') }}</span>
+      <span class="text-xs text-slate-500">{{ hint || t('ui.image.hint') }}</span>
     </button>
 
     <ul v-if="previews.length" class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
@@ -86,7 +89,7 @@ const formatSize = (size: number) => (size >= 1024 * 1024 ? `${(size / (1024 * 1
           size="icon"
           variant="destructive"
           class="absolute right-1 top-1"
-          title="Hapus gambar"
+          :title="t('ui.image.remove')"
           :disabled="disabled"
           @click="removeAt(index)"
         >

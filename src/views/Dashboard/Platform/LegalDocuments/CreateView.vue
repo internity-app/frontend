@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,13 +20,14 @@ import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 
 const router = useRouter();
+const { t } = useI18n();
 
-const formSchema = toTypedSchema(z.object({
-  title: z.string({ required_error: 'Judul wajib diisi' }).trim().min(1, 'Judul wajib diisi').max(255, 'Judul maksimal 255 karakter'),
-  version: z.string({ required_error: 'Versi wajib diisi' }).trim().min(1, 'Versi wajib diisi').max(32, 'Versi maksimal 32 karakter'),
-  type: z.enum(['terms_and_conditions', 'privacy_policy'], { required_error: 'Tipe dokumen wajib dipilih', invalid_type_error: 'Tipe dokumen tidak valid' }),
-  content: z.string({ required_error: 'Konten wajib diisi' }).trim().min(1, 'Konten wajib diisi'),
-}));
+const formSchema = computed(() => toTypedSchema(z.object({
+  title: z.string({ required_error: t('platform.legalDocuments.create.validation.titleRequired') }).trim().min(1, t('platform.legalDocuments.create.validation.titleRequired')).max(255, t('platform.legalDocuments.create.validation.titleMax')),
+  version: z.string({ required_error: t('platform.legalDocuments.create.validation.versionRequired') }).trim().min(1, t('platform.legalDocuments.create.validation.versionRequired')).max(32, t('platform.legalDocuments.create.validation.versionMax')),
+  type: z.enum(['terms_and_conditions', 'privacy_policy'], { required_error: t('platform.legalDocuments.create.validation.typeRequired'), invalid_type_error: t('platform.legalDocuments.create.validation.typeInvalid') }),
+  content: z.string({ required_error: t('platform.legalDocuments.create.validation.contentRequired') }).trim().min(1, t('platform.legalDocuments.create.validation.contentRequired')),
+})));
 
 const form = useForm({
   validationSchema: formSchema,
@@ -51,8 +54,8 @@ const onSubmit = form.handleSubmit((values) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Buat Draft Dokumen Legal"
-      subtitle="Buat versi baru untuk Syarat & Ketentuan atau Kebijakan Privasi."
+      :title="t('platform.legalDocuments.create.title')"
+      :subtitle="t('platform.legalDocuments.create.subtitle')"
       backUrl="/dashboard/platform/legal-documents"
       :icon="FileText"
     />
@@ -62,9 +65,9 @@ const onSubmit = form.handleSubmit((values) => {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <FormField v-slot="{ field }" name="title">
             <FormItem class="space-y-2">
-              <FormLabel>Judul Dokumen</FormLabel>
+              <FormLabel>{{ t('platform.legalDocuments.create.titleLabel') }}</FormLabel>
               <FormControl>
-                <Input v-bind="field" placeholder="Contoh: Syarat dan Ketentuan V2" />
+                <Input v-bind="field" :placeholder="t('platform.legalDocuments.create.titlePlaceholder')" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -72,9 +75,9 @@ const onSubmit = form.handleSubmit((values) => {
 
           <FormField v-slot="{ field }" name="version">
             <FormItem class="space-y-2">
-              <FormLabel>Versi</FormLabel>
+              <FormLabel>{{ t('platform.legalDocuments.create.versionLabel') }}</FormLabel>
               <FormControl>
-                <Input v-bind="field" placeholder="Contoh: v2.0.0" />
+                <Input v-bind="field" :placeholder="t('platform.legalDocuments.create.versionPlaceholder')" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -84,16 +87,16 @@ const onSubmit = form.handleSubmit((values) => {
         <div class="space-y-2 md:w-1/2">
           <FormField v-slot="{ componentField }" name="type">
             <FormItem class="space-y-2">
-              <FormLabel>Tipe Dokumen</FormLabel>
+              <FormLabel>{{ t('platform.legalDocuments.create.typeLabel') }}</FormLabel>
               <Select v-bind="componentField">
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Pilih Tipe" />
+                    <SelectValue :placeholder="t('platform.legalDocuments.create.typePlaceholder')" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="terms_and_conditions">Syarat & Ketentuan</SelectItem>
-                  <SelectItem value="privacy_policy">Kebijakan Privasi</SelectItem>
+                  <SelectItem value="terms_and_conditions">{{ t('platform.legalDocuments.type.terms_and_conditions') }}</SelectItem>
+                  <SelectItem value="privacy_policy">{{ t('platform.legalDocuments.type.privacy_policy') }}</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />
@@ -103,12 +106,12 @@ const onSubmit = form.handleSubmit((values) => {
 
         <FormField v-slot="{ componentField }" name="content">
           <FormItem class="space-y-2">
-            <FormLabel>Isi Dokumen</FormLabel>
+            <FormLabel>{{ t('platform.legalDocuments.create.contentLabel') }}</FormLabel>
             <FormControl>
               <Textarea
                 v-bind="componentField"
                 rows="15"
-                placeholder="Ketikkan isi dokumen lengkap di sini (Markdown didukung jika diimplementasikan)..."
+                :placeholder="t('platform.legalDocuments.create.contentPlaceholder')"
               />
             </FormControl>
             <FormMessage />
@@ -118,12 +121,12 @@ const onSubmit = form.handleSubmit((values) => {
         <div class="pt-4 flex justify-end gap-3">
           <Button type="button" variant="outline" @click="router.push('/dashboard/platform/legal-documents')">
             <X class="w-4 h-4" />
-            Batal
+            {{ t('common.actions.cancel') }}
           </Button>
           <Button variant="navy" type="submit" :disabled="isPending">
             <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
             <Save v-else class="w-4 h-4" />
-            Simpan Draft
+            {{ t('platform.legalDocuments.create.submit') }}
           </Button>
         </div>
       </form>

@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,6 +27,7 @@ const emit = defineEmits<{
 
 const router = useRouter();
 const authStore = useAuthStore();
+const { t } = useI18n();
 
 const isEdit = computed(() => !!props.supervisor);
 const needsCompanyField = computed(() => !isEdit.value && !authStore.isCompanyUser);
@@ -33,26 +35,26 @@ const canListCompanies = computed(() => needsCompanyField.value && authStore.has
 const { data: companiesData } = useCompanyOptionsQuery(canListCompanies);
 const companyOptions = computed(() => companiesData.value?.data?.data ?? []);
 
-const schema = toTypedSchema(z.object({
+const schema = computed(() => toTypedSchema(z.object({
   company_id: z.number().nullable().optional(),
-  full_name: z.string({ required_error: 'Nama lengkap wajib diisi' }).trim().min(1, 'Nama lengkap wajib diisi').max(100, 'Nama lengkap maksimal 100 karakter'),
-  username: z.string({ required_error: 'Username wajib diisi' }).trim().min(1, 'Username wajib diisi').max(50, 'Username maksimal 50 karakter'),
-  email: z.string({ required_error: 'Email wajib diisi' }).trim().min(1, 'Email wajib diisi').email('Format email tidak valid').max(100, 'Email maksimal 100 karakter'),
-  password: z.string().max(255, 'Password terlalu panjang').optional(),
-  position: z.string().max(100, 'Jabatan maksimal 100 karakter').nullable().optional(),
-  phone: z.string().max(30, 'Nomor telepon maksimal 30 karakter').nullable().optional(),
-  company_branch_ids: z.array(z.number()).min(1, 'Pilih minimal 1 cabang'),
+  full_name: z.string({ required_error: t('companyAdmin.supervisors.form.validation.fullNameRequired') }).trim().min(1, t('companyAdmin.supervisors.form.validation.fullNameRequired')).max(100, t('companyAdmin.supervisors.form.validation.fullNameMax')),
+  username: z.string({ required_error: t('companyAdmin.supervisors.form.validation.usernameRequired') }).trim().min(1, t('companyAdmin.supervisors.form.validation.usernameRequired')).max(50, t('companyAdmin.supervisors.form.validation.usernameMax')),
+  email: z.string({ required_error: t('companyAdmin.supervisors.form.validation.emailRequired') }).trim().min(1, t('companyAdmin.supervisors.form.validation.emailRequired')).email(t('companyAdmin.supervisors.form.validation.emailInvalid')).max(100, t('companyAdmin.supervisors.form.validation.emailMax')),
+  password: z.string().max(255, t('companyAdmin.supervisors.form.validation.passwordTooLong')).optional(),
+  position: z.string().max(100, t('companyAdmin.supervisors.form.validation.positionMax')).nullable().optional(),
+  phone: z.string().max(30, t('companyAdmin.supervisors.form.validation.phoneMax')).nullable().optional(),
+  company_branch_ids: z.array(z.number()).min(1, t('companyAdmin.supervisors.form.validation.branchMin')),
 }).superRefine((data, ctx) => {
   if (needsCompanyField.value && !data.company_id) {
-    ctx.addIssue({ code: 'custom', path: ['company_id'], message: 'Perusahaan wajib dipilih' });
+    ctx.addIssue({ code: 'custom', path: ['company_id'], message: t('companyAdmin.supervisors.form.validation.companyRequired') });
   }
   const password = data.password ?? '';
   if (!isEdit.value && password === '') {
-    ctx.addIssue({ code: 'custom', path: ['password'], message: 'Password wajib diisi' });
+    ctx.addIssue({ code: 'custom', path: ['password'], message: t('companyAdmin.supervisors.form.validation.passwordRequired') });
   } else if (password !== '' && password.length < 8) {
-    ctx.addIssue({ code: 'custom', path: ['password'], message: 'Password minimal 8 karakter' });
+    ctx.addIssue({ code: 'custom', path: ['password'], message: t('companyAdmin.supervisors.form.validation.passwordMin') });
   }
-}));
+})));
 
 interface SupervisorFormValues {
   company_id: number | null;
@@ -118,18 +120,18 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 <template>
   <form class="bg-white rounded-md border shadow-sm p-6 space-y-8" @submit.prevent="onSubmit">
     <div class="space-y-4">
-      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Informasi Akun</h3>
+      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('companyAdmin.supervisors.form.accountInfo') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField v-if="needsCompanyField" name="company_id">
           <FormItem class="md:col-span-2">
-            <FormLabel>Perusahaan</FormLabel>
+            <FormLabel>{{ t('companyAdmin.supervisors.form.company') }}</FormLabel>
             <Select
               v-if="companyOptions.length > 0"
               :model-value="toStr(values.company_id)"
               @update:model-value="(val) => { setFieldValue('company_id', Number(val)); setFieldValue('company_branch_ids', []); }"
             >
               <FormControl>
-                <SelectTrigger class="w-full"><SelectValue placeholder="Pilih Perusahaan" /></SelectTrigger>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyAdmin.supervisors.form.companyPlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
                 <SelectItem v-for="company in companyOptions" :key="company.id" :value="String(company.id)">
@@ -141,7 +143,7 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
               <Input
                 type="number"
                 min="1"
-                placeholder="ID perusahaan"
+                :placeholder="t('companyAdmin.supervisors.form.companyIdPlaceholder')"
                 class="w-full"
                 :model-value="values.company_id ?? ''"
                 @update:model-value="(val) => setFieldValue('company_id', val === '' ? null : Number(val))"
@@ -153,9 +155,9 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 
         <FormField v-slot="{ componentField }" name="full_name">
           <FormItem>
-            <FormLabel>Nama Lengkap</FormLabel>
+            <FormLabel>{{ t('companyAdmin.supervisors.form.fullName') }}</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" class="w-full" placeholder="Nama lengkap pembimbing" />
+              <Input v-bind="componentField" class="w-full" :placeholder="t('companyAdmin.supervisors.form.fullNamePlaceholder')" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -163,9 +165,9 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 
         <FormField v-slot="{ componentField }" name="username">
           <FormItem>
-            <FormLabel>Username</FormLabel>
+            <FormLabel>{{ t('companyAdmin.supervisors.form.username') }}</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" class="w-full" autocomplete="off" placeholder="Username untuk login" />
+              <Input v-bind="componentField" class="w-full" autocomplete="off" :placeholder="t('companyAdmin.supervisors.form.usernamePlaceholder')" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -173,9 +175,9 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 
         <FormField v-slot="{ componentField }" name="email">
           <FormItem>
-            <FormLabel>Email</FormLabel>
+            <FormLabel>{{ t('companyAdmin.supervisors.form.email') }}</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" type="email" class="w-full" autocomplete="off" placeholder="nama@perusahaan.com" />
+              <Input v-bind="componentField" type="email" class="w-full" autocomplete="off" :placeholder="t('companyAdmin.supervisors.form.emailPlaceholder')" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -183,20 +185,20 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 
         <FormField v-slot="{ componentField }" name="password">
           <FormItem>
-            <FormLabel>Password</FormLabel>
+            <FormLabel>{{ t('companyAdmin.supervisors.form.password') }}</FormLabel>
             <FormControl>
-              <PasswordInput v-bind="componentField" class="w-full" autocomplete="new-password" placeholder="Minimal 8 karakter" />
+              <PasswordInput v-bind="componentField" class="w-full" autocomplete="new-password" :placeholder="t('companyAdmin.supervisors.form.passwordPlaceholder')" />
             </FormControl>
-            <FormDescription v-if="isEdit">Kosongkan jika tidak ingin mengubah password.</FormDescription>
+            <FormDescription v-if="isEdit">{{ t('companyAdmin.supervisors.form.passwordEditHint') }}</FormDescription>
             <FormMessage />
           </FormItem>
         </FormField>
 
         <FormField v-slot="{ componentField }" name="position">
           <FormItem>
-            <FormLabel>Jabatan (Opsional)</FormLabel>
+            <FormLabel>{{ t('companyAdmin.supervisors.form.position') }}</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" class="w-full" placeholder="Contoh: Supervisor Produksi" />
+              <Input v-bind="componentField" class="w-full" :placeholder="t('companyAdmin.supervisors.form.positionPlaceholder')" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -205,13 +207,13 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
     </div>
 
     <div class="space-y-4">
-      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Cabang yang Dibimbing</h3>
+      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('companyAdmin.supervisors.form.branchesTitle') }}</h3>
       <FormField name="company_branch_ids">
         <FormItem>
-          <p v-if="!canReadBranches" class="text-sm text-amber-600">Anda tidak memiliki akses melihat cabang, sehingga pilihan cabang tidak dapat dimuat.</p>
-          <p v-else-if="!canLoadBranches" class="text-sm text-slate-500">Pilih perusahaan terlebih dahulu untuk menampilkan cabang.</p>
-          <p v-else-if="isLoadingBranches" class="text-sm text-slate-500">Memuat cabang...</p>
-          <p v-else-if="branchOptions.length === 0" class="text-sm text-slate-500">Belum ada cabang pada perusahaan ini.</p>
+          <p v-if="!canReadBranches" class="text-sm text-amber-600">{{ t('companyAdmin.supervisors.form.noBranchAccess') }}</p>
+          <p v-else-if="!canLoadBranches" class="text-sm text-slate-500">{{ t('companyAdmin.supervisors.form.selectCompanyFirst') }}</p>
+          <p v-else-if="isLoadingBranches" class="text-sm text-slate-500">{{ t('companyAdmin.supervisors.form.loadingBranches') }}</p>
+          <p v-else-if="branchOptions.length === 0" class="text-sm text-slate-500">{{ t('companyAdmin.supervisors.form.noBranches') }}</p>
           <div v-else class="flex flex-wrap gap-2">
             <Button
               v-for="branch in branchOptions"
@@ -225,7 +227,7 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
               {{ branch.name }}
             </Button>
           </div>
-          <FormDescription>Pilih minimal satu cabang tempat staf ini bertugas.</FormDescription>
+          <FormDescription>{{ t('companyAdmin.supervisors.form.branchesHint') }}</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>
@@ -234,12 +236,12 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
     <div class="pt-2 flex justify-end gap-3">
       <Button type="button" variant="outline" @click="router.push({ name: 'company.supervisors' })">
         <X class="w-4 h-4" />
-        Batal
+        {{ t('common.actions.cancel') }}
       </Button>
       <Button type="submit" variant="navy" :disabled="isPending">
         <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
         <Save v-else class="w-4 h-4" />
-        {{ isEdit ? 'Simpan Perubahan' : 'Simpan Staf' }}
+        {{ isEdit ? t('companyAdmin.supervisors.form.submitEdit') : t('companyAdmin.supervisors.form.submitCreate') }}
       </Button>
     </div>
   </form>

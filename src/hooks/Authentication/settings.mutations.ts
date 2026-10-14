@@ -5,6 +5,7 @@ import { toast } from '@/lib/toast';
 import { useRouter } from 'vue-router';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
+import type { AppLocale } from '@/types/Authentication/Auth';
 
 export const useUpdateProfileMutation = () => {
   const queryClient = useQueryClient();
@@ -18,6 +19,17 @@ export const useUpdateProfileMutation = () => {
       if (error.response?.status !== 422) {
         toast.error(error.response?.data?.message as string);
       }
+    },
+  });
+};
+
+export const useSyncLocaleMutation = () => {
+  const authStore = useAuthStore();
+
+  return useMutation({
+    mutationFn: (locale: AppLocale) => AuthService.updateProfile({ locale }),
+    onSuccess: (res) => {
+      if (authStore.user && res.data?.locale) authStore.user.locale = res.data.locale;
     },
   });
 };

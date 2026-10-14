@@ -1,18 +1,20 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { GraduationCap } from 'lucide-vue-next';
 import MajorsTab from './_components/MajorsTab.vue';
 import ClassesTab from './_components/ClassesTab.vue';
 
+const { t } = useI18n();
 const activeTab = ref<'majors' | 'classes'>('majors');
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Jurusan & Kelas"
-      subtitle="Kelola data jurusan dan kelas sekolah."
+      :title="t('schoolAcademic.classesConfig.index.title')"
+      :subtitle="t('schoolAcademic.classesConfig.index.subtitle')"
       :icon="GraduationCap"
     />
 
@@ -21,13 +23,13 @@ const activeTab = ref<'majors' | 'classes'>('majors');
         @click="activeTab = 'majors'"
         :class="['px-4 py-2 text-sm font-bold border-b-2 transition-colors', activeTab === 'majors' ? 'border-teal-internity text-teal-internity' : 'border-transparent text-slate-500 hover:text-slate-700']"
       >
-        Jurusan
+        {{ t('schoolAcademic.classesConfig.index.tabs.majors') }}
       </button>
       <button
         @click="activeTab = 'classes'"
         :class="['px-4 py-2 text-sm font-bold border-b-2 transition-colors', activeTab === 'classes' ? 'border-teal-internity text-teal-internity' : 'border-transparent text-slate-500 hover:text-slate-700']"
       >
-        Kelas
+        {{ t('schoolAcademic.classesConfig.index.tabs.classes') }}
       </button>
     </div>
 

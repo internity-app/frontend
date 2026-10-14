@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { confirmDialog } from '@/lib/confirm';
 import { h, ref, computed, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { formatDate } from '@/lib/date';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -15,6 +17,7 @@ import { Trash2, RotateCcw, AlertTriangle } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { TrashedFile, FileTrashFilters } from '@/types/System/FileTrash/fileTrash';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const pageIndex = ref(1);
 
@@ -57,30 +60,30 @@ const handleResetFilters = () => {
 };
 
 const handleRestore = async (id: number) => {
-  if (await confirmDialog({ title: 'Konfirmasi', message: 'Anda yakin ingin memulihkan file ini?' })) {
+  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('system.fileTrash.confirmRestore') })) {
     restoreFile(id);
   }
 };
 
 const handleForceDelete = async (id: number) => {
-  if (await confirmDialog({ title: 'Konfirmasi', message: 'PERINGATAN: Aksi ini akan menghapus file secara permanen dari server dan tidak dapat dibatalkan. Lanjutkan?' })) {
+  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('system.fileTrash.confirmForceDelete') })) {
     forceDeleteFile(id);
   }
 };
 
 function formatBytes(bytes: number, decimals = 2) {
-  if (!+bytes) return '0 Bytes';
+  if (!+bytes) return `0 ${t('system.fileTrash.bytes')}`;
   const k = 1024;
   const dm = decimals < 0 ? 0 : decimals;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+  const sizes = [t('system.fileTrash.bytes'), 'KB', 'MB', 'GB', 'TB'];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
 }
 
-const columns: ColumnDef<TrashedFile>[] = [
+const columns = computed<ColumnDef<TrashedFile>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('system.common.no')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -88,7 +91,7 @@ const columns: ColumnDef<TrashedFile>[] = [
   },
   {
     id: 'file_info',
-    header: 'Informasi File',
+    header: t('system.fileTrash.columns.fileInfo'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity truncate max-w-48 md:max-w-xs', title: row.original.original_name }, row.original.original_name),
       h('span', { class: 'text-xs text-slate-500' }, `${formatBytes(row.original.file_size)} • ${row.original.mime_type}`)
@@ -96,46 +99,46 @@ const columns: ColumnDef<TrashedFile>[] = [
   },
   {
     id: 'uploader',
-    header: 'Pengunggah',
-    cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.uploader ? row.original.uploader.full_name : 'Tidak diketahui')
+    header: t('system.fileTrash.columns.uploader'),
+    cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.uploader ? row.original.uploader.full_name : t('system.fileTrash.unknownUploader'))
   },
   {
     accessorKey: 'deleted_at',
-    header: 'Tanggal Dihapus',
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, new Date(row.original.deleted_at).toLocaleDateString('id-ID'))
+    header: t('system.fileTrash.columns.deletedAt'),
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, formatDate(row.original.deleted_at))
   },
   {
     accessorKey: 'days_remaining',
-    header: 'Sisa Waktu Retensi',
+    header: t('system.fileTrash.columns.retention'),
     cell: ({ row }) => {
       const days = row.original.days_remaining;
       const isCritical = days < 7;
-      return h(Badge, { variant: isCritical ? 'destructive' : 'secondary' }, () => `${days} hari lagi`);
+      return h(Badge, { variant: isCritical ? 'destructive' : 'secondary' }, () => t('system.fileTrash.daysLeft', { days }));
     }
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('system.common.action'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
         canRestore.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Pulihkan File',
+          title: t('system.fileTrash.restore'),
           disabled: isRestoring.value || isForceDeleting.value,
           onClick: () => handleRestore(row.original.id)
         }, () => h(RotateCcw, { class: 'w-4 h-4 text-teal-internity' })),
         canForceDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
-          title: 'Hapus Permanen',
+          title: t('system.fileTrash.forceDelete'),
           disabled: isRestoring.value || isForceDeleting.value,
           onClick: () => handleForceDelete(row.original.id)
         }, () => h(Trash2, { class: 'w-4 h-4' }))
       ]);
     }
   }
-];
+]);
 
 const handlePageChange = (newPage: number) => {
   filters.value.page = newPage;
@@ -152,16 +155,16 @@ const handlePerPageChange = (newPerPage: number) => {
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Sampah File"
-      subtitle="Kelola file yang dihapus. File akan dimusnahkan permanen secara otomatis setelah masa retensi 30 hari berakhir."
+      :title="t('system.fileTrash.title')"
+      :subtitle="t('system.fileTrash.subtitle')"
       :icon="Trash2"
     />
 
     <div class="bg-amber-50/50 rounded-md border border-amber-100 p-4 text-sm text-amber-800 flex items-start gap-3 mb-4">
       <AlertTriangle class="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
       <div>
-        <h4 class="font-bold text-amber-900 mb-1">Masa Retensi 30 Hari</h4>
-        <p>Semua file yang berada di tempat sampah ini hanya akan disimpan sementara. Anda dapat memulihkannya sebelum indikator sisa waktu habis. Melewati batas tersebut, data akan hilang selamanya dari server.</p>
+        <h4 class="font-bold text-amber-900 mb-1">{{ t('system.fileTrash.retentionTitle') }}</h4>
+        <p>{{ t('system.fileTrash.retentionDescription') }}</p>
       </div>
     </div>
 
@@ -170,29 +173,29 @@ const handlePerPageChange = (newPerPage: number) => {
         <div class="flex-1 max-w-md">
           <Input 
             v-model="filters.search" 
-            placeholder="Cari nama file..." 
+            :placeholder="t('system.fileTrash.searchPlaceholder')"
             class="w-full"
           />
         </div>
         <div class="w-full sm:w-48">
           <Select v-model="filters.category">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Kategori" />
+              <SelectValue :placeholder="t('system.fileTrash.allCategories')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Kategori</SelectItem>
-              <SelectItem v-for="c in CATEGORY_OPTIONS" :key="c" :value="c">{{ c }}</SelectItem>
+              <SelectItem value="all">{{ t('system.fileTrash.allCategories') }}</SelectItem>
+              <SelectItem v-for="c in CATEGORY_OPTIONS" :key="c" :value="c">{{ t(`system.fileTrash.category.${c}`) }}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div class="w-full sm:w-48">
           <Select v-model="filters.document_type">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Tipe" />
+              <SelectValue :placeholder="t('system.fileTrash.allTypes')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Tipe</SelectItem>
-              <SelectItem v-for="t in DOCUMENT_TYPE_OPTIONS" :key="t" :value="t">{{ t }}</SelectItem>
+              <SelectItem value="all">{{ t('system.fileTrash.allTypes') }}</SelectItem>
+              <SelectItem v-for="dt in DOCUMENT_TYPE_OPTIONS" :key="dt" :value="dt">{{ t(`system.fileTrash.documentType.${dt}`) }}</SelectItem>
             </SelectContent>
           </Select>
         </div>

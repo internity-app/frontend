@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { Menu, User as UserIcon, Bell, LogOut, Megaphone, MessageSquare, Settings, ChevronDown, ArrowRight, CheckCheck, Search } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { Badge } from '@/components/ui/badge'
@@ -14,10 +15,12 @@ import { flattenChatRooms } from '@/lib/chatCache'
 import { formatChatListTime, getMessagePreview } from '@/lib/chat'
 import ChatAvatar from '@/views/Dashboard/General/Chats/_components/ChatAvatar.vue'
 import GlobalSearchDialog from './GlobalSearchDialog.vue'
+import LocaleSwitcher from './LocaleSwitcher.vue'
 
 defineEmits(['toggle-sidebar'])
 
 const route = useRoute()
+const { t } = useI18n()
 const authStore = useAuthStore()
 const { mutate: logout } = useLogoutMutation()
 
@@ -76,33 +79,33 @@ onUnmounted(() => {
 })
 
 const roleName = computed(() => {
-  if (!authStore.user?.roles || authStore.user.roles.length === 0) return 'Pengguna'
+  if (!authStore.user?.roles || authStore.user.roles.length === 0) return t('layout.topbar.defaultUser')
   const role = authStore.user.roles[0]
   return typeof role === 'string' ? role : role.name
 })
 
 const breadcrumbs = computed(() => {
   const path = route.path
-  if (!path || path === "/dashboard") return [{ name: "Dashboard" }]
+  if (!path || path === "/dashboard") return [{ name: t('menu.dashboard') }]
 
   for (const menu of MENU_CONFIG) {
     if (menu.href && path.startsWith(menu.href) && menu.href !== "/dashboard") {
-      return [{ name: menu.name }]
+      return [{ name: t(menu.name) }]
     }
     if (menu.subItems) {
       const sortedSubs = [...menu.subItems].sort((a, b) => (b.href?.length || 0) - (a.href?.length || 0))
       for (const sub of sortedSubs) {
         if (sub.href && path.startsWith(sub.href)) {
           let suffix = ""
-          if (path.endsWith("/create")) suffix = " / Buat Baru"
-          else if (path.endsWith("/edit")) suffix = " / Edit"
-          else if (path.includes("/view") || path.match(/\/\d+$/)) suffix = " / Detail"
-          return [{ name: menu.name }, { name: sub.name + suffix }]
+          if (path.endsWith("/create")) suffix = ` / ${t('menu.breadcrumb.create')}`
+          else if (path.endsWith("/edit")) suffix = ` / ${t('menu.breadcrumb.edit')}`
+          else if (path.includes("/view") || path.match(/\/\d+$/)) suffix = ` / ${t('menu.breadcrumb.detail')}`
+          return [{ name: t(menu.name) }, { name: t(sub.name) + suffix }]
         }
       }
     }
   }
-  return [{ name: "Dashboard" }]
+  return [{ name: t('menu.dashboard') }]
 })
 
 const handleLogout = () => {
@@ -145,10 +148,12 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
     </div>
 
     <div ref="headerActionsRef" class="relative ml-auto flex items-center gap-2 sm:gap-3 shrink-0">
+      <LocaleSwitcher variant="compact" />
+
       <button
         type="button"
         class="flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-500 hover:border-slate-200 hover:bg-slate-50 transition-all duration-200 cursor-pointer"
-        title="Pencarian"
+        :title="t('layout.topbar.search')"
         @click="searchOpen = true"
       >
         <Search :size="18" />
@@ -161,7 +166,7 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
             'relative flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border transition-all duration-200 cursor-pointer',
             chatOpen ? 'border-teal-internity bg-slate-50 text-teal-internity shadow-sm' : 'border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-50 hover:border-slate-200'
           ]"
-          title="Konsultasi Chat"
+          :title="t('layout.topbar.chat')"
         >
           <MessageSquare :size="18" />
           <span
@@ -187,12 +192,12 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
                     <MessageSquare :size="16" />
                   </div>
                   <div>
-                    <h4 class="font-bold text-navy-internity text-sm">Konsultasi Chat</h4>
+                    <h4 class="font-bold text-navy-internity text-sm">{{ t('layout.topbar.chat') }}</h4>
                   </div>
                 </div>
               </div>
               <div v-if="recentChatRooms.length === 0" class="py-6 text-center text-xs text-slate-500 italic">
-                Belum ada percakapan.
+                {{ t('layout.topbar.chatEmpty') }}
               </div>
               <div v-else class="max-h-72 divide-y divide-slate-100 overflow-y-auto">
                 <button
@@ -220,7 +225,7 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
                   @click="chatOpen = false; $router.push('/dashboard/general/chats')"
                   class="flex w-full items-center justify-center gap-2 rounded-lg bg-navy-internity px-4 py-2.5 text-xs font-bold text-white hover:bg-navy-internity/90 transition cursor-pointer"
                 >
-                  Buka Halaman Chat Konsultasi
+                  {{ t('layout.topbar.chatOpenPage') }}
                   <ArrowRight :size="14" />
                 </button>
               </div>
@@ -235,7 +240,7 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
               'relative flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border transition-all duration-200 cursor-pointer',
               announcementsOpen ? 'border-amber-500 bg-slate-50 text-amber-500 shadow-sm' : 'border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-50 hover:border-slate-200'
             ]"
-            title="Pengumuman"
+            :title="t('layout.topbar.announcements')"
           >
             <Megaphone :size="18" />
           </button>
@@ -255,16 +260,16 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
                     <Megaphone :size="16" />
                   </div>
                   <div>
-                    <h4 class="font-bold text-navy-internity text-sm">Pengumuman & Lowongan</h4>
+                    <h4 class="font-bold text-navy-internity text-sm">{{ t('layout.topbar.announcementsTitle') }}</h4>
                   </div>
                 </div>
               </div>
               <div class="py-2 max-h-80 overflow-y-auto">
                 <div v-if="isLoadingAnnouncements" class="py-4 text-center text-xs text-slate-500">
-                  Memuat pengumuman...
+                  {{ t('layout.topbar.announcementsLoading') }}
                 </div>
                 <div v-else-if="announcements.length === 0" class="py-6 text-center text-xs text-slate-500 italic">
-                  Belum ada pengumuman
+                  {{ t('layout.topbar.announcementsEmpty') }}
                 </div>
                 <div v-else class="space-y-1">
                   <div 
@@ -276,10 +281,10 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
                     <div class="flex justify-between items-center mb-0.5">
                       <h5 class="text-xs font-bold text-navy-internity line-clamp-1 pr-2">{{ ann.title }}</h5>
                       <Badge variant="secondary" class="whitespace-nowrap">
-                        {{ ann.type === 'vacancy' ? 'Lowongan' : 'Pengumuman' }}
+                        {{ ann.type === 'vacancy' ? t('layout.topbar.announcementTypeVacancy') : t('layout.topbar.announcementTypeAnnouncement') }}
                       </Badge>
                     </div>
-                    <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed">Klik untuk melihat detail pengumuman.</p>
+                    <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed">{{ t('layout.topbar.announcementHint') }}</p>
                   </div>
                 </div>
               </div>
@@ -288,7 +293,7 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
                   @click="announcementsOpen = false; $router.push('/dashboard/announcements')"
                   class="flex w-full items-center justify-center gap-2 rounded-lg bg-navy-internity px-4 py-2.5 text-xs font-bold text-white hover:bg-navy-internity/90 transition cursor-pointer"
                 >
-                  Lihat Semua Pengumuman
+                  {{ t('layout.topbar.announcementsAll') }}
                   <ArrowRight :size="14" />
                 </button>
               </div>
@@ -303,7 +308,7 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
             'relative flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border transition-all duration-200 cursor-pointer',
             notificationsOpen ? 'border-teal-internity bg-slate-50 text-teal-internity shadow-sm' : 'border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-50 hover:border-slate-200'
           ]"
-          title="Notifikasi"
+          :title="t('layout.topbar.notifications')"
         >
           <Bell :size="18" />
           <Badge v-if="unreadCount > 0" variant="destructive" class="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-xs font-bold scale-75">
@@ -326,9 +331,9 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
                   <Bell :size="16" />
                 </div>
                 <div>
-                  <h4 class="font-bold text-navy-internity text-sm">Notifikasi</h4>
+                  <h4 class="font-bold text-navy-internity text-sm">{{ t('layout.topbar.notifications') }}</h4>
                   <p class="text-xs text-slate-500">
-                    {{ unreadCount > 0 ? `${unreadCount} belum dibaca` : 'Semua sudah dibaca' }}
+                    {{ unreadCount > 0 ? t('layout.topbar.unread', { count: unreadCount }) : t('layout.topbar.allRead') }}
                   </p>
                 </div>
               </div>
@@ -339,16 +344,16 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
                 class="text-xs font-semibold text-teal-internity hover:text-teal-700 transition cursor-pointer flex items-center gap-1"
               >
                 <CheckCheck :size="14" />
-                Tandai Dibaca
+                {{ t('layout.topbar.markRead') }}
               </button>
             </div>
             
             <div class="py-2 max-h-80 overflow-y-auto">
               <div v-if="isLoadingNotifications" class="py-4 text-center text-xs text-slate-500">
-                Memuat notifikasi...
+                {{ t('layout.topbar.notificationsLoading') }}
               </div>
               <div v-else-if="notifications.length === 0" class="py-6 text-center text-xs text-slate-500 italic">
-                Belum ada notifikasi
+                {{ t('layout.topbar.notificationsEmpty') }}
               </div>
               <div v-else class="space-y-1">
                 <div 
@@ -371,7 +376,7 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
                 @click="notificationsOpen = false; $router.push('/dashboard/system/notifications')"
                 class="flex w-full items-center justify-center gap-2 rounded-lg bg-navy-internity px-4 py-2.5 text-xs font-bold text-white hover:bg-navy-internity/90 transition cursor-pointer"
               >
-                Lihat Semua Notifikasi
+                {{ t('layout.topbar.notificationsAll') }}
                 <ArrowRight :size="14" />
               </button>
             </div>
@@ -392,7 +397,7 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
   
           <div class="hidden text-left md:block">
             <p class="text-sm font-bold text-navy-internity leading-tight">
-              {{ authStore.user?.full_name || 'Pengguna' }}
+              {{ authStore.user?.full_name || t('layout.topbar.defaultUser') }}
             </p>
             <p class="text-xs text-slate-500 mt-0.5 capitalize">
               {{ roleName }}
@@ -416,7 +421,7 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
           <div v-if="dropdownOpen" class="absolute right-0 top-full mt-1.5 w-48 sm:w-52 origin-top-right rounded-lg border border-slate-200 bg-white p-1.5 shadow-xl z-50">
             <div class="px-3 py-2 border-b border-slate-200 md:hidden mb-1">
               <p class="text-sm font-bold text-navy-internity leading-tight truncate">
-                {{ authStore.user?.full_name || 'Pengguna' }}
+                {{ authStore.user?.full_name || t('layout.topbar.defaultUser') }}
               </p>
               <p class="text-xs text-slate-500 mt-0.5 truncate capitalize">
                 {{ roleName }}
@@ -426,19 +431,19 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
             <div class="space-y-0.5">
               <button @click="$router.push('/dashboard/system/notifications'); dropdownOpen = false" class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-xs md:text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-navy-internity transition cursor-pointer">
                 <Bell :size="14" class="text-slate-500" />
-                Notifikasi
+                {{ t('layout.topbar.notifications') }}
               </button>
   
               <button @click="$router.push('/dashboard/system/settings'); dropdownOpen = false" class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-xs md:text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-navy-internity transition cursor-pointer">
                 <Settings :size="14" class="text-slate-500" />
-                Pengaturan Profil
+                {{ t('layout.topbar.profileSettings') }}
               </button>
   
               <div class="h-px bg-slate-200 my-1"></div>
   
               <button @click="handleLogout" class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-xs md:text-sm font-semibold text-red-600 hover:bg-slate-50 transition text-left cursor-pointer">
                 <LogOut :size="14" />
-                Keluar
+                {{ t('layout.topbar.logout') }}
               </button>
             </div>
           </div>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { h, ref, computed } from 'vue';
 import { useDebounce } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
@@ -16,8 +17,9 @@ import {
 import { useCompanyDailyReportsQuery } from '@/hooks/Company/Reports/DailyReports/dailyReport.queries';
 import { BookOpen, Eye } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
-import { DAILY_REPORT_STATUS_LABELS } from '@/types/School/Reports/DailyReports/dailyReport';
 import type { DailyReport, DailyReportStatus, CompanyDailyReportFilters } from '@/types/Company/Reports/DailyReports/dailyReport';
+
+const { t, te } = useI18n();
 
 const pageIndex = ref(1);
 const perPage = ref(10);
@@ -63,20 +65,23 @@ const openDetail = (report: DailyReport) => {
   showDetailDialog.value = true;
 };
 
-const columns: ColumnDef<DailyReport>[] = [
+const statusLabel = (value: string) =>
+  te(`companyAdmin.reports.dailyReports.status.${value}`) ? t(`companyAdmin.reports.dailyReports.status.${value}`) : value;
+
+const columns = computed<ColumnDef<DailyReport>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('companyAdmin.reports.columns.no')),
     cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
   },
   {
     id: 'report_date',
-    header: 'Tanggal',
+    header: t('companyAdmin.reports.columns.date'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-700 whitespace-nowrap' }, formatReportDate(row.original.report_date)),
   },
   {
     id: 'student',
-    header: 'Siswa',
+    header: t('companyAdmin.reports.columns.student'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.student_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.nis || '-'),
@@ -84,45 +89,45 @@ const columns: ColumnDef<DailyReport>[] = [
   },
   {
     id: 'placement',
-    header: 'Penempatan',
+    header: t('companyAdmin.reports.columns.placement'),
     cell: ({ row }) => h('span', { class: 'text-sm font-semibold text-navy-internity' }, getDailyReportPlacementLabel(row.original)),
   },
   {
     id: 'time',
-    header: 'Jam',
+    header: t('companyAdmin.reports.columns.time'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-700 whitespace-nowrap' }, `${formatReportTime(row.original.start_time)} - ${formatReportTime(row.original.end_time)}`),
   },
   {
     id: 'work_description',
-    header: 'Uraian',
+    header: t('companyAdmin.reports.columns.description'),
     cell: ({ row }) => h('p', { class: 'text-sm text-slate-600 line-clamp-2 max-w-xs' }, row.original.work_description || '-'),
   },
   {
     id: 'report_status',
-    header: 'Status',
+    header: t('companyAdmin.reports.columns.status'),
     cell: ({ row }) => h(
       Badge,
       { variant: getDailyReportStatusVariant(row.original.report_status) },
-      () => (row.original.report_status ? DAILY_REPORT_STATUS_LABELS[row.original.report_status] : '-')
+      () => (row.original.report_status ? statusLabel(row.original.report_status) : '-')
     ),
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('companyAdmin.reports.columns.actions'),
     cell: ({ row }) => h(
       Button,
-      { variant: 'outline', size: 'icon', title: 'Lihat Detail', onClick: () => openDetail(row.original) },
+      { variant: 'outline', size: 'icon', title: t('companyAdmin.reports.dailyReports.viewDetail'), onClick: () => openDetail(row.original) },
       () => h(Eye, { class: 'w-4 h-4 text-teal-600' })
     ),
   },
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Rekap Jurnal Harian Siswa"
-      subtitle="Pantau jurnal harian siswa PKL di perusahaan Anda beserta status verifikasinya."
+      :title="t('companyAdmin.reports.dailyReports.title')"
+      :subtitle="t('companyAdmin.reports.dailyReports.subtitle')"
       :icon="BookOpen"
     />
 
@@ -133,7 +138,7 @@ const columns: ColumnDef<DailyReport>[] = [
       v-model:report-status="reportStatus"
       v-model:start-date="startDate"
       v-model:end-date="endDate"
-      search-placeholder="Cari nama siswa, NIS, atau uraian..."
+      :search-placeholder="t('companyAdmin.reports.dailyReports.searchPlaceholder')"
       show-status
       @change="resetPage"
     />

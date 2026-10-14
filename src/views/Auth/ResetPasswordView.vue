@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import * as z from 'zod'
@@ -15,6 +16,7 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/ui/password-input'
+import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue'
 import { useForgotPasswordMutation, useResetPasswordMutation, useVerifyOtpMutation } from '@/hooks/Authentication/auth.mutations'
 import type { ResetPasswordPayload, VerifyOtpPayload } from '@/types/Authentication/Auth'
 import type { AxiosError } from 'axios'
@@ -22,6 +24,7 @@ import type { ApiErrorResponse } from '@/types/api'
 
 const route = useRoute()
 const router = useRouter()
+const { t } = useI18n()
 
 const email = typeof route.query.email === 'string' ? route.query.email : ''
 if (!email) router.replace({ name: 'forgot-password' })
@@ -48,9 +51,9 @@ const applyBackendErrors = (
  * yang dibuat terakhir (form kata sandi di bawah).
  */
 const otpForm = useForm({
-  validationSchema: toTypedSchema(z.object({
-    token: z.string().trim().length(6, 'Kode verifikasi harus 6 karakter'),
-  })),
+  validationSchema: computed(() => toTypedSchema(z.object({
+    token: z.string().trim().length(6, t('auth.reset.validation.codeLength')),
+  }))),
 })
 const [otpToken, otpTokenAttrs] = otpForm.defineField('token')
 const { mutateAsync: verifyOtp, isPending: isVerifying } = useVerifyOtpMutation()
@@ -69,13 +72,13 @@ const onVerify = otpForm.handleSubmit(async (values) => {
   }
 })
 
-const resetSchema = toTypedSchema(z.object({
-  password: z.string().min(8, 'Password minimal 8 karakter'),
+const resetSchema = computed(() => toTypedSchema(z.object({
+  password: z.string().min(8, t('auth.reset.validation.passwordMin')),
   confirmPassword: z.string()
 }).refine((data) => data.password === data.confirmPassword, {
-  message: "Konfirmasi password tidak cocok",
+  message: t('auth.reset.validation.passwordMismatch'),
   path: ["confirmPassword"],
-}))
+})))
 
 const form = useForm({
   validationSchema: resetSchema,
@@ -123,29 +126,35 @@ const onSubmit = form.handleSubmit(async (values) => {
 
         <div class="z-10 mt-16 max-w-sm space-y-5 relative">
           <h1 class="text-4xl font-semibold leading-tight tracking-wide text-white">
-            Reset Password
+            {{ t('auth.reset.heroTitle') }}
           </h1>
           <p class="text-sm font-light text-white/80 leading-relaxed pr-6">
-            Buat kombinasi password baru yang kuat untuk mengamankan akun Jurnal PKL Anda.
+            {{ t('auth.reset.heroDescription') }}
           </p>
         </div>
 
         <div class="absolute -bottom-4 -right-16 z-10 w-md h-md">
-          <img src="/ava-internity.png" alt="Robot Mascot" class="w-full h-full object-contain object-bottom" />
+          <img src="/ava-internity.png" :alt="t('auth.mascotAlt')" class="w-full h-full object-contain object-bottom" />
         </div>
       </div>
 
       <div class="flex w-full md:w-1/2 flex-col items-center justify-center p-6 sm:p-12 relative">
+        <div class="self-end md:absolute md:top-6 md:right-6">
+          <LocaleSwitcher />
+        </div>
+
         <div class="md:absolute md:top-10 flex items-center justify-center gap-2 mb-6 md:mb-0">
-          <img src="/InternityLogoTransparant.svg" alt="Internity Logo" class="w-9 h-9 object-contain" />
+          <img src="/InternityLogoTransparant.svg" :alt="t('auth.logoAlt')" class="w-9 h-9 object-contain" />
           <span class="text-xl font-bold text-navy-internity tracking-tight">Internity</span>
         </div>
 
         <div class="w-full max-w-sm text-center md:mt-12 mb-8">
-          <h2 class="text-3xl sm:text-4xl font-bold text-navy-internity tracking-tight">{{ resetToken ? 'Kata Sandi Baru' : 'Verifikasi Kode' }}</h2>
+          <h2 class="text-3xl sm:text-4xl font-bold text-navy-internity tracking-tight">{{ resetToken ? t('auth.reset.titleNew') : t('auth.reset.titleVerify') }}</h2>
           <p class="text-sm text-slate-400 mt-2">
-            <template v-if="resetToken">Buat kata sandi baru minimal 8 karakter.</template>
-            <template v-else>Masukkan kode 6 karakter yang dikirim ke <span class="font-semibold text-slate-600">{{ email }}</span>.</template>
+            <template v-if="resetToken">{{ t('auth.reset.subtitleNew') }}</template>
+            <i18n-t v-else keypath="auth.reset.subtitleVerify" tag="span">
+              <template #email><span class="font-semibold text-slate-600">{{ email }}</span></template>
+            </i18n-t>
           </p>
         </div>
 
@@ -156,8 +165,8 @@ const onSubmit = form.handleSubmit(async (values) => {
               v-bind="otpTokenAttrs"
               maxlength="6"
               autocomplete="one-time-code"
-              placeholder="Kode Verifikasi"
-              aria-label="Kode verifikasi"
+              :placeholder="t('auth.reset.codePlaceholder')"
+              :aria-label="t('auth.reset.codeAria')"
               :disabled="isVerifying"
               class="rounded-full h-12 px-5 text-center tracking-widest uppercase bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm"
             />
@@ -166,11 +175,11 @@ const onSubmit = form.handleSubmit(async (values) => {
 
           <Button type="submit" variant="navy" class="mt-6 w-full py-6 rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isVerifying">
             <Loader2 v-if="isVerifying" class="h-5 w-5 animate-spin" />
-            <span v-else>Verifikasi Kode</span>
+            <span v-else>{{ t('auth.reset.verify') }}</span>
           </Button>
 
           <button type="button" class="w-full text-sm text-slate-500 hover:text-navy-internity font-medium disabled:opacity-50" :disabled="isResending" @click="resendCode({ email })">
-            {{ isResending ? 'Mengirim ulang...' : 'Tidak menerima kode? Kirim ulang' }}
+            {{ isResending ? t('auth.reset.resending') : t('auth.reset.resend') }}
           </button>
         </form>
 
@@ -178,7 +187,7 @@ const onSubmit = form.handleSubmit(async (values) => {
           <FormField v-slot="{ componentField }" name="password">
             <FormItem>
               <FormControl>
-                <PasswordInput placeholder="New Password"v-bind="componentField" :disabled="isLoading" class="rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm" />
+                <PasswordInput :placeholder="t('auth.reset.newPasswordPlaceholder')" v-bind="componentField" :disabled="isLoading" class="rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm" />
               </FormControl>
               <FormMessage class="ml-4" />
             </FormItem>
@@ -187,7 +196,7 @@ const onSubmit = form.handleSubmit(async (values) => {
           <FormField v-slot="{ componentField }" name="confirmPassword">
             <FormItem>
               <FormControl>
-                <PasswordInput placeholder="Confirm Password"v-bind="componentField" :disabled="isLoading" class="rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm" />
+                <PasswordInput :placeholder="t('auth.reset.confirmPlaceholder')" v-bind="componentField" :disabled="isLoading" class="rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm" />
               </FormControl>
               <FormMessage class="ml-4" />
             </FormItem>
@@ -195,12 +204,12 @@ const onSubmit = form.handleSubmit(async (values) => {
 
           <Button type="submit" variant="navy" class="mt-8 w-full py-6 rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isLoading">
             <Loader2 v-if="isLoading" class="h-5 w-5 animate-spin" />
-            <span v-else>Save Password</span>
+            <span v-else>{{ t('auth.reset.save') }}</span>
           </Button>
         </form>
 
         <RouterLink to="/forgot-password" class="mt-8 text-sm text-slate-400 hover:text-navy-internity transition-colors font-medium flex items-center gap-2">
-          <ArrowLeft class="w-4 h-4" /> Ganti Email
+          <ArrowLeft class="w-4 h-4" /> {{ t('auth.reset.changeEmail') }}
         </RouterLink>
 
       </div>

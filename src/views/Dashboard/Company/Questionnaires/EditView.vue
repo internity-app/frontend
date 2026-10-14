@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import QuestionnaireForm from './_components/QuestionnaireForm.vue';
 import { useQuestionnaireDetailQuery } from '@/hooks/Company/Questionnaires/questionnaire.queries';
@@ -8,6 +9,7 @@ import { useUpdateQuestionnaireMutation } from '@/hooks/Company/Questionnaires/q
 import { ClipboardList, Loader2 } from 'lucide-vue-next';
 import type { QuestionnairePayload } from '@/types/Company/Questionnaires/questionnaire';
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const questionnaireId = computed(() => Number(route.params.id));
@@ -27,8 +29,8 @@ const handleSubmit = (payload: QuestionnairePayload) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Edit Kuesioner"
-      subtitle="Perbarui judul, status, dan pertanyaan kuesioner."
+      :title="t('companyAssessment.questionnaires.edit.title')"
+      :subtitle="t('companyAssessment.questionnaires.edit.subtitle')"
       backUrl="/dashboard/company/questionnaires"
       :icon="ClipboardList"
     />
@@ -42,7 +44,7 @@ const handleSubmit = (payload: QuestionnairePayload) => {
       :key="detailData.data.id"
       :initial="detailData.data"
       :is-pending="isPending"
-      submit-label="Simpan Perubahan"
+      :submit-label="t('companyAssessment.questionnaires.edit.submit')"
       omit-unchanged-questions
       @submit="handleSubmit"
     />

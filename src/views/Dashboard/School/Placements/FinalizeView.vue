@@ -2,6 +2,7 @@
 import { formatDate } from '@/lib/date';
 import { h, ref, computed } from 'vue';
 import { useDebounce } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
@@ -19,9 +20,10 @@ import { GraduationCap, CheckCheck } from 'lucide-vue-next';
 import { confirmDialog } from '@/lib/confirm';
 import { useAuthStore } from '@/stores/auth';
 import type { ColumnDef } from '@tanstack/vue-table';
-import { FINALIZABLE_STATUS_OPTIONS, PLACEMENT_STATUS_LABELS } from '@/types/School/Placements/placement';
+import { FINALIZABLE_STATUS_OPTIONS } from '@/types/School/Placements/placement';
 import type { Placement, PlacementFilters, PlacementStatus, BatchFinalizePlacementResult } from '@/types/School/Placements/placement';
 
+const { t, te } = useI18n();
 const authStore = useAuthStore();
 
 const canFinalize = computed(() =>
@@ -169,14 +171,14 @@ const handleMajorChange = (value: unknown) => {
   resetPage();
 };
 
-const FINALIZE_EFFECT =
-  'Status penempatan akan menjadi Selesai dan tanggal berakhir aktual diisi dengan hari ini. Siswa diarsipkan sebagai alumni (kecuali masih memiliki penempatan aktif lain). Penempatan wajib memiliki sertifikat sekolah yang aktif, jika tidak akan ditolak.';
-
 const handleFinalizeOne = async (placement: Placement) => {
   const confirmed = await confirmDialog({
-    title: 'Finalisasi Penempatan',
-    message: `Finalisasi penempatan ${placement.student?.full_name || 'siswa'}? ${FINALIZE_EFFECT}`,
-    confirmText: 'Finalisasi',
+    title: t('schoolPlacement.placements.finalize.confirmOne.title'),
+    message: t('schoolPlacement.placements.finalize.confirmOne.message', {
+      name: placement.student?.full_name || t('schoolPlacement.placements.finalize.studentFallback'),
+      effect: t('schoolPlacement.placements.finalize.effect')
+    }),
+    confirmText: t('schoolPlacement.placements.finalize.confirmOne.confirmText'),
     variant: 'navy'
   });
   if (!confirmed) return;
@@ -190,9 +192,12 @@ const handleFinalizeOne = async (placement: Placement) => {
 const handleFinalizeSelected = async () => {
   if (selectedIds.value.length === 0) return;
   const confirmed = await confirmDialog({
-    title: 'Finalisasi Penempatan Terpilih',
-    message: `Finalisasi ${selectedIds.value.length} penempatan terpilih? ${FINALIZE_EFFECT} Penempatan yang tidak memenuhi syarat akan dilewati.`,
-    confirmText: 'Finalisasi Semua',
+    title: t('schoolPlacement.placements.finalize.confirmBatch.title'),
+    message: t('schoolPlacement.placements.finalize.confirmBatch.message', {
+      count: selectedIds.value.length,
+      effect: t('schoolPlacement.placements.finalize.effect')
+    }),
+    confirmText: t('schoolPlacement.placements.finalize.confirmBatch.confirmText'),
     variant: 'navy'
   });
   if (!confirmed) return;
@@ -222,17 +227,30 @@ const getStatusVariant = (status: PlacementStatus): BadgeVariants['variant'] => 
   }
 };
 
+const getStatusLabel = (status: PlacementStatus) => {
+  const key = `companyOps.allocations.status.${status}`;
+  return te(key) ? t(key) : status;
+};
+
 const getPlacementLocation = (placement: Placement) => {
   switch (placement.placement_type) {
     case 'Industry':
       return {
         title: placement.company?.name || '-',
-        subtitle: placement.company_branch?.name ? `Cabang ${placement.company_branch.name}` : 'Industri (DUDI)'
+        subtitle: placement.company_branch?.name
+          ? t('schoolPlacement.placements.location.branch', { name: placement.company_branch.name })
+          : t('schoolPlacement.placements.location.industry')
       };
     case 'Entrepreneurship':
-      return { title: 'Wirausaha', subtitle: 'Usaha mandiri siswa' };
+      return {
+        title: t('schoolPlacement.placements.location.entrepreneurshipTitle'),
+        subtitle: t('schoolPlacement.placements.location.entrepreneurshipSubtitle')
+      };
     case 'School':
-      return { title: placement.school_name || 'Sekolah', subtitle: 'PKL di lingkungan sekolah' };
+      return {
+        title: placement.school_name || t('schoolPlacement.placements.location.schoolTitle'),
+        subtitle: t('schoolPlacement.placements.location.schoolSubtitle')
+      };
     default:
       return { title: placement.company?.name || '-', subtitle: '' };
   }
@@ -244,13 +262,13 @@ const getDurationDays = (start: string | null, end: string | null) => {
   return diff > 0 ? diff : null;
 };
 
-const columns: ColumnDef<Placement>[] = [
+const columns = computed<ColumnDef<Placement>[]>(() => [
   {
     id: 'select',
     header: () => h('input', {
       type: 'checkbox',
       class: 'size-4 accent-teal-600 cursor-pointer',
-      title: 'Pilih semua di halaman ini',
+      title: t('schoolPlacement.placements.finalize.selectAll'),
       checked: allPageSelected.value,
       indeterminate: somePageSelected.value,
       disabled: pageSelectableIds.value.length === 0 || isProcessing.value,
@@ -266,7 +284,7 @@ const columns: ColumnDef<Placement>[] = [
   },
   {
     id: 'student',
-    header: 'Siswa',
+    header: t('schoolPlacement.placements.columns.student'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.student?.full_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, [
@@ -277,7 +295,7 @@ const columns: ColumnDef<Placement>[] = [
   },
   {
     id: 'placement',
-    header: 'Penempatan PKL',
+    header: t('schoolPlacement.placements.columns.placement'),
     cell: ({ row }) => {
       const location = getPlacementLocation(row.original);
       return h('div', { class: 'flex flex-col' }, [
@@ -288,50 +306,50 @@ const columns: ColumnDef<Placement>[] = [
   },
   {
     id: 'period',
-    header: 'Periode',
+    header: t('schoolPlacement.placements.columns.period'),
     cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, row.original.internship_period?.name || '-')
   },
   {
     id: 'duration',
-    header: 'Waktu PKL',
+    header: t('schoolPlacement.placements.columns.duration'),
     cell: ({ row }) => {
       const days = getDurationDays(row.original.start_date, row.original.end_date);
       return h('div', { class: 'flex flex-col' }, [
         h('span', { class: 'text-sm text-slate-700' }, `${formatDate(row.original.start_date)} - ${formatDate(row.original.end_date)}`),
-        days ? h('span', { class: 'text-xs text-slate-500' }, `${days} hari`) : null
+        days ? h('span', { class: 'text-xs text-slate-500' }, t('schoolPlacement.placements.days', { count: days })) : null
       ]);
     }
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: t('schoolPlacement.placements.columns.status'),
     cell: ({ row }) => h(Badge, {
       variant: getStatusVariant(row.original.status),
       class: row.original.status === 'Dropped' ? 'border-red-300 text-red-600' : undefined
-    }, () => PLACEMENT_STATUS_LABELS[row.original.status] ?? row.original.status)
+    }, () => getStatusLabel(row.original.status))
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolPlacement.placements.columns.actions'),
     cell: ({ row }) => {
       if (!canFinalize.value || !isSelectable(row.original)) return null;
       return h(Button, {
         variant: 'outline',
         size: 'sm',
-        title: 'Finalisasi penempatan ini',
+        title: t('schoolPlacement.placements.finalize.finalizeThis'),
         disabled: isProcessing.value,
         onClick: () => handleFinalizeOne(row.original)
-      }, () => [h(CheckCheck, { class: 'w-4 h-4 mr-2 text-teal-600' }), 'Finalisasi']);
+      }, () => [h(CheckCheck, { class: 'w-4 h-4 mr-2 text-teal-600' }), t('schoolPlacement.placements.finalize.finalizeAction')]);
     }
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Finalisasi Penempatan"
-      subtitle="Selesaikan penempatan PKL siswa dan arsipkan siswa sebagai alumni, satu per satu atau massal."
+      :title="t('schoolPlacement.placements.finalize.title')"
+      :subtitle="t('schoolPlacement.placements.finalize.subtitle')"
       :icon="GraduationCap"
     >
       <template #action>
@@ -342,7 +360,7 @@ const columns: ColumnDef<Placement>[] = [
             :disabled="selectedIds.length === 0 || isProcessing"
             @click="handleFinalizeSelected"
           >
-            <CheckCheck class="w-4 h-4 " /> Finalisasi Terpilih ({{ selectedIds.length }})
+            <CheckCheck class="w-4 h-4 " /> {{ t('schoolPlacement.placements.finalize.finalizeSelected', { count: selectedIds.length }) }}
           </Button>
         </div>
       </template>
@@ -361,7 +379,7 @@ const columns: ColumnDef<Placement>[] = [
         <div class="flex-1 min-w-64">
           <Input
             v-model="filters.search"
-            placeholder="Cari nama siswa atau NIS..."
+            :placeholder="t('schoolPlacement.placements.finalize.searchPlaceholder')"
             class="w-full"
             @update:model-value="resetPage"
           />
@@ -373,12 +391,12 @@ const columns: ColumnDef<Placement>[] = [
             @update:model-value="(v) => { filters.status = v === 'all' ? undefined : String(v); resetPage(); }"
           >
             <SelectTrigger class="w-full">
-              <SelectValue placeholder="Status" />
+              <SelectValue :placeholder="t('schoolPlacement.placements.finalize.statusPlaceholder')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Status</SelectItem>
+              <SelectItem value="all">{{ t('schoolPlacement.placements.finalize.allStatuses') }}</SelectItem>
               <SelectItem v-for="st in FINALIZABLE_STATUS_OPTIONS" :key="st" :value="st">
-                {{ PLACEMENT_STATUS_LABELS[st] }}
+                {{ getStatusLabel(st) }}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -390,10 +408,10 @@ const columns: ColumnDef<Placement>[] = [
             @update:model-value="(v) => { filters.company_id = v === 'all' ? undefined : Number(v); resetPage(); }"
           >
             <SelectTrigger class="w-full">
-              <SelectValue placeholder="Perusahaan" />
+              <SelectValue :placeholder="t('schoolPlacement.placements.finalize.companyPlaceholder')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Perusahaan</SelectItem>
+              <SelectItem value="all">{{ t('schoolPlacement.placements.finalize.allCompanies') }}</SelectItem>
               <SelectItem v-for="cmp in filterOptions?.data?.companies || []" :key="cmp.id" :value="String(cmp.id)">
                 {{ cmp.name }}
               </SelectItem>
@@ -407,10 +425,10 @@ const columns: ColumnDef<Placement>[] = [
             @update:model-value="(v) => { filters.school_supervisor_id = v === 'all' ? undefined : Number(v); resetPage(); }"
           >
             <SelectTrigger class="w-full">
-              <SelectValue placeholder="Guru Pembimbing" />
+              <SelectValue :placeholder="t('schoolPlacement.placements.finalize.supervisorPlaceholder')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Guru Pembimbing</SelectItem>
+              <SelectItem value="all">{{ t('schoolPlacement.placements.finalize.allSupervisors') }}</SelectItem>
               <SelectItem v-for="sv in filterOptions?.data?.supervisors || []" :key="sv.id" :value="String(sv.id)">
                 {{ sv.name }}
               </SelectItem>
@@ -424,10 +442,10 @@ const columns: ColumnDef<Placement>[] = [
             @update:model-value="handleMajorChange"
           >
             <SelectTrigger class="w-full">
-              <SelectValue placeholder="Jurusan" />
+              <SelectValue :placeholder="t('schoolPlacement.placements.finalize.majorPlaceholder')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Jurusan</SelectItem>
+              <SelectItem value="all">{{ t('schoolPlacement.placements.finalize.allMajors') }}</SelectItem>
               <SelectItem v-for="mj in majorsData?.data?.data || []" :key="mj.id" :value="String(mj.id)">
                 {{ mj.name }}
               </SelectItem>
@@ -441,10 +459,10 @@ const columns: ColumnDef<Placement>[] = [
             @update:model-value="(v) => { filters.class_id = v === 'all' ? undefined : Number(v); resetPage(); }"
           >
             <SelectTrigger class="w-full">
-              <SelectValue placeholder="Kelas" />
+              <SelectValue :placeholder="t('schoolPlacement.placements.finalize.classPlaceholder')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Kelas</SelectItem>
+              <SelectItem value="all">{{ t('schoolPlacement.placements.finalize.allClasses') }}</SelectItem>
               <SelectItem v-for="cls in classesData?.data?.data || []" :key="cls.id" :value="String(cls.id)">
                 {{ cls.name }}
               </SelectItem>
@@ -471,23 +489,23 @@ const columns: ColumnDef<Placement>[] = [
     <Dialog :open="showResult" @update:open="showResult = $event">
       <DialogContent class="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Hasil Finalisasi Massal</DialogTitle>
+          <DialogTitle>{{ t('schoolPlacement.placements.finalize.result.title') }}</DialogTitle>
           <DialogDescription>
-            {{ batchResult?.total_finalized ?? 0 }} dari {{ batchResult?.total_requested ?? 0 }} penempatan berhasil difinalisasi.
+            {{ t('schoolPlacement.placements.finalize.result.summary', { finalized: batchResult?.total_finalized ?? 0, requested: batchResult?.total_requested ?? 0 }) }}
           </DialogDescription>
         </DialogHeader>
 
         <div v-if="skippedEntries.length > 0" class="space-y-2 py-2">
-          <p class="text-sm font-semibold text-navy-internity">Dilewati ({{ skippedEntries.length }})</p>
+          <p class="text-sm font-semibold text-navy-internity">{{ t('schoolPlacement.placements.finalize.result.skipped', { count: skippedEntries.length }) }}</p>
           <ul class="space-y-1 text-sm text-slate-600 max-h-60 overflow-y-auto">
             <li v-for="[id, reason] in skippedEntries" :key="id">
-              Penempatan #{{ id }}: {{ reason }}
+              {{ t('schoolPlacement.placements.finalize.result.item', { id, reason }) }}
             </li>
           </ul>
         </div>
 
         <div class="flex justify-end mt-4">
-          <Button variant="navy" @click="showResult = false">Tutup</Button>
+          <Button variant="navy" @click="showResult = false">{{ t('schoolPlacement.placements.finalize.result.close') }}</Button>
         </div>
       </DialogContent>
     </Dialog>

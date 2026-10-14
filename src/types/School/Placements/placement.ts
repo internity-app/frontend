@@ -12,15 +12,6 @@ export const PLACEMENT_TYPE_OPTIONS: Array<{ value: PlacementType; label: string
 
 export const PLACEMENT_STATUS_OPTIONS: PlacementStatus[] = ['Draft', 'Pending', 'Active', 'Completed', 'Cancelled', 'Dropped'];
 
-export const PLACEMENT_STATUS_LABELS: Record<PlacementStatus, string> = {
-  Draft: 'Draf',
-  Pending: 'Menunggu',
-  Active: 'Aktif',
-  Completed: 'Selesai',
-  Cancelled: 'Dibatalkan',
-  Dropped: 'Mengundurkan Diri',
-};
-
 export interface PlacementStudentSummary {
   id: number;
   full_name: string | null;

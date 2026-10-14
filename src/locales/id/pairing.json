@@ -1,0 +1,66 @@
+{
+  "logoAlt": "Logo Internity",
+  "title": "Hubungkan Akun Wali",
+  "subtitle": "Tautkan akun Anda ke data siswa.",
+  "code": {
+    "label": "Kode Pairing",
+    "placeholder": "Contoh: K7X9PQ",
+    "continue": "Lanjutkan",
+    "hint": "Kode pairing diberikan oleh sekolah dan berlaku 7 hari, hanya untuk satu kali pemakaian.",
+    "required": "Kode pairing wajib diisi",
+    "maxLength": "Kode maksimal 64 karakter"
+  },
+  "claimed": {
+    "title": "Berhasil Terhubung",
+    "description": "Akun Anda sekarang terhubung dengan {name}{className}{schoolName}.",
+    "classSuffix": " ({name})",
+    "schoolSuffix": ", {name}",
+    "openDashboard": "Buka Dashboard"
+  },
+  "invalid": {
+    "title": "Tautan Tidak Dapat Dipakai",
+    "defaultMessage": "Tautan tidak valid atau sudah kedaluwarsa.",
+    "hint": "Minta sekolah membuat tautan pairing yang baru.",
+    "enterAnother": "Masukkan Kode Lain"
+  },
+  "preview": {
+    "student": "Siswa",
+    "valid": "Tautan Valid",
+    "class": "Kelas {name}"
+  },
+  "authenticated": {
+    "signedInAs": "Anda masuk sebagai {name}. Hubungkan akun ini sebagai wali dari siswa di atas?",
+    "defaultUser": "pengguna",
+    "connect": "Hubungkan Sebagai Wali"
+  },
+  "guest": {
+    "createAccount": "Buat akun wali untuk langsung terhubung dengan siswa ini.",
+    "haveAccount": "Sudah memiliki akun? Masuk untuk menghubungkan ke siswa ini.",
+    "login": "Masuk untuk Melanjutkan"
+  },
+  "register": {
+    "fullName": "Nama Lengkap",
+    "fullNamePlaceholder": "Nama lengkap wali",
+    "email": "Email",
+    "emailPlaceholder": "email@contoh.com",
+    "phone": "Nomor Telepon (Opsional)",
+    "phonePlaceholder": "0812xxxxxxxx",
+    "relationship": "Hubungan (Opsional)",
+    "relationshipPlaceholder": "Contoh: Ayah",
+    "password": "Kata Sandi",
+    "passwordPlaceholder": "Minimal 8 karakter",
+    "submit": "Daftar dan Hubungkan",
+    "or": "Atau",
+    "validation": {
+      "fullNameRequired": "Nama lengkap wajib diisi",
+      "fullNameMax": "Nama lengkap maksimal 100 karakter",
+      "emailRequired": "Email wajib diisi",
+      "emailInvalid": "Format email tidak valid",
+      "emailMax": "Email maksimal 255 karakter",
+      "phoneMax": "Nomor telepon maksimal 20 karakter",
+      "relationshipMax": "Hubungan maksimal 50 karakter",
+      "passwordRequired": "Kata sandi wajib diisi",
+      "passwordMin": "Kata sandi minimal 8 karakter"
+    }
+  }
+}

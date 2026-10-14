@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { formatDate } from '@/lib/date';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -8,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { useSchoolAnnouncementsQuery, useSchoolAnnouncementDetailQuery } from '@/hooks/School/Announcements/announcement.queries';
 import { Megaphone, Calendar, User, Download, Loader2, ChevronLeft, ChevronRight } from 'lucide-vue-next';
 
+const { t } = useI18n();
 const pageIndex = ref(1);
 const filters = ref({ page: 1 });
 const { data, isLoading } = useSchoolAnnouncementsQuery(filters);
@@ -31,8 +34,8 @@ const handlePageChange = (newPage: number) => {
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Papan Pengumuman"
-      subtitle="Informasi terbaru seputar pengumuman dan lowongan magang."
+      :title="t('schoolFeedback.announcements.board.title')"
+      :subtitle="t('schoolFeedback.announcements.board.subtitle')"
       :icon="Megaphone"
     />
 
@@ -42,7 +45,7 @@ const handlePageChange = (newPage: number) => {
 
     <div v-else-if="!data?.data || data.data.data.length === 0" class="flex flex-col items-center justify-center p-12 text-slate-500 bg-white rounded-md border border-slate-200">
       <Megaphone class="w-12 h-12 mb-4 opacity-50" />
-      <p class="text-lg">Belum ada pengumuman saat ini.</p>
+      <p class="text-lg">{{ t('schoolFeedback.announcements.board.empty') }}</p>
     </div>
 
     <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -55,11 +58,11 @@ const handlePageChange = (newPage: number) => {
         <CardHeader class="pb-3">
           <div class="flex justify-between items-start gap-4 mb-2">
             <Badge :variant="announcement.type === 'vacancy' ? 'teal' : 'navy'">
-              {{ announcement.type === 'vacancy' ? 'Lowongan' : 'Pengumuman' }}
+              {{ announcement.type === 'vacancy' ? t('schoolFeedback.announcements.type.vacancy') : t('schoolFeedback.announcements.type.announcement') }}
             </Badge>
             <span class="text-xs text-slate-500 flex items-center">
               <Calendar class="w-3 h-3 mr-1" />
-              {{ new Date(announcement.created_at).toLocaleDateString() }}
+              {{ formatDate(announcement.created_at) }}
             </span>
           </div>
           <CardTitle class="line-clamp-2 text-lg">{{ announcement.title }}</CardTitle>
@@ -71,10 +74,10 @@ const handlePageChange = (newPage: number) => {
         <CardFooter class="mt-auto pt-4 border-t text-xs text-slate-500 flex justify-between">
           <div class="flex items-center">
             <User class="w-3 h-3 mr-1" />
-            {{ announcement.creator?.full_name || 'Admin' }}
+            {{ announcement.creator?.full_name || t('common.roleType.admin') }}
           </div>
           <div v-if="announcement.attachment" class="flex items-center text-teal-600">
-            <Download class="w-3 h-3 mr-1" /> Lampiran
+            <Download class="w-3 h-3 mr-1" /> {{ t('schoolFeedback.announcements.board.attachment') }}
           </div>
         </CardFooter>
       </Card>
@@ -82,7 +85,7 @@ const handlePageChange = (newPage: number) => {
 
     <div v-if="data?.data?.meta && data.data.meta.last_page > 1" class="flex items-center justify-between px-2 py-4">
       <div class="text-sm text-slate-500">
-        Halaman {{ pageIndex }} dari {{ data.data.meta.last_page }}
+        {{ t('ui.table.page', { page: pageIndex, count: data.data.meta.last_page }) }}
       </div>
       <div class="flex items-center space-x-2">
         <Button
@@ -92,7 +95,7 @@ const handlePageChange = (newPage: number) => {
           @click="handlePageChange(pageIndex - 1)"
         >
           <ChevronLeft class="h-4 w-4 mr-1" />
-          Sebelumnya
+          {{ t('schoolFeedback.announcements.board.previous') }}
         </Button>
         <Button
           variant="outline"
@@ -100,7 +103,7 @@ const handlePageChange = (newPage: number) => {
           :disabled="pageIndex >= (data.data.meta?.last_page || 1)"
           @click="handlePageChange(pageIndex + 1)"
         >
-          Selanjutnya
+          {{ t('schoolFeedback.announcements.board.next') }}
           <ChevronRight class="h-4 w-4 ml-1" />
         </Button>
       </div>
@@ -108,8 +111,8 @@ const handlePageChange = (newPage: number) => {
 
     <Dialog :open="isDialogOpen" @update:open="isDialogOpen = $event">
       <DialogContent class="sm:max-w-3xl overflow-x-hidden">
-        <DialogTitle class="sr-only">Detail Pengumuman</DialogTitle>
-        <DialogDescription class="sr-only">Menampilkan detail pengumuman yang dipilih.</DialogDescription>
+        <DialogTitle class="sr-only">{{ t('schoolFeedback.announcements.board.detailTitle') }}</DialogTitle>
+        <DialogDescription class="sr-only">{{ t('schoolFeedback.announcements.board.detailDescription') }}</DialogDescription>
         <div v-if="isLoadingDetail" class="flex justify-center p-12">
           <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
         </div>
@@ -118,16 +121,16 @@ const handlePageChange = (newPage: number) => {
           <DialogHeader class="mb-4">
             <div class="flex items-center gap-2 mb-3">
               <Badge :variant="detailData.data.type === 'vacancy' ? 'teal' : 'navy'">
-                {{ detailData.data.type === 'vacancy' ? 'Lowongan' : 'Pengumuman' }}
+                {{ detailData.data.type === 'vacancy' ? t('schoolFeedback.announcements.type.vacancy') : t('schoolFeedback.announcements.type.announcement') }}
               </Badge>
               <span class="text-sm text-slate-500 flex items-center">
                 <Calendar class="w-4 h-4 mr-1" />
-                {{ new Date(detailData.data.created_at).toLocaleDateString() }}
+                {{ formatDate(detailData.data.created_at) }}
               </span>
             </div>
             <h2 class="text-2xl font-semibold leading-none tracking-tight">{{ detailData.data.title }}</h2>
             <p class="flex items-center gap-2 text-sm text-slate-500 mt-2">
-              <User class="w-4 h-4" /> Diterbitkan oleh: {{ detailData.data.creator?.full_name || 'Admin' }}
+              <User class="w-4 h-4" /> {{ t('schoolFeedback.announcements.board.publishedBy', { name: detailData.data.creator?.full_name || t('common.roleType.admin') }) }}
             </p>
           </DialogHeader>
           
@@ -136,7 +139,7 @@ const handlePageChange = (newPage: number) => {
           </div>
           
           <div class="mt-4" v-if="detailData.data.majors?.length">
-            <p class="text-sm font-semibold mb-2">Target Jurusan:</p>
+            <p class="text-sm font-semibold mb-2">{{ t('schoolFeedback.announcements.board.targetMajors') }}</p>
             <div class="flex flex-wrap gap-2">
               <Badge variant="outline" v-for="major in detailData.data.majors" :key="major.id">
                 {{ major.name }}
@@ -152,12 +155,12 @@ const handlePageChange = (newPage: number) => {
                 class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-slate-900 text-slate-50 hover:bg-slate-900/90 h-10 px-4 py-2"
               >
                 <Download class="w-4 h-4" />
-                Unduh Lampiran 
+                {{ t('schoolFeedback.announcements.board.downloadAttachment') }}
               </a>
             </div>
             <div v-else></div>
             
-            <Button variant="outline" @click="isDialogOpen = false">Tutup</Button>
+            <Button variant="outline" @click="isDialogOpen = false">{{ t('ui.dialog.close') }}</Button>
           </DialogFooter>
         </div>
       </DialogContent>

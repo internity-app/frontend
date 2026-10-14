@@ -1,0 +1,85 @@
+{
+  "topbar": {
+    "search": "Pencarian",
+    "chat": "Konsultasi Chat",
+    "chatEmpty": "Belum ada percakapan.",
+    "chatOpenPage": "Buka Halaman Chat Konsultasi",
+    "announcements": "Pengumuman",
+    "announcementsTitle": "Pengumuman & Lowongan",
+    "announcementsLoading": "Memuat pengumuman...",
+    "announcementsEmpty": "Belum ada pengumuman",
+    "announcementHint": "Klik untuk melihat detail pengumuman.",
+    "announcementsAll": "Lihat Semua Pengumuman",
+    "announcementTypeVacancy": "Lowongan",
+    "announcementTypeAnnouncement": "Pengumuman",
+    "notifications": "Notifikasi",
+    "notificationsLoading": "Memuat notifikasi...",
+    "notificationsEmpty": "Belum ada notifikasi",
+    "notificationsAll": "Lihat Semua Notifikasi",
+    "unread": "{count} belum dibaca",
+    "allRead": "Semua sudah dibaca",
+    "markRead": "Tandai Dibaca",
+    "profileSettings": "Pengaturan Profil",
+    "defaultUser": "Pengguna",
+    "logout": "Keluar"
+  },
+  "search": {
+    "title": "Pencarian",
+    "description": "Cari siswa, perusahaan, kelas, jurusan, pengumuman, atau pembimbing.",
+    "placeholder": "Ketik minimal {min} karakter...",
+    "hint": "Hasil pencarian akan muncul di sini.",
+    "empty": "Tidak ada hasil yang cocok.",
+    "categories": {
+      "all": "Semua",
+      "students": "Siswa",
+      "companies": "Perusahaan",
+      "classes": "Kelas",
+      "majors": "Jurusan",
+      "announcements": "Pengumuman",
+      "supervisors": "Pembimbing"
+    }
+  },
+  "jobs": {
+    "processing": "Sedang memproses...",
+    "done": "Selesai",
+    "download": "Unduh",
+    "successCount": "{count} berhasil",
+    "failedCount": "{count} gagal",
+    "partialFailure": "Sebagian baris tidak dapat diimpor.",
+    "viewDetail": "Lihat detail",
+    "failed": "Gagal diproses",
+    "titles": {
+      "feedbackResponsesExport": "Ekspor Respon Survei",
+      "placementsExport": "Ekspor Penempatan",
+      "documentationZip": "Unduh Dokumentasi (ZIP)",
+      "assessmentReportExport": "Ekspor Laporan Penilaian",
+      "studentSummaryPdf": "Ringkasan Siswa (PDF)",
+      "attendanceReportExport": "Ekspor Rekap Absensi",
+      "dailyReportExport": "Ekspor Rekap Jurnal Harian"
+    }
+  },
+  "announcementBanner": {
+    "types": {
+      "maintenance": "Pemeliharaan",
+      "incident": "Gangguan",
+      "announcement": "Pengumuman"
+    },
+    "validUntil": "Berlaku hingga {date}",
+    "readMore": "Selengkapnya",
+    "checkAgain": "Periksa Lagi",
+    "logout": "Keluar",
+    "blocking": "Pemblokir",
+    "close": "Tutup pengumuman"
+  },
+  "legalConsent": {
+    "title": "Pembaruan Dokumen Legal",
+    "description": "Kami telah memperbarui dokumen legal kami. Anda diwajibkan untuk membaca dan menyetujuinya untuk melanjutkan penggunaan aplikasi.",
+    "version": "Versi: {version}",
+    "agree": "Saya Membaca dan Setuju"
+  },
+  "companyLocked": {
+    "title": "Halaman Terkunci",
+    "description": "Akun Anda belum terhubung dengan perusahaan mana pun, sehingga data perusahaan tidak dapat ditampilkan. Hubungi admin sekolah atau admin perusahaan Anda untuk menautkan akun ke perusahaan.",
+    "back": "Kembali ke Dashboard"
+  }
+}

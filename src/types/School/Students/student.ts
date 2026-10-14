@@ -26,12 +26,6 @@ export type StudentStatus = 'Active' | 'Alumni' | 'Inactive';
 
 export const STUDENT_STATUS_OPTIONS: StudentStatus[] = ['Active', 'Alumni', 'Inactive'];
 
-export const STUDENT_STATUS_LABELS: Record<StudentStatus, string> = {
-  Active: 'Aktif',
-  Alumni: 'Alumni',
-  Inactive: 'Tidak Aktif'
-};
-
 export interface StudentFilters {
   page?: number;
   per_page?: number;

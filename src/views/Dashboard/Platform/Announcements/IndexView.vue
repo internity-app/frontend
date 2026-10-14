@@ -2,6 +2,8 @@
 import { confirmDialog } from '@/lib/confirm';
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import { formatDate } from '@/lib/date';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -22,6 +24,7 @@ import type { ColumnDef } from '@tanstack/vue-table';
 import type { PlatformAnnouncement } from '@/types/Platform/Announcements/platformAnnouncement';
 
 const router = useRouter();
+const { t, te } = useI18n();
 const authStore = useAuthStore();
 
 const canCreate = computed(() => authStore.hasPermission('platform-announcements:create'));
@@ -65,18 +68,18 @@ const handleResetFilters = () => {
 };
 
 const handleDelete = async (id: number) => {
-  if (await confirmDialog({ title: 'Konfirmasi', message: 'Yakin ingin menghapus pengumuman ini?' })) {
+  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('platform.announcements.index.confirmDelete') })) {
     deleteAnnouncement(id);
   }
 };
 
 const handleToggleActive = async (row: PlatformAnnouncement) => {
   if (row.is_active) {
-    if (await confirmDialog({ title: 'Konfirmasi', message: 'Yakin ingin menonaktifkan pengumuman ini?' })) {
+    if (await confirmDialog({ title: t('ui.confirm.title'), message: t('platform.announcements.index.confirmDeactivate') })) {
       deactivateAnnouncement(row.id);
     }
   } else {
-    if (await confirmDialog({ title: 'Konfirmasi', message: 'Yakin ingin mengaktifkan pengumuman ini?' })) {
+    if (await confirmDialog({ title: t('ui.confirm.title'), message: t('platform.announcements.index.confirmActivate') })) {
       activateAnnouncement(row.id);
     }
   }
@@ -91,10 +94,13 @@ const getSeverityVariant = (severity: string): BadgeVariants['variant'] => {
   }
 };
 
-const columns: ColumnDef<PlatformAnnouncement>[] = [
+const typeLabel = (value: string) => (te(`platform.announcements.type.${value}`) ? t(`platform.announcements.type.${value}`) : value);
+const severityLabel = (value: string) => (te(`platform.announcements.severity.${value}`) ? t(`platform.announcements.severity.${value}`) : value);
+
+const columns = computed<ColumnDef<PlatformAnnouncement>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('platform.announcements.index.columns.number')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * filters.value.per_page + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -102,37 +108,37 @@ const columns: ColumnDef<PlatformAnnouncement>[] = [
   },
   {
     accessorKey: 'title',
-    header: 'Judul',
+    header: t('platform.announcements.index.columns.title'),
   },
   {
     accessorKey: 'type',
-    header: 'Tipe',
-    cell: ({ row }) => h('span', { class: 'capitalize' }, row.original.type),
+    header: t('platform.announcements.index.columns.type'),
+    cell: ({ row }) => h('span', { class: 'capitalize' }, typeLabel(row.original.type)),
   },
   {
     accessorKey: 'severity',
-    header: 'Keparahan',
-    cell: ({ row }) => h(Badge, { variant: getSeverityVariant(row.original.severity) }, () => row.original.severity),
+    header: t('platform.announcements.index.columns.severity'),
+    cell: ({ row }) => h(Badge, { variant: getSeverityVariant(row.original.severity) }, () => severityLabel(row.original.severity)),
   },
   {
     accessorKey: 'is_active',
-    header: 'Status',
-    cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => row.original.is_active ? 'Aktif' : 'Nonaktif'),
+    header: t('platform.announcements.index.columns.status'),
+    cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => row.original.is_active ? t('platform.announcements.index.active') : t('platform.announcements.index.inactive')),
   },
   {
     accessorKey: 'created_at',
-    header: 'Tanggal Dibuat',
-    cell: ({ row }) => h('span', new Date(row.original.created_at).toLocaleDateString()),
+    header: t('platform.announcements.index.columns.createdAt'),
+    cell: ({ row }) => h('span', formatDate(row.original.created_at)),
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('platform.announcements.index.columns.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: row.original.is_active ? 'Nonaktifkan' : 'Aktifkan',
+          title: row.original.is_active ? t('platform.announcements.index.deactivate') : t('platform.announcements.index.activate'),
           onClick: () => handleToggleActive(row.original) 
         }, () => row.original.is_active ? h(XCircle, { class: 'w-4 h-4' }) : h(CheckCircle, { class: 'w-4 h-4' })),
         canUpdate.value && h(Button, {
@@ -148,7 +154,7 @@ const columns: ColumnDef<PlatformAnnouncement>[] = [
       ]);
     }
   }
-];
+]);
 
 const handlePageChange = (newPage: number) => {
   filters.value.page = newPage;
@@ -165,14 +171,14 @@ const handlePerPageChange = (newPerPage: number) => {
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Pengumuman Platform"
-      subtitle="Kelola pengumuman global untuk seluruh pengguna platform."
+      :title="t('platform.announcements.index.title')"
+      :subtitle="t('platform.announcements.index.subtitle')"
       :icon="Megaphone"
     >
       <template #action>
         <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'platform.announcements.create' })">
           <Plus class="w-4 h-4" />
-          Buat Baru
+          {{ t('platform.announcements.index.create') }}
         </Button>
       </template>
     </PageHeader>
@@ -182,50 +188,50 @@ const handlePerPageChange = (newPerPage: number) => {
         <div class="w-full sm:w-40">
           <Select v-model="filters.type">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Tipe" />
+              <SelectValue :placeholder="t('platform.announcements.index.allTypes')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Tipe</SelectItem>
-              <SelectItem value="announcement">Pengumuman</SelectItem>
-              <SelectItem value="maintenance">Maintenance</SelectItem>
-              <SelectItem value="incident">Insiden</SelectItem>
+              <SelectItem value="all">{{ t('platform.announcements.index.allTypes') }}</SelectItem>
+              <SelectItem value="announcement">{{ t('platform.announcements.type.announcement') }}</SelectItem>
+              <SelectItem value="maintenance">{{ t('platform.announcements.type.maintenance') }}</SelectItem>
+              <SelectItem value="incident">{{ t('platform.announcements.type.incident') }}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div class="w-full sm:w-40">
           <Select v-model="filters.severity">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Keparahan" />
+              <SelectValue :placeholder="t('platform.announcements.index.allSeverities')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Keparahan</SelectItem>
-              <SelectItem value="info">Info</SelectItem>
-              <SelectItem value="warning">Warning</SelectItem>
-              <SelectItem value="critical">Critical</SelectItem>
+              <SelectItem value="all">{{ t('platform.announcements.index.allSeverities') }}</SelectItem>
+              <SelectItem value="info">{{ t('platform.announcements.severity.info') }}</SelectItem>
+              <SelectItem value="warning">{{ t('platform.announcements.severity.warning') }}</SelectItem>
+              <SelectItem value="critical">{{ t('platform.announcements.severity.critical') }}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div class="w-full sm:w-40">
           <Select v-model="filters.is_active">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Status" />
+              <SelectValue :placeholder="t('platform.announcements.index.allStatuses')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Status</SelectItem>
-              <SelectItem value="1">Aktif</SelectItem>
-              <SelectItem value="0">Nonaktif</SelectItem>
+              <SelectItem value="all">{{ t('platform.announcements.index.allStatuses') }}</SelectItem>
+              <SelectItem value="1">{{ t('platform.announcements.index.active') }}</SelectItem>
+              <SelectItem value="0">{{ t('platform.announcements.index.inactive') }}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div class="w-full sm:w-40">
           <Select v-model="filters.is_blocking">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Pemblokiran" />
+              <SelectValue :placeholder="t('platform.announcements.index.allBlocking')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Pemblokiran</SelectItem>
-              <SelectItem value="1">Memblokir</SelectItem>
-              <SelectItem value="0">Tidak Memblokir</SelectItem>
+              <SelectItem value="all">{{ t('platform.announcements.index.allBlocking') }}</SelectItem>
+              <SelectItem value="1">{{ t('platform.announcements.index.blocking') }}</SelectItem>
+              <SelectItem value="0">{{ t('platform.announcements.index.nonBlocking') }}</SelectItem>
             </SelectContent>
           </Select>
         </div>

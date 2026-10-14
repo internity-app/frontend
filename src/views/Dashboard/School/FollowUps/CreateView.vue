@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -18,18 +19,24 @@ import { useCreateFollowUpMutation } from '@/hooks/School/FollowUps/followUp.mut
 import { useFollowUpFilterOptionsQuery } from '@/hooks/School/FollowUps/followUp.queries';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { MessageSquareText, Loader2, Save, X } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
-import { FOLLOW_UP_CATEGORIES, FOLLOW_UP_STATUSES, FOLLOW_UP_STATUS_LABELS, FOLLOW_UP_CATEGORY_LABELS, type FollowUpCategory, type FollowUpStatus } from '@/types/School/FollowUps/followUp';
+import { FOLLOW_UP_CATEGORIES, FOLLOW_UP_STATUSES, type FollowUpCategory, type FollowUpStatus } from '@/types/School/FollowUps/followUp';
 
+const { t, te } = useI18n();
 const router = useRouter();
 
-const schema = toTypedSchema(z.object({
-  internship_placement_id: z.number({ required_error: 'Siswa/Penempatan wajib dipilih', invalid_type_error: 'Siswa/Penempatan wajib dipilih' }).int().min(1, 'Siswa/Penempatan wajib dipilih'),
-  category: z.enum(FOLLOW_UP_CATEGORIES, { required_error: 'Kategori wajib dipilih', invalid_type_error: 'Kategori tidak valid' }),
-  content: z.string({ required_error: 'Isi catatan wajib diisi' }).trim().min(1, 'Isi catatan wajib diisi'),
-  status: z.enum(FOLLOW_UP_STATUSES, { invalid_type_error: 'Status tidak valid' }).optional()
-}));
+const categoryLabel = (value: string, fallback?: string) =>
+  te(`schoolFeedback.followUps.category.${value}`) ? t(`schoolFeedback.followUps.category.${value}`) : (fallback ?? value);
+const statusLabel = (value: string, fallback?: string) =>
+  te(`schoolFeedback.followUps.status.${value}`) ? t(`schoolFeedback.followUps.status.${value}`) : (fallback ?? value);
+
+const schema = computed(() => toTypedSchema(z.object({
+  internship_placement_id: z.number({ required_error: t('schoolFeedback.common.placementRequired'), invalid_type_error: t('schoolFeedback.common.placementRequired') }).int().min(1, t('schoolFeedback.common.placementRequired')),
+  category: z.enum(FOLLOW_UP_CATEGORIES, { required_error: t('schoolFeedback.followUps.validation.categoryRequired'), invalid_type_error: t('schoolFeedback.followUps.validation.categoryInvalid') }),
+  content: z.string({ required_error: t('schoolFeedback.followUps.validation.contentRequired') }).trim().min(1, t('schoolFeedback.followUps.validation.contentRequired')),
+  status: z.enum(FOLLOW_UP_STATUSES, { invalid_type_error: t('schoolFeedback.followUps.validation.statusInvalid') }).optional()
+})));
 
 const { handleSubmit, setFieldValue } = useForm({
   validationSchema: schema,
@@ -55,8 +62,8 @@ const onSubmit = handleSubmit((formValues) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Tambah Catatan Tindak Lanjut"
-      subtitle="Dokumentasikan kendala atau laporan monitoring siswa."
+      :title="t('schoolFeedback.followUps.create.title')"
+      :subtitle="t('schoolFeedback.followUps.create.subtitle')"
       backUrl="/dashboard/school/follow-ups"
       :icon="MessageSquareText"
     />
@@ -65,13 +72,13 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField v-slot="{ componentField }" name="internship_placement_id">
           <FormItem class="md:col-span-2">
-            <FormLabel>Siswa / Penempatan PKL</FormLabel>
+            <FormLabel>{{ t('schoolFeedback.common.placementLabel') }}</FormLabel>
             <Select 
               :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
               @update:model-value="(val) => setFieldValue('internship_placement_id', Number(val))"
             >
               <FormControl>
-                <SelectTrigger><SelectValue placeholder="Pilih Siswa (Penempatan)" /></SelectTrigger>
+                <SelectTrigger><SelectValue :placeholder="t('schoolFeedback.common.placementPlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
                 <SelectItem 
@@ -89,17 +96,17 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="category">
           <FormItem>
-            <FormLabel>Kategori Kendala</FormLabel>
+            <FormLabel>{{ t('schoolFeedback.followUps.form.category') }}</FormLabel>
             <Select 
               :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
               @update:model-value="(val) => setFieldValue('category', String(val) as FollowUpCategory)"
             >
               <FormControl>
-                <SelectTrigger><SelectValue placeholder="Pilih Kategori" /></SelectTrigger>
+                <SelectTrigger><SelectValue :placeholder="t('schoolFeedback.followUps.form.categoryPlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
                 <SelectItem v-for="cat in formOptions?.data?.categories || []" :key="cat.value" :value="cat.value">
-                  {{ FOLLOW_UP_CATEGORY_LABELS[cat.value as FollowUpCategory] ?? cat.label }}
+                  {{ categoryLabel(cat.value, cat.label) }}
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -109,17 +116,17 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="status">
           <FormItem>
-            <FormLabel>Status Tindak Lanjut (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolFeedback.followUps.form.status') }}</FormLabel>
             <Select
               :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
               @update:model-value="(val) => setFieldValue('status', String(val) as FollowUpStatus)"
             >
               <FormControl>
-                <SelectTrigger><SelectValue placeholder="Pilih Status" /></SelectTrigger>
+                <SelectTrigger><SelectValue :placeholder="t('schoolFeedback.followUps.form.statusPlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
                 <SelectItem v-for="st in formOptions?.data?.statuses || []" :key="st.value" :value="st.value">
-                  {{ FOLLOW_UP_STATUS_LABELS[st.value as FollowUpStatus] ?? st.label }}
+                  {{ statusLabel(st.value, st.label) }}
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -129,12 +136,12 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="content">
           <FormItem class="md:col-span-2">
-            <FormLabel>Isi Laporan / Catatan</FormLabel>
+            <FormLabel>{{ t('schoolFeedback.followUps.form.content') }}</FormLabel>
             <FormControl>
               <Textarea
                 v-bind="componentField"
                 rows="5"
-                placeholder="Jelaskan detail kendala atau hasil monitoring secara lengkap..."
+                :placeholder="t('schoolFeedback.followUps.form.contentPlaceholder')"
               />
             </FormControl>
             <FormMessage />
@@ -145,12 +152,12 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="pt-4 flex justify-end gap-3">
         <Button type="button" variant="outline" @click="router.push('/dashboard/school/follow-ups')">
           <X class="w-4 h-4 " />
-          Batal
+          {{ t('schoolFeedback.common.cancel') }}
         </Button>
         <Button type="submit" variant="navy" :disabled="isPending || isLoadingOptions || isLoadingPlacements">
           <Loader2 v-if="isPending || isLoadingOptions || isLoadingPlacements" class="w-4 h-4 mr-2 animate-spin" />
           <Save v-else class="w-4 h-4 " />
-          Simpan Catatan
+          {{ t('schoolFeedback.followUps.create.submit') }}
         </Button>
       </div>
     </form>

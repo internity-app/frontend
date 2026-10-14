@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -19,6 +20,7 @@ import type { Company } from '@/types/School/Companies/company';
 import type { Category } from '@/types/School/Categories/category';
 import { useAuthStore } from '@/stores/auth';
 
+const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 const canReadCompanies = computed(() => authStore.hasPermission('companies:read'));
@@ -45,12 +47,12 @@ const companyOptions = computed(() => {
 
 
 
-const schema = toTypedSchema(
+const schema = computed(() => toTypedSchema(
   z.object({
-    company_id: z.string().min(1, 'Perusahaan harus dipilih'),
-    category_ids: z.array(z.number()).min(1, 'Pilih minimal satu kategori'),
+    company_id: z.string().min(1, t('schoolAcademic.categories.mapCompanies.validation.companyRequired')),
+    category_ids: z.array(z.number()).min(1, t('schoolAcademic.categories.mapCompanies.validation.categoryMin')),
   })
-);
+));
 
 const { handleSubmit, errors, setFieldValue, values } = useForm({
   validationSchema: schema,
@@ -118,8 +120,8 @@ const onSubmit = handleSubmit(async (formValues) => {
 <template>
   <div class="space-y-6 w-full animate-in fade-in duration-200">
     <SubpageHeader
-      title="Pemetaan Kategori Keahlian ke Perusahaan"
-      subtitle="Pilih perusahaan mitra, kemudian tentukan kelompok kategori sektor bidang keahlian yang tersedia."
+      :title="t('schoolAcademic.categories.mapCompanies.title')"
+      :subtitle="t('schoolAcademic.categories.mapCompanies.subtitle')"
       back-url="/dashboard/school/categories"
       :icon="Building2"
     />
@@ -127,12 +129,12 @@ const onSubmit = handleSubmit(async (formValues) => {
     <div class="bg-teal-internity/5 border border-teal-internity/20 rounded-lg p-4 flex items-start gap-3">
       <Info :size="18" class="text-teal-internity mt-0.5 shrink-0" />
       <div class="text-xs text-navy-internity leading-relaxed">
-        <span class="font-bold">Panduan Pemetaan Industri:</span> Tentukan sektor bidang keahlian yang dibuka oleh perusahaan ini. Sistem akan merekomendasikan siswa jurusan yang relevan untuk ditempatkan pada perusahaan ini saat periode PKL.
+        <span class="font-bold">{{ t('schoolAcademic.categories.mapCompanies.guideLabel') }}</span> {{ t('schoolAcademic.categories.mapCompanies.guideText') }}
       </div>
     </div>
 
     <div v-if="!canReadCompanies" class="bg-white border border-slate-200 rounded-lg p-4 text-sm text-slate-600">
-      Anda tidak memiliki izin melihat daftar perusahaan, sehingga pemetaan tidak dapat dilakukan.
+      {{ t('schoolAcademic.categories.mapCompanies.noPermission') }}
     </div>
 
     <div v-else class="bg-white border border-slate-200 rounded-lg p-6 shadow-sm space-y-6">
@@ -140,11 +142,11 @@ const onSubmit = handleSubmit(async (formValues) => {
         <div class="space-y-2 w-full max-w-xl">
           <label class="text-xs font-bold uppercase tracking-wider text-navy-internity flex items-center gap-2">
             <Building2 :size="16" class="text-teal-internity" />
-            Pilih Perusahaan *
+            {{ t('schoolAcademic.categories.mapCompanies.selectLabel') }}
           </label>
           <Select :model-value="values.company_id" :disabled="isLoadingCompanies || mapCompanyMutation.isPending.value" @update:model-value="(val) => setFieldValue('company_id', val as string)">
             <SelectTrigger>
-              <SelectValue placeholder="Pilih Perusahaan..." />
+              <SelectValue :placeholder="t('schoolAcademic.categories.mapCompanies.selectPlaceholder')" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem v-for="opt in companyOptions" :key="opt.value" :value="opt.value">
@@ -159,7 +161,7 @@ const onSubmit = handleSubmit(async (formValues) => {
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <label class="text-xs font-bold uppercase tracking-wider text-navy-internity flex items-center gap-2">
               <Tag :size="16" class="text-teal-internity" />
-              Kategori Keahlian Sektor Terhubung ({{ (values.category_ids || []).length }} terpilih)
+              {{ t('schoolAcademic.categories.mapCompanies.linkedLabel', { count: (values.category_ids || []).length }) }}
               <Loader2 v-if="isFetchingMapped" class="w-4 h-4 ml-2 animate-spin text-teal-internity" />
             </label>
             <div v-if="values.company_id && allCategories.length > 0" class="flex items-center gap-2">
@@ -169,7 +171,7 @@ const onSubmit = handleSubmit(async (formValues) => {
                 @click="handleSelectAll"
                 class="font-semibold hover:underline cursor-pointer"
               >
-                Pilih Semua
+                {{ t('schoolAcademic.categories.mapCompanies.selectAll') }}
               </Button>
               <Button
                 v-if="(values.category_ids || []).length > 0"
@@ -178,7 +180,7 @@ const onSubmit = handleSubmit(async (formValues) => {
                 @click="handleClearAll"
                 class="font-semibold hover:underline cursor-pointer"
               >
-                Reset Pilihan
+                {{ t('schoolAcademic.categories.mapCompanies.resetSelection') }}
               </Button>
             </div>
           </div>
@@ -188,7 +190,7 @@ const onSubmit = handleSubmit(async (formValues) => {
               <div class="sm:col-span-2">
                 <div class="relative w-full items-center">
                   <Search class="absolute left-2.5 top-2.5 h-4 w-4 text-slate-500" />
-                  <Input v-model="inPageSearch" placeholder="Cari kategori di daftar ini..." class="pl-9" />
+                  <Input v-model="inPageSearch" :placeholder="t('schoolAcademic.categories.mapCompanies.searchPlaceholder')" class="pl-9" />
                 </div>
               </div>
             </div>
@@ -196,21 +198,21 @@ const onSubmit = handleSubmit(async (formValues) => {
 
           <div v-if="isLoadingCategories" class="flex h-32 flex-col items-center justify-center gap-2 text-slate-500 border border-slate-200 rounded-lg">
             <RefreshCw :size="20" class="text-teal-internity animate-spin" />
-            <span class="text-xs font-medium">Memuat data master kategori...</span>
+            <span class="text-xs font-medium">{{ t('schoolAcademic.categories.mapCompanies.loadingCategories') }}</span>
           </div>
           
           <div v-else-if="!values.company_id" class="p-8 text-center text-slate-500 text-xs border border-dashed border-slate-200 rounded-lg bg-slate-50/50">
             <Building2 :size="24" class="mx-auto mb-2 text-slate-500 opacity-50" />
-            Silakan pilih perusahaan pada dropdown di atas terlebih dahulu untuk mengelola pemetaan kategori keahlian.
+            {{ t('schoolAcademic.categories.mapCompanies.selectFirst') }}
           </div>
           
           <div v-else-if="allCategories.length === 0" class="p-8 text-center text-slate-500 text-xs border border-slate-200 rounded-lg bg-slate-50">
-            Belum ada data master kategori terdaftar di sekolah.
+            {{ t('schoolAcademic.categories.mapCompanies.noCategories') }}
           </div>
           
           <div v-else-if="displayedCategories.length === 0" class="p-8 text-center text-slate-500 text-xs border border-slate-200 rounded-lg bg-slate-50">
             <Search :size="20" class="mx-auto mb-1.5 text-slate-500 opacity-50" />
-            Tidak ditemukan kategori yang cocok dengan pencarian "{{ inPageSearch }}".
+            {{ t('schoolAcademic.categories.mapCompanies.noResults', { query: inPageSearch }) }}
           </div>
           
           <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -249,7 +251,7 @@ const onSubmit = handleSubmit(async (formValues) => {
             @click="router.push({ name: 'school.categories' })"
             :disabled="mapCompanyMutation.isPending.value"
           >
-            Batal
+            {{ t('common.actions.cancel') }}
           </Button>
           <Button
             type="submit"
@@ -259,7 +261,7 @@ const onSubmit = handleSubmit(async (formValues) => {
             class="gap-1.5"
           >
             <Save :size="14" />
-            Simpan Pemetaan Perusahaan
+            {{ t('schoolAcademic.categories.mapCompanies.submit') }}
           </Button>
         </div>
       </form>

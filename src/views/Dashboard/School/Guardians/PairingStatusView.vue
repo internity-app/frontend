@@ -2,6 +2,7 @@
 import { formatDate } from '@/lib/date';
 import { h, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { confirmDialog } from '@/lib/confirm';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -21,6 +22,7 @@ import type { ClassPairingStatus, PairingGuardian } from '@/types/School/Guardia
 
 type LinkFilter = 'all' | 'linked' | 'unlinked';
 
+const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
@@ -63,21 +65,24 @@ const openShare = (item: ClassPairingStatus) => {
 
 const handleRevoke = async (item: ClassPairingStatus, guardian: PairingGuardian) => {
   const confirmed = await confirmDialog({
-    title: 'Cabut Wali',
-    message: `Cabut ${guardian.full_name ?? 'wali ini'} dari siswa ${item.student_name ?? item.nisn}?`
+    title: t('schoolPeople.guardians.pairing.revokeConfirm.title'),
+    message: t('schoolPeople.guardians.pairing.revokeConfirm.message', {
+      guardian: guardian.full_name ?? t('schoolPeople.guardians.pairing.revokeConfirm.fallbackGuardian'),
+      student: item.student_name ?? item.nisn
+    })
   });
   if (confirmed) revokeGuardian({ studentId: item.student_id, guardianId: guardian.guardian_id });
 };
 
-const columns: ColumnDef<ClassPairingStatus>[] = [
+const columns = computed<ColumnDef<ClassPairingStatus>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolPeople.shared.no')),
     cell: ({ row }) => h('div', { class: 'text-center' }, row.index + 1),
   },
   {
     id: 'student',
-    header: 'Siswa',
+    header: t('schoolPeople.guardians.pairing.columns.student'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.student_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.nisn)
@@ -85,25 +90,25 @@ const columns: ColumnDef<ClassPairingStatus>[] = [
   },
   {
     id: 'status',
-    header: 'Status',
+    header: t('schoolPeople.shared.status'),
     cell: ({ row }) => h(Badge, { variant: row.original.is_linked ? 'success' : 'warning' },
-      () => row.original.is_linked ? 'Terhubung' : 'Belum Terhubung')
+      () => row.original.is_linked ? t('schoolPeople.guardians.pairing.linked') : t('schoolPeople.guardians.pairing.unlinked'))
   },
   {
     id: 'guardians',
-    header: 'Wali Terhubung',
+    header: t('schoolPeople.guardians.pairing.columns.guardians'),
     cell: ({ row }) => {
       if (row.original.guardians.length === 0) return h('span', { class: 'text-sm text-slate-400' }, '-');
       return h('div', { class: 'flex flex-col gap-1' }, row.original.guardians.map(guardian =>
         h('div', { class: 'flex items-center gap-2' }, [
           h('div', { class: 'flex flex-col' }, [
             h('span', { class: 'text-sm font-semibold' }, guardian.full_name || '-'),
-            h('span', { class: 'text-xs text-slate-500' }, `${guardian.phone_number || guardian.email || '-'} · Verifikasi ${formatDate(guardian.verified_at)}`)
+            h('span', { class: 'text-xs text-slate-500' }, `${guardian.phone_number || guardian.email || '-'} · ${t('schoolPeople.guardians.pairing.verifiedAt', { date: formatDate(guardian.verified_at) })}`)
           ]),
           canRevoke.value && h(Button, {
             variant: 'ghost',
             size: 'icon',
-            title: 'Cabut Wali',
+            title: t('schoolPeople.guardians.pairing.revokeTitle'),
             disabled: isRevoking.value,
             onClick: () => handleRevoke(row.original, guardian)
           }, () => h(X, { class: 'w-4 h-4 text-red-500' }))
@@ -113,30 +118,30 @@ const columns: ColumnDef<ClassPairingStatus>[] = [
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolPeople.shared.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       h(Button, {
         variant: 'outline',
         size: 'icon',
-        title: 'Bagikan Tautan Pairing',
+        title: t('schoolPeople.guardians.pairing.shareTitle'),
         onClick: () => openShare(row.original)
       }, () => h(Share2, { class: 'w-4 h-4 text-teal-600' }))
     ])
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Status Pairing Wali"
-      subtitle="Pantau siswa per kelas yang sudah atau belum terhubung ke wali, dan bagikan tautan pairing."
+      :title="t('schoolPeople.guardians.pairing.title')"
+      :subtitle="t('schoolPeople.guardians.pairing.subtitle')"
       :icon="Link2"
     >
       <template #action>
         <Button variant="outline" @click="router.push({ name: 'school.guardians' })">
           <ArrowLeft class="w-4 h-4" />
-          Daftar Wali Murid
+          {{ t('schoolPeople.guardians.pairing.backToList') }}
         </Button>
       </template>
     </PageHeader>
@@ -147,7 +152,7 @@ const columns: ColumnDef<ClassPairingStatus>[] = [
           :model-value="classId ? String(classId) : undefined"
           @update:model-value="(v) => { classId = Number(v); handleResetFilters(); }"
         >
-          <SelectTrigger class="w-full"><SelectValue placeholder="Pilih Kelas" /></SelectTrigger>
+          <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPeople.guardians.pairing.classPlaceholder')" /></SelectTrigger>
           <SelectContent>
             <SelectItem v-for="cls in classOptions" :key="cls.id" :value="String(cls.id)">
               {{ cls.name }}{{ cls.major ? ` - ${cls.major.name}` : '' }}
@@ -156,20 +161,20 @@ const columns: ColumnDef<ClassPairingStatus>[] = [
         </Select>
 
         <Select v-model="linkFilter">
-          <SelectTrigger class="w-full"><SelectValue placeholder="Status Pairing" /></SelectTrigger>
+          <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPeople.guardians.pairing.statusPlaceholder')" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Semua Status</SelectItem>
-            <SelectItem value="linked">Terhubung</SelectItem>
-            <SelectItem value="unlinked">Belum Terhubung</SelectItem>
+            <SelectItem value="all">{{ t('schoolPeople.guardians.pairing.allStatuses') }}</SelectItem>
+            <SelectItem value="linked">{{ t('schoolPeople.guardians.pairing.linked') }}</SelectItem>
+            <SelectItem value="unlinked">{{ t('schoolPeople.guardians.pairing.unlinked') }}</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
-      <Input v-model="search" placeholder="Cari nama atau NIS siswa..." class="w-full" />
+      <Input v-model="search" :placeholder="t('schoolPeople.guardians.pairing.searchPlaceholder')" class="w-full" />
     </FilterContainer>
 
     <div v-if="!classId" class="bg-white rounded-md border shadow-sm p-8 text-center text-sm text-slate-500">
-      Pilih kelas terlebih dahulu untuk melihat status pairing wali.
+      {{ t('schoolPeople.guardians.pairing.selectClassFirst') }}
     </div>
 
     <BaseTable

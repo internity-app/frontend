@@ -2,6 +2,8 @@
 import { confirmDialog } from '@/lib/confirm';
 import { h, ref, computed, toRef, watch, watchEffect } from 'vue';
 import { useDebounce } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
+import { formatDate } from '@/lib/date';
 import { useAuthStore } from '@/stores/auth';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
@@ -28,6 +30,7 @@ import {
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { InternshipPeriod, CreateInternshipPeriodPayload } from '@/types/School/Academic/academic';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const pageIndex = ref(1);
 
@@ -65,18 +68,18 @@ const academicYears = computed(() => academicYearsData.value?.data?.data || []);
 const isModalOpen = ref(false);
 const editingId = ref<number | null>(null);
 
-const schema = toTypedSchema(
+const schema = computed(() => toTypedSchema(
   z.object({
-    academic_year_id: z.string().min(1, 'Tahun ajaran wajib dipilih'),
-    name: z.string().trim().min(1, 'Nama periode wajib diisi').max(100, 'Nama periode maksimal 100 karakter'),
-    start_date: z.string().min(1, 'Tanggal mulai wajib diisi'),
-    end_date: z.string().min(1, 'Tanggal selesai wajib diisi'),
+    academic_year_id: z.string().min(1, t('schoolAcademic.academic.periods.validation.yearRequired')),
+    name: z.string().trim().min(1, t('schoolAcademic.academic.periods.validation.nameRequired')).max(100, t('schoolAcademic.academic.periods.validation.nameMax')),
+    start_date: z.string().min(1, t('schoolAcademic.academic.periods.validation.startRequired')),
+    end_date: z.string().min(1, t('schoolAcademic.academic.periods.validation.endRequired')),
     is_active: z.boolean().optional(),
   }).refine(
     (v) => !v.start_date || !v.end_date || v.end_date >= v.start_date,
-    { message: 'Tanggal selesai harus sama dengan atau setelah tanggal mulai', path: ['end_date'] }
+    { message: t('schoolAcademic.academic.periods.validation.endAfterStart'), path: ['end_date'] }
   )
-);
+));
 
 const emptyValues = { academic_year_id: '', name: '', start_date: '', end_date: '', is_active: false };
 
@@ -134,15 +137,15 @@ const handleSubmit = submitForm((formValues) => {
 });
 
 const handleDelete = async (id: number) => {
-  if (await confirmDialog({ title: 'Konfirmasi', message: 'Yakin ingin menghapus periode PKL ini?' })) {
+  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('schoolAcademic.academic.periods.confirmDelete') })) {
     deletePeriod(id);
   }
 };
 
-const columns: ColumnDef<InternshipPeriod>[] = [
+const columns = computed<ColumnDef<InternshipPeriod>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolAcademic.academic.periods.columns.no')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * 10 + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -150,53 +153,53 @@ const columns: ColumnDef<InternshipPeriod>[] = [
   },
   {
     accessorKey: 'name',
-    header: 'Nama Periode',
+    header: t('schoolAcademic.academic.periods.columns.name'),
     cell: ({ row }) => h('span', { class: 'font-medium text-slate-800' }, row.original.name)
   },
   {
     id: 'academic_year',
-    header: 'Tahun Ajaran',
+    header: t('schoolAcademic.academic.periods.columns.academicYear'),
     cell: ({ row }) => h('span', { class: 'text-slate-600' },
       row.original.academic_year?.name || '-'
     )
   },
   {
     id: 'date_range',
-    header: 'Rentang Waktu',
+    header: t('schoolAcademic.academic.periods.columns.dateRange'),
     cell: ({ row }) => {
-      const start = new Date(row.original.start_date).toLocaleDateString('id-ID');
-      const end = new Date(row.original.end_date).toLocaleDateString('id-ID');
+      const start = formatDate(row.original.start_date);
+      const end = formatDate(row.original.end_date);
       return h('span', { class: 'text-sm text-slate-600' }, `${start} — ${end}`);
     }
   },
   {
     accessorKey: 'is_active',
-    header: 'Status',
+    header: t('schoolAcademic.academic.periods.columns.status'),
     cell: ({ row }) => h(Badge, {
       variant: row.original.is_active ? 'success' : 'secondary'
-    }, () => row.original.is_active ? 'Aktif' : 'Tidak Aktif')
+    }, () => row.original.is_active ? t('schoolAcademic.academic.periods.status.active') : t('schoolAcademic.academic.periods.status.inactive'))
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolAcademic.academic.periods.columns.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex items-center gap-2' }, [
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Edit Periode PKL',
+          title: t('schoolAcademic.academic.periods.editTitle'),
           onClick: () => openEdit(row.original)
         }, () => h(Edit, { class: 'w-4 h-4' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
-          title: 'Hapus Periode PKL',
+          title: t('schoolAcademic.academic.periods.deleteTitle'),
           onClick: () => handleDelete(row.original.id)
         }, () => h(Trash, { class: 'w-4 h-4' }))
       ]);
     }
   }
-];
+]);
 
 const handlePageChange = (newPage: number) => {
   filters.value.page = newPage;
@@ -207,22 +210,22 @@ const handlePageChange = (newPage: number) => {
 <template>
   <div class="space-y-4">
     <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
-      <h3 class="text-base font-bold text-navy-internity">Periode PKL</h3>
+      <h3 class="text-base font-bold text-navy-internity">{{ t('schoolAcademic.academic.periods.heading') }}</h3>
       <Button v-if="canCreate" variant="navy" @click="openCreate">
         <Plus class="w-4 h-4" />
-        Tambah Gelombang/Periode
+        {{ t('schoolAcademic.academic.periods.add') }}
       </Button>
     </div>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Input v-model="filters.search" placeholder="Cari periode PKL..." class="w-full" />
+        <Input v-model="filters.search" :placeholder="t('schoolAcademic.academic.periods.searchPlaceholder')" class="w-full" />
         <Select v-model="filters.academic_year_id">
           <SelectTrigger class="w-full">
-            <SelectValue placeholder="Tahun Ajaran" />
+            <SelectValue :placeholder="t('ui.filters.academicYear')" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Semua Tahun Ajaran</SelectItem>
+            <SelectItem value="all">{{ t('ui.filters.allAcademicYears') }}</SelectItem>
             <SelectItem v-for="year in academicYears" :key="year.id" :value="String(year.id)">{{ year.name }}</SelectItem>
           </SelectContent>
         </Select>
@@ -245,19 +248,19 @@ const handlePageChange = (newPage: number) => {
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{{ editingId ? 'Edit Periode PKL' : 'Tambah Periode PKL' }}</DialogTitle>
+          <DialogTitle>{{ editingId ? t('schoolAcademic.academic.periods.editTitle') : t('schoolAcademic.academic.periods.addTitle') }}</DialogTitle>
           <DialogDescription>
-            {{ editingId ? 'Perbarui data periode PKL.' : 'Masukkan data periode PKL baru.' }}
+            {{ editingId ? t('schoolAcademic.academic.periods.dialog.editDesc') : t('schoolAcademic.academic.periods.dialog.addDesc') }}
           </DialogDescription>
         </DialogHeader>
 
         <div v-if="isLoadingDetail" class="flex justify-center py-8"><Loader2 class="w-6 h-6 animate-spin text-teal-600" /></div>
         <form v-else @submit.prevent="handleSubmit" class="space-y-4">
           <div class="space-y-2">
-            <Label for="ip-ay">Tahun Ajaran <span class="text-red-500">*</span></Label>
+            <Label for="ip-ay">{{ t('schoolAcademic.academic.periods.form.academicYear') }} <span class="text-red-500">*</span></Label>
             <Select :model-value="values.academic_year_id" @update:model-value="(val) => setFieldValue('academic_year_id', String(val ?? ''))">
               <SelectTrigger>
-                <SelectValue placeholder="Pilih Tahun Ajaran" />
+                <SelectValue :placeholder="t('schoolAcademic.academic.periods.form.academicYearPlaceholder')" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem
@@ -273,19 +276,19 @@ const handlePageChange = (newPage: number) => {
           </div>
 
           <div class="space-y-2">
-            <Label for="ip-name">Nama Periode <span class="text-red-500">*</span></Label>
-            <Input id="ip-name" :model-value="values.name" @update:model-value="(val) => setFieldValue('name', String(val ?? ''))" placeholder="Contoh: Gelombang 1" />
+            <Label for="ip-name">{{ t('schoolAcademic.academic.periods.form.name') }} <span class="text-red-500">*</span></Label>
+            <Input id="ip-name" :model-value="values.name" @update:model-value="(val) => setFieldValue('name', String(val ?? ''))" :placeholder="t('schoolAcademic.academic.periods.form.namePlaceholder')" />
             <p v-if="errors.name" class="text-xs text-red-500">{{ errors.name }}</p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="space-y-2">
-              <Label for="ip-start">Tanggal Mulai <span class="text-red-500">*</span></Label>
+              <Label for="ip-start">{{ t('schoolAcademic.academic.periods.form.startDate') }} <span class="text-red-500">*</span></Label>
               <Input id="ip-start" :model-value="values.start_date" @update:model-value="(val) => setFieldValue('start_date', String(val ?? ''))" type="date" />
               <p v-if="errors.start_date" class="text-xs text-red-500">{{ errors.start_date }}</p>
             </div>
             <div class="space-y-2">
-              <Label for="ip-end">Tanggal Selesai <span class="text-red-500">*</span></Label>
+              <Label for="ip-end">{{ t('schoolAcademic.academic.periods.form.endDate') }} <span class="text-red-500">*</span></Label>
               <Input id="ip-end" :model-value="values.end_date" @update:model-value="(val) => setFieldValue('end_date', String(val ?? ''))" type="date" />
               <p v-if="errors.end_date" class="text-xs text-red-500">{{ errors.end_date }}</p>
             </div>
@@ -299,14 +302,14 @@ const handlePageChange = (newPage: number) => {
               @change="(e) => setFieldValue('is_active', (e.target as HTMLInputElement).checked)"
               class="h-4 w-4 rounded border-slate-300 text-teal-internity focus:ring-teal-internity"
             />
-            <Label for="ip-active" class="cursor-pointer">Tandai sebagai aktif (Opsional)</Label>
+            <Label for="ip-active" class="cursor-pointer">{{ t('schoolAcademic.academic.periods.form.activeLabel') }}</Label>
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" @click="isModalOpen = false">Batal</Button>
+            <Button type="button" variant="outline" @click="isModalOpen = false">{{ t('common.actions.cancel') }}</Button>
             <Button type="submit" variant="navy" :disabled="isCreating || isUpdating">
               <Loader2 v-if="isCreating || isUpdating" class="w-4 h-4 animate-spin" />
-              {{ editingId ? 'Simpan' : 'Tambah' }}
+              {{ editingId ? t('common.actions.save') : t('schoolAcademic.academic.periods.submitAdd') }}
             </Button>
           </DialogFooter>
         </form>

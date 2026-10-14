@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
 import { Smartphone } from 'lucide-vue-next';
+
+const { t } = useI18n();
 </script>
 
 <template>
@@ -7,10 +10,9 @@ import { Smartphone } from 'lucide-vue-next';
     <div class="flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-red-600">
       <Smartphone class="w-8 h-8" />
     </div>
-    <h2 class="text-xl font-bold text-navy-internity">Khusus Perangkat Seluler</h2>
+    <h2 class="text-xl font-bold text-navy-internity">{{ t('studentAttendance.attendances.mobileOnly.title') }}</h2>
     <p class="max-w-md text-sm text-slate-500">
-      Demi keamanan dan akurasi, absensi wajah hanya dapat dilakukan dari HP atau tablet yang memiliki kamera depan,
-      GPS, dan sensor gerak. Silakan buka halaman ini dari perangkat seluler Anda.
+      {{ t('studentAttendance.attendances.mobileOnly.description') }}
     </p>
   </div>
 </template>

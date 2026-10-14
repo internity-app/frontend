@@ -1,0 +1,224 @@
+{
+  "shared": {
+    "no": "No",
+    "student": "Siswa",
+    "classMajor": "Kelas & Jurusan",
+    "class": "Kelas",
+    "placement": "Penempatan",
+    "supervisor": "Guru Pembimbing",
+    "actions": "Aksi",
+    "export": "Ekspor",
+    "cancel": "Batal",
+    "chooseFormat": "Pilih format",
+    "major": "Jurusan",
+    "allMajors": "Semua Jurusan",
+    "allClasses": "Semua Kelas",
+    "company": "Perusahaan",
+    "allCompanies": "Semua Perusahaan",
+    "allSupervisors": "Semua Guru Pembimbing",
+    "searchStudentNis": "Cari nama siswa atau NIS...",
+    "status": "Status"
+  },
+  "reports": {
+    "attendances": {
+      "title": "Rekap Absensi",
+      "subtitle": "Ringkasan kehadiran siswa PKL berdasarkan penempatan, kelas, dan periode.",
+      "startDate": "Tanggal Mulai",
+      "endDate": "Tanggal Akhir",
+      "dateRangeError": "Tanggal akhir tidak boleh lebih awal dari tanggal mulai",
+      "summary": "Rekap Kehadiran",
+      "placement": {
+        "entrepreneurship": "Wirausaha",
+        "school": "Sekolah"
+      },
+      "summaryLabels": {
+        "present": "Hadir",
+        "late": "Terlambat",
+        "compensation": "Kompensasi",
+        "sick": "Sakit",
+        "permission": "Izin",
+        "dispensation": "Dispensasi",
+        "alfa": "Alfa"
+      },
+      "export": {
+        "title": "Ekspor Rekap Absensi",
+        "description": "Ekspor memakai filter yang sedang aktif. Berkas diproses di latar belakang dan dapat diunduh setelah selesai.",
+        "fileFormat": "Format Berkas",
+        "formatRequired": "Format wajib dipilih"
+      }
+    },
+    "assessments": {
+      "title": "Laporan Penilaian",
+      "subtitle": "Rekap nilai sekolah dan perusahaan beserta nilai akhir setiap siswa.",
+      "placementStatus": "Status Penempatan",
+      "allPlacementStatus": "Semua Status Penempatan",
+      "evaluationStatus": "Status Evaluasi",
+      "allEvaluationStatus": "Semua Status Evaluasi",
+      "minScore": "Nilai min",
+      "maxScore": "Nilai maks",
+      "predicate": "Predikat",
+      "allPredicates": "Semua Predikat",
+      "sortBy": "Urutkan",
+      "schoolScore": "Nilai Sekolah",
+      "companyScore": "Nilai Perusahaan",
+      "finalScore": "Nilai Akhir",
+      "entrepreneurshipSchool": "Wirausaha / Sekolah",
+      "branch": "Cabang {name}",
+      "industry": "Industri (DUDI)",
+      "noPartner": "Tanpa mitra industri",
+      "detailTitle": "Detail Penilaian",
+      "downloadSummary": "Unduh Ringkasan PDF",
+      "scoreRange": "Nilai harus antara 0 sampai 100.",
+      "scoreMinMax": "Nilai minimum tidak boleh lebih besar dari nilai maksimum.",
+      "placementStatusLabels": {
+        "Draft": "Draf",
+        "Pending": "Menunggu",
+        "Active": "Aktif",
+        "Completed": "Selesai",
+        "Cancelled": "Dibatalkan",
+        "Dropped": "Mengundurkan Diri"
+      },
+      "evaluationStatusLabels": {
+        "all": "Semua",
+        "completed": "Lengkap",
+        "pending_school": "Menunggu Nilai Sekolah",
+        "pending_company": "Menunggu Nilai Perusahaan",
+        "ungraded": "Belum Dinilai"
+      },
+      "sortLabels": {
+        "latest": "Terbaru",
+        "oldest": "Terlama",
+        "score_desc": "Nilai Akhir Tertinggi",
+        "score_asc": "Nilai Akhir Terendah",
+        "student_name_asc": "Nama Siswa (A-Z)",
+        "student_name_desc": "Nama Siswa (Z-A)",
+        "nis_asc": "NIS Terkecil"
+      },
+      "export": {
+        "title": "Ekspor Laporan Penilaian",
+        "description": "Rekap nilai akan diekspor sesuai filter yang sedang aktif dan diproses di latar belakang.",
+        "fileFormat": "Format Berkas",
+        "formatRequired": "Format wajib dipilih",
+        "formatInvalid": "Format tidak valid"
+      },
+      "detail": {
+        "schoolAssessment": "Penilaian Sekolah",
+        "companyAssessment": "Penilaian Perusahaan",
+        "noAssessment": "Belum ada penilaian.",
+        "component": "Komponen",
+        "weight": "Bobot",
+        "score": "Nilai",
+        "notesHeader": "Catatan",
+        "loadingComponents": "Memuat rincian komponen...",
+        "componentsUnavailable": "Rincian komponen tidak tersedia.",
+        "total": "Total:",
+        "notes": "Catatan: {notes}"
+      }
+    }
+  },
+  "assessments": {
+    "title": "Penilaian Sekolah",
+    "subtitle": "Input dan kelola nilai akhir PKL siswa berdasarkan template penilaian.",
+    "create": "Input Penilaian",
+    "searchPlaceholder": "Cari berdasarkan siswa...",
+    "editScore": "Edit Nilai",
+    "columns": {
+      "studentPlacement": "Siswa / Penempatan",
+      "template": "Template Penilaian",
+      "finalScore": "Nilai Akhir",
+      "notes": "Catatan Penilaian",
+      "submitted": "Dikirim",
+      "updated": "Diperbarui"
+    },
+    "validation": {
+      "placementRequired": "Penempatan wajib dipilih",
+      "notesMax": "Catatan keseluruhan maksimal {max} karakter",
+      "scoreRequired": "Skor wajib diisi",
+      "scoreNumber": "Skor harus berupa angka",
+      "scoreMin": "Minimal 0",
+      "scoreMax": "Maksimal 100",
+      "scoresMin": "Minimal satu komponen nilai dibutuhkan"
+    },
+    "form": {
+      "weight": "Bobot: {weight}%",
+      "scoreLabel": "Skor (0-100)",
+      "notesLabel": "Catatan Keseluruhan (Opsional)",
+      "notesPlaceholder": "Berikan kesimpulan atau catatan akhir penilaian..."
+    },
+    "createView": {
+      "title": "Input Penilaian Siswa",
+      "subtitle": "Berikan nilai akhir PKL sesuai template komponen jurusan.",
+      "selectLabel": "Pilih Siswa / Penempatan PKL",
+      "searchPlaceholder": "Cari nama atau NIS siswa...",
+      "selectPlaceholder": "Pilih Siswa...",
+      "noPlacement": "Tidak ada penempatan yang dapat dinilai.",
+      "loadingTemplate": "Memuat template penilaian terkait...",
+      "componentsTitle": "Komponen Nilai: {name}",
+      "fillRange": "Mohon isi rentang 0-100 untuk masing-masing komponen berikut.",
+      "noTemplate": "Penempatan yang dipilih tidak memiliki Template Penilaian yang terikat. Harap perbarui data penempatan terlebih dahulu.",
+      "submit": "Submit Penilaian"
+    },
+    "editView": {
+      "title": "Edit Penilaian Siswa",
+      "subtitle": "Perbarui nilai akhir PKL siswa.",
+      "noPermission": "Perubahan penilaian hanya dapat disimpan oleh pembimbing sekolah yang memiliki hak akses membuat dan memperbarui penilaian.",
+      "studentLabel": "Siswa / Penempatan PKL (Tidak dapat diubah pada mode Edit)",
+      "componentsTitle": "Komponen Nilai",
+      "updateRange": "Mohon perbarui rentang 0-100 untuk masing-masing komponen berikut.",
+      "componentFallback": "Komponen #{number}",
+      "save": "Simpan Perubahan"
+    }
+  },
+  "dailyReports": {
+    "title": "Rekap Jurnal Harian",
+    "subtitle": "Pantau jurnal harian PKL seluruh siswa beserta status verifikasinya.",
+    "searchPlaceholder": "Cari nama siswa, NIS, atau uraian...",
+    "statusFilter": "Status Jurnal",
+    "allStatus": "Semua Status",
+    "startDate": "Tanggal mulai",
+    "endDate": "Tanggal akhir",
+    "dateRangeError": "Tanggal akhir tidak boleh sebelum tanggal mulai",
+    "viewDetail": "Lihat Detail",
+    "verified": "Terverifikasi",
+    "notYet": "Belum",
+    "placement": {
+      "entrepreneurship": "Wirausaha",
+      "school": "Sekolah"
+    },
+    "statusLabels": {
+      "Draft": "Draf",
+      "Submitted": "Menunggu Verifikasi",
+      "Approved": "Disetujui",
+      "Revision": "Perlu Revisi",
+      "Rejected": "Ditolak"
+    },
+    "columns": {
+      "date": "Tanggal",
+      "time": "Jam",
+      "description": "Uraian",
+      "verified": "Terverifikasi"
+    },
+    "export": {
+      "title": "Ekspor Rekap Jurnal Harian",
+      "description": "Data yang diekspor mengikuti filter yang sedang aktif. Proses berjalan di latar belakang dan file dapat diunduh setelah selesai.",
+      "fileFormat": "Format File",
+      "formatRequired": "Format ekspor wajib dipilih"
+    },
+    "detail": {
+      "title": "Detail Jurnal Harian",
+      "nis": "NIS {nis}",
+      "classMajor": "Kelas / Jurusan",
+      "workHours": "Jam Kerja",
+      "activity": "Uraian Kegiatan",
+      "tools": "Alat / Perangkat yang Digunakan",
+      "skills": "Keterampilan yang Diperoleh",
+      "obstacles": "Kendala",
+      "solutions": "Solusi",
+      "verification": "Verifikasi",
+      "notVerified": "Belum Diverifikasi",
+      "verifiedBy": "Diverifikasi oleh:",
+      "time": "Waktu: {time}",
+      "supervisorNote": "Catatan Pembimbing"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
 import { RouterLink } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -15,6 +16,8 @@ import { WEEKLY_SIGNATURE_MAX_SIZE, WEEKLY_SIGNATURE_TYPES } from '@/types/Stude
 import type { WeeklyApproval } from '@/types/Student/WeeklyApprovals/weeklyApproval';
 import { getWeekRangeLabel } from './weeklyApprovalHelpers';
 
+const { t } = useI18n();
+
 const props = defineProps<{
   open: boolean;
   approval: WeeklyApproval | null;
@@ -24,14 +27,14 @@ const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
 }>();
 
-const schema = toTypedSchema(z.object({
+const schema = computed(() => toTypedSchema(z.object({
   signature_file: z
     .instanceof(File)
-    .refine((file) => WEEKLY_SIGNATURE_TYPES.includes(file.type), 'Tanda tangan harus berformat JPG atau PNG')
-    .refine((file) => file.size <= WEEKLY_SIGNATURE_MAX_SIZE, 'Ukuran berkas maksimal 5 MB')
+    .refine((file) => WEEKLY_SIGNATURE_TYPES.includes(file.type), t('studentJournal.weeklyApprovals.signDialog.validation.format'))
+    .refine((file) => file.size <= WEEKLY_SIGNATURE_MAX_SIZE, t('studentJournal.weeklyApprovals.signDialog.validation.size'))
     .nullable()
     .optional(),
-}));
+})));
 
 const { handleSubmit, setFieldValue, resetForm, values } = useForm<{ signature_file: File | null }>({
   validationSchema: schema,
@@ -65,52 +68,52 @@ const onSubmit = handleSubmit((formValues) => {
   <Dialog :open="open" @update:open="emit('update:open', $event)">
     <DialogContent class="sm:max-w-lg">
       <DialogHeader>
-        <DialogTitle>Tanda Tangan Persetujuan Mingguan</DialogTitle>
+        <DialogTitle>{{ t('studentJournal.weeklyApprovals.signDialog.title') }}</DialogTitle>
         <DialogDescription>
-          {{ approval?.internship_placement?.student?.full_name || 'Siswa' }}
-          <template v-if="approval"> &middot; Minggu ke-{{ approval.week_number }}</template>
+          {{ approval?.internship_placement?.student?.full_name || t('studentJournal.weeklyApprovals.signDialog.studentFallback') }}
+          <template v-if="approval"> &middot; {{ t('studentJournal.weeklyApprovals.signDialog.week', { week: approval.week_number }) }}</template>
           <template v-if="approval && getWeekRangeLabel(approval)"> ({{ getWeekRangeLabel(approval) }})</template>
         </DialogDescription>
       </DialogHeader>
 
       <form id="sign-weekly-approval-form" class="space-y-4" @submit.prevent="onSubmit">
         <div class="rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
-          Menandatangani akan menyetujui kegiatan siswa pada minggu ini. Setelah seluruh pembimbing menandatangani, absensi dan jurnal minggu tersebut ikut disetujui.
+          {{ t('studentJournal.weeklyApprovals.signDialog.info') }}
         </div>
 
         <div v-if="signatureUrl && !values.signature_file" class="space-y-2">
-          <p class="text-xs font-semibold text-slate-600">Tanda tangan tersimpan akan dipakai</p>
+          <p class="text-xs font-semibold text-slate-600">{{ t('studentJournal.weeklyApprovals.signDialog.savedSignatureUsed') }}</p>
           <div class="flex h-28 items-center justify-center rounded-md border border-slate-200 bg-white">
-            <img :src="signatureUrl" alt="Tanda tangan tersimpan" class="max-h-24 object-contain" />
+            <img :src="signatureUrl" :alt="t('studentJournal.weeklyApprovals.signDialog.savedSignatureAlt')" class="max-h-24 object-contain" />
           </div>
         </div>
 
         <div v-else-if="!hasSignature" class="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
           <TriangleAlert class="w-4 h-4 mt-0.5 shrink-0" />
           <p>
-            Anda belum memiliki tanda tangan tersimpan. Unggah berkas tanda tangan di bawah atau
-            <RouterLink :to="{ name: 'settings' }" class="font-semibold underline">atur tanda tangan</RouterLink>.
+            {{ t('studentJournal.weeklyApprovals.signDialog.missingSignature') }}
+            <RouterLink :to="{ name: 'settings' }" class="font-semibold underline">{{ t('studentJournal.weeklyApprovals.signDialog.setSignature') }}</RouterLink>.
           </p>
         </div>
 
         <FormField name="signature_file">
           <FormItem>
-            <FormLabel>{{ signatureUrl ? 'Gunakan Tanda Tangan Lain (Opsional)' : 'Unggah Tanda Tangan' }}</FormLabel>
+            <FormLabel>{{ signatureUrl ? t('studentJournal.weeklyApprovals.signDialog.useOther') : t('studentJournal.weeklyApprovals.signDialog.upload') }}</FormLabel>
             <FormControl>
               <Input type="file" accept="image/jpeg,image/png" class="w-full" @change="onFileChange" />
             </FormControl>
-            <FormDescription>Format JPG atau PNG, maksimal 5 MB.</FormDescription>
+            <FormDescription>{{ t('studentJournal.weeklyApprovals.signDialog.fileHint') }}</FormDescription>
             <FormMessage />
           </FormItem>
         </FormField>
       </form>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">Batal</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('common.actions.cancel') }}</Button>
         <Button type="submit" form="sign-weekly-approval-form" variant="navy" :disabled="isPending || !hasSignature">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <PenLine v-else class="w-4 h-4" />
-          Tandatangani
+          {{ t('studentJournal.weeklyApprovals.signDialog.submit') }}
         </Button>
       </DialogFooter>
     </DialogContent>

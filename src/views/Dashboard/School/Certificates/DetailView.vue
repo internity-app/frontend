@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { Award, Loader2 } from 'lucide-vue-next';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import CertificateDetailPanel from '@/components/ui/certificate/CertificateDetailPanel.vue';
 import { useCertificateDetailQuery } from '@/hooks/School/Certificates/certificate.queries';
 
+const { t } = useI18n();
 const route = useRoute();
 
 const certificateId = computed(() => Number(route.params.id) || null);
@@ -16,8 +18,8 @@ const certificate = computed(() => data.value?.data ?? null);
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Detail Sertifikat Sekolah"
-      :subtitle="certificate?.student_name ?? 'Memuat data sertifikat...'"
+      :title="t('schoolPlacement.certificates.detail.title')"
+      :subtitle="certificate?.student_name ?? t('studentServices.certificates.detail.loading')"
       back-url="/dashboard/school/certificates"
       :icon="Award"
     />
@@ -29,7 +31,7 @@ const certificate = computed(() => data.value?.data ?? null);
     <CertificateDetailPanel v-else-if="certificate" :certificate="certificate" />
 
     <div v-else class="rounded-md border bg-white p-12 text-center text-sm text-slate-500 shadow-sm">
-      Sertifikat tidak ditemukan.
+      {{ t('studentServices.certificates.detail.notFound') }}
     </div>
   </div>
 </template>

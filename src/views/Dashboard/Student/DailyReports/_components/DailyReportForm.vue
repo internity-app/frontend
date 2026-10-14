@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -14,7 +15,6 @@ import { Loader2, Save, X, Paperclip } from 'lucide-vue-next';
 import {
   DAILY_REPORT_ATTACHMENT_TYPES,
   DAILY_REPORT_MAX_ATTACHMENT_SIZE,
-  DAILY_REPORT_STATUS_LABELS,
 } from '@/types/Student/DailyReports/dailyReport';
 import type { DailyReport, DailyReportPayload, UpdateDailyReportPayload } from '@/types/Student/DailyReports/dailyReport';
 import { getDailyReportStatusVariant } from '@/views/Dashboard/School/Reports/DailyReports/_components/dailyReportHelpers';
@@ -29,6 +29,7 @@ const emit = defineEmits<{
   (e: 'update', payload: UpdateDailyReportPayload): void;
 }>();
 
+const { t } = useI18n();
 const router = useRouter();
 const isEdit = computed(() => !!props.report);
 
@@ -36,38 +37,40 @@ const toLocalDate = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 const todayString = toLocalDate(new Date());
 
-const timeField = z.string().regex(/^(\d{2}:\d{2})?$/, 'Format jam tidak valid');
+const schema = computed(() => {
+  const timeField = z.string().regex(/^(\d{2}:\d{2})?$/, t('studentJournal.dailyReports.form.validation.timeInvalid'));
 
-const schema = toTypedSchema(z.object({
-  report_date: z
-    .string({ required_error: 'Tanggal jurnal wajib diisi' })
-    .min(1, 'Tanggal jurnal wajib diisi')
-    .refine((value) => value <= todayString, 'Tanggal jurnal tidak boleh melebihi hari ini'),
-  start_time: timeField,
-  end_time: timeField,
-  work_description: z
-    .string({ required_error: 'Uraian pekerjaan wajib diisi' })
-    .trim()
-    .min(1, 'Uraian pekerjaan wajib diisi')
-    .max(5000, 'Uraian pekerjaan maksimal 5000 karakter'),
-  tools: z.string().max(1000, 'Maksimal 1000 karakter'),
-  skills: z.string().max(1000, 'Maksimal 1000 karakter'),
-  obstacles: z.string().max(1000, 'Maksimal 1000 karakter'),
-  solutions: z.string().max(1000, 'Maksimal 1000 karakter'),
-  attachments: z.array(z.instanceof(File)).superRefine((files, ctx) => {
-    for (const file of files) {
-      if (!DAILY_REPORT_ATTACHMENT_TYPES.includes(file.type)) {
-        ctx.addIssue({ code: 'custom', message: `"${file.name}" bukan gambar JPG atau PNG` });
-      } else if (file.size > DAILY_REPORT_MAX_ATTACHMENT_SIZE) {
-        ctx.addIssue({ code: 'custom', message: `"${file.name}" melebihi 5 MB` });
+  return toTypedSchema(z.object({
+    report_date: z
+      .string({ required_error: t('studentJournal.dailyReports.form.validation.dateRequired') })
+      .min(1, t('studentJournal.dailyReports.form.validation.dateRequired'))
+      .refine((value) => value <= todayString, t('studentJournal.dailyReports.form.validation.dateFuture')),
+    start_time: timeField,
+    end_time: timeField,
+    work_description: z
+      .string({ required_error: t('studentJournal.dailyReports.form.validation.descriptionRequired') })
+      .trim()
+      .min(1, t('studentJournal.dailyReports.form.validation.descriptionRequired'))
+      .max(5000, t('studentJournal.dailyReports.form.validation.descriptionMax')),
+    tools: z.string().max(1000, t('studentJournal.dailyReports.form.validation.max1000')),
+    skills: z.string().max(1000, t('studentJournal.dailyReports.form.validation.max1000')),
+    obstacles: z.string().max(1000, t('studentJournal.dailyReports.form.validation.max1000')),
+    solutions: z.string().max(1000, t('studentJournal.dailyReports.form.validation.max1000')),
+    attachments: z.array(z.instanceof(File)).superRefine((files, ctx) => {
+      for (const file of files) {
+        if (!DAILY_REPORT_ATTACHMENT_TYPES.includes(file.type)) {
+          ctx.addIssue({ code: 'custom', message: t('studentJournal.dailyReports.form.validation.notImage', { name: file.name }) });
+        } else if (file.size > DAILY_REPORT_MAX_ATTACHMENT_SIZE) {
+          ctx.addIssue({ code: 'custom', message: t('studentJournal.dailyReports.form.validation.tooLarge', { name: file.name }) });
+        }
       }
+    }),
+  }).superRefine((data, ctx) => {
+    if (data.start_time && data.end_time && data.end_time <= data.start_time) {
+      ctx.addIssue({ code: 'custom', path: ['end_time'], message: t('studentJournal.dailyReports.form.validation.endAfterStart') });
     }
-  }),
-}).superRefine((data, ctx) => {
-  if (data.start_time && data.end_time && data.end_time <= data.start_time) {
-    ctx.addIssue({ code: 'custom', path: ['end_time'], message: 'Jam selesai harus setelah jam mulai' });
-  }
-}));
+  }));
+});
 
 interface DailyReportFormValues {
   report_date: string;
@@ -129,30 +132,30 @@ const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} K
   <form class="space-y-6" @submit.prevent="onSubmit">
     <div v-if="report && (report.report_status === 'Revision' || report.report_status === 'Rejected')" class="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 space-y-1">
       <p class="font-bold">
-        Status jurnal:
-        <Badge :variant="getDailyReportStatusVariant(report.report_status)">{{ DAILY_REPORT_STATUS_LABELS[report.report_status] }}</Badge>
+        {{ t('studentJournal.dailyReports.form.statusLabel') }}
+        <Badge :variant="getDailyReportStatusVariant(report.report_status)">{{ t(`studentJournal.dailyReports.status.${report.report_status}`) }}</Badge>
       </p>
-      <p v-if="report.feedback">Catatan pembimbing: {{ report.feedback }}</p>
-      <p class="text-xs">Setelah disimpan, jurnal otomatis dikirim ulang untuk diverifikasi.</p>
+      <p v-if="report.feedback">{{ t('studentJournal.dailyReports.form.supervisorNote', { note: report.feedback }) }}</p>
+      <p class="text-xs">{{ t('studentJournal.dailyReports.form.resubmitInfo') }}</p>
     </div>
 
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
-      <h3 class="text-lg font-bold text-navy-internity">Waktu Kegiatan</h3>
+      <h3 class="text-lg font-bold text-navy-internity">{{ t('studentJournal.dailyReports.form.timeSection') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <FormField v-slot="{ componentField }" name="report_date">
           <FormItem>
-            <FormLabel>Tanggal</FormLabel>
+            <FormLabel>{{ t('studentJournal.dailyReports.form.date') }}</FormLabel>
             <FormControl>
               <Input v-bind="componentField" type="date" :max="todayString" class="w-full" />
             </FormControl>
-            <FormDescription>Satu jurnal per hari.</FormDescription>
+            <FormDescription>{{ t('studentJournal.dailyReports.form.datePerDay') }}</FormDescription>
             <FormMessage />
           </FormItem>
         </FormField>
 
         <FormField v-slot="{ componentField }" name="start_time">
           <FormItem>
-            <FormLabel>Jam Mulai (Opsional)</FormLabel>
+            <FormLabel>{{ t('studentJournal.dailyReports.form.startTime') }}</FormLabel>
             <FormControl>
               <Input v-bind="componentField" type="time" class="w-full" />
             </FormControl>
@@ -162,7 +165,7 @@ const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} K
 
         <FormField v-slot="{ componentField }" name="end_time">
           <FormItem>
-            <FormLabel>Jam Selesai (Opsional)</FormLabel>
+            <FormLabel>{{ t('studentJournal.dailyReports.form.endTime') }}</FormLabel>
             <FormControl>
               <Input v-bind="componentField" type="time" class="w-full" />
             </FormControl>
@@ -173,15 +176,15 @@ const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} K
     </div>
 
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
-      <h3 class="text-lg font-bold text-navy-internity">Uraian Kegiatan</h3>
+      <h3 class="text-lg font-bold text-navy-internity">{{ t('studentJournal.dailyReports.form.activitySection') }}</h3>
 
       <FormField v-slot="{ componentField }" name="work_description">
         <FormItem>
-          <FormLabel>Uraian Pekerjaan</FormLabel>
+          <FormLabel>{{ t('studentJournal.dailyReports.form.workDescription') }}</FormLabel>
           <FormControl>
-            <Textarea v-bind="componentField" rows="6" placeholder="Ceritakan pekerjaan yang Anda lakukan hari ini..." />
+            <Textarea v-bind="componentField" rows="6" :placeholder="t('studentJournal.dailyReports.form.workDescriptionPlaceholder')" />
           </FormControl>
-          <FormDescription>{{ values.work_description?.length ?? 0 }}/5000 karakter</FormDescription>
+          <FormDescription>{{ t('studentJournal.dailyReports.form.characters', { count: values.work_description?.length ?? 0, max: 5000 }) }}</FormDescription>
           <FormMessage />
         </FormItem>
       </FormField>
@@ -189,9 +192,9 @@ const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} K
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField v-slot="{ componentField }" name="tools">
           <FormItem>
-            <FormLabel>Alat / Bahan yang Digunakan (Opsional)</FormLabel>
+            <FormLabel>{{ t('studentJournal.dailyReports.form.tools') }}</FormLabel>
             <FormControl>
-              <Textarea v-bind="componentField" rows="3" placeholder="Contoh: Laptop, Figma, Postman" />
+              <Textarea v-bind="componentField" rows="3" :placeholder="t('studentJournal.dailyReports.form.toolsPlaceholder')" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -199,9 +202,9 @@ const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} K
 
         <FormField v-slot="{ componentField }" name="skills">
           <FormItem>
-            <FormLabel>Keterampilan yang Dipelajari (Opsional)</FormLabel>
+            <FormLabel>{{ t('studentJournal.dailyReports.form.skills') }}</FormLabel>
             <FormControl>
-              <Textarea v-bind="componentField" rows="3" placeholder="Contoh: Membuat query database" />
+              <Textarea v-bind="componentField" rows="3" :placeholder="t('studentJournal.dailyReports.form.skillsPlaceholder')" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -209,9 +212,9 @@ const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} K
 
         <FormField v-slot="{ componentField }" name="obstacles">
           <FormItem>
-            <FormLabel>Kendala (Opsional)</FormLabel>
+            <FormLabel>{{ t('studentJournal.dailyReports.form.obstacles') }}</FormLabel>
             <FormControl>
-              <Textarea v-bind="componentField" rows="3" placeholder="Kendala yang dihadapi hari ini" />
+              <Textarea v-bind="componentField" rows="3" :placeholder="t('studentJournal.dailyReports.form.obstaclesPlaceholder')" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -219,9 +222,9 @@ const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} K
 
         <FormField v-slot="{ componentField }" name="solutions">
           <FormItem>
-            <FormLabel>Solusi (Opsional)</FormLabel>
+            <FormLabel>{{ t('studentJournal.dailyReports.form.solutions') }}</FormLabel>
             <FormControl>
-              <Textarea v-bind="componentField" rows="3" placeholder="Cara Anda mengatasi kendala" />
+              <Textarea v-bind="componentField" rows="3" :placeholder="t('studentJournal.dailyReports.form.solutionsPlaceholder')" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -230,20 +233,20 @@ const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} K
     </div>
 
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-4">
-      <h3 class="text-lg font-bold text-navy-internity">Lampiran Foto (Opsional)</h3>
+      <h3 class="text-lg font-bold text-navy-internity">{{ t('studentJournal.dailyReports.form.photoSection') }}</h3>
 
       <div v-if="report && report.attachments.length" class="rounded-md border border-slate-200 bg-slate-50 p-3 space-y-2">
-        <p class="text-xs font-semibold text-slate-600">Lampiran saat ini</p>
+        <p class="text-xs font-semibold text-slate-600">{{ t('studentJournal.dailyReports.form.currentAttachments') }}</p>
         <ul class="space-y-1">
           <li v-for="file in report.attachments" :key="file.id" class="flex items-center gap-2 text-sm">
             <Paperclip class="w-4 h-4 text-slate-400" />
             <a :href="file.file_path" target="_blank" rel="noopener noreferrer" class="text-teal-internity hover:underline">
-              {{ file.file_name || 'Lampiran' }}
+              {{ file.file_name || t('studentJournal.dailyReports.form.attachmentFallback') }}
             </a>
             <span class="text-xs text-slate-400">{{ formatSize(file.file_size) }}</span>
           </li>
         </ul>
-        <p class="text-xs text-amber-700">Memilih gambar baru akan menggantikan seluruh lampiran saat ini.</p>
+        <p class="text-xs text-amber-700">{{ t('studentJournal.dailyReports.form.replaceNote') }}</p>
       </div>
 
       <FormField name="attachments">
@@ -260,12 +263,12 @@ const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} K
     <div class="pt-2 flex justify-end gap-3">
       <Button type="button" variant="outline" @click="router.push({ name: 'student.daily-reports' })">
         <X class="w-4 h-4" />
-        Batal
+        {{ t('common.actions.cancel') }}
       </Button>
       <Button type="submit" variant="navy" :disabled="isPending">
         <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
         <Save v-else class="w-4 h-4" />
-        {{ isEdit ? 'Simpan Perubahan' : 'Kirim Jurnal' }}
+        {{ isEdit ? t('studentJournal.dailyReports.form.saveChanges') : t('studentJournal.dailyReports.form.submit') }}
       </Button>
     </div>
   </form>

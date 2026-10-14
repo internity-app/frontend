@@ -5,7 +5,3 @@ export interface StudentCertificateFilters {
   per_page?: number;
 }
 
-export const CERTIFICATE_TYPE_LABELS: Record<string, string> = {
-  School: 'Sertifikat Sekolah',
-  Company: 'Sertifikat Industri',
-};

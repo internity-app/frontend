@@ -3,18 +3,6 @@ export const FOLLOW_UP_STATUSES = ['Completed', 'Pending'] as const;
 export type FollowUpCategory = typeof FOLLOW_UP_CATEGORIES[number];
 export type FollowUpStatus = typeof FOLLOW_UP_STATUSES[number];
 
-export const FOLLOW_UP_CATEGORY_LABELS: Record<FollowUpCategory, string> = {
-  Recommendation: 'Rekomendasi',
-  Coaching: 'Pembinaan',
-  Note: 'Catatan',
-  Evaluation: 'Evaluasi',
-};
-
-export const FOLLOW_UP_STATUS_LABELS: Record<FollowUpStatus, string> = {
-  Completed: 'Selesai',
-  Pending: 'Tertunda',
-};
-
 export interface FollowUp {
   id: number;
   internship_placement_id: number;

@@ -6,6 +6,7 @@ import { useJobTrackerStore } from '@/stores/jobTracker';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
+import { i18n } from '@/plugins/i18n';
 
 export const useCreatePlacementMutation = () => {
   const queryClient = useQueryClient();
@@ -93,7 +94,7 @@ export const useExportPlacementsMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message);
       if (res.data?.id) {
-        jobStore.addJob(res.data.id, 'export', 'Ekspor Penempatan');
+        jobStore.addJob(res.data.id, 'export', i18n.global.t('layout.jobs.titles.placementsExport'));
       }
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
@@ -110,7 +111,7 @@ export const useExportPlacementDocumentationsMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message);
       if (res.data?.id) {
-        jobStore.addJob(res.data.id, 'export', 'Unduh Dokumentasi (ZIP)');
+        jobStore.addJob(res.data.id, 'export', i18n.global.t('layout.jobs.titles.documentationZip'));
       }
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {

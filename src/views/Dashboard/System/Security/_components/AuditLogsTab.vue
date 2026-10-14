@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { h, ref, computed, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { formatDateTime } from '@/lib/date';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
@@ -13,6 +15,7 @@ import { useAuditLogsQuery, useAuditLogDetailQuery } from '@/hooks/System/AuditL
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { AuditLog, AuditLogFilters } from '@/types/System/AuditLogs/auditLog';
 
+const { t } = useI18n();
 const pageIndex = ref(1);
 const filters = ref<AuditLogFilters>({
   page: 1, per_page: 10, search: ''
@@ -50,10 +53,10 @@ const openDetail = (id: number) => {
   isModalOpen.value = true;
 };
 
-const columns: ColumnDef<AuditLog>[] = [
+const columns = computed<ColumnDef<AuditLog>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('system.common.no')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -61,18 +64,18 @@ const columns: ColumnDef<AuditLog>[] = [
   },
   {
     id: 'user',
-    header: 'Pengguna',
+    header: t('system.security.audit.columns.user'),
     cell: ({ row }) => {
       const u = row.original.user;
       return h('div', { class: 'flex flex-col' }, [
-        h('span', { class: 'font-medium text-slate-800' }, u ? u.full_name : 'Sistem / Guest'),
+        h('span', { class: 'font-medium text-slate-800' }, u ? u.full_name : t('system.common.systemGuest')),
         u ? h('span', { class: 'text-xs text-slate-500' }, u.email) : null
       ]);
     }
   },
   {
     accessorKey: 'action',
-    header: 'Aksi',
+    header: t('system.security.audit.columns.action'),
     cell: ({ row }) => {
       let variant: 'default' | 'destructive' | 'outline' | 'secondary' | 'success' | 'warning' | 'teal' = 'outline';
       if (row.original.action === 'created') variant = 'success';
@@ -83,21 +86,21 @@ const columns: ColumnDef<AuditLog>[] = [
   },
   {
     accessorKey: 'table_name',
-    header: 'Target Tabel',
+    header: t('system.security.audit.columns.table'),
     cell: ({ row }) => h(Badge, { variant: 'secondary', class: 'font-mono' }, () => row.original.table_name)
   },
   {
     accessorKey: 'ip_address',
-    header: 'IP Address',
+    header: t('system.common.ipAddress'),
   },
   {
     accessorKey: 'created_at',
-    header: 'Waktu',
-    cell: ({ row }) => h('span', new Date(row.original.created_at).toLocaleString('id-ID'))
+    header: t('system.security.audit.columns.time'),
+    cell: ({ row }) => h('span', formatDateTime(row.original.created_at))
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('system.common.action'),
     cell: ({ row }) => {
       return h(Button, {
         variant: 'outline',
@@ -106,7 +109,7 @@ const columns: ColumnDef<AuditLog>[] = [
       }, () => h(Eye, { class: 'w-4 h-4' }));
     }
   }
-];
+]);
 
 const handlePageChange = (newPage: number) => {
   filters.value.page = newPage;
@@ -123,7 +126,7 @@ const handlePerPageChange = (newPerPage: number) => {
 <template>
   <div class="space-y-4">
     <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
-      <h3 class="text-base font-bold text-navy-internity">Riwayat Aktivitas (Audit)</h3>
+      <h3 class="text-base font-bold text-navy-internity">{{ t('system.security.audit.title') }}</h3>
     </div>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
@@ -131,7 +134,7 @@ const handlePerPageChange = (newPerPage: number) => {
         <div class="flex-1">
           <Input 
             v-model="filters.search" 
-            placeholder="Cari nama/username user, aksi, tabel, atau IP..." 
+            :placeholder="t('system.security.audit.searchPlaceholder')"
             class="w-full"
           />
         </div>
@@ -157,10 +160,10 @@ const handlePerPageChange = (newPerPage: number) => {
         <DialogHeader>
           <DialogTitle class="flex items-center gap-2">
             <Activity class="w-5 h-5 text-navy-internity" />
-            Detail Audit Log
+            {{ t('system.security.audit.detailTitle') }}
           </DialogTitle>
           <DialogDescription>
-            Informasi lengkap mengenai rekaman aktivitas sistem.
+            {{ t('system.security.audit.detailDescription') }}
           </DialogDescription>
         </DialogHeader>
 
@@ -170,34 +173,34 @@ const handlePerPageChange = (newPerPage: number) => {
         <div v-else-if="detailData?.data" class="space-y-6">
           <div class="grid grid-cols-1 gap-4 bg-slate-50 p-4 rounded-md border border-slate-100 sm:grid-cols-2">
             <div>
-              <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Aksi</p>
+              <p class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.security.audit.columns.action') }}</p>
               <Badge variant="outline" class="uppercase">{{ detailData.data.action }}</Badge>
             </div>
             <div>
-              <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Tabel (Record ID)</p>
+              <p class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.security.audit.tableRecord') }}</p>
               <p class="text-sm font-mono text-navy-internity font-semibold">{{ detailData.data.table_name }} (#{{ detailData.data.record_id }})</p>
             </div>
             <div>
-              <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Pengguna</p>
-              <p class="text-sm text-slate-800">{{ detailData.data.user ? detailData.data.user.full_name : 'Sistem / Guest' }}</p>
+              <p class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.security.audit.columns.user') }}</p>
+              <p class="text-sm text-slate-800">{{ detailData.data.user ? detailData.data.user.full_name : t('system.common.systemGuest') }}</p>
             </div>
             <div>
-              <p class="text-xs text-slate-500 uppercase font-semibold mb-1">IP & Waktu</p>
-              <p class="text-sm text-slate-800">{{ detailData.data.ip_address }} &bull; {{ new Date(detailData.data.created_at).toLocaleString('id-ID') }}</p>
+              <p class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.security.audit.ipAndTime') }}</p>
+              <p class="text-sm text-slate-800">{{ detailData.data.ip_address }} &bull; {{ formatDateTime(detailData.data.created_at) }}</p>
             </div>
             <div class="col-span-2">
-              <p class="text-xs text-slate-500 uppercase font-semibold mb-1">User Agent</p>
+              <p class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.common.userAgent') }}</p>
               <p class="text-xs text-slate-600 truncate bg-white p-2 rounded border" :title="detailData.data.user_agent">{{ detailData.data.user_agent }}</p>
             </div>
           </div>
 
           <div class="space-y-4">
             <div v-if="detailData.data.old_value">
-              <p class="text-xs text-slate-500 uppercase font-semibold mb-2">Nilai Lama (Old Value)</p>
+              <p class="text-xs text-slate-500 uppercase font-semibold mb-2">{{ t('system.security.audit.oldValue') }}</p>
               <pre class="bg-slate-900 text-slate-50 p-4 rounded-md text-xs overflow-x-auto">{{ JSON.stringify(detailData.data.old_value, null, 2) }}</pre>
             </div>
             <div v-if="detailData.data.new_value">
-              <p class="text-xs text-slate-500 uppercase font-semibold mb-2">Nilai Baru (New Value)</p>
+              <p class="text-xs text-slate-500 uppercase font-semibold mb-2">{{ t('system.security.audit.newValue') }}</p>
               <pre class="bg-teal-950 text-teal-50 p-4 rounded-md text-xs overflow-x-auto">{{ JSON.stringify(detailData.data.new_value, null, 2) }}</pre>
             </div>
           </div>

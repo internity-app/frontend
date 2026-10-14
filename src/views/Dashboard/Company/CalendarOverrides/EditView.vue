@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import CalendarOverrideForm from './_components/CalendarOverrideForm.vue';
 import { useCalendarOverrideDetailQuery } from '@/hooks/Company/CalendarOverrides/calendarOverride.queries';
@@ -10,6 +11,7 @@ import type { CalendarOverridePayload } from '@/types/Company/CalendarOverrides/
 
 const route = useRoute();
 const router = useRouter();
+const { t } = useI18n();
 const overrideId = computed(() => Number(route.params.id));
 
 const { data: detailData, isLoading } = useCalendarOverrideDetailQuery(overrideId);
@@ -27,8 +29,8 @@ const handleSubmit = (payload: CalendarOverridePayload) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Edit Pengecualian Kalender"
-      subtitle="Perbarui cabang, rentang tanggal, atau tipe pengecualian."
+      :title="t('companyOps.calendarOverrides.edit.title')"
+      :subtitle="t('companyOps.calendarOverrides.edit.subtitle')"
       backUrl="/dashboard/company/calendar-overrides"
       :icon="CalendarOff"
     />

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import PlacementForm from './_components/PlacementForm.vue';
 import { useUpdatePlacementMutation } from '@/hooks/School/Placements/placement.mutations';
@@ -9,6 +10,7 @@ import { MapPin, Loader2 } from 'lucide-vue-next';
 import type { PlacementPayload } from '@/types/School/Placements/placement';
 
 const router = useRouter();
+const { t } = useI18n();
 const route = useRoute();
 const placementId = computed(() => Number(route.params.id));
 
@@ -27,8 +29,8 @@ const handleSubmit = (payload: PlacementPayload) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Edit Penempatan PKL"
-      subtitle="Perbarui data plotting siswa ke mitra magang."
+      :title="t('schoolPlacement.placements.edit.title')"
+      :subtitle="t('schoolPlacement.placements.edit.subtitle')"
       backUrl="/dashboard/school/placements"
       :icon="MapPin"
     />

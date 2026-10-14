@@ -1,0 +1,78 @@
+{
+  "brand": "Internity",
+  "logoAlt": "Internity Logo",
+  "nav": {
+    "features": "Key Features",
+    "impact": "Measurable Impact",
+    "login": "Log in"
+  },
+  "hero": {
+    "titleLine1": "Unlock Your",
+    "titleLine2": "School Potential.",
+    "description": "Internity empowers students' internship journeys with geolocation, smart journals, and industry synchronization.",
+    "connected": "Connected"
+  },
+  "phone": {
+    "today": "Today",
+    "radius": "50m Radius Valid",
+    "checkout": "Check-out Now",
+    "journalApproved": "Journal Approved",
+    "byMentor": "By Supervisor"
+  },
+  "features": {
+    "titleLine1": "Responsive Dashboard And",
+    "titleLine2": "Limitless Performance",
+    "description": "We are proud to be a school management app that puts efficiency first. Designed specifically to end the chaos of conventional internship data recaps.",
+    "geofenceTitleLine1": "Precise Attendance",
+    "geofenceTitleLine2": "with Geofencing",
+    "geofenceDescription": "Students can only check in while inside the designated industry radius. Accurate location validation, straight from their device.",
+    "criteriaTitle": "Assessment Criteria",
+    "criteriaDescription": "Unlimited customization of internship assessment criteria. From technical skills to personality, everything adapts to industry standards.",
+    "criteriaDiscipline": "Work Discipline",
+    "criteriaProblemSolving": "Problem Solving",
+    "journalTitleLine1": "Digital Daily Journal,",
+    "journalTitleLine2": "Paperless.",
+    "journalDescription": "Students report. Teachers monitor. Industry validates. A seamless 3-way communication flow keeps student competencies tracked every day.",
+    "journalExplore": "Explore the Journal",
+    "recentActivity": "Recent Activity",
+    "activityOneTitle": "Server Maintenance",
+    "activityOneMeta": "Approved by Supervisor 2 hours ago",
+    "activityTwoTitle": "LAN Network Setup",
+    "activityTwoMeta": "Approved by Supervisor Yesterday"
+  },
+  "facts": {
+    "title": "A few more facts about us in numbers",
+    "hours": "Practice Hours Recorded",
+    "autoValidation": "Automatic Validation",
+    "partners": "Industry Partners",
+    "schools": "Schools Joined"
+  },
+  "footer": {
+    "description": "Building a transparent, accurate, and measurable internship ecosystem for the future of vocational education in Indonesia.",
+    "platform": "Platform",
+    "features": "Features",
+    "guide": "Guide",
+    "changelog": "Release Notes",
+    "legal": "Legal",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "copyright": "© 2026 SMK Negeri 1 Cibinong. All rights reserved."
+  },
+  "changelog": {
+    "back": "Back to Home",
+    "title": "Release Notes",
+    "subtitle": "The latest changes and updates to the Internity app.",
+    "filterLabel": "Platform filter",
+    "all": "All",
+    "empty": "No release notes to show yet.",
+    "build": "Build {number}",
+    "download": "Download"
+  },
+  "legal": {
+    "termsTitle": "Terms & Conditions",
+    "privacyTitle": "Privacy Policy",
+    "version": "Version: {version}",
+    "updatedAt": "Last updated: {date}",
+    "notFound": "The document was not found or has not been published."
+  }
+}

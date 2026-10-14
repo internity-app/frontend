@@ -2,6 +2,7 @@
 import { formatDate } from '@/lib/date';
 import { h, ref, computed, toRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
 import { confirmDialog } from '@/lib/confirm';
@@ -27,6 +28,7 @@ import {
   type CompanyInvitationStatus,
 } from '@/types/School/CompanyInvitations/companyInvitation';
 
+const { t, te } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
@@ -87,30 +89,32 @@ const handlePerPageChange = (newPerPage: number) => {
 
 const handleDispatchAll = async () => {
   const confirmed = await confirmDialog({
-    title: 'Kirim Undangan',
-    message: 'Kirim semua undangan yang masih menunggu atau belum diterima? Email dikirim bertahap dengan jeda beberapa detik per undangan.'
+    title: t('schoolPeople.companyInvitations.dispatchConfirm.title'),
+    message: t('schoolPeople.companyInvitations.dispatchConfirm.message')
   });
   if (confirmed) dispatchInvitations({});
 };
 
 const handleResend = async (invitation: CompanyInvitation) => {
   const confirmed = await confirmDialog({
-    title: 'Kirim Ulang Undangan',
-    message: `Kirim ulang undangan ke ${invitation.email}? Tautan lama akan diganti dengan tautan baru yang berlaku 7 hari.`
+    title: t('schoolPeople.companyInvitations.resendConfirm.title'),
+    message: t('schoolPeople.companyInvitations.resendConfirm.message', { email: invitation.email })
   });
   if (confirmed) resendInvitation(invitation.id);
 };
 
 const handleCancel = async (invitation: CompanyInvitation) => {
   const confirmed = await confirmDialog({
-    title: 'Batalkan Undangan',
-    message: `Batalkan undangan untuk ${invitation.email}? Tautan aktivasi yang sudah dikirim tidak dapat dipakai lagi.`
+    title: t('schoolPeople.companyInvitations.cancelConfirm.title'),
+    message: t('schoolPeople.companyInvitations.cancelConfirm.message', { email: invitation.email })
   });
   if (confirmed) cancelInvitation(invitation.id);
 };
 
-const statusLabel = (status: CompanyInvitationStatus) =>
-  COMPANY_INVITATION_STATUS_OPTIONS.find(o => o.value === status)?.label ?? status;
+const statusLabel = (status: CompanyInvitationStatus) => {
+  const key = `schoolPeople.companyInvitations.status.${status}`;
+  return te(key) ? t(key) : status;
+};
 
 const statusVariant = (status: CompanyInvitationStatus): BadgeVariants['variant'] => {
   switch (status) {
@@ -126,10 +130,10 @@ const statusVariant = (status: CompanyInvitationStatus): BadgeVariants['variant'
 const canResendRow = (invitation: CompanyInvitation) =>
   invitation.status !== 'Accepted' && invitation.status !== 'Cancelled';
 
-const columns: ColumnDef<CompanyInvitation>[] = [
+const columns = computed<ColumnDef<CompanyInvitation>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolPeople.shared.no')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -137,7 +141,7 @@ const columns: ColumnDef<CompanyInvitation>[] = [
   },
   {
     id: 'company',
-    header: 'Perusahaan',
+    header: t('schoolPeople.companyInvitations.columns.company'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.company_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.email)
@@ -145,69 +149,69 @@ const columns: ColumnDef<CompanyInvitation>[] = [
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: t('schoolPeople.shared.status'),
     cell: ({ row }) => h('div', { class: 'flex flex-col gap-1 items-start' }, [
       h(Badge, { variant: statusVariant(row.original.status) }, () => statusLabel(row.original.status)),
       row.original.is_expired && row.original.status !== 'Accepted'
-        ? h('span', { class: 'text-xs text-amber-600' }, 'Tautan kedaluwarsa')
+        ? h('span', { class: 'text-xs text-amber-600' }, t('schoolPeople.companyInvitations.linkExpired'))
         : null
     ])
   },
   {
     accessorKey: 'sent_at',
-    header: 'Dikirim',
+    header: t('schoolPeople.companyInvitations.columns.sentAt'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, formatDate(row.original.sent_at))
   },
   {
     accessorKey: 'expires_at',
-    header: 'Berlaku Hingga',
+    header: t('schoolPeople.companyInvitations.columns.expiresAt'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, formatDate(row.original.expires_at))
   },
   {
     accessorKey: 'accepted_at',
-    header: 'Diterima',
+    header: t('schoolPeople.companyInvitations.columns.acceptedAt'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, formatDate(row.original.accepted_at))
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolPeople.shared.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
         canResend.value && canResendRow(row.original) && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Kirim Ulang',
+          title: t('schoolPeople.companyInvitations.actions.resend'),
           disabled: isResending.value,
           onClick: () => handleResend(row.original)
         }, () => h(RefreshCw, { class: 'w-4 h-4 text-teal-600' })),
         canResend.value && canResendRow(row.original) && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Batalkan Undangan',
+          title: t('schoolPeople.companyInvitations.actions.cancel'),
           disabled: isCancelling.value,
           onClick: () => handleCancel(row.original)
         }, () => h(Ban, { class: 'w-4 h-4 text-red-500' }))
       ]);
     }
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Undangan Perusahaan"
-      subtitle="Pantau undangan aktivasi akun untuk perusahaan mitra, kirim ulang, atau kirim semua undangan yang tertunda."
+      :title="t('schoolPeople.companyInvitations.title')"
+      :subtitle="t('schoolPeople.companyInvitations.subtitle')"
       :icon="MailPlus"
     >
       <template #action>
         <Button variant="outline" @click="router.push({ name: 'school.companies' })">
           <ArrowLeft class="w-4 h-4" />
-          Perusahaan Kemitraan
+          {{ t('schoolPeople.companyInvitations.backToCompanies') }}
         </Button>
         <Button v-if="canDispatch" variant="navy" :disabled="isDispatching" @click="handleDispatchAll">
           <Send class="w-4 h-4" />
-          Kirim Semua Undangan
+          {{ t('schoolPeople.companyInvitations.dispatchAll') }}
         </Button>
       </template>
     </PageHeader>
@@ -215,17 +219,17 @@ const columns: ColumnDef<CompanyInvitation>[] = [
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="flex flex-col sm:flex-row gap-4">
         <div class="flex-1">
-          <Input v-model="filters.search" placeholder="Cari email atau nama perusahaan..." class="w-full" />
+          <Input v-model="filters.search" :placeholder="t('schoolPeople.companyInvitations.searchPlaceholder')" class="w-full" />
         </div>
         <div class="w-full sm:w-56">
           <Select v-model="filters.status">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Status" />
+              <SelectValue :placeholder="t('schoolPeople.companyInvitations.allStatuses')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Status</SelectItem>
+              <SelectItem value="all">{{ t('schoolPeople.companyInvitations.allStatuses') }}</SelectItem>
               <SelectItem v-for="st in COMPANY_INVITATION_STATUS_OPTIONS" :key="st.value" :value="st.value">
-                {{ st.label }}
+                {{ statusLabel(st.value) }}
               </SelectItem>
             </SelectContent>
           </Select>

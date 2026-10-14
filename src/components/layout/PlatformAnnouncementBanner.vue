@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useIntervalFn } from '@vueuse/core';
+import { formatDateTime } from '@/lib/date';
 import { Info, Megaphone, TriangleAlert, Wrench, X, ExternalLink, RefreshCw, LogOut, Siren } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/auth';
 import { useActivePlatformAnnouncementQuery } from '@/hooks/Platform/Announcements/platformAnnouncement.queries';
@@ -12,6 +14,7 @@ import type { PlatformAnnouncementSeverity, PlatformAnnouncementType } from '@/t
 
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 
 const { data, refetch, isFetching } = useActivePlatformAnnouncementQuery();
@@ -32,11 +35,7 @@ const isBlockingForUser = computed(() => !!announcement.value?.is_blocking && !c
 
 const showBanner = computed(() => !!announcement.value && !isBlockingForUser.value && !announcement.value.is_read);
 
-const TYPE_LABELS: Record<PlatformAnnouncementType, string> = {
-  maintenance: 'Pemeliharaan',
-  incident: 'Gangguan',
-  announcement: 'Pengumuman',
-};
+const typeLabel = (type: PlatformAnnouncementType) => t(`layout.announcementBanner.types.${type}`);
 
 const TYPE_ICONS: Record<PlatformAnnouncementType, Component> = {
   maintenance: Wrench,
@@ -60,14 +59,9 @@ const theme = computed(() => SEVERITY_THEMES[announcement.value?.severity ?? 'in
 const typeIcon = computed(() => (announcement.value ? TYPE_ICONS[announcement.value.type] : Megaphone));
 const severityIcon = computed(() => SEVERITY_ICONS[announcement.value?.severity ?? 'info']);
 
-const formatDateTime = (value: string | null | undefined) =>
-  value
-    ? new Date(value).toLocaleString('id-ID', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-    : '';
-
 const periodText = computed(() => {
   const ends = formatDateTime(announcement.value?.ends_at);
-  return ends ? `Berlaku hingga ${ends}` : '';
+  return ends ? t('layout.announcementBanner.validUntil', { date: ends }) : '';
 });
 
 const handleDismiss = () => {
@@ -88,7 +82,7 @@ const handleDismiss = () => {
         <component :is="typeIcon" class="h-8 w-8" :class="theme.icon" />
       </div>
       <div class="space-y-2">
-        <Badge variant="outline">{{ TYPE_LABELS[announcement.type] }}</Badge>
+        <Badge variant="outline">{{ typeLabel(announcement.type) }}</Badge>
         <h2 id="platform-announcement-title" class="text-2xl font-bold text-navy-internity">{{ announcement.title }}</h2>
         <p class="text-sm text-slate-600 whitespace-pre-line">{{ announcement.message }}</p>
         <p v-if="periodText" class="text-xs text-slate-400">{{ periodText }}</p>
@@ -98,16 +92,16 @@ const handleDismiss = () => {
         <Button v-if="announcement.action_url" as-child variant="navy">
           <a :href="announcement.action_url" target="_blank" rel="noopener noreferrer">
             <ExternalLink class="w-4 h-4" />
-            {{ announcement.action_label || 'Selengkapnya' }}
+            {{ announcement.action_label || t('layout.announcementBanner.readMore') }}
           </a>
         </Button>
         <Button variant="outline" :disabled="isFetching" @click="refetch()">
           <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': isFetching }" />
-          Periksa Lagi
+          {{ t('layout.announcementBanner.checkAgain') }}
         </Button>
         <Button variant="outline" :disabled="isLoggingOut" @click="logout()">
           <LogOut class="w-4 h-4" />
-          Keluar
+          {{ t('layout.announcementBanner.logout') }}
         </Button>
       </div>
     </div>
@@ -125,8 +119,8 @@ const handleDismiss = () => {
       <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-center gap-2">
           <p class="text-sm font-bold">{{ announcement.title }}</p>
-          <Badge variant="outline">{{ TYPE_LABELS[announcement.type] }}</Badge>
-          <Badge v-if="announcement.is_blocking" variant="destructive">Pemblokir</Badge>
+          <Badge variant="outline">{{ typeLabel(announcement.type) }}</Badge>
+          <Badge v-if="announcement.is_blocking" variant="destructive">{{ t('layout.announcementBanner.blocking') }}</Badge>
         </div>
         <p class="mt-0.5 text-sm whitespace-pre-line">{{ announcement.message }}</p>
         <p v-if="periodText" class="mt-1 text-xs opacity-80">{{ periodText }}</p>
@@ -135,10 +129,10 @@ const handleDismiss = () => {
       <div class="flex shrink-0 items-center gap-2">
         <Button v-if="announcement.action_url" as-child size="sm" variant="outline">
           <a :href="announcement.action_url" target="_blank" rel="noopener noreferrer">
-            {{ announcement.action_label || 'Selengkapnya' }}
+            {{ announcement.action_label || t('layout.announcementBanner.readMore') }}
           </a>
         </Button>
-        <Button size="icon" variant="ghost" title="Tutup pengumuman" :disabled="isMarking" @click="handleDismiss">
+        <Button size="icon" variant="ghost" :title="t('layout.announcementBanner.close')" :disabled="isMarking" @click="handleDismiss">
           <X class="w-4 h-4" />
         </Button>
       </div>

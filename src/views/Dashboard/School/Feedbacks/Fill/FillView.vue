@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -17,14 +18,17 @@ import { useSubmitFeedbackResponseMutation } from '@/hooks/School/Feedbacks/feed
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useAuthStore } from '@/stores/auth';
 import { PenLine, Loader2, Save, X, CheckCircle2 } from 'lucide-vue-next';
-import { FEEDBACK_QUESTION_TYPE_LABELS, FEEDBACK_SCALE_LABELS } from '@/types/School/Feedbacks/feedback';
 import type { FeedbackQuestion } from '@/types/School/Feedbacks/feedback';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 
+const { t, te } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
 const feedbackId = computed(() => Number(route.params.id));
+
+const questionTypeLabel = (type: string) => (te(`schoolFeedback.feedbacks.questionType.${type}`) ? t(`schoolFeedback.feedbacks.questionType.${type}`) : type);
+const scaleLabel = (value: string | undefined) => (value !== undefined && te(`schoolFeedback.feedbacks.scale.${value}`) ? t(`schoolFeedback.feedbacks.scale.${value}`) : value);
 
 const placementFilters = ref<PlacementFilters>({ status: 'Active', per_page: 100 });
 const { data: placementsData, isLoading: isLoadingPlacements } = usePlacementsQuery(placementFilters);
@@ -58,15 +62,15 @@ const schema = computed(() => {
   const shape: Record<string, z.ZodTypeAny> = {};
   for (const q of questions.value) {
     shape[answerKey(q.id)] = q.is_required
-      ? z.string({ required_error: 'Pertanyaan ini wajib diisi' }).trim().min(1, 'Pertanyaan ini wajib diisi')
+      ? z.string({ required_error: t('schoolFeedback.feedbacks.fill.validation.answerRequired') }).trim().min(1, t('schoolFeedback.feedbacks.fill.validation.answerRequired'))
       : z.string().optional();
   }
   return toTypedSchema(
     z.object({
-      internship_placement_id: z.number({ required_error: 'Siswa/Penempatan wajib dipilih', invalid_type_error: 'Siswa/Penempatan wajib dipilih' }).int().min(1, 'Siswa/Penempatan wajib dipilih'),
+      internship_placement_id: z.number({ required_error: t('schoolFeedback.common.placementRequired'), invalid_type_error: t('schoolFeedback.common.placementRequired') }).int().min(1, t('schoolFeedback.common.placementRequired')),
       answers: z.object(shape).refine(
         (a) => Object.values(a).some((v) => typeof v === 'string' && v.trim() !== ''),
-        { message: 'Isi minimal satu jawaban' },
+        { message: t('schoolFeedback.feedbacks.fill.validation.atLeastOne') },
       ),
     }),
   );
@@ -104,8 +108,8 @@ const setAnswer = (questionId: number, val: unknown) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      :title="feedback?.title || 'Isi Survei'"
-      subtitle="Pilih siswa PKL binaan Anda lalu isi pertanyaan evaluasi berikut."
+      :title="feedback?.title || t('schoolFeedback.feedbacks.fill.form.defaultTitle')"
+      :subtitle="t('schoolFeedback.feedbacks.fill.form.subtitle')"
       backUrl="/dashboard/school/feedbacks/fill"
       :icon="PenLine"
     />
@@ -118,13 +122,13 @@ const setAnswer = (questionId: number, val: unknown) => {
       <div class="bg-white rounded-md border shadow-sm p-6 space-y-4">
         <FormField v-slot="{ componentField }" name="internship_placement_id">
           <FormItem>
-            <FormLabel>Siswa / Penempatan PKL</FormLabel>
+            <FormLabel>{{ t('schoolFeedback.common.placementLabel') }}</FormLabel>
             <Select
               :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
               @update:model-value="handlePlacementChange"
             >
               <FormControl>
-                <SelectTrigger class="w-full"><SelectValue placeholder="Pilih Siswa (Penempatan)" /></SelectTrigger>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.feedbacks.fill.form.studentPlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
                 <SelectItem v-for="pl in placementOptions" :key="pl.id" :value="String(pl.id)">
@@ -135,18 +139,18 @@ const setAnswer = (questionId: number, val: unknown) => {
             <FormMessage />
           </FormItem>
         </FormField>
-        <p v-if="isLoadingPlacements" class="text-xs text-slate-500">Memuat daftar siswa...</p>
-        <p v-else-if="placementOptions.length === 0" class="text-xs text-slate-500">Tidak ada siswa PKL aktif yang Anda bimbing.</p>
+        <p v-if="isLoadingPlacements" class="text-xs text-slate-500">{{ t('schoolFeedback.feedbacks.fill.form.loadingStudents') }}</p>
+        <p v-else-if="placementOptions.length === 0" class="text-xs text-slate-500">{{ t('schoolFeedback.feedbacks.fill.form.noStudents') }}</p>
       </div>
 
       <div v-if="!selectedPlacementId" class="bg-white rounded-md border shadow-sm p-6 text-sm text-slate-500">
-        Pilih siswa terlebih dahulu untuk menampilkan pertanyaan survei.
+        {{ t('schoolFeedback.feedbacks.fill.form.selectFirst') }}
       </div>
 
       <template v-else>
       <div v-if="isSubmitted" class="flex items-center gap-3 rounded-md border border-teal-internity bg-white p-4 text-sm text-navy-internity">
         <CheckCircle2 class="w-5 h-5 text-teal-internity" />
-        <span>Anda sudah mengisi survei ini untuk siswa yang dipilih. Jawaban ditampilkan hanya-baca.</span>
+        <span>{{ t('schoolFeedback.feedbacks.fill.form.submittedNotice') }}</span>
       </div>
 
       <div v-for="(q, idx) in questions" :key="q.id" class="bg-white rounded-md border shadow-sm p-5 space-y-3">
@@ -155,14 +159,14 @@ const setAnswer = (questionId: number, val: unknown) => {
             {{ idx + 1 }}. {{ q.question }}
             <span v-if="q.is_required" class="text-red-600">*</span>
           </p>
-          <Badge variant="outline">{{ FEEDBACK_QUESTION_TYPE_LABELS[q.question_type] ?? q.question_type }}</Badge>
+          <Badge variant="outline">{{ questionTypeLabel(q.question_type) }}</Badge>
         </div>
 
         <p
           v-if="isSubmitted"
           class="text-sm text-slate-700 rounded-md bg-slate-50 border border-slate-200 px-3 py-2 whitespace-pre-line"
         >
-          {{ q.question_type === 'Scale' ? (FEEDBACK_SCALE_LABELS[submittedAnswers[q.id]] ?? submittedAnswers[q.id]) : submittedAnswers[q.id] }}
+          {{ q.question_type === 'Scale' ? scaleLabel(submittedAnswers[q.id]) : submittedAnswers[q.id] }}
         </p>
 
         <FormField v-else v-slot="{ componentField }" :name="`answers.${answerKey(q.id)}`">
@@ -184,7 +188,7 @@ const setAnswer = (questionId: number, val: unknown) => {
 
             <template v-else>
               <FormControl>
-                <Textarea v-bind="componentField" rows="4" placeholder="Tuliskan masukan dan evaluasi Anda..." />
+                <Textarea v-bind="componentField" rows="4" :placeholder="t('schoolFeedback.feedbacks.fill.form.answerPlaceholder')" />
               </FormControl>
             </template>
             <FormMessage />
@@ -197,12 +201,12 @@ const setAnswer = (questionId: number, val: unknown) => {
       <div class="pt-2 flex justify-end gap-3">
         <Button type="button" variant="outline" @click="router.push({ name: 'school.feedbacks.fill' })">
           <X class="w-4 h-4 " />
-          {{ isSubmitted ? 'Kembali' : 'Batal' }}
+          {{ isSubmitted ? t('schoolFeedback.common.back') : t('schoolFeedback.common.cancel') }}
         </Button>
         <Button v-if="!isSubmitted" type="submit" variant="navy" :disabled="isPending || !selectedPlacementId">
           <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
           <Save v-else class="w-4 h-4 " />
-          Kirim Survei
+          {{ t('schoolFeedback.feedbacks.fill.form.submit') }}
         </Button>
       </div>
     </form>

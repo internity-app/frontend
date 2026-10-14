@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import DocumentationForm from './_components/DocumentationForm.vue';
 import { useStudentDocumentationDetailQuery } from '@/hooks/Student/Documentations/documentation.queries';
@@ -8,6 +9,7 @@ import { useUpdateStudentDocumentationMutation } from '@/hooks/Student/Documenta
 import { ImagePlus, Loader2 } from 'lucide-vue-next';
 import type { UpdateDocumentationPayload } from '@/types/Student/Documentations/documentation';
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const documentationId = computed(() => Number(route.params.id));
@@ -27,8 +29,8 @@ const handleUpdate = (payload: UpdateDocumentationPayload) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Edit Dokumentasi PKL"
-      subtitle="Perbarui informasi atau ganti berkas dokumentasi."
+      :title="t('studentJournal.documentations.edit.title')"
+      :subtitle="t('studentJournal.documentations.edit.subtitle')"
       backUrl="/dashboard/student/documentations"
       :icon="ImagePlus"
     />

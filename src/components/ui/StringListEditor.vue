@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Plus, Trash2 } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,10 +12,12 @@ const props = withDefaults(defineProps<{
   maxLength?: number;
   minRows?: number;
 }>(), {
-  placeholder: 'Tulis butir...',
-  addLabel: 'Tambah Butir',
+  placeholder: undefined,
+  addLabel: undefined,
   minRows: 1,
 });
+
+const { t } = useI18n();
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string[]): void;
@@ -47,7 +50,7 @@ const removeAt = (index: number) => {
       </span>
       <Input
         :model-value="row"
-        :placeholder="placeholder"
+        :placeholder="placeholder || t('ui.stringList.placeholder')"
         :maxlength="maxLength"
         class="w-full"
         @update:model-value="(val) => updateAt(index, val)"
@@ -56,7 +59,7 @@ const removeAt = (index: number) => {
         type="button"
         variant="outline"
         size="icon"
-        title="Hapus butir"
+        :title="t('ui.stringList.remove')"
         :disabled="rows.length <= minRows"
         @click="removeAt(index)"
       >
@@ -65,7 +68,7 @@ const removeAt = (index: number) => {
     </div>
 
     <Button type="button" variant="outline" size="sm" @click="addRow">
-      <Plus class="w-4 h-4" /> {{ addLabel }}
+      <Plus class="w-4 h-4" /> {{ addLabel || t('ui.stringList.add') }}
     </Button>
   </div>
 </template>

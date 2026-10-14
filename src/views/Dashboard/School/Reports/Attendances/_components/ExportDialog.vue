@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { watch } from 'vue';
+import { computed, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -26,9 +27,11 @@ const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
 }>();
 
-const schema = toTypedSchema(z.object({
-  format: z.enum(['excel', 'pdf'], { required_error: 'Format wajib dipilih' })
-}));
+const { t } = useI18n();
+
+const schema = computed(() => toTypedSchema(z.object({
+  format: z.enum(['excel', 'pdf'], { required_error: t('schoolReports.reports.attendances.export.formatRequired') })
+})));
 
 const { handleSubmit, setFieldValue, resetForm } = useForm({
   validationSchema: schema,
@@ -52,23 +55,23 @@ const onSubmit = handleSubmit((values) => {
   <Dialog :open="open" @update:open="emit('update:open', $event)">
     <DialogContent class="sm:max-w-md">
       <DialogHeader>
-        <DialogTitle>Ekspor Rekap Absensi</DialogTitle>
+        <DialogTitle>{{ t('schoolReports.reports.attendances.export.title') }}</DialogTitle>
         <DialogDescription>
-          Ekspor memakai filter yang sedang aktif. Berkas diproses di latar belakang dan dapat diunduh setelah selesai.
+          {{ t('schoolReports.reports.attendances.export.description') }}
         </DialogDescription>
       </DialogHeader>
 
       <form id="export-attendance-report-form" class="space-y-4" @submit.prevent="onSubmit">
         <FormField v-slot="{ componentField }" name="format">
           <FormItem>
-            <FormLabel>Format Berkas</FormLabel>
+            <FormLabel>{{ t('schoolReports.reports.attendances.export.fileFormat') }}</FormLabel>
             <Select
               :model-value="componentField.modelValue"
               @update:model-value="(val) => setFieldValue('format', val === 'pdf' ? 'pdf' : 'excel')"
             >
               <FormControl>
                 <SelectTrigger class="w-full">
-                  <SelectValue placeholder="Pilih format" />
+                  <SelectValue :placeholder="t('schoolReports.shared.chooseFormat')" />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
@@ -83,11 +86,11 @@ const onSubmit = handleSubmit((values) => {
       </form>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">Batal</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('schoolReports.shared.cancel') }}</Button>
         <Button type="submit" form="export-attendance-report-form" variant="navy" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Download v-else class="w-4 h-4" />
-          Ekspor
+          {{ t('schoolReports.shared.export') }}
         </Button>
       </DialogFooter>
     </DialogContent>

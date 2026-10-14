@@ -1,0 +1,364 @@
+{
+  "common": {
+    "number": "No",
+    "actions": "Actions",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "back": "Back",
+    "backToList": "Back to List",
+    "active": "Active",
+    "inactive": "Inactive",
+    "placementLabel": "Student / Internship Placement",
+    "placementPlaceholder": "Select Student (Placement)",
+    "placementRequired": "Student/placement is required"
+  },
+  "feedbacks": {
+    "targetRole": {
+      "Student": "Student",
+      "Parent": "Parent / Guardian",
+      "SchoolSupervisor": "School Supervisor",
+      "CompanySupervisor": "Company Supervisor"
+    },
+    "questionType": {
+      "Essay": "Essay",
+      "Options": "Multiple Choice",
+      "Scale": "Scale 1-5"
+    },
+    "scale": {
+      "1": "1 - Very Poor",
+      "2": "2 - Poor",
+      "3": "3 - Fair",
+      "4": "4 - Good",
+      "5": "5 - Very Good"
+    },
+    "index": {
+      "title": "Surveys & Feedback",
+      "subtitle": "Manage internship evaluation surveys and monitor incoming responses.",
+      "fill": "Fill Survey",
+      "create": "Create Survey",
+      "searchPlaceholder": "Search survey title...",
+      "targetPlaceholder": "Target Respondent",
+      "allTargets": "All Targets",
+      "statusPlaceholder": "Status",
+      "allStatuses": "All Statuses",
+      "columns": {
+        "title": "Survey Title",
+        "target": "Target Respondent",
+        "questions": "Questions",
+        "status": "Status",
+        "created": "Created"
+      },
+      "questionsCount": "{count} questions",
+      "detailResponse": "Details & Responses",
+      "deleteTitle": "Delete Survey",
+      "deleteMessage": "Delete survey \"{title}\"? Surveys that already have responses cannot be deleted."
+    },
+    "create": {
+      "title": "Create Survey",
+      "subtitle": "Build an evaluation survey and its questions for respondents.",
+      "submit": "Save Survey"
+    },
+    "edit": {
+      "title": "Edit Survey",
+      "subtitle": "Update the survey information and questions. Questions cannot be changed once the survey has responses.",
+      "submit": "Save Changes",
+      "loadError": "The survey failed to load or was not found."
+    },
+    "form": {
+      "info": "Survey Information",
+      "titleLabel": "Survey Title",
+      "titlePlaceholder": "Example: First Semester Internship Evaluation",
+      "targetLabel": "Target Respondent",
+      "targetPlaceholder": "Select target respondent",
+      "statusLabel": "Status",
+      "statusPlaceholder": "Select status",
+      "statusHint": "Only active surveys can be filled in by respondents.",
+      "questionsTitle": "Question List",
+      "addQuestion": "Add Question",
+      "questionNumber": "Question {number}",
+      "removeQuestion": "Delete question",
+      "questionText": "Question Text",
+      "questionPlaceholder": "Write the question...",
+      "answerType": "Answer Type",
+      "requiredLabel": "Requirement",
+      "requiredPlaceholder": "Select requirement",
+      "requiredOption": "Required",
+      "optionalOption": "Optional",
+      "answerOptions": "Answer Options",
+      "optionsHint": "At least 2 options. Respondents choose one.",
+      "scaleHint": "Respondents answer on a scale from 1 (Very Poor) to 5 (Very Good).",
+      "essayHint": "Respondents write their answer as free text."
+    },
+    "validation": {
+      "questionRequired": "Question text is required",
+      "typeRequired": "Type is required",
+      "typeInvalid": "Invalid type",
+      "optionsMin": "Provide at least 2 answer options",
+      "optionsUnique": "Answer options must be unique",
+      "titleRequired": "Title is required",
+      "titleMax": "Title must be at most 200 characters",
+      "targetRequired": "Target respondent is required",
+      "targetInvalid": "Invalid target respondent",
+      "questionsMin": "Add at least 1 question"
+    },
+    "detail": {
+      "title": "Survey Details",
+      "subtitle": "Answer summary and list of survey responses.",
+      "exportExcel": "Export Excel",
+      "exportPdf": "Export PDF",
+      "loadError": "Survey details failed to load. Reload the page to try again.",
+      "targetLabel": "Target Respondent",
+      "questionCount": "Number of Questions",
+      "totalResponses": "Total Responses",
+      "reportTitle": "Answer Summary",
+      "reportError": "The answer summary failed to load. Reload the page to try again.",
+      "noQuestions": "This survey has no questions yet.",
+      "answersCount": "{count} answers",
+      "average": "Average:",
+      "responsesTitle": "Response List",
+      "searchPlaceholder": "Search respondent or student name...",
+      "majorPlaceholder": "Major",
+      "allMajors": "All Majors",
+      "classPlaceholder": "Class",
+      "allClasses": "All Classes",
+      "columns": {
+        "responder": "Respondent",
+        "student": "Related Student",
+        "submitted": "Submitted"
+      },
+      "responseDetail": "Response Details"
+    },
+    "response": {
+      "title": "Survey Response Details",
+      "subtitle": "Complete answers from a single respondent.",
+      "notFound": "The response was not found or does not belong to this survey.",
+      "responder": "Respondent",
+      "submitted": "Submitted",
+      "student": "Related Student",
+      "class": "Class",
+      "answersTitle": "Answers",
+      "noAnswers": "No answers."
+    },
+    "fill": {
+      "index": {
+        "title": "Fill Survey",
+        "subtitle": "Active surveys you need to fill in as a School Supervisor.",
+        "fill": "Fill Survey"
+      },
+      "form": {
+        "defaultTitle": "Fill Survey",
+        "subtitle": "Select the internship student you supervise, then answer the evaluation questions below.",
+        "studentPlaceholder": "Select Student (Placement)",
+        "loadingStudents": "Loading student list...",
+        "noStudents": "You have no active internship students under your supervision.",
+        "selectFirst": "Select a student first to display the survey questions.",
+        "submittedNotice": "You have already filled in this survey for the selected student. Answers are shown as read-only.",
+        "answerPlaceholder": "Write your feedback and evaluation...",
+        "submit": "Submit Survey"
+      },
+      "validation": {
+        "answerRequired": "This question is required",
+        "atLeastOne": "Provide at least one answer"
+      }
+    }
+  },
+  "followUps": {
+    "category": {
+      "Recommendation": "Recommendation",
+      "Coaching": "Coaching",
+      "Note": "Note",
+      "Evaluation": "Evaluation"
+    },
+    "status": {
+      "Completed": "Completed",
+      "Pending": "Pending"
+    },
+    "index": {
+      "title": "Follow-ups & Monitoring",
+      "subtitle": "Manage reports, issues, or monitoring of internship students.",
+      "create": "Add Note",
+      "searchPlaceholder": "Search student or company name...",
+      "categoryPlaceholder": "Category",
+      "allCategories": "All Categories",
+      "statusPlaceholder": "Status",
+      "allStatuses": "All Statuses",
+      "columns": {
+        "placement": "Student / Placement",
+        "category": "Category",
+        "content": "Content / Notes",
+        "status": "Status"
+      },
+      "deleteTitle": "Delete Follow-up",
+      "deleteMessage": "Are you sure you want to delete this follow-up/monitoring record?"
+    },
+    "create": {
+      "title": "Add Follow-up Note",
+      "subtitle": "Document student issues or monitoring reports.",
+      "submit": "Save Note"
+    },
+    "edit": {
+      "title": "Edit Follow-up Note",
+      "subtitle": "Update the documentation of issues or monitoring results.",
+      "submit": "Save Changes",
+      "loadError": "The follow-up note failed to load or was not found."
+    },
+    "form": {
+      "category": "Issue Category",
+      "categoryPlaceholder": "Select Category",
+      "status": "Follow-up Status (Optional)",
+      "statusPlaceholder": "Select Status",
+      "content": "Report / Notes",
+      "contentPlaceholder": "Describe the issue or monitoring results in full detail..."
+    },
+    "validation": {
+      "categoryRequired": "Category is required",
+      "categoryInvalid": "Invalid category",
+      "contentRequired": "Note content is required",
+      "statusInvalid": "Invalid status"
+    }
+  },
+  "announcements": {
+    "type": {
+      "announcement": "Announcement",
+      "vacancy": "Vacancy"
+    },
+    "status": {
+      "published": "Published",
+      "scheduled": "Scheduled",
+      "expired": "Expired"
+    },
+    "target": {
+      "all": "Everyone",
+      "specificMajors": "Specific Majors"
+    },
+    "index": {
+      "title": "Announcement Management",
+      "subtitle": "Manage school announcements and internship vacancies.",
+      "create": "Create New",
+      "searchPlaceholder": "Search announcement title...",
+      "allTypes": "All Types",
+      "allStatuses": "All Statuses",
+      "columns": {
+        "title": "Title",
+        "type": "Type",
+        "target": "Target",
+        "status": "Status",
+        "created": "Created On"
+      },
+      "deleteMessage": "Are you sure you want to delete this announcement?"
+    },
+    "board": {
+      "title": "Announcement Board",
+      "subtitle": "Latest information about announcements and internship vacancies.",
+      "empty": "There are no announcements at the moment.",
+      "attachment": "Attachment",
+      "previous": "Previous",
+      "next": "Next",
+      "detailTitle": "Announcement Details",
+      "detailDescription": "Shows the details of the selected announcement.",
+      "publishedBy": "Published by: {name}",
+      "targetMajors": "Target Majors:",
+      "downloadAttachment": "Download Attachment"
+    },
+    "create": {
+      "title": "Create Announcement",
+      "subtitle": "Add a new announcement or vacancy.",
+      "submit": "Save Announcement"
+    },
+    "edit": {
+      "title": "Edit Announcement",
+      "subtitle": "Edit an existing announcement or vacancy.",
+      "submit": "Save Changes",
+      "newAttachment": "New File Attachment (Optional)",
+      "currentFile": "Current file: {name} (Choose to replace)"
+    },
+    "form": {
+      "titleLabel": "Announcement Title",
+      "titlePlaceholder": "Enter a title...",
+      "contentLabel": "Announcement Content",
+      "contentPlaceholder": "Type the announcement content in detail...",
+      "typeLabel": "Type",
+      "typePlaceholder": "Select Type",
+      "typeVacancy": "Internship Vacancy",
+      "targetLabel": "Target Audience",
+      "targetPlaceholder": "Select Target",
+      "targetAllSchool": "Entire School Community",
+      "selectMajors": "Select Majors",
+      "loadingMajors": "Loading majors...",
+      "publishedAt": "Publish Date (Optional)",
+      "expiresAt": "Expiry Date (Optional)",
+      "attachment": "File Attachment (Optional)",
+      "pickFile": "Choose File",
+      "noFile": "No file selected.",
+      "fileHint": "Formats: jpg, jpeg, png, pdf, doc, docx. Maximum 10 MB."
+    },
+    "validation": {
+      "titleRequired": "Title is required",
+      "titleMax": "Title must be at most 200 characters",
+      "contentRequired": "Announcement content is required",
+      "typeRequired": "Type is required",
+      "typeInvalid": "Invalid type",
+      "targetRequired": "Target audience is required",
+      "targetInvalid": "Invalid target audience",
+      "fileTooLarge": "File size must be at most 10 MB",
+      "fileFormat": "File format must be jpg, jpeg, png, pdf, doc, or docx",
+      "majorsMin": "Select at least one major",
+      "expiresBeforePublished": "Expiry date cannot be before the publish date"
+    }
+  },
+  "assessmentTemplates": {
+    "index": {
+      "title": "Assessment Templates",
+      "subtitle": "Manage the standard internship assessment components and weights per major.",
+      "create": "Add Template",
+      "searchPlaceholder": "Search template name...",
+      "allMajors": "All Majors",
+      "columns": {
+        "name": "Template Name",
+        "major": "Major",
+        "itemsCount": "Number of Components"
+      },
+      "itemsCount": "{count} Components",
+      "deleteTitle": "Delete Template",
+      "deleteMessage": "Are you sure you want to delete this assessment template? Note: this action may affect active assignments that use this template."
+    },
+    "create": {
+      "title": "Add Assessment Template",
+      "subtitle": "Set the list of components and weights for the final internship assessment.",
+      "submit": "Save Data"
+    },
+    "edit": {
+      "title": "Edit Assessment Template",
+      "subtitle": "Update the list of components and weights for the final internship assessment.",
+      "submit": "Save Changes",
+      "itemsHint": "Define the elements and their weights (in %). Each component is scored on a 0-100 scale. Components cannot be changed once the template has been used in an assessment."
+    },
+    "form": {
+      "name": "Template Name",
+      "namePlaceholder": "Example: General Network Engineering Template...",
+      "major": "Major",
+      "majorOptional": "Major (Optional)",
+      "majorPlaceholder": "Select Linked Major",
+      "itemsTitle": "Assessment Components",
+      "itemsHint": "Define the elements and their weights (in %). Each component is scored on a 0-100 scale.",
+      "addItem": "Add Component",
+      "totalWeight": "Total Weight",
+      "componentName": "Component Name",
+      "componentPlaceholder": "Example: Discipline, Technical Skill...",
+      "weight": "Weight (%)"
+    },
+    "validation": {
+      "majorRequired": "Major is required",
+      "majorInvalid": "Invalid major",
+      "nameRequired": "Template name is required",
+      "max100": "Maximum 100 characters",
+      "componentRequired": "Component name is required",
+      "weightRequired": "Weight is required",
+      "weightInt": "Weight must be a whole number",
+      "weightMin": "Minimum weight is 0",
+      "weightMax": "Maximum weight is 100",
+      "totalExact": "Total weight must be exactly 100% (currently {total}%)"
+    }
+  }
+}

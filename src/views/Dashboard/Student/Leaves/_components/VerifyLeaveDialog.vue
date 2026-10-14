@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { watch } from 'vue';
+import { computed, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -9,9 +10,10 @@ import { FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useVerifyStudentLeaveMutation } from '@/hooks/Student/Leaves/leave.mutations';
 import { Loader2, CheckCheck } from 'lucide-vue-next';
-import { LEAVE_TYPE_LABELS } from '@/types/Student/Leaves/leave';
-import type { Leave, LeaveApprovalStatus } from '@/types/Student/Leaves/leave';
+import type { Leave, LeaveApprovalStatus, LeaveType } from '@/types/Student/Leaves/leave';
 import { formatLeavePeriod } from './leaveHelpers';
+
+const { t, te } = useI18n();
 
 const props = defineProps<{
   open: boolean;
@@ -22,14 +24,22 @@ const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
 }>();
 
-const DECISIONS: Array<{ value: LeaveApprovalStatus; label: string; description: string }> = [
-  { value: 'Approved', label: 'Setujui', description: 'Izin disetujui. Jika kedua pembimbing sudah menyetujui, jadwal siswa diperbarui otomatis.' },
-  { value: 'Rejected', label: 'Tolak', description: 'Pengajuan izin ditolak.' },
-];
+const decisions = computed<Array<{ value: LeaveApprovalStatus; label: string; description: string }>>(() => [
+  { value: 'Approved', label: t('studentServices.leaves.verify.approve'), description: t('studentServices.leaves.verify.approveDescription') },
+  { value: 'Rejected', label: t('studentServices.leaves.verify.reject'), description: t('studentServices.leaves.verify.rejectDescription') },
+]);
 
-const formSchema = toTypedSchema(z.object({
-  status: z.enum(['Approved', 'Rejected'], { required_error: 'Pilih keputusan terlebih dahulu', invalid_type_error: 'Pilih keputusan terlebih dahulu' }),
-}));
+const typeLabel = (type: LeaveType) => {
+  const key = `studentServices.leaves.type.${type}`;
+  return te(key) ? t(key) : type;
+};
+
+const formSchema = computed(() => toTypedSchema(z.object({
+  status: z.enum(['Approved', 'Rejected'], {
+    required_error: t('studentServices.leaves.verify.decisionRequired'),
+    invalid_type_error: t('studentServices.leaves.verify.decisionRequired'),
+  }),
+})));
 
 const form = useForm({
   validationSchema: formSchema,
@@ -54,10 +64,10 @@ const handleSubmit = form.handleSubmit((values) => {
   <Dialog :open="open" @update:open="emit('update:open', $event)">
     <DialogContent class="sm:max-w-lg">
       <DialogHeader>
-        <DialogTitle>Verifikasi Pengajuan Izin</DialogTitle>
+        <DialogTitle>{{ t('studentServices.leaves.verify.title') }}</DialogTitle>
         <DialogDescription>
-          {{ leave?.internship_placement?.student?.full_name || 'Siswa' }}
-          <template v-if="leave"> &middot; {{ LEAVE_TYPE_LABELS[leave.leave_type] }} &middot; {{ formatLeavePeriod(leave) }}</template>
+          {{ leave?.internship_placement?.student?.full_name || t('studentServices.leaves.verify.studentFallback') }}
+          <template v-if="leave"> &middot; {{ typeLabel(leave.leave_type) }} &middot; {{ formatLeavePeriod(leave) }}</template>
         </DialogDescription>
       </DialogHeader>
 
@@ -70,7 +80,7 @@ const handleSubmit = form.handleSubmit((values) => {
               @update:model-value="(val) => form.setFieldValue('status', String(val) as 'Approved' | 'Rejected')"
             >
               <label
-                v-for="option in DECISIONS"
+                v-for="option in decisions"
                 :key="option.value"
                 class="flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors"
                 :class="form.values.status === option.value ? 'border-teal-internity bg-teal-50' : 'border-slate-200 bg-white hover:bg-slate-50'"
@@ -86,16 +96,16 @@ const handleSubmit = form.handleSubmit((values) => {
           </FormItem>
         </FormField>
         <p class="text-xs text-slate-500">
-          Keputusan Anda dicatat sebagai persetujuan guru pembimbing atau pembimbing perusahaan, sesuai peran akun Anda.
+          {{ t('studentServices.leaves.verify.note') }}
         </p>
       </form>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">Batal</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('common.actions.cancel') }}</Button>
         <Button type="submit" form="verify-leave-form" variant="navy" :disabled="!form.values.status || isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <CheckCheck v-else class="w-4 h-4" />
-          Simpan Keputusan
+          {{ t('studentServices.leaves.verify.submit') }}
         </Button>
       </DialogFooter>
     </DialogContent>

@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,16 +26,17 @@ import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 
 const router = useRouter();
+const { t } = useI18n();
 
-const formSchema = toTypedSchema(z.object({
-  title: z.string().min(1, 'Judul wajib diisi').max(255, 'Judul maksimal 255 karakter'),
+const formSchema = computed(() => toTypedSchema(z.object({
+  title: z.string().min(1, t('feedback.create.validation.titleRequired')).max(255, t('feedback.create.validation.titleMax')),
   category: z.enum(['bug', 'suggestion', 'other']),
-  description: z.string().min(10, 'Deskripsi minimal 10 karakter').max(5000, 'Deskripsi maksimal 5000 karakter'),
+  description: z.string().min(10, t('feedback.create.validation.descriptionMin')).max(5000, t('feedback.create.validation.descriptionMax')),
   screenshot: z.array(z.instanceof(File))
-    .max(1, 'Hanya satu gambar yang dapat dilampirkan')
-    .refine((files) => files.every((file) => APP_FEEDBACK_SCREENSHOT_TYPES.includes(file.type)), 'Format gambar harus JPG, PNG, atau WEBP')
-    .refine((files) => files.every((file) => file.size <= APP_FEEDBACK_SCREENSHOT_MAX_SIZE), 'Ukuran gambar maksimal 5 MB'),
-}));
+    .max(1, t('feedback.create.validation.screenshotMax'))
+    .refine((files) => files.every((file) => APP_FEEDBACK_SCREENSHOT_TYPES.includes(file.type)), t('feedback.create.validation.screenshotType'))
+    .refine((files) => files.every((file) => file.size <= APP_FEEDBACK_SCREENSHOT_MAX_SIZE), t('feedback.create.validation.screenshotSize')),
+})));
 
 const form = useForm({
   validationSchema: formSchema,
@@ -65,8 +68,8 @@ const onSubmit = form.handleSubmit((values) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Buat Umpan Balik"
-      subtitle="Kirimkan saran atau laporkan masalah yang Anda temui."
+      :title="t('feedback.create.title')"
+      :subtitle="t('feedback.create.subtitle')"
       backUrl="/dashboard/app-feedbacks"
       :icon="MessageSquare"
     />
@@ -75,9 +78,9 @@ const onSubmit = form.handleSubmit((values) => {
       <form @submit="onSubmit" class="space-y-6">
         <FormField v-slot="{ field }" name="title">
           <FormItem class="space-y-2">
-            <FormLabel>Judul Laporan / Saran</FormLabel>
+            <FormLabel>{{ t('feedback.create.titleLabel') }}</FormLabel>
             <FormControl>
-              <Input v-bind="field" placeholder="Masukkan judul yang singkat dan jelas..." />
+              <Input v-bind="field" :placeholder="t('feedback.create.titlePlaceholder')" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -85,17 +88,17 @@ const onSubmit = form.handleSubmit((values) => {
 
         <FormField name="category">
           <FormItem class="space-y-2">
-            <FormLabel>Kategori</FormLabel>
+            <FormLabel>{{ t('feedback.create.categoryLabel') }}</FormLabel>
             <Select :model-value="form.values.category" @update:model-value="form.setFieldValue('category', $event as AppFeedbackCategory)">
               <FormControl>
                 <SelectTrigger>
-                  <SelectValue placeholder="Pilih Kategori" />
+                  <SelectValue :placeholder="t('feedback.create.categoryPlaceholder')" />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
-                <SelectItem value="bug">Bug / Masalah</SelectItem>
-                <SelectItem value="suggestion">Saran / Ide</SelectItem>
-                <SelectItem value="other">Lainnya</SelectItem>
+                <SelectItem value="bug">{{ t('feedback.category.bug') }}</SelectItem>
+                <SelectItem value="suggestion">{{ t('feedback.category.suggestion') }}</SelectItem>
+                <SelectItem value="other">{{ t('feedback.category.other') }}</SelectItem>
               </SelectContent>
             </Select>
             <FormMessage />
@@ -104,12 +107,12 @@ const onSubmit = form.handleSubmit((values) => {
 
         <FormField v-slot="{ field }" name="description">
           <FormItem class="space-y-2">
-            <FormLabel>Deskripsi Lengkap</FormLabel>
+            <FormLabel>{{ t('feedback.create.descriptionLabel') }}</FormLabel>
             <FormControl>
               <Textarea 
                 v-bind="field"
                 rows="6"
-                placeholder="Ceritakan secara detail umpan balik atau kendala yang Anda alami..."
+                :placeholder="t('feedback.create.descriptionPlaceholder')"
               />
             </FormControl>
             <FormMessage />
@@ -118,11 +121,11 @@ const onSubmit = form.handleSubmit((values) => {
 
         <FormField name="screenshot">
           <FormItem class="space-y-2">
-            <FormLabel>Lampiran Gambar (Opsional)</FormLabel>
+            <FormLabel>{{ t('feedback.create.attachmentLabel') }}</FormLabel>
             <ImageAttachmentPicker
               :model-value="form.values.screenshot"
               accept="image/jpeg,image/png,image/webp"
-              hint="Satu gambar, format JPG, PNG, atau WEBP, maksimal 5 MB. Contoh: tangkapan layar masalah."
+              :hint="t('feedback.create.attachmentHint')"
               @update:model-value="(files) => form.setFieldValue('screenshot', files.slice(-1))"
             />
             <FormMessage />
@@ -132,12 +135,12 @@ const onSubmit = form.handleSubmit((values) => {
         <div class="pt-4 flex justify-end gap-3">
           <Button type="button" variant="outline" @click="router.push('/dashboard/app-feedbacks')">
             <X class="w-4 h-4" />
-            Batal
+            {{ t('feedback.create.cancel') }}
           </Button>
           <Button variant="navy" type="submit" :disabled="isPending">
             <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
             <Send v-else class="w-4 h-4" />
-            Kirim Umpan Balik
+            {{ t('feedback.create.submit') }}
           </Button>
         </div>
       </form>

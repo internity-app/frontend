@@ -4,6 +4,7 @@ import { AssessmentReportService } from '@/services/School/Reports/Assessments/a
 import type { AssessmentExportParams } from '@/types/School/Reports/Assessments/assessmentReport';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
+import { i18n } from '@/plugins/i18n';
 import { useJobTrackerStore } from '@/stores/jobTracker';
 
 const onMutationError = (error: AxiosError<ApiErrorResponse>) => {
@@ -18,7 +19,7 @@ export const useExportAssessmentReportMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message);
       if (res.data?.id) {
-        jobStore.addJob(res.data.id, 'export', 'Ekspor Laporan Penilaian');
+        jobStore.addJob(res.data.id, 'export', i18n.global.t('layout.jobs.titles.assessmentReportExport'));
       }
     },
     onError: onMutationError,
@@ -33,7 +34,7 @@ export const useExportStudentSummaryMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message);
       if (res.data?.id) {
-        jobStore.addJob(res.data.id, 'export', 'Ringkasan Siswa (PDF)');
+        jobStore.addJob(res.data.id, 'export', i18n.global.t('layout.jobs.titles.studentSummaryPdf'));
       }
     },
     onError: onMutationError,

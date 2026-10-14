@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { watch } from 'vue';
+import { computed, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -20,12 +21,14 @@ const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
 }>();
 
-const formSchema = toTypedSchema(z.object({
-  reason: z.string({ required_error: 'Alasan wajib diisi' })
+const { t } = useI18n();
+
+const formSchema = computed(() => toTypedSchema(z.object({
+  reason: z.string({ required_error: t('system.users.suspend.reasonRequired') })
     .trim()
-    .min(5, 'Alasan minimal 5 karakter')
-    .max(500, 'Alasan maksimal 500 karakter'),
-}));
+    .min(5, t('system.users.suspend.reasonMin'))
+    .max(500, t('system.users.suspend.reasonMax')),
+})));
 
 const form = useForm({
   validationSchema: formSchema,
@@ -51,18 +54,18 @@ const onSubmit = form.handleSubmit((values) => {
   <Dialog :open="open" @update:open="emit('update:open', $event)">
     <DialogContent class="sm:max-w-lg">
       <DialogHeader>
-        <DialogTitle>Tangguhkan Akun</DialogTitle>
+        <DialogTitle>{{ t('system.users.suspend.title') }}</DialogTitle>
         <DialogDescription>
-          {{ user?.full_name }} tidak akan bisa masuk dan semua sesi yang sedang aktif diakhiri. Alasan akan dicatat dan ditampilkan kepada pengguna saat mencoba masuk.
+          {{ t('system.users.suspend.description', { name: user?.full_name ?? '' }) }}
         </DialogDescription>
       </DialogHeader>
 
       <form id="suspend-user-form" class="space-y-4" @submit="onSubmit">
         <FormField v-slot="{ componentField }" name="reason">
           <FormItem class="space-y-2">
-            <FormLabel>Alasan Penangguhan</FormLabel>
+            <FormLabel>{{ t('system.users.suspend.reason') }}</FormLabel>
             <FormControl>
-              <Textarea rows="4" placeholder="Jelaskan alasan penangguhan akun..." v-bind="componentField" />
+              <Textarea rows="4" :placeholder="t('system.users.suspend.reasonPlaceholder')" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -70,11 +73,11 @@ const onSubmit = form.handleSubmit((values) => {
       </form>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">Batal</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('common.actions.cancel') }}</Button>
         <Button type="submit" form="suspend-user-form" variant="destructive" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Ban v-else class="w-4 h-4" />
-          Tangguhkan
+          {{ t('system.users.suspend.submit') }}
         </Button>
       </DialogFooter>
     </DialogContent>

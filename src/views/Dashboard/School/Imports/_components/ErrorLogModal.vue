@@ -5,7 +5,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { AlertCircle } from 'lucide-vue-next';
 import { useImportBatchDetailQuery } from '@/hooks/School/Imports/importBatch.queries';
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 
+const { t } = useI18n();
 const props = defineProps<{
   open: boolean;
   batchId: number | null;
@@ -28,10 +30,10 @@ const errorLogs = computed(() => {
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2 text-red-600">
           <AlertCircle class="w-5 h-5" />
-          Log Error Impor Data
+          {{ t('schoolAcademic.imports.errorLog.title') }}
         </DialogTitle>
         <DialogDescription>
-          Berikut adalah rincian baris Excel yang gagal diimpor beserta alasan penolakannya oleh sistem.
+          {{ t('schoolAcademic.imports.errorLog.description') }}
         </DialogDescription>
       </DialogHeader>
 
@@ -44,8 +46,8 @@ const errorLogs = computed(() => {
           <Table>
             <TableHeader class="bg-slate-100">
               <TableRow>
-                <TableHead class="px-4 py-3 text-xs uppercase text-slate-600">Baris Ke-</TableHead>
-                <TableHead class="px-4 py-3 text-xs uppercase text-slate-600">Pesan Error / Kendala</TableHead>
+                <TableHead class="px-4 py-3 text-xs uppercase text-slate-600">{{ t('schoolAcademic.imports.errorLog.rowNumber') }}</TableHead>
+                <TableHead class="px-4 py-3 text-xs uppercase text-slate-600">{{ t('schoolAcademic.imports.errorLog.message') }}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -67,12 +69,12 @@ const errorLogs = computed(() => {
       </div>
       
       <div v-else class="text-center py-8 text-slate-500">
-        Tidak ada log error yang ditemukan atau data berhasil diproses 100%.
+        {{ t('schoolAcademic.imports.errorLog.empty') }}
       </div>
 
       <div class="flex justify-end gap-2 mt-4">
         <DialogClose as-child>
-          <Button variant="outline">Tutup</Button>
+          <Button variant="outline">{{ t('ui.dialog.close') }}</Button>
         </DialogClose>
       </div>
     </DialogContent>

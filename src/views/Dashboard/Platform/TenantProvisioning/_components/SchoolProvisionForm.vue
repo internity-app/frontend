@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -23,6 +25,7 @@ const emit = defineEmits<{
 }>();
 
 const router = useRouter();
+const { t } = useI18n();
 
 const optionalNumber = (schema: z.ZodNumber) =>
   z.preprocess(
@@ -30,21 +33,21 @@ const optionalNumber = (schema: z.ZodNumber) =>
     schema.nullable()
   );
 
-const schema = toTypedSchema(z.object({
-  name: z.string().trim().min(1, 'Nama sekolah wajib diisi').max(150, 'Nama sekolah maksimal 150 karakter'),
-  npsn: z.string().trim().min(1, 'NPSN wajib diisi').max(50, 'NPSN maksimal 50 karakter'),
+const schema = computed(() => toTypedSchema(z.object({
+  name: z.string().trim().min(1, t('platform.tenantProvisioning.school.validation.nameRequired')).max(150, t('platform.tenantProvisioning.school.validation.nameMax')),
+  npsn: z.string().trim().min(1, t('platform.tenantProvisioning.school.validation.npsnRequired')).max(50, t('platform.tenantProvisioning.school.validation.npsnMax')),
   address: z.string().nullable().optional(),
-  latitude: optionalNumber(z.number({ message: 'Latitude harus berupa angka' }).min(-90, 'Latitude minimal -90').max(90, 'Latitude maksimal 90')),
-  longitude: optionalNumber(z.number({ message: 'Longitude harus berupa angka' }).min(-180, 'Longitude minimal -180').max(180, 'Longitude maksimal 180')),
-  geofence_radius: optionalNumber(z.number({ message: 'Radius harus berupa angka' }).int('Radius harus bilangan bulat').min(10, 'Radius minimal 10 meter').max(1000, 'Radius maksimal 1000 meter')),
+  latitude: optionalNumber(z.number({ message: t('platform.tenantProvisioning.common.validation.latitudeNumber') }).min(-90, t('platform.tenantProvisioning.common.validation.latitudeMin')).max(90, t('platform.tenantProvisioning.common.validation.latitudeMax'))),
+  longitude: optionalNumber(z.number({ message: t('platform.tenantProvisioning.common.validation.longitudeNumber') }).min(-180, t('platform.tenantProvisioning.common.validation.longitudeMin')).max(180, t('platform.tenantProvisioning.common.validation.longitudeMax'))),
+  geofence_radius: optionalNumber(z.number({ message: t('platform.tenantProvisioning.common.validation.radiusNumber') }).int(t('platform.tenantProvisioning.common.validation.radiusInteger')).min(10, t('platform.tenantProvisioning.common.validation.radiusMin')).max(1000, t('platform.tenantProvisioning.common.validation.radiusMax'))),
   admin: z.object({
-    username: z.string().trim().min(3, 'Username minimal 3 karakter').max(50, 'Username maksimal 50 karakter'),
-    full_name: z.string().trim().min(1, 'Nama lengkap wajib diisi').max(150, 'Nama maksimal 150 karakter'),
-    email: z.string().trim().min(1, 'Email wajib diisi').email('Format email tidak valid').max(150, 'Email maksimal 150 karakter'),
-    password: z.string().min(8, 'Password minimal 8 karakter'),
-    phone_number: z.string().max(30, 'Nomor telepon maksimal 30 karakter').nullable().optional(),
+    username: z.string().trim().min(3, t('platform.tenantProvisioning.common.validation.usernameMin')).max(50, t('platform.tenantProvisioning.common.validation.usernameMax')),
+    full_name: z.string().trim().min(1, t('platform.tenantProvisioning.common.validation.fullNameRequired')).max(150, t('platform.tenantProvisioning.common.validation.fullNameMax')),
+    email: z.string().trim().min(1, t('platform.tenantProvisioning.common.validation.emailRequired')).email(t('platform.tenantProvisioning.common.validation.emailInvalid')).max(150, t('platform.tenantProvisioning.school.validation.emailMax')),
+    password: z.string().min(8, t('platform.tenantProvisioning.common.validation.passwordMin')),
+    phone_number: z.string().max(30, t('platform.tenantProvisioning.school.validation.phoneMax')).nullable().optional(),
   }),
-}));
+})));
 
 interface SchoolProvisionValues {
   name: string;
@@ -113,13 +116,13 @@ const onSubmit = handleSubmit((formValues) => {
 <template>
   <form class="bg-white rounded-md border shadow-sm p-6 space-y-8" @submit.prevent="onSubmit">
     <div class="space-y-4">
-      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Data Sekolah</h3>
+      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('platform.tenantProvisioning.school.sectionSchool') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField v-slot="{ componentField }" name="name">
           <FormItem>
-            <FormLabel>Nama Sekolah</FormLabel>
+            <FormLabel>{{ t('platform.tenantProvisioning.school.nameLabel') }}</FormLabel>
             <FormControl>
-              <Input placeholder="Contoh: SMK Negeri 1 Jakarta" class="w-full" v-bind="componentField" />
+              <Input :placeholder="t('platform.tenantProvisioning.school.namePlaceholder')" class="w-full" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -127,9 +130,9 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="npsn">
           <FormItem>
-            <FormLabel>NPSN</FormLabel>
+            <FormLabel>{{ t('platform.tenantProvisioning.school.npsnLabel') }}</FormLabel>
             <FormControl>
-              <Input placeholder="Nomor Pokok Sekolah Nasional" class="w-full" v-bind="componentField" />
+              <Input :placeholder="t('platform.tenantProvisioning.school.npsnPlaceholder')" class="w-full" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -137,9 +140,9 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="address">
           <FormItem class="md:col-span-2">
-            <FormLabel>Alamat (Opsional)</FormLabel>
+            <FormLabel>{{ t('platform.tenantProvisioning.common.addressLabel') }}</FormLabel>
             <FormControl>
-              <Textarea rows="3" placeholder="Alamat lengkap sekolah..." v-bind="componentField" />
+              <Textarea rows="3" :placeholder="t('platform.tenantProvisioning.school.addressPlaceholder')" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -148,7 +151,7 @@ const onSubmit = handleSubmit((formValues) => {
     </div>
 
     <div class="space-y-4">
-      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Lokasi &amp; Radius</h3>
+      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('platform.tenantProvisioning.school.sectionLocation') }}</h3>
 
       <MapPicker
         :latitude="values.latitude"
@@ -160,7 +163,7 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <FormField v-slot="{ componentField }" name="latitude">
           <FormItem>
-            <FormLabel>Latitude (Opsional)</FormLabel>
+            <FormLabel>{{ t('platform.tenantProvisioning.common.latitudeLabel') }}</FormLabel>
             <FormControl>
               <Input type="number" step="any" placeholder="-6.2088" class="w-full" v-bind="componentField" />
             </FormControl>
@@ -170,7 +173,7 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="longitude">
           <FormItem>
-            <FormLabel>Longitude (Opsional)</FormLabel>
+            <FormLabel>{{ t('platform.tenantProvisioning.common.longitudeLabel') }}</FormLabel>
             <FormControl>
               <Input type="number" step="any" placeholder="106.8456" class="w-full" v-bind="componentField" />
             </FormControl>
@@ -180,7 +183,7 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="geofence_radius">
           <FormItem>
-            <FormLabel>Radius Geofence, meter (Opsional)</FormLabel>
+            <FormLabel>{{ t('platform.tenantProvisioning.common.radiusLabel') }}</FormLabel>
             <FormControl>
               <Input type="number" min="10" max="1000" step="1" placeholder="100" class="w-full" v-bind="componentField" />
             </FormControl>
@@ -191,13 +194,13 @@ const onSubmit = handleSubmit((formValues) => {
     </div>
 
     <div class="space-y-4">
-      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">Akun Admin Sekolah</h3>
+      <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('platform.tenantProvisioning.school.sectionAdmin') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField v-slot="{ componentField }" name="admin.full_name">
           <FormItem>
-            <FormLabel>Nama Lengkap</FormLabel>
+            <FormLabel>{{ t('platform.tenantProvisioning.common.fullNameLabel') }}</FormLabel>
             <FormControl>
-              <Input placeholder="Nama admin sekolah" class="w-full" v-bind="componentField" />
+              <Input :placeholder="t('platform.tenantProvisioning.school.adminNamePlaceholder')" class="w-full" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -205,9 +208,9 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="admin.username">
           <FormItem>
-            <FormLabel>Username</FormLabel>
+            <FormLabel>{{ t('platform.tenantProvisioning.common.usernameLabel') }}</FormLabel>
             <FormControl>
-              <Input placeholder="Minimal 3 karakter" class="w-full" v-bind="componentField" />
+              <Input :placeholder="t('platform.tenantProvisioning.common.usernamePlaceholder')" class="w-full" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -215,9 +218,9 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="admin.email">
           <FormItem>
-            <FormLabel>Email</FormLabel>
+            <FormLabel>{{ t('platform.tenantProvisioning.common.emailLabel') }}</FormLabel>
             <FormControl>
-              <Input type="email" placeholder="admin@sekolah.sch.id" class="w-full" v-bind="componentField" />
+              <Input type="email" :placeholder="t('platform.tenantProvisioning.school.adminEmailPlaceholder')" class="w-full" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -225,7 +228,7 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="admin.phone_number">
           <FormItem>
-            <FormLabel>Nomor Telepon (Opsional)</FormLabel>
+            <FormLabel>{{ t('platform.tenantProvisioning.school.phoneLabel') }}</FormLabel>
             <FormControl>
               <Input placeholder="08xxxxxxxxxx" class="w-full" v-bind="componentField" />
             </FormControl>
@@ -235,9 +238,9 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="admin.password">
           <FormItem class="md:col-span-2">
-            <FormLabel>Password Awal</FormLabel>
+            <FormLabel>{{ t('platform.tenantProvisioning.common.passwordLabel') }}</FormLabel>
             <FormControl>
-              <PasswordInput placeholder="Minimal 8 karakter" class="w-full" v-bind="componentField" />
+              <PasswordInput :placeholder="t('platform.tenantProvisioning.common.passwordPlaceholder')" class="w-full" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -248,12 +251,12 @@ const onSubmit = handleSubmit((formValues) => {
     <div class="pt-6 flex justify-end gap-3 border-t border-slate-100">
       <Button type="button" variant="outline" @click="router.push({ name: 'dashboard' })">
         <X class="w-4 h-4" />
-        Batal
+        {{ t('common.actions.cancel') }}
       </Button>
       <Button type="submit" variant="navy" :disabled="isPending">
         <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
         <Save v-else class="w-4 h-4" />
-        Buat Sekolah
+        {{ t('platform.tenantProvisioning.school.submit') }}
       </Button>
     </div>
   </form>

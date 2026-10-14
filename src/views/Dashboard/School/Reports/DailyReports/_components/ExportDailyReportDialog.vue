@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -24,11 +26,13 @@ interface ExportFormValues {
   format: DailyReportExportFormat;
 }
 
-const schema = toTypedSchema(
+const { t } = useI18n();
+
+const schema = computed(() => toTypedSchema(
   z.object({
-    format: z.enum(['excel', 'pdf'], { message: 'Format ekspor wajib dipilih' }),
+    format: z.enum(['excel', 'pdf'], { message: t('schoolReports.dailyReports.export.formatRequired') }),
   })
-);
+));
 
 const form = useForm<ExportFormValues>({
   validationSchema: schema,
@@ -52,21 +56,21 @@ const onSubmit = form.handleSubmit((values) => {
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
           <Download class="w-5 h-5 text-teal-600" />
-          Ekspor Rekap Jurnal Harian
+          {{ t('schoolReports.dailyReports.export.title') }}
         </DialogTitle>
         <DialogDescription>
-          Data yang diekspor mengikuti filter yang sedang aktif. Proses berjalan di latar belakang dan file dapat diunduh setelah selesai.
+          {{ t('schoolReports.dailyReports.export.description') }}
         </DialogDescription>
       </DialogHeader>
 
       <form id="export-daily-report-form" class="space-y-4 py-4" @submit.prevent="onSubmit">
         <FormField v-slot="{ componentField }" name="format">
           <FormItem>
-            <FormLabel>Format File</FormLabel>
+            <FormLabel>{{ t('schoolReports.dailyReports.export.fileFormat') }}</FormLabel>
             <Select v-bind="componentField">
               <FormControl>
                 <SelectTrigger class="w-full">
-                  <SelectValue placeholder="Pilih format" />
+                  <SelectValue :placeholder="t('schoolReports.shared.chooseFormat')" />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
@@ -82,12 +86,12 @@ const onSubmit = form.handleSubmit((values) => {
 
       <DialogFooter class="gap-2">
         <DialogClose as-child>
-          <Button variant="outline" type="button" :disabled="isPending">Batal</Button>
+          <Button variant="outline" type="button" :disabled="isPending">{{ t('schoolReports.shared.cancel') }}</Button>
         </DialogClose>
         <Button variant="navy" type="submit" form="export-daily-report-form" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
           <Download v-else class="w-4 h-4 " />
-          Ekspor
+          {{ t('schoolReports.shared.export') }}
         </Button>
       </DialogFooter>
     </DialogContent>

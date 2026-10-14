@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -17,18 +19,19 @@ import { useCreateGradeRuleMutation } from '@/hooks/School/GradeRules/gradeRule.
 import { FileSignature, Loader2, Save, X } from 'lucide-vue-next';
 import type { GradeRulePayload } from '@/types/School/GradeRules/gradeRule';
 
+const { t } = useI18n();
 const router = useRouter();
 
-const schema = toTypedSchema(z.object({
-  predicate: z.string({ required_error: 'Predikat wajib diisi' }).trim().min(1, 'Predikat wajib diisi (misal: A, B, Sangat Baik)').max(50, 'Predikat maksimal 50 karakter'),
-  min_score: z.number({ required_error: 'Skor minimal wajib diisi', invalid_type_error: 'Skor minimal harus berupa angka' }).min(0, 'Minimal 0').max(100, 'Maksimal 100'),
-  max_score: z.number({ required_error: 'Skor maksimal wajib diisi', invalid_type_error: 'Skor maksimal harus berupa angka' }).min(0, 'Minimal 0').max(100, 'Maksimal 100'),
-  description: z.string().max(255, 'Deskripsi maksimal 255 karakter').nullable().optional()
+const schema = computed(() => toTypedSchema(z.object({
+  predicate: z.string({ required_error: t('schoolAcademic.gradeRules.validation.predicateRequired') }).trim().min(1, t('schoolAcademic.gradeRules.validation.predicateRequiredExample')).max(50, t('schoolAcademic.gradeRules.validation.predicateMax')),
+  min_score: z.number({ required_error: t('schoolAcademic.gradeRules.validation.minScoreRequired'), invalid_type_error: t('schoolAcademic.gradeRules.validation.minScoreNumber') }).min(0, t('schoolAcademic.gradeRules.validation.min0')).max(100, t('schoolAcademic.gradeRules.validation.max100')),
+  max_score: z.number({ required_error: t('schoolAcademic.gradeRules.validation.maxScoreRequired'), invalid_type_error: t('schoolAcademic.gradeRules.validation.maxScoreNumber') }).min(0, t('schoolAcademic.gradeRules.validation.min0')).max(100, t('schoolAcademic.gradeRules.validation.max100')),
+  description: z.string().max(255, t('schoolAcademic.gradeRules.validation.descriptionMax')).nullable().optional()
     .transform((v) => (v && v.trim() !== '' ? v.trim() : null)),
 }).refine(data => data.max_score >= data.min_score, {
-  message: 'Skor maksimal harus lebih besar atau sama dengan skor minimal',
+  message: t('schoolAcademic.gradeRules.validation.maxGteMin'),
   path: ['max_score']
-}));
+})));
 
 const { handleSubmit } = useForm<GradeRulePayload>({
   validationSchema: schema,
@@ -54,8 +57,8 @@ const onSubmit = handleSubmit((formValues) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Tambah Aturan Nilai"
-      subtitle="Masukkan konfigurasi rentang skor dan predikat."
+      :title="t('schoolAcademic.gradeRules.create.title')"
+      :subtitle="t('schoolAcademic.gradeRules.create.subtitle')"
       backUrl="/dashboard/school/grade-rules"
       :icon="FileSignature"
     />
@@ -64,9 +67,9 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField v-slot="{ componentField }" name="predicate">
           <FormItem class="md:col-span-2">
-            <FormLabel>Predikat Nilai</FormLabel>
+            <FormLabel>{{ t('schoolAcademic.gradeRules.form.predicate') }}</FormLabel>
             <FormControl>
-              <Input placeholder="Contoh: A, B+, Sangat Kompeten..." v-bind="componentField" />
+              <Input :placeholder="t('schoolAcademic.gradeRules.form.predicatePlaceholder')" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -74,7 +77,7 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="min_score">
           <FormItem>
-            <FormLabel>Skor Minimal</FormLabel>
+            <FormLabel>{{ t('schoolAcademic.gradeRules.form.minScore') }}</FormLabel>
             <FormControl>
               <Input type="number" min="0" max="100" v-bind="componentField" @update:model-value="(v) => componentField.onInput(Number(v))" />
             </FormControl>
@@ -84,7 +87,7 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="max_score">
           <FormItem>
-            <FormLabel>Skor Maksimal</FormLabel>
+            <FormLabel>{{ t('schoolAcademic.gradeRules.form.maxScore') }}</FormLabel>
             <FormControl>
               <Input type="number" min="0" max="100" v-bind="componentField" @update:model-value="(v) => componentField.onInput(Number(v))" />
             </FormControl>
@@ -94,9 +97,9 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="description">
           <FormItem class="md:col-span-2">
-            <FormLabel>Deskripsi (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolAcademic.gradeRules.form.description') }}</FormLabel>
             <FormControl>
-              <Input placeholder="Penjelasan tambahan predikat..." v-bind="componentField" />
+              <Input :placeholder="t('schoolAcademic.gradeRules.form.descriptionPlaceholder')" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -106,12 +109,12 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="pt-4 flex justify-end gap-3">
         <Button type="button" variant="outline" @click="router.push('/dashboard/school/grade-rules')">
           <X class="w-4 h-4 " />
-          Batal
+          {{ t('common.actions.cancel') }}
         </Button>
         <Button type="submit" variant="navy" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
           <Save v-else class="w-4 h-4 " />
-          Simpan Data
+          {{ t('schoolAcademic.gradeRules.create.submit') }}
         </Button>
       </div>
     </form>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { h, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
@@ -11,6 +12,7 @@ import { ClipboardList, PenLine, Eye, TriangleAlert } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Questionnaire } from '@/types/Student/Questionnaires/questionnaire';
 
+const { t } = useI18n();
 const router = useRouter();
 
 const { options: placementOptions, isLoading: isLoadingPlacements } = useOwnPlacementOptionsQuery();
@@ -26,12 +28,12 @@ const openFill = (questionnaire: Questionnaire) => {
 const columns = computed<ColumnDef<Questionnaire>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('studentServices.questionnaires.index.columns.number')),
     cell: ({ row }) => h('div', { class: 'text-center' }, row.index + 1),
   },
   {
     id: 'title',
-    header: 'Judul Kuesioner',
+    header: t('studentServices.questionnaires.index.columns.title'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.title),
       row.original.company ? h('span', { class: 'text-xs text-slate-500' }, row.original.company.name) : null,
@@ -39,26 +41,26 @@ const columns = computed<ColumnDef<Questionnaire>[]>(() => [
   },
   {
     id: 'questions',
-    header: 'Pertanyaan',
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, `${row.original.questions?.length ?? 0} pertanyaan`),
+    header: t('studentServices.questionnaires.index.columns.questions'),
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, t('studentServices.questionnaires.index.questionsCount', { count: row.original.questions?.length ?? 0 })),
   },
   {
     id: 'status',
-    header: 'Status',
+    header: t('studentServices.questionnaires.index.columns.status'),
     cell: ({ row }) => h(Badge, { variant: row.original.is_submitted ? 'success' : 'warning' },
-      () => row.original.is_submitted ? 'Sudah Diisi' : 'Belum Diisi'),
+      () => row.original.is_submitted ? t('studentServices.questionnaires.index.submitted') : t('studentServices.questionnaires.index.notSubmitted')),
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('studentServices.questionnaires.index.columns.actions'),
     cell: ({ row }) => h(Button, {
       variant: row.original.is_submitted ? 'outline' : 'navy',
       size: 'sm',
       disabled: !placementId.value,
       onClick: () => openFill(row.original),
     }, () => row.original.is_submitted
-      ? [h(Eye, { class: 'w-4 h-4' }), 'Lihat Jawaban']
-      : [h(PenLine, { class: 'w-4 h-4' }), 'Isi Kuesioner']),
+      ? [h(Eye, { class: 'w-4 h-4' }), t('studentServices.questionnaires.index.viewAnswers')]
+      : [h(PenLine, { class: 'w-4 h-4' }), t('studentServices.questionnaires.index.fill')]),
   },
 ]);
 </script>
@@ -66,8 +68,8 @@ const columns = computed<ColumnDef<Questionnaire>[]>(() => [
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Kuesioner PKL"
-      subtitle="Isi kuesioner dari perusahaan tempat Anda menjalani PKL."
+      :title="t('studentServices.questionnaires.index.title')"
+      :subtitle="t('studentServices.questionnaires.index.subtitle')"
       :icon="ClipboardList"
     />
 
@@ -76,7 +78,7 @@ const columns = computed<ColumnDef<Questionnaire>[]>(() => [
       class="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
     >
       <TriangleAlert class="w-4 h-4 mt-0.5 shrink-0" />
-      <p>Belum ada penempatan PKL aktif, sehingga kuesioner perusahaan belum tersedia.</p>
+      <p>{{ t('studentServices.questionnaires.index.noPlacement') }}</p>
     </div>
 
     <BaseTable

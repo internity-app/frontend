@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
 import { RouterLink } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import { formatDateLong } from '@/lib/date';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -14,7 +16,8 @@ import { useVerifyStudentDailyReportMutation } from '@/hooks/Student/DailyReport
 import { Loader2, CheckCheck, TriangleAlert } from 'lucide-vue-next';
 import { VERIFY_DAILY_REPORT_STATUS_OPTIONS } from '@/types/Student/DailyReports/dailyReport';
 import type { DailyReport, DailyReportStatus } from '@/types/Student/DailyReports/dailyReport';
-import { formatReportDate } from '@/views/Dashboard/School/Reports/DailyReports/_components/dailyReportHelpers';
+
+const { t } = useI18n();
 
 const props = defineProps<{
   open: boolean;
@@ -25,13 +28,13 @@ const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
 }>();
 
-const schema = toTypedSchema(z.object({
+const schema = computed(() => toTypedSchema(z.object({
   report_status: z.enum(['Approved', 'Revision', 'Rejected'], {
-    required_error: 'Pilih keputusan verifikasi',
-    invalid_type_error: 'Pilih keputusan verifikasi',
+    required_error: t('studentJournal.dailyReports.verifyDialog.validation.decisionRequired'),
+    invalid_type_error: t('studentJournal.dailyReports.verifyDialog.validation.decisionRequired'),
   }),
-  feedback: z.string().max(2000, 'Catatan maksimal 2000 karakter'),
-}));
+  feedback: z.string().max(2000, t('studentJournal.dailyReports.verifyDialog.validation.feedbackMax')),
+})));
 
 interface VerifyFormValues {
   report_status: DailyReportStatus | undefined;
@@ -66,16 +69,16 @@ const onSubmit = handleSubmit((formValues) => {
   <Dialog :open="open" @update:open="emit('update:open', $event)">
     <DialogContent class="sm:max-w-lg">
       <DialogHeader>
-        <DialogTitle>Verifikasi Jurnal Harian</DialogTitle>
+        <DialogTitle>{{ t('studentJournal.dailyReports.verifyDialog.title') }}</DialogTitle>
         <DialogDescription>
-          {{ report?.student_name || 'Siswa' }} &middot; {{ report ? formatReportDate(report.report_date) : '-' }}
+          {{ report?.student_name || t('studentJournal.dailyReports.verifyDialog.studentFallback') }} &middot; {{ report ? formatDateLong(report.report_date) : '-' }}
         </DialogDescription>
       </DialogHeader>
 
       <form id="verify-daily-report-form" class="space-y-4" @submit.prevent="onSubmit">
         <FormField name="report_status">
           <FormItem>
-            <FormLabel>Keputusan</FormLabel>
+            <FormLabel>{{ t('studentJournal.dailyReports.verifyDialog.decision') }}</FormLabel>
             <RadioGroup
               :model-value="values.report_status"
               class="grid grid-cols-1 gap-2"
@@ -89,8 +92,8 @@ const onSubmit = handleSubmit((formValues) => {
               >
                 <RadioGroupItem :value="option.value" class="mt-1" />
                 <div>
-                  <p class="text-sm font-bold text-navy-internity">{{ option.label }}</p>
-                  <p class="text-xs text-slate-500">{{ option.description }}</p>
+                  <p class="text-sm font-bold text-navy-internity">{{ t(`studentJournal.dailyReports.verifyDialog.options.${option.value}.label`) }}</p>
+                  <p class="text-xs text-slate-500">{{ t(`studentJournal.dailyReports.verifyDialog.options.${option.value}.description`) }}</p>
                 </div>
               </label>
             </RadioGroup>
@@ -101,29 +104,29 @@ const onSubmit = handleSubmit((formValues) => {
         <div v-if="missingSignature" class="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
           <TriangleAlert class="w-4 h-4 mt-0.5 shrink-0" />
           <p>
-            Anda belum memiliki tanda tangan tersimpan, sehingga persetujuan akan ditolak.
-            <RouterLink :to="{ name: 'settings' }" class="font-semibold underline">Atur tanda tangan</RouterLink>
+            {{ t('studentJournal.dailyReports.verifyDialog.missingSignature') }}
+            <RouterLink :to="{ name: 'settings' }" class="font-semibold underline">{{ t('studentJournal.dailyReports.verifyDialog.setSignature') }}</RouterLink>
           </p>
         </div>
 
         <FormField v-slot="{ componentField }" name="feedback">
           <FormItem>
-            <FormLabel>Catatan untuk Siswa (Opsional)</FormLabel>
+            <FormLabel>{{ t('studentJournal.dailyReports.verifyDialog.feedbackLabel') }}</FormLabel>
             <FormControl>
-              <Textarea v-bind="componentField" rows="3" placeholder="Berikan masukan atau alasan keputusan..." />
+              <Textarea v-bind="componentField" rows="3" :placeholder="t('studentJournal.dailyReports.verifyDialog.feedbackPlaceholder')" />
             </FormControl>
-            <FormDescription>{{ values.feedback?.length ?? 0 }}/2000 karakter</FormDescription>
+            <FormDescription>{{ t('studentJournal.dailyReports.verifyDialog.characters', { count: values.feedback?.length ?? 0, max: 2000 }) }}</FormDescription>
             <FormMessage />
           </FormItem>
         </FormField>
       </form>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">Batal</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('common.actions.cancel') }}</Button>
         <Button type="submit" form="verify-daily-report-form" variant="navy" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <CheckCheck v-else class="w-4 h-4" />
-          Simpan Keputusan
+          {{ t('studentJournal.dailyReports.verifyDialog.submit') }}
         </Button>
       </DialogFooter>
     </DialogContent>

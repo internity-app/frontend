@@ -1,3 +1,5 @@
+import { i18n } from '@/plugins/i18n';
+import { intlLocale } from '@/lib/locale';
 import {
   CHAT_AUDIO_EXTENSIONS,
   CHAT_DOCUMENT_EXTENSIONS,
@@ -8,7 +10,9 @@ import {
 } from '@/types/Chat/chat';
 import type { ChatLastMessage, ChatMessage, ChatMessageType } from '@/types/Chat/chat';
 
-type ChatFileCategory = 'image' | 'video' | 'audio' | 'document';
+const t = i18n.global.t;
+
+type ChatFileCategory ='image' | 'video' | 'audio' | 'document';
 
 const getExtension = (fileName: string): string => fileName.split('.').pop()?.toLowerCase() ?? '';
 
@@ -31,16 +35,16 @@ export const getChatFileCategory =(file: File): ChatFileCategory | null => {
 
 export const validateChatFiles = (files: File[], existingCount: number): string | null => {
   if (existingCount + files.length > CHAT_MAX_ATTACHMENTS) {
-    return `Maksimal ${CHAT_MAX_ATTACHMENTS} lampiran dalam satu pesan.`;
+    return t('chat.validation.maxAttachments', { max: CHAT_MAX_ATTACHMENTS });
   }
 
   for (const file of files) {
     const category = getChatFileCategory(file);
     if (!category) {
-      return `Format berkas ${file.name} tidak didukung.`;
+      return t('chat.validation.unsupportedFormat', { name: file.name });
     }
     if (file.size / 1024 > CHAT_FILE_LIMITS_KB[category]) {
-      return `Ukuran ${file.name} melebihi ${Math.round(CHAT_FILE_LIMITS_KB[category] / 1024)} MB.`;
+      return t('chat.validation.fileTooLarge', { name: file.name, max: Math.round(CHAT_FILE_LIMITS_KB[category] / 1024) });
     }
   }
 
@@ -60,7 +64,7 @@ export const getInitials = (name: string | null | undefined): string => {
 };
 
 export const formatChatTime = (value: string | null | undefined): string =>
-  value ? new Date(value).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';
+  value ? new Date(value).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' }) : '';
 
 const startOfDay = (date: Date): number => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 
@@ -68,9 +72,9 @@ export const formatChatDayLabel = (value: string | null | undefined): string => 
   if (!value) return '';
   const date = new Date(value);
   const diffDays = Math.round((startOfDay(new Date()) - startOfDay(date)) / 86400000);
-  if (diffDays === 0) return 'Hari ini';
-  if (diffDays === 1) return 'Kemarin';
-  return date.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+  if (diffDays === 0) return t('chat.today');
+  if (diffDays === 1) return t('chat.yesterday');
+  return date.toLocaleDateString(intlLocale(), { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
 };
 
 export const formatChatListTime = (value: string | null | undefined): string => {
@@ -78,13 +82,13 @@ export const formatChatListTime = (value: string | null | undefined): string => 
   const date = new Date(value);
   const diffDays = Math.round((startOfDay(new Date()) - startOfDay(date)) / 86400000);
   if (diffDays === 0) return formatChatTime(value);
-  if (diffDays === 1) return 'Kemarin';
-  return date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+  if (diffDays === 1) return t('chat.yesterday');
+  return date.toLocaleDateString(intlLocale(), { day: '2-digit', month: 'short' });
 };
 
 export const formatChatLastSeen = (timestamp: number | null | undefined): string => {
-  if (!timestamp) return 'Offline';
-  return `Terakhir aktif ${formatChatTime(new Date(timestamp * 1000).toISOString())}`;
+  if (!timestamp) return t('chat.offline');
+  return t('chat.lastSeen', { time: formatChatTime(new Date(timestamp * 1000).toISOString()) });
 };
 
 export const formatFileSize = (bytes: number | null | undefined): string => {
@@ -101,16 +105,17 @@ export const formatDuration = (seconds: number | null | undefined): string => {
 
 const TYPE_PREVIEW: Record<ChatMessageType, string> = {
   text: '',
-  image: 'Gambar',
-  video: 'Video',
-  audio: 'Audio',
-  document: 'Dokumen',
+  image: 'chat.types.image',
+  video: 'chat.types.video',
+  audio: 'chat.types.audio',
+  document: 'chat.types.document',
   system: '',
 };
 
 export const getMessagePreview = (message: ChatLastMessage | ChatMessage | null): string => {
-  if (!message) return 'Belum ada pesan';
-  if (message.is_deleted) return message.message ?? 'Pesan dihapus';
+  if (!message) return t('chat.noMessages');
+  if (message.is_deleted) return message.message ?? t('chat.messageDeleted');
   if (message.message) return message.message;
-  return message.message_type ? TYPE_PREVIEW[message.message_type] || 'Pesan' : 'Pesan';
+  const typeKey = message.message_type ? TYPE_PREVIEW[message.message_type] : '';
+  return typeKey ? t(typeKey) : t('chat.message');
 };

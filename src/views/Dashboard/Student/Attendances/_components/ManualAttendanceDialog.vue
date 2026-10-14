@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -25,6 +26,7 @@ const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
 }>();
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 
 const allocationFilters = ref<AllocationFilters>({ page: 1, per_page: 100, status: 'Active' });
@@ -37,7 +39,7 @@ const { data: placementsData, isLoading: isLoadingPlacements } = usePlacementsQu
 const studentChoices = computed(() => {
   const source = authStore.isCompanyUser ? allocationsData.value?.data?.data : placementsData.value?.data?.data;
   return (source ?? []).flatMap((pl) =>
-    pl.student ? [{ id: pl.student.id, label: `${pl.student.full_name || '-'} (${pl.student.student_number || '-'}) - ${pl.company?.name || 'Tanpa perusahaan'}` }] : []
+    pl.student ? [{ id: pl.student.id, label: `${pl.student.full_name || '-'} (${pl.student.student_number || '-'}) - ${pl.company?.name || t('studentAttendance.attendances.manualDialog.noCompany')}` }] : []
   );
 });
 const isLoadingChoices = computed(() => isLoadingAllocations.value || isLoadingPlacements.value);
@@ -46,11 +48,14 @@ const toLocalDate = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 const todayString = toLocalDate(new Date());
 
-const schema = toTypedSchema(z.object({
-  student_id: z.number({ required_error: 'Siswa wajib dipilih', invalid_type_error: 'Siswa wajib dipilih' }).int().min(1, 'Siswa wajib dipilih'),
-  date: z.string({ required_error: 'Tanggal wajib diisi' }).min(1, 'Tanggal wajib diisi'),
-  notes: z.string().max(500, 'Catatan maksimal 500 karakter'),
-}));
+const schema = computed(() => toTypedSchema(z.object({
+  student_id: z.number({
+    required_error: t('studentAttendance.attendances.manualDialog.validation.studentRequired'),
+    invalid_type_error: t('studentAttendance.attendances.manualDialog.validation.studentRequired'),
+  }).int().min(1, t('studentAttendance.attendances.manualDialog.validation.studentRequired')),
+  date: z.string({ required_error: t('studentAttendance.attendances.manualDialog.validation.dateRequired') }).min(1, t('studentAttendance.attendances.manualDialog.validation.dateRequired')),
+  notes: z.string().max(500, t('studentAttendance.attendances.manualDialog.validation.notesMax')),
+})));
 
 interface ManualFormValues {
   student_id: number | undefined;
@@ -82,23 +87,23 @@ const onSubmit = handleSubmit((formValues) => {
   <Dialog :open="open" @update:open="emit('update:open', $event)">
     <DialogContent class="sm:max-w-lg">
       <DialogHeader>
-        <DialogTitle>Input Absensi Manual</DialogTitle>
+        <DialogTitle>{{ t('studentAttendance.attendances.manualDialog.title') }}</DialogTitle>
         <DialogDescription>
-          Untuk siswa yang tidak dapat absen (misalnya HP rusak). Jam masuk dan pulang mengikuti jadwal kerja dan langsung disetujui.
+          {{ t('studentAttendance.attendances.manualDialog.description') }}
         </DialogDescription>
       </DialogHeader>
 
       <form id="manual-attendance-form" class="space-y-4" @submit.prevent="onSubmit">
         <FormField name="student_id">
           <FormItem>
-            <FormLabel>Siswa</FormLabel>
+            <FormLabel>{{ t('studentAttendance.attendances.manualDialog.student') }}</FormLabel>
             <Select
               :model-value="values.student_id ? String(values.student_id) : undefined"
               @update:model-value="(val) => setFieldValue('student_id', Number(val))"
             >
               <FormControl>
                 <SelectTrigger class="w-full">
-                  <SelectValue :placeholder="isLoadingChoices ? 'Memuat siswa...' : 'Pilih siswa'" />
+                  <SelectValue :placeholder="isLoadingChoices ? t('studentAttendance.attendances.manualDialog.loadingStudents') : t('studentAttendance.attendances.manualDialog.selectStudent')" />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
@@ -111,20 +116,20 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="date">
           <FormItem>
-            <FormLabel>Tanggal</FormLabel>
+            <FormLabel>{{ t('studentAttendance.attendances.manualDialog.date') }}</FormLabel>
             <FormControl>
               <Input v-bind="componentField" type="date" :max="todayString" class="w-full" />
             </FormControl>
-            <FormDescription>Satu absensi per tanggal; tanggal yang sudah memiliki absensi akan ditolak.</FormDescription>
+            <FormDescription>{{ t('studentAttendance.attendances.manualDialog.dateHint') }}</FormDescription>
             <FormMessage />
           </FormItem>
         </FormField>
 
         <FormField v-slot="{ componentField }" name="notes">
           <FormItem>
-            <FormLabel>Alasan / Catatan (Opsional)</FormLabel>
+            <FormLabel>{{ t('studentAttendance.attendances.manualDialog.notes') }}</FormLabel>
             <FormControl>
-              <Textarea v-bind="componentField" rows="3" placeholder="Contoh: HP siswa rusak, hadir dikonfirmasi pembimbing" />
+              <Textarea v-bind="componentField" rows="3" :placeholder="t('studentAttendance.attendances.manualDialog.notesPlaceholder')" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -132,11 +137,11 @@ const onSubmit = handleSubmit((formValues) => {
       </form>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">Batal</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('common.actions.cancel') }}</Button>
         <Button type="submit" form="manual-attendance-form" variant="navy" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Save v-else class="w-4 h-4" />
-          Simpan Absensi
+          {{ t('studentAttendance.attendances.manualDialog.submit') }}
         </Button>
       </DialogFooter>
     </DialogContent>

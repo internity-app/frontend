@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Download, FileText } from 'lucide-vue-next';
 import { formatFileSize } from '@/lib/chat';
 import { Button } from '@/components/ui/button';
@@ -17,7 +18,9 @@ const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
 }>();
 
-const title = computed(() => props.fileName ?? (props.kind === 'image' ? 'Gambar' : 'Dokumen'));
+const { t } = useI18n();
+
+const title = computed(() => props.fileName ?? (props.kind === 'image' ? t('chats.bubble.image') : t('chats.bubble.document')));
 const isPdf = computed(() => props.kind === 'document' && props.fileName?.toLowerCase().endsWith('.pdf') === true);
 </script>
 
@@ -33,13 +36,13 @@ const isPdf = computed(() => props.kind === 'document' && props.fileName?.toLowe
       <iframe v-else-if="isPdf" :src="url" :title="title" class="h-96 w-full rounded-lg border border-slate-200 md:h-160"></iframe>
       <div v-else class="flex flex-col items-center gap-2 rounded-lg bg-slate-50 py-10 text-slate-500">
         <FileText class="w-10 h-10" />
-        <p class="text-sm">Pratinjau tidak tersedia untuk jenis berkas ini.</p>
+        <p class="text-sm">{{ t('chats.attachment.noPreview') }}</p>
       </div>
 
       <div class="flex justify-end">
         <Button as-child variant="navy">
           <a :href="url" :download="fileName ?? undefined" target="_blank" rel="noopener noreferrer">
-            <Download class="w-4 h-4" /> Unduh
+            <Download class="w-4 h-4" /> {{ t('chats.attachment.download') }}
           </a>
         </Button>
       </div>

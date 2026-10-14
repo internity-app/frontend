@@ -1,0 +1,70 @@
+{
+  "status": {
+    "pending": "Pending",
+    "in_investigation": "Under Investigation",
+    "resolved": "Resolved",
+    "rejected": "Rejected"
+  },
+  "category": {
+    "bug": "Bug / Issue",
+    "suggestion": "Suggestion / Idea",
+    "other": "Other"
+  },
+  "client": {
+    "web": "Web",
+    "mobile": "Mobile"
+  },
+  "index": {
+    "title": "My Feedback",
+    "subtitle": "Track the history of suggestions or problem reports you have submitted.",
+    "create": "Create New",
+    "searchPlaceholder": "Search title...",
+    "allCategories": "All Categories",
+    "allStatuses": "All Statuses",
+    "allClients": "All Clients",
+    "columns": {
+      "number": "No",
+      "title": "Title",
+      "category": "Category",
+      "status": "Status",
+      "createdAt": "Created At",
+      "actions": "Actions"
+    },
+    "detail": "Details"
+  },
+  "create": {
+    "title": "Create Feedback",
+    "subtitle": "Send a suggestion or report a problem you encountered.",
+    "titleLabel": "Report / Suggestion Title",
+    "titlePlaceholder": "Enter a short and clear title...",
+    "categoryLabel": "Category",
+    "categoryPlaceholder": "Choose a Category",
+    "descriptionLabel": "Full Description",
+    "descriptionPlaceholder": "Describe in detail the feedback or problem you experienced...",
+    "attachmentLabel": "Image Attachment (Optional)",
+    "attachmentHint": "One image, JPG, PNG, or WEBP format, maximum 5 MB. Example: a screenshot of the problem.",
+    "cancel": "Cancel",
+    "submit": "Send Feedback",
+    "validation": {
+      "titleRequired": "Title is required",
+      "titleMax": "Title must be at most 255 characters",
+      "descriptionMin": "Description must be at least 10 characters",
+      "descriptionMax": "Description must be at most 5000 characters",
+      "screenshotMax": "Only one image can be attached",
+      "screenshotType": "The image must be JPG, PNG, or WEBP",
+      "screenshotSize": "The image must be at most 5 MB"
+    }
+  },
+  "detail": {
+    "title": "Feedback Details",
+    "subtitle": "View the report details and the administrator's response.",
+    "sentAt": "Sent on {date}",
+    "description": "Description:",
+    "attachment": "Image Attachment:",
+    "adminResponse": "Administrator Response",
+    "additionalInfo": "Additional Information",
+    "category": "Category",
+    "platform": "Platform",
+    "updatedAt": "Last Updated"
+  }
+}

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ToastItemComponent from './ToastItem.vue'
 import type { ToastItem, ToastType } from '@/lib/toast'
 
+const { t } = useI18n()
 const toasts = ref<ToastItem[]>([])
 
 const handleApiToast = (event: Event) => {
@@ -10,7 +12,7 @@ const handleApiToast = (event: Event) => {
   if (customEvent.detail) {
     const newToast: ToastItem = {
       id: customEvent.detail.id || Math.random().toString(),
-      title: customEvent.detail.title || 'Pemberitahuan',
+      title: customEvent.detail.title || t('ui.toast.default'),
       message: customEvent.detail.message || '',
       type: (customEvent.detail.type as ToastType) || 'info',
       duration: customEvent.detail.duration || 3500,

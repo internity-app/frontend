@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { FaceLandmarker, FilesetResolver, type FaceLandmarkerResult } from '@mediapipe/tasks-vision';
 import { AlertCircle, Camera, CheckCircle2, Circle, Loader2, MapPin, ScanFace, Smartphone } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
@@ -21,8 +22,10 @@ const props = withDefaults(defineProps<{
 }>(), {
   isLoading: false,
   autoCapture: true,
-  captureLabel: 'Ambil Foto',
+  captureLabel: undefined,
 });
+
+const { t } = useI18n();
 
 const emit = defineEmits<{
   (e: 'capture', result: SmartCameraCapture): void;
@@ -102,25 +105,25 @@ const canCapture = computed(() =>
 const isCountingDown = ref(false);
 
 const instruction = computed(() => {
-  if (faceCount.value > 1) return 'Terdeteksi lebih dari 1 wajah. Pastikan hanya Anda di kamera.';
-  if (faceCount.value === 0) return 'Arahkan wajah Anda ke dalam bingkai';
-  if (faceTooSmall.value) return 'Dekatkan wajah ke kamera';
+  if (faceCount.value > 1) return t('ui.camera.multipleFaces');
+  if (faceCount.value === 0) return t('ui.camera.noFace');
+  if (faceTooSmall.value) return t('ui.camera.tooFar');
   switch (step.value) {
-    case 'blink': return 'Kedipkan mata Anda';
-    case 'turn': return 'Tolehkan kepala perlahan ke kiri dan ke kanan';
-    case 'front': return 'Hadap lurus ke kamera dengan mata terbuka';
+    case 'blink': return t('ui.camera.blink');
+    case 'turn': return t('ui.camera.turn');
+    case 'front': return t('ui.camera.front');
     default:
-      if (!location.value) return 'Menunggu lokasi GPS...';
-      if (!motionValid.value) return 'Gerakkan HP Anda sedikit';
-      return isCountingDown.value ? 'Tahan posisi, foto diambil...' : 'Wajah terverifikasi';
+      if (!location.value) return t('ui.camera.waitingGps');
+      if (!motionValid.value) return t('ui.camera.moveDevice');
+      return isCountingDown.value ? t('ui.camera.holding') : t('ui.camera.verified');
   }
 });
 
 const checklist = computed(() => [
-  { label: 'Wajah terdeteksi', done: faceCount.value === 1 && !faceTooSmall.value },
-  { label: 'Berkedip', done: blinked.value },
-  { label: 'Menoleh kiri & kanan', done: sawSideA.value && sawSideB.value },
-  { label: 'Hadap depan', done: step.value === 'ready' },
+  { label: t('ui.camera.checklist.face'), done: faceCount.value === 1 && !faceTooSmall.value },
+  { label: t('ui.camera.checklist.blink'), done: blinked.value },
+  { label: t('ui.camera.checklist.turn'), done: sawSideA.value && sawSideB.value },
+  { label: t('ui.camera.checklist.front'), done: step.value === 'ready' },
 ]);
 
 const ovalClass = computed(() => {
@@ -192,7 +195,7 @@ const loop = () => {
 
 const startLocation = () => {
   if (!('geolocation' in navigator)) {
-    locationError.value = 'Peramban tidak mendukung GPS.';
+    locationError.value = 'ui.camera.gpsUnsupported';
     return;
   }
   watchId = navigator.geolocation.watchPosition(
@@ -201,7 +204,7 @@ const startLocation = () => {
       locationError.value = '';
     },
     () => {
-      locationError.value = 'Akses lokasi ditolak. Aktifkan GPS dan izinkan lokasi pada peramban.';
+      locationError.value = 'ui.camera.gpsDenied';
     },
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
   );
@@ -232,7 +235,7 @@ const startMotion = () => {
 
 const startCamera = async () => {
   if (!navigator.mediaDevices?.getUserMedia) {
-    cameraError.value = 'Kamera tidak dapat diakses (membutuhkan koneksi HTTPS).';
+    cameraError.value = 'ui.camera.httpsRequired';
     return;
   }
   try {
@@ -246,7 +249,7 @@ const startCamera = async () => {
       await videoRef.value.play();
     }
   } catch {
-    cameraError.value = 'Akses kamera ditolak. Izinkan kamera pada peramban Anda.';
+    cameraError.value = 'ui.camera.cameraDenied';
   }
 };
 
@@ -350,12 +353,12 @@ const reload = () => window.location.reload();
 
       <div v-if="modelState === 'loading'" class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-slate-900 text-white/80">
         <Loader2 class="w-8 h-8 animate-spin" />
-        <span class="text-sm">Memuat pendeteksi wajah...</span>
+        <span class="text-sm">{{ t('ui.camera.loadingModel') }}</span>
       </div>
       <div v-else-if="modelState === 'error'" class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-slate-900 px-6 text-center text-white/80">
         <AlertCircle class="w-8 h-8 text-red-400" />
-        <span class="text-sm">Pendeteksi wajah gagal dimuat. Periksa koneksi internet lalu coba lagi.</span>
-        <Button variant="outline" size="sm" @click="reload">Muat Ulang</Button>
+        <span class="text-sm">{{ t('ui.camera.modelError') }}</span>
+        <Button variant="outline" size="sm" @click="reload">{{ t('ui.camera.reload') }}</Button>
       </div>
 
       <!-- Bingkai panduan wajah -->
@@ -366,10 +369,10 @@ const reload = () => window.location.reload();
       <!-- Status -->
       <div v-if="modelState === 'ready'" class="absolute inset-x-0 top-3 z-20 flex flex-col items-center gap-2 px-3 text-center">
         <span v-if="cameraError" class="flex items-center gap-1.5 rounded-full bg-red-600/90 px-3 py-1.5 text-xs font-medium text-white">
-          <AlertCircle class="w-3.5 h-3.5" /> {{ cameraError }}
+          <AlertCircle class="w-3.5 h-3.5" /> {{ t(cameraError) }}
         </span>
         <span v-else-if="locationError" class="flex items-center gap-1.5 rounded-full bg-red-600/90 px-3 py-1.5 text-xs font-medium text-white">
-          <MapPin class="w-3.5 h-3.5" /> {{ locationError }}
+          <MapPin class="w-3.5 h-3.5" /> {{ t(locationError) }}
         </span>
         <span
           v-if="!cameraError"
@@ -401,19 +404,19 @@ const reload = () => window.location.reload();
     <div class="flex flex-wrap gap-2 text-xs">
       <span class="flex items-center gap-1.5 rounded-full px-3 py-1" :class="location ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'">
         <MapPin class="w-3.5 h-3.5" />
-        <template v-if="location">GPS aktif (akurasi ±{{ Math.round(location.accuracy) }} m)</template>
-        <template v-else>Mencari lokasi GPS...</template>
+        <template v-if="location">{{ t('ui.camera.gpsActive', { accuracy: Math.round(location.accuracy) }) }}</template>
+        <template v-else>{{ t('ui.camera.searchingGps') }}</template>
       </span>
       <span v-if="isMobile" class="flex items-center gap-1.5 rounded-full px-3 py-1" :class="motionValid ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'">
         <Smartphone class="w-3.5 h-3.5" />
-        {{ motionValid ? 'Sensor gerak terverifikasi' : 'Pegang HP dengan tangan dan gerakkan sedikit' }}
+        {{ motionValid ? t('ui.camera.motionVerified') : t('ui.camera.motionHint') }}
       </span>
     </div>
 
     <Button v-if="!autoCapture" variant="navy" class="w-full" :disabled="!canCapture" @click="capture">
       <Loader2 v-if="isLoading" class="w-4 h-4 animate-spin" />
       <Camera v-else class="w-4 h-4" />
-      {{ captureLabel }}
+      {{ captureLabel || t('ui.camera.capture') }}
     </Button>
   </div>
 </template>

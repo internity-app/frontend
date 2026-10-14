@@ -1,0 +1,78 @@
+{
+  "brand": "Internity",
+  "logoAlt": "Logo Internity",
+  "nav": {
+    "features": "Fitur Utama",
+    "impact": "Dampak Terukur",
+    "login": "Masuk"
+  },
+  "hero": {
+    "titleLine1": "Wujudkan",
+    "titleLine2": "Potensi Sekolah Anda.",
+    "description": "Internity memberdayakan perjalanan Praktek Kerja Lapangan siswa dengan integrasi geolokasi, jurnal cerdas, dan sinkronisasi industri.",
+    "connected": "Terhubung"
+  },
+  "phone": {
+    "today": "Hari Ini",
+    "radius": "Radius 50m Valid",
+    "checkout": "Check-out Sekarang",
+    "journalApproved": "Jurnal Disetujui",
+    "byMentor": "Oleh Pembimbing"
+  },
+  "features": {
+    "titleLine1": "Dashboard Responsif Dan",
+    "titleLine2": "Performa Tanpa Batas",
+    "description": "Kami bangga menjadi aplikasi manajemen sekolah yang mengedepankan efisiensi. Didesain secara spesifik untuk mengatasi kekacauan rekapitulasi data magang konvensional.",
+    "geofenceTitleLine1": "Absensi Presisi",
+    "geofenceTitleLine2": "dengan Geofencing",
+    "geofenceDescription": "Siswa hanya dapat mengisi absen saat berada di dalam radius industri yang telah ditentukan. Validasi lokasi akurat, langsung dari device mereka.",
+    "criteriaTitle": "Kriteria Penilaian",
+    "criteriaDescription": "Kustomisasi kriteria penilaian PKL tanpa batas. Dari teknis hingga kepribadian, semua bisa diadaptasi sesuai standar DUDI.",
+    "criteriaDiscipline": "Disiplin Kerja",
+    "criteriaProblemSolving": "Pemecahan Masalah",
+    "journalTitleLine1": "Jurnal Harian Digital,",
+    "journalTitleLine2": "Bebas Kertas.",
+    "journalDescription": "Siswa melapor. Guru memantau. DUDI memvalidasi. Alur komunikasi 3 arah yang mulus memastikan kompetensi siswa terpantau setiap harinya.",
+    "journalExplore": "Eksplorasi Jurnal",
+    "recentActivity": "Aktivitas Terbaru",
+    "activityOneTitle": "Maintenance Server",
+    "activityOneMeta": "Disetujui oleh Supervisor 2 jam lalu",
+    "activityTwoTitle": "Setup Jaringan LAN",
+    "activityTwoMeta": "Disetujui oleh Supervisor Kemarin"
+  },
+  "facts": {
+    "title": "Beberapa fakta singkat tentang kami dalam angka",
+    "hours": "Jam Praktek Tercatat",
+    "autoValidation": "Validasi Otomatis",
+    "partners": "Mitra Industri",
+    "schools": "Sekolah Bergabung"
+  },
+  "footer": {
+    "description": "Membangun ekosistem magang yang transparan, akurat, dan terukur untuk masa depan vokasi Indonesia.",
+    "platform": "Platform",
+    "features": "Fitur",
+    "guide": "Panduan",
+    "changelog": "Catatan Rilis",
+    "legal": "Legal",
+    "privacy": "Privasi",
+    "terms": "Ketentuan",
+    "copyright": "© 2026 SMK Negeri 1 Cibinong. Hak cipta dilindungi."
+  },
+  "changelog": {
+    "back": "Kembali ke Beranda",
+    "title": "Catatan Rilis",
+    "subtitle": "Perubahan dan pembaruan terbaru aplikasi Internity.",
+    "filterLabel": "Filter platform",
+    "all": "Semua",
+    "empty": "Belum ada catatan rilis untuk ditampilkan.",
+    "build": "Build {number}",
+    "download": "Unduh"
+  },
+  "legal": {
+    "termsTitle": "Syarat & Ketentuan",
+    "privacyTitle": "Kebijakan Privasi",
+    "version": "Versi: {version}",
+    "updatedAt": "Terakhir diperbarui: {date}",
+    "notFound": "Dokumen tidak ditemukan atau belum dipublikasikan."
+  }
+}

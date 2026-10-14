@@ -4,27 +4,6 @@ export type FeedbackQuestionType = 'Options' | 'Essay' | 'Scale';
 export const FEEDBACK_TARGET_ROLE_OPTIONS: FeedbackTargetRole[] = ['Student', 'Parent', 'SchoolSupervisor', 'CompanySupervisor'];
 export const FEEDBACK_QUESTION_TYPE_OPTIONS = ['Essay', 'Options', 'Scale'] as const;
 
-export const FEEDBACK_TARGET_ROLE_LABELS: Record<FeedbackTargetRole, string> = {
-  Student: 'Siswa',
-  Parent: 'Orang Tua / Wali',
-  SchoolSupervisor: 'Guru Pembimbing',
-  CompanySupervisor: 'Pembimbing Industri',
-};
-
-export const FEEDBACK_QUESTION_TYPE_LABELS: Record<FeedbackQuestionType, string> = {
-  Essay: 'Esai',
-  Options: 'Pilihan',
-  Scale: 'Skala 1-5',
-};
-
-export const FEEDBACK_SCALE_LABELS: Record<string, string> = {
-  '1': '1 - Sangat Kurang',
-  '2': '2 - Kurang',
-  '3': '3 - Cukup',
-  '4': '4 - Baik',
-  '5': '5 - Sangat Baik',
-};
-
 /**
  * Bentuk baca; berbeda dari bentuk tulis question_text/type.
  */

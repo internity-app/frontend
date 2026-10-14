@@ -3,6 +3,7 @@ import { formatDate } from '@/lib/date';
 import { h, ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -16,12 +17,16 @@ import { useAllocationsQuery, useAllocationFilterOptionsQuery } from '@/hooks/Co
 import { usePlacementsQuery, usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { UserCheck, Edit } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
-import { PLACEMENT_STATUS_LABELS, PLACEMENT_STATUS_OPTIONS } from '@/types/School/Placements/placement';
+import { PLACEMENT_STATUS_OPTIONS } from '@/types/School/Placements/placement';
 import type { Placement, PlacementStatus } from '@/types/School/Placements/placement';
 import type { AllocationFilters, AllocationFilterOptionsParams } from '@/types/Company/Allocations/allocation';
 
 const router = useRouter();
+const { t, te } = useI18n();
 const authStore = useAuthStore();
+
+const statusLabel = (value: string, fallback?: string) =>
+  te(`companyOps.allocations.status.${value}`) ? t(`companyOps.allocations.status.${value}`) : (fallback ?? value);
 
 /**
  * Backend (resolveCompanyId) menolak 400 "Company ID not found" untuk akun non-perusahaan,
@@ -74,9 +79,9 @@ const statusOptions = computed(() =>
   isCompany.value
     ? (allocationOptions.value?.data?.statuses ?? []).map((item) => ({
         value: item.value,
-        label: PLACEMENT_STATUS_LABELS[item.value] ?? item.label,
+        label: statusLabel(item.value, item.label),
       }))
-    : PLACEMENT_STATUS_OPTIONS.map((value) => ({ value, label: PLACEMENT_STATUS_LABELS[value] }))
+    : PLACEMENT_STATUS_OPTIONS.map((value) => ({ value, label: statusLabel(value) }))
 );
 
 const hasActiveFilters = computed(() =>
@@ -123,15 +128,15 @@ const getDurationDays = (start: string | null, end: string | null) => {
   return diff > 0 ? diff : null;
 };
 
-const columns: ColumnDef<Placement>[] = [
+const columns = computed<ColumnDef<Placement>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('companyOps.shared.no')),
     cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
   },
   {
     id: 'student',
-    header: 'Siswa',
+    header: t('companyOps.allocations.columns.student'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.student?.full_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.student?.student_number || '-'),
@@ -140,7 +145,7 @@ const columns: ColumnDef<Placement>[] = [
   },
   {
     id: 'placement',
-    header: 'Penempatan',
+    header: t('companyOps.allocations.columns.placement'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'text-sm font-semibold text-navy-internity' }, row.original.company_branch?.name || '-'),
       row.original.company?.name ? h('span', { class: 'text-xs text-slate-500' }, row.original.company.name) : null
@@ -148,59 +153,59 @@ const columns: ColumnDef<Placement>[] = [
   },
   {
     id: 'period',
-    header: 'Periode',
+    header: t('companyOps.allocations.columns.period'),
     cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, row.original.internship_period?.name || '-')
   },
   {
     id: 'duration',
-    header: 'Waktu PKL',
+    header: t('companyOps.allocations.columns.duration'),
     cell: ({ row }) => {
       const days = getDurationDays(row.original.start_date, row.original.end_date);
       return h('div', { class: 'flex flex-col' }, [
         h('span', { class: 'text-sm text-slate-700' }, `${formatDate(row.original.start_date)} - ${formatDate(row.original.end_date)}`),
-        days ? h('span', { class: 'text-xs text-slate-500' }, `${days} hari`) : null
+        days ? h('span', { class: 'text-xs text-slate-500' }, t('companyOps.shared.daysCount', { count: days })) : null
       ]);
     }
   },
   {
     id: 'company_supervisor',
-    header: 'Pembimbing Perusahaan',
+    header: t('companyOps.allocations.columns.companySupervisor'),
     cell: ({ row }) => row.original.company_supervisor
       ? h('span', { class: 'text-sm text-slate-700' }, row.original.company_supervisor.full_name || '-')
-      : h(Badge, { variant: 'warning' }, () => 'Belum Dialokasikan')
+      : h(Badge, { variant: 'warning' }, () => t('companyOps.allocations.index.notAllocated'))
   },
   {
     id: 'school_supervisor',
-    header: 'Pembimbing Sekolah',
+    header: t('companyOps.allocations.columns.schoolSupervisor'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, row.original.school_supervisor?.full_name || '-')
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: t('companyOps.shared.status'),
     cell: ({ row }) => h(Badge, {
       variant: getStatusVariant(row.original.status),
       class: row.original.status === 'Dropped' ? 'border-red-300 text-red-600' : undefined
-    }, () => PLACEMENT_STATUS_LABELS[row.original.status] ?? row.original.status)
+    }, () => statusLabel(row.original.status))
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('companyOps.shared.actions'),
     cell: ({ row }) => canUpdate.value
       ? h(Button, {
           variant: 'outline',
           size: 'sm',
           onClick: () => router.push({ name: 'company.allocations.edit', params: { id: row.original.id } })
-        }, () => [h(Edit, { class: 'w-4 h-4 text-teal-600' }), row.original.company_supervisor ? 'Ubah' : 'Alokasi'])
+        }, () => [h(Edit, { class: 'w-4 h-4 text-teal-600' }), row.original.company_supervisor ? t('companyOps.allocations.index.change') : t('companyOps.allocations.index.allocate')])
       : null
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Alokasi Pembimbing"
-      subtitle="Tetapkan pembimbing perusahaan, cabang, dan jadwal kerja untuk siswa PKL."
+      :title="t('companyOps.allocations.index.title')"
+      :subtitle="t('companyOps.allocations.index.subtitle')"
       :icon="UserCheck"
     />
 
@@ -216,7 +221,7 @@ const columns: ColumnDef<Placement>[] = [
       <div class="grid grid-cols-1 gap-4" :class="isNotCompany ? 'sm:grid-cols-3' : 'sm:grid-cols-2'">
         <Input
           v-model="search"
-          placeholder="Cari nama siswa, NIS, perusahaan, atau cabang..."
+          :placeholder="t('companyOps.allocations.index.searchPlaceholder')"
           class="w-full"
           @update:model-value="resetPage"
         />
@@ -226,10 +231,10 @@ const columns: ColumnDef<Placement>[] = [
           @update:model-value="(v) => { status = v === 'all' ? undefined : String(v); resetPage(); }"
         >
           <SelectTrigger class="w-full">
-            <SelectValue placeholder="Status" />
+            <SelectValue :placeholder="t('companyOps.allocations.index.statusPlaceholder')" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Semua Status</SelectItem>
+            <SelectItem value="all">{{ t('companyOps.allocations.index.allStatuses') }}</SelectItem>
             <SelectItem v-for="st in statusOptions" :key="st.value" :value="st.value">
               {{ st.label }}
             </SelectItem>
@@ -242,10 +247,10 @@ const columns: ColumnDef<Placement>[] = [
           @update:model-value="(v) => { companyId = v === 'all' ? undefined : Number(v); resetPage(); }"
         >
           <SelectTrigger class="w-full">
-            <SelectValue placeholder="Perusahaan" />
+            <SelectValue :placeholder="t('companyOps.shared.company')" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Semua Perusahaan</SelectItem>
+            <SelectItem value="all">{{ t('companyOps.shared.allCompanies') }}</SelectItem>
             <SelectItem v-for="cmp in companyOptions" :key="cmp.id" :value="String(cmp.id)">
               {{ cmp.name }}
             </SelectItem>

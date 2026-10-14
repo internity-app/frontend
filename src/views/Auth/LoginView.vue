@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import * as z from 'zod'
@@ -13,17 +15,20 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/ui/password-input'
+import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue'
 import { useLoginMutation, useGoogleLoginMutation } from '@/hooks/Authentication/auth.mutations'
 import type { LoginPayload } from '@/types/Authentication/Auth'
 import type { CallbackTypes } from 'vue3-google-login'
 import type { AxiosError } from 'axios'
 import type { ApiErrorResponse } from '@/types/api'
 
-const loginSchema = toTypedSchema(z.object({
-  login: z.string().min(1, 'Email atau Username wajib diisi'),
-  password: z.string().min(8, 'Password minimal 8 karakter'),
+const { t } = useI18n()
+
+const loginSchema = computed(() => toTypedSchema(z.object({
+  login: z.string().min(1, t('auth.login.validation.loginRequired')),
+  password: z.string().min(8, t('auth.login.validation.passwordMin')),
   remember_me: z.boolean().default(false)
-}))
+})))
 
 const form = useForm<LoginPayload>({
   validationSchema: loginSchema,
@@ -82,35 +87,39 @@ const onSubmit = form.handleSubmit(async (values) => {
 
         <div class="z-10 mt-16 max-w-sm space-y-5 relative">
           <h1 class="text-4xl font-semibold leading-tight tracking-wide text-white">
-            Selamat Datang Kembali
+            {{ t('auth.login.welcomeTitle') }}
           </h1>
           <p class="text-sm font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-white/80 leading-relaxed pr-6">
-            Digitalisasi jurnal harian, absensi geofencing, dan rekap penilaian PKL dalam satu genggaman terintegrasi.
+            {{ t('auth.login.welcomeDescription') }}
           </p>
         </div>
 
         <div class="absolute -bottom-4 -right-16 z-10 w-md h-md">
-          <img src="/ava-internity.png" alt="Robot Mascot" class="w-full h-full object-contain object-bottom" />
+          <img src="/ava-internity.png" :alt="t('auth.mascotAlt')" class="w-full h-full object-contain object-bottom" />
         </div>
       </div>
 
       <div class="flex w-full md:w-1/2 flex-col items-center justify-center p-6 sm:p-12 relative">
 
+        <div class="self-end md:absolute md:top-6 md:right-6">
+          <LocaleSwitcher />
+        </div>
+
         <div class="md:absolute md:top-10 flex items-center justify-center gap-2 mb-6 md:mb-0">
-          <img src="/InternityLogoTransparant.svg" alt="Internity Logo" class="w-9 h-9 object-contain" />
+          <img src="/InternityLogoTransparant.svg" :alt="t('auth.logoAlt')" class="w-9 h-9 object-contain" />
           <span class="text-xl font-bold text-navy-internity tracking-tight">Internity</span>
         </div>
 
         <div class="w-full max-w-sm text-center md:mt-12 mb-8">
-          <h2 class="text-3xl sm:text-4xl font-bold text-navy-internity tracking-tight">Login</h2>
-          <p class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-400 mt-2">Sign to your account to continue</p>
+          <h2 class="text-3xl sm:text-4xl font-bold text-navy-internity tracking-tight">{{ t('auth.login.title') }}</h2>
+          <p class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-400 mt-2">{{ t('auth.login.subtitle') }}</p>
         </div>
 
         <form @submit="onSubmit" class="w-full max-w-sm space-y-4">
           <FormField v-slot="{ componentField }" name="login">
             <FormItem>
               <FormControl>
-                <Input type="text" placeholder="Email Address" v-bind="componentField" :disabled="isLoading" class="rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm" />
+                <Input type="text" :placeholder="t('auth.login.loginPlaceholder')" v-bind="componentField" :disabled="isLoading" class="rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm" />
               </FormControl>
               <FormMessage class="ml-4" />
             </FormItem>
@@ -119,7 +128,7 @@ const onSubmit = form.handleSubmit(async (values) => {
           <FormField v-slot="{ componentField }" name="password">
             <FormItem>
               <FormControl>
-                <PasswordInput placeholder="Password"v-bind="componentField" :disabled="isLoading" class="rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm" />
+                <PasswordInput :placeholder="t('auth.login.passwordPlaceholder')" v-bind="componentField" :disabled="isLoading" class="rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm" />
               </FormControl>
               <FormMessage class="ml-4" />
             </FormItem>
@@ -131,14 +140,14 @@ const onSubmit = form.handleSubmit(async (values) => {
                 <input type="checkbox" id="remember_me" :checked="value" @change="handleChange(($event.target as HTMLInputElement).checked)" class="h-4 w-4 rounded border-slate-300 text-navy-internity focus:ring-navy-internity cursor-pointer accent-navy-internity" />
               </FormControl>
               <label for="remember_me" class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-500 cursor-pointer select-none ">
-                Remember me
+                {{ t('auth.login.rememberMe') }}
               </label>
             </FormItem>
           </FormField>
 
           <Button type="submit" variant="navy" class="w-full py-6 rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isLoading">
             <Loader2 v-if="isLoading" class="h-5 w-5 animate-spin" />
-            <span v-else>Log in</span>
+            <span v-else>{{ t('auth.login.submit') }}</span>
           </Button>
         </form>
 
@@ -147,7 +156,7 @@ const onSubmit = form.handleSubmit(async (values) => {
               <span class="w-full border-t border-slate-200" />
             </div>
             <div class="relative flex justify-center text-xs uppercase">
-              <span class="bg-white px-2 text-slate-400">Or continue with</span>
+              <span class="bg-white px-2 text-slate-400">{{ t('auth.login.orContinueWith') }}</span>
             </div>
           </div>
           
@@ -157,7 +166,7 @@ const onSubmit = form.handleSubmit(async (values) => {
 
 
         <RouterLink to="/forgot-password" class="mt-8 text-sm text-slate-400 hover:text-navy-internity transition-colors font-medium">
-          Forgot your password?
+          {{ t('auth.login.forgotPassword') }}
         </RouterLink>
 
       </div>

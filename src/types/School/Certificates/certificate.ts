@@ -2,12 +2,6 @@ export type CertificateStatus = 'Draft' | 'Active' | 'Revoked';
 
 export const CERTIFICATE_STATUS_OPTIONS: CertificateStatus[] = ['Draft', 'Active', 'Revoked'];
 
-export const CERTIFICATE_STATUS_LABELS: Record<CertificateStatus, string> = {
-  Draft: 'Draf (Belum Ditandatangani)',
-  Active: 'Aktif (Sudah Ditandatangani)',
-  Revoked: 'Dicabut',
-};
-
 export interface CertificateFile {
   id: number | null;
   file_path: string | null;

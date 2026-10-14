@@ -2,6 +2,8 @@
 import { confirmDialog } from '@/lib/confirm';
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import { formatDate } from '@/lib/date';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -18,6 +20,7 @@ import type { ColumnDef } from '@tanstack/vue-table';
 import type { LegalDocument } from '@/types/Platform/LegalDocuments/legalDocument';
 
 const router = useRouter();
+const { t, te } = useI18n();
 const authStore = useAuthStore();
 
 const canCreate = computed(() => authStore.hasPermission('legal-documents:create'));
@@ -54,23 +57,17 @@ const handleResetFilters = () => {
 };
 
 const handlePublish = async (id: number) => {
-  if (await confirmDialog({ title: 'Konfirmasi', message: 'Yakin ingin mempublikasikan dokumen ini? Dokumen yang terpublikasi akan menggantikan versi aktif sebelumnya.' })) {
+  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('platform.legalDocuments.index.confirmPublish') })) {
     publishDocument(id);
   }
 };
 
-const getTypeName = (type: string) => {
-  switch (type) {
-    case 'terms_and_conditions': return 'Syarat & Ketentuan';
-    case 'privacy_policy': return 'Kebijakan Privasi';
-    default: return type;
-  }
-};
+const getTypeName = (type: string): string => (te(`platform.legalDocuments.type.${type}`) ? t(`platform.legalDocuments.type.${type}`) : type);
 
-const columns: ColumnDef<LegalDocument>[] = [
+const columns = computed<ColumnDef<LegalDocument>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('platform.legalDocuments.index.columns.number')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * filters.value.per_page + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -78,43 +75,43 @@ const columns: ColumnDef<LegalDocument>[] = [
   },
   {
     accessorKey: 'title',
-    header: 'Judul Dokumen',
+    header: t('platform.legalDocuments.index.columns.title'),
   },
   {
     accessorKey: 'version',
-    header: 'Versi',
+    header: t('platform.legalDocuments.index.columns.version'),
     cell: ({ row }) => h(Badge, { variant: 'outline' }, () => row.original.version),
   },
   {
     accessorKey: 'type',
-    header: 'Tipe',
+    header: t('platform.legalDocuments.index.columns.type'),
     cell: ({ row }) => h('span', getTypeName(row.original.type)),
   },
   {
     accessorKey: 'is_published',
-    header: 'Status',
-    cell: ({ row }) => h(Badge, { variant: row.original.is_published ? 'success' : 'secondary' }, () => row.original.is_published ? 'Aktif' : 'Draft'),
+    header: t('platform.legalDocuments.index.columns.status'),
+    cell: ({ row }) => h(Badge, { variant: row.original.is_published ? 'success' : 'secondary' }, () => row.original.is_published ? t('platform.legalDocuments.index.active') : t('platform.legalDocuments.index.draft')),
   },
   {
     accessorKey: 'created_at',
-    header: 'Dibuat',
-    cell: ({ row }) => h('span', new Date(row.original.created_at).toLocaleDateString()),
+    header: t('platform.legalDocuments.index.columns.createdAt'),
+    cell: ({ row }) => h('span', formatDate(row.original.created_at)),
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('platform.legalDocuments.index.columns.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
         canPublish.value && !row.original.is_published ? h(Button, {
           variant: 'outline', 
           size: 'icon', 
-          title: 'Publikasi',
-          onClick: () => handlePublish(row.original.id) 
+          title: t('platform.legalDocuments.index.publish'),
+          onClick: () => handlePublish(row.original.id)
         }, () => h(UploadCloud, { class: 'w-4 h-4' })) : null
       ]);
     }
   }
-];
+]);
 
 const handlePageChange = (newPage: number) => {
   filters.value.page = newPage;
@@ -131,14 +128,14 @@ const handlePerPageChange = (newPerPage: number) => {
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Dokumen Legal"
-      subtitle="Kelola versi dokumen Syarat & Ketentuan serta Kebijakan Privasi."
+      :title="t('platform.legalDocuments.index.title')"
+      :subtitle="t('platform.legalDocuments.index.subtitle')"
       :icon="FileText"
     >
       <template #action>
         <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'platform.legal-documents.create' })">
           <Plus class="w-4 h-4" />
-          Buat Draft Baru
+          {{ t('platform.legalDocuments.index.create') }}
         </Button>
       </template>
     </PageHeader>
@@ -148,24 +145,24 @@ const handlePerPageChange = (newPerPage: number) => {
         <div class="w-full sm:w-48">
           <Select v-model="filters.type">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Tipe" />
+              <SelectValue :placeholder="t('platform.legalDocuments.index.allTypes')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Tipe</SelectItem>
-              <SelectItem value="terms_and_conditions">Syarat & Ketentuan</SelectItem>
-              <SelectItem value="privacy_policy">Kebijakan Privasi</SelectItem>
+              <SelectItem value="all">{{ t('platform.legalDocuments.index.allTypes') }}</SelectItem>
+              <SelectItem value="terms_and_conditions">{{ t('platform.legalDocuments.type.terms_and_conditions') }}</SelectItem>
+              <SelectItem value="privacy_policy">{{ t('platform.legalDocuments.type.privacy_policy') }}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div class="w-full sm:w-48">
           <Select v-model="filters.is_published">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Status" />
+              <SelectValue :placeholder="t('platform.legalDocuments.index.allStatuses')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Status</SelectItem>
-              <SelectItem value="1">Aktif (Published)</SelectItem>
-              <SelectItem value="0">Draft</SelectItem>
+              <SelectItem value="all">{{ t('platform.legalDocuments.index.allStatuses') }}</SelectItem>
+              <SelectItem value="1">{{ t('platform.legalDocuments.index.activePublished') }}</SelectItem>
+              <SelectItem value="0">{{ t('platform.legalDocuments.index.draft') }}</SelectItem>
             </SelectContent>
           </Select>
         </div>

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import { formatDateTime as formatDateTimeValue } from '@/lib/date';
 import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -8,6 +10,7 @@ import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { useCompanyAssessmentDetailQuery } from '@/hooks/Company/Assessments/assessment.queries';
 import { ClipboardCheck, Edit, Loader2 } from 'lucide-vue-next';
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
@@ -20,7 +23,7 @@ const detail = computed(() => data.value?.data ?? null);
 
 const formatDateTime = (value: string | null) => {
   if (!value) return '-';
-  return new Date(value).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return formatDateTimeValue(value);
 };
 
 const getScoreVariant = (score: number | null): BadgeVariants['variant'] => {
@@ -35,8 +38,8 @@ const getScoreVariant = (score: number | null): BadgeVariants['variant'] => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Detail Penilaian Siswa"
-      subtitle="Rincian nilai per komponen penilaian perusahaan."
+      :title="t('companyAssessment.assessments.detail.title')"
+      :subtitle="t('companyAssessment.assessments.detail.subtitle')"
       backUrl="/dashboard/company/assessments"
       :icon="ClipboardCheck"
     />
@@ -49,17 +52,17 @@ const getScoreVariant = (score: number | null): BadgeVariants['variant'] => {
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-slate-100">
         <div class="flex flex-col">
           <span class="font-bold text-navy-internity">{{ detail.internship_placement?.student?.full_name || '-' }}</span>
-          <span class="text-xs text-slate-500">NIS: {{ detail.internship_placement?.student?.student_number || '-' }}</span>
-          <span class="text-xs text-slate-500">Template: {{ detail.company_assessment_template?.name || '-' }}</span>
-          <span class="text-xs text-slate-500">Dikirim: {{ formatDateTime(detail.created_at) }} | Diperbarui: {{ formatDateTime(detail.updated_at) }}</span>
+          <span class="text-xs text-slate-500">{{ t('companyAssessment.assessments.detail.nis', { value: detail.internship_placement?.student?.student_number || '-' }) }}</span>
+          <span class="text-xs text-slate-500">{{ t('companyAssessment.assessments.detail.template', { value: detail.company_assessment_template?.name || '-' }) }}</span>
+          <span class="text-xs text-slate-500">{{ t('companyAssessment.assessments.detail.submittedUpdated', { submitted: formatDateTime(detail.created_at), updated: formatDateTime(detail.updated_at) }) }}</span>
         </div>
         <div class="flex items-center gap-3">
-          <span class="text-sm text-slate-500">Nilai Akhir</span>
+          <span class="text-sm text-slate-500">{{ t('companyAssessment.assessments.detail.totalScore') }}</span>
           <Badge :variant="getScoreVariant(detail.total_score)">
             {{ detail.total_score === null ? '-' : detail.total_score.toFixed(2) }}
           </Badge>
           <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'company.assessments.edit', params: { id: detail.id } })">
-            <Edit class="w-4 h-4" /> Edit Penilaian
+            <Edit class="w-4 h-4" /> {{ t('companyAssessment.assessments.detail.editAssessment') }}
           </Button>
         </div>
       </div>
@@ -72,7 +75,7 @@ const getScoreVariant = (score: number | null): BadgeVariants['variant'] => {
         >
           <div class="md:col-span-5 flex flex-col">
             <span class="font-bold text-navy-internity">{{ score.component_name || '-' }}</span>
-            <span class="text-xs text-slate-500">Bobot: {{ score.weight ?? '-' }}%</span>
+            <span class="text-xs text-slate-500">{{ t('companyAssessment.assessments.detail.weight', { weight: score.weight ?? '-' }) }}</span>
           </div>
           <div class="md:col-span-2 flex items-center">
             <Badge :variant="getScoreVariant(score.score)">{{ score.score }}</Badge>
@@ -81,7 +84,7 @@ const getScoreVariant = (score: number | null): BadgeVariants['variant'] => {
       </div>
 
       <div class="space-y-1">
-        <span class="text-sm font-bold text-navy-internity">Catatan Keseluruhan</span>
+        <span class="text-sm font-bold text-navy-internity">{{ t('companyAssessment.assessments.detail.notes') }}</span>
         <p class="text-sm text-slate-600">{{ detail.notes || '-' }}</p>
       </div>
     </div>

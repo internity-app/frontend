@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,6 +24,7 @@ import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 
 const router = useRouter();
+const { t } = useI18n();
 
 const { data: formOptions, isLoading: isOptionsLoading } = useUserFormOptionsQuery();
 const { mutate: createUser, isPending } = useCreateUserMutation();
@@ -42,34 +44,34 @@ const isHeadOfMajorRole = (roleId: number | undefined | null) => {
 const isCompanyAdminRole = (roleId: number | undefined | null) =>
   roleTypeOf(roleId) === 'company' && roleNameOf(roleId).includes('admin');
 
-const formSchema = toTypedSchema(z.object({
-  username: z.string().trim().min(1, 'Username wajib diisi').max(50, 'Username maksimal 50 karakter'),
-  full_name: z.string().trim().min(1, 'Nama lengkap wajib diisi').max(100, 'Nama maksimal 100 karakter'),
-  email: z.string().trim().min(1, 'Email wajib diisi').email('Format email tidak valid').max(100, 'Email maksimal 100 karakter'),
-  phone_number: z.string().max(20, 'Nomor HP maksimal 20 karakter').optional().nullable(),
-  password: z.string().min(1, 'Kata sandi wajib diisi').min(8, 'Kata sandi minimal 8 karakter'),
-  role_id: z.number({ required_error: 'Peran wajib dipilih', invalid_type_error: 'Peran wajib dipilih' }),
+const formSchema = computed(() => toTypedSchema(z.object({
+  username: z.string().trim().min(1, t('system.users.validation.usernameRequired')).max(50, t('system.users.validation.usernameMax')),
+  full_name: z.string().trim().min(1, t('system.users.validation.fullNameRequired')).max(100, t('system.users.validation.fullNameMax')),
+  email: z.string().trim().min(1, t('system.users.validation.emailRequired')).email(t('system.users.validation.emailInvalid')).max(100, t('system.users.validation.emailMax')),
+  phone_number: z.string().max(20, t('system.users.validation.phoneMax')).optional().nullable(),
+  password: z.string().min(1, t('system.users.validation.passwordRequired')).min(8, t('system.users.validation.passwordMin')),
+  role_id: z.number({ required_error: t('system.users.validation.roleRequired'), invalid_type_error: t('system.users.validation.roleRequired') }),
 
-  nis: z.string().max(50, 'NIS maksimal 50 karakter').optional().nullable(),
-  nip: z.string().max(50, 'NIP maksimal 50 karakter').optional().nullable(),
+  nis: z.string().max(50, t('system.users.validation.nisMax')).optional().nullable(),
+  nip: z.string().max(50, t('system.users.validation.nipMax')).optional().nullable(),
   class_id: z.number().optional().nullable(),
   major_id: z.number().optional().nullable(),
   company_id: z.number().optional().nullable(),
   company_branch_ids: z.array(z.number()).optional(),
-  position: z.string().max(100, 'Jabatan maksimal 100 karakter').optional().nullable(),
+  position: z.string().max(100, t('system.users.validation.positionMax')).optional().nullable(),
 }).superRefine((data, ctx) => {
   const type = roleTypeOf(data.role_id);
   if (type === 'student') {
-    if (!data.nis?.trim()) ctx.addIssue({ code: 'custom', path: ['nis'], message: 'NIS wajib diisi untuk siswa' });
-    if (!data.class_id) ctx.addIssue({ code: 'custom', path: ['class_id'], message: 'Kelas wajib dipilih untuk siswa' });
+    if (!data.nis?.trim()) ctx.addIssue({ code: 'custom', path: ['nis'], message: t('system.users.validation.nisRequiredStudent') });
+    if (!data.class_id) ctx.addIssue({ code: 'custom', path: ['class_id'], message: t('system.users.validation.classRequiredStudent') });
   } else if (type === 'school') {
-    if (!data.nip?.trim()) ctx.addIssue({ code: 'custom', path: ['nip'], message: 'NIP wajib diisi untuk peran sekolah' });
-    if (isHomeroomRole(data.role_id) && !data.class_id) ctx.addIssue({ code: 'custom', path: ['class_id'], message: 'Kelas wajib dipilih untuk wali kelas' });
-    if (isHeadOfMajorRole(data.role_id) && !data.major_id) ctx.addIssue({ code: 'custom', path: ['major_id'], message: 'Jurusan wajib dipilih untuk kepala program' });
+    if (!data.nip?.trim()) ctx.addIssue({ code: 'custom', path: ['nip'], message: t('system.users.validation.nipRequiredSchool') });
+    if (isHomeroomRole(data.role_id) && !data.class_id) ctx.addIssue({ code: 'custom', path: ['class_id'], message: t('system.users.validation.classRequiredHomeroom') });
+    if (isHeadOfMajorRole(data.role_id) && !data.major_id) ctx.addIssue({ code: 'custom', path: ['major_id'], message: t('system.users.validation.majorRequiredHead') });
   } else if (type === 'company') {
-    if (!data.company_id) ctx.addIssue({ code: 'custom', path: ['company_id'], message: 'Perusahaan wajib dipilih untuk peran perusahaan' });
+    if (!data.company_id) ctx.addIssue({ code: 'custom', path: ['company_id'], message: t('system.users.validation.companyRequired') });
   }
-}));
+})));
 
 const form = useForm({
   validationSchema: formSchema,
@@ -151,8 +153,8 @@ const onSubmit = form.handleSubmit((values) => {
 <template>
   <div class="space-y-6 w-full pb-10">
     <SubpageHeader
-      title="Tambah Pengguna"
-      subtitle="Buat akun pengguna baru dengan spesifikasi perannya."
+      :title="t('system.users.create.title')"
+      :subtitle="t('system.users.create.subtitle')"
       backUrl="/dashboard/system/users"
       :icon="Users"
     />
@@ -163,21 +165,21 @@ const onSubmit = form.handleSubmit((values) => {
 
     <div v-else class="w-full space-y-6">
       <div class="bg-blue-50/50 rounded-md border border-blue-100 p-4 text-sm text-blue-800 w-full">
-        <h4 class="font-bold mb-1 text-blue-900">Panduan Dinamis</h4>
-        <p>Formulir di bawah ini akan beradaptasi secara otomatis berdasarkan <strong>Peran Utama</strong> yang dipilih. Pastikan untuk mengisi kolom spesifik yang muncul.</p>
+        <h4 class="font-bold mb-1 text-blue-900">{{ t('system.users.create.guideTitle') }}</h4>
+        <p>{{ t('system.users.create.guideBefore') }}<strong>{{ t('system.users.create.guideBold') }}</strong>{{ t('system.users.create.guideAfter') }}</p>
       </div>
 
       <div class="bg-white rounded-md border shadow-sm p-6 w-full">
         <form @submit="onSubmit" class="space-y-6">
           <div class="space-y-4">
-            <h3 class="text-sm font-bold text-navy-internity uppercase tracking-wider border-b pb-2">Informasi Akun Dasar</h3>
+            <h3 class="text-sm font-bold text-navy-internity uppercase tracking-wider border-b pb-2">{{ t('system.users.form.basicInfo') }}</h3>
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField v-slot="{ field }" name="username">
                 <FormItem class="space-y-2">
-                  <FormLabel>Username <span class="text-red-500">*</span></FormLabel>
+                  <FormLabel>{{ t('system.users.form.username') }} <span class="text-red-500">*</span></FormLabel>
                   <FormControl>
-                    <Input v-bind="field" placeholder="Masukkan username unik" />
+                    <Input v-bind="field" :placeholder="t('system.users.form.usernamePlaceholder')" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -185,9 +187,9 @@ const onSubmit = form.handleSubmit((values) => {
 
               <FormField v-slot="{ field }" name="full_name">
                 <FormItem class="space-y-2">
-                  <FormLabel>Nama Lengkap <span class="text-red-500">*</span></FormLabel>
+                  <FormLabel>{{ t('system.users.form.fullName') }} <span class="text-red-500">*</span></FormLabel>
                   <FormControl>
-                    <Input v-bind="field" placeholder="Nama Lengkap" />
+                    <Input v-bind="field" :placeholder="t('system.users.form.fullNamePlaceholder')" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -195,9 +197,9 @@ const onSubmit = form.handleSubmit((values) => {
 
               <FormField v-slot="{ field }" name="email">
                 <FormItem class="space-y-2">
-                  <FormLabel>Email <span class="text-red-500">*</span></FormLabel>
+                  <FormLabel>{{ t('system.users.form.email') }} <span class="text-red-500">*</span></FormLabel>
                   <FormControl>
-                    <Input v-bind="field" type="email" placeholder="contoh@email.com" />
+                    <Input v-bind="field" type="email" :placeholder="t('system.users.form.emailPlaceholder')" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -205,9 +207,9 @@ const onSubmit = form.handleSubmit((values) => {
 
               <FormField v-slot="{ field }" name="phone_number">
                 <FormItem class="space-y-2">
-                  <FormLabel>Nomor HP (Opsional)</FormLabel>
+                  <FormLabel>{{ t('system.users.form.phone') }}</FormLabel>
                   <FormControl>
-                    <Input v-bind="field" placeholder="08..." />
+                    <Input v-bind="field" :placeholder="t('system.users.form.phonePlaceholder')" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -215,9 +217,9 @@ const onSubmit = form.handleSubmit((values) => {
 
               <FormField v-slot="{ field }" name="password">
                 <FormItem class="space-y-2 md:col-span-2">
-                  <FormLabel>Kata Sandi <span class="text-red-500">*</span></FormLabel>
+                  <FormLabel>{{ t('system.users.form.password') }} <span class="text-red-500">*</span></FormLabel>
                   <FormControl>
-                    <PasswordInput v-bind="field" placeholder="Minimal 8 karakter" />
+                    <PasswordInput v-bind="field" :placeholder="t('system.users.form.passwordPlaceholder')" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -226,15 +228,15 @@ const onSubmit = form.handleSubmit((values) => {
           </div>
 
           <div class="space-y-4 pt-4">
-            <h3 class="text-sm font-bold text-navy-internity uppercase tracking-wider border-b pb-2">Penugasan Peran</h3>
+            <h3 class="text-sm font-bold text-navy-internity uppercase tracking-wider border-b pb-2">{{ t('system.users.form.roleAssignment') }}</h3>
             
             <FormField name="role_id">
               <FormItem class="space-y-2">
-                <FormLabel>Peran Utama <span class="text-red-500">*</span></FormLabel>
+                <FormLabel>{{ t('system.users.form.mainRole') }} <span class="text-red-500">*</span></FormLabel>
                 <Select :model-value="form.values.role_id?.toString()" @update:model-value="form.setFieldValue('role_id', parseInt($event as string))">
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Pilih Peran Pengguna" />
+                      <SelectValue :placeholder="t('system.users.form.mainRolePlaceholder')" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
@@ -254,7 +256,7 @@ const onSubmit = form.handleSubmit((values) => {
             <div v-if="isStudent" class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-md border mt-4">
               <FormField v-slot="{ field }" name="nis">
                 <FormItem class="space-y-2">
-                  <FormLabel>NIS <span class="text-red-500">*</span></FormLabel>
+                  <FormLabel>{{ t('system.users.form.nis') }} <span class="text-red-500">*</span></FormLabel>
                   <FormControl><Input v-bind="field" /></FormControl>
                   <FormMessage />
                 </FormItem>
@@ -262,16 +264,16 @@ const onSubmit = form.handleSubmit((values) => {
 
               <FormField name="class_id">
                 <FormItem class="space-y-2">
-                  <FormLabel>Kelas <span class="text-red-500">*</span></FormLabel>
+                  <FormLabel>{{ t('system.users.form.class') }} <span class="text-red-500">*</span></FormLabel>
                   <Select :model-value="form.values.class_id?.toString()" @update:model-value="form.setFieldValue('class_id', parseInt($event as string))">
-                    <FormControl><SelectTrigger><SelectValue placeholder="Pilih Kelas" /></SelectTrigger></FormControl>
+                    <FormControl><SelectTrigger><SelectValue :placeholder="t('system.users.form.classPlaceholder')" /></SelectTrigger></FormControl>
                     <SelectContent>
                       <SelectItem v-for="c in formOptions?.data?.classes || []" :key="c.id" :value="c.id.toString()">
                         {{ c.level }} - {{ c.name }}
                       </SelectItem>
                     </SelectContent>
                   </Select>
-                  <p class="text-xs text-slate-500">Jurusan: {{ classMajorName }} (mengikuti kelas)</p>
+                  <p class="text-xs text-slate-500">{{ t('system.users.form.majorFollowsClass', { major: classMajorName }) }}</p>
                   <FormMessage />
                 </FormItem>
               </FormField>
@@ -280,7 +282,7 @@ const onSubmit = form.handleSubmit((values) => {
             <div v-if="isSchool" class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-md border mt-4">
               <FormField v-slot="{ field }" name="nip">
                 <FormItem class="space-y-2 md:col-span-2">
-                  <FormLabel>NIP <span class="text-red-500">*</span></FormLabel>
+                  <FormLabel>{{ t('system.users.form.nip') }} <span class="text-red-500">*</span></FormLabel>
                   <FormControl><Input v-bind="field" /></FormControl>
                   <FormMessage />
                 </FormItem>
@@ -288,25 +290,25 @@ const onSubmit = form.handleSubmit((values) => {
 
               <FormField v-if="isHomeroom" name="class_id">
                 <FormItem class="space-y-2">
-                  <FormLabel>Kelas yang Diwalikan <span class="text-red-500">*</span></FormLabel>
+                  <FormLabel>{{ t('system.users.form.homeroomClass') }} <span class="text-red-500">*</span></FormLabel>
                   <Select :model-value="form.values.class_id?.toString()" @update:model-value="form.setFieldValue('class_id', parseInt($event as string))">
-                    <FormControl><SelectTrigger><SelectValue placeholder="Pilih Kelas" /></SelectTrigger></FormControl>
+                    <FormControl><SelectTrigger><SelectValue :placeholder="t('system.users.form.classPlaceholder')" /></SelectTrigger></FormControl>
                     <SelectContent>
                       <SelectItem v-for="c in formOptions?.data?.classes || []" :key="c.id" :value="c.id.toString()">
                         {{ c.level }} - {{ c.name }}
                       </SelectItem>
                     </SelectContent>
                   </Select>
-                  <p class="text-xs text-slate-500">Jurusan: {{ classMajorName }} (mengikuti kelas)</p>
+                  <p class="text-xs text-slate-500">{{ t('system.users.form.majorFollowsClass', { major: classMajorName }) }}</p>
                   <FormMessage />
                 </FormItem>
               </FormField>
 
               <FormField v-if="isHeadOfMajor" name="major_id">
                 <FormItem class="space-y-2">
-                  <FormLabel>Jurusan yang Dikepalai <span class="text-red-500">*</span></FormLabel>
+                  <FormLabel>{{ t('system.users.form.headMajor') }} <span class="text-red-500">*</span></FormLabel>
                   <Select :model-value="form.values.major_id?.toString()" @update:model-value="form.setFieldValue('major_id', parseInt($event as string))">
-                    <FormControl><SelectTrigger><SelectValue placeholder="Pilih Jurusan" /></SelectTrigger></FormControl>
+                    <FormControl><SelectTrigger><SelectValue :placeholder="t('system.users.form.majorPlaceholder')" /></SelectTrigger></FormControl>
                     <SelectContent>
                       <SelectItem v-for="m in formOptions?.data?.majors || []" :key="m.id" :value="m.id.toString()">
                         {{ m.name }}
@@ -321,9 +323,9 @@ const onSubmit = form.handleSubmit((values) => {
             <div v-if="isCompany" class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-md border mt-4">
               <FormField name="company_id">
                 <FormItem class="space-y-2">
-                  <FormLabel>Perusahaan (DUDI) <span class="text-red-500">*</span></FormLabel>
+                  <FormLabel>{{ t('system.users.form.company') }} <span class="text-red-500">*</span></FormLabel>
                   <Select :model-value="form.values.company_id?.toString()" @update:model-value="(val) => { form.setFieldValue('company_id', parseInt(val as string)); form.setFieldValue('company_branch_ids', []); }">
-                    <FormControl><SelectTrigger><SelectValue placeholder="Pilih Perusahaan" /></SelectTrigger></FormControl>
+                    <FormControl><SelectTrigger><SelectValue :placeholder="t('system.users.form.companyPlaceholder')" /></SelectTrigger></FormControl>
                     <SelectContent>
                       <SelectItem v-for="c in formOptions?.data?.companies || []" :key="c.id" :value="c.id.toString()">
                         {{ c.name }}
@@ -336,18 +338,18 @@ const onSubmit = form.handleSubmit((values) => {
 
               <FormField v-slot="{ field }" name="position">
                 <FormItem class="space-y-2">
-                  <FormLabel>Jabatan (Opsional)</FormLabel>
-                  <FormControl><Input v-bind="field" placeholder="Contoh: HRD, Pembimbing Industri" /></FormControl>
+                  <FormLabel>{{ t('system.users.form.position') }}</FormLabel>
+                  <FormControl><Input v-bind="field" :placeholder="t('system.users.form.positionPlaceholder')" /></FormControl>
                   <FormMessage />
                 </FormItem>
               </FormField>
 
               <FormField v-if="!isCompanyAdmin && canReadBranches" name="company_branch_ids">
                 <FormItem class="space-y-2 md:col-span-2">
-                  <FormLabel>Cabang Penempatan</FormLabel>
-                  <p v-if="!canLoadBranches" class="text-sm text-slate-500">Pilih perusahaan terlebih dahulu untuk menampilkan cabang.</p>
-                  <p v-else-if="isLoadingBranches" class="text-sm text-slate-500">Memuat cabang...</p>
-                  <p v-else-if="branchOptions.length === 0" class="text-sm text-slate-500">Belum ada cabang pada perusahaan ini.</p>
+                  <FormLabel>{{ t('system.users.form.branches') }}</FormLabel>
+                  <p v-if="!canLoadBranches" class="text-sm text-slate-500">{{ t('system.users.form.selectCompanyFirst') }}</p>
+                  <p v-else-if="isLoadingBranches" class="text-sm text-slate-500">{{ t('system.users.form.loadingBranches') }}</p>
+                  <p v-else-if="branchOptions.length === 0" class="text-sm text-slate-500">{{ t('system.users.form.noBranches') }}</p>
                   <div v-else class="flex flex-wrap gap-2">
                     <Button
                       v-for="branch in branchOptions"
@@ -369,11 +371,11 @@ const onSubmit = form.handleSubmit((values) => {
 
           <div class="pt-6 flex justify-end gap-3 border-t">
             <Button type="button" variant="outline" @click="router.push('/dashboard/system/users')">
-              <X class="w-4 h-4" /> Batal
+              <X class="w-4 h-4" /> {{ t('common.actions.cancel') }}
             </Button>
             <Button variant="navy" type="submit" :disabled="isPending">
               <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
-              <Save v-else class="w-4 h-4" /> Simpan Pengguna
+              <Save v-else class="w-4 h-4" /> {{ t('system.users.create.submit') }}
             </Button>
           </div>
         </form>

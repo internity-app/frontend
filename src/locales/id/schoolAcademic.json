@@ -1,0 +1,299 @@
+{
+  "academic": {
+    "index": {
+      "title": "Kalender Akademik & PKL",
+      "subtitle": "Kelola tahun ajaran dan periode praktik kerja lapangan sekolah.",
+      "tabs": { "academicYears": "Tahun Ajaran", "internshipPeriods": "Periode PKL" }
+    },
+    "years": {
+      "heading": "Tahun Ajaran",
+      "add": "Tambah Tahun Ajaran",
+      "searchPlaceholder": "Cari tahun ajaran...",
+      "columns": { "no": "No", "name": "Nama Tahun Ajaran", "status": "Status", "actions": "Aksi" },
+      "status": { "active": "Aktif", "inactive": "Tidak Aktif" },
+      "editTitle": "Edit Tahun Ajaran",
+      "deleteTitle": "Hapus Tahun Ajaran",
+      "dialog": { "editDesc": "Perbarui data tahun ajaran.", "addDesc": "Masukkan nama tahun ajaran baru." },
+      "form": { "name": "Nama Tahun Ajaran", "namePlaceholder": "Contoh: 2025/2026", "activeLabel": "Tandai sebagai aktif (Opsional)" },
+      "submitAdd": "Tambah",
+      "confirmDelete": "Yakin ingin menghapus tahun ajaran ini?",
+      "validation": { "nameRequired": "Nama tahun ajaran wajib diisi", "nameMax": "Nama tahun ajaran maksimal 100 karakter" }
+    },
+    "periods": {
+      "heading": "Periode PKL",
+      "add": "Tambah Gelombang/Periode",
+      "addTitle": "Tambah Periode PKL",
+      "searchPlaceholder": "Cari periode PKL...",
+      "columns": { "no": "No", "name": "Nama Periode", "academicYear": "Tahun Ajaran", "dateRange": "Rentang Waktu", "status": "Status", "actions": "Aksi" },
+      "status": { "active": "Aktif", "inactive": "Tidak Aktif" },
+      "editTitle": "Edit Periode PKL",
+      "deleteTitle": "Hapus Periode PKL",
+      "dialog": { "editDesc": "Perbarui data periode PKL.", "addDesc": "Masukkan data periode PKL baru." },
+      "form": {
+        "academicYear": "Tahun Ajaran",
+        "academicYearPlaceholder": "Pilih Tahun Ajaran",
+        "name": "Nama Periode",
+        "namePlaceholder": "Contoh: Gelombang 1",
+        "startDate": "Tanggal Mulai",
+        "endDate": "Tanggal Selesai",
+        "activeLabel": "Tandai sebagai aktif (Opsional)"
+      },
+      "submitAdd": "Tambah",
+      "confirmDelete": "Yakin ingin menghapus periode PKL ini?",
+      "validation": {
+        "yearRequired": "Tahun ajaran wajib dipilih",
+        "nameRequired": "Nama periode wajib diisi",
+        "nameMax": "Nama periode maksimal 100 karakter",
+        "startRequired": "Tanggal mulai wajib diisi",
+        "endRequired": "Tanggal selesai wajib diisi",
+        "endAfterStart": "Tanggal selesai harus sama dengan atau setelah tanggal mulai"
+      }
+    }
+  },
+  "classesConfig": {
+    "index": {
+      "title": "Jurusan & Kelas",
+      "subtitle": "Kelola data jurusan dan kelas sekolah.",
+      "tabs": { "majors": "Jurusan", "classes": "Kelas" }
+    },
+    "classes": {
+      "heading": "Kelas",
+      "add": "Tambah Kelas",
+      "searchPlaceholder": "Cari kelas...",
+      "filters": { "major": "Jurusan", "allMajors": "Semua Jurusan", "level": "Tingkat", "allLevels": "Semua Tingkat" },
+      "levelLabel": "Kelas {level}",
+      "columns": { "no": "No", "name": "Nama Kelas", "level": "Tingkat", "major": "Jurusan", "homeroomTeacher": "Wali Kelas", "actions": "Aksi" },
+      "editTitle": "Edit Kelas",
+      "deleteTitle": "Hapus Kelas",
+      "dialog": { "editDesc": "Perbarui data kelas.", "addDesc": "Masukkan data kelas baru." },
+      "form": {
+        "major": "Jurusan",
+        "majorPlaceholder": "Pilih Jurusan",
+        "name": "Nama Kelas",
+        "namePlaceholder": "Contoh: XII RPL 1",
+        "level": "Tingkat",
+        "levelPlaceholder": "Pilih Tingkat",
+        "homeroomTeacher": "Wali Kelas (Opsional)",
+        "homeroomPlaceholder": "Pilih Wali Kelas",
+        "none": "Tidak Ada"
+      },
+      "submitAdd": "Tambah",
+      "confirmDelete": "Yakin ingin menghapus kelas ini?",
+      "validation": {
+        "majorRequired": "Jurusan wajib dipilih",
+        "nameRequired": "Nama kelas wajib diisi",
+        "nameMax": "Nama kelas maksimal 100 karakter",
+        "levelRequired": "Tingkat wajib dipilih"
+      }
+    },
+    "majors": {
+      "heading": "Jurusan",
+      "add": "Tambah Jurusan",
+      "searchPlaceholder": "Cari jurusan...",
+      "columns": { "no": "No", "code": "Kode", "name": "Nama Jurusan", "headOfMajor": "Kepala Program", "actions": "Aksi" },
+      "editTitle": "Edit Jurusan",
+      "deleteTitle": "Hapus Jurusan",
+      "dialog": { "editDesc": "Perbarui data jurusan.", "addDesc": "Masukkan data jurusan baru." },
+      "form": {
+        "code": "Kode Jurusan",
+        "codePlaceholder": "Contoh: RPL",
+        "name": "Nama Jurusan",
+        "namePlaceholder": "Contoh: Rekayasa Perangkat Lunak",
+        "description": "Deskripsi (Opsional)",
+        "descriptionPlaceholder": "Deskripsi jurusan",
+        "headOfMajor": "Kepala Program (Opsional)",
+        "headPlaceholder": "Pilih Kepala Program",
+        "none": "Tidak Ada"
+      },
+      "submitAdd": "Tambah",
+      "confirmDelete": "Yakin ingin menghapus jurusan ini?",
+      "validation": {
+        "codeRequired": "Kode jurusan wajib diisi",
+        "codeMax": "Kode jurusan maksimal 20 karakter",
+        "nameRequired": "Nama jurusan wajib diisi",
+        "nameMax": "Nama jurusan maksimal 100 karakter"
+      }
+    }
+  },
+  "categories": {
+    "index": {
+      "title": "Kategori Bidang & Keahlian",
+      "subtitle": "Kelola kategori bidang dan keahlian untuk pemetaan jurusan dan perusahaan.",
+      "mapMajors": "Pemetaan Jurusan",
+      "mapCompanies": "Pemetaan Perusahaan",
+      "add": "Tambah Kategori",
+      "searchPlaceholder": "Cari kategori...",
+      "allMajors": "Semua Jurusan",
+      "allCompanies": "Semua Perusahaan",
+      "columns": { "no": "No", "name": "Nama Kategori", "description": "Deskripsi", "actions": "Aksi" },
+      "noDescription": "Tidak ada deskripsi",
+      "editTitle": "Edit Kategori",
+      "deleteTitle": "Hapus Kategori",
+      "dialog": { "editDesc": "Perbarui data kategori.", "addDesc": "Masukkan data kategori baru." },
+      "form": {
+        "name": "Nama Kategori",
+        "namePlaceholder": "Misal: Teknologi Informasi",
+        "description": "Deskripsi (Opsional)",
+        "descriptionPlaceholder": "Deskripsi kategori"
+      },
+      "confirmDelete": "Yakin ingin menghapus kategori ini?",
+      "validation": {
+        "nameRequired": "Nama kategori wajib diisi",
+        "nameMax": "Nama kategori maksimal 100 karakter",
+        "descriptionMax": "Deskripsi maksimal 1000 karakter"
+      }
+    },
+    "mapCompanies": {
+      "title": "Pemetaan Kategori Keahlian ke Perusahaan",
+      "subtitle": "Pilih perusahaan mitra, kemudian tentukan kelompok kategori sektor bidang keahlian yang tersedia.",
+      "guideLabel": "Panduan Pemetaan Industri:",
+      "guideText": "Tentukan sektor bidang keahlian yang dibuka oleh perusahaan ini. Sistem akan merekomendasikan siswa jurusan yang relevan untuk ditempatkan pada perusahaan ini saat periode PKL.",
+      "noPermission": "Anda tidak memiliki izin melihat daftar perusahaan, sehingga pemetaan tidak dapat dilakukan.",
+      "selectLabel": "Pilih Perusahaan *",
+      "selectPlaceholder": "Pilih Perusahaan...",
+      "linkedLabel": "Kategori Keahlian Sektor Terhubung ({count} terpilih)",
+      "selectAll": "Pilih Semua",
+      "resetSelection": "Reset Pilihan",
+      "searchPlaceholder": "Cari kategori di daftar ini...",
+      "loadingCategories": "Memuat data master kategori...",
+      "selectFirst": "Silakan pilih perusahaan pada dropdown di atas terlebih dahulu untuk mengelola pemetaan kategori keahlian.",
+      "noCategories": "Belum ada data master kategori terdaftar di sekolah.",
+      "noResults": "Tidak ditemukan kategori yang cocok dengan pencarian \"{query}\".",
+      "submit": "Simpan Pemetaan Perusahaan",
+      "validation": { "companyRequired": "Perusahaan harus dipilih", "categoryMin": "Pilih minimal satu kategori" }
+    },
+    "mapMajors": {
+      "title": "Pemetaan Kategori Keahlian ke Jurusan Sekolah",
+      "subtitle": "Pilih jurusan sekolah, kemudian tentukan kelompok kategori sektor bidang keahlian mana saja yang dipelajari pada jurusan tersebut.",
+      "guideLabel": "Panduan Pemetaan Jurusan:",
+      "guideText": "Tentukan kategori bidang keahlian apa saja yang dipelajari pada jurusan ini. Sistem penempatan PKL hanya akan mencocokkan siswa jurusan ini dengan industri mitra yang memiliki kategori yang sesuai.",
+      "noPermission": "Anda tidak memiliki izin melihat daftar jurusan, sehingga pemetaan tidak dapat dilakukan.",
+      "selectLabel": "Pilih Jurusan Sekolah *",
+      "selectPlaceholder": "Pilih Jurusan...",
+      "linkedLabel": "Kategori Keahlian Sektor Terhubung ({count} terpilih)",
+      "selectAll": "Pilih Semua",
+      "resetSelection": "Reset Pilihan",
+      "searchPlaceholder": "Cari kategori di daftar ini...",
+      "loadingCategories": "Memuat data master kategori...",
+      "selectFirst": "Silakan pilih jurusan sekolah pada dropdown di atas terlebih dahulu untuk mengelola pemetaan kategori keahlian.",
+      "noCategories": "Belum ada data master kategori terdaftar di sekolah.",
+      "noResults": "Tidak ditemukan kategori yang cocok dengan pencarian \"{query}\".",
+      "submit": "Simpan Pemetaan Jurusan",
+      "validation": { "majorRequired": "Jurusan harus dipilih", "categoryMin": "Pilih minimal satu kategori" }
+    }
+  },
+  "gradeRules": {
+    "index": {
+      "title": "Aturan Nilai",
+      "subtitle": "Kelola konversi rentang skor ke predikat nilai huruf.",
+      "add": "Tambah Aturan",
+      "searchPlaceholder": "Cari predikat atau keterangan...",
+      "confirmTitle": "Hapus Aturan Nilai",
+      "confirmDelete": "Apakah Anda yakin ingin menghapus aturan nilai ini?",
+      "columns": { "no": "No", "predicate": "Predikat", "scoreRange": "Rentang Skor", "description": "Keterangan", "actions": "Aksi" }
+    },
+    "create": {
+      "title": "Tambah Aturan Nilai",
+      "subtitle": "Masukkan konfigurasi rentang skor dan predikat.",
+      "submit": "Simpan Data"
+    },
+    "edit": {
+      "title": "Edit Aturan Nilai",
+      "subtitle": "Perbarui konfigurasi rentang skor dan predikat.",
+      "submit": "Simpan Perubahan"
+    },
+    "form": {
+      "predicate": "Predikat Nilai",
+      "predicatePlaceholder": "Contoh: A, B+, Sangat Kompeten...",
+      "minScore": "Skor Minimal",
+      "maxScore": "Skor Maksimal",
+      "description": "Deskripsi (Opsional)",
+      "descriptionPlaceholder": "Penjelasan tambahan predikat..."
+    },
+    "validation": {
+      "predicateRequired": "Predikat wajib diisi",
+      "predicateRequiredExample": "Predikat wajib diisi (misal: A, B, Sangat Baik)",
+      "predicateMax": "Predikat maksimal 50 karakter",
+      "minScoreRequired": "Skor minimal wajib diisi",
+      "minScoreNumber": "Skor minimal harus berupa angka",
+      "maxScoreRequired": "Skor maksimal wajib diisi",
+      "maxScoreNumber": "Skor maksimal harus berupa angka",
+      "min0": "Minimal 0",
+      "max100": "Maksimal 100",
+      "descriptionMax": "Deskripsi maksimal 255 karakter",
+      "maxGteMin": "Skor maksimal harus lebih besar atau sama dengan skor minimal"
+    }
+  },
+  "profile": {
+    "title": "Profil & Geofence Sekolah",
+    "subtitle": "Kelola informasi dasar sekolah dan konfigurasi radius geofence untuk absensi siswa.",
+    "schoolInfo": "Informasi Sekolah",
+    "geoSection": "Geo-Location & Geofence",
+    "form": {
+      "npsn": "NPSN",
+      "npsnPlaceholder": "Masukkan NPSN sekolah",
+      "name": "Nama Sekolah",
+      "namePlaceholder": "Masukkan nama sekolah",
+      "address": "Alamat (Opsional)",
+      "addressPlaceholder": "Masukkan alamat sekolah",
+      "latitude": "Latitude (Opsional)",
+      "longitude": "Longitude (Opsional)",
+      "radius": "Radius Geofence (meter)",
+      "radiusHint": "Radius batas aman absensi siswa (10 - 1000 meter)."
+    },
+    "submit": "Simpan Pembaruan",
+    "validation": {
+      "npsnRequired": "NPSN wajib diisi",
+      "npsnMax": "NPSN maksimal 50 karakter",
+      "nameRequired": "Nama sekolah wajib diisi",
+      "nameMax": "Nama sekolah maksimal 150 karakter",
+      "latitudeNumber": "Latitude harus berupa angka",
+      "latitudeMin": "Latitude minimal -90",
+      "latitudeMax": "Latitude maksimal 90",
+      "longitudeNumber": "Longitude harus berupa angka",
+      "longitudeMin": "Longitude minimal -180",
+      "longitudeMax": "Longitude maksimal 180",
+      "radiusRequired": "Radius geofence wajib diisi",
+      "radiusNumber": "Radius geofence harus berupa angka",
+      "radiusInt": "Radius geofence harus bilangan bulat",
+      "radiusMin": "Radius minimal 10 meter",
+      "radiusMax": "Radius maksimal 1000 meter"
+    }
+  },
+  "imports": {
+    "index": {
+      "title": "Riwayat Impor Data",
+      "subtitle": "Pantau status pemrosesan unggahan file Excel (Siswa, Penempatan) dan lihat log kegagalannya.",
+      "columns": { "no": "No", "type": "Jenis Data", "status": "Status Pemrosesan", "rowStats": "Statistik Baris", "uploadedAt": "Tanggal Unggah", "errorLog": "Log Error" },
+      "rowTotal": "Total: {count} baris",
+      "rowSuccess": "Sukses: {count}",
+      "rowFailed": "Gagal: {count}",
+      "viewLog": "Lihat Log",
+      "perfect": "Sempurna",
+      "filters": { "allTypes": "Semua Jenis", "allStatuses": "Semua Status" },
+      "types": { "students": "Siswa", "placements": "Penempatan", "companies": "Perusahaan" },
+      "statuses": { "pending": "Menunggu", "processing": "Diproses", "completed": "Selesai", "failed": "Gagal" }
+    },
+    "errorLog": {
+      "title": "Log Error Impor Data",
+      "description": "Berikut adalah rincian baris Excel yang gagal diimpor beserta alasan penolakannya oleh sistem.",
+      "rowNumber": "Baris Ke-",
+      "message": "Pesan Error / Kendala",
+      "empty": "Tidak ada log error yang ditemukan atau data berhasil diproses 100%."
+    },
+    "progress": {
+      "status": { "pending": "Menunggu antrean", "processing": "Sedang memproses", "completed": "Selesai", "failed": "Gagal diproses" },
+      "processedRows": "{processed} dari {total} baris diproses",
+      "preparing": "Menyiapkan file untuk diproses...",
+      "progress": "Progres",
+      "success": "Berhasil",
+      "skipped": "Dilewati",
+      "failed": "Gagal",
+      "errorDetails": "Rincian baris bermasalah",
+      "rowLabel": "Baris {row}",
+      "canClose": "Anda dapat menutup jendela ini. Proses tetap berjalan di latar belakang dan progresnya akan muncul di pojok kanan bawah.",
+      "importAgain": "Impor Lagi",
+      "done": "Selesai"
+    }
+  }
+}

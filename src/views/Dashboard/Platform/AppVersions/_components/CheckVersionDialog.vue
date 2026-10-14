@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -22,13 +23,15 @@ const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
 }>();
 
-const formSchema = toTypedSchema(z.object({
-  platform: z.enum(['Android', 'iOS', 'Web'], { required_error: 'Platform wajib dipilih', invalid_type_error: 'Platform wajib dipilih' }),
-  build_number: z.string({ required_error: 'Build number wajib diisi' })
+const { t } = useI18n();
+
+const formSchema = computed(() => toTypedSchema(z.object({
+  platform: z.enum(['Android', 'iOS', 'Web'], { required_error: t('platform.appVersions.check.validation.platformRequired'), invalid_type_error: t('platform.appVersions.check.validation.platformRequired') }),
+  build_number: z.string({ required_error: t('platform.appVersions.check.validation.buildNumberRequired') })
     .trim()
-    .regex(/^[1-9][0-9]*$/, 'Build number harus bilangan bulat minimal 1')
+    .regex(/^[1-9][0-9]*$/, t('platform.appVersions.check.validation.buildNumberInvalid'))
     .transform(Number),
-}));
+})));
 
 const form = useForm({
   validationSchema: formSchema,
@@ -60,10 +63,10 @@ interface Verdict {
 const verdict = computed<Verdict | null>(() => {
   const r = result.value;
   if (!r) return null;
-  if (r.is_blacklisted) return { label: 'Build Diblokir', variant: 'destructive', description: 'Build ini masuk daftar blokir. Klien wajib memperbarui.' };
-  if (r.update_available && r.is_force_update) return { label: 'Wajib Diperbarui', variant: 'destructive', description: 'Klien tidak dapat melanjutkan sebelum memperbarui.' };
-  if (r.update_available) return { label: 'Pembaruan Tersedia', variant: 'warning', description: 'Ada versi lebih baru, pembaruan bersifat anjuran.' };
-  return { label: 'Sudah Terbaru', variant: 'success', description: 'Tidak ada pembaruan untuk build ini.' };
+  if (r.is_blacklisted) return { label: t('platform.appVersions.check.verdict.blacklisted.label'), variant: 'destructive', description: t('platform.appVersions.check.verdict.blacklisted.description') };
+  if (r.update_available && r.is_force_update) return { label: t('platform.appVersions.check.verdict.forced.label'), variant: 'destructive', description: t('platform.appVersions.check.verdict.forced.description') };
+  if (r.update_available) return { label: t('platform.appVersions.check.verdict.available.label'), variant: 'warning', description: t('platform.appVersions.check.verdict.available.description') };
+  return { label: t('platform.appVersions.check.verdict.upToDate.label'), variant: 'success', description: t('platform.appVersions.check.verdict.upToDate.description') };
 });
 </script>
 
@@ -71,9 +74,9 @@ const verdict = computed<Verdict | null>(() => {
   <Dialog :open="open" @update:open="emit('update:open', $event)">
     <DialogContent class="sm:max-w-lg">
       <DialogHeader>
-        <DialogTitle>Uji Cek Versi</DialogTitle>
+        <DialogTitle>{{ t('platform.appVersions.check.title') }}</DialogTitle>
         <DialogDescription>
-          Simulasikan apa yang diterima aplikasi klien saat memeriksa pembaruan dengan platform dan build tertentu.
+          {{ t('platform.appVersions.check.description') }}
         </DialogDescription>
       </DialogHeader>
 
@@ -81,7 +84,7 @@ const verdict = computed<Verdict | null>(() => {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <FormField name="platform">
             <FormItem class="space-y-1">
-              <FormLabel>Platform</FormLabel>
+              <FormLabel>{{ t('platform.appVersions.check.platformLabel') }}</FormLabel>
               <Select :model-value="form.values.platform" @update:model-value="(v) => form.setFieldValue('platform', String(v) as AppVersionPlatform)">
                 <FormControl>
                   <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
@@ -96,9 +99,9 @@ const verdict = computed<Verdict | null>(() => {
 
           <FormField v-slot="{ componentField }" name="build_number">
             <FormItem class="space-y-1">
-              <FormLabel>Build Number Klien</FormLabel>
+              <FormLabel>{{ t('platform.appVersions.check.buildNumberLabel') }}</FormLabel>
               <FormControl>
-                <Input v-bind="componentField" type="number" min="1" class="w-full" placeholder="Contoh: 120" />
+                <Input v-bind="componentField" type="number" min="1" class="w-full" :placeholder="t('platform.appVersions.check.buildNumberPlaceholder')" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -118,8 +121,8 @@ const verdict = computed<Verdict | null>(() => {
 
         <div v-if="result.latest_version" class="text-sm space-y-1">
           <p class="text-slate-700">
-            Versi terbaru: <span class="font-bold text-navy-internity">{{ result.latest_version }}</span>
-            <span class="text-slate-500"> (build {{ result.latest_build_number }})</span>
+            {{ t('platform.appVersions.check.latestVersion') }} <span class="font-bold text-navy-internity">{{ result.latest_version }}</span>
+            <span class="text-slate-500"> {{ t('platform.appVersions.check.latestBuild', { build: result.latest_build_number }) }}</span>
           </p>
           <p v-if="result.title" class="text-slate-600">{{ result.title }}</p>
           <ul v-if="result.changelog.length" class="list-disc pl-5 text-slate-600">
@@ -132,18 +135,18 @@ const verdict = computed<Verdict | null>(() => {
             rel="noopener noreferrer"
             class="inline-flex items-center gap-1 text-teal-internity hover:underline"
           >
-            <ExternalLink class="w-3.5 h-3.5" /> Buka URL unduhan
+            <ExternalLink class="w-3.5 h-3.5" /> {{ t('platform.appVersions.index.openDownloadUrl') }}
           </a>
         </div>
-        <p v-else class="text-sm text-slate-500">Belum ada rilis aktif untuk platform ini.</p>
+        <p v-else class="text-sm text-slate-500">{{ t('platform.appVersions.check.noActiveRelease') }}</p>
       </div>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">Tutup</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('ui.dialog.close') }}</Button>
         <Button type="submit" form="check-version-form" variant="navy" :disabled="!form.meta.value.valid || isFetching">
           <Loader2 v-if="isFetching" class="w-4 h-4 animate-spin" />
           <Search v-else class="w-4 h-4" />
-          Periksa
+          {{ t('platform.appVersions.check.submit') }}
         </Button>
       </DialogFooter>
     </DialogContent>

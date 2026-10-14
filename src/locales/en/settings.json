@@ -1,0 +1,63 @@
+{
+  "title": "Profile Settings",
+  "subtitle": "Manage your personal profile, phone contact, and master digital signature.",
+  "profilePhotoAlt": "Profile photo",
+  "defaultName": "User Name",
+  "defaultRole": "User Role",
+  "summary": {
+    "role": "Role:",
+    "email": "Email:",
+    "phone": "Phone:",
+    "securityNote": "Account security follows industry standards. Contact your school admin if your email needs to be changed."
+  },
+  "tabs": {
+    "profile": "Profile",
+    "password": "Password",
+    "signature": "Signature"
+  },
+  "profile": {
+    "sectionTitle": "Account & Contact Settings",
+    "photo": "Profile Photo",
+    "photoHint": "JPG, PNG, or WEBP format, maximum 5 MB.",
+    "fullName": "Full Name",
+    "phone": "Phone Number",
+    "phonePlaceholder": "Example: 0812xxxxxxxx",
+    "email": "Email",
+    "language": "Language",
+    "languagePlaceholder": "Choose a language",
+    "save": "Save Profile",
+    "validation": {
+      "phoneMax": "Phone number must be at most 20 characters",
+      "avatarInvalid": "The profile photo must be JPG, PNG, or WEBP, at most 5 MB"
+    }
+  },
+  "password": {
+    "sectionTitle": "Change Password",
+    "sectionDescription": "Update your password regularly to keep your account secure. After it succeeds, you will be asked to log in again.",
+    "mustChange": "Your account is still using the initial password. Change your password first before using other features.",
+    "current": "Current Password",
+    "currentPlaceholder": "Enter your old password",
+    "new": "New Password",
+    "newPlaceholder": "At least 8 characters",
+    "confirm": "Confirm New Password",
+    "confirmPlaceholder": "Repeat the new password",
+    "submit": "Update Password",
+    "validation": {
+      "currentRequired": "Current password is required",
+      "newRequired": "New password is required",
+      "newMin": "Password must be at least 8 characters",
+      "confirmRequired": "Password confirmation is required",
+      "mismatch": "Password confirmation does not match"
+    }
+  },
+  "signature": {
+    "sectionTitle": "Digital Signature",
+    "registered": "Your signature has been registered in the system. It will be attached to approval documents automatically.",
+    "alt": "Signature",
+    "delete": "Delete Signature",
+    "drawHint": "Draw your signature in the box below.",
+    "save": "Save Signature",
+    "confirmTitle": "Confirmation",
+    "confirmDelete": "Are you sure you want to delete your master signature?"
+  }
+}

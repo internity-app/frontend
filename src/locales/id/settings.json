@@ -1,0 +1,63 @@
+{
+  "title": "Pengaturan Profil",
+  "subtitle": "Kelola data profil personal, kontak telepon, serta master tanda tangan digital Anda.",
+  "profilePhotoAlt": "Foto profil",
+  "defaultName": "Nama Pengguna",
+  "defaultRole": "Peran Pengguna",
+  "summary": {
+    "role": "Role:",
+    "email": "Email:",
+    "phone": "No. Telepon:",
+    "securityNote": "Keamanan akun diatur standar industri. Hubungi admin sekolah jika memerlukan penyesuaian email."
+  },
+  "tabs": {
+    "profile": "Profil",
+    "password": "Kata Sandi",
+    "signature": "Tanda Tangan"
+  },
+  "profile": {
+    "sectionTitle": "Pengaturan Akun & Kontak",
+    "photo": "Foto Profil",
+    "photoHint": "Format JPG, PNG, atau WEBP, maksimal 5 MB.",
+    "fullName": "Nama Lengkap",
+    "phone": "Nomor Telepon",
+    "phonePlaceholder": "Contoh: 0812xxxxxxxx",
+    "email": "Email",
+    "language": "Bahasa",
+    "languagePlaceholder": "Pilih bahasa",
+    "save": "Simpan Profil",
+    "validation": {
+      "phoneMax": "Nomor telepon maksimal 20 karakter",
+      "avatarInvalid": "Foto profil harus berupa JPG, PNG, atau WEBP maksimal 5 MB"
+    }
+  },
+  "password": {
+    "sectionTitle": "Ganti Kata Sandi",
+    "sectionDescription": "Perbarui kata sandi Anda secara berkala demi keamanan akun. Setelah berhasil, Anda akan diminta masuk kembali.",
+    "mustChange": "Akun Anda masih memakai kata sandi awal. Ganti kata sandi terlebih dahulu sebelum menggunakan fitur lain.",
+    "current": "Kata Sandi Saat Ini",
+    "currentPlaceholder": "Masukkan kata sandi lama Anda",
+    "new": "Kata Sandi Baru",
+    "newPlaceholder": "Minimal 8 karakter",
+    "confirm": "Konfirmasi Kata Sandi Baru",
+    "confirmPlaceholder": "Ulangi kata sandi baru",
+    "submit": "Perbarui Kata Sandi",
+    "validation": {
+      "currentRequired": "Kata sandi saat ini wajib diisi",
+      "newRequired": "Kata sandi baru wajib diisi",
+      "newMin": "Kata sandi minimal 8 karakter",
+      "confirmRequired": "Konfirmasi kata sandi wajib diisi",
+      "mismatch": "Konfirmasi kata sandi tidak cocok"
+    }
+  },
+  "signature": {
+    "sectionTitle": "Tanda Tangan Digital",
+    "registered": "Tanda tangan Anda telah didaftarkan di sistem. Tanda tangan ini akan ditempelkan pada dokumen persetujuan secara otomatis.",
+    "alt": "Tanda tangan",
+    "delete": "Hapus Tanda Tangan",
+    "drawHint": "Gambarkan tanda tangan Anda di kotak berikut.",
+    "save": "Simpan Tanda Tangan",
+    "confirmTitle": "Konfirmasi",
+    "confirmDelete": "Apakah Anda yakin ingin menghapus tanda tangan master Anda?"
+  }
+}

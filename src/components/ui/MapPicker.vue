@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import * as L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { LocateFixed } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/lib/toast';
 import type { MapCoordinate, MapPoint } from '@/types/map';
+
+const { t } = useI18n();
 
 const props = withDefaults(defineProps<{
   /** Boleh string karena nilai dari input angka atau respons API bisa berupa teks. */
@@ -142,7 +145,7 @@ const fitView = () => {
 
 const locateMe = () => {
   if (!navigator.geolocation) {
-    toast.error('Peramban tidak mendukung pengambilan lokasi.');
+    toast.error(t('ui.map.geolocationUnsupported'));
     return;
   }
   navigator.geolocation.getCurrentPosition(
@@ -151,7 +154,7 @@ const locateMe = () => {
       selectCoordinate(latlng);
       map?.setView(latlng, POINT_ZOOM);
     },
-    () => toast.error('Tidak dapat mengambil lokasi. Izinkan akses lokasi pada peramban.'),
+    () => toast.error(t('ui.map.geolocationFailed')),
     { enableHighAccuracy: true }
   );
 };
@@ -221,11 +224,11 @@ onBeforeUnmount(() => {
         @click="locateMe"
       >
         <LocateFixed class="w-4 h-4" />
-        Gunakan Lokasi Saya
+        {{ t('ui.map.useMyLocation') }}
       </Button>
     </div>
     <p v-if="!readonly" class="text-xs text-slate-500">
-      Klik peta atau seret penanda untuk menentukan titik lokasi. Latitude dan longitude terisi otomatis.
+      {{ t('ui.map.hint') }}
     </p>
   </div>
 </template>

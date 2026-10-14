@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { FileSpreadsheet, UploadCloud, X } from 'lucide-vue-next';
@@ -7,10 +8,12 @@ import { FileSpreadsheet, UploadCloud, X } from 'lucide-vue-next';
 /** Mengikuti aturan Import*Request di backend: mimes:xlsx,xls,csv, max:10240 (KB). */
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
-const importFileSchema = z
-  .instanceof(File, { message: 'Pilih file terlebih dahulu.' })
-  .refine((file) => /\.(xlsx|xls|csv)$/i.test(file.name), 'Format file harus .xlsx, .xls, atau .csv.')
-  .refine((file) => file.size <= MAX_FILE_SIZE, 'Ukuran file maksimal 10 MB.');
+const { t } = useI18n();
+
+const buildImportFileSchema = () => z
+  .instanceof(File, { message: t('ui.importFile.required') })
+  .refine((file) => /\.(xlsx|xls|csv)$/i.test(file.name), t('ui.importFile.invalidFormat'))
+  .refine((file) => file.size <= MAX_FILE_SIZE, t('ui.importFile.tooLarge'));
 
 const props = defineProps<{
   modelValue: File | null;
@@ -28,10 +31,10 @@ const isDragging = ref(false);
 
 const pick = (file: File | undefined) => {
   if (!file) return;
-  const result = importFileSchema.safeParse(file);
+  const result = buildImportFileSchema().safeParse(file);
   if (!result.success) {
     emit('update:modelValue', null);
-    emit('update:error', result.error.issues[0]?.message ?? 'File tidak valid.');
+    emit('update:error', result.error.issues[0]?.message ?? t('ui.importFile.invalid'));
     return;
   }
   emit('update:error', null);
@@ -74,7 +77,7 @@ const formatSize = (bytes: number) =>
         <p class="truncate text-sm font-semibold text-navy-internity">{{ modelValue.name }}</p>
         <p class="text-xs text-slate-500">{{ formatSize(modelValue.size) }}</p>
       </div>
-      <Button type="button" variant="ghost" size="icon" :disabled="disabled" aria-label="Hapus file" @click="clear">
+      <Button type="button" variant="ghost" size="icon" :disabled="disabled" :aria-label="t('ui.importFile.remove')" @click="clear">
         <X class="w-4 h-4" />
       </Button>
     </div>
@@ -93,8 +96,8 @@ const formatSize = (bytes: number) =>
       <span class="rounded-full bg-slate-100 p-3 text-slate-500">
         <UploadCloud class="w-6 h-6" />
       </span>
-      <span class="text-sm font-medium text-slate-700">Klik atau seret file ke sini</span>
-      <span class="text-xs text-slate-500">Format .xlsx, .xls, atau .csv (maks. 10 MB)</span>
+      <span class="text-sm font-medium text-slate-700">{{ t('ui.importFile.drop') }}</span>
+      <span class="text-xs text-slate-500">{{ t('ui.importFile.formats') }}</span>
     </button>
 
     <p v-if="error" class="text-sm font-medium text-red-500">{{ error }}</p>

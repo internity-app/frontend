@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import FeedbackForm from './_components/FeedbackForm.vue';
 import { useFeedbackDetailQuery } from '@/hooks/School/Feedbacks/feedback.queries';
@@ -9,6 +10,7 @@ import { ClipboardList, Loader2, AlertCircle } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import type { FeedbackPayload } from '@/types/School/Feedbacks/feedback';
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const feedbackId = computed(() => Number(route.params.id));
@@ -28,8 +30,8 @@ const handleSubmit = (payload: FeedbackPayload) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Edit Survei"
-      subtitle="Perbarui informasi dan pertanyaan survei. Pertanyaan tidak dapat diubah jika survei sudah memiliki respon."
+      :title="t('schoolFeedback.feedbacks.edit.title')"
+      :subtitle="t('schoolFeedback.feedbacks.edit.subtitle')"
       backUrl="/dashboard/school/feedbacks"
       :icon="ClipboardList"
     />
@@ -42,15 +44,15 @@ const handleSubmit = (payload: FeedbackPayload) => {
       v-else-if="detailData?.data"
       :initial="detailData.data"
       :is-pending="isPending"
-      submit-label="Simpan Perubahan"
+      :submit-label="t('schoolFeedback.feedbacks.edit.submit')"
       omit-unchanged-questions
       @submit="handleSubmit"
     />
 
     <div v-else-if="isError || !detailData?.data" class="flex flex-col items-center gap-3 p-12 bg-white rounded-md border shadow-sm text-center">
       <AlertCircle class="w-8 h-8 text-red-500" />
-      <p class="text-sm text-slate-600">Survei gagal dimuat atau tidak ditemukan.</p>
-      <Button variant="outline" @click="router.push({ name: 'school.feedbacks' })">Kembali ke Daftar</Button>
+      <p class="text-sm text-slate-600">{{ t('schoolFeedback.feedbacks.edit.loadError') }}</p>
+      <Button variant="outline" @click="router.push({ name: 'school.feedbacks' })">{{ t('schoolFeedback.common.backToList') }}</Button>
     </div>
   </div>
 </template>

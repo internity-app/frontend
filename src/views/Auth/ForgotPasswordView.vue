@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import * as z from 'zod'
@@ -12,16 +14,18 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue'
 import { useForgotPasswordMutation } from '@/hooks/Authentication/auth.mutations'
 import type { ForgotPasswordPayload } from '@/types/Authentication/Auth'
 import type { AxiosError } from 'axios'
 import type { ApiErrorResponse } from '@/types/api'
 
 const router = useRouter()
+const { t } = useI18n()
 
-const forgotSchema = toTypedSchema(z.object({
-  email: z.string().email('Format email tidak valid')
-}))
+const forgotSchema = computed(() => toTypedSchema(z.object({
+  email: z.string().email(t('auth.forgot.validation.emailInvalid'))
+})))
 
 const form = useForm<ForgotPasswordPayload>({
   validationSchema: forgotSchema,
@@ -64,34 +68,38 @@ const onSubmit = form.handleSubmit(async (values) => {
 
         <div class="z-10 mt-16 max-w-sm space-y-5 relative">
           <h1 class="text-4xl font-semibold leading-tight tracking-wide text-white">
-            Lupa Password?
+            {{ t('auth.forgot.heroTitle') }}
           </h1>
           <p class="text-sm font-light text-white/80 leading-relaxed pr-6">
-            Tenang, kami akan membantu memulihkan akses ke akun jurnal PKL Anda dengan aman dan cepat.
+            {{ t('auth.forgot.heroDescription') }}
           </p>
         </div>
 
         <div class="absolute -bottom-4 -right-16 z-10 w-md h-md">
-          <img src="/ava-internity.png" alt="Robot Mascot" class="w-full h-full object-contain object-bottom" />
+          <img src="/ava-internity.png" :alt="t('auth.mascotAlt')" class="w-full h-full object-contain object-bottom" />
         </div>
       </div>
 
       <div class="flex w-full md:w-1/2 flex-col items-center justify-center p-6 sm:p-12 relative">
+        <div class="self-end md:absolute md:top-6 md:right-6">
+          <LocaleSwitcher />
+        </div>
+
         <div class="md:absolute md:top-10 flex items-center justify-center gap-2 mb-6 md:mb-0">
-          <img src="/InternityLogoTransparant.svg" alt="Internity Logo" class="w-9 h-9 object-contain" />
+          <img src="/InternityLogoTransparant.svg" :alt="t('auth.logoAlt')" class="w-9 h-9 object-contain" />
           <span class="text-xl font-bold text-navy-internity tracking-tight">Internity</span>
         </div>
 
         <div class="w-full max-w-sm text-center md:mt-12 mb-8">
-          <h2 class="text-3xl sm:text-4xl font-bold text-navy-internity tracking-tight">Recovery</h2>
-          <p class="text-sm text-slate-400 mt-2">Masukkan email akun Anda. Kami akan mengirim kode verifikasi 6 karakter.</p>
+          <h2 class="text-3xl sm:text-4xl font-bold text-navy-internity tracking-tight">{{ t('auth.forgot.title') }}</h2>
+          <p class="text-sm text-slate-400 mt-2">{{ t('auth.forgot.subtitle') }}</p>
         </div>
 
         <form @submit="onSubmit" class="w-full max-w-sm space-y-4">
           <FormField v-slot="{ componentField }" name="email">
             <FormItem>
               <FormControl>
-                <Input type="email" placeholder="Alamat Email" v-bind="componentField" :disabled="isLoading" class="rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm" />
+                <Input type="email" :placeholder="t('auth.forgot.emailPlaceholder')" v-bind="componentField" :disabled="isLoading" class="rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm" />
               </FormControl>
               <FormMessage class="ml-4" />
             </FormItem>
@@ -99,12 +107,12 @@ const onSubmit = form.handleSubmit(async (values) => {
 
           <Button type="submit" variant="navy" class="mt-6 w-full py-6 rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isLoading">
             <Loader2 v-if="isLoading" class="h-5 w-5 animate-spin" />
-            <span v-else>Kirim Kode Verifikasi</span>
+            <span v-else>{{ t('auth.forgot.submit') }}</span>
           </Button>
         </form>
 
         <RouterLink to="/login" class="mt-8 text-sm text-slate-400 hover:text-navy-internity transition-colors font-medium flex items-center gap-2">
-          <ArrowLeft class="w-4 h-4" /> Kembali ke Login
+          <ArrowLeft class="w-4 h-4" /> {{ t('auth.forgot.back') }}
         </RouterLink>
 
       </div>

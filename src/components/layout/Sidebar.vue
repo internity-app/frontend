@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { Pin, PinOff, X, ChevronDown, ChevronUp, Settings, LogOut } from 'lucide-vue-next'
 import { MENU_CONFIG, type MenuItem, type SubMenuItem } from '@/constants/menuConfig'
 import { useAuthStore } from '@/stores/auth'
@@ -12,6 +13,7 @@ const props = defineProps<{
 
 const emit = defineEmits(['close'])
 const route = useRoute()
+const { t } = useI18n()
 const authStore = useAuthStore()
 const { mutate: logout } = useLogoutMutation()
 
@@ -122,13 +124,13 @@ const textSpanClasses = computed(() => {
     ]"
   >
     <div class="absolute inset-0 z-0 pointer-events-none opacity-80 md:opacity-100 transition-opacity">
-      <img src="/background-sidebar.svg" alt="Sidebar Background" class="w-full h-full object-cover object-bottom" />
+      <img src="/background-sidebar.svg" :alt="t('menu.sidebar.backgroundAlt')" class="w-full h-full object-cover object-bottom" />
     </div>
 
     <div :class="['relative z-10 flex flex-col items-center justify-center border-b border-white/5 px-4 transition-all duration-300 shrink-0', isCollapsed ? 'py-4 md:py-6' : 'py-6']">
       <img 
         src="/InternityLogoWhiteBG.svg" 
-        alt="Logo Internity" 
+        :alt="t('menu.sidebar.logoAlt')"
         :class="['w-auto transition-all duration-300 drop-shadow-md rounded', isCollapsed && !isHovered ? 'h-10 md:h-8 group-hover/sidebar:md:h-16' : 'h-16']" 
       />
       <span :class="['text-xl font-extrabold text-white tracking-tight mt-3 transition-opacity duration-200 drop-shadow-md', isCollapsed && !isHovered ? 'opacity-100 md:opacity-0 md:hidden group-hover/sidebar:md:block group-hover/sidebar:md:opacity-100' : 'opacity-100 block']">
@@ -138,7 +140,7 @@ const textSpanClasses = computed(() => {
       <button 
         @click="toggleCollapse"
         :class="['hidden md:flex absolute top-4 right-4 rounded-full p-2 text-white/60 hover:text-white hover:bg-white/10 cursor-pointer transition-opacity duration-300', isCollapsed && !isHovered ? 'opacity-0 group-hover/sidebar:opacity-100' : 'opacity-100']"
-        :title="isCollapsed ? 'Pin Sidebar' : 'Collapse Sidebar'"
+        :title="isCollapsed ? t('menu.sidebar.pin') : t('menu.sidebar.collapse')"
       >
         <PinOff v-if="isCollapsed" :size="16" />
         <Pin v-else :size="16" />
@@ -156,7 +158,7 @@ const textSpanClasses = computed(() => {
       <template v-for="item in visibleMenuItems" :key="item.name">
         <div v-if="item.isTitle" class="pt-2 pb-1">
           <span :class="['px-2 text-xs font-bold text-white/50 uppercase tracking-wider', isCollapsed && !isHovered ? 'hidden md:hidden group-hover/sidebar:md:block' : 'block']">
-            {{ item.name }}
+            {{ t(item.name) }}
           </span>
         </div>
 
@@ -173,7 +175,7 @@ const textSpanClasses = computed(() => {
             <div class="flex items-center gap-3">
               <component :is="item.icon" :size="20" class="shrink-0" />
               <span :class="textSpanClasses">
-                {{ item.name }}
+                {{ t(item.name) }}
               </span>
             </div>
             
@@ -203,7 +205,7 @@ const textSpanClasses = computed(() => {
               ]"
             >
               <span :class="textSpanClasses">
-                {{ sub.name }}
+                {{ t(sub.name) }}
               </span>
             </RouterLink>
           </div>
@@ -222,7 +224,7 @@ const textSpanClasses = computed(() => {
         >
           <component :is="item.icon" :size="20" class="shrink-0" />
           <span :class="textSpanClasses">
-            {{ item.name }}
+            {{ t(item.name) }}
           </span>
         </RouterLink>
       </template>
@@ -241,7 +243,7 @@ const textSpanClasses = computed(() => {
       >
         <Settings :size="20" class="shrink-0" />
         <span :class="textSpanClasses">
-          Pengaturan
+          {{ t('menu.settings') }}
         </span>
       </RouterLink>
       <button
@@ -250,7 +252,7 @@ const textSpanClasses = computed(() => {
       >
         <LogOut :size="20" class="shrink-0" />
         <span :class="textSpanClasses">
-          Keluar
+          {{ t('menu.logout') }}
         </span>
       </button>
     </div>

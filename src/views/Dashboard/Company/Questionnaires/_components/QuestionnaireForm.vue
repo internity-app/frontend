@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm, useFieldArray } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -36,6 +37,7 @@ const emit = defineEmits<{
   (e: 'submit', payload: QuestionnairePayload): void;
 }>();
 
+const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
@@ -54,38 +56,40 @@ interface QuestionFormValue {
 
 const cleanOptions = (options: string[]) => options.map((o) => o.trim()).filter((o) => o !== '');
 
-const questionSchema = z
-  .object({
-    question_text: z.string({ required_error: 'Teks pertanyaan wajib diisi' }).trim().min(1, 'Teks pertanyaan wajib diisi'),
-    type: z.enum(QUESTIONNAIRE_QUESTION_TYPE_OPTIONS, { required_error: 'Tipe wajib dipilih', invalid_type_error: 'Tipe tidak valid' }),
-    options: z.array(z.string()),
-    is_required: z.boolean(),
-  })
-  .superRefine((q, ctx) => {
-    if (q.type === 'Options') {
-      const options = cleanOptions(q.options);
-      if (options.length < 2) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['options'], message: 'Isi minimal 2 opsi jawaban' });
-      } else if (new Set(options.map((o) => o.toLowerCase())).size !== options.length) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['options'], message: 'Opsi jawaban tidak boleh sama' });
-      }
-    }
-  });
-
-const schema = toTypedSchema(
-  z
+const schema = computed(() => {
+  const questionSchema = z
     .object({
-      company_id: z.number().nullable().optional(),
-      title: z.string({ required_error: 'Judul wajib diisi' }).trim().min(1, 'Judul wajib diisi').max(200, 'Judul maksimal 200 karakter'),
-      is_active: z.boolean(),
-      questions: z.array(questionSchema),
+      question_text: z.string({ required_error: t('companyAssessment.questionnaires.validation.questionRequired') }).trim().min(1, t('companyAssessment.questionnaires.validation.questionRequired')),
+      type: z.enum(QUESTIONNAIRE_QUESTION_TYPE_OPTIONS, { required_error: t('companyAssessment.questionnaires.validation.typeRequired'), invalid_type_error: t('companyAssessment.questionnaires.validation.typeInvalid') }),
+      options: z.array(z.string()),
+      is_required: z.boolean(),
     })
-    .superRefine((data, ctx) => {
-      if (needsCompanyField.value && !data.company_id) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['company_id'], message: 'Perusahaan wajib dipilih' });
+    .superRefine((q, ctx) => {
+      if (q.type === 'Options') {
+        const options = cleanOptions(q.options);
+        if (options.length < 2) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['options'], message: t('companyAssessment.questionnaires.validation.optionsMin') });
+        } else if (new Set(options.map((o) => o.toLowerCase())).size !== options.length) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['options'], message: t('companyAssessment.questionnaires.validation.optionsUnique') });
+        }
       }
-    }),
-);
+    });
+
+  return toTypedSchema(
+    z
+      .object({
+        company_id: z.number().nullable().optional(),
+        title: z.string({ required_error: t('companyAssessment.questionnaires.validation.titleRequired') }).trim().min(1, t('companyAssessment.questionnaires.validation.titleRequired')).max(200, t('companyAssessment.questionnaires.validation.titleMax')),
+        is_active: z.boolean(),
+        questions: z.array(questionSchema),
+      })
+      .superRefine((data, ctx) => {
+        if (needsCompanyField.value && !data.company_id) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['company_id'], message: t('companyAssessment.questionnaires.validation.companyRequired') });
+        }
+      }),
+  );
+});
 
 const emptyQuestion = (): QuestionFormValue => ({
   question_text: '',
@@ -178,18 +182,18 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 <template>
   <form class="space-y-6" @submit.prevent="onSubmit">
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
-      <h3 class="text-lg font-bold text-navy-internity">Informasi Kuesioner</h3>
+      <h3 class="text-lg font-bold text-navy-internity">{{ t('companyAssessment.questionnaires.form.info') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField v-if="needsCompanyField" name="company_id">
           <FormItem class="md:col-span-2">
-            <FormLabel>Perusahaan</FormLabel>
+            <FormLabel>{{ t('companyAssessment.questionnaires.form.company') }}</FormLabel>
             <Select
               v-if="companyOptions.length > 0"
               :model-value="toStr(values.company_id)"
               @update:model-value="(val) => setFieldValue('company_id', Number(val))"
             >
               <FormControl>
-                <SelectTrigger class="w-full"><SelectValue placeholder="Pilih Perusahaan" /></SelectTrigger>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyAssessment.questionnaires.form.companyPlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
                 <SelectItem v-for="company in companyOptions" :key="company.id" :value="String(company.id)">
@@ -201,7 +205,7 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
               <Input
                 type="number"
                 min="1"
-                placeholder="ID perusahaan"
+                :placeholder="t('companyAssessment.questionnaires.form.companyIdPlaceholder')"
                 class="w-full"
                 :model-value="values.company_id ?? ''"
                 @update:model-value="(val) => setFieldValue('company_id', val === '' ? null : Number(val))"
@@ -213,9 +217,9 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 
         <FormField v-slot="{ componentField }" name="title">
           <FormItem class="md:col-span-2">
-            <FormLabel>Judul Kuesioner</FormLabel>
+            <FormLabel>{{ t('companyAssessment.questionnaires.form.titleLabel') }}</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" class="w-full" placeholder="Contoh: Kuesioner Kepuasan Siswa PKL" />
+              <Input v-bind="componentField" class="w-full" :placeholder="t('companyAssessment.questionnaires.form.titlePlaceholder')" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -223,20 +227,20 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 
         <FormField name="is_active">
           <FormItem>
-            <FormLabel>Status</FormLabel>
+            <FormLabel>{{ t('companyAssessment.questionnaires.form.status') }}</FormLabel>
             <Select
               :model-value="values.is_active === false ? 'inactive' : 'active'"
               @update:model-value="(val) => setFieldValue('is_active', val === 'active')"
             >
               <FormControl>
-                <SelectTrigger class="w-full"><SelectValue placeholder="Pilih status" /></SelectTrigger>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyAssessment.questionnaires.form.statusPlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
-                <SelectItem value="active">Aktif</SelectItem>
-                <SelectItem value="inactive">Nonaktif</SelectItem>
+                <SelectItem value="active">{{ t('companyAssessment.questionnaires.form.active') }}</SelectItem>
+                <SelectItem value="inactive">{{ t('companyAssessment.questionnaires.form.inactive') }}</SelectItem>
               </SelectContent>
             </Select>
-            <FormDescription>Hanya kuesioner aktif yang dapat diisi oleh siswa.</FormDescription>
+            <FormDescription>{{ t('companyAssessment.questionnaires.form.statusHint') }}</FormDescription>
             <FormMessage />
           </FormItem>
         </FormField>
@@ -245,14 +249,14 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <div class="flex items-center justify-between gap-4">
-        <h3 class="text-lg font-bold text-navy-internity">Daftar Pertanyaan (Opsional)</h3>
+        <h3 class="text-lg font-bold text-navy-internity">{{ t('companyAssessment.questionnaires.form.questionsTitle') }}</h3>
         <Button type="button" variant="outline" @click="push(emptyQuestion())">
-          <Plus class="w-4 h-4 mr-2" /> Tambah Pertanyaan
+          <Plus class="w-4 h-4 mr-2" /> {{ t('companyAssessment.questionnaires.form.addQuestion') }}
         </Button>
       </div>
 
       <p v-if="fields.length === 0" class="text-sm text-slate-500 text-center py-4 border rounded-md">
-        Belum ada pertanyaan. Pertanyaan dapat ditambahkan sekarang atau nanti.
+        {{ t('companyAssessment.questionnaires.form.noQuestions') }}
       </p>
 
       <div
@@ -261,8 +265,8 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
         class="rounded-md border border-slate-200 p-4 space-y-4"
       >
         <div class="flex items-center justify-between gap-4">
-          <p class="text-sm font-bold text-slate-700">Pertanyaan {{ index + 1 }}</p>
-          <Button type="button" variant="destructive" size="icon" title="Hapus pertanyaan" @click="remove(index)">
+          <p class="text-sm font-bold text-slate-700">{{ t('companyAssessment.questionnaires.form.questionNumber', { number: index + 1 }) }}</p>
+          <Button type="button" variant="destructive" size="icon" :title="t('companyAssessment.questionnaires.form.removeQuestion')" @click="remove(index)">
             <Trash2 class="w-4 h-4" />
           </Button>
         </div>
@@ -270,9 +274,9 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormField v-slot="{ componentField }" :name="`questions[${index}].question_text`">
             <FormItem class="md:col-span-2">
-              <FormLabel>Teks Pertanyaan</FormLabel>
+              <FormLabel>{{ t('companyAssessment.questionnaires.form.questionText') }}</FormLabel>
               <FormControl>
-                <Input v-bind="componentField" class="w-full" placeholder="Tuliskan pertanyaan..." />
+                <Input v-bind="componentField" class="w-full" :placeholder="t('companyAssessment.questionnaires.form.questionPlaceholder')" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -280,7 +284,7 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 
           <FormField :name="`questions[${index}].type`">
             <FormItem class="md:col-span-2">
-              <FormLabel>Tipe Jawaban</FormLabel>
+              <FormLabel>{{ t('companyAssessment.questionnaires.form.answerType') }}</FormLabel>
               <QuestionTypePicker
                 :model-value="fields[index]?.value.type"
                 @update:model-value="(val) => handleTypeChange(index, val)"
@@ -291,17 +295,17 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
 
           <FormField v-slot="{ componentField }" :name="`questions[${index}].is_required`">
             <FormItem>
-              <FormLabel>Kewajiban</FormLabel>
+              <FormLabel>{{ t('companyAssessment.questionnaires.form.requiredLabel') }}</FormLabel>
               <Select
                 :model-value="componentField.modelValue === false ? 'optional' : 'required'"
                 @update:model-value="(val) => handleRequiredChange(index, val)"
               >
                 <FormControl>
-                  <SelectTrigger class="w-full"><SelectValue placeholder="Pilih kewajiban" /></SelectTrigger>
+                  <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyAssessment.questionnaires.form.requiredPlaceholder')" /></SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="required">Wajib diisi</SelectItem>
-                  <SelectItem value="optional">Opsional</SelectItem>
+                  <SelectItem value="required">{{ t('companyAssessment.questionnaires.form.requiredOption') }}</SelectItem>
+                  <SelectItem value="optional">{{ t('companyAssessment.questionnaires.form.optionalOption') }}</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />
@@ -314,18 +318,18 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
             :name="`questions[${index}].options`"
           >
             <FormItem class="md:col-span-2">
-              <FormLabel>Opsi Jawaban</FormLabel>
+              <FormLabel>{{ t('companyAssessment.questionnaires.form.answerOptions') }}</FormLabel>
               <QuestionOptionsEditor v-bind="componentField" />
-              <FormDescription>Minimal 2 opsi. Responden memilih salah satu.</FormDescription>
+              <FormDescription>{{ t('companyAssessment.questionnaires.form.optionsHint') }}</FormDescription>
               <FormMessage />
             </FormItem>
           </FormField>
 
           <p v-else-if="fields[index]?.value.type === 'Scale'" class="md:col-span-2 text-xs text-slate-500">
-            Responden menjawab dengan skala 1 (Sangat Kurang) sampai 5 (Sangat Baik).
+            {{ t('companyAssessment.questionnaires.form.scaleHint') }}
           </p>
           <p v-else class="md:col-span-2 text-xs text-slate-500">
-            Responden menuliskan jawaban dengan teks bebas.
+            {{ t('companyAssessment.questionnaires.form.essayHint') }}
           </p>
         </div>
       </div>
@@ -334,7 +338,7 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
     <div class="pt-2 flex justify-end gap-3">
       <Button type="button" variant="outline" @click="router.push({ name: 'company.questionnaires' })">
         <X class="w-4 h-4 mr-2" />
-        Batal
+        {{ t('common.actions.cancel') }}
       </Button>
       <Button type="submit" variant="navy" :disabled="isPending">
         <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />

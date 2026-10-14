@@ -2,6 +2,7 @@
 import { formatDate } from '@/lib/date';
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -18,6 +19,7 @@ import { APP_VERSION_PLATFORM_OPTIONS, APP_VERSION_PLATFORM_LABELS } from '@/typ
 import type { AppVersion, AppVersionFilters, AppVersionPlatform } from '@/types/Platform/AppVersions/appVersion';
 
 const router = useRouter();
+const { t } = useI18n();
 const authStore = useAuthStore();
 
 const canCreate = computed(() => authStore.hasPermission('app-versions:create'));
@@ -61,23 +63,23 @@ const PLATFORM_BADGE: Record<AppVersionPlatform, { variant: BadgeVariants['varia
   Web: { variant: 'teal', icon: Globe },
 };
 
-const columns: ColumnDef<AppVersion>[] = [
+const columns = computed<ColumnDef<AppVersion>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('platform.appVersions.index.columns.number')),
     cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
   },
   {
     id: 'version',
-    header: 'Versi',
+    header: t('platform.appVersions.index.columns.version'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.version),
-      h('span', { class: 'text-xs text-slate-500' }, `Build ${row.original.build_number} (min ${row.original.min_supported_build_number})`),
+      h('span', { class: 'text-xs text-slate-500' }, t('platform.appVersions.index.buildInfo', { build: row.original.build_number, min: row.original.min_supported_build_number })),
     ])
   },
   {
     id: 'platform',
-    header: 'Platform',
+    header: t('platform.appVersions.index.columns.platform'),
     cell: ({ row }) => {
       const badge = PLATFORM_BADGE[row.original.platform];
       return h(Badge, { variant: badge.variant, class: 'gap-1.5 px-2.5 py-1' }, () => [
@@ -88,63 +90,63 @@ const columns: ColumnDef<AppVersion>[] = [
   },
   {
     id: 'title',
-    header: 'Rilis',
+    header: t('platform.appVersions.index.columns.release'),
     cell: ({ row }) => h('div', { class: 'flex flex-col max-w-sm' }, [
       h('span', { class: 'text-sm font-semibold text-slate-700' }, row.original.title),
-      h('span', { class: 'text-xs text-slate-500' }, `${row.original.changelog.length} catatan`
-        + (row.original.blacklisted_build_numbers.length ? `, ${row.original.blacklisted_build_numbers.length} build diblokir` : '')),
+      h('span', { class: 'text-xs text-slate-500' }, t('platform.appVersions.index.changelogCount', { count: row.original.changelog.length })
+        + (row.original.blacklisted_build_numbers.length ? `, ${t('platform.appVersions.index.blockedCount', { count: row.original.blacklisted_build_numbers.length })}` : '')),
     ])
   },
   {
     id: 'force',
-    header: 'Pembaruan',
-    cell: ({ row }) => h(Badge, { variant: row.original.is_force_update ? 'destructive' : 'secondary' }, () => row.original.is_force_update ? 'Wajib' : 'Anjuran')
+    header: t('platform.appVersions.index.columns.update'),
+    cell: ({ row }) => h(Badge, { variant: row.original.is_force_update ? 'destructive' : 'secondary' }, () => row.original.is_force_update ? t('platform.appVersions.index.forced') : t('platform.appVersions.index.optional'))
   },
   {
     id: 'is_active',
-    header: 'Status',
-    cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => row.original.is_active ? 'Aktif' : 'Nonaktif')
+    header: t('platform.appVersions.index.columns.status'),
+    cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => row.original.is_active ? t('platform.appVersions.index.active') : t('platform.appVersions.index.inactive'))
   },
   {
     id: 'released_at',
-    header: 'Dirilis',
+    header: t('platform.appVersions.index.columns.releasedAt'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-600 whitespace-nowrap' }, formatDate(row.original.released_at))
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('platform.appVersions.index.columns.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       h(Button, {
         variant: 'outline',
         size: 'icon',
-        title: 'Buka URL unduhan',
+        title: t('platform.appVersions.index.openDownloadUrl'),
         onClick: () => window.open(row.original.download_url, '_blank', 'noopener')
       }, () => h(ExternalLink, { class: 'w-4 h-4 text-blue-600' })),
       canUpdate.value && h(Button, {
         variant: 'outline',
         size: 'icon',
-        title: 'Edit',
+        title: t('common.actions.edit'),
         onClick: () => router.push({ name: 'platform.app-versions.edit', params: { id: row.original.id } })
       }, () => h(Edit, { class: 'w-4 h-4' })),
     ])
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Versi Aplikasi"
-      subtitle="Kelola rilis aplikasi, catatan perubahan, dan aturan pembaruan wajib per platform."
+      :title="t('platform.appVersions.index.title')"
+      :subtitle="t('platform.appVersions.index.subtitle')"
       :icon="Rocket"
     >
       <template #action>
         <div class="flex flex-wrap gap-2">
           <Button variant="outline" @click="isCheckOpen = true">
-            <FlaskConical class="w-4 h-4" /> Uji Cek Versi
+            <FlaskConical class="w-4 h-4" /> {{ t('platform.appVersions.index.checkVersion') }}
           </Button>
           <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'platform.app-versions.create' })">
-            <Plus class="w-4 h-4" /> Tambah Rilis
+            <Plus class="w-4 h-4" /> {{ t('platform.appVersions.index.add') }}
           </Button>
         </div>
       </template>
@@ -156,9 +158,9 @@ const columns: ColumnDef<AppVersion>[] = [
           :model-value="platform ?? 'all'"
           @update:model-value="(v) => { platform = v === 'all' ? undefined : (String(v) as AppVersionPlatform); pageIndex = 1; }"
         >
-          <SelectTrigger class="w-full"><SelectValue placeholder="Platform" /></SelectTrigger>
+          <SelectTrigger class="w-full"><SelectValue :placeholder="t('platform.appVersions.index.columns.platform')" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Semua Platform</SelectItem>
+            <SelectItem value="all">{{ t('platform.appVersions.index.allPlatforms') }}</SelectItem>
             <SelectItem v-for="p in APP_VERSION_PLATFORM_OPTIONS" :key="p" :value="p">{{ APP_VERSION_PLATFORM_LABELS[p] }}</SelectItem>
           </SelectContent>
         </Select>
@@ -167,11 +169,11 @@ const columns: ColumnDef<AppVersion>[] = [
           :model-value="status"
           @update:model-value="(v) => { status = String(v) as 'all' | 'active' | 'inactive'; pageIndex = 1; }"
         >
-          <SelectTrigger class="w-full"><SelectValue placeholder="Status" /></SelectTrigger>
+          <SelectTrigger class="w-full"><SelectValue :placeholder="t('platform.appVersions.index.columns.status')" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Semua Status</SelectItem>
-            <SelectItem value="active">Aktif</SelectItem>
-            <SelectItem value="inactive">Nonaktif</SelectItem>
+            <SelectItem value="all">{{ t('platform.appVersions.index.allStatuses') }}</SelectItem>
+            <SelectItem value="active">{{ t('platform.appVersions.index.active') }}</SelectItem>
+            <SelectItem value="inactive">{{ t('platform.appVersions.index.inactive') }}</SelectItem>
           </SelectContent>
         </Select>
       </div>

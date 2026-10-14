@@ -1,0 +1,279 @@
+{
+  "leaves": {
+    "type": {
+      "Sick": "Sakit",
+      "Permission": "Izin",
+      "Emergency": "Keperluan Mendesak",
+      "HalfDay": "Setengah Hari",
+      "LateArrival": "Datang Terlambat",
+      "EarlyLeave": "Pulang Lebih Awal",
+      "Compensation": "Kompensasi",
+      "Dispensation": "Dispensasi"
+    },
+    "status": {
+      "Pending": "Menunggu",
+      "Approved": "Disetujui",
+      "Rejected": "Ditolak"
+    },
+    "notRequired": "Tidak diperlukan",
+    "index": {
+      "title": "Izin & Cuti",
+      "subtitleStudent": "Ajukan izin atau cuti dan pantau persetujuan pembimbing.",
+      "subtitleGuardian": "Ajukan izin atau cuti untuk anak Anda dan pantau persetujuan pembimbing.",
+      "subtitleReviewer": "Tinjau dan setujui pengajuan izin siswa PKL.",
+      "create": "Ajukan Izin",
+      "searchPlaceholder": "Cari alasan atau nama siswa...",
+      "schoolApproval": "Persetujuan Sekolah",
+      "allSchoolApproval": "Semua Persetujuan Sekolah",
+      "companyApproval": "Persetujuan Perusahaan",
+      "allCompanyApproval": "Semua Persetujuan Perusahaan",
+      "startDate": "Tanggal Mulai",
+      "endDate": "Tanggal Akhir",
+      "dateRangeError": "Tanggal akhir tidak boleh lebih awal dari tanggal mulai",
+      "cancelTitle": "Batalkan Pengajuan Izin",
+      "cancelMessage": "Batalkan pengajuan {type} ({period})? Tindakan ini tidak dapat dibatalkan.",
+      "columns": {
+        "number": "No",
+        "student": "Siswa",
+        "typeAndTime": "Jenis & Waktu",
+        "reason": "Alasan",
+        "school": "Sekolah",
+        "company": "Perusahaan",
+        "actions": "Aksi"
+      },
+      "actions": {
+        "view": "Lihat Detail",
+        "verify": "Verifikasi",
+        "edit": "Edit",
+        "cancel": "Batalkan"
+      }
+    },
+    "detail": {
+      "title": "Detail Pengajuan Izin",
+      "loading": "Memuat data pengajuan...",
+      "verify": "Verifikasi",
+      "student": "Siswa",
+      "placement": "Penempatan",
+      "type": "Jenis",
+      "period": "Waktu Izin",
+      "reason": "Alasan",
+      "attachment": "Lampiran",
+      "attachmentAlt": "Lampiran izin",
+      "viewAttachment": "Lihat lampiran",
+      "noAttachment": "Tidak ada lampiran",
+      "schoolApproval": "Persetujuan Sekolah",
+      "companyApproval": "Persetujuan Perusahaan"
+    },
+    "create": {
+      "title": "Ajukan Izin / Cuti",
+      "subtitle": "Pengajuan akan diteruskan ke guru pembimbing dan pembimbing perusahaan untuk disetujui."
+    },
+    "edit": {
+      "title": "Edit Pengajuan Izin",
+      "subtitle": "Pengajuan hanya dapat diubah selama belum diproses oleh pembimbing."
+    },
+    "form": {
+      "detailsTitle": "Detail Pengajuan",
+      "student": "Siswa",
+      "studentPlaceholder": "Pilih siswa",
+      "leaveType": "Jenis Izin",
+      "leaveTypePlaceholder": "Pilih jenis izin",
+      "singleDayHint": "Jenis ini hanya berlaku pada satu hari.",
+      "startDate": "Tanggal Mulai",
+      "endDate": "Tanggal Selesai",
+      "startTime": "Jam Mulai",
+      "startTimeOptional": "Jam Mulai (Opsional)",
+      "endTime": "Jam Selesai",
+      "endTimeOptional": "Jam Selesai (Opsional)",
+      "reason": "Alasan",
+      "reasonPlaceholder": "Jelaskan alasan pengajuan izin Anda...",
+      "reasonCount": "{count}/2000 karakter",
+      "attachmentTitle": "Lampiran (Opsional)",
+      "currentAttachment": "Lampiran saat ini",
+      "replaceNotice": "Memilih berkas baru akan menggantikan lampiran ini.",
+      "attachmentHint": "Contoh: surat dokter. Format JPG, PNG, atau PDF, maksimal 5 MB.",
+      "submitEdit": "Simpan Perubahan",
+      "submitCreate": "Ajukan Izin",
+      "validation": {
+        "timeInvalid": "Format jam tidak valid",
+        "leaveTypeRequired": "Jenis izin wajib dipilih",
+        "startDateRequired": "Tanggal mulai wajib diisi",
+        "endDateRequired": "Tanggal selesai wajib diisi",
+        "reasonRequired": "Alasan wajib diisi",
+        "reasonMax": "Alasan maksimal 2000 karakter",
+        "attachmentType": "Lampiran harus berformat JPG, PNG, atau PDF",
+        "attachmentSize": "Ukuran lampiran maksimal 5 MB",
+        "studentRequired": "Siswa wajib dipilih",
+        "endBeforeStart": "Tanggal selesai tidak boleh sebelum tanggal mulai",
+        "singleDayOnly": "Jenis izin ini hanya berlaku pada satu hari",
+        "startTimeRequired": "Jam mulai wajib diisi untuk jenis izin ini",
+        "endTimeRequired": "Jam selesai wajib diisi bila jam mulai diisi",
+        "endTimeAfterStart": "Jam selesai harus setelah jam mulai"
+      }
+    },
+    "verify": {
+      "title": "Verifikasi Pengajuan Izin",
+      "studentFallback": "Siswa",
+      "approve": "Setujui",
+      "approveDescription": "Izin disetujui. Jika kedua pembimbing sudah menyetujui, jadwal siswa diperbarui otomatis.",
+      "reject": "Tolak",
+      "rejectDescription": "Pengajuan izin ditolak.",
+      "note": "Keputusan Anda dicatat sebagai persetujuan guru pembimbing atau pembimbing perusahaan, sesuai peran akun Anda.",
+      "submit": "Simpan Keputusan",
+      "decisionRequired": "Pilih keputusan terlebih dahulu"
+    }
+  },
+  "alumni": {
+    "studentStatus": {
+      "Active": "Siswa Aktif",
+      "Alumni": "Alumni",
+      "Inactive": "Tidak Aktif"
+    },
+    "careerStatus": {
+      "Employed": "Bekerja",
+      "HigherEducation": "Melanjutkan Pendidikan",
+      "Entrepreneur": "Berwirausaha",
+      "Other": "Lainnya"
+    },
+    "index": {
+      "title": "Portal Alumni",
+      "subtitle": "Ringkasan PKL Anda, sertifikat, dan tracer study untuk membantu sekolah memetakan karier alumni.",
+      "notAlumni": "Status Anda saat ini {status}. Pengisian tracer study akan terbuka setelah sekolah menetapkan status Anda sebagai alumni.",
+      "name": "Nama",
+      "nis": "NIS {nis}",
+      "classMajor": "Kelas / Jurusan",
+      "status": "Status",
+      "placements": "{count} penempatan",
+      "academicYearFallback": "Tahun ajaran -",
+      "tracerTitle": "Tracer Study",
+      "tracerSubtitle": "Setiap pengiriman disimpan sebagai riwayat. Kirim pembaruan bila kegiatan Anda berubah.",
+      "lastFilled": "Terakhir diisi {date}:",
+      "certificatesTitle": "Sertifikat PKL",
+      "noCertificates": "Belum ada sertifikat."
+    },
+    "form": {
+      "currentActivity": "Kegiatan Anda Saat Ini",
+      "institution": {
+        "Employed": "Nama Perusahaan / Instansi",
+        "HigherEducation": "Nama Kampus / Lembaga Pendidikan",
+        "Entrepreneur": "Nama Usaha",
+        "Other": "Nama Instansi (Opsional)"
+      },
+      "position": {
+        "Employed": "Jabatan / Posisi",
+        "HigherEducation": "Program Studi",
+        "Entrepreneur": "Bidang Usaha",
+        "Other": "Keterangan Kegiatan"
+      },
+      "optional": "{label} (Opsional)",
+      "income": "Rentang Penghasilan per Bulan (Opsional)",
+      "incomePlaceholder": "Pilih rentang",
+      "waiting": "Masa Tunggu Setelah Lulus (Bulan, Opsional)",
+      "waitingPlaceholder": "Contoh: 2",
+      "waitingHint": "Lama waktu hingga mendapat pekerjaan atau memulai usaha.",
+      "aligned": "Sesuai dengan Jurusan?",
+      "alignedPlaceholder": "Pilih jawaban",
+      "alignedYes": "Ya, sesuai jurusan",
+      "alignedNo": "Tidak sesuai jurusan",
+      "notes": "Catatan (Opsional)",
+      "notesPlaceholder": "Ceritakan pengalaman atau rencana Anda...",
+      "submitUpdate": "Kirim Pembaruan",
+      "submitNew": "Kirim Tracer Study",
+      "validation": {
+        "careerRequired": "Status karier wajib dipilih",
+        "institutionMax": "Maksimal 200 karakter",
+        "positionMax": "Maksimal 150 karakter",
+        "incomeMax": "Maksimal 50 karakter",
+        "alignedRequired": "Pilih kesesuaian dengan jurusan",
+        "waitingNumber": "Masa tunggu harus berupa angka",
+        "waitingInt": "Harus bilangan bulat",
+        "waitingMin": "Minimal 0",
+        "waitingMax": "Maksimal 120 bulan",
+        "notesMax": "Catatan maksimal 1000 karakter",
+        "institutionRequired": "{label} wajib diisi"
+      }
+    }
+  },
+  "certificates": {
+    "status": {
+      "Draft": "Draf (Belum Ditandatangani)",
+      "Active": "Aktif (Sudah Ditandatangani)",
+      "Revoked": "Dicabut"
+    },
+    "type": {
+      "School": "Sertifikat Sekolah",
+      "Company": "Sertifikat Industri"
+    },
+    "index": {
+      "title": "Sertifikat PKL",
+      "subtitleGuardian": "Sertifikat PKL anak Anda yang sudah diterbitkan.",
+      "subtitleStudent": "Sertifikat sekolah dan industri Anda yang sudah diterbitkan.",
+      "emptyTitle": "Belum ada sertifikat",
+      "emptyDescription": "Sertifikat akan muncul di sini setelah diterbitkan dan ditandatangani oleh sekolah atau diunggah oleh perusahaan.",
+      "total": "{count} sertifikat",
+      "previousPage": "Halaman sebelumnya",
+      "nextPage": "Halaman berikutnya"
+    },
+    "detail": {
+      "title": "Detail Sertifikat",
+      "loading": "Memuat data sertifikat...",
+      "notFound": "Sertifikat tidak ditemukan."
+    },
+    "card": {
+      "issued": "Terbit {date}",
+      "signedBy": "Ditandatangani digital oleh {name}",
+      "download": "Unduh"
+    }
+  },
+  "feedbacks": {
+    "index": {
+      "title": "Survei Sekolah",
+      "subtitle": "Isi survei dari sekolah untuk membantu meningkatkan kualitas pelaksanaan PKL.",
+      "noPlacement": "Belum ada penempatan PKL aktif, sehingga survei belum dapat diisi.",
+      "selectStudent": "Pilih siswa",
+      "columns": {
+        "number": "No",
+        "title": "Judul Survei",
+        "questions": "Pertanyaan",
+        "status": "Status",
+        "actions": "Aksi"
+      },
+      "questionsCount": "{count} pertanyaan",
+      "submitted": "Sudah Diisi",
+      "notSubmitted": "Belum Diisi",
+      "viewAnswers": "Lihat Jawaban",
+      "fill": "Isi Survei"
+    },
+    "fill": {
+      "fallbackTitle": "Isi Survei",
+      "subtitle": "Jawaban Anda membantu sekolah meningkatkan kualitas pelaksanaan PKL.",
+      "alreadySubmitted": "Anda sudah mengisi survei ini. Jawaban ditampilkan hanya-baca.",
+      "submit": "Kirim Survei"
+    }
+  },
+  "questionnaires": {
+    "index": {
+      "title": "Kuesioner PKL",
+      "subtitle": "Isi kuesioner dari perusahaan tempat Anda menjalani PKL.",
+      "noPlacement": "Belum ada penempatan PKL aktif, sehingga kuesioner perusahaan belum tersedia.",
+      "columns": {
+        "number": "No",
+        "title": "Judul Kuesioner",
+        "questions": "Pertanyaan",
+        "status": "Status",
+        "actions": "Aksi"
+      },
+      "questionsCount": "{count} pertanyaan",
+      "submitted": "Sudah Diisi",
+      "notSubmitted": "Belum Diisi",
+      "viewAnswers": "Lihat Jawaban",
+      "fill": "Isi Kuesioner"
+    },
+    "fill": {
+      "fallbackTitle": "Isi Kuesioner",
+      "subtitle": "Jawaban Anda membantu perusahaan menilai dan meningkatkan pengalaman PKL.",
+      "alreadySubmitted": "Anda sudah mengisi kuesioner ini. Jawaban ditampilkan hanya-baca.",
+      "submit": "Kirim Kuesioner"
+    }
+  }
+}

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Loader2 } from 'lucide-vue-next';
 import { useDashboardQuery } from '@/hooks/Dashboard/dashboard.queries';
 import DashboardFilters from '@/components/dashboard/DashboardFilters.vue';
@@ -10,6 +11,7 @@ import SchoolDashboard from '@/components/dashboard/SchoolDashboard.vue';
 import GenericDashboard from '@/components/dashboard/GenericDashboard.vue';
 import type { DashboardParams, RoleType } from '@/types/Dashboard/Dashboard';
 
+const { t } = useI18n();
 const periodId = ref<number | undefined>(undefined);
 const requestedRole = ref<RoleType | undefined>(undefined);
 
@@ -42,7 +44,7 @@ const dashboardComponent = computed(() => {
     </div>
 
     <div v-else-if="isError && !dashboardData" class="flex justify-center items-center min-h-64 text-red-500 font-medium">
-      Gagal memuat data Dashboard.
+      {{ t('dashboard.loadFailed') }}
     </div>
 
     <component :is="dashboardComponent" v-else-if="dashboardData" :data="dashboardData">

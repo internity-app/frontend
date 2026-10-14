@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import AssessmentTemplateForm from './_components/AssessmentTemplateForm.vue';
@@ -7,6 +8,7 @@ import type { AssessmentTemplateFormPayload } from '@/types/Company/AssessmentTe
 import { useCreateCompanyAssessmentTemplateMutation } from '@/hooks/Company/AssessmentTemplates/assessmentTemplate.mutations';
 import { ClipboardList } from 'lucide-vue-next';
 
+const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 const { mutate: createTemplate, isPending } = useCreateCompanyAssessmentTemplateMutation();
@@ -26,8 +28,8 @@ const handleSubmit = (payload: AssessmentTemplateFormPayload) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Tambah Template Penilaian"
-      subtitle="Atur daftar komponen dan pembobotan untuk penilaian siswa PKL."
+      :title="t('companyAssessment.assessmentTemplates.create.title')"
+      :subtitle="t('companyAssessment.assessmentTemplates.create.subtitle')"
       backUrl="/dashboard/company/assessment-templates"
       :icon="ClipboardList"
     />

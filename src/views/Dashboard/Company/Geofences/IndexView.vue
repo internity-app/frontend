@@ -2,6 +2,7 @@
 import { h, ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { confirmDialog } from '@/lib/confirm';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -20,6 +21,7 @@ import type { Geofence, GeofenceFilters } from '@/types/Company/Geofences/geofen
 
 const route = useRoute();
 const router = useRouter();
+const { t } = useI18n();
 const authStore = useAuthStore();
 
 const canWrite = computed(() => authStore.isCompanyUser || authStore.isSuperAdmin);
@@ -71,33 +73,33 @@ const handlePerPageChange = (value: number) => {
 
 const handleDelete = async (geofence: Geofence) => {
   const confirmed = await confirmDialog({
-    title: 'Hapus Geofence',
-    message: `Hapus geofence ${geofence.name || `#${geofence.id}`}?`
+    title: t('companyOps.geofences.index.deleteTitle'),
+    message: t('companyOps.geofences.index.deleteMessage', { name: geofence.name || `#${geofence.id}` })
   });
   if (confirmed) deleteGeofence(geofence.id);
 };
 
 const mapsUrl = (geofence: Geofence) => `https://www.google.com/maps?q=${geofence.latitude},${geofence.longitude}`;
 
-const columns: ColumnDef<Geofence>[] = [
+const columns = computed<ColumnDef<Geofence>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('companyOps.shared.no')),
     cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
   },
   {
     id: 'name',
-    header: 'Area',
-    cell: ({ row }) => h('span', { class: 'font-bold text-navy-internity' }, row.original.name || 'Tanpa nama')
+    header: t('companyOps.geofences.columns.area'),
+    cell: ({ row }) => h('span', { class: 'font-bold text-navy-internity' }, row.original.name || t('companyOps.geofences.index.unnamed'))
   },
   {
     id: 'branch',
-    header: 'Cabang',
+    header: t('companyOps.shared.branch'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, row.original.company_branch?.name || '-')
   },
   {
     id: 'location',
-    header: 'Koordinat',
+    header: t('companyOps.geofences.columns.coordinates'),
     cell: ({ row }) => h('a', {
       href: mapsUrl(row.original),
       target: '_blank',
@@ -107,41 +109,41 @@ const columns: ColumnDef<Geofence>[] = [
   },
   {
     id: 'radius',
-    header: 'Radius',
+    header: t('companyOps.geofences.columns.radius'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, `${row.original.radius_meter} m`)
   },
   {
     id: 'status',
-    header: 'Status',
-    cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => row.original.is_active ? 'Aktif' : 'Nonaktif')
+    header: t('companyOps.shared.status'),
+    cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => row.original.is_active ? t('companyOps.shared.active') : t('companyOps.shared.inactive'))
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('companyOps.shared.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       canUpdate.value && h(Button, {
         variant: 'outline',
         size: 'icon',
-        title: 'Edit',
+        title: t('companyOps.shared.edit'),
         onClick: () => router.push({ name: 'company.geofences.edit', params: { id: row.original.id } })
       }, () => h(Edit, { class: 'w-4 h-4' })),
       canDelete.value && h(Button, {
         variant: 'destructive',
         size: 'icon',
-        title: 'Hapus',
+        title: t('common.actions.delete'),
         disabled: isDeleting.value,
         onClick: () => handleDelete(row.original)
       }, () => h(Trash2, { class: 'w-4 h-4' }))
     ])
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Geofence Absensi"
-      subtitle="Kelola area lokasi absensi siswa per cabang perusahaan."
+      :title="t('companyOps.geofences.index.title')"
+      :subtitle="t('companyOps.geofences.index.subtitle')"
       :icon="MapPinned"
     >
       <template #action>
@@ -150,20 +152,20 @@ const columns: ColumnDef<Geofence>[] = [
           variant="navy"
           @click="router.push({ name: 'company.geofences.create', query: branchId ? { branch: String(branchId) } : undefined })"
         >
-          <Plus class="w-4 h-4 " /> Tambah Geofence
+          <Plus class="w-4 h-4 " /> {{ t('companyOps.geofences.index.add') }}
         </Button>
       </template>
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="flex flex-col sm:flex-row gap-4">
-        <Input v-model="search" placeholder="Cari nama area..." class="flex-1" @update:model-value="pageIndex = 1" />
+        <Input v-model="search" :placeholder="t('companyOps.geofences.index.searchPlaceholder')" class="flex-1" @update:model-value="pageIndex = 1" />
 
         <div v-if="branchOptions.length > 0" class="w-full sm:w-64">
           <Select :model-value="branchId ? String(branchId) : 'all'" @update:model-value="handleBranchChange">
-            <SelectTrigger class="w-full"><SelectValue placeholder="Cabang" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.shared.branch')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Cabang</SelectItem>
+              <SelectItem value="all">{{ t('companyOps.shared.allBranches') }}</SelectItem>
               <SelectItem v-for="branch in branchOptions" :key="branch.id" :value="String(branch.id)">
                 {{ branch.name }}
               </SelectItem>

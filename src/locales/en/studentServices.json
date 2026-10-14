@@ -1,0 +1,279 @@
+{
+  "leaves": {
+    "type": {
+      "Sick": "Sick",
+      "Permission": "Permission",
+      "Emergency": "Urgent Matter",
+      "HalfDay": "Half Day",
+      "LateArrival": "Late Arrival",
+      "EarlyLeave": "Early Leave",
+      "Compensation": "Compensation",
+      "Dispensation": "Dispensation"
+    },
+    "status": {
+      "Pending": "Pending",
+      "Approved": "Approved",
+      "Rejected": "Rejected"
+    },
+    "notRequired": "Not required",
+    "index": {
+      "title": "Leave & Permissions",
+      "subtitleStudent": "Request leave or permission and track your supervisors' approval.",
+      "subtitleGuardian": "Request leave or permission for your child and track the supervisors' approval.",
+      "subtitleReviewer": "Review and approve internship students' leave requests.",
+      "create": "Request Leave",
+      "searchPlaceholder": "Search reason or student name...",
+      "schoolApproval": "School Approval",
+      "allSchoolApproval": "All School Approvals",
+      "companyApproval": "Company Approval",
+      "allCompanyApproval": "All Company Approvals",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "dateRangeError": "The end date cannot be earlier than the start date",
+      "cancelTitle": "Cancel Leave Request",
+      "cancelMessage": "Cancel the {type} request ({period})? This action cannot be undone.",
+      "columns": {
+        "number": "No",
+        "student": "Student",
+        "typeAndTime": "Type & Time",
+        "reason": "Reason",
+        "school": "School",
+        "company": "Company",
+        "actions": "Actions"
+      },
+      "actions": {
+        "view": "View Details",
+        "verify": "Verify",
+        "edit": "Edit",
+        "cancel": "Cancel"
+      }
+    },
+    "detail": {
+      "title": "Leave Request Details",
+      "loading": "Loading request data...",
+      "verify": "Verify",
+      "student": "Student",
+      "placement": "Placement",
+      "type": "Type",
+      "period": "Leave Period",
+      "reason": "Reason",
+      "attachment": "Attachment",
+      "attachmentAlt": "Leave attachment",
+      "viewAttachment": "View attachment",
+      "noAttachment": "No attachment",
+      "schoolApproval": "School Approval",
+      "companyApproval": "Company Approval"
+    },
+    "create": {
+      "title": "Request Leave / Permission",
+      "subtitle": "The request will be forwarded to the school supervisor and the company supervisor for approval."
+    },
+    "edit": {
+      "title": "Edit Leave Request",
+      "subtitle": "The request can only be edited until a supervisor has processed it."
+    },
+    "form": {
+      "detailsTitle": "Request Details",
+      "student": "Student",
+      "studentPlaceholder": "Select student",
+      "leaveType": "Leave Type",
+      "leaveTypePlaceholder": "Select leave type",
+      "singleDayHint": "This type only applies to a single day.",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "startTime": "Start Time",
+      "startTimeOptional": "Start Time (Optional)",
+      "endTime": "End Time",
+      "endTimeOptional": "End Time (Optional)",
+      "reason": "Reason",
+      "reasonPlaceholder": "Explain the reason for your leave request...",
+      "reasonCount": "{count}/2000 characters",
+      "attachmentTitle": "Attachment (Optional)",
+      "currentAttachment": "Current attachment",
+      "replaceNotice": "Selecting a new file will replace this attachment.",
+      "attachmentHint": "Example: doctor's note. JPG, PNG, or PDF format, maximum 5 MB.",
+      "submitEdit": "Save Changes",
+      "submitCreate": "Request Leave",
+      "validation": {
+        "timeInvalid": "Invalid time format",
+        "leaveTypeRequired": "Leave type is required",
+        "startDateRequired": "Start date is required",
+        "endDateRequired": "End date is required",
+        "reasonRequired": "Reason is required",
+        "reasonMax": "Reason must be at most 2000 characters",
+        "attachmentType": "Attachment must be in JPG, PNG, or PDF format",
+        "attachmentSize": "Attachment size must be at most 5 MB",
+        "studentRequired": "Student is required",
+        "endBeforeStart": "End date cannot be before the start date",
+        "singleDayOnly": "This leave type only applies to a single day",
+        "startTimeRequired": "Start time is required for this leave type",
+        "endTimeRequired": "End time is required when a start time is set",
+        "endTimeAfterStart": "End time must be after the start time"
+      }
+    },
+    "verify": {
+      "title": "Verify Leave Request",
+      "studentFallback": "Student",
+      "approve": "Approve",
+      "approveDescription": "Leave approved. Once both supervisors have approved, the student's schedule is updated automatically.",
+      "reject": "Reject",
+      "rejectDescription": "The leave request is rejected.",
+      "note": "Your decision is recorded as the approval of the school supervisor or the company supervisor, depending on your account role.",
+      "submit": "Save Decision",
+      "decisionRequired": "Please choose a decision first"
+    }
+  },
+  "alumni": {
+    "studentStatus": {
+      "Active": "Active Student",
+      "Alumni": "Alumni",
+      "Inactive": "Inactive"
+    },
+    "careerStatus": {
+      "Employed": "Employed",
+      "HigherEducation": "Continuing Education",
+      "Entrepreneur": "Entrepreneur",
+      "Other": "Other"
+    },
+    "index": {
+      "title": "Alumni Portal",
+      "subtitle": "A summary of your internship, certificates, and tracer study to help the school map alumni careers.",
+      "notAlumni": "Your current status is {status}. The tracer study will open once the school sets your status as alumni.",
+      "name": "Name",
+      "nis": "Student ID {nis}",
+      "classMajor": "Class / Major",
+      "status": "Status",
+      "placements": "{count} placements",
+      "academicYearFallback": "Academic year -",
+      "tracerTitle": "Tracer Study",
+      "tracerSubtitle": "Every submission is saved as history. Send an update whenever your activity changes.",
+      "lastFilled": "Last filled in {date}:",
+      "certificatesTitle": "Internship Certificates",
+      "noCertificates": "No certificates yet."
+    },
+    "form": {
+      "currentActivity": "Your Current Activity",
+      "institution": {
+        "Employed": "Company / Organization Name",
+        "HigherEducation": "University / Educational Institution Name",
+        "Entrepreneur": "Business Name",
+        "Other": "Organization Name (Optional)"
+      },
+      "position": {
+        "Employed": "Job Title / Position",
+        "HigherEducation": "Study Program",
+        "Entrepreneur": "Business Field",
+        "Other": "Activity Description"
+      },
+      "optional": "{label} (Optional)",
+      "income": "Monthly Income Range (Optional)",
+      "incomePlaceholder": "Select range",
+      "waiting": "Waiting Period After Graduation (Months, Optional)",
+      "waitingPlaceholder": "Example: 2",
+      "waitingHint": "Time taken until getting a job or starting a business.",
+      "aligned": "Aligned with Your Major?",
+      "alignedPlaceholder": "Select answer",
+      "alignedYes": "Yes, aligned with my major",
+      "alignedNo": "Not aligned with my major",
+      "notes": "Notes (Optional)",
+      "notesPlaceholder": "Tell us about your experience or plans...",
+      "submitUpdate": "Submit Update",
+      "submitNew": "Submit Tracer Study",
+      "validation": {
+        "careerRequired": "Career status is required",
+        "institutionMax": "Maximum 200 characters",
+        "positionMax": "Maximum 150 characters",
+        "incomeMax": "Maximum 50 characters",
+        "alignedRequired": "Select whether it is aligned with your major",
+        "waitingNumber": "Waiting period must be a number",
+        "waitingInt": "Must be a whole number",
+        "waitingMin": "Minimum 0",
+        "waitingMax": "Maximum 120 months",
+        "notesMax": "Notes must be at most 1000 characters",
+        "institutionRequired": "{label} is required"
+      }
+    }
+  },
+  "certificates": {
+    "status": {
+      "Draft": "Draft (Not Yet Signed)",
+      "Active": "Active (Signed)",
+      "Revoked": "Revoked"
+    },
+    "type": {
+      "School": "School Certificate",
+      "Company": "Industry Certificate"
+    },
+    "index": {
+      "title": "Internship Certificates",
+      "subtitleGuardian": "Your child's internship certificates that have been issued.",
+      "subtitleStudent": "Your school and industry certificates that have been issued.",
+      "emptyTitle": "No certificates yet",
+      "emptyDescription": "Certificates will appear here once they are issued and signed by the school or uploaded by the company.",
+      "total": "{count} certificates",
+      "previousPage": "Previous page",
+      "nextPage": "Next page"
+    },
+    "detail": {
+      "title": "Certificate Details",
+      "loading": "Loading certificate data...",
+      "notFound": "Certificate not found."
+    },
+    "card": {
+      "issued": "Issued {date}",
+      "signedBy": "Digitally signed by {name}",
+      "download": "Download"
+    }
+  },
+  "feedbacks": {
+    "index": {
+      "title": "School Surveys",
+      "subtitle": "Fill in surveys from the school to help improve the quality of the internship program.",
+      "noPlacement": "There is no active internship placement yet, so surveys cannot be filled in.",
+      "selectStudent": "Select student",
+      "columns": {
+        "number": "No",
+        "title": "Survey Title",
+        "questions": "Questions",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "questionsCount": "{count} questions",
+      "submitted": "Completed",
+      "notSubmitted": "Not Completed",
+      "viewAnswers": "View Answers",
+      "fill": "Fill Survey"
+    },
+    "fill": {
+      "fallbackTitle": "Fill Survey",
+      "subtitle": "Your answers help the school improve the quality of the internship program.",
+      "alreadySubmitted": "You have already completed this survey. Your answers are shown read-only.",
+      "submit": "Submit Survey"
+    }
+  },
+  "questionnaires": {
+    "index": {
+      "title": "Internship Questionnaires",
+      "subtitle": "Fill in questionnaires from the company where you do your internship.",
+      "noPlacement": "There is no active internship placement yet, so company questionnaires are not available.",
+      "columns": {
+        "number": "No",
+        "title": "Questionnaire Title",
+        "questions": "Questions",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "questionsCount": "{count} questions",
+      "submitted": "Completed",
+      "notSubmitted": "Not Completed",
+      "viewAnswers": "View Answers",
+      "fill": "Fill Questionnaire"
+    },
+    "fill": {
+      "fallbackTitle": "Fill Questionnaire",
+      "subtitle": "Your answers help the company evaluate and improve the internship experience.",
+      "alreadySubmitted": "You have already completed this questionnaire. Your answers are shown read-only.",
+      "submit": "Submit Questionnaire"
+    }
+  }
+}

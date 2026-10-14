@@ -5,6 +5,7 @@ import GlobalToastManager from '@/components/ui/Toast/GlobalToastManager.vue'
 import GlobalConfirmDialog from '@/components/ui/dialog/GlobalConfirmDialog.vue'
 import LoadingScreen from '@/components/ui/LoadingScreen.vue'
 import { useAuthStore } from '@/stores/auth'
+import { isAppLocale, setAppLocale } from '@/lib/locale'
 import { useRegisterDeviceTokenMutation } from '@/hooks/Notifications/notification.mutations'
 import { messaging, getToken, onMessage, rememberFcmToken } from '@/lib/firebase'
 import { useQueryClient } from '@tanstack/vue-query'
@@ -47,6 +48,10 @@ onMounted(() => {
     })
   }
 })
+
+watch(() => authStore.user?.locale, (locale) => {
+  if (isAppLocale(locale)) setAppLocale(locale)
+}, { immediate: true })
 
 watch(() => authStore.isAuthenticated, (isAuth) => {
   if (isAuth) {

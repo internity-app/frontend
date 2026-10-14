@@ -3,6 +3,7 @@ import { formatDate } from '@/lib/date';
 import { h, ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { confirmDialog } from '@/lib/confirm';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -19,6 +20,7 @@ import { ClipboardList, Plus, Edit, Trash2 } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { CompanyAssessmentTemplate, CompanyAssessmentTemplateFilters } from '@/types/Company/AssessmentTemplates/assessmentTemplate';
 
+const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
@@ -68,8 +70,8 @@ const handlePerPageChange = (value: number) => {
 
 const handleDelete = async (template: CompanyAssessmentTemplate) => {
   const confirmed = await confirmDialog({
-    title: 'Hapus Template',
-    message: `Hapus template penilaian ${template.name}? Template yang sudah dipakai pada penilaian tidak dapat dihapus.`
+    title: t('companyAssessment.assessmentTemplates.index.deleteTitle'),
+    message: t('companyAssessment.assessmentTemplates.index.deleteMessage', { name: template.name })
   });
   if (confirmed) deleteTemplate(template.id);
 };
@@ -77,32 +79,30 @@ const handleDelete = async (template: CompanyAssessmentTemplate) => {
 const totalWeight = (template: CompanyAssessmentTemplate) =>
   (template.items ?? []).reduce((sum, item) => sum + (Number(item.weight) || 0), 0);
 
-const companyColumn: ColumnDef<CompanyAssessmentTemplate> = {
-  id: 'company',
-  header: 'Perusahaan',
-  cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, row.original.company?.name || '-')
-};
-
 const columns = computed<ColumnDef<CompanyAssessmentTemplate>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('companyAssessment.assessmentTemplates.index.columns.number')),
     cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
   },
   {
     id: 'name',
-    header: 'Nama Template',
+    header: t('companyAssessment.assessmentTemplates.index.columns.name'),
     cell: ({ row }) => h('span', { class: 'font-bold text-navy-internity' }, row.original.name)
   },
-  ...(showCompanyFilter.value ? [companyColumn] : []),
+  ...(showCompanyFilter.value ? [{
+    id: 'company',
+    header: t('companyAssessment.assessmentTemplates.index.columns.company'),
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, row.original.company?.name || '-')
+  } satisfies ColumnDef<CompanyAssessmentTemplate>] : []),
   {
     id: 'items_count',
-    header: 'Jumlah Komponen',
-    cell: ({ row }) => h(Badge, { variant: 'secondary' }, () => `${row.original.items?.length || 0} Komponen`)
+    header: t('companyAssessment.assessmentTemplates.index.columns.itemsCount'),
+    cell: ({ row }) => h(Badge, { variant: 'secondary' }, () => t('companyAssessment.assessmentTemplates.index.itemsCount', { count: row.original.items?.length || 0 }))
   },
   {
     id: 'total_weight',
-    header: 'Total Bobot',
+    header: t('companyAssessment.assessmentTemplates.index.columns.totalWeight'),
     cell: ({ row }) => {
       const total = totalWeight(row.original);
       return h(Badge, { variant: total === 100 ? 'success' : 'outline' }, () => `${total}%`);
@@ -110,23 +110,23 @@ const columns = computed<ColumnDef<CompanyAssessmentTemplate>[]>(() => [
   },
   {
     id: 'created_at',
-    header: 'Dibuat',
+    header: t('companyAssessment.assessmentTemplates.index.columns.created'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, formatDate(row.original.created_at))
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('companyAssessment.assessmentTemplates.index.columns.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       canUpdate.value && h(Button, {
         variant: 'outline',
         size: 'icon',
-        title: 'Edit',
+        title: t('companyAssessment.assessmentTemplates.index.edit'),
         onClick: () => router.push({ name: 'company.assessment-templates.edit', params: { id: row.original.id } })
       }, () => h(Edit, { class: 'w-4 h-4' })),
       canDelete.value && h(Button, {
         variant: 'destructive',
         size: 'icon',
-        title: 'Hapus',
+        title: t('companyAssessment.assessmentTemplates.index.delete'),
         disabled: isDeleting.value,
         onClick: () => handleDelete(row.original)
       }, () => h(Trash2, { class: 'w-4 h-4' }))
@@ -138,26 +138,26 @@ const columns = computed<ColumnDef<CompanyAssessmentTemplate>[]>(() => [
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Template Penilaian Perusahaan"
-      subtitle="Kelola komponen dan bobot standar penilaian siswa PKL oleh perusahaan."
+      :title="t('companyAssessment.assessmentTemplates.index.title')"
+      :subtitle="t('companyAssessment.assessmentTemplates.index.subtitle')"
       :icon="ClipboardList"
     >
       <template #action>
         <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'company.assessment-templates.create' })">
-          <Plus class="w-4 h-4 " /> Tambah Template
+          <Plus class="w-4 h-4 " /> {{ t('companyAssessment.assessmentTemplates.index.create') }}
         </Button>
       </template>
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-        <Input v-model="search" placeholder="Cari nama template..." class="w-full" @update:model-value="pageIndex = 1" />
+        <Input v-model="search" :placeholder="t('companyAssessment.assessmentTemplates.index.searchPlaceholder')" class="w-full" @update:model-value="pageIndex = 1" />
 
         <div v-if="showCompanyFilter && companyOptions.length > 0" class="w-full">
           <Select :model-value="companyId ? String(companyId) : 'all'" @update:model-value="handleCompanyChange">
-            <SelectTrigger class="w-full"><SelectValue placeholder="Perusahaan" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyAssessment.assessmentTemplates.index.companyPlaceholder')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Perusahaan</SelectItem>
+              <SelectItem value="all">{{ t('companyAssessment.assessmentTemplates.index.allCompanies') }}</SelectItem>
               <SelectItem v-for="company in companyOptions" :key="company.id" :value="String(company.id)">
                 {{ company.name }}
               </SelectItem>

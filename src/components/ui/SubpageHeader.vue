@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { type Component } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { ArrowLeft } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 
@@ -13,6 +14,7 @@ interface SubpageHeaderProps {
 
 const props = defineProps<SubpageHeaderProps>();
 const router = useRouter();
+const { t } = useI18n();
 
 const handleBack = () => {
   if (props.backUrl) {
@@ -29,7 +31,7 @@ const handleBack = () => {
         variant="outline"
         size="icon"
         @click="handleBack"
-        title="Kembali"
+        :title="t('ui.header.back')"
       >
         <ArrowLeft :size="16" />
       </Button>

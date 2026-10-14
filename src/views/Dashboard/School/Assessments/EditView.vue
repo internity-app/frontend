@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { watch, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm, useFieldArray } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -23,6 +24,7 @@ import { ClipboardCheck, Loader2, Save, X, AlertTriangle } from 'lucide-vue-next
 
 const router = useRouter();
 const route = useRoute();
+const { t } = useI18n();
 const authStore = useAuthStore();
 const assessmentId = computed(() => Number(route.params.id));
 
@@ -32,17 +34,17 @@ const canSubmit = computed(() =>
   authStore.isSchoolSupervisor
 );
 
-const optionalText = (max: number, label: string) => z.string().max(max, `${label} maksimal ${max} karakter`).nullable().optional()
+const optionalText = (max: number) => z.string().max(max, t('schoolReports.assessments.validation.notesMax', { max })).nullable().optional()
   .transform((v) => (v && v.trim() !== '' ? v.trim() : null));
 
-const schema = toTypedSchema(z.object({
-  internship_placement_id: z.number({ required_error: 'Penempatan wajib dipilih', invalid_type_error: 'Penempatan wajib dipilih' }).int().min(1, 'Penempatan wajib dipilih'),
-  notes: optionalText(1000, 'Catatan keseluruhan'),
+const schema = computed(() => toTypedSchema(z.object({
+  internship_placement_id: z.number({ required_error: t('schoolReports.assessments.validation.placementRequired'), invalid_type_error: t('schoolReports.assessments.validation.placementRequired') }).int().min(1, t('schoolReports.assessments.validation.placementRequired')),
+  notes: optionalText(1000),
   scores: z.array(z.object({
     template_item_id: z.number().int().min(1),
-    score: z.number({ required_error: 'Skor wajib diisi', invalid_type_error: 'Skor harus berupa angka' }).min(0, 'Minimal 0').max(100, 'Maksimal 100'),
-  })).min(1, 'Minimal satu komponen nilai dibutuhkan')
-}));
+    score: z.number({ required_error: t('schoolReports.assessments.validation.scoreRequired'), invalid_type_error: t('schoolReports.assessments.validation.scoreNumber') }).min(0, t('schoolReports.assessments.validation.scoreMin')).max(100, t('schoolReports.assessments.validation.scoreMax')),
+  })).min(1, t('schoolReports.assessments.validation.scoresMin'))
+})));
 
 const { handleSubmit, resetForm, errors } = useForm({
   validationSchema: schema,
@@ -90,8 +92,8 @@ const onSubmit = handleSubmit((formValues) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Edit Penilaian Siswa"
-      subtitle="Perbarui nilai akhir PKL siswa."
+      :title="t('schoolReports.assessments.editView.title')"
+      :subtitle="t('schoolReports.assessments.editView.subtitle')"
       backUrl="/dashboard/school/assessments"
       :icon="ClipboardCheck"
     />
@@ -103,33 +105,33 @@ const onSubmit = handleSubmit((formValues) => {
     <form v-else @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-8">
       <div v-if="!canSubmit" class="flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
         <AlertTriangle class="w-5 h-5 shrink-0 text-amber-500" />
-        <p>Perubahan penilaian hanya dapat disimpan oleh pembimbing sekolah yang memiliki hak akses membuat dan memperbarui penilaian.</p>
+        <p>{{ t('schoolReports.assessments.editView.noPermission') }}</p>
       </div>
 
       <div class="grid grid-cols-1 gap-6 pb-6 border-b border-slate-100">
         <div class="space-y-2">
-          <Label>Siswa / Penempatan PKL (Tidak dapat diubah pada mode Edit)</Label>
+          <Label>{{ t('schoolReports.assessments.editView.studentLabel') }}</Label>
           <Input :model-value="placementLabel" disabled />
         </div>
       </div>
 
       <div class="space-y-6">
         <div>
-          <h3 class="text-lg font-bold text-slate-800">Komponen Nilai</h3>
-          <p class="text-sm text-slate-500">Mohon perbarui rentang 0-100 untuk masing-masing komponen berikut.</p>
+          <h3 class="text-lg font-bold text-slate-800">{{ t('schoolReports.assessments.editView.componentsTitle') }}</h3>
+          <p class="text-sm text-slate-500">{{ t('schoolReports.assessments.editView.updateRange') }}</p>
         </div>
 
         <div class="space-y-4">
           <div v-for="(field, index) in fields" :key="field.key" class="grid grid-cols-1 md:grid-cols-12 gap-4 p-4 rounded-lg border border-slate-200 bg-slate-50">
             <div class="md:col-span-8 flex flex-col justify-center">
-              <span class="font-bold text-navy-internity">{{ detailData?.data?.scores?.[index]?.component_name || `Komponen #${index+1}` }}</span>
-              <span class="text-xs text-slate-500">Bobot: {{ detailData?.data?.scores?.[index]?.weight || 0 }}%</span>
+              <span class="font-bold text-navy-internity">{{ detailData?.data?.scores?.[index]?.component_name || t('schoolReports.assessments.editView.componentFallback', { number: index + 1 }) }}</span>
+              <span class="text-xs text-slate-500">{{ t('schoolReports.assessments.form.weight', { weight: detailData?.data?.scores?.[index]?.weight || 0 }) }}</span>
             </div>
             
             <div class="md:col-span-4">
               <FormField :name="`scores[${index}].score`" v-slot="{ componentField }">
                 <FormItem>
-                  <FormLabel>Skor (0-100)</FormLabel>
+                  <FormLabel>{{ t('schoolReports.assessments.form.scoreLabel') }}</FormLabel>
                   <FormControl>
                     <Input type="number" min="0" max="100" v-bind="componentField" @update:model-value="(v) => componentField.onInput(Number(v))" />
                   </FormControl>
@@ -145,12 +147,12 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="notes">
           <FormItem>
-            <FormLabel>Catatan Keseluruhan (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolReports.assessments.form.notesLabel') }}</FormLabel>
             <FormControl>
               <Textarea
                 v-bind="componentField"
                 rows="3"
-                placeholder="Berikan kesimpulan atau catatan akhir penilaian..."
+                :placeholder="t('schoolReports.assessments.form.notesPlaceholder')"
               />
             </FormControl>
             <FormMessage />
@@ -161,12 +163,12 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="pt-6 flex justify-end gap-3 border-t border-slate-100">
         <Button type="button" variant="outline" @click="router.push('/dashboard/school/assessments')">
           <X class="w-4 h-4 " />
-          Batal
+          {{ t('schoolReports.shared.cancel') }}
         </Button>
         <Button type="submit" variant="navy" :disabled="isPending || !canSubmit">
           <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
           <Save v-else class="w-4 h-4 " />
-          Simpan Perubahan
+          {{ t('schoolReports.assessments.editView.save') }}
         </Button>
       </div>
     </form>

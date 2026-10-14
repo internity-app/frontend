@@ -1,0 +1,21 @@
+{
+  "title": "Manajemen Notifikasi",
+  "subtitle": "Kelola semua notifikasi sistem Anda. Tandai sebagai telah dibaca atau hapus notifikasi yang tidak diperlukan.",
+  "tabs": {
+    "all": "Semua",
+    "unread": "Belum Dibaca"
+  },
+  "selected": "{count} dipilih",
+  "markRead": "Tandai Dibaca",
+  "delete": "Hapus",
+  "loading": "Memuat notifikasi...",
+  "emptyTitle": "Tidak Ada Notifikasi",
+  "emptyDescription": "Belum ada notifikasi di kategori ini.",
+  "selectAll": "Pilih Semua di Halaman Ini",
+  "confirmTitle": "Konfirmasi",
+  "confirmDelete": "Apakah Anda yakin ingin menghapus notifikasi ini?",
+  "confirmBatchDelete": "Apakah Anda yakin ingin menghapus {count} notifikasi yang dipilih?",
+  "showing": "Menampilkan {from} - {to} dari {total}",
+  "previous": "Sebelumnya",
+  "next": "Selanjutnya"
+}

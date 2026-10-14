@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Plus, Trash2 } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
 const MIN_OPTIONS = 2;
+
+const { t } = useI18n();
 
 const props = defineProps<{
   modelValue?: string[];
@@ -43,7 +46,7 @@ const removeAt = (index: number) => {
       </span>
       <Input
         :model-value="option"
-        :placeholder="`Opsi ${letter(index)}`"
+        :placeholder="t('ui.question.optionPlaceholder', { letter: letter(index) })"
         class="w-full"
         @update:model-value="(val) => updateAt(index, val)"
       />
@@ -51,7 +54,7 @@ const removeAt = (index: number) => {
         type="button"
         variant="outline"
         size="icon"
-        title="Hapus opsi"
+        :title="t('ui.question.removeOption')"
         :disabled="rows.length <= MIN_OPTIONS"
         @click="removeAt(index)"
       >
@@ -60,7 +63,7 @@ const removeAt = (index: number) => {
     </div>
 
     <Button type="button" variant="outline" size="sm" @click="addOption">
-      <Plus class="w-4 h-4" /> Tambah Opsi
+      <Plus class="w-4 h-4" /> {{ t('ui.question.addOption') }}
     </Button>
   </div>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { formatDate } from '@/lib/date';
 import { h, ref, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -17,7 +18,7 @@ import ArchiveDownloadDialog from './_components/ArchiveDownloadDialog.vue';
 import TracerSummaryPanel from './_components/TracerSummaryPanel.vue';
 import { GraduationCap, Download, Archive, Loader2 } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
-import { CAREER_STATUS_OPTIONS, CAREER_STATUS_LABELS } from '@/types/School/TracerStudy/tracerStudy';
+import { CAREER_STATUS_OPTIONS } from '@/types/School/TracerStudy/tracerStudy';
 import type {
   AlumniCareerStatus,
   TracerStudy,
@@ -27,7 +28,10 @@ import type {
 
 type TabKey = 'data' | 'summary';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
+
+const careerLabel = (status: AlumniCareerStatus) => t(`schoolPeople.tracerStudy.careerStatus.${status}`);
 
 const canExport = computed(() => authStore.hasPermission('tracer-study:export'));
 const canDownloadArchive = computed(() =>
@@ -131,10 +135,10 @@ const getCareerVariant = (status: AlumniCareerStatus | null): BadgeVariants['var
   }
 };
 
-const columns: ColumnDef<TracerStudy>[] = [
+const columns = computed<ColumnDef<TracerStudy>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolPeople.shared.no')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -142,7 +146,7 @@ const columns: ColumnDef<TracerStudy>[] = [
   },
   {
     id: 'student',
-    header: 'Alumni',
+    header: t('schoolPeople.tracerStudy.index.columns.alumni'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.student?.full_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.student?.student_number || '-')
@@ -150,7 +154,7 @@ const columns: ColumnDef<TracerStudy>[] = [
   },
   {
     id: 'class',
-    header: 'Kelas / Jurusan',
+    header: t('schoolPeople.tracerStudy.index.columns.classMajor'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'text-sm text-slate-700' }, row.original.student?.class_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.student?.major_name || '-')
@@ -158,19 +162,19 @@ const columns: ColumnDef<TracerStudy>[] = [
   },
   {
     id: 'academic_year',
-    header: 'Tahun Ajaran',
+    header: t('schoolPeople.tracerStudy.index.columns.academicYear'),
     cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, row.original.academic_year_name || '-')
   },
   {
     accessorKey: 'career_status',
-    header: 'Status Karier',
+    header: t('schoolPeople.tracerStudy.index.columns.careerStatus'),
     cell: ({ row }) => h(Badge, {
       variant: getCareerVariant(row.original.career_status)
-    }, () => row.original.career_status ? CAREER_STATUS_LABELS[row.original.career_status] : '-')
+    }, () => row.original.career_status ? careerLabel(row.original.career_status) : '-')
   },
   {
     id: 'institution',
-    header: 'Instansi / Posisi',
+    header: t('schoolPeople.tracerStudy.index.columns.institution'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'text-sm text-slate-700' }, row.original.institution_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.position_or_major || '-')
@@ -178,49 +182,49 @@ const columns: ColumnDef<TracerStudy>[] = [
   },
   {
     accessorKey: 'is_major_aligned',
-    header: 'Kesesuaian Jurusan',
+    header: t('schoolPeople.tracerStudy.index.columns.alignment'),
     cell: ({ row }) => h(Badge, {
       variant: row.original.is_major_aligned ? 'success' : 'outline'
-    }, () => row.original.is_major_aligned ? 'Sesuai' : 'Tidak Sesuai')
+    }, () => row.original.is_major_aligned ? t('schoolPeople.tracerStudy.index.alignedBadge') : t('schoolPeople.tracerStudy.index.notAlignedBadge'))
   },
   {
     id: 'waiting',
-    header: 'Masa Tunggu',
+    header: t('schoolPeople.tracerStudy.index.columns.waiting'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' },
-      row.original.waiting_period_months !== null ? `${row.original.waiting_period_months} bulan` : '-')
+      row.original.waiting_period_months !== null ? t('schoolPeople.tracerStudy.months', { count: row.original.waiting_period_months }) : '-')
   },
   {
     id: 'submitted_at',
-    header: 'Diisi Pada',
+    header: t('schoolPeople.tracerStudy.index.columns.submittedAt'),
     cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, formatDate(row.original.submitted_at))
   },
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Tracer Study Alumni"
-      subtitle="Pantau keterserapan alumni (bekerja, kuliah, wirausaha) dan unduh arsip dokumen PKL."
+      :title="t('schoolPeople.tracerStudy.index.title')"
+      :subtitle="t('schoolPeople.tracerStudy.index.subtitle')"
       :icon="GraduationCap"
     >
       <template #action>
         <div class="flex gap-2">
           <Button v-if="canDownloadArchive" variant="outline" @click="showArchiveDialog = true">
-            <Archive class="w-4 h-4 " /> Unduh Arsip
+            <Archive class="w-4 h-4 " /> {{ t('schoolPeople.tracerStudy.index.downloadArchive') }}
           </Button>
           <Button v-if="canExport" variant="navy" :disabled="isExporting" @click="handleExport">
             <Loader2 v-if="isExporting" class="w-4 h-4 mr-2 animate-spin" />
             <Download v-else class="w-4 h-4 " />
-            Ekspor
+            {{ t('schoolPeople.tracerStudy.index.export') }}
           </Button>
         </div>
       </template>
     </PageHeader>
 
     <div class="flex gap-2">
-      <Button :variant="activeTab === 'data' ? 'navy' : 'outline'" @click="activeTab = 'data'">Data Alumni</Button>
-      <Button :variant="activeTab === 'summary' ? 'navy' : 'outline'" @click="activeTab = 'summary'">Ringkasan</Button>
+      <Button :variant="activeTab === 'data' ? 'navy' : 'outline'" @click="activeTab = 'data'">{{ t('schoolPeople.tracerStudy.index.tabData') }}</Button>
+      <Button :variant="activeTab === 'summary' ? 'navy' : 'outline'" @click="activeTab = 'summary'">{{ t('schoolPeople.tracerStudy.index.tabSummary') }}</Button>
     </div>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
@@ -229,11 +233,11 @@ const columns: ColumnDef<TracerStudy>[] = [
           :model-value="filters.academic_year_id ? String(filters.academic_year_id) : 'all'"
           @update:model-value="(v) => { filters.academic_year_id = v === 'all' ? undefined : Number(v); resetPage(); }"
         >
-          <SelectTrigger class="w-full"><SelectValue placeholder="Tahun Ajaran" /></SelectTrigger>
+          <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPeople.tracerStudy.index.academicYear')" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Semua Tahun Ajaran</SelectItem>
+            <SelectItem value="all">{{ t('schoolPeople.tracerStudy.index.allAcademicYears') }}</SelectItem>
             <SelectItem v-for="ay in filterOptions?.data?.academic_years || []" :key="ay.id" :value="String(ay.id)">
-              {{ ay.name }}{{ ay.is_active ? ' (Aktif)' : '' }}
+              {{ ay.name }}{{ ay.is_active ? ` ${t('schoolPeople.tracerStudy.index.activeSuffix')}` : '' }}
             </SelectItem>
           </SelectContent>
         </Select>
@@ -243,7 +247,7 @@ const columns: ColumnDef<TracerStudy>[] = [
         <div class="flex-1 min-w-64">
           <Input
             v-model="filters.search"
-            placeholder="Cari nama, NIS, instansi, atau posisi..."
+            :placeholder="t('schoolPeople.tracerStudy.index.searchPlaceholder')"
             class="w-full"
             @update:model-value="resetPage"
           />
@@ -254,9 +258,9 @@ const columns: ColumnDef<TracerStudy>[] = [
             :model-value="filters.major_id ? String(filters.major_id) : 'all'"
             @update:model-value="(v) => { filters.major_id = v === 'all' ? undefined : Number(v); resetPage(); }"
           >
-            <SelectTrigger class="w-full"><SelectValue placeholder="Jurusan" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPeople.tracerStudy.index.major')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Jurusan</SelectItem>
+              <SelectItem value="all">{{ t('schoolPeople.tracerStudy.index.allMajors') }}</SelectItem>
               <SelectItem v-for="m in majorOptions" :key="m.id" :value="String(m.id)">{{ m.name }}</SelectItem>
             </SelectContent>
           </Select>
@@ -267,10 +271,10 @@ const columns: ColumnDef<TracerStudy>[] = [
             :model-value="filters.career_status ?? 'all'"
             @update:model-value="(v) => { filters.career_status = v === 'all' ? undefined : (v as AlumniCareerStatus); resetPage(); }"
           >
-            <SelectTrigger class="w-full"><SelectValue placeholder="Status Karier" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPeople.tracerStudy.index.careerStatus')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Status Karier</SelectItem>
-              <SelectItem v-for="st in CAREER_STATUS_OPTIONS" :key="st" :value="st">{{ CAREER_STATUS_LABELS[st] }}</SelectItem>
+              <SelectItem value="all">{{ t('schoolPeople.tracerStudy.index.allCareerStatuses') }}</SelectItem>
+              <SelectItem v-for="st in CAREER_STATUS_OPTIONS" :key="st" :value="st">{{ careerLabel(st) }}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -280,11 +284,11 @@ const columns: ColumnDef<TracerStudy>[] = [
             :model-value="filters.is_major_aligned ?? 'all'"
             @update:model-value="(v) => { filters.is_major_aligned = v === 'all' ? undefined : (v === 'true' ? 'true' : 'false'); resetPage(); }"
           >
-            <SelectTrigger class="w-full"><SelectValue placeholder="Kesesuaian Jurusan" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPeople.tracerStudy.index.alignment')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Kesesuaian</SelectItem>
-              <SelectItem value="true">Sesuai Jurusan</SelectItem>
-              <SelectItem value="false">Tidak Sesuai Jurusan</SelectItem>
+              <SelectItem value="all">{{ t('schoolPeople.tracerStudy.index.allAlignments') }}</SelectItem>
+              <SelectItem value="true">{{ t('schoolPeople.tracerStudy.index.aligned') }}</SelectItem>
+              <SelectItem value="false">{{ t('schoolPeople.tracerStudy.index.notAligned') }}</SelectItem>
             </SelectContent>
           </Select>
         </div>

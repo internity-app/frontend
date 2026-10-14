@@ -1,3 +1,4 @@
+import { intlLocale } from '@/lib/locale';
 import type { BadgeVariants } from '@/components/ui/badge';
 import type { WeeklyApproval, WeeklyApprovalStatus } from '@/types/Student/WeeklyApprovals/weeklyApproval';
 
@@ -11,7 +12,7 @@ export const getWeeklyStatusVariant = (status: WeeklyApprovalStatus | null): Bad
 };
 
 const formatShortDate = (date: Date) =>
-  date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+  date.toLocaleDateString(intlLocale(), { day: '2-digit', month: 'short', year: 'numeric' });
 
 const parseDate = (value: string) => {
   const [y, m, d] = value.slice(0, 10).split('-').map(Number);
@@ -38,7 +39,7 @@ export const getWeekRangeLabel = (approval: WeeklyApproval): string => {
 
 export const formatWeeklyDateTime = (value: string | null): string =>
   value
-    ? new Date(value).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    ? new Date(value).toLocaleString(intlLocale(), { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
     : '-';
 
 export const needsCompanySignature = (approval: WeeklyApproval): boolean =>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -18,10 +19,20 @@ const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
 }>();
 
-const DUPLICATE_OPTIONS: Array<{ value: DuplicateStrategy; label: string; description: string }> = [
-  { value: 'skip', label: 'Lewati data yang sudah ada', description: 'Perusahaan yang sudah terdaftar tidak diubah.' },
-  { value: 'replace', label: 'Perbarui data yang sudah ada', description: 'Data perusahaan yang sama ditimpa dengan isi file.' },
-];
+const { t } = useI18n();
+
+const DUPLICATE_OPTIONS = computed<Array<{ value: DuplicateStrategy; label: string; description: string }>>(() => [
+  {
+    value: 'skip',
+    label: t('schoolPlacement.companies.import.duplicate.skip.label'),
+    description: t('schoolPlacement.companies.import.duplicate.skip.description')
+  },
+  {
+    value: 'replace',
+    label: t('schoolPlacement.companies.import.duplicate.replace.label'),
+    description: t('schoolPlacement.companies.import.duplicate.replace.description')
+  },
+]);
 
 const selectedFile = ref<File | null>(null);
 const fileError = ref<string | null>(null);
@@ -48,7 +59,7 @@ const handleReset = () => {
 
 const handleImport = () => {
   if (!selectedFile.value) {
-    fileError.value = 'Pilih file terlebih dahulu.';
+    fileError.value = t('ui.importFile.required');
     return;
   }
 
@@ -70,17 +81,17 @@ const handleImport = () => {
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
           <FileSpreadsheet class="w-5 h-5 text-teal-internity" />
-          Impor Data Perusahaan
+          {{ t('schoolPlacement.companies.import.title') }}
         </DialogTitle>
         <DialogDescription>
-          Unggah file Excel/CSV untuk menambahkan perusahaan secara massal. Proses berjalan di latar belakang dan progresnya dapat dipantau.
+          {{ t('schoolPlacement.companies.import.description') }}
         </DialogDescription>
       </DialogHeader>
 
       <ImportProgressPanel
         v-if="batchId"
         :batch-id="batchId"
-        title="Impor Data Perusahaan"
+        :title="t('schoolPlacement.companies.import.title')"
         @reset="handleReset"
         @close="emit('update:open', false)"
       />
@@ -88,23 +99,23 @@ const handleImport = () => {
       <div v-else class="space-y-4">
         <div class="flex flex-col gap-3 rounded-lg border bg-slate-50 p-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <p class="text-sm font-semibold text-navy-internity">1. Unduh template</p>
-            <p class="text-xs text-slate-500">Isi data sesuai kolom pada template.</p>
+            <p class="text-sm font-semibold text-navy-internity">{{ t('schoolPlacement.companies.import.step1') }}</p>
+            <p class="text-xs text-slate-500">{{ t('schoolPlacement.companies.import.step1Hint') }}</p>
           </div>
           <Button type="button" variant="outline" size="sm" :disabled="isDownloading" @click="downloadTemplate()">
             <Loader2 v-if="isDownloading" class="w-4 h-4 animate-spin" />
             <Download v-else class="w-4 h-4" />
-            Unduh Template
+            {{ t('schoolPlacement.companies.import.downloadTemplate') }}
           </Button>
         </div>
 
         <div class="space-y-2">
-          <Label>2. Pilih file impor</Label>
+          <Label>{{ t('schoolPlacement.companies.import.step2') }}</Label>
           <ImportFileField v-model="selectedFile" v-model:error="fileError" :disabled="isPending" />
         </div>
 
         <div class="space-y-2">
-          <Label>3. Jika perusahaan sudah ada</Label>
+          <Label>{{ t('schoolPlacement.companies.import.step3') }}</Label>
           <RadioGroup v-model="duplicateStrategy" class="grid grid-cols-1 gap-2">
             <label
               v-for="option in DUPLICATE_OPTIONS"
@@ -123,11 +134,11 @@ const handleImport = () => {
       </div>
 
       <DialogFooter v-if="!batchId">
-        <Button type="button" variant="outline" :disabled="isPending" @click="emit('update:open', false)">Batal</Button>
+        <Button type="button" variant="outline" :disabled="isPending" @click="emit('update:open', false)">{{ t('schoolPlacement.companies.import.cancel') }}</Button>
         <Button type="button" variant="navy" :disabled="!selectedFile || isPending" @click="handleImport">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Upload v-else class="w-4 h-4" />
-          Proses Impor
+          {{ t('schoolPlacement.companies.import.submit') }}
         </Button>
       </DialogFooter>
     </DialogContent>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import DailyReportForm from './_components/DailyReportForm.vue';
 import { useStudentDailyReportDetailQuery } from '@/hooks/Student/DailyReports/dailyReport.queries';
@@ -8,6 +9,7 @@ import { useUpdateStudentDailyReportMutation } from '@/hooks/Student/DailyReport
 import { BookPlus, Loader2 } from 'lucide-vue-next';
 import type { UpdateDailyReportPayload } from '@/types/Student/DailyReports/dailyReport';
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const reportId = computed(() => Number(route.params.id));
@@ -27,8 +29,8 @@ const handleUpdate = (payload: UpdateDailyReportPayload) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Edit Jurnal Harian"
-      subtitle="Perbarui jurnal. Jurnal yang sudah disetujui tidak dapat diubah."
+      :title="t('studentJournal.dailyReports.edit.title')"
+      :subtitle="t('studentJournal.dailyReports.edit.subtitle')"
       backUrl="/dashboard/student/daily-reports"
       :icon="BookPlus"
     />

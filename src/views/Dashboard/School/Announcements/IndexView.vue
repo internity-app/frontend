@@ -2,7 +2,9 @@
 import { confirmDialog } from '@/lib/confirm';
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
+import { formatDate } from '@/lib/date';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -19,6 +21,7 @@ import { Megaphone, Plus, Trash, Edit } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { SchoolAnnouncement, AnnouncementStatus } from '@/types/School/Announcements/announcement';
 
+const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
@@ -33,16 +36,12 @@ const filterType = ref<'all' | 'announcement' | 'vacancy'>('all');
 const filterStatus = ref<'all' | AnnouncementStatus>('all');
 const debouncedSearch = useDebounce(search, 400);
 
-const STATUS_OPTIONS: { value: AnnouncementStatus; label: string }[] = [
-  { value: 'published', label: 'Terbit' },
-  { value: 'scheduled', label: 'Terjadwal' },
-  { value: 'expired', label: 'Kedaluwarsa' },
-];
-const STATUS_LABELS: Record<AnnouncementStatus, string> = {
-  published: 'Terbit',
-  scheduled: 'Terjadwal',
-  expired: 'Kedaluwarsa',
-};
+const statusOptions = computed<{ value: AnnouncementStatus; label: string }[]>(() => [
+  { value: 'published', label: t('schoolFeedback.announcements.status.published') },
+  { value: 'scheduled', label: t('schoolFeedback.announcements.status.scheduled') },
+  { value: 'expired', label: t('schoolFeedback.announcements.status.expired') },
+]);
+const statusLabel = (status: AnnouncementStatus) => t(`schoolFeedback.announcements.status.${status}`);
 const STATUS_VARIANTS: Record<AnnouncementStatus, BadgeVariants['variant']> = {
   published: 'success',
   scheduled: 'warning',
@@ -79,15 +78,15 @@ const handlePerPageChange = (value: number) => {
 };
 
 const handleDelete = async (id: number) => {
-  if (await confirmDialog({ title: 'Konfirmasi', message: 'Yakin ingin menghapus pengumuman ini?' })) {
+  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('schoolFeedback.announcements.index.deleteMessage') })) {
     deleteAnnouncement(id);
   }
 };
 
-const columns: ColumnDef<SchoolAnnouncement>[] = [
+const columns = computed<ColumnDef<SchoolAnnouncement>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolFeedback.common.number')),
     cell: ({ row }) => {
       const index = (currentPage.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -95,43 +94,43 @@ const columns: ColumnDef<SchoolAnnouncement>[] = [
   },
   {
     accessorKey: 'title',
-    header: 'Judul',
+    header: t('schoolFeedback.announcements.index.columns.title'),
   },
   {
     accessorKey: 'type',
-    header: 'Tipe',
+    header: t('schoolFeedback.announcements.index.columns.type'),
     cell: ({ row }) => {
       const type = row.original.type;
-      return h(Badge, { variant: type === 'vacancy' ? 'teal' : 'navy' }, () => type === 'vacancy' ? 'Lowongan' : 'Pengumuman');
+      return h(Badge, { variant: type === 'vacancy' ? 'teal' : 'navy' }, () => type === 'vacancy' ? t('schoolFeedback.announcements.type.vacancy') : t('schoolFeedback.announcements.type.announcement'));
     }
   },
   {
     accessorKey: 'target_type',
-    header: 'Target',
+    header: t('schoolFeedback.announcements.index.columns.target'),
     cell: ({ row }) => {
       const target = row.original.target_type;
-      return h('span', target === 'all_school' ? 'Semua' : 'Jurusan Spesifik');
+      return h('span', target === 'all_school' ? t('schoolFeedback.announcements.target.all') : t('schoolFeedback.announcements.target.specificMajors'));
     }
   },
   {
     accessorKey: 'status',
-    header: 'Status',
+    header: t('schoolFeedback.announcements.index.columns.status'),
     cell: ({ row }) => {
       const status = row.original.status;
       if (!status) return h('span', '-');
-      return h(Badge, { variant: STATUS_VARIANTS[status] }, () => STATUS_LABELS[status]);
+      return h(Badge, { variant: STATUS_VARIANTS[status] }, () => statusLabel(status));
     }
   },
   {
     accessorKey: 'created_at',
-    header: 'Tanggal Dibuat',
+    header: t('schoolFeedback.announcements.index.columns.created'),
     cell: ({ row }) => {
-      return h('span', new Date(row.original.created_at).toLocaleDateString());
+      return h('span', formatDate(row.original.created_at));
     }
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolFeedback.common.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
         canUpdate.value && h(Button, {
@@ -147,20 +146,20 @@ const columns: ColumnDef<SchoolAnnouncement>[] = [
       ]);
     }
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Manajemen Pengumuman"
-      subtitle="Kelola pengumuman dan lowongan magang sekolah."
+      :title="t('schoolFeedback.announcements.index.title')"
+      :subtitle="t('schoolFeedback.announcements.index.subtitle')"
       :icon="Megaphone"
     >
       <template #action>
         <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.announcements.create' })">
           <Plus class="w-4 h-4" />
-          Buat Baru
+          {{ t('schoolFeedback.announcements.index.create') }}
         </Button>
       </template>
     </PageHeader>
@@ -170,30 +169,30 @@ const columns: ColumnDef<SchoolAnnouncement>[] = [
         <div class="flex-1">
           <Input 
             v-model="search" 
-            placeholder="Cari judul pengumuman..." 
+            :placeholder="t('schoolFeedback.announcements.index.searchPlaceholder')"
             class="w-full"
           />
         </div>
         <div class="w-full sm:w-48">
           <Select v-model="filterType">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Tipe" />
+              <SelectValue :placeholder="t('schoolFeedback.announcements.index.allTypes')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Tipe</SelectItem>
-              <SelectItem value="announcement">Pengumuman</SelectItem>
-              <SelectItem value="vacancy">Lowongan</SelectItem>
+              <SelectItem value="all">{{ t('schoolFeedback.announcements.index.allTypes') }}</SelectItem>
+              <SelectItem value="announcement">{{ t('schoolFeedback.announcements.type.announcement') }}</SelectItem>
+              <SelectItem value="vacancy">{{ t('schoolFeedback.announcements.type.vacancy') }}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div class="w-full sm:w-48">
           <Select v-model="filterStatus">
             <SelectTrigger>
-              <SelectValue placeholder="Semua Status" />
+              <SelectValue :placeholder="t('schoolFeedback.announcements.index.allStatuses')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Status</SelectItem>
-              <SelectItem v-for="opt in STATUS_OPTIONS" :key="opt.value" :value="opt.value">{{ opt.label }}</SelectItem>
+              <SelectItem value="all">{{ t('schoolFeedback.announcements.index.allStatuses') }}</SelectItem>
+              <SelectItem v-for="opt in statusOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</SelectItem>
             </SelectContent>
           </Select>
         </div>

@@ -14,17 +14,21 @@ import { useCompanyCertificatesQuery, useCompanyCertificateFilterOptionsQuery } 
 import { useDeleteCompanyCertificateMutation } from '@/hooks/Company/Certificates/certificate.mutations';
 import UploadCertificateDialog from './_components/UploadCertificateDialog.vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { Award, Upload, Trash2, ExternalLink, Eye } from 'lucide-vue-next';
 import { confirmDialog } from '@/lib/confirm';
 import { resolveStorageUrl } from '@/lib/chat';
 import { useAuthStore } from '@/stores/auth';
 import type { ColumnDef } from '@tanstack/vue-table';
-import { CERTIFICATE_STATUS_LABELS } from '@/types/School/Certificates/certificate';
 import type { CertificateStatus } from '@/types/School/Certificates/certificate';
 import type { Certificate, CompanyCertificateFilters, CompanyCertificateFilterOptionsParams } from '@/types/Company/Certificates/certificate';
 
 const authStore = useAuthStore();
 const router = useRouter();
+const { t, te } = useI18n();
+
+const statusLabel = (value: string, fallback?: string) =>
+  te(`companyAdmin.certificates.status.${value}`) ? t(`companyAdmin.certificates.status.${value}`) : (fallback ?? value);
 
 const canCreate = computed(() => authStore.hasPermission('industry-certificates:create'));
 const canDelete = computed(() => authStore.hasPermission('industry-certificates:delete'));
@@ -81,8 +85,8 @@ const handlePerPageChange = (value: number) => {
 
 const handleDelete = async (certificate: Certificate) => {
   const confirmed = await confirmDialog({
-    title: 'Hapus Sertifikat',
-    message: `Apakah Anda yakin ingin menghapus sertifikat ${certificate.student_name ?? 'siswa ini'}? Berkas sertifikat ikut terhapus.`
+    title: t('companyAdmin.certificates.index.deleteTitle'),
+    message: t('companyAdmin.certificates.index.deleteMessage', { name: certificate.student_name ?? t('companyAdmin.certificates.index.fallbackStudent') })
   });
   if (confirmed) deleteCertificate(certificate.id);
 };
@@ -100,15 +104,15 @@ const getStatusVariant = (value: CertificateStatus): BadgeVariants['variant'] =>
   }
 };
 
-const columns: ColumnDef<Certificate>[] = [
+const columns = computed<ColumnDef<Certificate>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('companyAdmin.certificates.index.columns.no')),
     cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
   },
   {
     id: 'student',
-    header: 'Siswa',
+    header: t('companyAdmin.certificates.index.columns.student'),
     cell: ({ row }) => {
       const student = row.original.internship_placement?.student;
       return h('div', { class: 'flex flex-col' }, [
@@ -120,12 +124,12 @@ const columns: ColumnDef<Certificate>[] = [
   },
   {
     id: 'branch',
-    header: 'Cabang',
+    header: t('companyAdmin.certificates.index.columns.branch'),
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, row.original.internship_placement?.company_branch?.name || '-')
   },
   {
     id: 'number',
-    header: 'Nomor & Tanggal',
+    header: t('companyAdmin.certificates.index.columns.numberDate'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-mono text-sm font-bold text-navy-internity' }, row.original.certificate_number || '-'),
       h('span', { class: 'text-xs text-slate-500' }, formatDate(row.original.issue_date))
@@ -133,47 +137,47 @@ const columns: ColumnDef<Certificate>[] = [
   },
   {
     id: 'status',
-    header: 'Status',
-    cell: ({ row }) => h(Badge, { variant: getStatusVariant(row.original.status) }, () => CERTIFICATE_STATUS_LABELS[row.original.status] ?? row.original.status)
+    header: t('companyAdmin.certificates.index.columns.status'),
+    cell: ({ row }) => h(Badge, { variant: getStatusVariant(row.original.status) }, () => statusLabel(row.original.status))
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('companyAdmin.certificates.index.columns.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       h(Button, {
         variant: 'outline',
         size: 'icon',
-        title: 'Detail Sertifikat',
+        title: t('companyAdmin.certificates.index.actions.detail'),
         onClick: () => router.push({ name: 'company.certificates.detail', params: { id: row.original.id } })
       }, () => h(Eye, { class: 'w-4 h-4 text-navy-internity' })),
       row.original.file?.file_path && h(Button, {
         variant: 'outline',
         size: 'icon',
-        title: 'Lihat / Unduh Sertifikat',
+        title: t('companyAdmin.certificates.index.actions.viewDownload'),
         onClick: () => handleOpenFile(row.original)
       }, () => h(ExternalLink, { class: 'w-4 h-4 text-blue-600' })),
       canDelete.value && h(Button, {
         variant: 'destructive',
         size: 'icon',
-        title: 'Hapus',
+        title: t('common.actions.delete'),
         disabled: isDeleting.value,
         onClick: () => handleDelete(row.original)
       }, () => h(Trash2, { class: 'w-4 h-4' }))
     ])
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Sertifikat Industri"
-      subtitle="Unggah dan kelola sertifikat PKL yang diterbitkan perusahaan untuk siswa."
+      :title="t('companyAdmin.certificates.index.title')"
+      :subtitle="t('companyAdmin.certificates.index.subtitle')"
       :icon="Award"
     >
       <template #action>
         <Button v-if="canCreate" variant="navy" @click="isUploadOpen = true">
-          <Upload class="w-4 h-4" /> Unggah Sertifikat
+          <Upload class="w-4 h-4" /> {{ t('companyAdmin.certificates.index.upload') }}
         </Button>
       </template>
     </PageHeader>
@@ -189,17 +193,17 @@ const columns: ColumnDef<Certificate>[] = [
       />
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-        <Input v-model="search" placeholder="Cari nama siswa atau perusahaan..." class="w-full" />
+        <Input v-model="search" :placeholder="t('companyAdmin.certificates.index.searchPlaceholder')" class="w-full" />
 
         <Select
           :model-value="status ?? 'all'"
           @update:model-value="(v) => { status = v === 'all' ? undefined : String(v); resetPage(); }"
         >
-          <SelectTrigger class="w-full"><SelectValue placeholder="Status" /></SelectTrigger>
+          <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyAdmin.certificates.index.statusPlaceholder')" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Semua Status</SelectItem>
+            <SelectItem value="all">{{ t('companyAdmin.certificates.index.allStatuses') }}</SelectItem>
             <SelectItem v-for="st in statuses" :key="st.value" :value="st.value">
-              {{ CERTIFICATE_STATUS_LABELS[st.value as CertificateStatus] ?? st.label }}
+              {{ statusLabel(st.value, st.label) }}
             </SelectItem>
           </SelectContent>
         </Select>

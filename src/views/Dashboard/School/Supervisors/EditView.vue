@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { watch, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -20,18 +21,19 @@ import { useUpdateSupervisorMutation } from '@/hooks/School/Supervisors/supervis
 import { UsersRound, Loader2, Save, X } from 'lucide-vue-next';
 import type { UpdateSupervisorPayload } from '@/types/School/Supervisors/supervisor';
 
+const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
 const supervisorId = computed(() => Number(route.params.id));
 
-const schema = toTypedSchema(z.object({
-  employee_number: z.string().min(1, 'NIP wajib diisi').max(50, 'NIP maksimal 50 karakter'),
-  full_name: z.string().min(1, 'Nama lengkap wajib diisi').max(150, 'Nama lengkap maksimal 150 karakter'),
-  username: z.string().min(1, 'Username wajib diisi').max(100, 'Username maksimal 100 karakter'),
-  email: z.string().email('Format email tidak valid').max(150, 'Email maksimal 150 karakter').optional().or(z.literal('')),
-  phone_number: z.string().max(30, 'Nomor telepon maksimal 30 karakter').nullable().optional(),
-  password: z.string().min(8, 'Kata sandi minimal 8 karakter').optional().or(z.literal('')),
-}));
+const schema = computed(() => toTypedSchema(z.object({
+  employee_number: z.string().min(1, t('schoolPeople.supervisors.form.validation.nipRequired')).max(50, t('schoolPeople.supervisors.form.validation.nipMax')),
+  full_name: z.string().min(1, t('schoolPeople.shared.validation.fullNameRequired')).max(150, t('schoolPeople.shared.validation.fullNameMax')),
+  username: z.string().min(1, t('schoolPeople.shared.validation.usernameRequired')).max(100, t('schoolPeople.shared.validation.usernameMax')),
+  email: z.string().email(t('schoolPeople.shared.validation.emailInvalid')).max(150, t('schoolPeople.shared.validation.emailMax')).optional().or(z.literal('')),
+  phone_number: z.string().max(30, t('schoolPeople.shared.validation.phoneMax')).nullable().optional(),
+  password: z.string().min(8, t('schoolPeople.shared.validation.passwordMin')).optional().or(z.literal('')),
+})));
 
 const { handleSubmit, resetForm } = useForm({
   validationSchema: schema,
@@ -77,8 +79,8 @@ const onSubmit = handleSubmit((formValues) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      title="Edit Guru Pembimbing"
-      subtitle="Perbarui data akun guru pembimbing."
+      :title="t('schoolPeople.supervisors.form.editTitle')"
+      :subtitle="t('schoolPeople.supervisors.form.editSubtitle')"
       backUrl="/dashboard/school/supervisors"
       :icon="UsersRound"
     />
@@ -91,19 +93,19 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField v-slot="{ componentField }" name="employee_number">
           <FormItem>
-            <FormLabel>NIP</FormLabel>
+            <FormLabel>{{ t('schoolPeople.shared.nip') }}</FormLabel>
             <FormControl>
-              <Input placeholder="Masukkan NIP..." v-bind="componentField" />
+              <Input :placeholder="t('schoolPeople.supervisors.form.nipPlaceholder')" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
         </FormField>
-        
+
         <FormField v-slot="{ componentField }" name="full_name">
           <FormItem>
-            <FormLabel>Nama Lengkap</FormLabel>
+            <FormLabel>{{ t('schoolPeople.shared.form.fullName') }}</FormLabel>
             <FormControl>
-              <Input placeholder="Masukkan nama lengkap beserta gelar..." v-bind="componentField" />
+              <Input :placeholder="t('schoolPeople.supervisors.form.fullNamePlaceholder')" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -111,9 +113,9 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="username">
           <FormItem>
-            <FormLabel>Username</FormLabel>
+            <FormLabel>{{ t('schoolPeople.shared.form.username') }}</FormLabel>
             <FormControl>
-              <Input placeholder="Masukkan username unik..." v-bind="componentField" />
+              <Input :placeholder="t('schoolPeople.shared.form.usernamePlaceholder')" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -121,9 +123,9 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="email">
           <FormItem>
-            <FormLabel>Email (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolPeople.shared.form.emailOptional') }}</FormLabel>
             <FormControl>
-              <Input type="email" placeholder="contoh@sekolah.com..." v-bind="componentField" />
+              <Input type="email" :placeholder="t('schoolPeople.shared.form.emailPlaceholderSchool')" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -131,9 +133,9 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="phone_number">
           <FormItem>
-            <FormLabel>Nomor Telepon (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolPeople.shared.form.phoneOptional') }}</FormLabel>
             <FormControl>
-              <Input placeholder="08123456789..." v-bind="componentField" />
+              <Input :placeholder="t('schoolPeople.shared.form.phonePlaceholder')" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -141,9 +143,9 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="password">
           <FormItem>
-            <FormLabel>Kata Sandi Baru (Opsional)</FormLabel>
+            <FormLabel>{{ t('schoolPeople.shared.form.newPasswordOptional') }}</FormLabel>
             <FormControl>
-              <PasswordInput placeholder="Kosongkan jika tidak diubah..."v-bind="componentField" />
+              <PasswordInput :placeholder="t('schoolPeople.supervisors.form.passwordKeepPlaceholder')" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -153,12 +155,12 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="pt-4 flex justify-end gap-3">
         <Button type="button" variant="outline" @click="router.push('/dashboard/school/supervisors')">
           <X class="w-4 h-4 " />
-          Batal
+          {{ t('schoolPeople.shared.cancel') }}
         </Button>
         <Button type="submit" variant="navy" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
           <Save v-else class="w-4 h-4 " />
-          Simpan Perubahan
+          {{ t('schoolPeople.shared.saveChanges') }}
         </Button>
       </div>
     </form>

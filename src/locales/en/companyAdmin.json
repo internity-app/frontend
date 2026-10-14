@@ -1,0 +1,266 @@
+{
+  "certificates": {
+    "status": {
+      "Draft": "Draft (Not Yet Signed)",
+      "Active": "Active (Signed)",
+      "Revoked": "Revoked"
+    },
+    "index": {
+      "title": "Industry Certificates",
+      "subtitle": "Upload and manage internship certificates issued by the company for students.",
+      "upload": "Upload Certificate",
+      "searchPlaceholder": "Search student or company name...",
+      "statusPlaceholder": "Status",
+      "allStatuses": "All Statuses",
+      "deleteTitle": "Delete Certificate",
+      "deleteMessage": "Are you sure you want to delete the certificate of {name}? The certificate file will also be deleted.",
+      "fallbackStudent": "this student",
+      "columns": {
+        "no": "No",
+        "student": "Student",
+        "branch": "Branch",
+        "numberDate": "Number & Date",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "actions": {
+        "detail": "Certificate Details",
+        "viewDownload": "View / Download Certificate"
+      }
+    },
+    "detail": {
+      "title": "Industry Certificate Details",
+      "loading": "Loading certificate data...",
+      "notFound": "Certificate not found."
+    },
+    "upload": {
+      "title": "Upload Industry Certificate",
+      "description": "Select an internship student, then upload the company's certificate in PDF format. Each student can only have one industry certificate.",
+      "searchPlaceholder": "Search student name...",
+      "placementLabel": "Student / Internship Placement",
+      "loadingStudents": "Loading students...",
+      "selectStudent": "Select Student",
+      "mainBranch": "Main Branch",
+      "fileLabel": "Certificate File (PDF)",
+      "fileHint": "PDF format, maximum size 5 MB.",
+      "submit": "Upload Certificate",
+      "validation": {
+        "studentRequired": "Student is required",
+        "fileRequired": "Certificate file is required",
+        "fileMustBePdf": "File must be in PDF format",
+        "fileTooLarge": "Maximum file size is 5 MB"
+      }
+    }
+  },
+  "reports": {
+    "columns": {
+      "no": "No",
+      "student": "Student",
+      "class": "Class & Major",
+      "placement": "Placement",
+      "summary": "Attendance Summary",
+      "date": "Date",
+      "time": "Time",
+      "description": "Description",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "filters": {
+      "statusPlaceholder": "Journal Status",
+      "allStatuses": "All Journal Statuses",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "dateRangeError": "End date cannot be earlier than start date"
+    },
+    "attendances": {
+      "title": "Student Attendance Summary",
+      "subtitle": "Attendance summary of internship students placed at your company.",
+      "searchPlaceholder": "Search student name, student ID, company, or branch...",
+      "placement": {
+        "Entrepreneurship": "Entrepreneurship",
+        "School": "School"
+      },
+      "summary": {
+        "present": "Present",
+        "late": "Late",
+        "compensation": "Compensation",
+        "sick": "Sick",
+        "permission": "Permission",
+        "dispensation": "Dispensation",
+        "alfa": "Absent"
+      }
+    },
+    "dailyReports": {
+      "title": "Student Daily Journal Summary",
+      "subtitle": "Monitor the daily journals of internship students at your company along with their verification status.",
+      "searchPlaceholder": "Search student name, student ID, or description...",
+      "viewDetail": "View Details",
+      "status": {
+        "Draft": "Draft",
+        "Submitted": "Awaiting Verification",
+        "Approved": "Approved",
+        "Revision": "Needs Revision",
+        "Rejected": "Rejected"
+      }
+    }
+  },
+  "studentSchedules": {
+    "leaveTypes": {
+      "Sick": "Sick",
+      "Permission": "Permission",
+      "Emergency": "Urgent Matter",
+      "HalfDay": "Half Day",
+      "LateArrival": "Late Arrival",
+      "EarlyLeave": "Early Leave",
+      "Compensation": "Compensation",
+      "Dispensation": "Dispensation"
+    },
+    "index": {
+      "title": "Internship Student Schedules",
+      "subtitle": "View the students' daily work schedule calendar and set shift overrides per date.",
+      "companyPlaceholder": "Company",
+      "allCompanies": "All Companies",
+      "selectStudent": "Select Student...",
+      "loadingStudents": "Loading student list...",
+      "noStudents": "No students match the filters.",
+      "emptyTitle": "Select a student to view the schedule calendar",
+      "emptyDescription": "Search and select a student in the filter above to display their monthly work schedule.",
+      "selectedStudent": "Selected student",
+      "placementNumber": "Placement #{id}"
+    },
+    "override": {
+      "title": "Student Schedule Override",
+      "subtitle": "Replace the student's work schedule on a specific date.",
+      "defaultStudent": "Internship Student",
+      "placementNumber": "Placement #{id}",
+      "currentSchedule": "Current schedule ({date})",
+      "holiday": "Day Off",
+      "regularSchedule": "Regular Schedule",
+      "overrideStudent": "Student Override",
+      "overrideBranch": "Branch Override",
+      "notes": "Notes: {notes}",
+      "detailTitle": "Override Details",
+      "date": "Date",
+      "workSchedule": "Work Schedule",
+      "loadingSchedules": "Loading work schedules...",
+      "selectSchedule": "Select Work Schedule",
+      "notesOptional": "Notes (Optional)",
+      "notesPlaceholder": "Reason for the schedule change...",
+      "submit": "Save Override",
+      "validation": {
+        "dateRequired": "Date is required",
+        "dateInvalid": "Date must be filled in a valid format",
+        "scheduleRequired": "Work schedule is required",
+        "notesMax": "Notes must be at most 1000 characters"
+      }
+    },
+    "calendar": {
+      "subtitle": "Daily work schedule and student overrides",
+      "workingDays": "{count} working days",
+      "viewGrid": "Grid View",
+      "grid": "Grid",
+      "viewList": "List View",
+      "list": "List",
+      "thisMonth": "This Month",
+      "prevMonth": "Previous Month",
+      "nextMonth": "Next Month",
+      "loading": "Loading student schedule calendar...",
+      "emptyTitle": "Schedule Not Found",
+      "emptyDescription": "There is no schedule data for this month yet.",
+      "leaveFullDay": "Full-day leave",
+      "leavePartialDay": "Partial-day leave",
+      "holidayNote": "Holiday / non-working day",
+      "regularSchedule": "Regular Schedule",
+      "notes": "Notes: {notes}",
+      "holiday": "Day Off",
+      "overrideStudent": "Student Override",
+      "overrideBranch": "Branch Override",
+      "regularBadge": "Regular",
+      "regularShort": "Regular",
+      "overrideShort": "Ovr",
+      "leaveShort": "Leave",
+      "leavePartialShort": "Partial leave",
+      "legend": {
+        "regular": "Regular working day",
+        "override": "Override (student / branch)",
+        "leave": "Leave / Sick",
+        "holiday": "Day off"
+      },
+      "clickHint": "Click a date to change the student's daily schedule (except full-day leave)."
+    }
+  },
+  "supervisors": {
+    "index": {
+      "title": "Company Staff",
+      "subtitle": "Manage industry supervisor accounts and the branches they supervise.",
+      "add": "Add Staff",
+      "searchPlaceholder": "Search name, username, or email...",
+      "companyPlaceholder": "Select Company",
+      "selectCompanyFirst": "Select a company first to display staff.",
+      "deleteTitle": "Delete Company Staff",
+      "deleteMessage": "Remove staff {name} from the company staff list?",
+      "fallbackName": "this member",
+      "edit": "Edit",
+      "active": "Active",
+      "inactive": "Inactive",
+      "columns": {
+        "no": "No",
+        "staff": "Staff",
+        "contact": "Contact",
+        "branches": "Branches",
+        "role": "Role",
+        "status": "Status",
+        "actions": "Actions"
+      }
+    },
+    "create": {
+      "title": "Add Company Staff",
+      "subtitle": "Create an industry supervisor account and set the branches they supervise."
+    },
+    "edit": {
+      "title": "Edit Company Staff",
+      "subtitle": "Update account data and supervised branches."
+    },
+    "form": {
+      "accountInfo": "Account Information",
+      "company": "Company",
+      "companyPlaceholder": "Select Company",
+      "companyIdPlaceholder": "Company ID",
+      "fullName": "Full Name",
+      "fullNamePlaceholder": "Supervisor's full name",
+      "username": "Username",
+      "usernamePlaceholder": "Username for login",
+      "email": "Email",
+      "emailPlaceholder": "name{'@'}company.com",
+      "password": "Password",
+      "passwordPlaceholder": "At least 8 characters",
+      "passwordEditHint": "Leave blank if you do not want to change the password.",
+      "position": "Position (Optional)",
+      "positionPlaceholder": "Example: Production Supervisor",
+      "branchesTitle": "Supervised Branches",
+      "noBranchAccess": "You do not have access to view branches, so the branch options cannot be loaded.",
+      "selectCompanyFirst": "Select a company first to display branches.",
+      "loadingBranches": "Loading branches...",
+      "noBranches": "This company has no branches yet.",
+      "branchesHint": "Select at least one branch where this staff member works.",
+      "submitEdit": "Save Changes",
+      "submitCreate": "Save Staff",
+      "validation": {
+        "fullNameRequired": "Full name is required",
+        "fullNameMax": "Full name must be at most 100 characters",
+        "usernameRequired": "Username is required",
+        "usernameMax": "Username must be at most 50 characters",
+        "emailRequired": "Email is required",
+        "emailInvalid": "Invalid email format",
+        "emailMax": "Email must be at most 100 characters",
+        "passwordTooLong": "Password is too long",
+        "positionMax": "Position must be at most 100 characters",
+        "phoneMax": "Phone number must be at most 30 characters",
+        "branchMin": "Select at least 1 branch",
+        "companyRequired": "Company is required",
+        "passwordRequired": "Password is required",
+        "passwordMin": "Password must be at least 8 characters"
+      }
+    }
+  }
+}

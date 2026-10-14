@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { DashboardActivityType, RecentActivity } from '@/types/Dashboard/Dashboard';
@@ -9,17 +10,15 @@ defineProps<{
   activities?: RecentActivity[];
 }>();
 
-const TYPE_LABELS: Record<DashboardActivityType, string> = {
-  journal: 'Jurnal',
-  attendance: 'Absensi',
-  leave: 'Izin',
-};
+const { t } = useI18n();
 
 const TYPE_VARIANTS: Record<DashboardActivityType, BadgeVariants['variant']> = {
   journal: 'navy',
   attendance: 'teal',
   leave: 'warning',
 };
+
+const typeLabel = (type: DashboardActivityType) => (type in TYPE_VARIANTS ? t(`dashboard.activities.types.${type}`) : type);
 </script>
 
 <template>
@@ -31,11 +30,11 @@ const TYPE_VARIANTS: Record<DashboardActivityType, BadgeVariants['variant']> = {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead class="text-center">No</TableHead>
-          <TableHead>Jenis</TableHead>
-          <TableHead>Siswa</TableHead>
-          <TableHead>Aktivitas</TableHead>
-          <TableHead>Waktu</TableHead>
+          <TableHead class="text-center">{{ t('dashboard.activities.number') }}</TableHead>
+          <TableHead>{{ t('dashboard.activities.type') }}</TableHead>
+          <TableHead>{{ t('dashboard.activities.student') }}</TableHead>
+          <TableHead>{{ t('dashboard.activities.activity') }}</TableHead>
+          <TableHead>{{ t('dashboard.activities.time') }}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -43,7 +42,7 @@ const TYPE_VARIANTS: Record<DashboardActivityType, BadgeVariants['variant']> = {
           <TableCell class="text-center">{{ index + 1 }}</TableCell>
           <TableCell>
             <Badge :variant="TYPE_VARIANTS[activity.type] ?? 'secondary'">
-              {{ TYPE_LABELS[activity.type] ?? activity.type }}
+              {{ typeLabel(activity.type) }}
             </Badge>
           </TableCell>
           <TableCell class="font-semibold text-navy-internity">{{ activity.user || '-' }}</TableCell>

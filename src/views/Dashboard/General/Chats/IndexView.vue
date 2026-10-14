@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { MessagesSquare, WifiOff } from 'lucide-vue-next';
 import { useChatStore } from '@/stores/chat';
 import ChatFilterDialog from './_components/ChatFilterDialog.vue';
@@ -9,6 +10,7 @@ import ChatRoomList from './_components/ChatRoomList.vue';
 import ChatWindow from './_components/ChatWindow.vue';
 import NewChatDialog from './_components/NewChatDialog.vue';
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const chatStore = useChatStore();
@@ -41,7 +43,7 @@ const handleRoomRemoved = () => {
     <div v-if="!chatStore.isConnected" class="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
       <WifiOff class="w-4 h-4 shrink-0" />
       <span>
-        Koneksi realtime belum tersambung. Pesan baru mungkin tertunda sampai tersambung kembali.
+        {{ t('chats.index.connectionWarning') }}
         <span class="font-mono">[{{ chatStore.connectionState }}<template v-if="chatStore.connectionError"> · {{ chatStore.connectionError }}</template>]</span>
       </span>
     </div>
@@ -63,7 +65,7 @@ const handleRoomRemoved = () => {
           <ChatWindow v-if="activeRoomId" :key="activeRoomId" :room-id="activeRoomId" @back="closeRoom" @open-info="showInfo = true" />
           <div v-else class="flex h-full flex-col items-center justify-center gap-3 bg-slate-50 text-slate-400">
             <MessagesSquare class="w-14 h-14" />
-            <p class="text-sm">Pilih percakapan atau mulai percakapan baru.</p>
+            <p class="text-sm">{{ t('chats.index.selectPrompt') }}</p>
           </div>
         </div>
       </div>

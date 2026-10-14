@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { h, ref, computed, watch, watchEffect } from 'vue';
 import { useDebounce } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
@@ -29,6 +30,7 @@ import {
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Category } from '@/types/School/Categories/category';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const isModalOpen = ref(false);
 
@@ -73,12 +75,12 @@ const createMutation = useCreateCategoryMutation();
 const updateMutation = useUpdateCategoryMutation();
 const deleteMutation = useDeleteCategoryMutation();
 
-const schema = toTypedSchema(
+const schema = computed(() => toTypedSchema(
   z.object({
-    name: z.string().trim().min(1, 'Nama kategori wajib diisi').max(100, 'Nama kategori maksimal 100 karakter'),
-    description: z.string().max(1000, 'Deskripsi maksimal 1000 karakter').nullable().optional(),
+    name: z.string().trim().min(1, t('schoolAcademic.categories.index.validation.nameRequired')).max(100, t('schoolAcademic.categories.index.validation.nameMax')),
+    description: z.string().max(1000, t('schoolAcademic.categories.index.validation.descriptionMax')).nullable().optional(),
   })
-);
+));
 
 const { handleSubmit, errors, resetForm, values, setFieldValue } = useForm({
   validationSchema: schema,
@@ -112,7 +114,7 @@ watchEffect(() => {
 });
 
 const handleDelete = async (id: number) => {
-  if (await confirmDialog({ title: 'Konfirmasi', message: 'Yakin ingin menghapus kategori ini?' })) {
+  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('schoolAcademic.categories.index.confirmDelete') })) {
     deleteMutation.mutate(id);
   }
 };
@@ -138,10 +140,10 @@ const onModalSubmit = handleSubmit(async (formValues) => {
   }
 });
 
-const columns: ColumnDef<Category>[] = [
+const columns = computed<ColumnDef<Category>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolAcademic.categories.index.columns.no')),
     cell: ({ row }) => {
       const index = (currentPage.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -149,54 +151,54 @@ const columns: ColumnDef<Category>[] = [
   },
   {
     accessorKey: 'name',
-    header: 'Nama Kategori',
+    header: t('schoolAcademic.categories.index.columns.name'),
   },
   {
     accessorKey: 'description',
-    header: 'Deskripsi',
+    header: t('schoolAcademic.categories.index.columns.description'),
     cell: ({ row }) => {
       const val = row.original.description;
-      return val ? h('span', { class: 'text-slate-600 line-clamp-2' }, val) : h('span', { class: 'text-slate-400 italic' }, 'Tidak ada deskripsi');
+      return val ? h('span', { class: 'text-slate-600 line-clamp-2' }, val) : h('span', { class: 'text-slate-400 italic' }, t('schoolAcademic.categories.index.noDescription'));
     }
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolAcademic.categories.index.columns.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex items-center gap-2' }, [
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Edit Kategori',
+          title: t('schoolAcademic.categories.index.editTitle'),
           onClick: () => openEdit(row.original)
         }, () => h(Edit, { class: 'w-4 h-4' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
-          title: 'Hapus Kategori',
+          title: t('schoolAcademic.categories.index.deleteTitle'),
           onClick: () => handleDelete(row.original.id)
         }, () => h(Trash, { class: 'w-4 h-4' }))
       ]);
     }
   }
-];
+]);
 </script>
 
 <template>
   <div class="space-y-6">
-    <PageHeader title="Kategori Bidang & Keahlian" subtitle="Kelola kategori bidang dan keahlian untuk pemetaan jurusan dan perusahaan.">
+    <PageHeader :title="t('schoolAcademic.categories.index.title')" :subtitle="t('schoolAcademic.categories.index.subtitle')">
       <template #action>
         <Button v-if="canUpdate" variant="outline" @click="$router.push({ name: 'school.categories.map-majors' })">
             <GitFork class="w-4 h-4" />
-            Pemetaan Jurusan
+            {{ t('schoolAcademic.categories.index.mapMajors') }}
           </Button>
           <Button v-if="canUpdate" variant="outline" @click="$router.push({ name: 'school.categories.map-companies' })">
             <Building2 class="w-4 h-4" />
-            Pemetaan Perusahaan
+            {{ t('schoolAcademic.categories.index.mapCompanies') }}
           </Button>
           <Button v-if="canCreate" variant="navy" @click="openCreate">
             <Plus class="w-4 h-4" />
-            Tambah Kategori
+            {{ t('schoolAcademic.categories.index.add') }}
           </Button>
       </template>
     </PageHeader>
@@ -204,11 +206,11 @@ const columns: ColumnDef<Category>[] = [
     <FilterContainer :has-active-filters="search.length > 0 || !!selectedMajor || !!selectedCompany" @reset="resetFilters">
       <div class="flex flex-col sm:flex-row gap-4 flex-wrap w-full">
         <div class="flex-1 min-w-48">
-          <Input v-model="search" placeholder="Cari kategori..." class="w-full" />
+          <Input v-model="search" :placeholder="t('schoolAcademic.categories.index.searchPlaceholder')" class="w-full" />
         </div>
         <div class="w-full sm:w-48">
           <Select v-model="selectedMajor">
-            <SelectTrigger><SelectValue placeholder="Semua Jurusan" /></SelectTrigger>
+            <SelectTrigger><SelectValue :placeholder="t('schoolAcademic.categories.index.allMajors')" /></SelectTrigger>
             <SelectContent>
               <SelectItem v-for="m in majorsData?.data?.data || []" :key="m.id" :value="String(m.id)">{{ m.name }}</SelectItem>
             </SelectContent>
@@ -216,7 +218,7 @@ const columns: ColumnDef<Category>[] = [
         </div>
         <div class="w-full sm:w-48">
           <Select v-model="selectedCompany">
-            <SelectTrigger><SelectValue placeholder="Semua Perusahaan" /></SelectTrigger>
+            <SelectTrigger><SelectValue :placeholder="t('schoolAcademic.categories.index.allCompanies')" /></SelectTrigger>
             <SelectContent>
               <SelectItem v-for="c in companiesData?.data?.data || []" :key="c.id" :value="String(c.id)">{{ c.name }}</SelectItem>
             </SelectContent>
@@ -241,31 +243,31 @@ const columns: ColumnDef<Category>[] = [
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{{ editingId ? 'Edit Kategori' : 'Tambah Kategori' }}</DialogTitle>
+          <DialogTitle>{{ editingId ? t('schoolAcademic.categories.index.editTitle') : t('schoolAcademic.categories.index.add') }}</DialogTitle>
           <DialogDescription>
-            {{ editingId ? 'Perbarui data kategori.' : 'Masukkan data kategori baru.' }}
+            {{ editingId ? t('schoolAcademic.categories.index.dialog.editDesc') : t('schoolAcademic.categories.index.dialog.addDesc') }}
           </DialogDescription>
         </DialogHeader>
 
         <div v-if="isLoadingDetail" class="flex justify-center py-8"><Loader2 class="w-6 h-6 animate-spin text-teal-600" /></div>
         <form v-else @submit.prevent="onModalSubmit" class="space-y-4">
           <div class="space-y-1.5">
-            <label class="text-sm font-medium">Nama Kategori <span class="text-red-500">*</span></label>
-            <Input :model-value="values.name" @update:model-value="(val) => setFieldValue('name', String(val ?? ''))" placeholder="Misal: Teknologi Informasi" />
+            <label class="text-sm font-medium">{{ t('schoolAcademic.categories.index.form.name') }} <span class="text-red-500">*</span></label>
+            <Input :model-value="values.name" @update:model-value="(val) => setFieldValue('name', String(val ?? ''))" :placeholder="t('schoolAcademic.categories.index.form.namePlaceholder')" />
             <p v-if="errors.name" class="text-xs text-red-500">{{ errors.name }}</p>
           </div>
 
           <div class="space-y-1.5">
-            <label class="text-sm font-medium">Deskripsi (Opsional)</label>
-            <Textarea :model-value="values.description ?? ''" @update:model-value="(val) => setFieldValue('description', String(val ?? ''))" placeholder="Deskripsi kategori" />
+            <label class="text-sm font-medium">{{ t('schoolAcademic.categories.index.form.description') }}</label>
+            <Textarea :model-value="values.description ?? ''" @update:model-value="(val) => setFieldValue('description', String(val ?? ''))" :placeholder="t('schoolAcademic.categories.index.form.descriptionPlaceholder')" />
             <p v-if="errors.description" class="text-xs text-red-500">{{ errors.description }}</p>
           </div>
 
           <DialogFooter class="pt-4">
-            <Button type="button" variant="outline" @click="isModalOpen = false">Batal</Button>
+            <Button type="button" variant="outline" @click="isModalOpen = false">{{ t('common.actions.cancel') }}</Button>
             <Button type="submit" variant="navy" :disabled="createMutation.isPending.value || updateMutation.isPending.value">
               <Loader2 v-if="createMutation.isPending.value || updateMutation.isPending.value" class="w-4 h-4 animate-spin" />
-              Simpan
+              {{ t('common.actions.save') }}
             </Button>
           </DialogFooter>
         </form>

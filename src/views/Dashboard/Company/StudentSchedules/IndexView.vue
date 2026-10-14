@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -25,6 +26,7 @@ import type {
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
+const { t } = useI18n();
 
 const canOverride = computed(() => authStore.hasPermission('schedules-override:create'));
 const canPickPlacement = computed(() =>
@@ -135,8 +137,8 @@ const handleSelectDay = (day: StudentScheduleDay) => {
 <template>
   <div class="space-y-6">
     <PageHeader
-      title="Jadwal Siswa PKL"
-      subtitle="Lihat kalender jadwal kerja harian siswa dan atur override shift per tanggal."
+      :title="t('companyAdmin.studentSchedules.index.title')"
+      :subtitle="t('companyAdmin.studentSchedules.index.subtitle')"
       :icon="CalendarDays"
     />
 
@@ -151,9 +153,9 @@ const handleSelectDay = (day: StudentScheduleDay) => {
       <div class="flex flex-col md:flex-row gap-4">
         <div v-if="showCompanyFilter && companyOptions.length > 0" class="w-full md:w-64">
           <Select :model-value="companyId ? String(companyId) : 'all'" @update:model-value="handleCompanyChange">
-            <SelectTrigger class="w-full"><SelectValue placeholder="Perusahaan" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyAdmin.studentSchedules.index.companyPlaceholder')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Semua Perusahaan</SelectItem>
+              <SelectItem value="all">{{ t('companyAdmin.studentSchedules.index.allCompanies') }}</SelectItem>
               <SelectItem v-for="company in companyOptions" :key="company.id" :value="String(company.id)">
                 {{ company.name }}
               </SelectItem>
@@ -167,14 +169,14 @@ const handleSelectDay = (day: StudentScheduleDay) => {
             @update:model-value="handleSelectPlacement"
           >
             <SelectTrigger class="w-full">
-              <SelectValue placeholder="Pilih Siswa..." />
+              <SelectValue :placeholder="t('companyAdmin.studentSchedules.index.selectStudent')" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem v-if="isFetchingPlacements && placementOptions.length === 0" value="loading" disabled>
-                Memuat daftar siswa...
+                {{ t('companyAdmin.studentSchedules.index.loadingStudents') }}
               </SelectItem>
               <SelectItem v-else-if="placementOptions.length === 0" value="empty" disabled>
-                Tidak ada siswa yang cocok dengan filter.
+                {{ t('companyAdmin.studentSchedules.index.noStudents') }}
               </SelectItem>
               <SelectItem
                 v-for="placement in placementOptions"
@@ -196,9 +198,9 @@ const handleSelectDay = (day: StudentScheduleDay) => {
       <div class="p-4 bg-slate-50 text-slate-500 rounded-full border border-slate-200 mb-4">
         <CalendarSearch class="w-7 h-7" />
       </div>
-      <h4 class="text-base font-bold text-navy-internity mb-1">Pilih siswa untuk melihat kalender jadwal</h4>
+      <h4 class="text-base font-bold text-navy-internity mb-1">{{ t('companyAdmin.studentSchedules.index.emptyTitle') }}</h4>
       <p class="text-xs text-slate-500 max-w-sm">
-        Cari dan pilih siswa pada filter di atas untuk menampilkan jadwal kerja bulanannya.
+        {{ t('companyAdmin.studentSchedules.index.emptyDescription') }}
       </p>
     </div>
 
@@ -209,14 +211,14 @@ const handleSelectDay = (day: StudentScheduleDay) => {
             <UserRound class="w-5 h-5" />
           </div>
           <div class="flex flex-col">
-            <span class="text-sm font-bold text-navy-internity">{{ selectedPlacement?.student?.full_name || 'Siswa terpilih' }}</span>
+            <span class="text-sm font-bold text-navy-internity">{{ selectedPlacement?.student?.full_name || t('companyAdmin.studentSchedules.index.selectedStudent') }}</span>
             <span class="text-xs text-slate-500">
               <template v-if="selectedPlacement">
                 {{ selectedPlacement.student?.student_number || '-' }}
                 &middot; {{ selectedPlacement.company?.name || '-' }}
                 <template v-if="selectedPlacement.company_branch">&middot; {{ selectedPlacement.company_branch.name }}</template>
               </template>
-              <template v-else>Penempatan #{{ selectedPlacementId }}</template>
+              <template v-else>{{ t('companyAdmin.studentSchedules.index.placementNumber', { id: selectedPlacementId }) }}</template>
             </span>
           </div>
         </div>

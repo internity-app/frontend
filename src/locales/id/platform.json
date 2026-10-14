@@ -1,0 +1,397 @@
+{
+  "announcements": {
+    "type": {
+      "announcement": "Pengumuman",
+      "maintenance": "Maintenance",
+      "incident": "Insiden"
+    },
+    "severity": {
+      "info": "Info",
+      "warning": "Warning",
+      "critical": "Critical"
+    },
+    "index": {
+      "title": "Pengumuman Platform",
+      "subtitle": "Kelola pengumuman global untuk seluruh pengguna platform.",
+      "create": "Buat Baru",
+      "allTypes": "Semua Tipe",
+      "allSeverities": "Semua Keparahan",
+      "allStatuses": "Semua Status",
+      "allBlocking": "Semua Pemblokiran",
+      "blocking": "Memblokir",
+      "nonBlocking": "Tidak Memblokir",
+      "active": "Aktif",
+      "inactive": "Nonaktif",
+      "activate": "Aktifkan",
+      "deactivate": "Nonaktifkan",
+      "confirmDelete": "Yakin ingin menghapus pengumuman ini?",
+      "confirmActivate": "Yakin ingin mengaktifkan pengumuman ini?",
+      "confirmDeactivate": "Yakin ingin menonaktifkan pengumuman ini?",
+      "columns": {
+        "number": "No",
+        "title": "Judul",
+        "type": "Tipe",
+        "severity": "Keparahan",
+        "status": "Status",
+        "createdAt": "Tanggal Dibuat",
+        "actions": "Aksi"
+      }
+    },
+    "create": {
+      "title": "Buat Pengumuman Platform",
+      "subtitle": "Tambahkan pengumuman global baru."
+    },
+    "edit": {
+      "title": "Edit Pengumuman Platform",
+      "subtitle": "Perbarui pengumuman global.",
+      "submit": "Simpan Perubahan"
+    },
+    "form": {
+      "titleLabel": "Judul Pengumuman",
+      "titlePlaceholder": "Masukkan judul...",
+      "messageLabel": "Pesan Pengumuman",
+      "messagePlaceholder": "Ketikkan pesan pengumuman...",
+      "typeLabel": "Tipe",
+      "typePlaceholder": "Pilih Tipe",
+      "severityLabel": "Keparahan",
+      "severityPlaceholder": "Pilih Keparahan",
+      "startsAtLabel": "Tanggal Mulai (Opsional)",
+      "endsAtLabel": "Tanggal Berakhir (Opsional)",
+      "actionLabelLabel": "Label Aksi (Opsional)",
+      "actionLabelPlaceholder": "Contoh: Selengkapnya",
+      "actionUrlLabel": "URL Aksi (Opsional)",
+      "blockingLabel": "Blocking (Halangi Interaksi)",
+      "activeImmediately": "Aktif Langsung",
+      "validation": {
+        "titleRequired": "Judul wajib diisi",
+        "titleMax": "Judul maksimal 255 karakter",
+        "messageRequired": "Pesan wajib diisi",
+        "typeRequired": "Tipe wajib dipilih",
+        "typeInvalid": "Tipe tidak valid",
+        "severityRequired": "Keparahan wajib dipilih",
+        "severityInvalid": "Keparahan tidak valid",
+        "actionUrlInvalid": "URL aksi tidak valid (contoh: https://...)",
+        "actionLabelMax": "Label aksi maksimal 64 karakter"
+      }
+    }
+  },
+  "appFeedbacks": {
+    "anonymous": "Anonim",
+    "adminNotes": "Catatan Admin",
+    "index": {
+      "title": "Umpan Balik Aplikasi",
+      "subtitle": "Kelola dan tanggapi laporan bug serta saran dari pengguna.",
+      "searchPlaceholder": "Cari umpan balik...",
+      "allCategories": "Semua Kategori",
+      "allStatuses": "Semua Status",
+      "allClients": "Semua Klien",
+      "respond": "Tanggapi",
+      "viewDetail": "Lihat Detail",
+      "statusRequired": "Status wajib dipilih",
+      "columns": {
+        "number": "No",
+        "user": "Pengguna",
+        "category": "Kategori",
+        "status": "Status",
+        "createdAt": "Tanggal Dibuat",
+        "actions": "Aksi"
+      },
+      "dialog": {
+        "title": "Tanggapan Admin",
+        "description": "Ubah status dan tambahkan catatan internal untuk umpan balik ini.",
+        "statusLabel": "Status",
+        "statusPlaceholder": "Pilih Status",
+        "notesPlaceholder": "Tambahkan catatan internal atau tanggapan...",
+        "submit": "Simpan Perubahan"
+      }
+    },
+    "detail": {
+      "title": "Detail Umpan Balik",
+      "subtitle": "Lihat informasi lengkap tentang laporan pengguna.",
+      "loading": "Memuat detail...",
+      "reportInfo": "Informasi Laporan",
+      "user": "Pengguna",
+      "category": "Kategori",
+      "clientType": "Tipe Klien",
+      "createdAt": "Tanggal Dibuat",
+      "titleLabel": "Judul",
+      "message": "Pesan",
+      "attachment": "Lampiran Gambar",
+      "deviceInfo": "Informasi Perangkat"
+    }
+  },
+  "appVersions": {
+    "index": {
+      "title": "Versi Aplikasi",
+      "subtitle": "Kelola rilis aplikasi, catatan perubahan, dan aturan pembaruan wajib per platform.",
+      "checkVersion": "Uji Cek Versi",
+      "add": "Tambah Rilis",
+      "allPlatforms": "Semua Platform",
+      "allStatuses": "Semua Status",
+      "active": "Aktif",
+      "inactive": "Nonaktif",
+      "forced": "Wajib",
+      "optional": "Anjuran",
+      "openDownloadUrl": "Buka URL unduhan",
+      "buildInfo": "Build {build} (min {min})",
+      "changelogCount": "{count} catatan",
+      "blockedCount": "{count} build diblokir",
+      "columns": {
+        "number": "No",
+        "version": "Versi",
+        "platform": "Platform",
+        "release": "Rilis",
+        "update": "Pembaruan",
+        "status": "Status",
+        "releasedAt": "Dirilis",
+        "actions": "Aksi"
+      }
+    },
+    "create": {
+      "title": "Tambah Rilis Aplikasi",
+      "subtitle": "Daftarkan versi baru beserta catatan rilis dan aturan pembaruannya."
+    },
+    "edit": {
+      "title": "Edit Rilis Aplikasi",
+      "subtitle": "Perbarui catatan rilis, URL unduhan, dan aturan pembaruan.",
+      "notFound": "Rilis tidak ditemukan."
+    },
+    "form": {
+      "identity": {
+        "title": "Identitas Rilis",
+        "lockedHint": "Platform, versi, dan build tidak dapat diubah setelah rilis dibuat."
+      },
+      "platformLabel": "Platform",
+      "platformPlaceholder": "Pilih platform",
+      "versionLabel": "Versi",
+      "versionPlaceholder": "Contoh: 1.4.0",
+      "buildNumberLabel": "Build Number",
+      "buildNumberPlaceholder": "Contoh: 140",
+      "buildNumberHint": "Angka yang naik pada setiap rilis; dipakai klien untuk menentukan pembaruan.",
+      "minBuildLabel": "Build Minimum yang Didukung",
+      "minBuildPlaceholder": "Contoh: 120",
+      "minBuildHint": "Klien dengan build lebih rendah dipaksa memperbarui.",
+      "releasedAtLabel": "Tanggal Rilis (Opsional)",
+      "releasedAtHint": "Kosongkan untuk memakai waktu saat rilis disimpan.",
+      "content": {
+        "title": "Konten Rilis"
+      },
+      "titleLabel": "Judul Rilis",
+      "titlePlaceholder": "Contoh: Absensi lebih cepat dan perbaikan bug",
+      "changelogLabel": "Catatan Rilis",
+      "changelogPlaceholder": "Contoh: Perbaikan tampilan jurnal harian",
+      "changelogAdd": "Tambah Catatan",
+      "changelogHint": "Satu perubahan per butir, maksimal 500 karakter.",
+      "downloadUrlLabel": "URL Unduhan",
+      "downloadUrlPlaceholder": "Awali dengan https:// (tautan toko aplikasi atau berkas unduhan)",
+      "control": {
+        "title": "Kontrol Pembaruan",
+        "forceLabel": "Pembaruan Wajib",
+        "forceNo": "Tidak, pembaruan bersifat anjuran",
+        "forceYes": "Ya, pengguna wajib memperbarui",
+        "statusLabel": "Status Rilis",
+        "statusActive": "Aktif, tampil di catatan rilis",
+        "statusInactive": "Nonaktif",
+        "blacklistLabel": "Build yang Diblokir (Opsional)",
+        "blacklistPlaceholder": "Contoh: 101, 102",
+        "blacklistHint": "Pisahkan dengan koma. Klien pada build ini selalu dipaksa memperbarui."
+      },
+      "submitEdit": "Simpan Perubahan",
+      "submitCreate": "Simpan Rilis",
+      "validation": {
+        "integer": "Harus bilangan bulat",
+        "min1": "Minimal 1",
+        "platformRequired": "Platform wajib dipilih",
+        "versionRequired": "Versi wajib diisi",
+        "versionMax": "Versi maksimal 32 karakter",
+        "buildNumberRequired": "Build number wajib diisi",
+        "minBuildRequired": "Build minimum wajib diisi",
+        "titleRequired": "Judul wajib diisi",
+        "titleMax": "Judul maksimal 255 karakter",
+        "changelogItemMax": "Setiap butir maksimal 500 karakter",
+        "changelogRequired": "Isi minimal 1 butir catatan rilis",
+        "downloadUrlRequired": "URL unduhan wajib diisi",
+        "urlInvalid": "Format URL tidak valid",
+        "blacklistInvalid": "Isi dengan angka build dipisah koma, contoh: 101, 102",
+        "minBuildTooLarge": "Build minimum tidak boleh lebih besar dari build number"
+      }
+    },
+    "check": {
+      "title": "Uji Cek Versi",
+      "description": "Simulasikan apa yang diterima aplikasi klien saat memeriksa pembaruan dengan platform dan build tertentu.",
+      "platformLabel": "Platform",
+      "buildNumberLabel": "Build Number Klien",
+      "buildNumberPlaceholder": "Contoh: 120",
+      "latestVersion": "Versi terbaru:",
+      "latestBuild": "(build {build})",
+      "noActiveRelease": "Belum ada rilis aktif untuk platform ini.",
+      "submit": "Periksa",
+      "verdict": {
+        "blacklisted": {
+          "label": "Build Diblokir",
+          "description": "Build ini masuk daftar blokir. Klien wajib memperbarui."
+        },
+        "forced": {
+          "label": "Wajib Diperbarui",
+          "description": "Klien tidak dapat melanjutkan sebelum memperbarui."
+        },
+        "available": {
+          "label": "Pembaruan Tersedia",
+          "description": "Ada versi lebih baru, pembaruan bersifat anjuran."
+        },
+        "upToDate": {
+          "label": "Sudah Terbaru",
+          "description": "Tidak ada pembaruan untuk build ini."
+        }
+      },
+      "validation": {
+        "platformRequired": "Platform wajib dipilih",
+        "buildNumberRequired": "Build number wajib diisi",
+        "buildNumberInvalid": "Build number harus bilangan bulat minimal 1"
+      }
+    }
+  },
+  "legalDocuments": {
+    "type": {
+      "terms_and_conditions": "Syarat & Ketentuan",
+      "privacy_policy": "Kebijakan Privasi"
+    },
+    "index": {
+      "title": "Dokumen Legal",
+      "subtitle": "Kelola versi dokumen Syarat & Ketentuan serta Kebijakan Privasi.",
+      "create": "Buat Draft Baru",
+      "allTypes": "Semua Tipe",
+      "allStatuses": "Semua Status",
+      "activePublished": "Aktif (Published)",
+      "active": "Aktif",
+      "draft": "Draft",
+      "publish": "Publikasi",
+      "confirmPublish": "Yakin ingin mempublikasikan dokumen ini? Dokumen yang terpublikasi akan menggantikan versi aktif sebelumnya.",
+      "columns": {
+        "number": "No",
+        "title": "Judul Dokumen",
+        "version": "Versi",
+        "type": "Tipe",
+        "status": "Status",
+        "createdAt": "Dibuat",
+        "actions": "Aksi"
+      }
+    },
+    "create": {
+      "title": "Buat Draft Dokumen Legal",
+      "subtitle": "Buat versi baru untuk Syarat & Ketentuan atau Kebijakan Privasi.",
+      "titleLabel": "Judul Dokumen",
+      "titlePlaceholder": "Contoh: Syarat dan Ketentuan V2",
+      "versionLabel": "Versi",
+      "versionPlaceholder": "Contoh: v2.0.0",
+      "typeLabel": "Tipe Dokumen",
+      "typePlaceholder": "Pilih Tipe",
+      "contentLabel": "Isi Dokumen",
+      "contentPlaceholder": "Ketikkan isi dokumen lengkap di sini (Markdown didukung jika diimplementasikan)...",
+      "submit": "Simpan Draft",
+      "validation": {
+        "titleRequired": "Judul wajib diisi",
+        "titleMax": "Judul maksimal 255 karakter",
+        "versionRequired": "Versi wajib diisi",
+        "versionMax": "Versi maksimal 32 karakter",
+        "typeRequired": "Tipe dokumen wajib dipilih",
+        "typeInvalid": "Tipe dokumen tidak valid",
+        "contentRequired": "Konten wajib diisi"
+      }
+    }
+  },
+  "tenantProvisioning": {
+    "createCompany": {
+      "title": "Tambah Perusahaan",
+      "subtitle": "Daftarkan perusahaan baru beserta kantor pusat dan akun admin utamanya."
+    },
+    "createSchool": {
+      "title": "Tambah Sekolah",
+      "subtitle": "Daftarkan sekolah baru beserta akun admin utamanya."
+    },
+    "common": {
+      "addressLabel": "Alamat (Opsional)",
+      "latitudeLabel": "Latitude (Opsional)",
+      "longitudeLabel": "Longitude (Opsional)",
+      "radiusLabel": "Radius Geofence, meter (Opsional)",
+      "fullNameLabel": "Nama Lengkap",
+      "usernameLabel": "Username",
+      "usernamePlaceholder": "Minimal 3 karakter",
+      "emailLabel": "Email",
+      "passwordLabel": "Password Awal",
+      "passwordPlaceholder": "Minimal 8 karakter",
+      "validation": {
+        "emailRequired": "Email wajib diisi",
+        "emailInvalid": "Format email tidak valid",
+        "latitudeNumber": "Latitude harus berupa angka",
+        "latitudeMin": "Latitude minimal -90",
+        "latitudeMax": "Latitude maksimal 90",
+        "longitudeNumber": "Longitude harus berupa angka",
+        "longitudeMin": "Longitude minimal -180",
+        "longitudeMax": "Longitude maksimal 180",
+        "radiusNumber": "Radius harus berupa angka",
+        "radiusInteger": "Radius harus bilangan bulat",
+        "radiusMin": "Radius minimal 10 meter",
+        "radiusMax": "Radius maksimal 1000 meter",
+        "usernameMin": "Username minimal 3 karakter",
+        "usernameMax": "Username maksimal 50 karakter",
+        "fullNameRequired": "Nama lengkap wajib diisi",
+        "fullNameMax": "Nama maksimal 150 karakter",
+        "passwordMin": "Password minimal 8 karakter"
+      }
+    },
+    "company": {
+      "sectionCompany": "Data Perusahaan",
+      "sectionHeadquarter": "Kantor Pusat",
+      "sectionAdmin": "Akun Admin Perusahaan",
+      "nameLabel": "Nama Perusahaan",
+      "namePlaceholder": "Contoh: PT Teknologi Nusantara",
+      "emailLabel": "Email Perusahaan (Opsional)",
+      "emailPlaceholder": "info{'@'}perusahaan.com",
+      "websiteLabel": "Website (Opsional, diawali https)",
+      "websitePlaceholder": "perusahaan.com (awali dengan https)",
+      "descriptionLabel": "Deskripsi (Opsional)",
+      "descriptionPlaceholder": "Deskripsi singkat perusahaan...",
+      "hqNameLabel": "Nama Kantor Pusat",
+      "hqNamePlaceholder": "Contoh: Kantor Pusat Jakarta",
+      "hqAddressPlaceholder": "Alamat lengkap kantor pusat",
+      "adminNamePlaceholder": "Nama admin perusahaan",
+      "adminEmailPlaceholder": "admin{'@'}perusahaan.com",
+      "positionLabel": "Jabatan (Opsional)",
+      "positionPlaceholder": "Contoh: HRD Manager",
+      "submit": "Buat Perusahaan",
+      "validation": {
+        "nameRequired": "Nama perusahaan wajib diisi",
+        "nameMax": "Nama perusahaan maksimal 150 karakter",
+        "emailMax": "Email maksimal 150 karakter",
+        "urlInvalid": "Format URL tidak valid",
+        "websiteMax": "Website maksimal 255 karakter",
+        "hqNameRequired": "Nama kantor pusat wajib diisi",
+        "hqNameMax": "Nama maksimal 150 karakter",
+        "positionMax": "Jabatan maksimal 100 karakter"
+      }
+    },
+    "school": {
+      "sectionSchool": "Data Sekolah",
+      "sectionLocation": "Lokasi & Radius",
+      "sectionAdmin": "Akun Admin Sekolah",
+      "nameLabel": "Nama Sekolah",
+      "namePlaceholder": "Contoh: SMK Negeri 1 Jakarta",
+      "npsnLabel": "NPSN",
+      "npsnPlaceholder": "Nomor Pokok Sekolah Nasional",
+      "addressPlaceholder": "Alamat lengkap sekolah...",
+      "adminNamePlaceholder": "Nama admin sekolah",
+      "adminEmailPlaceholder": "admin{'@'}sekolah.sch.id",
+      "phoneLabel": "Nomor Telepon (Opsional)",
+      "submit": "Buat Sekolah",
+      "validation": {
+        "nameRequired": "Nama sekolah wajib diisi",
+        "nameMax": "Nama sekolah maksimal 150 karakter",
+        "npsnRequired": "NPSN wajib diisi",
+        "npsnMax": "NPSN maksimal 50 karakter",
+        "emailMax": "Email maksimal 150 karakter",
+        "phoneMax": "Nomor telepon maksimal 30 karakter"
+      }
+    }
+  }
+}

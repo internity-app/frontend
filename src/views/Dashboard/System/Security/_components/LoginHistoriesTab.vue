@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { h, ref, computed, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { formatDateTime } from '@/lib/date';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
@@ -13,6 +15,7 @@ import { useLoginHistoriesQuery, useLoginHistoryDetailQuery } from '@/hooks/Syst
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { LoginHistory, LoginHistoryFilters } from '@/types/System/LoginHistories/loginHistory';
 
+const { t } = useI18n();
 const pageIndex = ref(1);
 const filters = ref<LoginHistoryFilters>({
   page: 1, per_page: 10, search: ''
@@ -50,10 +53,10 @@ const openDetail = (id: number) => {
   isModalOpen.value = true;
 };
 
-const columns: ColumnDef<LoginHistory>[] = [
+const columns = computed<ColumnDef<LoginHistory>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('system.common.no')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -61,10 +64,10 @@ const columns: ColumnDef<LoginHistory>[] = [
   },
   {
     id: 'user',
-    header: 'Pengguna',
+    header: t('system.security.login.columns.user'),
     cell: ({ row }) => {
       const u = row.original.user;
-      if (!u) return h('span', { class: 'italic text-slate-400' }, 'User tidak ditemukan');
+      if (!u) return h('span', { class: 'italic text-slate-400' }, t('system.security.login.userNotFound'));
       return h('div', { class: 'flex flex-col' }, [
         h('span', { class: 'font-medium text-slate-800' }, u.full_name),
         h('span', { class: 'text-xs text-slate-500' }, u.email)
@@ -73,27 +76,27 @@ const columns: ColumnDef<LoginHistory>[] = [
   },
   {
     accessorKey: 'ip_address',
-    header: 'IP Address',
+    header: t('system.common.ipAddress'),
     cell: ({ row }) => h('span', { class: 'font-mono text-sm' }, row.original.ip_address)
   },
   {
     accessorKey: 'login_at',
-    header: 'Waktu Login',
-    cell: ({ row }) => h('span', new Date(row.original.login_at).toLocaleString('id-ID'))
+    header: t('system.security.login.columns.loginTime'),
+    cell: ({ row }) => h('span', formatDateTime(row.original.login_at))
   },
   {
     accessorKey: 'logout_at',
-    header: 'Status Sesi',
+    header: t('system.security.login.columns.sessionStatus'),
     cell: ({ row }) => {
       if (row.original.logout_at) {
-        return h(Badge, { variant: 'secondary' }, () => 'Selesai');
+        return h(Badge, { variant: 'secondary' }, () => t('system.security.login.finished'));
       }
-      return h(Badge, { variant: 'success' }, () => 'Aktif');
+      return h(Badge, { variant: 'success' }, () => t('system.security.login.active'));
     }
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('system.common.action'),
     cell: ({ row }) => {
       return h(Button, {
         variant: 'outline',
@@ -102,7 +105,7 @@ const columns: ColumnDef<LoginHistory>[] = [
       }, () => h(Eye, { class: 'w-4 h-4' }));
     }
   }
-];
+]);
 
 const handlePageChange = (newPage: number) => {
   filters.value.page = newPage;
@@ -119,7 +122,7 @@ const handlePerPageChange = (newPerPage: number) => {
 <template>
   <div class="space-y-4">
     <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
-      <h3 class="text-base font-bold text-navy-internity">Riwayat Login</h3>
+      <h3 class="text-base font-bold text-navy-internity">{{ t('system.security.login.title') }}</h3>
     </div>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
@@ -127,7 +130,7 @@ const handlePerPageChange = (newPerPage: number) => {
         <div class="flex-1 max-w-md">
           <Input 
             v-model="filters.search" 
-            placeholder="Cari email pengguna..." 
+            :placeholder="t('system.security.login.searchPlaceholder')"
             class="w-full"
           />
         </div>
@@ -153,10 +156,10 @@ const handlePerPageChange = (newPerPage: number) => {
         <DialogHeader>
           <DialogTitle class="flex items-center gap-2">
             <Key class="w-5 h-5 text-navy-internity" />
-            Detail Sesi Login
+            {{ t('system.security.login.detailTitle') }}
           </DialogTitle>
           <DialogDescription>
-            Informasi lengkap mengenai rekaman aktivitas login pengguna.
+            {{ t('system.security.login.detailDescription') }}
           </DialogDescription>
         </DialogHeader>
 
@@ -171,7 +174,7 @@ const handlePerPageChange = (newPerPage: number) => {
                   {{ detailData.data.user ? detailData.data.user.full_name.charAt(0) : '?' }}
                 </div>
                 <div>
-                  <p class="font-bold text-navy-internity text-lg">{{ detailData.data.user?.full_name || 'User Tidak Diketahui' }}</p>
+                  <p class="font-bold text-navy-internity text-lg">{{ detailData.data.user?.full_name || t('system.security.login.unknownUser') }}</p>
                   <p class="text-sm text-slate-500">{{ detailData.data.user?.email || '-' }}</p>
                 </div>
               </div>
@@ -180,27 +183,27 @@ const handlePerPageChange = (newPerPage: number) => {
 
           <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <dt class="text-xs text-slate-500 uppercase font-semibold mb-1">Status Sesi</dt>
+              <dt class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.security.login.columns.sessionStatus') }}</dt>
               <dd>
                 <Badge :variant="detailData.data.logout_at ? 'secondary' : 'success'">
-                  {{ detailData.data.logout_at ? 'Selesai' : 'Aktif' }}
+                  {{ detailData.data.logout_at ? t('system.security.login.finished') : t('system.security.login.active') }}
                 </Badge>
               </dd>
             </div>
             <div>
-              <dt class="text-xs text-slate-500 uppercase font-semibold mb-1">IP Address</dt>
+              <dt class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.common.ipAddress') }}</dt>
               <dd class="text-sm font-mono text-slate-800">{{ detailData.data.ip_address }}</dd>
             </div>
             <div>
-              <dt class="text-xs text-slate-500 uppercase font-semibold mb-1">Waktu Login</dt>
-              <dd class="text-sm text-slate-800">{{ new Date(detailData.data.login_at).toLocaleString('id-ID') }}</dd>
+              <dt class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.security.login.columns.loginTime') }}</dt>
+              <dd class="text-sm text-slate-800">{{ formatDateTime(detailData.data.login_at) }}</dd>
             </div>
             <div>
-              <dt class="text-xs text-slate-500 uppercase font-semibold mb-1">Waktu Logout</dt>
-              <dd class="text-sm text-slate-800">{{ detailData.data.logout_at ? new Date(detailData.data.logout_at).toLocaleString('id-ID') : '-' }}</dd>
+              <dt class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.security.login.logoutTime') }}</dt>
+              <dd class="text-sm text-slate-800">{{ detailData.data.logout_at ? formatDateTime(detailData.data.logout_at) : '-' }}</dd>
             </div>
             <div class="sm:col-span-2">
-              <dt class="text-xs text-slate-500 uppercase font-semibold mb-1">User Agent / Perangkat</dt>
+              <dt class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.security.login.device') }}</dt>
               <dd class="text-sm text-slate-600 bg-slate-50 p-3 rounded border">{{ detailData.data.user_agent }}</dd>
             </div>
           </dl>

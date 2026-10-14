@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import type { ConfirmOptions } from '@/lib/confirm';
@@ -8,6 +9,7 @@ interface ConfirmEventDetail extends ConfirmOptions {
   resolve: (value: boolean) => void;
 }
 
+const { t } = useI18n();
 const isOpen = ref(false);
 const options = ref<ConfirmEventDetail | null>(null);
 
@@ -40,15 +42,15 @@ onBeforeUnmount(() => {
   <Dialog :open="isOpen" @update:open="val => { if (!val) handleCancel(); }">
     <DialogContent class="sm:max-w-md">
       <DialogHeader>
-        <DialogTitle>{{ options?.title || 'Konfirmasi' }}</DialogTitle>
+        <DialogTitle>{{ options?.title || t('ui.confirm.title') }}</DialogTitle>
         <DialogDescription>
           {{ options?.message }}
         </DialogDescription>
       </DialogHeader>
       <DialogFooter class="sm:justify-end gap-2 mt-4">
-        <Button variant="outline" @click="handleCancel">{{ options?.cancelText || 'Batal' }}</Button>
+        <Button variant="outline" @click="handleCancel">{{ options?.cancelText || t('ui.confirm.cancel') }}</Button>
         <Button :variant="options?.variant || 'destructive'" @click="handleConfirm">
-          {{ options?.confirmText || 'Ya, Lanjutkan' }}
+          {{ options?.confirmText || t('ui.confirm.confirm') }}
         </Button>
       </DialogFooter>
     </DialogContent>

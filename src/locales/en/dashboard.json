@@ -1,0 +1,140 @@
+{
+  "welcome": "Welcome, {name}!",
+  "loadFailed": "Failed to load Dashboard data.",
+  "noData": "No data available",
+  "present": "Present",
+  "late": "Late",
+  "absent": "Absent",
+  "attendance": "Attendance",
+  "notCheckedIn": "NOT CHECKED IN",
+  "roles": {
+    "admin": "Admin",
+    "school": "School",
+    "company": "Company",
+    "student": "Student",
+    "guardian": "Guardian"
+  },
+  "filters": {
+    "view": "Dashboard View",
+    "defaultRole": "Default Role",
+    "dashboardOf": "{role} Dashboard",
+    "fallbackNotice": "Your account does not have the {requested} role, so the {active} dashboard is shown."
+  },
+  "activities": {
+    "types": {
+      "journal": "Journal",
+      "attendance": "Attendance",
+      "leave": "Leave"
+    },
+    "number": "No",
+    "type": "Type",
+    "student": "Student",
+    "activity": "Activity",
+    "time": "Time"
+  },
+  "announcements": {
+    "title": "Announcements",
+    "headingTitle": "TITLE",
+    "headingContent": "CONTENT",
+    "headingDate": "DATE",
+    "empty": "No announcements"
+  },
+  "student": {
+    "badge": "Student Dashboard",
+    "subtitle": "Have a productive day of work and learning! Keep up the spirit.",
+    "totalJournals": "Total Journals",
+    "submitted": "Submitted",
+    "approvedJournals": "Approved Journals",
+    "validReports": "Valid reports",
+    "totalPresent": "Total Present",
+    "effectiveDays": "Effective days",
+    "late": "Late",
+    "needsAttention": "Needs attention",
+    "placementInfo": "Internship Placement Information",
+    "company": "COMPANY / INDUSTRY",
+    "location": "LOCATION / BRANCH",
+    "startDate": "START DATE",
+    "endDate": "END DATE",
+    "noPlacement": "No active placement yet",
+    "todayStatus": "Today's Status",
+    "placementType": "Placement Type",
+    "checkIn": "Check-in Time",
+    "checkOut": "Check-out Time",
+    "lateTolerance": "Late Tolerance",
+    "yourStatus": "Your Status",
+    "attendanceStats": "Attendance Statistics",
+    "journalStatus": "Journal Status",
+    "attendanceLabels": {
+      "present": "Present",
+      "late": "Late",
+      "sick": "Sick",
+      "permission": "Leave",
+      "alfa": "Absent",
+      "dispensation": "Dispensation",
+      "compensation": "Compensation"
+    },
+    "journalLabels": {
+      "total": "Total",
+      "approved": "Approved",
+      "pending": "Pending",
+      "revision": "Revision",
+      "rejected": "Rejected"
+    },
+    "journalDataset": "Journals"
+  },
+  "guardian": {
+    "defaultName": "Guardian",
+    "badge": "Guardian Dashboard",
+    "subtitle": "Monitoring the internship activities of {count} students",
+    "emptyTitle": "No student data yet",
+    "emptyDescription": "Wait for the school to link a student account to yours, or the data is not yet available.",
+    "studentLabel": "Intern Student",
+    "present": "Present",
+    "approvedJournals": "Approved Journals",
+    "late": "Late",
+    "placement": "Placement",
+    "period": "Period",
+    "noPlacement": "No placement yet",
+    "todayStatus": "Today's Status",
+    "status": "Status",
+    "checkIn": "CHECK-IN",
+    "checkOut": "CHECK-OUT"
+  },
+  "company": {
+    "defaultName": "Industry",
+    "badge": "Industry Dashboard",
+    "subtitle": "Monitor intern student activity and verify documents",
+    "activeStudents": "Active Interns",
+    "journalVerification": "Journal Verification",
+    "attendanceVerification": "Attendance Verification",
+    "leaveRequests": "Leave Requests",
+    "trend": "Attendance Trend (Last 7 Days)",
+    "pendingTitle": "Pending Verification",
+    "pendingEmpty": "Nothing is waiting for verification."
+  },
+  "school": {
+    "defaultName": "School",
+    "badgeAdmin": "Admin Dashboard",
+    "badgeSchool": "School Dashboard",
+    "subtitle": "Monitor overall internship activity statistics",
+    "attendanceRate": "Attendance Rate",
+    "supervision": "Internship Supervision",
+    "activeStudents": "Active Interns",
+    "byMajor": "Student Distribution by Major",
+    "studentsDataset": "Number of Interns",
+    "trend": "Attendance Trend (Last 7 Days)",
+    "recentTitle": "Recent Activity",
+    "recentEmpty": "No recent activity yet."
+  },
+  "generic": {
+    "defaultName": "Super Admin",
+    "badge": "Overview",
+    "subtitle": "You are signed in with high-level access. You can manage master data, system configuration, and monitor all internship activity.",
+    "usersTitle": "User Management",
+    "usersDescription": "Manage data for all system entities",
+    "auditTitle": "System Logs & Audit",
+    "auditDescription": "Monitor all data movements",
+    "configTitle": "Master Configuration",
+    "configDescription": "Core platform settings"
+  }
+}

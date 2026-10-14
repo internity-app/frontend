@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { AlertCircle, Check, CheckCheck, Clock, FileText, Mic, Pencil, RotateCcw, Trash2, X } from 'lucide-vue-next';
 import { formatChatTime, formatDuration, formatFileSize, resolveStorageUrl } from '@/lib/chat';
 import type { ChatMessage } from '@/types/Chat/chat';
@@ -21,6 +22,8 @@ const emit = defineEmits<{
   (e: 'retry', message: ChatMessage): void;
   (e: 'discard', message: ChatMessage): void;
 }>();
+
+const { t } = useI18n();
 
 const isPreviewOpen = ref(false);
 const attachmentUrl = computed(() => resolveStorageUrl(props.message.attachment?.file_path));
@@ -70,17 +73,17 @@ const isVoiceNote = computed(() => !!props.message.metadata?.is_voice_note);
           message.isPending ? 'opacity-70' : '',
         ]"
       >
-        <p v-if="message.is_deleted" class="italic opacity-70">{{ message.message ?? 'Pesan ini telah dihapus.' }}</p>
+        <p v-if="message.is_deleted" class="italic opacity-70">{{ message.message ?? t('chats.bubble.deleted') }}</p>
 
         <template v-else>
           <template v-if="message.attachment">
             <button v-if="message.message_type === 'image'" type="button" class="block w-full" @click="isPreviewOpen = true">
-              <img :src="attachmentUrl" :alt="message.attachment.file_name ?? 'Gambar'" class="mb-1 max-h-64 w-full rounded-lg object-cover" />
+              <img :src="attachmentUrl" :alt="message.attachment.file_name ?? t('chats.bubble.image')" class="mb-1 max-h-64 w-full rounded-lg object-cover" />
             </button>
             <video v-else-if="message.message_type === 'video'" :src="attachmentUrl" controls class="mb-1 max-h-64 w-full rounded-lg"></video>
             <div v-else-if="message.message_type === 'audio'" class="mb-1 flex flex-col gap-1">
               <span v-if="isVoiceNote" class="flex items-center gap-1 text-xs opacity-80">
-                <Mic class="w-3.5 h-3.5" /> Pesan suara {{ formatDuration(message.metadata?.duration_seconds) }}
+                <Mic class="w-3.5 h-3.5" /> {{ t('chats.bubble.voiceNote', { duration: formatDuration(message.metadata?.duration_seconds) }) }}
               </span>
               <audio :src="attachmentUrl" controls class="w-full"></audio>
             </div>
@@ -92,7 +95,7 @@ const isVoiceNote = computed(() => !!props.message.metadata?.is_voice_note);
             >
               <FileText class="w-5 h-5 shrink-0" />
               <span class="min-w-0">
-                <span class="block truncate text-sm font-medium">{{ message.attachment.file_name ?? 'Dokumen' }}</span>
+                <span class="block truncate text-sm font-medium">{{ message.attachment.file_name ?? t('chats.bubble.document') }}</span>
                 <span class="block text-xs opacity-70">{{ formatFileSize(message.attachment.file_size) }}</span>
               </span>
             </button>
@@ -109,7 +112,7 @@ const isVoiceNote = computed(() => !!props.message.metadata?.is_voice_note);
         </template>
 
         <div :class="['mt-1 flex items-center justify-end gap-1 text-xs', isOwn ? 'text-white/70' : 'text-slate-400']">
-          <span v-if="message.is_edited && !message.is_deleted">diedit</span>
+          <span v-if="message.is_edited && !message.is_deleted">{{ t('chats.bubble.edited') }}</span>
           <span>{{ formatChatTime(message.created_at) }}</span>
           <template v-if="isOwn && showStatus && !message.is_deleted">
             <Clock v-if="message.isPending" class="w-3.5 h-3.5" />
@@ -121,21 +124,21 @@ const isVoiceNote = computed(() => !!props.message.metadata?.is_voice_note);
       </div>
 
       <div v-if="message.isFailed" class="flex items-center gap-2 px-1 text-xs text-red-500">
-        <span>Gagal terkirim</span>
+        <span>{{ t('chats.bubble.sendFailed') }}</span>
         <button type="button" class="flex items-center gap-1 font-semibold hover:underline" @click="emit('retry', message)">
-          <RotateCcw class="w-3 h-3" /> Kirim ulang
+          <RotateCcw class="w-3 h-3" /> {{ t('chats.bubble.retry') }}
         </button>
         <button type="button" class="flex items-center gap-1 text-slate-500 hover:underline" @click="emit('discard', message)">
-          <X class="w-3 h-3" /> Hapus
+          <X class="w-3 h-3" /> {{ t('chats.bubble.discard') }}
         </button>
       </div>
     </div>
 
     <div v-if="canManage && !selecting" class="flex flex-col justify-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-      <button v-if="canEdit" type="button" title="Ubah pesan" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-teal-internity" @click="emit('edit', message)">
+      <button v-if="canEdit" type="button" :title="t('chats.bubble.editMessage')" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-teal-internity" @click="emit('edit', message)">
         <Pencil class="w-3.5 h-3.5" />
       </button>
-      <button type="button" title="Hapus pesan" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-red-500" @click="emit('delete', message)">
+      <button type="button" :title="t('chats.bubble.deleteMessage')" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-red-500" @click="emit('delete', message)">
         <Trash2 class="w-3.5 h-3.5" />
       </button>
     </div>

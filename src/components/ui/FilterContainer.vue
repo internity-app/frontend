@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { RotateCcw } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -8,6 +9,8 @@ interface Props {
   class?: string
   footerClass?: string
 }
+
+const { t } = useI18n()
 
 const props = withDefaults(defineProps<Props>(), {
   hasActiveFilters: false,
@@ -28,12 +31,12 @@ const emit = defineEmits<{
       <Button
         variant="outline"
         type="button"
-        title="Reset semua filter"
+        :title="t('ui.filters.resetTitle')"
         class="flex w-full items-center justify-center gap-1.5 rounded-md cursor-pointer"
         @click="emit('reset')"
       >
         <RotateCcw :size="13" />
-        Reset Filter
+        {{ t('ui.filters.reset') }}
       </Button>
     </div>
   </div>

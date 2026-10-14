@@ -1,0 +1,253 @@
+{
+  "common": {
+    "no": "No",
+    "action": "Aksi",
+    "systemGuest": "Sistem / Guest",
+    "ipAddress": "IP Address",
+    "userAgent": "User Agent"
+  },
+  "fileTrash": {
+    "title": "Sampah File",
+    "subtitle": "Kelola file yang dihapus. File akan dimusnahkan permanen secara otomatis setelah masa retensi 30 hari berakhir.",
+    "retentionTitle": "Masa Retensi 30 Hari",
+    "retentionDescription": "Semua file yang berada di tempat sampah ini hanya akan disimpan sementara. Anda dapat memulihkannya sebelum indikator sisa waktu habis. Melewati batas tersebut, data akan hilang selamanya dari server.",
+    "searchPlaceholder": "Cari nama file...",
+    "allCategories": "Semua Kategori",
+    "allTypes": "Semua Tipe",
+    "category": {
+      "Certificate": "Sertifikat",
+      "Report": "Laporan",
+      "Documentation": "Dokumentasi",
+      "Letter": "Surat",
+      "Signature": "Tanda Tangan",
+      "Avatar": "Avatar",
+      "Feedback": "Umpan Balik"
+    },
+    "documentType": {
+      "Photo": "Foto",
+      "Video": "Video",
+      "PDF": "PDF",
+      "Word": "Word",
+      "Excel": "Excel"
+    },
+    "columns": {
+      "fileInfo": "Informasi File",
+      "uploader": "Pengunggah",
+      "deletedAt": "Tanggal Dihapus",
+      "retention": "Sisa Waktu Retensi"
+    },
+    "unknownUploader": "Tidak diketahui",
+    "daysLeft": "{days} hari lagi",
+    "restore": "Pulihkan File",
+    "forceDelete": "Hapus Permanen",
+    "confirmRestore": "Anda yakin ingin memulihkan file ini?",
+    "confirmForceDelete": "PERINGATAN: Aksi ini akan menghapus file secara permanen dari server dan tidak dapat dibatalkan. Lanjutkan?",
+    "bytes": "Bytes"
+  },
+  "roles": {
+    "type": {
+      "admin": "Admin",
+      "school": "Sekolah",
+      "company": "Perusahaan",
+      "student": "Siswa",
+      "guardian": "Wali"
+    },
+    "index": {
+      "title": "Manajemen Peran & Akses",
+      "subtitle": "Kelola daftar peran pengguna dan hak akses sistem (RBAC).",
+      "create": "Buat Peran Baru",
+      "info": "Menampilkan daftar seluruh peran yang tersedia di platform. Akses Super Admin tidak dapat diubah atau dihapus secara manual dari antarmuka ini.",
+      "confirmDelete": "Apakah Anda yakin ingin menghapus peran ini?"
+    },
+    "columns": {
+      "name": "Nama Peran",
+      "type": "Tipe Grup",
+      "description": "Deskripsi"
+    },
+    "managePermissions": "Kelola Hak Akses",
+    "delete": "Hapus Peran",
+    "create": {
+      "title": "Buat Peran Baru",
+      "subtitle": "Tambahkan peran kustom baru ke dalam sistem.",
+      "name": "Nama Peran",
+      "namePlaceholder": "Contoh: admin-sekolah, pembimbing, dll",
+      "roleType": "Tipe Grup Peran",
+      "roleTypePlaceholder": "Pilih Tipe Grup",
+      "description": "Deskripsi (Opsional)",
+      "descriptionPlaceholder": "Tuliskan deskripsi singkat mengenai peran ini...",
+      "submit": "Simpan Peran"
+    },
+    "typeOptions": {
+      "student": "Student (Siswa)",
+      "school": "School (Sekolah)",
+      "company": "Company (DUDI)",
+      "guardian": "Guardian (Wali)"
+    },
+    "validation": {
+      "nameRequired": "Nama peran wajib diisi",
+      "nameMax": "Nama peran maksimal 100 karakter",
+      "typeRequired": "Tipe grup peran wajib dipilih",
+      "typeInvalid": "Tipe grup peran tidak valid"
+    },
+    "permissions": {
+      "title": "Kelola Matriks Hak Akses",
+      "subtitle": "Centang aksi-aksi yang diizinkan untuk peran ini.",
+      "totalSelected": "Total Akses Dipilih",
+      "submit": "Simpan Pembaruan",
+      "noDescription": "Tidak ada deskripsi"
+    }
+  },
+  "security": {
+    "title": "Keamanan & Audit Sistem",
+    "subtitle": "Pantau riwayat aktivitas dan jejak login pengguna untuk keamanan platform.",
+    "tabs": {
+      "auditLogs": "Riwayat Aktivitas (Audit)",
+      "loginHistories": "Riwayat Login"
+    },
+    "audit": {
+      "title": "Riwayat Aktivitas (Audit)",
+      "searchPlaceholder": "Cari nama/username user, aksi, tabel, atau IP...",
+      "columns": {
+        "user": "Pengguna",
+        "action": "Aksi",
+        "table": "Target Tabel",
+        "time": "Waktu"
+      },
+      "detailTitle": "Detail Audit Log",
+      "detailDescription": "Informasi lengkap mengenai rekaman aktivitas sistem.",
+      "tableRecord": "Tabel (Record ID)",
+      "ipAndTime": "IP & Waktu",
+      "oldValue": "Nilai Lama (Old Value)",
+      "newValue": "Nilai Baru (New Value)"
+    },
+    "login": {
+      "title": "Riwayat Login",
+      "searchPlaceholder": "Cari email pengguna...",
+      "columns": {
+        "user": "Pengguna",
+        "loginTime": "Waktu Login",
+        "sessionStatus": "Status Sesi"
+      },
+      "userNotFound": "User tidak ditemukan",
+      "unknownUser": "User Tidak Diketahui",
+      "finished": "Selesai",
+      "active": "Aktif",
+      "detailTitle": "Detail Sesi Login",
+      "detailDescription": "Informasi lengkap mengenai rekaman aktivitas login pengguna.",
+      "logoutTime": "Waktu Logout",
+      "device": "User Agent / Perangkat"
+    }
+  },
+  "users": {
+    "index": {
+      "title": "Manajemen Pengguna",
+      "subtitle": "Kelola seluruh pengguna sistem, tipe akun, dan penugasan peran.",
+      "create": "Tambah Pengguna",
+      "searchPlaceholder": "Cari nama, username, atau email...",
+      "allTypes": "Semua Tipe",
+      "allRoles": "Semua Peran",
+      "confirmDelete": "Yakin ingin menghapus pengguna ini?",
+      "unsuspendTitle": "Pulihkan Akun",
+      "unsuspendMessage": "Pulihkan akun {name}? Pengguna dapat masuk kembali."
+    },
+    "columns": {
+      "name": "Nama Pengguna",
+      "email": "Email",
+      "roles": "Peran",
+      "status": "Status"
+    },
+    "status": {
+      "suspended": "Ditangguhkan",
+      "inactive": "Nonaktif",
+      "active": "Aktif"
+    },
+    "actions": {
+      "unsuspend": "Pulihkan Akun",
+      "suspend": "Tangguhkan Akun",
+      "edit": "Edit Pengguna",
+      "delete": "Hapus Pengguna"
+    },
+    "form": {
+      "basicInfo": "Informasi Akun Dasar",
+      "roleAssignment": "Penugasan Peran",
+      "username": "Username",
+      "usernamePlaceholder": "Masukkan username unik",
+      "fullName": "Nama Lengkap",
+      "fullNamePlaceholder": "Nama Lengkap",
+      "email": "Email",
+      "emailPlaceholder": "contoh@email.com",
+      "phone": "Nomor HP (Opsional)",
+      "phonePlaceholder": "08...",
+      "password": "Kata Sandi",
+      "passwordPlaceholder": "Minimal 8 karakter",
+      "passwordOptional": "Kata Sandi (Opsional)",
+      "passwordOptionalPlaceholder": "Kosongkan jika tidak ingin mengubah sandi",
+      "mainRole": "Peran Utama",
+      "mainRolePlaceholder": "Pilih Peran Pengguna",
+      "nis": "NIS",
+      "nip": "NIP",
+      "class": "Kelas",
+      "classPlaceholder": "Pilih Kelas",
+      "homeroomClass": "Kelas yang Diwalikan",
+      "headMajor": "Jurusan yang Dikepalai",
+      "majorPlaceholder": "Pilih Jurusan",
+      "majorFollowsClass": "Jurusan: {major} (mengikuti kelas)",
+      "company": "Perusahaan (DUDI)",
+      "companyPlaceholder": "Pilih Perusahaan",
+      "position": "Jabatan (Opsional)",
+      "positionPlaceholder": "Contoh: HRD, Pembimbing Industri",
+      "branches": "Cabang Penempatan",
+      "selectCompanyFirst": "Pilih perusahaan terlebih dahulu untuk menampilkan cabang.",
+      "loadingBranches": "Memuat cabang...",
+      "noBranches": "Belum ada cabang pada perusahaan ini."
+    },
+    "create": {
+      "title": "Tambah Pengguna",
+      "subtitle": "Buat akun pengguna baru dengan spesifikasi perannya.",
+      "guideTitle": "Panduan Dinamis",
+      "guideBefore": "Formulir di bawah ini akan beradaptasi secara otomatis berdasarkan ",
+      "guideBold": "Peran Utama",
+      "guideAfter": " yang dipilih. Pastikan untuk mengisi kolom spesifik yang muncul.",
+      "submit": "Simpan Pengguna"
+    },
+    "edit": {
+      "title": "Edit Pengguna",
+      "subtitle": "Perbarui data dan spesifikasi peran pengguna.",
+      "adminRoleLocked": "Pengguna ini memiliki peran bertipe admin yang tidak dapat diubah melalui formulir ini, sehingga data peran tidak dapat disimpan.",
+      "roleTypeChanged": "Mengubah tipe peran akan menghapus profil lama pengguna dan membuat profil baru sesuai tipe peran yang dipilih.",
+      "submit": "Simpan Perubahan"
+    },
+    "validation": {
+      "usernameRequired": "Username wajib diisi",
+      "usernameMax": "Username maksimal 50 karakter",
+      "fullNameRequired": "Nama lengkap wajib diisi",
+      "fullNameMax": "Nama maksimal 100 karakter",
+      "emailRequired": "Email wajib diisi",
+      "emailInvalid": "Format email tidak valid",
+      "emailMax": "Email maksimal 100 karakter",
+      "phoneMax": "Nomor HP maksimal 20 karakter",
+      "passwordRequired": "Kata sandi wajib diisi",
+      "passwordMin": "Kata sandi minimal 8 karakter",
+      "roleRequired": "Peran wajib dipilih",
+      "nisMax": "NIS maksimal 50 karakter",
+      "nipMax": "NIP maksimal 50 karakter",
+      "positionMax": "Jabatan maksimal 100 karakter",
+      "nisRequiredStudent": "NIS wajib diisi untuk siswa",
+      "classRequiredStudent": "Kelas wajib dipilih untuk siswa",
+      "nipRequiredSchool": "NIP wajib diisi untuk peran sekolah",
+      "classRequiredHomeroom": "Kelas wajib dipilih untuk wali kelas",
+      "majorRequiredHead": "Jurusan wajib dipilih untuk kepala program",
+      "companyRequired": "Perusahaan wajib dipilih untuk peran perusahaan"
+    },
+    "suspend": {
+      "title": "Tangguhkan Akun",
+      "description": "{name} tidak akan bisa masuk dan semua sesi yang sedang aktif diakhiri. Alasan akan dicatat dan ditampilkan kepada pengguna saat mencoba masuk.",
+      "reason": "Alasan Penangguhan",
+      "reasonPlaceholder": "Jelaskan alasan penangguhan akun...",
+      "submit": "Tangguhkan",
+      "reasonRequired": "Alasan wajib diisi",
+      "reasonMin": "Alasan minimal 5 karakter",
+      "reasonMax": "Alasan maksimal 500 karakter"
+    }
+  }
+}

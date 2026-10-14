@@ -2,6 +2,7 @@
 import { confirmDialog } from '@/lib/confirm';
 import { h, ref, computed, toRef, watch, watchEffect } from 'vue';
 import { useDebounce } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
@@ -30,6 +31,7 @@ import { useSupervisorsQuery } from '@/hooks/School/Supervisors/supervisor.queri
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { SchoolClass } from '@/types/School/Classes/schoolClass';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const pageIndex = ref(1);
 
@@ -75,14 +77,14 @@ const supervisors = computed(() => supervisorsData.value?.data?.data || []);
 const isModalOpen = ref(false);
 const editingId = ref<number | null>(null);
 
-const schema = toTypedSchema(
+const schema = computed(() => toTypedSchema(
   z.object({
-    major_id: z.string().min(1, 'Jurusan wajib dipilih'),
-    name: z.string().trim().min(1, 'Nama kelas wajib diisi').max(100, 'Nama kelas maksimal 100 karakter'),
-    level: z.enum(['10', '11', '12', '13'], { message: 'Tingkat wajib dipilih' }),
+    major_id: z.string().min(1, t('schoolAcademic.classesConfig.classes.validation.majorRequired')),
+    name: z.string().trim().min(1, t('schoolAcademic.classesConfig.classes.validation.nameRequired')).max(100, t('schoolAcademic.classesConfig.classes.validation.nameMax')),
+    level: z.enum(['10', '11', '12', '13'], { message: t('schoolAcademic.classesConfig.classes.validation.levelRequired') }),
     homeroom_teacher_id: z.string().optional(),
   })
-);
+));
 
 const { handleSubmit: submitForm, errors, resetForm, values, setFieldValue } = useForm({
   validationSchema: schema,
@@ -137,15 +139,15 @@ const handleSubmit = submitForm((formValues) => {
 });
 
 const handleDelete = async (id: number) => {
-  if (await confirmDialog({ title: 'Konfirmasi', message: 'Yakin ingin menghapus kelas ini?' })) {
+  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('schoolAcademic.classesConfig.classes.confirmDelete') })) {
     deleteClass(id);
   }
 };
 
-const columns: ColumnDef<SchoolClass>[] = [
+const columns = computed<ColumnDef<SchoolClass>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, 'No'),
+    header: () => h('div', { class: 'text-center' }, t('schoolAcademic.classesConfig.classes.columns.no')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * 10 + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -153,49 +155,49 @@ const columns: ColumnDef<SchoolClass>[] = [
   },
   {
     accessorKey: 'name',
-    header: 'Nama Kelas',
+    header: t('schoolAcademic.classesConfig.classes.columns.name'),
     cell: ({ row }) => h('span', { class: 'font-medium text-slate-800' }, row.original.name)
   },
   {
     accessorKey: 'level',
-    header: 'Tingkat',
-    cell: ({ row }) => h(Badge, { variant: 'outline' }, () => `Kelas ${row.original.level}`)
+    header: t('schoolAcademic.classesConfig.classes.columns.level'),
+    cell: ({ row }) => h(Badge, { variant: 'outline' }, () => t('schoolAcademic.classesConfig.classes.levelLabel', { level: row.original.level }))
   },
   {
     id: 'major',
-    header: 'Jurusan',
+    header: t('schoolAcademic.classesConfig.classes.columns.major'),
     cell: ({ row }) => h('span', { class: 'text-slate-600' },
       row.original.major?.name || '—'
     )
   },
   {
     id: 'homeroom_teacher',
-    header: 'Wali Kelas',
+    header: t('schoolAcademic.classesConfig.classes.columns.homeroomTeacher'),
     cell: ({ row }) => h('span', { class: 'text-slate-600' },
       row.original.homeroom_teacher?.full_name || '—'
     )
   },
   {
     id: 'actions',
-    header: 'Aksi',
+    header: t('schoolAcademic.classesConfig.classes.columns.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex items-center gap-2' }, [
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: 'Edit Kelas',
+          title: t('schoolAcademic.classesConfig.classes.editTitle'),
           onClick: () => openEdit(row.original)
         }, () => h(Edit, { class: 'w-4 h-4' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
-          title: 'Hapus Kelas',
+          title: t('schoolAcademic.classesConfig.classes.deleteTitle'),
           onClick: () => handleDelete(row.original.id)
         }, () => h(Trash, { class: 'w-4 h-4' }))
       ]);
     }
   }
-];
+]);
 
 const handlePageChange = (newPage: number) => {
   filters.value.page = newPage;
@@ -206,32 +208,32 @@ const handlePageChange = (newPage: number) => {
 <template>
   <div class="space-y-4">
     <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
-      <h3 class="text-base font-bold text-navy-internity">Kelas</h3>
+      <h3 class="text-base font-bold text-navy-internity">{{ t('schoolAcademic.classesConfig.classes.heading') }}</h3>
       <Button v-if="canCreate" variant="navy" @click="openCreate">
         <Plus class="w-4 h-4" />
-        Tambah Kelas
+        {{ t('schoolAcademic.classesConfig.classes.add') }}
       </Button>
     </div>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Input v-model="filters.search" placeholder="Cari kelas..." class="w-full" />
+        <Input v-model="filters.search" :placeholder="t('schoolAcademic.classesConfig.classes.searchPlaceholder')" class="w-full" />
         <Select v-model="filters.major_id">
           <SelectTrigger class="w-full">
-            <SelectValue placeholder="Jurusan" />
+            <SelectValue :placeholder="t('schoolAcademic.classesConfig.classes.filters.major')" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Semua Jurusan</SelectItem>
+            <SelectItem value="all">{{ t('schoolAcademic.classesConfig.classes.filters.allMajors') }}</SelectItem>
             <SelectItem v-for="mj in majors" :key="mj.id" :value="String(mj.id)">{{ mj.name }} ({{ mj.code }})</SelectItem>
           </SelectContent>
         </Select>
         <Select v-model="filters.level">
           <SelectTrigger class="w-full">
-            <SelectValue placeholder="Tingkat" />
+            <SelectValue :placeholder="t('schoolAcademic.classesConfig.classes.filters.level')" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Semua Tingkat</SelectItem>
-            <SelectItem v-for="lvl in LEVEL_OPTIONS" :key="lvl" :value="lvl">Kelas {{ lvl }}</SelectItem>
+            <SelectItem value="all">{{ t('schoolAcademic.classesConfig.classes.filters.allLevels') }}</SelectItem>
+            <SelectItem v-for="lvl in LEVEL_OPTIONS" :key="lvl" :value="lvl">{{ t('schoolAcademic.classesConfig.classes.levelLabel', { level: lvl }) }}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -253,19 +255,19 @@ const handlePageChange = (newPage: number) => {
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{{ editingId ? 'Edit Kelas' : 'Tambah Kelas' }}</DialogTitle>
+          <DialogTitle>{{ editingId ? t('schoolAcademic.classesConfig.classes.editTitle') : t('schoolAcademic.classesConfig.classes.add') }}</DialogTitle>
           <DialogDescription>
-            {{ editingId ? 'Perbarui data kelas.' : 'Masukkan data kelas baru.' }}
+            {{ editingId ? t('schoolAcademic.classesConfig.classes.dialog.editDesc') : t('schoolAcademic.classesConfig.classes.dialog.addDesc') }}
           </DialogDescription>
         </DialogHeader>
 
         <div v-if="isLoadingDetail" class="flex justify-center py-8"><Loader2 class="w-6 h-6 animate-spin text-teal-600" /></div>
         <form v-else @submit.prevent="handleSubmit" class="space-y-4">
           <div class="space-y-2">
-            <Label for="cl-major">Jurusan <span class="text-red-500">*</span></Label>
+            <Label for="cl-major">{{ t('schoolAcademic.classesConfig.classes.form.major') }} <span class="text-red-500">*</span></Label>
             <Select :model-value="values.major_id" @update:model-value="(val) => setFieldValue('major_id', String(val ?? ''))">
               <SelectTrigger>
-                <SelectValue placeholder="Pilih Jurusan" />
+                <SelectValue :placeholder="t('schoolAcademic.classesConfig.classes.form.majorPlaceholder')" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem
@@ -282,21 +284,18 @@ const handlePageChange = (newPage: number) => {
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="space-y-2">
-              <Label for="cl-name">Nama Kelas <span class="text-red-500">*</span></Label>
-              <Input id="cl-name" :model-value="values.name" @update:model-value="(val) => setFieldValue('name', String(val ?? ''))" placeholder="Contoh: XII RPL 1" />
+              <Label for="cl-name">{{ t('schoolAcademic.classesConfig.classes.form.name') }} <span class="text-red-500">*</span></Label>
+              <Input id="cl-name" :model-value="values.name" @update:model-value="(val) => setFieldValue('name', String(val ?? ''))" :placeholder="t('schoolAcademic.classesConfig.classes.form.namePlaceholder')" />
               <p v-if="errors.name" class="text-xs text-red-500">{{ errors.name }}</p>
             </div>
             <div class="space-y-2">
-              <Label for="cl-level">Tingkat <span class="text-red-500">*</span></Label>
+              <Label for="cl-level">{{ t('schoolAcademic.classesConfig.classes.form.level') }} <span class="text-red-500">*</span></Label>
               <Select :model-value="values.level" @update:model-value="(val) => setFieldValue('level', String(val ?? '') as '10' | '11' | '12' | '13')">
                 <SelectTrigger>
-                  <SelectValue placeholder="Pilih Tingkat" />
+                  <SelectValue :placeholder="t('schoolAcademic.classesConfig.classes.form.levelPlaceholder')" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="10">Kelas 10</SelectItem>
-                  <SelectItem value="11">Kelas 11</SelectItem>
-                  <SelectItem value="12">Kelas 12</SelectItem>
-                  <SelectItem value="13">Kelas 13</SelectItem>
+                  <SelectItem v-for="lvl in LEVEL_OPTIONS" :key="lvl" :value="lvl">{{ t('schoolAcademic.classesConfig.classes.levelLabel', { level: lvl }) }}</SelectItem>
                 </SelectContent>
               </Select>
               <p v-if="errors.level" class="text-xs text-red-500">{{ errors.level }}</p>
@@ -304,13 +303,13 @@ const handlePageChange = (newPage: number) => {
           </div>
 
           <div class="space-y-2">
-            <Label for="cl-teacher">Wali Kelas (Opsional)</Label>
+            <Label for="cl-teacher">{{ t('schoolAcademic.classesConfig.classes.form.homeroomTeacher') }}</Label>
             <Select :model-value="values.homeroom_teacher_id" @update:model-value="(val) => setFieldValue('homeroom_teacher_id', String(val ?? 'none'))">
               <SelectTrigger>
-                <SelectValue placeholder="Pilih Wali Kelas" />
+                <SelectValue :placeholder="t('schoolAcademic.classesConfig.classes.form.homeroomPlaceholder')" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">Tidak Ada</SelectItem>
+                <SelectItem value="none">{{ t('schoolAcademic.classesConfig.classes.form.none') }}</SelectItem>
                 <SelectItem
                   v-for="sv in supervisors"
                   :key="sv.id"
@@ -324,10 +323,10 @@ const handlePageChange = (newPage: number) => {
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" @click="isModalOpen = false">Batal</Button>
+            <Button type="button" variant="outline" @click="isModalOpen = false">{{ t('common.actions.cancel') }}</Button>
             <Button type="submit" variant="navy" :disabled="isCreating || isUpdating">
               <Loader2 v-if="isCreating || isUpdating" class="w-4 h-4 animate-spin" />
-              {{ editingId ? 'Simpan' : 'Tambah' }}
+              {{ editingId ? t('common.actions.save') : t('schoolAcademic.classesConfig.classes.submitAdd') }}
             </Button>
           </DialogFooter>
         </form>

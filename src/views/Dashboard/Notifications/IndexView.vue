@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { confirmDialog } from '@/lib/confirm';
 import { ref, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { formatDateTime } from '@/lib/date';
 import { useNotificationsQuery } from '@/hooks/Notifications/notification.queries';
 import { useBatchReadMutation, useBatchDeleteMutation, useDeleteNotificationMutation, useMarkAsReadMutation } from '@/hooks/Notifications/notification.mutations';
 import { Bell, Trash2, CheckCheck, Loader2 } from 'lucide-vue-next';
@@ -8,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/components/ui/PageHeader.vue';
 
+const { t } = useI18n();
 const activeTab = ref<'all' | 'unread'>('all');
 const currentPage = ref(1);
 const perPage = ref(10);
@@ -55,7 +58,7 @@ const handleMarkAsRead = (id: number) => {
 };
 
 const handleDelete = async (id: number) => {
-  if (await confirmDialog({ title: 'Konfirmasi', message: 'Apakah Anda yakin ingin menghapus notifikasi ini?' })) {
+  if (await confirmDialog({ title: t('notifications.confirmTitle'), message: t('notifications.confirmDelete') })) {
     deleteNotification(id);
   }
 };
@@ -68,7 +71,7 @@ const handleBatchRead = () => {
 
 const handleBatchDelete = async () => {
   if (selectedIds.value.length === 0) return;
-  if (await confirmDialog({ title: 'Konfirmasi', message: `Apakah Anda yakin ingin menghapus ${selectedIds.value.length} notifikasi yang dipilih?` })) {
+  if (await confirmDialog({ title: t('notifications.confirmTitle'), message: t('notifications.confirmBatchDelete', { count: selectedIds.value.length }) })) {
     batchDelete({ notification_ids: selectedIds.value });
     selectedIds.value = [];
   }
@@ -81,20 +84,16 @@ const handlePageChange = (newPage: number) => {
 
 const formatDate = (dateStr: string | null) => {
   if (!dateStr) return '-';
-  const date = new Date(dateStr);
-  if (isNaN(date.getTime())) return '-';
-  return new Intl.DateTimeFormat('id-ID', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(date);
+  if (isNaN(new Date(dateStr).getTime())) return '-';
+  return formatDateTime(dateStr);
 };
 </script>
 
 <template>
   <div class="space-y-6 animate-in fade-in duration-200">
     <PageHeader
-      title="Manajemen Notifikasi"
-      subtitle="Kelola semua notifikasi sistem Anda. Tandai sebagai telah dibaca atau hapus notifikasi yang tidak diperlukan."
+      :title="t('notifications.title')"
+      :subtitle="t('notifications.subtitle')"
       :icon="Bell"
     />
 
@@ -108,7 +107,7 @@ const formatDate = (dateStr: string | null) => {
               activeTab === 'all' ? 'bg-slate-100 text-navy-internity shadow-sm' : 'text-slate-500 hover:text-navy-internity hover:bg-slate-50'
             ]"
           >
-            Semua
+            {{ t('notifications.tabs.all') }}
           </button>
           <button
             @click="activeTab = 'unread'; currentPage = 1; selectedIds = []"
@@ -117,19 +116,19 @@ const formatDate = (dateStr: string | null) => {
               activeTab === 'unread' ? 'bg-slate-100 text-navy-internity shadow-sm' : 'text-slate-500 hover:text-navy-internity hover:bg-slate-50'
             ]"
           >
-            Belum Dibaca
+            {{ t('notifications.tabs.unread') }}
           </button>
         </div>
 
         <div class="flex items-center gap-2" v-if="selectedIds.length > 0">
-          <span class="text-sm font-semibold text-slate-500">{{ selectedIds.length }} dipilih</span>
+          <span class="text-sm font-semibold text-slate-500">{{ t('notifications.selected', { count: selectedIds.length }) }}</span>
           <Button variant="outline" size="sm" @click="handleBatchRead" :disabled="isBatchReading" class="gap-1.5 border-teal-internity text-teal-internity hover:bg-teal-50">
             <CheckCheck :size="14" />
-            Tandai Dibaca
+            {{ t('notifications.markRead') }}
           </Button>
           <Button variant="destructive" size="sm" @click="handleBatchDelete" :disabled="isBatchDeleting" class="gap-1.5">
             <Trash2 :size="14" />
-            Hapus
+            {{ t('notifications.delete') }}
           </Button>
         </div>
       </div>
@@ -137,13 +136,13 @@ const formatDate = (dateStr: string | null) => {
       <div class="p-0">
         <div v-if="isLoading" class="flex flex-col items-center justify-center py-12 text-slate-500">
           <Loader2 :size="32" class="animate-spin mb-4 text-teal-internity" />
-          <p class="text-sm font-medium">Memuat notifikasi...</p>
+          <p class="text-sm font-medium">{{ t('notifications.loading') }}</p>
         </div>
         
         <div v-else-if="notifications.length === 0" class="flex flex-col items-center justify-center py-16 text-slate-400">
           <Bell :size="48" class="mb-4 text-slate-200" />
-          <h3 class="text-lg font-bold text-slate-500 mb-1">Tidak Ada Notifikasi</h3>
-          <p class="text-sm text-center">Belum ada notifikasi di kategori ini.</p>
+          <h3 class="text-lg font-bold text-slate-500 mb-1">{{ t('notifications.emptyTitle') }}</h3>
+          <p class="text-sm text-center">{{ t('notifications.emptyDescription') }}</p>
         </div>
 
         <div v-else class="divide-y divide-slate-100 relative">
@@ -159,7 +158,7 @@ const formatDate = (dateStr: string | null) => {
               id="select-all"
               class="mr-4 w-4 h-4 rounded border-slate-300 text-teal-internity focus:ring-teal-internity cursor-pointer"
             />
-            <label for="select-all" class="text-sm font-semibold text-slate-600 cursor-pointer">Pilih Semua di Halaman Ini</label>
+            <label for="select-all" class="text-sm font-semibold text-slate-600 cursor-pointer">{{ t('notifications.selectAll') }}</label>
           </div>
 
           <div 
@@ -200,7 +199,7 @@ const formatDate = (dateStr: string | null) => {
                   @click="handleMarkAsRead(Number(notif.id))"
                   class="h-7 text-xs font-semibold text-teal-internity hover:bg-teal-50 px-2"
                 >
-                  Tandai Dibaca
+                  {{ t('notifications.markRead') }}
                 </Button>
                 <Button 
                   variant="ghost" 
@@ -208,7 +207,7 @@ const formatDate = (dateStr: string | null) => {
                   @click="handleDelete(Number(notif.id))"
                   class="h-7 text-xs font-semibold text-red-500 hover:bg-red-50 hover:text-red-600 px-2"
                 >
-                  Hapus
+                  {{ t('notifications.delete') }}
                 </Button>
               </div>
             </div>
@@ -217,9 +216,11 @@ const formatDate = (dateStr: string | null) => {
       </div>
       
       <div v-if="meta && meta.last_page > 1" class="p-4 border-t border-slate-200 flex items-center justify-between bg-slate-50">
-        <span class="text-sm font-medium text-slate-500">
-          Menampilkan <span class="text-navy-internity font-bold">{{ meta.from }}</span> - <span class="text-navy-internity font-bold">{{ meta.to }}</span> dari <span class="text-navy-internity font-bold">{{ meta.total }}</span>
-        </span>
+        <i18n-t keypath="notifications.showing" tag="span" class="text-sm font-medium text-slate-500">
+          <template #from><span class="text-navy-internity font-bold">{{ meta.from }}</span></template>
+          <template #to><span class="text-navy-internity font-bold">{{ meta.to }}</span></template>
+          <template #total><span class="text-navy-internity font-bold">{{ meta.total }}</span></template>
+        </i18n-t>
         <div class="flex gap-1">
           <Button 
             variant="outline" 
@@ -227,7 +228,7 @@ const formatDate = (dateStr: string | null) => {
             :disabled="currentPage === 1 || isFetching"
             @click="handlePageChange(currentPage - 1)"
           >
-            Sebelumnya
+            {{ t('notifications.previous') }}
           </Button>
           <Button 
             variant="outline" 
@@ -235,7 +236,7 @@ const formatDate = (dateStr: string | null) => {
             :disabled="currentPage === meta.last_page || isFetching"
             @click="handlePageChange(currentPage + 1)"
           >
-            Selanjutnya
+            {{ t('notifications.next') }}
           </Button>
         </div>
       </div>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import QuestionAnswerForm, { type AnswerPayload } from '@/components/ui/question/QuestionAnswerForm.vue';
 import { useStudentFeedbackDetailQuery } from '@/hooks/Student/Feedbacks/feedback.queries';
@@ -8,6 +9,7 @@ import { useSubmitStudentFeedbackMutation } from '@/hooks/Student/Feedbacks/feed
 import { useOwnPlacementOptionsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
 import { CheckCircle2, ClipboardCheck, Loader2 } from 'lucide-vue-next';
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const feedbackId = computed(() => Number(route.params.id));
@@ -47,8 +49,8 @@ const handleSubmit = (answers: AnswerPayload[]) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      :title="feedback?.title || 'Isi Survei'"
-      subtitle="Jawaban Anda membantu sekolah meningkatkan kualitas pelaksanaan PKL."
+      :title="feedback?.title || t('studentServices.feedbacks.fill.fallbackTitle')"
+      :subtitle="t('studentServices.feedbacks.fill.subtitle')"
       backUrl="/dashboard/student/feedbacks"
       :icon="ClipboardCheck"
     />
@@ -60,14 +62,14 @@ const handleSubmit = (answers: AnswerPayload[]) => {
     <template v-else>
       <div v-if="feedback.is_submitted" class="flex items-center gap-3 rounded-md border border-teal-internity bg-white p-4 text-sm text-navy-internity">
         <CheckCircle2 class="w-5 h-5 text-teal-internity" />
-        <span>Anda sudah mengisi survei ini. Jawaban ditampilkan hanya-baca.</span>
+        <span>{{ t('studentServices.feedbacks.fill.alreadySubmitted') }}</span>
       </div>
 
       <QuestionAnswerForm
         :questions="feedback.questions"
         :submitted-answers="submittedAnswers"
         :is-pending="isPending"
-        submit-label="Kirim Survei"
+        :submit-label="t('studentServices.feedbacks.fill.submit')"
         @submit="handleSubmit"
         @cancel="goBack"
       />

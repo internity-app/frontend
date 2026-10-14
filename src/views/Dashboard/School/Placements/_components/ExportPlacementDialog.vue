@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -28,6 +29,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
 }>();
+
+const { t } = useI18n();
 
 const mode = ref<ExportMode>('report');
 const groupBy = ref<PlacementGroupType>('student');
@@ -86,102 +89,102 @@ const handleSubmit = () => {
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
           <FileDown class="w-5 h-5 text-teal-600" />
-          Ekspor Penempatan
+          {{ t('schoolPlacement.placements.export.title') }}
         </DialogTitle>
         <DialogDescription>
-          Berkas diproses di latar belakang dan dapat diunduh setelah selesai.
+          {{ t('schoolPlacement.placements.export.description') }}
         </DialogDescription>
       </DialogHeader>
 
       <div class="space-y-4 py-4">
         <div class="space-y-2">
-          <Label>Jenis Ekspor</Label>
+          <Label>{{ t('schoolPlacement.placements.export.mode') }}</Label>
           <Select :model-value="mode" @update:model-value="(v) => { mode = String(v) as ExportMode; }">
             <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="report">Laporan Penempatan</SelectItem>
-              <SelectItem value="zip">Dokumentasi Kelas (ZIP)</SelectItem>
+              <SelectItem value="report">{{ t('schoolPlacement.placements.export.modeReport') }}</SelectItem>
+              <SelectItem value="zip">{{ t('schoolPlacement.placements.export.modeZip') }}</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         <template v-if="mode === 'report'">
           <div class="space-y-2">
-            <Label>Kelompokkan Berdasarkan</Label>
+            <Label>{{ t('schoolPlacement.placements.export.groupBy') }}</Label>
             <Select :model-value="groupBy" @update:model-value="(v) => { groupBy = String(v) as PlacementGroupType; }">
               <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem v-for="opt in PLACEMENT_GROUP_OPTIONS" :key="opt.value" :value="opt.value">
-                  {{ opt.label }}
+                  {{ t(`schoolPlacement.placements.group.${opt.value}`) }}
                 </SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div class="space-y-2">
-            <Label>Format</Label>
+            <Label>{{ t('schoolPlacement.placements.export.format') }}</Label>
             <Select :model-value="format" @update:model-value="(v) => { format = String(v) as PlacementExportFormat; }">
               <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem v-for="opt in PLACEMENT_EXPORT_FORMAT_OPTIONS" :key="opt.value" :value="opt.value">
-                  {{ opt.label }}
+                  {{ t(`schoolPlacement.placements.exportFormat.${opt.value}`) }}
                 </SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div class="space-y-2">
-            <Label>Jurusan (Opsional)</Label>
+            <Label>{{ t('schoolPlacement.placements.export.majorOptional') }}</Label>
             <Select :model-value="toModel(majorId)" @update:model-value="(v) => { majorId = fromModel(v); }">
-              <SelectTrigger class="w-full"><SelectValue placeholder="Semua Jurusan" /></SelectTrigger>
+              <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.export.allMajors')" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Semua Jurusan</SelectItem>
+                <SelectItem value="all">{{ t('schoolPlacement.placements.export.allMajors') }}</SelectItem>
                 <SelectItem v-for="m in majors" :key="m.id" :value="String(m.id)">{{ m.name }}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div class="space-y-2">
-            <Label>Kelas (Opsional)</Label>
+            <Label>{{ t('schoolPlacement.placements.export.classOptional') }}</Label>
             <Select :model-value="toModel(classId)" @update:model-value="(v) => { classId = fromModel(v); }">
-              <SelectTrigger class="w-full"><SelectValue placeholder="Semua Kelas" /></SelectTrigger>
+              <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.export.allClasses')" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Semua Kelas</SelectItem>
+                <SelectItem value="all">{{ t('schoolPlacement.placements.export.allClasses') }}</SelectItem>
                 <SelectItem v-for="c in classes" :key="c.id" :value="String(c.id)">{{ c.name }}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <p class="text-xs text-slate-500">
-            Filter perusahaan, tahun ajaran, dan kata kunci pencarian pada tabel ikut diterapkan. Filter periode dan status tidak didukung oleh ekspor ini.
+            {{ t('schoolPlacement.placements.export.reportHint') }}
           </p>
         </template>
 
         <template v-else>
           <div class="space-y-2">
-            <Label>Kelas</Label>
+            <Label>{{ t('schoolPlacement.placements.export.class') }}</Label>
             <Select :model-value="toModel(classId)" @update:model-value="(v) => { classId = fromModel(v); }">
-              <SelectTrigger class="w-full"><SelectValue placeholder="Pilih Kelas" /></SelectTrigger>
+              <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.export.classPlaceholder')" /></SelectTrigger>
               <SelectContent>
                 <SelectItem v-for="c in classes" :key="c.id" :value="String(c.id)">{{ c.name }}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <p class="text-xs text-slate-500">
-            Seluruh berkas dokumentasi siswa pada kelas terpilih akan dikemas dalam satu berkas ZIP.
+            {{ t('schoolPlacement.placements.export.zipHint') }}
           </p>
         </template>
       </div>
 
       <div class="flex justify-end gap-2 mt-4">
         <DialogClose as-child>
-          <Button variant="outline" :disabled="isPending">Batal</Button>
+          <Button variant="outline" :disabled="isPending">{{ t('schoolPlacement.placements.export.cancel') }}</Button>
         </DialogClose>
         <Button variant="navy" :disabled="isPending || !canSubmit" @click="handleSubmit">
           <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
           <FileArchive v-else-if="mode === 'zip'" class="w-4 h-4 " />
           <FileDown v-else class="w-4 h-4 " />
-          Proses Ekspor
+          {{ t('schoolPlacement.placements.export.submit') }}
         </Button>
       </div>
     </DialogContent>

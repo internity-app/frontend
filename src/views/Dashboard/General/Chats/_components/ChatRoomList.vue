@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
 import { BellOff, Check, CheckCheck, Loader2, MessageSquarePlus, Pin, Search, SlidersHorizontal } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/auth';
 import { flattenChatRooms } from '@/lib/chatCache';
@@ -23,6 +24,8 @@ const emit = defineEmits<{
 }>();
 
 const LOAD_MORE_THRESHOLD_PX = 160;
+
+const { t } = useI18n();
 
 const authStore = useAuthStore();
 const currentUserId = computed(() => authStore.user?.id ?? null);
@@ -68,10 +71,12 @@ const handleScroll = (event: Event) => {
 
 const previewText = (room: ChatRoom): string => {
   const last = room.last_message;
-  if (!last) return room.type === 'group' ? 'Grup dibuat' : 'Belum ada pesan';
+  if (!last) return room.type === 'group' ? t('chats.list.groupCreated') : t('chat.noMessages');
   const text = getMessagePreview(last);
   if (room.type === 'group' && last.sender_name && last.message_type !== 'system') {
-    return last.sender_id === currentUserId.value ? `Anda: ${text}` : `${last.sender_name}: ${text}`;
+    return last.sender_id === currentUserId.value
+      ? t('chats.list.you', { text })
+      : t('chats.list.senderPreview', { name: last.sender_name, text });
   }
   return text;
 };
@@ -86,9 +91,9 @@ const showOwnTicks = (room: ChatRoom): boolean =>
       <div class="flex items-center gap-2">
         <div class="relative flex-1">
           <Search class="absolute left-3 top-1/2 w-4 h-4 -translate-y-1/2 text-slate-400" />
-          <Input v-model="searchInput" placeholder="Cari percakapan..." class="pl-9" />
+          <Input v-model="searchInput" :placeholder="t('chats.list.searchPlaceholder')" class="pl-9" />
         </div>
-        <Button type="button" variant="navy" size="icon" title="Percakapan baru" @click="emit('new-chat')">
+        <Button type="button" variant="navy" size="icon" :title="t('chats.list.newChat')" @click="emit('new-chat')">
           <MessageSquarePlus class="w-4 h-4" />
         </Button>
       </div>
@@ -104,7 +109,7 @@ const showOwnTicks = (room: ChatRoom): boolean =>
           ]"
           @click="selectTab(option.value)"
         >
-          {{ option.label }}
+          {{ t(`chats.list.tabs.${option.value}`) }}
         </button>
         <button
           v-for="filter in customFilters"
@@ -118,7 +123,7 @@ const showOwnTicks = (room: ChatRoom): boolean =>
         >
           {{ filter.name }}
         </button>
-        <button type="button" title="Kelola filter" class="rounded-full p-1.5 text-slate-500 hover:bg-slate-100" @click="emit('manage-filters')">
+        <button type="button" :title="t('chats.list.manageFilters')" class="rounded-full p-1.5 text-slate-500 hover:bg-slate-100" @click="emit('manage-filters')">
           <SlidersHorizontal class="w-4 h-4" />
         </button>
       </div>
@@ -130,7 +135,7 @@ const showOwnTicks = (room: ChatRoom): boolean =>
       </div>
 
       <p v-else-if="rooms.length === 0" class="px-6 py-10 text-center text-sm text-slate-500">
-        Belum ada percakapan. Mulai percakapan baru dengan tombol di atas.
+        {{ t('chats.list.empty') }}
       </p>
 
       <button

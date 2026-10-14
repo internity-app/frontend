@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
+import { useI18n } from 'vue-i18n';
 import { FileText, Loader2, Mic, Paperclip, Send, Square, X } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -24,9 +25,11 @@ const emit = defineEmits<{
   (e: 'cancel-edit'): void;
 }>();
 
-const formSchema = toTypedSchema(z.object({
-  message: z.string().max(CHAT_MAX_MESSAGE_LENGTH, `Pesan maksimal ${CHAT_MAX_MESSAGE_LENGTH} karakter`),
-}));
+const { t } = useI18n();
+
+const formSchema = computed(() => toTypedSchema(z.object({
+  message: z.string().max(CHAT_MAX_MESSAGE_LENGTH, t('chats.composer.maxLength', { max: CHAT_MAX_MESSAGE_LENGTH })),
+})));
 
 const form = useForm({
   validationSchema: formSchema,
@@ -116,7 +119,7 @@ const startRecording = async () => {
   try {
     recordingStream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch {
-    toast.error('Izin mikrofon diperlukan untuk merekam pesan suara.');
+    toast.error(t('chats.composer.micPermission'));
     return;
   }
 
@@ -172,7 +175,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="border-t border-slate-200 bg-white p-3">
     <div v-if="isEditing" class="mb-2 flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-      <span>Mengubah pesan</span>
+      <span>{{ t('chats.composer.editing') }}</span>
       <button type="button" class="text-slate-400 hover:text-slate-600" @click="emit('cancel-edit')">
         <X class="w-4 h-4" />
       </button>
@@ -191,11 +194,11 @@ onBeforeUnmount(() => {
 
     <div v-if="isRecording" class="flex items-center gap-3">
       <span class="h-3 w-3 animate-pulse rounded-full bg-red-500"></span>
-      <span class="text-sm font-medium text-slate-700">Merekam {{ formatDuration(recordingSeconds) }}</span>
+      <span class="text-sm font-medium text-slate-700">{{ t('chats.composer.recording', { duration: formatDuration(recordingSeconds) }) }}</span>
       <div class="ml-auto flex items-center gap-2">
-        <Button type="button" variant="outline" size="sm" @click="cancelRecording">Batal</Button>
+        <Button type="button" variant="outline" size="sm" @click="cancelRecording">{{ t('chats.composer.cancel') }}</Button>
         <Button type="button" variant="navy" size="sm" @click="stopRecording">
-          <Square class="w-4 h-4" /> Kirim
+          <Square class="w-4 h-4" /> {{ t('chats.composer.send') }}
         </Button>
       </div>
     </div>
@@ -207,7 +210,7 @@ onBeforeUnmount(() => {
           type="button"
           variant="outline"
           size="icon"
-          title="Lampirkan berkas"
+          :title="t('chats.composer.attach')"
           :disabled="disabled || attachments.length >= CHAT_MAX_ATTACHMENTS"
           @click="fileInput?.click()"
         >
@@ -223,7 +226,7 @@ onBeforeUnmount(() => {
               rows="1"
               class="max-h-32 min-h-10 resize-none"
               :disabled="disabled"
-              placeholder="Tulis pesan..."
+              :placeholder="t('chats.composer.placeholder')"
               @update:model-value="form.setFieldValue('message', String($event))"
               @keydown="handleKeydown"
             />
@@ -232,10 +235,10 @@ onBeforeUnmount(() => {
         </FormItem>
       </FormField>
 
-      <Button v-if="!isEditing && !hasContent && canRecord" type="button" variant="outline" size="icon" title="Rekam pesan suara" :disabled="disabled" @click="startRecording">
+      <Button v-if="!isEditing && !hasContent && canRecord" type="button" variant="outline" size="icon" :title="t('chats.composer.record')" :disabled="disabled" @click="startRecording">
         <Mic class="w-4 h-4" />
       </Button>
-      <Button v-else type="submit" variant="navy" size="icon" :title="isEditing ? 'Simpan perubahan' : 'Kirim'" :disabled="disabled || isSaving || !hasContent">
+      <Button v-else type="submit" variant="navy" size="icon" :title="isEditing ? t('chats.composer.saveChanges') : t('chats.composer.send')" :disabled="disabled || isSaving || !hasContent">
         <Loader2 v-if="isSaving" class="w-4 h-4 animate-spin" />
         <Send v-else class="w-4 h-4" />
       </Button>

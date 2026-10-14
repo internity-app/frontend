@@ -42,7 +42,7 @@
     "fullName": "Nama Lengkap",
     "fullNamePlaceholder": "Nama lengkap wali",
     "email": "Email",
-    "emailPlaceholder": "email@contoh.com",
+    "emailPlaceholder": "email{'@'}contoh.com",
     "phone": "Nomor Telepon (Opsional)",
     "phonePlaceholder": "0812xxxxxxxx",
     "relationship": "Hubungan (Opsional)",

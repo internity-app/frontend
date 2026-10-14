@@ -176,7 +176,7 @@
       "fullName": "Full Name",
       "fullNamePlaceholder": "Full Name",
       "email": "Email",
-      "emailPlaceholder": "example@email.com",
+      "emailPlaceholder": "example{'@'}email.com",
       "phone": "Phone Number (Optional)",
       "phonePlaceholder": "08...",
       "password": "Password",

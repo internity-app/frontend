@@ -22,7 +22,7 @@
       "subtitle": "Breakdown of scores per company assessment component.",
       "nis": "ID Number: {value}",
       "template": "Template: {value}",
-      "submittedUpdated": "Submitted: {submitted} | Updated: {updated}",
+      "submittedUpdated": "Submitted: {submitted} {'|'} Updated: {updated}",
       "totalScore": "Final Score",
       "editAssessment": "Edit Assessment",
       "weight": "Weight: {weight}%",
@@ -48,11 +48,11 @@
     "update": {
       "title": "Edit Student Assessment",
       "subtitle": "Update the internship student's scores on the same assessment template.",
-      "studentInfo": "ID Number: {nis} | Template: {template}",
+      "studentInfo": "ID Number: {nis} {'|'} Template: {template}",
       "submit": "Save Changes"
     },
     "scoreFields": {
-      "weightRange": "Weight: {weight}% | Range: 0-100",
+      "weightRange": "Weight: {weight}% {'|'} Range: 0-100",
       "scoreLabel": "Score (0-100)",
       "totalPreview": "Final Score Preview (weighted)",
       "notesLabel": "Overall Notes (Optional)",

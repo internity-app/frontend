@@ -176,7 +176,7 @@
       "fullName": "Nama Lengkap",
       "fullNamePlaceholder": "Nama Lengkap",
       "email": "Email",
-      "emailPlaceholder": "contoh@email.com",
+      "emailPlaceholder": "contoh{'@'}email.com",
       "phone": "Nomor HP (Opsional)",
       "phonePlaceholder": "08...",
       "password": "Kata Sandi",

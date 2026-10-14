@@ -273,7 +273,7 @@
       "namePlaceholder": "Misal: PT Teknologi Maju",
       "globalHint": "Data umum perusahaan dipakai bersama sekolah lain dan hanya dapat diubah oleh administrator platform.",
       "email": "Email (Opsional)",
-      "emailPlaceholder": "email@perusahaan.com",
+      "emailPlaceholder": "email{'@'}perusahaan.com",
       "website": "Website (Opsional)",
       "websitePlaceholder": "www.perusahaan.com",
       "partnershipStatus": "Status Kemitraan (Opsional)",

@@ -22,7 +22,7 @@
       "subtitle": "Rincian nilai per komponen penilaian perusahaan.",
       "nis": "NIS: {value}",
       "template": "Template: {value}",
-      "submittedUpdated": "Dikirim: {submitted} | Diperbarui: {updated}",
+      "submittedUpdated": "Dikirim: {submitted} {'|'} Diperbarui: {updated}",
       "totalScore": "Nilai Akhir",
       "editAssessment": "Edit Penilaian",
       "weight": "Bobot: {weight}%",
@@ -48,11 +48,11 @@
     "update": {
       "title": "Edit Penilaian Siswa",
       "subtitle": "Perbarui nilai siswa PKL pada template penilaian yang sama.",
-      "studentInfo": "NIS: {nis} | Template: {template}",
+      "studentInfo": "NIS: {nis} {'|'} Template: {template}",
       "submit": "Simpan Perubahan"
     },
     "scoreFields": {
-      "weightRange": "Bobot: {weight}% | Rentang: 0-100",
+      "weightRange": "Bobot: {weight}% {'|'} Rentang: 0-100",
       "scoreLabel": "Skor (0-100)",
       "totalPreview": "Pratinjau Nilai Akhir (terbobot)",
       "notesLabel": "Catatan Keseluruhan (Opsional)",

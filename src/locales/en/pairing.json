@@ -42,7 +42,7 @@
     "fullName": "Full Name",
     "fullNamePlaceholder": "Guardian's full name",
     "email": "Email",
-    "emailPlaceholder": "email@example.com",
+    "emailPlaceholder": "email{'@'}example.com",
     "phone": "Phone Number (Optional)",
     "phonePlaceholder": "0812xxxxxxxx",
     "relationship": "Relationship (Optional)",

@@ -22,7 +22,7 @@ import {
   getDailyReportStatusVariant,
   formatReportTime,
 } from '@/views/Dashboard/School/Reports/DailyReports/_components/dailyReportHelpers';
-import { BookOpen, Plus, Eye, Edit, Trash2, ShieldCheck, Paperclip } from 'lucide-vue-next';
+import { BookOpen, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { DAILY_REPORT_STATUS_OPTIONS } from '@/types/Student/DailyReports/dailyReport';
 import type { DailyReport, DailyReportFilters, DailyReportStatus } from '@/types/Student/DailyReports/dailyReport';
@@ -177,11 +177,11 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
         () => h(Eye, { class: 'w-4 h-4' })),
       canVerify.value && row.original.report_status !== 'Draft' && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentJournal.dailyReports.index.actions.verify'), onClick: () => openVerify(row.original)
-      }, () => h(ShieldCheck, { class: 'w-4 h-4 text-teal-600' })),
+      }, () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
       canUpdate.value && canModify(row.original) && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentJournal.dailyReports.index.actions.edit'),
         onClick: () => router.push({ name: 'student.daily-reports.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
+      }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
       canDelete.value && canModify(row.original) && h(Button, {
         variant: 'destructive', size: 'icon', title: t('studentJournal.dailyReports.index.actions.delete'), disabled: isDeleting.value,
         onClick: () => handleDelete(row.original)

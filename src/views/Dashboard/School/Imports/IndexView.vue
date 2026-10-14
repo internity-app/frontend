@@ -11,7 +11,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from '@/components/ui/select';
 import { useImportBatchesQuery } from '@/hooks/School/Imports/importBatch.queries';
-import { UploadCloud, AlertCircle, CheckCircle2 } from 'lucide-vue-next';
+import { UploadCloud, Eye, CheckCircle2 } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { ImportBatch, ImportBatchFilters } from '@/types/School/Imports/importBatch';
 import ErrorLogModal from './_components/ErrorLogModal.vue';
@@ -111,7 +111,7 @@ const columns = computed<ColumnDef<ImportBatch>[]>(() => [
             size: 'icon',
             title: t('schoolAcademic.imports.index.viewLog'),
             onClick: () => openErrorLog(row.original.id)
-          }, () => h(AlertCircle, { class: 'w-4 h-4' }))
+          }, () => h(Eye, { class: 'w-4 h-4' }))
         ]);
       }
       if (row.original.status === 'completed') {

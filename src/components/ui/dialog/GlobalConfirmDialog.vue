@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { X } from 'lucide-vue-next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import type { ConfirmOptions } from '@/lib/confirm';
@@ -48,7 +49,10 @@ onBeforeUnmount(() => {
         </DialogDescription>
       </DialogHeader>
       <DialogFooter class="sm:justify-end gap-2 mt-4">
-        <Button variant="outline" @click="handleCancel">{{ options?.cancelText || t('ui.confirm.cancel') }}</Button>
+        <Button variant="outline" @click="handleCancel">
+          <X class="w-4 h-4" />
+          {{ options?.cancelText || t('ui.confirm.cancel') }}
+        </Button>
         <Button :variant="options?.variant || 'destructive'" @click="handleConfirm">
           {{ options?.confirmText || t('ui.confirm.confirm') }}
         </Button>

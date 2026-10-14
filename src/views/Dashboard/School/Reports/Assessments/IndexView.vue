@@ -21,7 +21,7 @@ import {
 import { useExportStudentSummaryMutation } from '@/hooks/School/Reports/Assessments/assessmentReport.mutations';
 import AssessmentDetailDialog from './_components/AssessmentDetailDialog.vue';
 import ExportAssessmentDialog from './_components/ExportAssessmentDialog.vue';
-import { ClipboardCheck, Download, Eye, FileText } from 'lucide-vue-next';
+import { ClipboardCheck, Download, Eye } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/auth';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { PLACEMENT_STATUS_OPTIONS } from '@/types/School/Placements/placement';
@@ -305,7 +305,7 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
         title: t('schoolReports.reports.assessments.downloadSummary'),
         disabled: isExportingSummary.value,
         onClick: () => exportStudentSummary(row.original.student?.id as number),
-      }, () => h(FileText, { class: 'w-4 h-4' })),
+      }, () => h(Download, { class: 'w-4 h-4 text-slate-600' })),
     ]),
   },
 ]);

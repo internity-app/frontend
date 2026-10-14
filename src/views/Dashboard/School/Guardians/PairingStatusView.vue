@@ -16,7 +16,7 @@ import ShareLinkDialog from './_components/ShareLinkDialog.vue';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useClassPairingStatusesQuery } from '@/hooks/School/Guardians/guardian.queries';
 import { useRevokeStudentGuardianMutation } from '@/hooks/School/Guardians/guardian.mutations';
-import { Link2, ArrowLeft, Share2, Unlink } from 'lucide-vue-next';
+import { Link2, ArrowLeft, Send, Ban } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { ClassPairingStatus, PairingGuardian } from '@/types/School/Guardians/guardian';
 
@@ -111,7 +111,7 @@ const columns = computed<ColumnDef<ClassPairingStatus>[]>(() => [
             title: t('schoolPeople.guardians.pairing.revokeTitle'),
             disabled: isRevoking.value,
             onClick: () => handleRevoke(row.original, guardian)
-          }, () => h(Unlink, { class: 'w-4 h-4' }))
+          }, () => h(Ban, { class: 'w-4 h-4' }))
         ])
       ));
     }
@@ -125,7 +125,7 @@ const columns = computed<ColumnDef<ClassPairingStatus>[]>(() => [
         size: 'icon',
         title: t('schoolPeople.guardians.pairing.shareTitle'),
         onClick: () => openShare(row.original)
-      }, () => h(Share2, { class: 'w-4 h-4 text-teal-600' }))
+      }, () => h(Send, { class: 'w-4 h-4 text-blue-600' }))
     ])
   }
 ]);

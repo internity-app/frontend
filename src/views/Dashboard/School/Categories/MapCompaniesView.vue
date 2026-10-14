@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
-import { Building2, Tag, Save, RefreshCw, Info, Search, Loader2 } from 'lucide-vue-next';
+import { Building2, Tag, Save, X, RefreshCw, Info, Search, Loader2 } from 'lucide-vue-next';
 
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -251,6 +251,7 @@ const onSubmit = handleSubmit(async (formValues) => {
             @click="router.push({ name: 'school.categories' })"
             :disabled="mapCompanyMutation.isPending.value"
           >
+            <X class="w-4 h-4" />
             {{ t('common.actions.cancel') }}
           </Button>
           <Button
@@ -258,9 +259,9 @@ const onSubmit = handleSubmit(async (formValues) => {
             variant="navy"
             :is-loading="mapCompanyMutation.isPending.value"
             :disabled="!values.company_id || !values.category_ids?.length || mapCompanyMutation.isPending.value"
-            class="gap-1.5"
           >
-            <Save :size="14" />
+            <Loader2 v-if="mapCompanyMutation.isPending.value" class="w-4 h-4 animate-spin" />
+            <Save v-else class="w-4 h-4" />
             {{ t('schoolAcademic.categories.mapCompanies.submit') }}
           </Button>
         </div>

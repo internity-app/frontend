@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { useStudentsQuery } from '@/hooks/School/Students/student.queries';
 import { useAttachGuardianStudentsMutation } from '@/hooks/School/Guardians/guardian.mutations';
-import { Loader2, Link2 } from 'lucide-vue-next';
+import { Loader2, Link2, X } from 'lucide-vue-next';
 import { MAX_GUARDIANS_PER_STUDENT } from '@/types/School/Guardians/guardian';
 import type { StudentFilters } from '@/types/School/Students/student';
 
@@ -118,7 +118,10 @@ const handleSubmit = () => {
       </div>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('schoolPeople.shared.cancel') }}</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">
+          <X class="w-4 h-4" />
+          {{ t('schoolPeople.shared.cancel') }}
+        </Button>
         <Button type="button" variant="navy" :disabled="selectedIds.length === 0 || isPending" @click="handleSubmit">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Link2 v-else class="w-4 h-4" />

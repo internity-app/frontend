@@ -8,7 +8,7 @@ import { useChangePasswordMutation } from '@/hooks/Authentication/settings.mutat
 import { PasswordInput } from '@/components/ui/password-input';
 import { Button } from '@/components/ui/button';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Save } from 'lucide-vue-next';
+import { Loader2, Save } from 'lucide-vue-next';
 import type { ChangePasswordPayload } from '@/types/Authentication/Auth';
 
 const { t } = useI18n();
@@ -74,8 +74,9 @@ const onSubmit = form.handleSubmit((values) => {
     </div>
 
     <div class="flex justify-end pt-3 border-t border-slate-200">
-      <Button type="submit" variant="default" :disabled="isPending" class="flex items-center gap-1.5 cursor-pointer bg-teal-600 hover:bg-teal-700">
-        <Save :size="14" />
+      <Button type="submit" variant="navy" :disabled="isPending">
+        <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
+        <Save v-else class="w-4 h-4" />
         {{ t('settings.password.submit') }}
       </Button>
     </div>

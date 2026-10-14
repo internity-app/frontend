@@ -206,7 +206,7 @@ const columns = computed<ColumnDef<Company>[]>(() => [
           size: 'icon',
           title: t('schoolPlacement.companies.index.actionEdit'),
           onClick: () => openEdit(row.original)
-        }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
+        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',

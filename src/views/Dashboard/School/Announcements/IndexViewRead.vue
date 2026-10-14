@@ -8,7 +8,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from '@/comp
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { useSchoolAnnouncementsQuery, useSchoolAnnouncementDetailQuery } from '@/hooks/School/Announcements/announcement.queries';
-import { Megaphone, Calendar, User, Download, Loader2, ChevronLeft, ChevronRight } from 'lucide-vue-next';
+import { Megaphone, Calendar, User, Download, Loader2, ChevronLeft, ChevronRight, X } from 'lucide-vue-next';
 
 const { t } = useI18n();
 const pageIndex = ref(1);
@@ -160,7 +160,10 @@ const handlePageChange = (newPage: number) => {
             </div>
             <div v-else></div>
             
-            <Button variant="outline" @click="isDialogOpen = false">{{ t('ui.dialog.close') }}</Button>
+            <Button variant="outline" @click="isDialogOpen = false">
+              <X class="w-4 h-4" />
+              {{ t('ui.dialog.close') }}
+            </Button>
           </DialogFooter>
         </div>
       </DialogContent>

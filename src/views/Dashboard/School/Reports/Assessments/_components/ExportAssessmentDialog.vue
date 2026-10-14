@@ -11,7 +11,7 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/comp
 import { useExportAssessmentReportMutation } from '@/hooks/School/Reports/Assessments/assessmentReport.mutations';
 import { ASSESSMENT_EXPORT_FORMAT_OPTIONS } from '@/types/School/Reports/Assessments/assessmentReport';
 import type { AssessmentExportParams, AssessmentExportFormat } from '@/types/School/Reports/Assessments/assessmentReport';
-import { Download, Loader2 } from 'lucide-vue-next';
+import { Download, Loader2, X } from 'lucide-vue-next';
 
 const props = defineProps<{
   open: boolean;
@@ -88,7 +88,10 @@ const onSubmit = handleSubmit((values) => {
 
         <div class="flex justify-end gap-2 pt-2">
           <DialogClose as-child>
-            <Button type="button" variant="outline" :disabled="isPending">{{ t('schoolReports.shared.cancel') }}</Button>
+            <Button type="button" variant="outline" :disabled="isPending">
+              <X class="w-4 h-4" />
+              {{ t('schoolReports.shared.cancel') }}
+            </Button>
           </DialogClose>
           <Button type="submit" variant="navy" :disabled="isPending">
             <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />

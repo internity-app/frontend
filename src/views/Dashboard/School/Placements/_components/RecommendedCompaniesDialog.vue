@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useRecommendedCompaniesQuery } from '@/hooks/School/Placements/placement.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
-import { Loader2, Sparkles, Building2 } from 'lucide-vue-next';
+import { Loader2, Sparkles, Building2, X } from 'lucide-vue-next';
 import { PARTNERSHIP_STATUS_BADGE } from '@/types/School/Companies/company';
 import type { PartnershipStatus } from '@/types/School/Companies/company';
 import type { RecommendedCompany } from '@/types/School/Placements/placement';
@@ -115,7 +115,10 @@ const handleSelect = (company: RecommendedCompany) => {
 
       <div class="flex justify-end">
         <DialogClose as-child>
-          <Button type="button" variant="outline">{{ t('schoolPlacement.placements.recommended.close') }}</Button>
+          <Button type="button" variant="outline">
+            <X class="w-4 h-4" />
+            {{ t('schoolPlacement.placements.recommended.close') }}
+          </Button>
         </DialogClose>
       </div>
     </DialogContent>

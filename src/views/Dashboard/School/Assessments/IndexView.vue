@@ -137,7 +137,7 @@ const columns = computed<ColumnDef<Assessment>[]>(() => [
           size: 'icon',
           title: t('schoolReports.assessments.editScore'),
           onClick: () => handleEdit(row.original.id)
-        }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' }))
+        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' }))
       ]);
     }
   }

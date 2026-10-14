@@ -19,7 +19,7 @@ import {
   useActivatePlatformAnnouncementMutation,
   useDeactivatePlatformAnnouncementMutation 
 } from '@/hooks/Platform/Announcements/platformAnnouncement.mutations';
-import { Megaphone, Plus, Trash2, Edit, CheckCircle, XCircle } from 'lucide-vue-next';
+import { Megaphone, Plus, Trash2, Edit, CheckCircle, Ban } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { PlatformAnnouncement } from '@/types/Platform/Announcements/platformAnnouncement';
 
@@ -140,13 +140,13 @@ const columns = computed<ColumnDef<PlatformAnnouncement>[]>(() => [
           size: 'icon',
           title: row.original.is_active ? t('platform.announcements.index.deactivate') : t('platform.announcements.index.activate'),
           onClick: () => handleToggleActive(row.original)
-        }, () => row.original.is_active ? h(XCircle, { class: 'w-4 h-4' }) : h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
+        }, () => row.original.is_active ? h(Ban, { class: 'w-4 h-4' }) : h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
           title: t('platform.shared.edit'),
           onClick: () => router.push({ name: 'platform.announcements.edit', params: { id: row.original.id } })
-        }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
+        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',

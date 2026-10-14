@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useVerifyStudentLeaveMutation } from '@/hooks/Student/Leaves/leave.mutations';
-import { Loader2, CheckCheck } from 'lucide-vue-next';
+import { Loader2, CheckCheck, X } from 'lucide-vue-next';
 import type { Leave, LeaveApprovalStatus, LeaveType } from '@/types/Student/Leaves/leave';
 import { formatLeavePeriod } from './leaveHelpers';
 
@@ -101,7 +101,10 @@ const handleSubmit = form.handleSubmit((values) => {
       </form>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('common.actions.cancel') }}</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">
+          <X class="w-4 h-4" />
+          {{ t('common.actions.cancel') }}
+        </Button>
         <Button type="submit" form="verify-leave-form" variant="navy" :disabled="!form.values.status || isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <CheckCheck v-else class="w-4 h-4" />

@@ -21,7 +21,7 @@ import {
   usePublishLegalDocumentMutation, 
   useDeleteLegalDocumentMutation 
 } from '@/hooks/Platform/LegalDocuments/legalDocument.mutations';
-import { FileText, Plus, UploadCloud, Eye, Edit, Trash2, Info } from 'lucide-vue-next';
+import { FileText, Plus, UploadCloud, Send, Eye, Edit, Trash2, Info, X } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { LegalDocument } from '@/types/Platform/LegalDocuments/legalDocument';
 
@@ -138,25 +138,25 @@ const columns = computed<ColumnDef<LegalDocument>[]>(() => [
           size: 'icon',
           title: t('platform.legalDocuments.index.view'),
           onClick: () => handleView(row.original)
-        }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
+        }, () => h(Eye, { class: 'w-4 h-4' })),
         canUpdate.value ? h(Button, {
           variant: 'outline',
           size: 'icon',
           title: t('platform.legalDocuments.index.edit'),
           onClick: () => router.push({ name: 'platform.legal-documents.edit', params: { id: row.original.id } })
-        }, () => h(Edit, { class: 'w-4 h-4 text-slate-600' })) : null,
+        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })) : null,
         canPublish.value && !row.original.is_published ? h(Button, {
           variant: 'outline',
           size: 'icon',
           title: t('platform.legalDocuments.index.publish'),
           onClick: () => handlePublish(row.original.id)
-        }, () => h(UploadCloud, { class: 'w-4 h-4 text-teal-600' })) : null,
+        }, () => h(Send, { class: 'w-4 h-4 text-blue-600' })) : null,
         canDelete.value ? h(Button, {
-          variant: 'outline',
+          variant: 'destructive',
           size: 'icon',
           title: t('platform.legalDocuments.index.delete'),
           onClick: () => handleDelete(row.original.id)
-        }, () => h(Trash2, { class: 'w-4 h-4 text-red-600' })) : null,
+        }, () => h(Trash2, { class: 'w-4 h-4' })) : null,
       ]);
     }
   }
@@ -289,6 +289,7 @@ const handlePerPageChange = (newPerPage: number) => {
           </Button>
           <div v-else />
           <Button variant="outline" @click="isDetailOpen = false">
+            <X class="w-4 h-4" />
             {{ t('common.actions.close') }}
           </Button>
         </DialogFooter>

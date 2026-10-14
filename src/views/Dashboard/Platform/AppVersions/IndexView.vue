@@ -12,7 +12,7 @@ import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAppVersionsQuery } from '@/hooks/Platform/AppVersions/appVersion.queries';
 import CheckVersionDialog from './_components/CheckVersionDialog.vue';
-import { Rocket, Plus, Edit, FlaskConical, ExternalLink, Apple, Bot, Globe } from 'lucide-vue-next';
+import { Rocket, Plus, Edit, FlaskConical, Download, Apple, Bot, Globe } from 'lucide-vue-next';
 import type { Component } from 'vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { APP_VERSION_PLATFORM_OPTIONS, APP_VERSION_PLATFORM_LABELS } from '@/types/Platform/AppVersions/appVersion';
@@ -121,13 +121,13 @@ const columns = computed<ColumnDef<AppVersion>[]>(() => [
         size: 'icon',
         title: t('platform.appVersions.index.openDownloadUrl'),
         onClick: () => window.open(row.original.download_url, '_blank', 'noopener')
-      }, () => h(ExternalLink, { class: 'w-4 h-4' })),
+      }, () => h(Download, { class: 'w-4 h-4 text-slate-600' })),
       canUpdate.value && h(Button, {
         variant: 'outline',
         size: 'icon',
         title: t('common.actions.edit'),
         onClick: () => router.push({ name: 'platform.app-versions.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' }))
+      }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' }))
     ])
   }
 ]);

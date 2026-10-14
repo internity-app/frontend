@@ -15,7 +15,7 @@ import { useAttendancesQuery, useAttendanceFilterOptionsQuery } from '@/hooks/St
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
 import ManualAttendanceDialog from './_components/ManualAttendanceDialog.vue';
 import { LOCATION_BADGE, formatAttendanceDate, formatAttendanceTime } from './_components/attendanceHelpers';
-import { CalendarCheck, Camera, CircleAlert, CircleCheck, Eye, Plus, ShieldCheck, TriangleAlert } from 'lucide-vue-next';
+import { CalendarCheck, Camera, CircleAlert, CircleCheck, Eye, Plus, CheckCircle, TriangleAlert } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import {
   ATTENDANCE_STATUS_VARIANTS,
@@ -197,7 +197,7 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
         () => h(Eye, { class: 'w-4 h-4' })),
       canValidate.value && row.original.verification_status !== 'Approved' && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.validate'), onClick: () => openVerify(row.original)
-      }, () => h(ShieldCheck, { class: 'w-4 h-4 text-teal-600' })),
+      }, () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
     ]),
   },
 ]);

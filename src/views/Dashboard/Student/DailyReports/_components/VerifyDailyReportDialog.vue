@@ -13,7 +13,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
 import { useVerifyStudentDailyReportMutation } from '@/hooks/Student/DailyReports/dailyReport.mutations';
-import { Loader2, CheckCheck, TriangleAlert } from 'lucide-vue-next';
+import { Loader2, CheckCheck, TriangleAlert, X } from 'lucide-vue-next';
 import { VERIFY_DAILY_REPORT_STATUS_OPTIONS } from '@/types/Student/DailyReports/dailyReport';
 import type { DailyReport, DailyReportStatus } from '@/types/Student/DailyReports/dailyReport';
 
@@ -122,7 +122,10 @@ const onSubmit = handleSubmit((formValues) => {
       </form>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('common.actions.cancel') }}</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">
+          <X class="w-4 h-4" />
+          {{ t('common.actions.cancel') }}
+        </Button>
         <Button type="submit" form="verify-daily-report-form" variant="navy" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <CheckCheck v-else class="w-4 h-4" />

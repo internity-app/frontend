@@ -16,7 +16,7 @@ import { useCertificatesQuery } from '@/hooks/School/Certificates/certificate.qu
 import { useSignCertificateMutation, useDeleteCertificateMutation } from '@/hooks/School/Certificates/certificate.mutations';
 import GenerateCertificateDialog from './_components/GenerateCertificateDialog.vue';
 import { useRouter } from 'vue-router';
-import { Award, Plus, Trash2, PenLine, ExternalLink, Eye } from 'lucide-vue-next';
+import { Award, Plus, Trash2, PenLine, Download, Eye } from 'lucide-vue-next';
 import { confirmDialog } from '@/lib/confirm';
 import { resolveStorageUrl } from '@/lib/chat';
 import { useAuthStore } from '@/stores/auth';
@@ -202,7 +202,7 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
           size: 'icon',
           title: t('schoolPlacement.certificates.index.actionFile'),
           onClick: () => handleOpenFile(certificate)
-        }, () => h(ExternalLink, { class: 'w-4 h-4' })),
+        }, () => h(Download, { class: 'w-4 h-4 text-slate-600' })),
         canSign.value && certificate.status === 'Draft' && h(Button, {
           variant: 'outline',
           size: 'icon',

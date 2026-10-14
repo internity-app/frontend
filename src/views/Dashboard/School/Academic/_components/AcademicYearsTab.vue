@@ -16,7 +16,7 @@ import { Label } from '@/components/ui/label';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
-import { Plus, Trash2, Edit, Loader2 } from 'lucide-vue-next';
+import { Plus, Trash2, Edit, Loader2, Save, X } from 'lucide-vue-next';
 import { useAcademicYearsQuery, useAcademicYearDetailQuery } from '@/hooks/School/Academic/academic.queries';
 import {
   useCreateAcademicYearMutation,
@@ -147,7 +147,7 @@ const columns = computed<ColumnDef<AcademicYear>[]>(() => [
           size: 'icon',
           title: t('schoolAcademic.academic.years.editTitle'),
           onClick: () => openEdit(row.original)
-        }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
+        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
@@ -223,9 +223,13 @@ const handlePageChange = (newPage: number) => {
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" @click="isModalOpen = false">{{ t('common.actions.cancel') }}</Button>
+            <Button type="button" variant="outline" @click="isModalOpen = false">
+              <X class="w-4 h-4" />
+              {{ t('common.actions.cancel') }}
+            </Button>
             <Button type="submit" variant="navy" :disabled="isCreating || isUpdating">
               <Loader2 v-if="isCreating || isUpdating" class="w-4 h-4 animate-spin" />
+              <Save v-else class="w-4 h-4" />
               {{ editingId ? t('common.actions.save') : t('schoolAcademic.academic.years.submitAdd') }}
             </Button>
           </DialogFooter>

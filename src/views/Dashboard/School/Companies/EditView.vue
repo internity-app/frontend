@@ -21,7 +21,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCompanyDetailQuery } from '@/hooks/School/Companies/company.queries';
 import { useUpdateCompanyMutation } from '@/hooks/School/Companies/company.mutations';
-import { Building2, Save, Loader2 } from 'lucide-vue-next';
+import { Building2, Save, Loader2, X } from 'lucide-vue-next';
 import type { UpdateCompanyPayload } from '@/types/School/Companies/company';
 
 const router = useRouter();
@@ -227,12 +227,14 @@ const onSubmit = handleSubmit((values) => {
         </FormField>
       </div>
 
-      <div class="flex justify-end pt-4 border-t">
-        <Button type="button" variant="outline" class="" @click="router.push('/dashboard/school/companies')">
+      <div class="flex justify-end gap-3 pt-4 border-t">
+        <Button type="button" variant="outline" @click="router.push('/dashboard/school/companies')">
+          <X class="w-4 h-4" />
           {{ t('schoolPlacement.companies.form.cancel') }}
         </Button>
         <Button type="submit" variant="navy" :disabled="isPending">
-          <Save class="w-4 h-4 " />
+          <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
+          <Save v-else class="w-4 h-4" />
           {{ t('schoolPlacement.companies.form.save') }}
         </Button>
       </div>

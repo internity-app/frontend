@@ -188,7 +188,10 @@ const handleCreateGroup = form.handleSubmit((values) => {
       </div>
 
       <DialogFooter v-if="tab === 'group'">
-        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('chats.newChat.cancel') }}</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">
+          <X class="w-4 h-4" />
+          {{ t('chats.newChat.cancel') }}
+        </Button>
         <Button type="submit" form="new-group-form" variant="navy" :disabled="isCreatingGroup">
           <Loader2 v-if="isCreatingGroup" class="w-4 h-4 animate-spin" />
           <Users v-else class="w-4 h-4" />

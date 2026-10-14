@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { ImagePlus, Save } from 'lucide-vue-next';
+import { ImagePlus, Loader2, Save } from 'lucide-vue-next';
 import type { AppLocale } from '@/types/Authentication/Auth';
 
 const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -137,8 +137,9 @@ const onSubmit = form.handleSubmit((values) => {
     </div>
 
     <div class="flex justify-end pt-3 border-t border-slate-200">
-      <Button type="submit" variant="default" :disabled="isPending" class="flex items-center gap-1.5 cursor-pointer bg-teal-600 hover:bg-teal-700">
-        <Save :size="14" />
+      <Button type="submit" variant="navy" :disabled="isPending">
+        <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
+        <Save v-else class="w-4 h-4" />
         {{ t('settings.profile.save') }}
       </Button>
     </div>

@@ -11,7 +11,7 @@ import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCheckAppVersionQuery } from '@/hooks/Platform/AppVersions/appVersion.queries';
-import { Loader2, Search, ExternalLink } from 'lucide-vue-next';
+import { Loader2, Search, ExternalLink, X } from 'lucide-vue-next';
 import { APP_VERSION_PLATFORM_OPTIONS, APP_VERSION_PLATFORM_LABELS } from '@/types/Platform/AppVersions/appVersion';
 import type { AppVersionCheckParams, AppVersionPlatform } from '@/types/Platform/AppVersions/appVersion';
 
@@ -142,7 +142,10 @@ const verdict = computed<Verdict | null>(() => {
       </div>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('ui.dialog.close') }}</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">
+          <X class="w-4 h-4" />
+          {{ t('ui.dialog.close') }}
+        </Button>
         <Button type="submit" form="check-version-form" variant="navy" :disabled="!form.meta.value.valid || isFetching">
           <Loader2 v-if="isFetching" class="w-4 h-4 animate-spin" />
           <Search v-else class="w-4 h-4" />

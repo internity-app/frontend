@@ -18,7 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
-import { Plus, Trash2, Edit, Loader2, GitFork, Building2 } from 'lucide-vue-next';
+import { Plus, Trash2, Edit, Loader2, Save, X, GitFork, Building2 } from 'lucide-vue-next';
 import { useSchoolCategoriesQuery, useCategoryDetailQuery } from '@/hooks/School/Categories/category.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useSchoolCompaniesQuery } from '@/hooks/School/Companies/company.queries';
@@ -171,7 +171,7 @@ const columns = computed<ColumnDef<Category>[]>(() => [
           size: 'icon',
           title: t('schoolAcademic.categories.index.editTitle'),
           onClick: () => openEdit(row.original)
-        }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
+        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
@@ -264,9 +264,13 @@ const columns = computed<ColumnDef<Category>[]>(() => [
           </div>
 
           <DialogFooter class="pt-4">
-            <Button type="button" variant="outline" @click="isModalOpen = false">{{ t('common.actions.cancel') }}</Button>
+            <Button type="button" variant="outline" @click="isModalOpen = false">
+              <X class="w-4 h-4" />
+              {{ t('common.actions.cancel') }}
+            </Button>
             <Button type="submit" variant="navy" :disabled="createMutation.isPending.value || updateMutation.isPending.value">
               <Loader2 v-if="createMutation.isPending.value || updateMutation.isPending.value" class="w-4 h-4 animate-spin" />
+              <Save v-else class="w-4 h-4" />
               {{ t('common.actions.save') }}
             </Button>
           </DialogFooter>

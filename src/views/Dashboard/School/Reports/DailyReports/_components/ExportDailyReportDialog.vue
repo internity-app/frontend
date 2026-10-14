@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useExportDailyReportsMutation } from '@/hooks/School/Reports/DailyReports/dailyReport.mutations';
 import { DAILY_REPORT_EXPORT_FORMAT_OPTIONS } from '@/types/School/Reports/DailyReports/dailyReport';
 import type { DailyReportFilters, DailyReportExportFormat } from '@/types/School/Reports/DailyReports/dailyReport';
-import { Download, Loader2 } from 'lucide-vue-next';
+import { Download, Loader2, X } from 'lucide-vue-next';
 
 const props = defineProps<{
   open: boolean;
@@ -86,7 +86,10 @@ const onSubmit = form.handleSubmit((values) => {
 
       <DialogFooter class="gap-2">
         <DialogClose as-child>
-          <Button variant="outline" type="button" :disabled="isPending">{{ t('schoolReports.shared.cancel') }}</Button>
+          <Button variant="outline" type="button" :disabled="isPending">
+            <X class="w-4 h-4" />
+            {{ t('schoolReports.shared.cancel') }}
+          </Button>
         </DialogClose>
         <Button variant="navy" type="submit" form="export-daily-report-form" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />

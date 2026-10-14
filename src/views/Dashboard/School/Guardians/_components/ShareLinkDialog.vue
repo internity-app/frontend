@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useGeneratePairingShareUrlMutation } from '@/hooks/School/Guardians/guardian.mutations';
 import { toast } from '@/lib/toast';
-import { Loader2, Link2, Copy, MessageCircle } from 'lucide-vue-next';
+import { Loader2, Link2, Copy, MessageCircle, X } from 'lucide-vue-next';
 import type { PairingShareUrlResult } from '@/types/School/Guardians/guardian';
 
 const { t } = useI18n();
@@ -114,7 +114,10 @@ const openWhatsapp = () => {
       </div>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('schoolPeople.shared.close') }}</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">
+          <X class="w-4 h-4" />
+          {{ t('schoolPeople.shared.close') }}
+        </Button>
         <Button type="button" variant="navy" :disabled="isPending" @click="handleGenerate">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Link2 v-else class="w-4 h-4" />

@@ -16,7 +16,7 @@ import { usePlacementsQuery, usePlacementFilterOptionsQuery } from '@/hooks/Scho
 import { useDeletePlacementMutation, useExportPlacementDocumentationsMutation } from '@/hooks/School/Placements/placement.mutations';
 import ImportPlacementModal from './_components/ImportPlacementModal.vue';
 import ExportPlacementDialog from './_components/ExportPlacementDialog.vue';
-import { MapPin, Plus, Edit, Trash2, Download, GraduationCap, FileDown, FileArchive } from 'lucide-vue-next';
+import { MapPin, Plus, Edit, Trash2, Download, GraduationCap, FileDown } from 'lucide-vue-next';
 import { confirmDialog } from '@/lib/confirm';
 import { useAuthStore } from '@/stores/auth';
 import type { ColumnDef } from '@tanstack/vue-table';
@@ -231,13 +231,13 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
           title: t('schoolPlacement.placements.index.downloadDocs'),
           disabled: isExportingDocs.value,
           onClick: () => exportDocumentations({ internship_placement_id: row.original.id })
-        }, () => h(FileArchive, { class: 'w-4 h-4' })),
+        }, () => h(Download, { class: 'w-4 h-4 text-slate-600' })),
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
           title: t('schoolPlacement.placements.index.edit'),
           onClick: () => handleEdit(row.original.id)
-        }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
+        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',

@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
 import { useSignWeeklyApprovalMutation } from '@/hooks/Student/WeeklyApprovals/weeklyApproval.mutations';
-import { Loader2, PenLine, TriangleAlert } from 'lucide-vue-next';
+import { Loader2, PenLine, TriangleAlert, X } from 'lucide-vue-next';
 import { WEEKLY_SIGNATURE_MAX_SIZE, WEEKLY_SIGNATURE_TYPES } from '@/types/Student/WeeklyApprovals/weeklyApproval';
 import type { WeeklyApproval } from '@/types/Student/WeeklyApprovals/weeklyApproval';
 import { getWeekRangeLabel } from './weeklyApprovalHelpers';
@@ -109,7 +109,10 @@ const onSubmit = handleSubmit((formValues) => {
       </form>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('common.actions.cancel') }}</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">
+          <X class="w-4 h-4" />
+          {{ t('common.actions.cancel') }}
+        </Button>
         <Button type="submit" form="sign-weekly-approval-form" variant="navy" :disabled="isPending || !hasSignature">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <PenLine v-else class="w-4 h-4" />

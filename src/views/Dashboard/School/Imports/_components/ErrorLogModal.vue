@@ -2,7 +2,7 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { AlertCircle } from 'lucide-vue-next';
+import { AlertCircle, X } from 'lucide-vue-next';
 import { useImportBatchDetailQuery } from '@/hooks/School/Imports/importBatch.queries';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -74,7 +74,10 @@ const errorLogs = computed(() => {
 
       <div class="flex justify-end gap-2 mt-4">
         <DialogClose as-child>
-          <Button variant="outline">{{ t('ui.dialog.close') }}</Button>
+          <Button variant="outline">
+            <X class="w-4 h-4" />
+            {{ t('ui.dialog.close') }}
+          </Button>
         </DialogClose>
       </div>
     </DialogContent>

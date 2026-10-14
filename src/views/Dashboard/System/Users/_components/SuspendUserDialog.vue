@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useSuspendUserMutation } from '@/hooks/System/Users/user.mutations';
-import { Loader2, Ban } from 'lucide-vue-next';
+import { Loader2, Ban, X } from 'lucide-vue-next';
 import type { User } from '@/types/System/Users/user';
 
 const props = defineProps<{
@@ -73,7 +73,10 @@ const onSubmit = form.handleSubmit((values) => {
       </form>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('common.actions.cancel') }}</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">
+          <X class="w-4 h-4" />
+          {{ t('common.actions.cancel') }}
+        </Button>
         <Button type="submit" form="suspend-user-form" variant="destructive" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Ban v-else class="w-4 h-4" />

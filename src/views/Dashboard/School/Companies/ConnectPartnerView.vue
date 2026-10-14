@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
-import { Link, Search, Building2, Save, Info } from 'lucide-vue-next';
+import { Link, Search, Building2, Loader2, Save, X, Info } from 'lucide-vue-next';
 
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -257,9 +257,13 @@ const onSubmit = handleSubmit(async (formValues) => {
           </div>
 
           <div class="flex justify-end gap-2 pt-6 border-t mt-auto">
-            <Button type="button" variant="outline" @click="selectedCompany = null">{{ t('schoolPlacement.companies.connect.cancel') }}</Button>
+            <Button type="button" variant="outline" @click="selectedCompany = null">
+              <X class="w-4 h-4" />
+              {{ t('schoolPlacement.companies.connect.cancel') }}
+            </Button>
             <Button type="submit" variant="navy" :is-loading="connectMutation.isPending.value" :disabled="connectMutation.isPending.value">
-              <Save class="w-4 h-4" />
+              <Loader2 v-if="connectMutation.isPending.value" class="w-4 h-4 animate-spin" />
+              <Save v-else class="w-4 h-4" />
               {{ t('schoolPlacement.companies.connect.save') }}
             </Button>
           </div>

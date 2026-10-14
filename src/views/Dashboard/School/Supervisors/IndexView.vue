@@ -127,7 +127,7 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
           size: 'icon',
           title: t('schoolPeople.shared.edit'),
           onClick: () => handleEdit(row.original.id)
-        }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
+        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',

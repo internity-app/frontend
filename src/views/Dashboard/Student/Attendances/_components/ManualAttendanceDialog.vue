@@ -14,7 +14,7 @@ import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessa
 import { useAllocationsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useManualAttendanceMutation } from '@/hooks/Student/Attendances/attendance.mutations';
-import { Loader2, Save } from 'lucide-vue-next';
+import { Loader2, Save, X } from 'lucide-vue-next';
 import type { AllocationFilters } from '@/types/Company/Allocations/allocation';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 
@@ -137,7 +137,10 @@ const onSubmit = handleSubmit((formValues) => {
       </form>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('common.actions.cancel') }}</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">
+          <X class="w-4 h-4" />
+          {{ t('common.actions.cancel') }}
+        </Button>
         <Button type="submit" form="manual-attendance-form" variant="navy" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Save v-else class="w-4 h-4" />

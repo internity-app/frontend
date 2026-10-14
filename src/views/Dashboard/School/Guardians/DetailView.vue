@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import AttachStudentsDialog from './_components/AttachStudentsDialog.vue';
 import { useGuardianDetailQuery, useGuardianStudentsQuery } from '@/hooks/School/Guardians/guardian.queries';
 import { useDetachGuardianStudentMutation } from '@/hooks/School/Guardians/guardian.mutations';
-import { UserCheck, Edit, Link2, Unlink, Loader2 } from 'lucide-vue-next';
+import { UserCheck, Edit, Link2, Ban, Loader2 } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { GuardianStudent } from '@/types/School/Guardians/guardian';
 
@@ -75,7 +75,7 @@ const columns = computed<ColumnDef<GuardianStudent>[]>(() => [
         title: t('schoolPeople.guardians.detail.detachTitle'),
         disabled: isDetaching.value,
         onClick: () => handleDetach(row.original)
-      }, () => h(Unlink, { class: 'w-4 h-4' }))
+      }, () => h(Ban, { class: 'w-4 h-4' }))
     ])
   }
 ]);

@@ -140,7 +140,7 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
           size: 'icon',
           title: t('schoolFeedback.common.edit'),
           onClick: () => router.push({ name: 'school.feedbacks.edit', params: { id: row.original.id } }),
-        }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
+        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
         canManage.value && h(Button, {
           variant: 'destructive',
           size: 'icon',

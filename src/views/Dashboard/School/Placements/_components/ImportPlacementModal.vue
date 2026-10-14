@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import ImportFileField from '@/components/ui/ImportFileField.vue';
 import ImportProgressPanel from '@/views/Dashboard/School/Imports/_components/ImportProgressPanel.vue';
 import { useImportPlacementMutation, useDownloadPlacementImportTemplateMutation } from '@/hooks/School/Placements/placement.mutations';
-import { Upload, Download, Loader2, FileSpreadsheet } from 'lucide-vue-next';
+import { Upload, Download, Loader2, FileSpreadsheet, X } from 'lucide-vue-next';
 
 const props = defineProps<{
   open: boolean;
@@ -97,7 +97,10 @@ const handleUpload = () => {
       </div>
 
       <DialogFooter v-if="!batchId">
-        <Button type="button" variant="outline" :disabled="isPending" @click="emit('update:open', false)">{{ t('schoolPlacement.placements.import.cancel') }}</Button>
+        <Button type="button" variant="outline" :disabled="isPending" @click="emit('update:open', false)">
+          <X class="w-4 h-4" />
+          {{ t('schoolPlacement.placements.import.cancel') }}
+        </Button>
         <Button type="button" variant="navy" :disabled="!selectedFile || isPending" @click="handleUpload">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Upload v-else class="w-4 h-4" />

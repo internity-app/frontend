@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useExportPlacementsMutation, useExportPlacementDocumentationsMutation } from '@/hooks/School/Placements/placement.mutations';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
-import { FileDown, FileArchive, Loader2 } from 'lucide-vue-next';
+import { FileDown, FileArchive, Loader2, X } from 'lucide-vue-next';
 import {
   PLACEMENT_GROUP_OPTIONS,
   PLACEMENT_EXPORT_FORMAT_OPTIONS,
@@ -178,7 +178,10 @@ const handleSubmit = () => {
 
       <div class="flex justify-end gap-2 mt-4">
         <DialogClose as-child>
-          <Button variant="outline" :disabled="isPending">{{ t('schoolPlacement.placements.export.cancel') }}</Button>
+          <Button variant="outline" :disabled="isPending">
+            <X class="w-4 h-4" />
+            {{ t('schoolPlacement.placements.export.cancel') }}
+          </Button>
         </DialogClose>
         <Button variant="navy" :disabled="isPending || !canSubmit" @click="handleSubmit">
           <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />

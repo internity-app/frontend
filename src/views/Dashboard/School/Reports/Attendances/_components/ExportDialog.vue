@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useExportAttendanceReportMutation } from '@/hooks/School/Reports/Attendances/attendanceReport.mutations';
-import { Loader2, Download } from 'lucide-vue-next';
+import { Loader2, Download, X } from 'lucide-vue-next';
 import { ATTENDANCE_REPORT_EXPORT_FORMAT_OPTIONS } from '@/types/School/Reports/Attendances/attendanceReport';
 import type {
   AttendanceReportExportFormat,
@@ -86,7 +86,10 @@ const onSubmit = handleSubmit((values) => {
       </form>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('schoolReports.shared.cancel') }}</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">
+          <X class="w-4 h-4" />
+          {{ t('schoolReports.shared.cancel') }}
+        </Button>
         <Button type="submit" form="export-attendance-report-form" variant="navy" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Download v-else class="w-4 h-4" />

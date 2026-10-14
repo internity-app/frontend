@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/form';
 import { useAppFeedbacksQuery, useAppFeedbackDetailQuery } from '@/hooks/Platform/AppFeedbacks/appFeedback.queries';
 import { useUpdateAppFeedbackStatusMutation } from '@/hooks/Platform/AppFeedbacks/appFeedback.mutations';
-import { MessageSquare, Eye, MessageSquarePlus, Save, Loader2 } from 'lucide-vue-next';
+import { MessageSquare, Eye, Send, Save, Loader2 } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { AppFeedback, AppFeedbackStatus } from '@/types/Platform/AppFeedbacks/appFeedback';
 import { useForm } from 'vee-validate';
@@ -183,7 +183,7 @@ const columns = computed<ColumnDef<AppFeedback>[]>(() => [
           size: 'icon',
           title: t('platform.appFeedbacks.index.respond'),
           onClick: () => openResponseModal(row.original)
-        }, () => h(MessageSquarePlus, { class: 'w-4 h-4 text-teal-600' }))
+        }, () => h(Send, { class: 'w-4 h-4 text-blue-600' }))
       ]);
     }
   }
@@ -306,8 +306,9 @@ const handlePerPageChange = (newPerPage: number) => {
           </FormField>
 
           <div class="flex justify-end pt-4">
-            <Button type="submit" :disabled="isPending">
-              <Save class="w-4 h-4" />
+            <Button type="submit" variant="navy" :disabled="isPending">
+              <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
+              <Save v-else class="w-4 h-4" />
               {{ t('platform.appFeedbacks.index.dialog.submit') }}
             </Button>
           </div>

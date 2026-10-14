@@ -15,7 +15,7 @@ import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessa
 import { useAuthStore } from '@/stores/auth';
 import { useAllocationsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { useUploadCompanyCertificateMutation } from '@/hooks/Company/Certificates/certificate.mutations';
-import { Loader2, Upload } from 'lucide-vue-next';
+import { Loader2, Upload, X } from 'lucide-vue-next';
 import { COMPANY_CERTIFICATE_MAX_SIZE } from '@/types/Company/Certificates/certificate';
 import type { AllocationFilters } from '@/types/Company/Allocations/allocation';
 
@@ -130,7 +130,10 @@ const onSubmit = handleSubmit((values) => {
       </form>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('common.actions.cancel') }}</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">
+          <X class="w-4 h-4" />
+          {{ t('common.actions.cancel') }}
+        </Button>
         <Button type="submit" form="upload-company-certificate-form" variant="navy" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Upload v-else class="w-4 h-4" />

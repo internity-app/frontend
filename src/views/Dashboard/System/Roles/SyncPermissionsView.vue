@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
-import { Key, Loader2, Save, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-vue-next';
+import { Key, Loader2, Save, X, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-vue-next';
 import { usePermissionsCatalogQuery, useRolePermissionsQuery } from '@/hooks/System/Roles/role.queries';
 import { useSyncRolePermissionsMutation } from '@/hooks/System/Roles/role.mutations';
 
@@ -87,7 +87,10 @@ const handleSync = () => {
           <p class="text-2xl font-black text-teal-internity">{{ selectedPermissions.length }}</p>
         </div>
         <div class="flex gap-3">
-          <Button variant="outline" @click="router.push('/dashboard/system/roles')">{{ t('common.actions.cancel') }}</Button>
+          <Button variant="outline" @click="router.push('/dashboard/system/roles')">
+            <X class="w-4 h-4" />
+            {{ t('common.actions.cancel') }}
+          </Button>
           <Button variant="navy" @click="handleSync" :disabled="isSyncing">
             <Loader2 v-if="isSyncing" class="w-4 h-4 animate-spin" />
             <Save v-else class="w-4 h-4" />

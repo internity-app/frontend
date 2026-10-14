@@ -196,7 +196,7 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
         size: 'icon',
         title: row.original.company_supervisor ? t('companyOps.allocations.index.change') : t('companyOps.allocations.index.allocate'),
         onClick: () => router.push({ name: 'company.allocations.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' }))
+      }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' }))
     ])
   }
 ]);

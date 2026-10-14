@@ -16,7 +16,7 @@ import { usePlacementsQuery, usePlacementFilterOptionsQuery } from '@/hooks/Scho
 import { useFinalizePlacementMutation, useBatchFinalizePlacementMutation } from '@/hooks/School/Placements/placement.mutations';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
-import { GraduationCap, CheckCheck } from 'lucide-vue-next';
+import { GraduationCap, CheckCheck, CheckCircle } from 'lucide-vue-next';
 import { confirmDialog } from '@/lib/confirm';
 import { useAuthStore } from '@/stores/auth';
 import type { ColumnDef } from '@tanstack/vue-table';
@@ -340,7 +340,7 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
           title: t('schoolPlacement.placements.finalize.finalizeThis'),
           disabled: isProcessing.value,
           onClick: () => handleFinalizeOne(row.original)
-        }, () => h(CheckCheck, { class: 'w-4 h-4 text-teal-600' }))
+        }, () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' }))
       ]);
     }
   }

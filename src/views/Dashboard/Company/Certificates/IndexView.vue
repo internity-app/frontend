@@ -15,7 +15,7 @@ import { useDeleteCompanyCertificateMutation } from '@/hooks/Company/Certificate
 import UploadCertificateDialog from './_components/UploadCertificateDialog.vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { Award, Upload, Trash2, ExternalLink, Eye } from 'lucide-vue-next';
+import { Award, Upload, Trash2, Download, Eye } from 'lucide-vue-next';
 import { confirmDialog } from '@/lib/confirm';
 import { resolveStorageUrl } from '@/lib/chat';
 import { useAuthStore } from '@/stores/auth';
@@ -155,7 +155,7 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
         size: 'icon',
         title: t('companyAdmin.certificates.index.actions.viewDownload'),
         onClick: () => handleOpenFile(row.original)
-      }, () => h(ExternalLink, { class: 'w-4 h-4' })),
+      }, () => h(Download, { class: 'w-4 h-4 text-slate-600' })),
       canDelete.value && h(Button, {
         variant: 'destructive',
         size: 'icon',

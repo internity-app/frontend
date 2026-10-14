@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
 import { useVerifyAttendanceMutation } from '@/hooks/Student/Attendances/attendance.mutations';
-import { CheckCheck, Loader2, TriangleAlert } from 'lucide-vue-next';
+import { CheckCheck, Loader2, TriangleAlert, X } from 'lucide-vue-next';
 import type { Attendance, AttendanceVerificationStatus } from '@/types/Student/Attendances/attendance';
 import { formatAttendanceDate } from './attendanceHelpers';
 
@@ -179,7 +179,10 @@ const onSubmit = handleSubmit((formValues) => {
       </form>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('common.actions.cancel') }}</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">
+          <X class="w-4 h-4" />
+          {{ t('common.actions.cancel') }}
+        </Button>
         <Button type="submit" form="verify-attendance-form" variant="navy" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <CheckCheck v-else class="w-4 h-4" />

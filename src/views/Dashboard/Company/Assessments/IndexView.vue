@@ -137,7 +137,7 @@ const columns = computed<ColumnDef<CompanyAssessment>[]>(() => [
           size: 'icon',
           title: t('companyAssessment.assessments.index.editAssessment'),
           onClick: () => router.push({ name: 'company.assessments.edit', params: { id: row.original.id } })
-        }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' }))
+        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' }))
       ]);
     }
   }

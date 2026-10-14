@@ -132,7 +132,7 @@ const columns = computed<ColumnDef<AssessmentTemplate>[]>(() => [
           size: 'icon',
           title: t('schoolFeedback.common.edit'),
           onClick: () => handleEdit(row.original.id)
-        }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
+        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',

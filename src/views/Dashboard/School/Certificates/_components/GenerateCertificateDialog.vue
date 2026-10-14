@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useGenerateCertificateMutation } from '@/hooks/School/Certificates/certificate.mutations';
-import { Loader2, FilePlus2 } from 'lucide-vue-next';
+import { Loader2, FilePlus2, X } from 'lucide-vue-next';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 
 const props = defineProps<{
@@ -132,7 +132,10 @@ const onSubmit = handleSubmit((values) => {
       </form>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">{{ t('schoolPlacement.certificates.generate.cancel') }}</Button>
+        <Button type="button" variant="outline" @click="emit('update:open', false)">
+          <X class="w-4 h-4" />
+          {{ t('schoolPlacement.certificates.generate.cancel') }}
+        </Button>
         <Button type="submit" form="generate-certificate-form" variant="navy" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <FilePlus2 v-else class="w-4 h-4" />

@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useExportAlumniArchiveMutation } from '@/hooks/School/TracerStudy/tracerStudy.mutations';
-import { Archive, Loader2 } from 'lucide-vue-next';
+import { Archive, Loader2, X } from 'lucide-vue-next';
 import type { FilterOptions } from '@/types/School/Placements/placement';
 import type { AlumniArchiveExportPayload } from '@/types/School/TracerStudy/tracerStudy';
 
@@ -163,7 +163,10 @@ watch(() => props.open, (isOpen) => {
         </div>
 
         <DialogFooter class="gap-2">
-          <Button type="button" variant="outline" :disabled="isPending" @click="emit('update:open', false)">{{ t('schoolPeople.shared.cancel') }}</Button>
+          <Button type="button" variant="outline" :disabled="isPending" @click="emit('update:open', false)">
+            <X class="w-4 h-4" />
+            {{ t('schoolPeople.shared.cancel') }}
+          </Button>
           <Button type="submit" variant="navy" :disabled="isPending">
             <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
             <Archive v-else class="w-4 h-4 " />

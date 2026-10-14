@@ -19,7 +19,7 @@ import {
   useDispatchCompanyInvitationsMutation,
   useResendCompanyInvitationMutation,
 } from '@/hooks/School/CompanyInvitations/companyInvitation.mutations';
-import { MailPlus, Send, RefreshCw, ArrowLeft, Ban } from 'lucide-vue-next';
+import { MailPlus, Send, ArrowLeft, Ban } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import {
   COMPANY_INVITATION_STATUS_OPTIONS,
@@ -183,7 +183,7 @@ const columns = computed<ColumnDef<CompanyInvitation>[]>(() => [
           title: t('schoolPeople.companyInvitations.actions.resend'),
           disabled: isResending.value,
           onClick: () => handleResend(row.original)
-        }, () => h(RefreshCw, { class: 'w-4 h-4 text-teal-600' })),
+        }, () => h(Send, { class: 'w-4 h-4 text-blue-600' })),
         canResend.value && canResendRow(row.original) && h(Button, {
           variant: 'destructive',
           size: 'icon',

@@ -18,7 +18,7 @@ import { useDeleteStudentLeaveMutation } from '@/hooks/Student/Leaves/leave.muta
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import VerifyLeaveDialog from './_components/VerifyLeaveDialog.vue';
 import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getLeaveStatusVariant, isLeaveEditable, needsCompanyApproval } from './_components/leaveHelpers';
-import { CalendarOff, Plus, Eye, Edit, Trash2, ShieldCheck, Paperclip } from 'lucide-vue-next';
+import { CalendarOff, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { LEAVE_APPROVAL_STATUS_OPTIONS } from '@/types/Student/Leaves/leave';
 import type { Leave, LeaveApprovalStatus, LeaveFilters, LeaveType } from '@/types/Student/Leaves/leave';
@@ -198,11 +198,11 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
       h(Button, { variant: 'outline', size: 'icon', title: t('studentServices.leaves.index.actions.view'), onClick: () => openDetail(row.original) },
         () => h(Eye, { class: 'w-4 h-4' })),
       canVerify.value && h(Button, { variant: 'outline', size: 'icon', title: t('studentServices.leaves.index.actions.verify'), onClick: () => openVerify(row.original) },
-        () => h(ShieldCheck, { class: 'w-4 h-4 text-teal-600' })),
+        () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
       canUpdate.value && isLeaveEditable(row.original) && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentServices.leaves.index.actions.edit'),
         onClick: () => router.push({ name: 'student.leaves.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
+      }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
       canDelete.value && isLeaveEditable(row.original) && h(Button, {
         variant: 'destructive', size: 'icon', title: t('studentServices.leaves.index.actions.cancel'), disabled: isDeleting.value,
         onClick: () => handleDelete(row.original)

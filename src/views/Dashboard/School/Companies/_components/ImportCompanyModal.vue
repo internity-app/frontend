@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import ImportFileField from '@/components/ui/ImportFileField.vue';
 import ImportProgressPanel from '@/views/Dashboard/School/Imports/_components/ImportProgressPanel.vue';
-import { Download, Upload, Loader2, FileSpreadsheet } from 'lucide-vue-next';
+import { Download, Upload, Loader2, FileSpreadsheet, X } from 'lucide-vue-next';
 import { useImportCompanyMutation, useDownloadCompanyImportTemplateMutation } from '@/hooks/School/Companies/company.mutations';
 import type { DuplicateStrategy } from '@/types/School/Companies/company';
 
@@ -134,7 +134,10 @@ const handleImport = () => {
       </div>
 
       <DialogFooter v-if="!batchId">
-        <Button type="button" variant="outline" :disabled="isPending" @click="emit('update:open', false)">{{ t('schoolPlacement.companies.import.cancel') }}</Button>
+        <Button type="button" variant="outline" :disabled="isPending" @click="emit('update:open', false)">
+          <X class="w-4 h-4" />
+          {{ t('schoolPlacement.companies.import.cancel') }}
+        </Button>
         <Button type="button" variant="navy" :disabled="!selectedFile || isPending" @click="handleImport">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Upload v-else class="w-4 h-4" />

@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/select';
 import { useUsersQuery, useUserFilterOptionsQuery } from '@/hooks/System/Users/user.queries';
 import { useDeleteUserMutation, useUnsuspendUserMutation } from '@/hooks/System/Users/user.mutations';
-import { Users, Plus, Edit, Trash2, Ban, ShieldCheck } from 'lucide-vue-next';
+import { Users, Plus, Edit, Trash2, Ban, CheckCircle } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { User, UserFilters } from '@/types/System/Users/user';
 import SuspendUserDialog from './_components/SuspendUserDialog.vue';
@@ -142,7 +142,7 @@ const columns = computed<ColumnDef<User>[]>(() => [
             title: t('system.users.actions.unsuspend'),
             disabled: isUnsuspending.value,
             onClick: () => handleUnsuspend(row.original)
-          }, () => h(ShieldCheck, { class: 'w-4 h-4 text-teal-600' }))
+          }, () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' }))
           : h(Button, {
             variant: 'destructive',
             size: 'icon',
@@ -154,7 +154,7 @@ const columns = computed<ColumnDef<User>[]>(() => [
           size: 'icon',
           title: t('system.users.actions.edit'),
           onClick: () => router.push({ name: 'system.users.edit', params: { id: row.original.id } })
-        }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
+        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',

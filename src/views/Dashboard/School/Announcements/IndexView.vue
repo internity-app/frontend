@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/select';
 import { useSchoolAnnouncementsQuery } from '@/hooks/School/Announcements/announcement.queries';
 import { useDeleteAnnouncementMutation } from '@/hooks/School/Announcements/announcement.mutations';
-import { Megaphone, Plus, Trash, Edit } from 'lucide-vue-next';
+import { Megaphone, Plus, Trash2, Edit } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { SchoolAnnouncement, AnnouncementStatus } from '@/types/School/Announcements/announcement';
 
@@ -135,14 +135,16 @@ const columns = computed<ColumnDef<SchoolAnnouncement>[]>(() => [
       return h('div', { class: 'flex gap-2' }, [
         canUpdate.value && h(Button, {
           variant: 'outline',
-          size: 'icon', 
-          onClick: () => router.push({ name: 'school.announcements.edit', params: { id: row.original.id } }) 
-        }, () => h(Edit, { class: 'w-4 h-4' })),
+          size: 'icon',
+          title: t('schoolFeedback.common.edit'),
+          onClick: () => router.push({ name: 'school.announcements.edit', params: { id: row.original.id } })
+        }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
-          size: 'icon', 
-          onClick: () => handleDelete(row.original.id) 
-        }, () => h(Trash, { class: 'w-4 h-4' }))
+          size: 'icon',
+          title: t('schoolFeedback.common.delete'),
+          onClick: () => handleDelete(row.original.id)
+        }, () => h(Trash2, { class: 'w-4 h-4' }))
       ]);
     }
   }

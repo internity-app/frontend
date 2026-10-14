@@ -1,9 +1,9 @@
 export type HolidayPolicy = 'AllHolidays' | 'NationalHolidaysOnly' | 'NoHolidays';
 
-export const HOLIDAY_POLICY_OPTIONS: Array<{ value: HolidayPolicy; label: string; description: string }> = [
-  { value: 'AllHolidays', label: 'Semua Hari Libur', description: 'Libur nasional dan hari libur khusus cabang.' },
-  { value: 'NationalHolidaysOnly', label: 'Libur Nasional Saja', description: 'Hanya hari libur nasional.' },
-  { value: 'NoHolidays', label: 'Tanpa Libur', description: 'Tidak ada hari libur otomatis.' },
+export const HOLIDAY_POLICY_OPTIONS: Array<{ value: HolidayPolicy }> = [
+  { value: 'AllHolidays' },
+  { value: 'NationalHolidaysOnly' },
+  { value: 'NoHolidays' },
 ];
 
 /**

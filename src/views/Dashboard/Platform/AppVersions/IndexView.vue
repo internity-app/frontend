@@ -121,13 +121,13 @@ const columns = computed<ColumnDef<AppVersion>[]>(() => [
         size: 'icon',
         title: t('platform.appVersions.index.openDownloadUrl'),
         onClick: () => window.open(row.original.download_url, '_blank', 'noopener')
-      }, () => h(ExternalLink, { class: 'w-4 h-4 text-blue-600' })),
+      }, () => h(ExternalLink, { class: 'w-4 h-4' })),
       canUpdate.value && h(Button, {
         variant: 'outline',
         size: 'icon',
         title: t('common.actions.edit'),
         onClick: () => router.push({ name: 'platform.app-versions.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4' })),
+      }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' }))
     ])
   }
 ]);

@@ -225,19 +225,19 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
     header: t('schoolPlacement.placements.columns.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
-        canUpdate.value && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolPlacement.placements.index.edit'),
-          onClick: () => handleEdit(row.original.id)
-        }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
         canExport.value && h(Button, {
           variant: 'outline',
           size: 'icon',
           title: t('schoolPlacement.placements.index.downloadDocs'),
           disabled: isExportingDocs.value,
           onClick: () => exportDocumentations({ internship_placement_id: row.original.id })
-        }, () => h(FileArchive, { class: 'w-4 h-4 text-navy-internity' })),
+        }, () => h(FileArchive, { class: 'w-4 h-4' })),
+        canUpdate.value && h(Button, {
+          variant: 'outline',
+          size: 'icon',
+          title: t('schoolPlacement.placements.index.edit'),
+          onClick: () => handleEdit(row.original.id)
+        }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',

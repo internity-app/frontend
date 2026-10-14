@@ -13,7 +13,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
-import { Plus, Search, Edit2, Trash2, UploadCloud, Eye, MailPlus, Globe, Mail } from 'lucide-vue-next';
+import { Plus, Search, Edit,Trash2, UploadCloud, Eye, MailPlus, Globe, Mail } from 'lucide-vue-next';
 import ImportCompanyModal from './_components/ImportCompanyModal.vue';
 
 import { useSchoolCompaniesQuery } from '@/hooks/School/Companies/company.queries';
@@ -96,7 +96,7 @@ const normalizeUrl = (website: string) => (website.startsWith('http') ? website 
 
 const getPartnershipLabel = (status: PartnershipStatus) => {
   const key = `schoolPlacement.companies.partnershipStatus.${status}`;
-  return te(key) ? t(key) : PARTNERSHIP_STATUS_BADGE[status].label;
+  return te(key) ? t(key) : status;
 };
 
 const columns = computed<ColumnDef<Company>[]>(() => [
@@ -194,7 +194,7 @@ const columns = computed<ColumnDef<Company>[]>(() => [
     id: 'actions',
     header: t('schoolPlacement.companies.index.columns.actions'),
     cell: ({ row }) => {
-      return h('div', { class: 'flex items-center gap-2' }, [
+      return h('div', { class: 'flex gap-2' }, [
         h(Button, {
           variant: 'outline',
           size: 'icon',
@@ -206,7 +206,7 @@ const columns = computed<ColumnDef<Company>[]>(() => [
           size: 'icon',
           title: t('schoolPlacement.companies.index.actionEdit'),
           onClick: () => openEdit(row.original)
-        }, () => h(Edit2, { class: 'w-4 h-4' })),
+        }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',

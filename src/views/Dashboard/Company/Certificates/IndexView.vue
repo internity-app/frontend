@@ -149,13 +149,13 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
         size: 'icon',
         title: t('companyAdmin.certificates.index.actions.detail'),
         onClick: () => router.push({ name: 'company.certificates.detail', params: { id: row.original.id } })
-      }, () => h(Eye, { class: 'w-4 h-4 text-navy-internity' })),
+      }, () => h(Eye, { class: 'w-4 h-4' })),
       row.original.file?.file_path && h(Button, {
         variant: 'outline',
         size: 'icon',
         title: t('companyAdmin.certificates.index.actions.viewDownload'),
         onClick: () => handleOpenFile(row.original)
-      }, () => h(ExternalLink, { class: 'w-4 h-4 text-blue-600' })),
+      }, () => h(ExternalLink, { class: 'w-4 h-4' })),
       canDelete.value && h(Button, {
         variant: 'destructive',
         size: 'icon',

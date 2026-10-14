@@ -194,10 +194,10 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
     header: t('studentAttendance.attendances.index.columns.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       h(Button, { variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.viewDetail'), onClick: () => openDetail(row.original) },
-        () => h(Eye, { class: 'w-4 h-4 text-teal-600' })),
+        () => h(Eye, { class: 'w-4 h-4' })),
       canValidate.value && row.original.verification_status !== 'Approved' && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.validate'), onClick: () => openVerify(row.original)
-      }, () => h(ShieldCheck, { class: 'w-4 h-4 text-navy-internity' })),
+      }, () => h(ShieldCheck, { class: 'w-4 h-4 text-teal-600' })),
     ]),
   },
 ]);

@@ -7,14 +7,14 @@ export type WorkScheduleDayKey =
   | 'is_saturday'
   | 'is_sunday';
 
-export const WORK_SCHEDULE_DAYS: Array<{ key: WorkScheduleDayKey; short: string; label: string }> = [
-  { key: 'is_monday', short: 'Sen', label: 'Senin' },
-  { key: 'is_tuesday', short: 'Sel', label: 'Selasa' },
-  { key: 'is_wednesday', short: 'Rab', label: 'Rabu' },
-  { key: 'is_thursday', short: 'Kam', label: 'Kamis' },
-  { key: 'is_friday', short: 'Jum', label: 'Jumat' },
-  { key: 'is_saturday', short: 'Sab', label: 'Sabtu' },
-  { key: 'is_sunday', short: 'Min', label: 'Minggu' },
+export const WORK_SCHEDULE_DAYS: Array<{ key: WorkScheduleDayKey }> = [
+  { key: 'is_monday' },
+  { key: 'is_tuesday' },
+  { key: 'is_wednesday' },
+  { key: 'is_thursday' },
+  { key: 'is_friday' },
+  { key: 'is_saturday' },
+  { key: 'is_sunday' },
 ];
 
 /**

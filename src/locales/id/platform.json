@@ -1,4 +1,9 @@
 {
+  "shared": {
+    "detail": "Detail",
+    "edit": "Edit",
+    "delete": "Hapus"
+  },
   "announcements": {
     "type": {
       "announcement": "Pengumuman",

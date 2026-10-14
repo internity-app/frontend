@@ -1,11 +1,11 @@
 export type CompanyInvitationStatus = 'Pending' | 'Sent' | 'Accepted' | 'Expired' | 'Cancelled';
 
-export const COMPANY_INVITATION_STATUS_OPTIONS: Array<{ value: CompanyInvitationStatus; label: string }> = [
-  { value: 'Pending', label: 'Menunggu Dikirim' },
-  { value: 'Sent', label: 'Terkirim' },
-  { value: 'Accepted', label: 'Diterima' },
-  { value: 'Expired', label: 'Kedaluwarsa' },
-  { value: 'Cancelled', label: 'Dibatalkan' },
+export const COMPANY_INVITATION_STATUS_OPTIONS: Array<{ value: CompanyInvitationStatus }> = [
+  { value: 'Pending' },
+  { value: 'Sent' },
+  { value: 'Accepted' },
+  { value: 'Expired' },
+  { value: 'Cancelled' },
 ];
 
 export interface CompanyInvitation {

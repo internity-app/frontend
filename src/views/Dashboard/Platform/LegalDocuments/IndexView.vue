@@ -103,11 +103,11 @@ const columns = computed<ColumnDef<LegalDocument>[]>(() => [
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
         canPublish.value && !row.original.is_published ? h(Button, {
-          variant: 'outline', 
-          size: 'icon', 
+          variant: 'outline',
+          size: 'icon',
           title: t('platform.legalDocuments.index.publish'),
           onClick: () => handlePublish(row.original.id)
-        }, () => h(UploadCloud, { class: 'w-4 h-4' })) : null
+        }, () => h(UploadCloud, { class: 'w-4 h-4 text-teal-600' })) : null
       ]);
     }
   }

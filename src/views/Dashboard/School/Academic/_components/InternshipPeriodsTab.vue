@@ -20,7 +20,7 @@ import {
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
-import { Plus, Trash, Edit, Loader2 } from 'lucide-vue-next';
+import { Plus, Trash2, Edit, Loader2 } from 'lucide-vue-next';
 import { useInternshipPeriodsQuery, useAcademicYearsListQuery, useInternshipPeriodDetailQuery } from '@/hooks/School/Academic/academic.queries';
 import {
   useCreateInternshipPeriodMutation,
@@ -183,19 +183,19 @@ const columns = computed<ColumnDef<InternshipPeriod>[]>(() => [
     id: 'actions',
     header: t('schoolAcademic.academic.periods.columns.actions'),
     cell: ({ row }) => {
-      return h('div', { class: 'flex items-center gap-2' }, [
+      return h('div', { class: 'flex gap-2' }, [
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
           title: t('schoolAcademic.academic.periods.editTitle'),
           onClick: () => openEdit(row.original)
-        }, () => h(Edit, { class: 'w-4 h-4' })),
+        }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
           title: t('schoolAcademic.academic.periods.deleteTitle'),
           onClick: () => handleDelete(row.original.id)
-        }, () => h(Trash, { class: 'w-4 h-4' }))
+        }, () => h(Trash2, { class: 'w-4 h-4' }))
       ]);
     }
   }

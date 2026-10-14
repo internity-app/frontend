@@ -1,4 +1,9 @@
 {
+  "shared": {
+    "detail": "Details",
+    "edit": "Edit",
+    "delete": "Delete"
+  },
   "announcements": {
     "type": {
       "announcement": "Announcement",

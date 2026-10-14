@@ -172,18 +172,18 @@ const columns = computed<ColumnDef<AppFeedback>[]>(() => [
     header: t('platform.appFeedbacks.index.columns.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
-        canUpdate.value && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('platform.appFeedbacks.index.respond'),
-          onClick: () => openResponseModal(row.original)
-        }, () => h(MessageSquarePlus, { class: 'w-4 h-4' })),
         h(Button, {
           variant: 'outline',
           size: 'icon',
           title: t('platform.appFeedbacks.index.viewDetail'),
           onClick: () => router.push({ name: 'platform.app-feedbacks.detail', params: { id: row.original.id } })
-        }, () => h(Eye, { class: 'w-4 h-4' }))
+        }, () => h(Eye, { class: 'w-4 h-4' })),
+        canUpdate.value && h(Button, {
+          variant: 'outline',
+          size: 'icon',
+          title: t('platform.appFeedbacks.index.respond'),
+          onClick: () => openResponseModal(row.original)
+        }, () => h(MessageSquarePlus, { class: 'w-4 h-4 text-teal-600' }))
       ]);
     }
   }

@@ -63,14 +63,17 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
   {
     id: 'actions',
     header: t('studentServices.feedbacks.index.columns.actions'),
-    cell: ({ row }) => h(Button, {
-      variant: row.original.is_submitted ? 'outline' : 'navy',
-      size: 'sm',
-      disabled: !placementId.value,
-      onClick: () => openFill(row.original),
-    }, () => row.original.is_submitted
-      ? [h(Eye, { class: 'w-4 h-4' }), t('studentServices.feedbacks.index.viewAnswers')]
-      : [h(PenLine, { class: 'w-4 h-4' }), t('studentServices.feedbacks.index.fill')]),
+    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
+      h(Button, {
+        variant: 'outline',
+        size: 'icon',
+        title: row.original.is_submitted ? t('studentServices.feedbacks.index.viewAnswers') : t('studentServices.feedbacks.index.fill'),
+        disabled: !placementId.value,
+        onClick: () => openFill(row.original),
+      }, () => row.original.is_submitted
+        ? h(Eye, { class: 'w-4 h-4' })
+        : h(PenLine, { class: 'w-4 h-4 text-teal-600' })),
+    ]),
   },
 ]);
 </script>

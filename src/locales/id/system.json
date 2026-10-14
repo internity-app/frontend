@@ -2,6 +2,7 @@
   "common": {
     "no": "No",
     "action": "Aksi",
+    "detail": "Detail",
     "systemGuest": "Sistem / Guest",
     "ipAddress": "IP Address",
     "userAgent": "User Agent"

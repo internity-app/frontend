@@ -49,10 +49,10 @@ export interface VerifyDailyReportPayload {
   feedback?: string | null;
 }
 
-export const VERIFY_DAILY_REPORT_STATUS_OPTIONS: Array<{ value: DailyReportStatus; label: string; description: string }> = [
-  { value: 'Approved', label: 'Setujui', description: 'Jurnal dinyatakan valid. Memerlukan tanda tangan tersimpan di akun Anda.' },
-  { value: 'Revision', label: 'Perlu Revisi', description: 'Siswa diminta memperbaiki jurnal lalu mengirim ulang.' },
-  { value: 'Rejected', label: 'Tolak', description: 'Jurnal ditolak. Siswa dapat memperbaiki dan mengirim ulang.' },
+export const VERIFY_DAILY_REPORT_STATUS_OPTIONS: Array<{ value: DailyReportStatus }> = [
+  { value: 'Approved' },
+  { value: 'Revision' },
+  { value: 'Rejected' },
 ];
 
 export const DAILY_REPORT_MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024;

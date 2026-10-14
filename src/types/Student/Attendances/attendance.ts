@@ -13,10 +13,10 @@ export const ATTENDANCE_STATUS_VARIANTS: Record<AttendanceStatus, BadgeVariants[
 
 export type AttendanceLocation = 'Office' | 'Field' | 'Remote';
 
-export const ATTENDANCE_LOCATION_OPTIONS: Array<{ value: AttendanceLocation; label: string; description: string }> = [
-  { value: 'Office', label: 'Kantor', description: 'Absen di lokasi penempatan (dicek radius geofence).' },
-  { value: 'Field', label: 'Lapangan', description: 'Tugas di luar kantor. Catatan wajib diisi.' },
-  { value: 'Remote', label: 'Remote / WFH', description: 'Bekerja dari rumah. Catatan wajib diisi.' },
+export const ATTENDANCE_LOCATION_OPTIONS: Array<{ value: AttendanceLocation }> = [
+  { value: 'Office' },
+  { value: 'Field' },
+  { value: 'Remote' },
 ];
 
 export type AttendanceVerificationStatus = 'Pending' | 'Approved' | 'Rejected';

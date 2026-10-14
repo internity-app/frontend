@@ -1,10 +1,10 @@
 export type PartnershipStatus = 'Active' | 'Pending' | 'Expired' | 'Suspended';
 
-export const PARTNERSHIP_STATUS_BADGE: Record<PartnershipStatus, { label: string; variant: 'success' | 'warning' | 'destructive' | 'secondary' }> = {
-  Active: { label: 'Aktif', variant: 'success' },
-  Pending: { label: 'Tertunda', variant: 'warning' },
-  Expired: { label: 'Kedaluwarsa', variant: 'destructive' },
-  Suspended: { label: 'Ditangguhkan', variant: 'secondary' },
+export const PARTNERSHIP_STATUS_BADGE: Record<PartnershipStatus, { variant: 'success' | 'warning' | 'destructive' | 'secondary' }> = {
+  Active: { variant: 'success' },
+  Pending: { variant: 'warning' },
+  Expired: { variant: 'destructive' },
+  Suspended: { variant: 'secondary' },
 };
 
 export interface Company {

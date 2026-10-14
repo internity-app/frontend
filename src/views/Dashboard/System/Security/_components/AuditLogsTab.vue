@@ -102,11 +102,14 @@ const columns = computed<ColumnDef<AuditLog>[]>(() => [
     id: 'actions',
     header: t('system.common.action'),
     cell: ({ row }) => {
-      return h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        onClick: () => openDetail(row.original.id)
-      }, () => h(Eye, { class: 'w-4 h-4' }));
+      return h('div', { class: 'flex gap-2' }, [
+        h(Button, {
+          variant: 'outline',
+          size: 'icon',
+          title: t('system.common.detail'),
+          onClick: () => openDetail(row.original.id)
+        }, () => h(Eye, { class: 'w-4 h-4' }))
+      ]);
     }
   }
 ]);

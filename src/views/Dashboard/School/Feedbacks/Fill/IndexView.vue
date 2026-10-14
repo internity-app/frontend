@@ -53,10 +53,11 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
     header: t('schoolFeedback.common.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       canFill.value && h(Button, {
-        variant: 'navy',
-        size: 'sm',
+        variant: 'outline',
+        size: 'icon',
+        title: t('schoolFeedback.feedbacks.fill.index.fill'),
         onClick: () => router.push({ name: 'school.feedbacks.fill.form', params: { id: row.original.id } }),
-      }, () => [h(PenLine, { class: 'w-4 h-4 mr-2' }), t('schoolFeedback.feedbacks.fill.index.fill')]),
+      }, () => h(PenLine, { class: 'w-4 h-4 text-teal-600' })),
     ]),
   },
 ]);

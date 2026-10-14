@@ -20,7 +20,7 @@ import {
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
-import { Plus, Trash, Edit, Loader2 } from 'lucide-vue-next';
+import { Plus, Trash2, Edit, Loader2 } from 'lucide-vue-next';
 import { useSchoolMajorsQuery, useMajorDetailQuery } from '@/hooks/School/Majors/major.queries';
 import {
   useCreateMajorMutation,
@@ -169,19 +169,19 @@ const columns = computed<ColumnDef<Major>[]>(() => [
     id: 'actions',
     header: t('schoolAcademic.classesConfig.majors.columns.actions'),
     cell: ({ row }) => {
-      return h('div', { class: 'flex items-center gap-2' }, [
+      return h('div', { class: 'flex gap-2' }, [
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
           title: t('schoolAcademic.classesConfig.majors.editTitle'),
           onClick: () => openEdit(row.original)
-        }, () => h(Edit, { class: 'w-4 h-4' })),
+        }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
           title: t('schoolAcademic.classesConfig.majors.deleteTitle'),
           onClick: () => handleDelete(row.original.id)
-        }, () => h(Trash, { class: 'w-4 h-4' }))
+        }, () => h(Trash2, { class: 'w-4 h-4' }))
       ]);
     }
   }

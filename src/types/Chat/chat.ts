@@ -21,19 +21,19 @@ export const CHAT_FILE_LIMITS_KB: Record<'image' | 'video' | 'audio' | 'document
   document: 20480,
 };
 
-export const CHAT_ROOM_TAB_OPTIONS: Array<{ value: ChatRoomTab; label: string }> = [
-  { value: 'all', label: 'Semua' },
-  { value: 'unread', label: 'Belum Dibaca' },
-  { value: 'direct', label: 'Pribadi' },
-  { value: 'groups', label: 'Grup' },
+export const CHAT_ROOM_TAB_OPTIONS: Array<{ value: ChatRoomTab }> = [
+  { value: 'all' },
+  { value: 'unread' },
+  { value: 'direct' },
+  { value: 'groups' },
 ];
 
-export const CHAT_MEDIA_TYPE_OPTIONS: Array<{ value: ChatMediaType; label: string }> = [
-  { value: 'all', label: 'Semua' },
-  { value: 'image', label: 'Gambar' },
-  { value: 'video', label: 'Video' },
-  { value: 'audio', label: 'Audio' },
-  { value: 'document', label: 'Dokumen' },
+export const CHAT_MEDIA_TYPE_OPTIONS: Array<{ value: ChatMediaType }> = [
+  { value: 'all' },
+  { value: 'image' },
+  { value: 'video' },
+  { value: 'audio' },
+  { value: 'document' },
 ];
 
 export interface ChatAttachment {

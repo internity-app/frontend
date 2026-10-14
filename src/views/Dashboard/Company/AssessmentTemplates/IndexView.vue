@@ -122,7 +122,7 @@ const columns = computed<ColumnDef<CompanyAssessmentTemplate>[]>(() => [
         size: 'icon',
         title: t('companyAssessment.assessmentTemplates.index.edit'),
         onClick: () => router.push({ name: 'company.assessment-templates.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4' })),
+      }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
       canDelete.value && h(Button, {
         variant: 'destructive',
         size: 'icon',

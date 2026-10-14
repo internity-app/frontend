@@ -196,13 +196,13 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
     header: t('studentServices.leaves.index.columns.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       h(Button, { variant: 'outline', size: 'icon', title: t('studentServices.leaves.index.actions.view'), onClick: () => openDetail(row.original) },
-        () => h(Eye, { class: 'w-4 h-4 text-teal-600' })),
+        () => h(Eye, { class: 'w-4 h-4' })),
       canVerify.value && h(Button, { variant: 'outline', size: 'icon', title: t('studentServices.leaves.index.actions.verify'), onClick: () => openVerify(row.original) },
-        () => h(ShieldCheck, { class: 'w-4 h-4 text-navy-internity' })),
+        () => h(ShieldCheck, { class: 'w-4 h-4 text-teal-600' })),
       canUpdate.value && isLeaveEditable(row.original) && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentServices.leaves.index.actions.edit'),
         onClick: () => router.push({ name: 'student.leaves.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4' })),
+      }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
       canDelete.value && isLeaveEditable(row.original) && h(Button, {
         variant: 'destructive', size: 'icon', title: t('studentServices.leaves.index.actions.cancel'), disabled: isDeleting.value,
         onClick: () => handleDelete(row.original)

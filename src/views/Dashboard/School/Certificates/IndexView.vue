@@ -196,13 +196,13 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
           size: 'icon',
           title: t('schoolPlacement.certificates.index.actionDetail'),
           onClick: () => router.push({ name: 'school.certificates.detail', params: { id: certificate.id } })
-        }, () => h(Eye, { class: 'w-4 h-4 text-navy-internity' })),
+        }, () => h(Eye, { class: 'w-4 h-4' })),
         certificate.file?.file_path && h(Button, {
           variant: 'outline',
           size: 'icon',
           title: t('schoolPlacement.certificates.index.actionFile'),
           onClick: () => handleOpenFile(certificate)
-        }, () => h(ExternalLink, { class: 'w-4 h-4 text-blue-600' })),
+        }, () => h(ExternalLink, { class: 'w-4 h-4' })),
         canSign.value && certificate.status === 'Draft' && h(Button, {
           variant: 'outline',
           size: 'icon',

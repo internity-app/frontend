@@ -1,8 +1,8 @@
 export type OverrideType = 'Holiday' | 'Workday';
 
-export const OVERRIDE_TYPE_OPTIONS: Array<{ value: OverrideType; label: string; description: string }> = [
-  { value: 'Holiday', label: 'Hari Libur', description: 'Cabang libur pada rentang tanggal ini.' },
-  { value: 'Workday', label: 'Hari Kerja Pengganti', description: 'Cabang tetap masuk pada rentang tanggal ini, meski bertepatan dengan hari libur.' },
+export const OVERRIDE_TYPE_OPTIONS: Array<{ value: OverrideType }> = [
+  { value: 'Holiday' },
+  { value: 'Workday' },
 ];
 
 export interface CalendarOverride {

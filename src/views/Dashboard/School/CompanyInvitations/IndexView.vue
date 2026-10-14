@@ -185,12 +185,12 @@ const columns = computed<ColumnDef<CompanyInvitation>[]>(() => [
           onClick: () => handleResend(row.original)
         }, () => h(RefreshCw, { class: 'w-4 h-4 text-teal-600' })),
         canResend.value && canResendRow(row.original) && h(Button, {
-          variant: 'outline',
+          variant: 'destructive',
           size: 'icon',
           title: t('schoolPeople.companyInvitations.actions.cancel'),
           disabled: isCancelling.value,
           onClick: () => handleCancel(row.original)
-        }, () => h(Ban, { class: 'w-4 h-4 text-red-500' }))
+        }, () => h(Ban, { class: 'w-4 h-4' }))
       ]);
     }
   }

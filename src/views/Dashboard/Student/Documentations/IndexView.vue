@@ -145,11 +145,11 @@ const columns = computed<ColumnDef<Documentation>[]>(() => [
       row.original.attachment && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentJournal.documentations.index.actions.openFile'),
         onClick: () => window.open(row.original.attachment?.file_path, '_blank', 'noopener')
-      }, () => h(ExternalLink, { class: 'w-4 h-4 text-blue-600' })),
+      }, () => h(ExternalLink, { class: 'w-4 h-4' })),
       canUpdate.value && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentJournal.documentations.index.actions.edit'),
         onClick: () => router.push({ name: 'student.documentations.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4' })),
+      }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
       canDelete.value && h(Button, {
         variant: 'destructive', size: 'icon', title: t('studentJournal.documentations.index.actions.delete'), disabled: isDeleting.value,
         onClick: () => handleDelete(row.original)

@@ -27,7 +27,7 @@ const { t, te } = useI18n();
 
 const getPartnershipLabel = (status: PartnershipStatus) => {
   const key = `schoolPlacement.companies.partnershipStatus.${status}`;
-  return te(key) ? t(key) : PARTNERSHIP_STATUS_BADGE[status].label;
+  return te(key) ? t(key) : status;
 };
 
 const majorId = ref<number | null>(null);

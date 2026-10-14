@@ -127,7 +127,7 @@ const columns = computed<ColumnDef<TrashedFile>[]>(() => [
           title: t('system.fileTrash.restore'),
           disabled: isRestoring.value || isForceDeleting.value,
           onClick: () => handleRestore(row.original.id)
-        }, () => h(RotateCcw, { class: 'w-4 h-4 text-teal-internity' })),
+        }, () => h(RotateCcw, { class: 'w-4 h-4 text-teal-600' })),
         canForceDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',

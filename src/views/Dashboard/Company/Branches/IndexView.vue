@@ -138,13 +138,13 @@ const columns = computed<ColumnDef<Branch>[]>(() => [
         size: 'icon',
         title: t('companyOps.branches.index.viewGeofences'),
         onClick: () => router.push({ name: 'company.geofences', query: { branch: String(row.original.id) } })
-      }, () => h(MapPin, { class: 'w-4 h-4 text-teal-600' })),
+      }, () => h(MapPin, { class: 'w-4 h-4' })),
       canUpdate.value && h(Button, {
         variant: 'outline',
         size: 'icon',
         title: t('companyOps.shared.edit'),
         onClick: () => router.push({ name: 'company.branches.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4' })),
+      }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
       canDelete.value && h(Button, {
         variant: 'destructive',
         size: 'icon',

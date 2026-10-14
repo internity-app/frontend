@@ -16,7 +16,7 @@ import { Label } from '@/components/ui/label';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
-import { Plus, Trash, Edit, Loader2 } from 'lucide-vue-next';
+import { Plus, Trash2, Edit, Loader2 } from 'lucide-vue-next';
 import { useAcademicYearsQuery, useAcademicYearDetailQuery } from '@/hooks/School/Academic/academic.queries';
 import {
   useCreateAcademicYearMutation,
@@ -141,19 +141,19 @@ const columns = computed<ColumnDef<AcademicYear>[]>(() => [
     id: 'actions',
     header: t('schoolAcademic.academic.years.columns.actions'),
     cell: ({ row }) => {
-      return h('div', { class: 'flex items-center gap-2' }, [
+      return h('div', { class: 'flex gap-2' }, [
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
           title: t('schoolAcademic.academic.years.editTitle'),
           onClick: () => openEdit(row.original)
-        }, () => h(Edit, { class: 'w-4 h-4' })),
+        }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
           size: 'icon',
           title: t('schoolAcademic.academic.years.deleteTitle'),
           onClick: () => handleDelete(row.original.id)
-        }, () => h(Trash, { class: 'w-4 h-4' }))
+        }, () => h(Trash2, { class: 'w-4 h-4' }))
       ]);
     }
   }

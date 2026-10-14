@@ -175,10 +175,10 @@ const columns = computed<ColumnDef<WeeklyApproval>[]>(() => [
     header: t('studentJournal.weeklyApprovals.index.columns.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       h(Button, { variant: 'outline', size: 'icon', title: t('studentJournal.weeklyApprovals.index.actions.detail'), onClick: () => openDetail(row.original) },
-        () => h(Eye, { class: 'w-4 h-4 text-teal-600' })),
+        () => h(Eye, { class: 'w-4 h-4' })),
       canSign.value && !isFullyApproved(row.original) && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentJournal.weeklyApprovals.index.actions.sign'), onClick: () => openSign(row.original)
-      }, () => h(PenLine, { class: 'w-4 h-4 text-navy-internity' })),
+      }, () => h(PenLine, { class: 'w-4 h-4 text-teal-600' })),
     ]),
   },
 ]);

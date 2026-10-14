@@ -98,12 +98,14 @@ const columns = computed<ColumnDef<AppFeedback>[]>(() => [
     id: 'actions',
     header: t('feedback.index.columns.actions'),
     cell: ({ row }) => {
-      return h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('feedback.index.detail'),
-        onClick: () => router.push({ name: 'app-feedbacks.detail', params: { id: row.original.id } })
-      }, () => h(Eye, { class: 'w-4 h-4' }));
+      return h('div', { class: 'flex gap-2' }, [
+        h(Button, {
+          variant: 'outline',
+          size: 'icon',
+          title: t('feedback.index.detail'),
+          onClick: () => router.push({ name: 'app-feedbacks.detail', params: { id: row.original.id } })
+        }, () => h(Eye, { class: 'w-4 h-4' }))
+      ]);
     }
   }
 ]);

@@ -19,7 +19,7 @@ import {
   useActivatePlatformAnnouncementMutation,
   useDeactivatePlatformAnnouncementMutation 
 } from '@/hooks/Platform/Announcements/platformAnnouncement.mutations';
-import { Megaphone, Plus, Trash, Edit, CheckCircle, XCircle } from 'lucide-vue-next';
+import { Megaphone, Plus, Trash2, Edit, CheckCircle, XCircle } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { PlatformAnnouncement } from '@/types/Platform/Announcements/platformAnnouncement';
 
@@ -136,21 +136,23 @@ const columns = computed<ColumnDef<PlatformAnnouncement>[]>(() => [
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
         canUpdate.value && h(Button, {
-          variant: 'outline',
+          variant: row.original.is_active ? 'destructive' : 'outline',
           size: 'icon',
           title: row.original.is_active ? t('platform.announcements.index.deactivate') : t('platform.announcements.index.activate'),
-          onClick: () => handleToggleActive(row.original) 
-        }, () => row.original.is_active ? h(XCircle, { class: 'w-4 h-4' }) : h(CheckCircle, { class: 'w-4 h-4' })),
+          onClick: () => handleToggleActive(row.original)
+        }, () => row.original.is_active ? h(XCircle, { class: 'w-4 h-4' }) : h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
-          onClick: () => router.push({ name: 'platform.announcements.edit', params: { id: row.original.id } }) 
-        }, () => h(Edit, { class: 'w-4 h-4' })),
+          title: t('platform.shared.edit'),
+          onClick: () => router.push({ name: 'platform.announcements.edit', params: { id: row.original.id } })
+        }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
-          size: 'icon', 
-          onClick: () => handleDelete(row.original.id) 
-        }, () => h(Trash, { class: 'w-4 h-4' }))
+          size: 'icon',
+          title: t('platform.shared.delete'),
+          onClick: () => handleDelete(row.original.id)
+        }, () => h(Trash2, { class: 'w-4 h-4' }))
       ]);
     }
   }

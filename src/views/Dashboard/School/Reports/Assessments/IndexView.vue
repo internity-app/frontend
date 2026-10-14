@@ -298,14 +298,14 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
         size: 'icon',
         title: t('schoolReports.reports.assessments.detailTitle'),
         onClick: () => openDetail(row.original),
-      }, () => h(Eye, { class: 'w-4 h-4 text-teal-600' })),
+      }, () => h(Eye, { class: 'w-4 h-4' })),
       canRead.value && row.original.student && h(Button, {
         variant: 'outline',
         size: 'icon',
         title: t('schoolReports.reports.assessments.downloadSummary'),
         disabled: isExportingSummary.value,
         onClick: () => exportStudentSummary(row.original.student?.id as number),
-      }, () => h(FileText, { class: 'w-4 h-4 text-navy-internity' })),
+      }, () => h(FileText, { class: 'w-4 h-4' })),
     ]),
   },
 ]);

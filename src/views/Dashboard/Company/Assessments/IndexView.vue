@@ -131,7 +131,7 @@ const columns = computed<ColumnDef<CompanyAssessment>[]>(() => [
           size: 'icon',
           title: t('companyAssessment.assessments.index.viewDetail'),
           onClick: () => router.push({ name: 'company.assessments.detail', params: { id: row.original.id } })
-        }, () => h(Eye, { class: 'w-4 h-4 text-navy-internity' })),
+        }, () => h(Eye, { class: 'w-4 h-4' })),
         canCreate.value && h(Button, {
           variant: 'outline',
           size: 'icon',

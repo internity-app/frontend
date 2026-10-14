@@ -247,12 +247,14 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
   {
     id: 'actions',
     header: t('schoolReports.shared.actions'),
-    cell: ({ row }) =>
-      h(
-        Button,
-        { variant: 'outline', size: 'icon', title: t('schoolReports.dailyReports.viewDetail'), onClick: () => openDetail(row.original) },
-        () => h(Eye, { class: 'w-4 h-4 text-teal-600' })
-      ),
+    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
+      h(Button, {
+        variant: 'outline',
+        size: 'icon',
+        title: t('schoolReports.dailyReports.viewDetail'),
+        onClick: () => openDetail(row.original)
+      }, () => h(Eye, { class: 'w-4 h-4' }))
+    ]),
   },
 ]);
 </script>

@@ -190,13 +190,14 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
   {
     id: 'actions',
     header: t('companyOps.shared.actions'),
-    cell: ({ row }) => canUpdate.value
-      ? h(Button, {
-          variant: 'outline',
-          size: 'sm',
-          onClick: () => router.push({ name: 'company.allocations.edit', params: { id: row.original.id } })
-        }, () => [h(Edit, { class: 'w-4 h-4 text-teal-600' }), row.original.company_supervisor ? t('companyOps.allocations.index.change') : t('companyOps.allocations.index.allocate')])
-      : null
+    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
+      canUpdate.value && h(Button, {
+        variant: 'outline',
+        size: 'icon',
+        title: row.original.company_supervisor ? t('companyOps.allocations.index.change') : t('companyOps.allocations.index.allocate'),
+        onClick: () => router.push({ name: 'company.allocations.edit', params: { id: row.original.id } })
+      }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' }))
+    ])
   }
 ]);
 </script>

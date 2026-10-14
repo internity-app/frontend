@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useRolesQuery } from '@/hooks/System/Roles/role.queries';
 import { useDeleteRoleMutation } from '@/hooks/System/Roles/role.mutations';
-import { Shield, Plus, Key, Trash } from 'lucide-vue-next';
+import { Shield, Plus, Key, Trash2 } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Role } from '@/types/System/Roles/role';
 
@@ -78,7 +78,7 @@ const columns = computed<ColumnDef<Role>[]>(() => [
           title: t('system.roles.delete'),
           onClick: () => handleDelete(row.original.id),
           disabled: isSuperAdmin || isDeleting.value
-        }, () => h(Trash, { class: 'w-4 h-4' }))
+        }, () => h(Trash2, { class: 'w-4 h-4' }))
       ]);
     }
   }

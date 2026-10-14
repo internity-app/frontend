@@ -105,12 +105,14 @@ const columns = computed<ColumnDef<ImportBatch>[]>(() => [
     header: t('schoolAcademic.imports.index.columns.errorLog'),
     cell: ({ row }) => {
       if (row.original.failed_count > 0) {
-        return h(Button, {
-          variant: 'outline',
-          size: 'sm',
-          class: 'text-red-600 border-red-200 hover:bg-red-50',
-          onClick: () => openErrorLog(row.original.id)
-        }, () => [h(AlertCircle, { class: 'w-4 h-4' }), t('schoolAcademic.imports.index.viewLog')]);
+        return h('div', { class: 'flex gap-2' }, [
+          h(Button, {
+            variant: 'outline',
+            size: 'icon',
+            title: t('schoolAcademic.imports.index.viewLog'),
+            onClick: () => openErrorLog(row.original.id)
+          }, () => h(AlertCircle, { class: 'w-4 h-4' }))
+        ]);
       }
       if (row.original.status === 'completed') {
         return h('div', { class: 'flex items-center text-emerald-600 text-xs font-bold' }, [

@@ -41,7 +41,7 @@ const partnershipBadge = computed(() => {
   const key = `schoolPlacement.companies.partnershipStatus.${status}`;
   return {
     variant: PARTNERSHIP_STATUS_BADGE[status].variant,
-    label: te(key) ? t(key) : PARTNERSHIP_STATUS_BADGE[status].label
+    label: te(key) ? t(key) : status
   };
 });
 

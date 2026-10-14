@@ -4,10 +4,10 @@ export type PlacementType ='Industry' | 'Entrepreneurship' | 'School';
 
 export type PlacementStatus = 'Draft' | 'Pending' | 'Active' | 'Completed' | 'Cancelled' | 'Dropped';
 
-export const PLACEMENT_TYPE_OPTIONS: Array<{ value: PlacementType; label: string; description: string }> = [
-  { value: 'Industry', label: 'Industri (DUDI)', description: 'Siswa ditempatkan di perusahaan mitra. Perusahaan wajib dipilih.' },
-  { value: 'Entrepreneurship', label: 'Wirausaha', description: 'Siswa menjalankan usaha sendiri. Tidak memerlukan perusahaan mitra.' },
-  { value: 'School', label: 'Sekolah', description: 'PKL dilakukan di lingkungan sekolah. Tidak memerlukan perusahaan mitra.' }
+export const PLACEMENT_TYPE_OPTIONS: Array<{ value: PlacementType }> = [
+  { value: 'Industry' },
+  { value: 'Entrepreneurship' },
+  { value: 'School' }
 ];
 
 export const PLACEMENT_STATUS_OPTIONS: PlacementStatus[] = ['Draft', 'Pending', 'Active', 'Completed', 'Cancelled', 'Dropped'];
@@ -108,11 +108,11 @@ export interface FilterOptions {
 export type PlacementGroupType = 'student' | 'major' | 'company' | 'class';
 export type PlacementExportFormat = 'excel' | 'pdf';
 
-export const PLACEMENT_GROUP_OPTIONS: Array<{ value: PlacementGroupType; label: string }> = [
-  { value: 'student', label: 'Per Siswa' },
-  { value: 'major', label: 'Per Jurusan' },
-  { value: 'company', label: 'Per Perusahaan' },
-  { value: 'class', label: 'Per Kelas' },
+export const PLACEMENT_GROUP_OPTIONS: Array<{ value: PlacementGroupType }> = [
+  { value: 'student' },
+  { value: 'major' },
+  { value: 'company' },
+  { value: 'class' },
 ];
 
 export const PLACEMENT_EXPORT_FORMAT_OPTIONS: Array<{ value: PlacementExportFormat; label: string }> = [

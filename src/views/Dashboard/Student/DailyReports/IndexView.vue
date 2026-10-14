@@ -174,14 +174,14 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
     header: t('studentJournal.dailyReports.index.columns.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       h(Button, { variant: 'outline', size: 'icon', title: t('studentJournal.dailyReports.index.actions.detail'), onClick: () => openDetail(row.original) },
-        () => h(Eye, { class: 'w-4 h-4 text-teal-600' })),
+        () => h(Eye, { class: 'w-4 h-4' })),
       canVerify.value && row.original.report_status !== 'Draft' && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentJournal.dailyReports.index.actions.verify'), onClick: () => openVerify(row.original)
-      }, () => h(ShieldCheck, { class: 'w-4 h-4 text-navy-internity' })),
+      }, () => h(ShieldCheck, { class: 'w-4 h-4 text-teal-600' })),
       canUpdate.value && canModify(row.original) && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentJournal.dailyReports.index.actions.edit'),
         onClick: () => router.push({ name: 'student.daily-reports.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4' })),
+      }, () => h(Edit, { class: 'w-4 h-4 text-teal-600' })),
       canDelete.value && canModify(row.original) && h(Button, {
         variant: 'destructive', size: 'icon', title: t('studentJournal.dailyReports.index.actions.delete'), disabled: isDeleting.value,
         onClick: () => handleDelete(row.original)

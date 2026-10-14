@@ -333,13 +333,15 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
     header: t('schoolPlacement.placements.columns.actions'),
     cell: ({ row }) => {
       if (!canFinalize.value || !isSelectable(row.original)) return null;
-      return h(Button, {
-        variant: 'outline',
-        size: 'sm',
-        title: t('schoolPlacement.placements.finalize.finalizeThis'),
-        disabled: isProcessing.value,
-        onClick: () => handleFinalizeOne(row.original)
-      }, () => [h(CheckCheck, { class: 'w-4 h-4 mr-2 text-teal-600' }), t('schoolPlacement.placements.finalize.finalizeAction')]);
+      return h('div', { class: 'flex gap-2' }, [
+        h(Button, {
+          variant: 'outline',
+          size: 'icon',
+          title: t('schoolPlacement.placements.finalize.finalizeThis'),
+          disabled: isProcessing.value,
+          onClick: () => handleFinalizeOne(row.original)
+        }, () => h(CheckCheck, { class: 'w-4 h-4 text-teal-600' }))
+      ]);
     }
   }
 ]);

@@ -10,12 +10,20 @@ export const firebaseConfig = {
   appId: import.meta.env.VITE_PUBLIC_FIREBASE_APP_ID as string,
 };
 
-const app = initializeApp(firebaseConfig);
+const isFirebaseConfigured = Boolean(
+  firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.messagingSenderId && firebaseConfig.appId
+);
+
+const app = isFirebaseConfigured ? initializeApp(firebaseConfig) : null;
 
 let messaging: ReturnType<typeof getMessaging> | null = null;
 
-if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-  messaging = getMessaging(app);
+if (app && typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+  try {
+    messaging = getMessaging(app);
+  } catch {
+    messaging = null;
+  }
 }
 
 export const FCM_VAPID_KEY = import.meta.env.VITE_PUBLIC_FIREBASE_VAPID_KEY as string;

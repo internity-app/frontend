@@ -58,11 +58,11 @@ self.addEventListener('notificationclick', (event) => {
 // Initialize the Firebase app in the service worker
 const firebaseConfig = {
   apiKey: "REDACTED_FIREBASE_API_KEY",
-  authDomain: "internity-app.firebaseapp.com",
-  projectId: "internity-app",
-  storageBucket: "internity-app.firebasestorage.app",
-  messagingSenderId: "717762955576",
-  appId: "1:717762955576:web:27c6894d834bd9137059cd"
+  authDomain: "internity-e93f7.firebaseapp.com",
+  projectId: "internity-e93f7",
+  storageBucket: "internity-e93f7.firebasestorage.app",
+  messagingSenderId: "391437320657",
+  appId: "1:391437320657:web:41689aed1cccc4797560f0"
 };
 
 firebase.initializeApp(firebaseConfig);

@@ -65,9 +65,9 @@ export interface BaseDashboardResponse {
 export interface StudentPlacement {
   id: number;
   placement_type: string;
-  school_name: string;
-  company_name: string;
-  branch_name: string;
+  school_name: string | null;
+  company_name: string | null;
+  branch_name: string | null;
   start_date: string;
   end_date: string;
 }
@@ -93,7 +93,7 @@ export interface JournalSummary {
 export interface StudentDashboardData extends BaseDashboardResponse {
   role: 'student';
   student_id: number | null;
-  student_name: string;
+  student_name: string | null;
   placement: StudentPlacement | null;
   attendance_summary: AttendanceSummary | null;
   journal_summary: JournalSummary | null;

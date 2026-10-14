@@ -2,13 +2,15 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { SchoolDashboardData } from '@/types/Dashboard/Dashboard';
-import { Activity, GraduationCap, MapPin, Building2 } from 'lucide-vue-next';
+import { Activity, Building2, Clock, UserCheck, UserX } from 'lucide-vue-next';
 import { Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, PointElement, LineElement } from 'chart.js';
 import { Bar, Line } from 'vue-chartjs';
 import { useAuthStore } from '@/stores/auth';
 import StatCard from '@/components/ui/StatCard.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import DashboardActivities from './DashboardActivities.vue';
+import DashboardAnnouncements from './DashboardAnnouncements.vue';
+import { trendDayLabel } from './trendLabel';
 
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, PointElement, LineElement);
 
@@ -16,12 +18,17 @@ const props = defineProps<{
   data: SchoolDashboardData;
 }>();
 
-const { t } = useI18n();
+const { t, te } = useI18n();
 const authStore = useAuthStore();
 
 const isAdmin = computed(() => props.data.role === 'admin');
 
-const activePlacements = computed(() => (props.data.placements_by_major ?? []).reduce((acc, curr) => acc + curr.placement_count, 0));
+const trendTotals = computed(() =>
+  (props.data.attendance_trend ?? []).reduce(
+    (acc, day) => ({ present: acc.present + day.present, late: acc.late + day.late, absent: acc.absent + day.absent }),
+    { present: 0, late: 0, absent: 0 }
+  )
+);
 
 const placementChartData = computed(() => {
   const placements = props.data.placements_by_major || [];
@@ -40,7 +47,7 @@ const placementChartData = computed(() => {
 const trendChartData = computed(() => {
   const trends = props.data.attendance_trend || [];
   return {
-    labels: trends.map(item => item.day),
+    labels: trends.map(item => trendDayLabel(item.day, t, te)),
     datasets: [
       { label: t('dashboard.present'), backgroundColor: '#0F8389', borderColor: '#0F8389', data: trends.map(item => item.present), tension: 0.4 },
       { label: t('dashboard.late'), backgroundColor: '#F59E0B', borderColor: '#F59E0B', data: trends.map(item => item.late), tension: 0.4 },
@@ -74,55 +81,68 @@ const lineOptions = {
 
     <slot name="filters" />
 
-    <div class="grid gap-4 md:grid-cols-3">
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       <StatCard
         :title="t('dashboard.school.attendanceRate')"
         :value="`${data.overall_attendance_rate || 0}%`"
         :icon="Activity"
+        :scopeNote="t('dashboard.school.attendanceRateNote')"
         variant="teal-internity"
       />
 
       <StatCard
-        :title="t('dashboard.school.supervision')"
-        :value="data.supervision?.assigned_placements || 0"
-        :icon="MapPin"
+        :title="t('dashboard.present')"
+        :value="trendTotals.present"
+        :icon="UserCheck"
+        :scopeNote="t('dashboard.school.last7Days')"
         variant="success"
       />
 
       <StatCard
-        :title="t('dashboard.school.activeStudents')"
-        :value="activePlacements"
-        :icon="GraduationCap"
-        variant="blue"
+        :title="t('dashboard.late')"
+        :value="trendTotals.late"
+        :icon="Clock"
+        :scopeNote="t('dashboard.school.last7Days')"
+        variant="amber"
+      />
+
+      <StatCard
+        :title="t('dashboard.absent')"
+        :value="trendTotals.absent"
+        :icon="UserX"
+        :scopeNote="t('dashboard.school.last7Days')"
+        variant="danger"
       />
     </div>
 
-    <div class="grid lg:grid-cols-2 gap-6">
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-        <h3 class="text-lg font-bold text-navy-internity mb-6 flex items-center gap-2">
-          <Building2 :size="20" class="text-teal-internity" />
-          {{ t('dashboard.school.byMajor') }}
-        </h3>
-        <div class="h-72 w-full">
-          <Bar :data="placementChartData" :options="barOptions" />
-        </div>
-      </div>
-
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-        <h3 class="text-lg font-bold text-navy-internity mb-6 flex items-center gap-2">
-          <Activity :size="20" class="text-teal-internity" />
-          {{ t('dashboard.school.trend') }}
-        </h3>
-        <div class="h-72 w-full">
-          <Line :data="trendChartData" :options="lineOptions" />
-        </div>
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <h3 class="text-lg font-bold text-navy-internity mb-6 flex items-center gap-2">
+        <Building2 :size="20" class="text-teal-internity" />
+        {{ t('dashboard.school.byMajor') }}
+      </h3>
+      <div class="h-72 w-full">
+        <Bar :data="placementChartData" :options="barOptions" />
       </div>
     </div>
 
-    <DashboardActivities
-      :title="t('dashboard.school.recentTitle')"
-      :empty-text="t('dashboard.school.recentEmpty')"
-      :activities="data.recent_activities"
-    />
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <h3 class="text-lg font-bold text-navy-internity mb-6 flex items-center gap-2">
+        <Activity :size="20" class="text-teal-internity" />
+        {{ t('dashboard.school.trend') }}
+      </h3>
+      <div class="h-72 w-full">
+        <Line :data="trendChartData" :options="lineOptions" />
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-6 items-start">
+      <DashboardActivities
+        :title="t('dashboard.school.recentTitle')"
+        :empty-text="t('dashboard.school.recentEmpty')"
+        :activities="data.recent_activities"
+      />
+
+      <DashboardAnnouncements :announcements="data.announcements" />
+    </div>
   </div>
 </template>

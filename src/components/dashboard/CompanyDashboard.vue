@@ -9,6 +9,8 @@ import { useAuthStore } from '@/stores/auth';
 import StatCard from '@/components/ui/StatCard.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import DashboardActivities from './DashboardActivities.vue';
+import DashboardAnnouncements from './DashboardAnnouncements.vue';
+import { trendDayLabel } from './trendLabel';
 
 ChartJS.register(Title, Tooltip, Legend, LineElement, PointElement, CategoryScale, LinearScale);
 
@@ -16,13 +18,13 @@ const props = defineProps<{
   data: CompanyDashboardData;
 }>();
 
-const { t } = useI18n();
+const { t, te } = useI18n();
 const authStore = useAuthStore();
 
 const trendChartData = computed(() => {
   const trends = props.data.attendance_trend || [];
   return {
-    labels: trends.map(item => item.day),
+    labels: trends.map(item => trendDayLabel(item.day, t, te)),
     datasets: [
       { label: t('dashboard.present'), backgroundColor: '#0F8389', borderColor: '#0F8389', data: trends.map(item => item.present), tension: 0.4 },
       { label: t('dashboard.late'), backgroundColor: '#F59E0B', borderColor: '#F59E0B', data: trends.map(item => item.late), tension: 0.4 },
@@ -79,26 +81,28 @@ const chartOptions = {
         :title="t('dashboard.company.leaveRequests')"
         :value="data.pending_verification?.leaves || 0"
         :icon="ClipboardList"
-        variant="navy-internity"
+        variant="amber"
       />
     </div>
 
-    <div class="grid lg:grid-cols-3 gap-6">
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2">
-        <h3 class="text-lg font-bold text-navy-internity mb-6 flex items-center gap-2">
-          <Activity :size="20" class="text-teal-internity" />
-          {{ t('dashboard.company.trend') }}
-        </h3>
-        <div class="h-72 w-full">
-          <Line :data="trendChartData" :options="chartOptions" />
-        </div>
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <h3 class="text-lg font-bold text-navy-internity mb-6 flex items-center gap-2">
+        <Activity :size="20" class="text-teal-internity" />
+        {{ t('dashboard.company.trend') }}
+      </h3>
+      <div class="h-72 w-full">
+        <Line :data="trendChartData" :options="chartOptions" />
       </div>
+    </div>
 
+    <div class="grid lg:grid-cols-2 gap-6 items-start">
       <DashboardActivities
         :title="t('dashboard.company.pendingTitle')"
         :empty-text="t('dashboard.company.pendingEmpty')"
         :activities="data.recent_activities"
       />
+
+      <DashboardAnnouncements :announcements="data.announcements" />
     </div>
   </div>
 </template>

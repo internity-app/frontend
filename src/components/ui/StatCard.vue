@@ -8,7 +8,7 @@ interface StatCardProps {
   icon?: Component;
   scopeNote?: string;
   class?: string;
-  variant?: "teal-internity" | "navy-internity" | "blue" | "amber" | "success";
+  variant?: "teal-internity" | "navy-internity" | "blue" | "amber" | "success" | "danger";
 }
 
 const props = withDefaults(defineProps<StatCardProps>(), {
@@ -35,6 +35,10 @@ const variantStyles = {
   },
   success: {
     iconBg: "bg-emerald-500/10 text-emerald-500",
+    hover: "hover:shadow-md",
+  },
+  danger: {
+    iconBg: "bg-red-500/10 text-red-500",
     hover: "hover:shadow-md",
   },
 };

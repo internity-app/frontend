@@ -6,19 +6,20 @@ import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import DashboardAnnouncements from './DashboardAnnouncements.vue';
+import { placementDisplay } from './placementDisplay';
 
 const props = defineProps<{
   data: GuardianDashboardData;
 }>();
 
-const { t } = useI18n();
+const { t, te } = useI18n();
 const authStore = useAuthStore();
 
 const attendanceVariant = (status?: string | null): BadgeVariants['variant'] => {
   switch (status) {
-    case 'present': return 'teal';
-    case 'absent': return 'destructive';
-    case 'late': return 'warning';
+    case 'Present': return 'teal';
+    case 'Absent': return 'destructive';
+    case 'Late': return 'warning';
     default: return 'secondary';
   }
 };
@@ -49,14 +50,14 @@ const formatTime = (time: string | undefined) => {
     </div>
 
     <div v-else class="grid gap-6 xl:grid-cols-2">
-      <div v-for="student in data.students" :key="student.student_id || student.student_name" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+      <div v-for="student in data.students" :key="student.student_id ?? student.student_name ?? '-'" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
         <div class="bg-slate-50 p-6 border-b border-slate-100 flex items-center justify-between">
           <div class="flex items-center gap-4">
             <div class="h-12 w-12 bg-navy-internity text-white rounded-full flex items-center justify-center font-bold text-lg shadow-sm">
-              {{ student.student_name.charAt(0).toUpperCase() }}
+              {{ (student.student_name ?? '?').charAt(0).toUpperCase() }}
             </div>
             <div>
-              <h3 class="text-lg font-bold text-navy-internity leading-tight">{{ student.student_name }}</h3>
+              <h3 class="text-lg font-bold text-navy-internity leading-tight">{{ student.student_name ?? '-' }}</h3>
               <p class="text-sm text-slate-500 font-medium mt-1">{{ t('dashboard.guardian.studentLabel') }}</p>
             </div>
           </div>
@@ -85,9 +86,9 @@ const formatTime = (time: string | undefined) => {
               </h4>
               <div v-if="student.placement" class="space-y-3 flex-1">
                 <div>
-                  <div class="text-sm font-bold text-navy-internity">{{ student.placement.company_name }}</div>
+                  <div class="text-sm font-bold text-navy-internity">{{ placementDisplay(student.placement, t, te).name }}</div>
                   <div class="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
-                    <MapPin :size="12" /> {{ student.placement.branch_name }}
+                    <MapPin :size="12" /> {{ placementDisplay(student.placement, t, te).location }}
                   </div>
                 </div>
                 <div class="pt-2 border-t border-slate-50 mt-auto">

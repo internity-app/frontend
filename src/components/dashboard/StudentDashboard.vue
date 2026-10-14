@@ -2,13 +2,14 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { StudentDashboardData } from '@/types/Dashboard/Dashboard';
-import { Building2, ClipboardList, Clock, Activity, FileCheck2, AlertCircle, CalendarClock, BookOpen, UserCheck } from 'lucide-vue-next';
+import { Building2, ClipboardList, Clock, Activity, FileCheck2, AlertCircle, CalendarClock, CalendarOff, UserCheck } from 'lucide-vue-next';
 import { Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale } from 'chart.js';
 import { Bar } from 'vue-chartjs';
 import StatCard from '@/components/ui/StatCard.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import DashboardAnnouncements from './DashboardAnnouncements.vue';
+import { placementDisplay, placementTypeLabel } from './placementDisplay';
 
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale);
 
@@ -16,13 +17,17 @@ const props = defineProps<{
   data: StudentDashboardData;
 }>();
 
-const { t } = useI18n();
+const { t, te } = useI18n();
+
+const leaveAndSickDays = computed(() => (props.data.attendance_summary?.sick ?? 0) + (props.data.attendance_summary?.permission ?? 0));
+
+const placementInfo = computed(() => (props.data.placement ? placementDisplay(props.data.placement, t, te) : null));
 
 const attendanceVariant = (status?: string | null): BadgeVariants['variant'] => {
   switch (status) {
-    case 'present': return 'teal';
-    case 'absent': return 'destructive';
-    case 'late': return 'warning';
+    case 'Present': return 'teal';
+    case 'Absent': return 'destructive';
+    case 'Late': return 'warning';
     default: return 'secondary';
   }
 };
@@ -103,7 +108,7 @@ const formatTime = (time: string | undefined) => {
 <template>
   <div class="space-y-6 animate-in fade-in zoom-in-95 duration-500">
     <PageHeader
-      :title="t('dashboard.welcome', { name: data.student_name })"
+      :title="t('dashboard.welcome', { name: data.student_name ?? '' })"
       :subtitle="t('dashboard.student.subtitle')"
       :badge="t('dashboard.student.badge')"
     />
@@ -112,21 +117,7 @@ const formatTime = (time: string | undefined) => {
 
     <div class="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard
-        :title="t('dashboard.student.totalJournals')"
-        :value="data.journal_summary?.total_submitted || 0"
-        :icon="BookOpen"
-        :scopeNote="t('dashboard.student.submitted')"
-        variant="navy-internity"
-      />
-      <StatCard
-        :title="t('dashboard.student.approvedJournals')"
-        :value="data.journal_summary?.approved || 0"
-        :icon="FileCheck2"
-        :scopeNote="t('dashboard.student.validReports')"
-        variant="success"
-      />
-      <StatCard
-        :title="t('dashboard.student.totalPresent')"
+        :title="t('dashboard.student.onTimeAttendance')"
         :value="data.attendance_summary?.present || 0"
         :icon="UserCheck"
         :scopeNote="t('dashboard.student.effectiveDays')"
@@ -139,6 +130,20 @@ const formatTime = (time: string | undefined) => {
         :scopeNote="t('dashboard.student.needsAttention')"
         variant="amber"
       />
+      <StatCard
+        :title="t('dashboard.student.leaveAndSick')"
+        :value="leaveAndSickDays"
+        :icon="CalendarOff"
+        :scopeNote="t('dashboard.student.approvedDays')"
+        variant="blue"
+      />
+      <StatCard
+        :title="t('dashboard.student.approvedJournals')"
+        :value="data.journal_summary?.approved || 0"
+        :icon="FileCheck2"
+        :scopeNote="t('dashboard.student.validReports')"
+        variant="success"
+      />
     </div>
 
     <div class="grid lg:grid-cols-2 gap-6">
@@ -150,14 +155,14 @@ const formatTime = (time: string | undefined) => {
           <h3 class="text-lg font-bold text-navy-internity">{{ t('dashboard.student.placementInfo') }}</h3>
         </div>
 
-        <div v-if="data.placement" class="grid grid-cols-2 gap-y-6 gap-x-4">
+        <div v-if="data.placement && placementInfo" class="grid grid-cols-2 gap-y-6 gap-x-4">
           <div>
             <div class="text-xs text-slate-400 font-semibold mb-1">{{ t('dashboard.student.company') }}</div>
-            <div class="text-sm font-bold text-slate-700">{{ data.placement.company_name }}</div>
+            <div class="text-sm font-bold text-slate-700">{{ placementInfo.name }}</div>
           </div>
           <div>
             <div class="text-xs text-slate-400 font-semibold mb-1">{{ t('dashboard.student.location') }}</div>
-            <div class="text-sm font-bold text-slate-700">{{ data.placement.branch_name }}</div>
+            <div class="text-sm font-bold text-slate-700">{{ placementInfo.location }}</div>
           </div>
           <div>
             <div class="text-xs text-slate-400 font-semibold mb-1">{{ t('dashboard.student.startDate') }}</div>
@@ -185,7 +190,7 @@ const formatTime = (time: string | undefined) => {
         <div v-if="data.today_attendance" class="flex flex-col space-y-4">
           <div class="flex justify-between items-center pb-3 border-b border-slate-100">
             <span class="text-sm text-slate-500 font-medium">{{ t('dashboard.student.placementType') }}</span>
-            <span class="text-sm font-bold text-slate-700">{{ data.today_attendance.placement_type || '-' }}</span>
+            <span class="text-sm font-bold text-slate-700">{{ placementTypeLabel(data.today_attendance.placement_type, t, te) }}</span>
           </div>
           <div class="flex justify-between items-center pb-3 border-b border-slate-100">
             <span class="text-sm text-slate-500 font-medium">{{ t('dashboard.student.checkIn') }}</span>

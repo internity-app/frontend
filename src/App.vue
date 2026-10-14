@@ -7,8 +7,9 @@ import LoadingScreen from '@/components/ui/LoadingScreen.vue'
 import { useAuthStore } from '@/stores/auth'
 import { isAppLocale, setAppLocale } from '@/lib/locale'
 import { useRegisterDeviceTokenMutation } from '@/hooks/Notifications/notification.mutations'
-import { messaging, getToken, onMessage, rememberFcmToken } from '@/lib/firebase'
+import { messaging, getToken, onMessage, rememberFcmToken, FCM_VAPID_KEY } from '@/lib/firebase'
 import { useQueryClient } from '@tanstack/vue-query'
+import { toast } from '@/lib/toast'
 
 const authStore = useAuthStore()
 const route = useRoute()
@@ -19,15 +20,14 @@ const queryClient = useQueryClient()
 const initializeFCM = async () => {
   if (!authStore.isAuthenticated || !messaging) return
 
-  if (Notification.permission === 'denied') {
-    console.warn('Notifikasi diblokir oleh peramban. Silakan klik ikon gembok di URL bar untuk mengizinkan notifikasi.');
-    return;
+  if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
+    return
   }
 
   try {
     const permission = await Notification.requestPermission()
     if (permission === 'granted') {
-      const token = await getToken(messaging)
+      const token = await getToken(messaging, { vapidKey: FCM_VAPID_KEY })
       
       if (token) {
         rememberFcmToken(token)
@@ -43,8 +43,15 @@ onMounted(() => {
   initializeFCM()
 
   if (messaging) {
-    onMessage(messaging, () => {
+    onMessage(messaging, (payload) => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] })
+      queryClient.invalidateQueries({ queryKey: ['unreadCount'] })
+
+      const title = payload.notification?.title || payload.data?.title
+      const body = payload.notification?.body || payload.data?.body || payload.data?.content
+      if (title) {
+        toast.info(body ? `${title}: ${body}` : title)
+      }
     })
   }
 })

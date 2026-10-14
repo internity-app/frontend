@@ -66,7 +66,9 @@
       "actionLabelPlaceholder": "Contoh: Selengkapnya",
       "actionUrlLabel": "URL Aksi (Opsional)",
       "blockingLabel": "Blocking (Halangi Interaksi)",
+      "blockingDescription": "Memblokir seluruh interaksi sistem bagi pengguna biasa hingga pengumuman selesai.",
       "activeImmediately": "Aktif Langsung",
+      "activeImmediatelyDescription": "Pengumuman langsung aktif dan dipublikasikan secara global saat disimpan.",
       "validation": {
         "titleRequired": "Judul wajib diisi",
         "titleMax": "Judul maksimal 255 karakter",
@@ -263,7 +265,9 @@
     },
     "index": {
       "title": "Dokumen Legal",
-      "subtitle": "Kelola versi dokumen Syarat & Ketentuan serta Kebijakan Privasi.",
+      "subtitle": "Kelola, buat, edit, publikasikan, dan hapus versi dokumen Syarat & Ketentuan serta Kebijakan Privasi.",
+      "noticeTitle": "Manajemen Dokumen Legal",
+      "noticeDescription": "Kelola versi dokumen resmi Syarat & Ketentuan serta Kebijakan Privasi platform. Anda dapat menambah draf, mengedit, melihat pratinjau, dan mempublikasikan versi baru sesuai kebutuhan.",
       "create": "Buat Draft Baru",
       "allTypes": "Semua Tipe",
       "allStatuses": "Semua Status",
@@ -271,7 +275,17 @@
       "active": "Aktif",
       "draft": "Draft",
       "publish": "Publikasi",
+      "view": "Lihat Dokumen",
+      "edit": "Edit Dokumen",
+      "delete": "Hapus Dokumen",
       "confirmPublish": "Yakin ingin mempublikasikan dokumen ini? Dokumen yang terpublikasi akan menggantikan versi aktif sebelumnya.",
+      "confirmDelete": "Apakah Anda yakin ingin menghapus dokumen legal ini?",
+      "detail": {
+        "title": "Detail Dokumen Legal",
+        "meta": "Dibuat oleh {author} pada {date}",
+        "contentHash": "Hash Konten",
+        "publishedAt": "Dipublikasikan pada {date}"
+      },
       "columns": {
         "number": "No",
         "title": "Judul Dokumen",
@@ -292,8 +306,30 @@
       "typeLabel": "Tipe Dokumen",
       "typePlaceholder": "Pilih Tipe",
       "contentLabel": "Isi Dokumen",
-      "contentPlaceholder": "Ketikkan isi dokumen lengkap di sini (Markdown didukung jika diimplementasikan)...",
+      "contentPlaceholder": "Ketikkan isi dokumen lengkap di sini...",
       "submit": "Simpan Draft",
+      "validation": {
+        "titleRequired": "Judul wajib diisi",
+        "titleMax": "Judul maksimal 255 karakter",
+        "versionRequired": "Versi wajib diisi",
+        "versionMax": "Versi maksimal 32 karakter",
+        "typeRequired": "Tipe dokumen wajib dipilih",
+        "typeInvalid": "Tipe dokumen tidak valid",
+        "contentRequired": "Konten wajib diisi"
+      }
+    },
+    "edit": {
+      "title": "Edit Dokumen Legal",
+      "subtitle": "Perbarui informasi dan isi dokumen legal.",
+      "titleLabel": "Judul Dokumen",
+      "titlePlaceholder": "Contoh: Syarat dan Ketentuan V2",
+      "versionLabel": "Versi",
+      "versionPlaceholder": "Contoh: v2.0.0",
+      "typeLabel": "Tipe Dokumen",
+      "typePlaceholder": "Pilih Tipe",
+      "contentLabel": "Isi Dokumen",
+      "contentPlaceholder": "Ketikkan isi dokumen lengkap di sini...",
+      "submit": "Simpan Perubahan",
       "validation": {
         "titleRequired": "Judul wajib diisi",
         "titleMax": "Judul maksimal 255 karakter",

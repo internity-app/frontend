@@ -3,18 +3,39 @@ import { PlatformAnnouncementService } from '@/services/Platform/Announcements/p
 import { toast } from '@/lib/toast';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
-import type { UpdatePlatformAnnouncementPayload } from '@/types/Platform/Announcements/platformAnnouncement';
+import type {
+  ActivePlatformAnnouncementResponse,
+  UpdatePlatformAnnouncementPayload
+} from '@/types/Platform/Announcements/platformAnnouncement';
 
 export const useMarkPlatformAnnouncementReadMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: PlatformAnnouncementService.markAsRead,
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ['platformAnnouncementActive'] });
+      const previous = queryClient.getQueryData<ActivePlatformAnnouncementResponse>(['platformAnnouncementActive']);
+      queryClient.setQueryData<ActivePlatformAnnouncementResponse>(['platformAnnouncementActive'], (old) => {
+        if (!old?.data) return old;
+        return {
+          ...old,
+          data: {
+            ...old.data,
+            is_read: true,
+          },
+        };
+      });
+      return { previous };
+    },
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['platformAnnouncementActive'] });
     },
-    onError: (error: AxiosError<ApiErrorResponse>) => {
+    onError: (error: AxiosError<ApiErrorResponse>, _variables, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(['platformAnnouncementActive'], context.previous);
+      }
       toast.error(error.response?.data?.message as string);
     },
   });
@@ -28,6 +49,7 @@ export const useCreatePlatformAnnouncementMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['platformAnnouncements'] });
+      queryClient.invalidateQueries({ queryKey: ['platformAnnouncementActive'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
@@ -45,6 +67,7 @@ export const useUpdatePlatformAnnouncementMutation = () => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['platformAnnouncements'] });
       queryClient.invalidateQueries({ queryKey: ['platformAnnouncement'] });
+      queryClient.invalidateQueries({ queryKey: ['platformAnnouncementActive'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
@@ -60,6 +83,7 @@ export const useDeletePlatformAnnouncementMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['platformAnnouncements'] });
+      queryClient.invalidateQueries({ queryKey: ['platformAnnouncementActive'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
@@ -76,6 +100,7 @@ export const useActivatePlatformAnnouncementMutation = () => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['platformAnnouncements'] });
       queryClient.invalidateQueries({ queryKey: ['platformAnnouncement'] });
+      queryClient.invalidateQueries({ queryKey: ['platformAnnouncementActive'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
@@ -92,6 +117,7 @@ export const useDeactivatePlatformAnnouncementMutation = () => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['platformAnnouncements'] });
       queryClient.invalidateQueries({ queryKey: ['platformAnnouncement'] });
+      queryClient.invalidateQueries({ queryKey: ['platformAnnouncementActive'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);

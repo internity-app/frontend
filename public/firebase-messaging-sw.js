@@ -2,13 +2,29 @@
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
 
-const NOTIFICATIONS_PATH = '/dashboard/general/notifications';
+const NOTIFICATIONS_PATH = '/dashboard/system/notifications';
 
 /** Push chat dari backend hanya membawa room_id, jadi tujuan klik dibentuk di sini. */
 const resolveTargetUrl = (data) => {
   if (data?.click_action || data?.url) return data.click_action || data.url;
-  if (String(data?.type ?? '').toLowerCase() === 'chat' && data?.room_id) {
+  const type = String(data?.type ?? '').toLowerCase();
+  if (type === 'chat' && data?.room_id) {
     return `/dashboard/general/chats/${encodeURIComponent(data.room_id)}`;
+  }
+  if (type === 'announcement' || data?.announcement_id) {
+    return '/dashboard/announcements';
+  }
+  if (type.includes('attendance') || data?.attendance_id) {
+    return '/dashboard/student/attendances';
+  }
+  if (type.includes('dailyreport') || data?.report_id) {
+    return '/dashboard/student/daily-reports';
+  }
+  if (type.includes('leave') || data?.leave_id) {
+    return '/dashboard/student/leaves';
+  }
+  if (type.includes('weeklyapproval') || data?.approval_id) {
+    return '/dashboard/student/weekly-approvals';
   }
   return NOTIFICATIONS_PATH;
 };
@@ -62,18 +78,18 @@ self.addEventListener('activate', (event) => {
 });
 
 messaging.onBackgroundMessage((payload) => {
-  // Payload dengan blok `notification` sudah ditampilkan SDK; menampilkannya lagi membuat notifikasi ganda.
-  if (payload.notification) return undefined;
+    // Payload dengan blok `notification` sudah ditampilkan SDK; menampilkannya lagi membuat notifikasi ganda.
+    if (payload.notification) return undefined;
 
-  const notificationOptions = {
-    body: payload.data?.body || '',
-    icon: '/InternityLogoTransparant.svg',
-    badge: '/InternityLogoTransparant.svg',
-    data: {
-      ...payload.data,
-      url: resolveTargetUrl(payload.data)
-    }
-  };
+    const notificationOptions = {
+      body: payload.data?.body || '',
+      icon: '/InternityLogoTransparant.svg',
+      badge: '/InternityLogoTransparant.svg',
+      data: {
+        ...payload.data,
+        url: resolveTargetUrl(payload.data)
+      }
+    };
 
-  return self.registration.showNotification(payload.data?.title || 'Internity Notification', notificationOptions);
-});
+    return self.registration.showNotification(payload.data?.title || 'Internity Notification', notificationOptions);
+  });

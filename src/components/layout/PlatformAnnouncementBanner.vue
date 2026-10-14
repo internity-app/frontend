@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, type Component } from 'vue';
+import { computed, ref, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useIntervalFn } from '@vueuse/core';
 import { formatDateTime } from '@/lib/date';
@@ -12,10 +12,11 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { PlatformAnnouncementSeverity, PlatformAnnouncementType } from '@/types/Platform/Announcements/platformAnnouncement';
 
-const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+const REFRESH_INTERVAL_MS = 60 * 1000;
 
 const { t } = useI18n();
 const authStore = useAuthStore();
+const dismissedAnnouncementId = ref<number | null>(null);
 
 const { data, refetch, isFetching } = useActivePlatformAnnouncementQuery();
 const { mutate: markAsRead, isPending: isMarking } = useMarkPlatformAnnouncementReadMutation();
@@ -33,7 +34,12 @@ const announcement = computed(() => data.value?.data ?? null);
 const canManage = computed(() => authStore.hasPermission('platform-announcements:read'));
 const isBlockingForUser = computed(() => !!announcement.value?.is_blocking && !canManage.value);
 
-const showBanner = computed(() => !!announcement.value && !isBlockingForUser.value && !announcement.value.is_read);
+const isDismissed = computed(() => {
+  if (!announcement.value) return true;
+  return announcement.value.is_read || announcement.value.id === dismissedAnnouncementId.value;
+});
+
+const showBanner = computed(() => !!announcement.value && !isBlockingForUser.value && !isDismissed.value);
 
 const typeLabel = (type: PlatformAnnouncementType) => t(`layout.announcementBanner.types.${type}`);
 
@@ -65,7 +71,10 @@ const periodText = computed(() => {
 });
 
 const handleDismiss = () => {
-  if (announcement.value) markAsRead(announcement.value.id);
+  if (announcement.value) {
+    dismissedAnnouncementId.value = announcement.value.id;
+    markAsRead(announcement.value.id);
+  }
 };
 </script>
 

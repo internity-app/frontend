@@ -66,7 +66,9 @@
       "actionLabelPlaceholder": "E.g. Learn more",
       "actionUrlLabel": "Action URL (Optional)",
       "blockingLabel": "Blocking (Prevent Interaction)",
+      "blockingDescription": "Blocks all system interaction for regular users until the announcement ends.",
       "activeImmediately": "Activate Immediately",
+      "activeImmediatelyDescription": "The announcement is immediately active and published globally upon saving.",
       "validation": {
         "titleRequired": "Title is required",
         "titleMax": "Title must be at most 255 characters",
@@ -263,7 +265,9 @@
     },
     "index": {
       "title": "Legal Documents",
-      "subtitle": "Manage versions of the Terms & Conditions and Privacy Policy documents.",
+      "subtitle": "Manage, create, edit, publish, and delete Terms & Conditions and Privacy Policy document versions.",
+      "noticeTitle": "Legal Document Management",
+      "noticeDescription": "Manage official versions of the platform's Terms & Conditions and Privacy Policy. You can create drafts, edit, preview, and publish new versions as needed.",
       "create": "Create New Draft",
       "allTypes": "All Types",
       "allStatuses": "All Statuses",
@@ -271,7 +275,17 @@
       "active": "Active",
       "draft": "Draft",
       "publish": "Publish",
+      "view": "View Document",
+      "edit": "Edit Document",
+      "delete": "Delete Document",
       "confirmPublish": "Are you sure you want to publish this document? A published document will replace the previously active version.",
+      "confirmDelete": "Are you sure you want to delete this legal document?",
+      "detail": {
+        "title": "Legal Document Details",
+        "meta": "Created by {author} on {date}",
+        "contentHash": "Content Hash",
+        "publishedAt": "Published on {date}"
+      },
       "columns": {
         "number": "No",
         "title": "Document Title",
@@ -292,8 +306,30 @@
       "typeLabel": "Document Type",
       "typePlaceholder": "Select Type",
       "contentLabel": "Document Content",
-      "contentPlaceholder": "Type the full document content here (Markdown supported if implemented)...",
+      "contentPlaceholder": "Type the full document content here...",
       "submit": "Save Draft",
+      "validation": {
+        "titleRequired": "Title is required",
+        "titleMax": "Title must be at most 255 characters",
+        "versionRequired": "Version is required",
+        "versionMax": "Version must be at most 32 characters",
+        "typeRequired": "Document type is required",
+        "typeInvalid": "Invalid document type",
+        "contentRequired": "Content is required"
+      }
+    },
+    "edit": {
+      "title": "Edit Legal Document",
+      "subtitle": "Update information and content of the legal document.",
+      "titleLabel": "Document Title",
+      "titlePlaceholder": "E.g. Terms and Conditions V2",
+      "versionLabel": "Version",
+      "versionPlaceholder": "E.g. v2.0.0",
+      "typeLabel": "Document Type",
+      "typePlaceholder": "Select Type",
+      "contentLabel": "Document Content",
+      "contentPlaceholder": "Type the full document content here...",
+      "submit": "Save Changes",
       "validation": {
         "titleRequired": "Title is required",
         "titleMax": "Title must be at most 255 characters",

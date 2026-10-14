@@ -24,6 +24,8 @@ export interface StoreLegalDocumentPayload {
   content: string;
 }
 
+export interface UpdateLegalDocumentPayload extends Partial<StoreLegalDocumentPayload> {}
+
 export interface LegalDocumentFilters {
   type?: LegalDocumentType | '';
   is_published?: boolean | string;

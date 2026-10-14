@@ -1,6 +1,6 @@
 {
   "title": "Notification Management",
-  "subtitle": "Manage all your system notifications. Mark them as read or delete the ones you no longer need.",
+  "subtitle": "Manage all your system notifications. Click a notification to open the related module, or mark as read.",
   "tabs": {
     "all": "All",
     "unread": "Unread"
@@ -17,5 +17,6 @@
   "confirmBatchDelete": "Are you sure you want to delete the {count} selected notifications?",
   "showing": "Showing {from} - {to} of {total}",
   "previous": "Previous",
-  "next": "Next"
+  "next": "Next",
+  "openModule": "Open Module"
 }

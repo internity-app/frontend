@@ -13,9 +13,15 @@ import { Badge } from '@/components/ui/badge';
 import { 
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue 
 } from '@/components/ui/select';
+import { 
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle 
+} from '@/components/ui/dialog';
 import { useLegalDocumentsQuery } from '@/hooks/Platform/LegalDocuments/legalDocument.queries';
-import { usePublishLegalDocumentMutation } from '@/hooks/Platform/LegalDocuments/legalDocument.mutations';
-import { FileText, Plus, UploadCloud } from 'lucide-vue-next';
+import { 
+  usePublishLegalDocumentMutation, 
+  useDeleteLegalDocumentMutation 
+} from '@/hooks/Platform/LegalDocuments/legalDocument.mutations';
+import { FileText, Plus, UploadCloud, Eye, Edit, Trash2, Info } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { LegalDocument } from '@/types/Platform/LegalDocuments/legalDocument';
 
@@ -24,7 +30,25 @@ const { t, te } = useI18n();
 const authStore = useAuthStore();
 
 const canCreate = computed(() => authStore.hasPermission('legal-documents:create'));
+const canUpdate = computed(() => authStore.hasPermission('legal-documents:update'));
+const canDelete = computed(() => authStore.hasPermission('legal-documents:delete') || authStore.hasPermission('legal-documents:update'));
 const canPublish = computed(() => authStore.hasPermission('legal-documents:update'));
+
+const isDetailOpen = ref(false);
+const selectedDocument = ref<LegalDocument | null>(null);
+
+const handleView = (doc: LegalDocument) => {
+  selectedDocument.value = doc;
+  isDetailOpen.value = true;
+};
+
+const handlePublishFromModal = async () => {
+  if (!selectedDocument.value) return;
+  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('platform.legalDocuments.index.confirmPublish') })) {
+    publishDocument(selectedDocument.value.id);
+    isDetailOpen.value = false;
+  }
+};
 
 const pageIndex = ref(1);
 const filters = ref<{ page: number; per_page: number; type?: string; is_published?: string }>({ 
@@ -40,6 +64,13 @@ const queryFilters = computed(() => {
 
 const { data, isLoading } = useLegalDocumentsQuery(queryFilters);
 const { mutate: publishDocument } = usePublishLegalDocumentMutation();
+const { mutate: deleteDocument } = useDeleteLegalDocumentMutation();
+
+const handleDelete = async (id: number) => {
+  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('platform.legalDocuments.index.confirmDelete') })) {
+    deleteDocument(id);
+  }
+};
 
 const hasActiveFilters = computed(() => {
   return (filters.value.type !== undefined && filters.value.type !== 'all') ||
@@ -102,12 +133,30 @@ const columns = computed<ColumnDef<LegalDocument>[]>(() => [
     header: t('platform.legalDocuments.index.columns.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
+        h(Button, {
+          variant: 'outline',
+          size: 'icon',
+          title: t('platform.legalDocuments.index.view'),
+          onClick: () => handleView(row.original)
+        }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
+        canUpdate.value ? h(Button, {
+          variant: 'outline',
+          size: 'icon',
+          title: t('platform.legalDocuments.index.edit'),
+          onClick: () => router.push({ name: 'platform.legal-documents.edit', params: { id: row.original.id } })
+        }, () => h(Edit, { class: 'w-4 h-4 text-slate-600' })) : null,
         canPublish.value && !row.original.is_published ? h(Button, {
           variant: 'outline',
           size: 'icon',
           title: t('platform.legalDocuments.index.publish'),
           onClick: () => handlePublish(row.original.id)
-        }, () => h(UploadCloud, { class: 'w-4 h-4 text-teal-600' })) : null
+        }, () => h(UploadCloud, { class: 'w-4 h-4 text-teal-600' })) : null,
+        canDelete.value ? h(Button, {
+          variant: 'outline',
+          size: 'icon',
+          title: t('platform.legalDocuments.index.delete'),
+          onClick: () => handleDelete(row.original.id)
+        }, () => h(Trash2, { class: 'w-4 h-4 text-red-600' })) : null,
       ]);
     }
   }
@@ -139,6 +188,14 @@ const handlePerPageChange = (newPerPage: number) => {
         </Button>
       </template>
     </PageHeader>
+
+    <div class="flex items-start gap-3 rounded-lg border border-blue-200 bg-blue-50/70 p-4 text-blue-900">
+      <Info class="w-5 h-5 text-blue-600 mt-0.5 shrink-0" />
+      <div class="space-y-1">
+        <p class="text-sm font-semibold">{{ t('platform.legalDocuments.index.noticeTitle') }}</p>
+        <p class="text-xs text-blue-800 leading-relaxed">{{ t('platform.legalDocuments.index.noticeDescription') }}</p>
+      </div>
+    </div>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="flex flex-col sm:flex-row gap-4">
@@ -182,5 +239,60 @@ const handlePerPageChange = (newPerPage: number) => {
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
+
+    <Dialog :open="isDetailOpen" @update:open="isDetailOpen = $event">
+      <DialogContent class="max-w-2xl flex flex-col">
+        <DialogHeader class="border-b pb-4">
+          <div class="flex items-center gap-2">
+            <Badge variant="outline">{{ selectedDocument?.version }}</Badge>
+            <Badge :variant="selectedDocument?.is_published ? 'success' : 'secondary'">
+              {{ selectedDocument?.is_published ? t('platform.legalDocuments.index.active') : t('platform.legalDocuments.index.draft') }}
+            </Badge>
+            <Badge variant="navy">{{ selectedDocument ? getTypeName(selectedDocument.type) : '' }}</Badge>
+          </div>
+          <DialogTitle class="text-xl font-bold text-navy-internity mt-2">
+            {{ selectedDocument?.title }}
+          </DialogTitle>
+          <DialogDescription class="text-xs text-slate-500">
+            {{ t('platform.legalDocuments.index.detail.meta', {
+              author: selectedDocument?.author?.full_name || selectedDocument?.author?.username || '-',
+              date: selectedDocument ? formatDate(selectedDocument.created_at) : '-'
+            }) }}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div class="overflow-y-auto max-h-96 py-4 space-y-4">
+          <div v-if="selectedDocument?.content_hash" class="rounded-md bg-slate-50 border p-2.5 text-xs text-slate-600">
+            <span class="font-semibold text-slate-700">{{ t('platform.legalDocuments.index.detail.contentHash') }}:</span>
+            <code class="ml-1 font-mono text-xs text-slate-800 break-all">{{ selectedDocument.content_hash }}</code>
+          </div>
+
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              {{ t('platform.legalDocuments.create.contentLabel') }}
+            </h4>
+            <div class="rounded-lg border bg-slate-50/50 p-4 text-sm text-slate-800 whitespace-pre-wrap leading-relaxed">
+              {{ selectedDocument?.content }}
+            </div>
+          </div>
+        </div>
+
+        <DialogFooter class="border-t pt-4 flex sm:justify-between items-center gap-2">
+          <Button
+            v-if="canPublish && selectedDocument && !selectedDocument.is_published"
+            variant="outline"
+            class="text-teal-600 hover:text-teal-700 hover:bg-teal-50"
+            @click="handlePublishFromModal"
+          >
+            <UploadCloud class="w-4 h-4" />
+            {{ t('platform.legalDocuments.index.publish') }}
+          </Button>
+          <div v-else />
+          <Button variant="outline" @click="isDetailOpen = false">
+            {{ t('common.actions.close') }}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>

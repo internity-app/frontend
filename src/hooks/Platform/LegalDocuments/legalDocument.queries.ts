@@ -18,3 +18,15 @@ export const useLegalDocumentsQuery = (filters: Ref<LegalDocumentFilters> | Lega
     }
   });
 };
+
+export const useLegalDocumentDetailQuery = (id: Ref<number | string | null | undefined> | number | string | null | undefined) => {
+  return useQuery({
+    queryKey: ['legalDocument', id],
+    queryFn: () => LegalDocumentService.getLegalDocumentDetail(unref(id)!),
+    enabled: () => !!unref(id),
+    throwOnError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+      return false;
+    }
+  });
+};

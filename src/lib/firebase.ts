@@ -1,13 +1,13 @@
 import { initializeApp } from 'firebase/app';
 import { getMessaging, getToken, onMessage } from 'firebase/messaging';
 
-const firebaseConfig = {
-  apiKey: "REDACTED_FIREBASE_API_KEY",
-  authDomain: "internity-app.firebaseapp.com",
-  projectId: "internity-app",
-  storageBucket: "internity-app.firebasestorage.app",
-  messagingSenderId: "717762955576",
-  appId: "1:717762955576:web:27c6894d834bd9137059cd"
+export const firebaseConfig = {
+  apiKey: import.meta.env.VITE_PUBLIC_FIREBASE_API_KEY as string,
+  authDomain: import.meta.env.VITE_PUBLIC_FIREBASE_AUTH_DOMAIN as string,
+  projectId: import.meta.env.VITE_PUBLIC_FIREBASE_PROJECT_ID as string,
+  storageBucket: import.meta.env.VITE_PUBLIC_FIREBASE_STORAGE_BUCKET as string,
+  messagingSenderId: import.meta.env.VITE_PUBLIC_FIREBASE_MESSAGING_SENDER_ID as string,
+  appId: import.meta.env.VITE_PUBLIC_FIREBASE_APP_ID as string,
 };
 
 const app = initializeApp(firebaseConfig);
@@ -17,6 +17,8 @@ let messaging: ReturnType<typeof getMessaging> | null = null;
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
   messaging = getMessaging(app);
 }
+
+export const FCM_VAPID_KEY = import.meta.env.VITE_PUBLIC_FIREBASE_VAPID_KEY as string;
 
 let cachedFcmToken: string | null = null;
 
@@ -33,7 +35,7 @@ export const resolveFcmToken = async (): Promise<string | null> => {
   if (!messaging || typeof Notification === 'undefined' || Notification.permission !== 'granted') return null;
 
   try {
-    cachedFcmToken = (await getToken(messaging)) || null;
+    cachedFcmToken = (await getToken(messaging, { vapidKey: FCM_VAPID_KEY })) || null;
   } catch {
     cachedFcmToken = null;
   }

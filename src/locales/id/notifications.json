@@ -1,6 +1,6 @@
 {
   "title": "Manajemen Notifikasi",
-  "subtitle": "Kelola semua notifikasi sistem Anda. Tandai sebagai telah dibaca atau hapus notifikasi yang tidak diperlukan.",
+  "subtitle": "Kelola semua notifikasi sistem Anda. Klik notifikasi untuk langsung menuju modul terkait, atau tandai sebagai telah dibaca.",
   "tabs": {
     "all": "Semua",
     "unread": "Belum Dibaca"
@@ -17,5 +17,6 @@
   "confirmBatchDelete": "Apakah Anda yakin ingin menghapus {count} notifikasi yang dipilih?",
   "showing": "Menampilkan {from} - {to} dari {total}",
   "previous": "Sebelumnya",
-  "next": "Selanjutnya"
+  "next": "Selanjutnya",
+  "openModule": "Buka Modul"
 }

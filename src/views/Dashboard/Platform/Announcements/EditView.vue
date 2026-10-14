@@ -217,26 +217,50 @@ const onSubmit = form.handleSubmit((values) => {
           </FormField>
         </div>
 
-        <div class="flex gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <FormField v-slot="{ value, handleChange }" name="is_blocking">
-            <FormItem class="flex flex-row items-start space-x-3 space-y-0">
-              <FormControl>
-                <input type="checkbox" :checked="value" @change="handleChange(($event.target as HTMLInputElement).checked)" class="rounded border-slate-300 mt-1 cursor-pointer" />
-              </FormControl>
-              <div class="space-y-1 leading-none">
-                <FormLabel class="cursor-pointer">{{ t('platform.announcements.form.blockingLabel') }}</FormLabel>
-              </div>
+            <FormItem class="space-y-0">
+              <label
+                class="flex cursor-pointer items-start gap-3.5 rounded-lg border p-4 transition-all"
+                :class="value ? 'border-amber-500 bg-amber-50/40 shadow-xs ring-1 ring-amber-500/20' : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'"
+              >
+                <FormControl>
+                  <input
+                    type="checkbox"
+                    :checked="value"
+                    @change="handleChange(($event.target as HTMLInputElement).checked)"
+                    class="mt-0.5 h-4 w-4 rounded border-slate-300 text-amber-600 focus:ring-amber-600 accent-amber-600 cursor-pointer shrink-0"
+                  />
+                </FormControl>
+                <div class="space-y-1">
+                  <p class="text-sm font-semibold text-navy-internity leading-none">{{ t('platform.announcements.form.blockingLabel') }}</p>
+                  <p class="text-xs text-slate-500 leading-relaxed">{{ t('platform.announcements.form.blockingDescription') }}</p>
+                </div>
+              </label>
+              <FormMessage />
             </FormItem>
           </FormField>
 
           <FormField v-slot="{ value, handleChange }" name="is_active">
-            <FormItem class="flex flex-row items-start space-x-3 space-y-0">
-              <FormControl>
-                <input type="checkbox" :checked="value" @change="handleChange(($event.target as HTMLInputElement).checked)" class="rounded border-slate-300 mt-1 cursor-pointer" />
-              </FormControl>
-              <div class="space-y-1 leading-none">
-                <FormLabel class="cursor-pointer">{{ t('platform.announcements.form.activeImmediately') }}</FormLabel>
-              </div>
+            <FormItem class="space-y-0">
+              <label
+                class="flex cursor-pointer items-start gap-3.5 rounded-lg border p-4 transition-all"
+                :class="value ? 'border-teal-internity bg-teal-50/30 shadow-xs ring-1 ring-teal-internity/20' : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'"
+              >
+                <FormControl>
+                  <input
+                    type="checkbox"
+                    :checked="value"
+                    @change="handleChange(($event.target as HTMLInputElement).checked)"
+                    class="mt-0.5 h-4 w-4 rounded border-slate-300 text-teal-internity focus:ring-teal-internity accent-teal-internity cursor-pointer shrink-0"
+                  />
+                </FormControl>
+                <div class="space-y-1">
+                  <p class="text-sm font-semibold text-navy-internity leading-none">{{ t('platform.announcements.form.activeImmediately') }}</p>
+                  <p class="text-xs text-slate-500 leading-relaxed">{{ t('platform.announcements.form.activeImmediatelyDescription') }}</p>
+                </div>
+              </label>
+              <FormMessage />
             </FormItem>
           </FormField>
         </div>

@@ -8,7 +8,8 @@ import { Badge } from '@/components/ui/badge'
 import { useLogoutMutation } from '@/hooks/Authentication/auth.mutations'
 import { useNotificationsQuery, useUnreadCountQuery } from '@/hooks/Notifications/notification.queries'
 import { useSchoolAnnouncementsQuery } from '@/hooks/School/Announcements/announcement.queries'
-import { useMarkAsReadMutation, useBatchReadMutation } from '@/hooks/Notifications/notification.mutations'
+import { useBatchReadMutation } from '@/hooks/Notifications/notification.mutations'
+import { useNotificationNavigation } from '@/composables/Notifications/useNotificationNavigation'
 import { MENU_CONFIG } from '@/constants/menuConfig'
 import { useChatRoomsInfiniteQuery } from '@/hooks/Chat/chat.queries'
 import { flattenChatRooms } from '@/lib/chatCache'
@@ -34,16 +35,15 @@ const announcementFilters = ref({ page: 1 })
 const { data: announcementsData, isLoading: isLoadingAnnouncements } = useSchoolAnnouncementsQuery(announcementFilters, { enabled: computed(() => authStore.hasPermission('announcements:read')) })
 const announcements = computed(() => (announcementsData.value?.data?.data || []).slice(0, 3))
 
-const { mutate: markAsRead } = useMarkAsReadMutation()
 const { mutate: markAllAsRead, isPending: isMarkingAllRead } = useBatchReadMutation()
 
 const unreadCount = computed(() => unreadCountData.value?.data?.unread_count || 0)
 const notifications = computed(() => notificationsData.value?.data?.data || [])
+const { handleNotificationClick: navigateToNotificationTarget } = useNotificationNavigation()
 
 const handleNotificationClick = (notification: AppNotification) => {
-  if (!notification.is_read) {
-    markAsRead(notification.id)
-  }
+  notificationsOpen.value = false
+  navigateToNotificationTarget(notification)
 }
 
 const handleMarkAllRead = () => {
@@ -51,7 +51,6 @@ const handleMarkAllRead = () => {
     markAllAsRead({ all: true })
   }
 }
-
 
 const dropdownOpen = ref(false)
 const announcementsOpen = ref(false)

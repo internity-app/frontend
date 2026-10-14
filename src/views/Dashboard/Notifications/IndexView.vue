@@ -5,12 +5,14 @@ import { useI18n } from 'vue-i18n';
 import { formatDateTime } from '@/lib/date';
 import { useNotificationsQuery } from '@/hooks/Notifications/notification.queries';
 import { useBatchReadMutation, useBatchDeleteMutation, useDeleteNotificationMutation, useMarkAsReadMutation } from '@/hooks/Notifications/notification.mutations';
-import { Bell, Trash2, CheckCheck, Loader2 } from 'lucide-vue-next';
+import { useNotificationNavigation } from '@/composables/Notifications/useNotificationNavigation';
+import { Bell, Trash2, CheckCheck, Loader2, ChevronRight } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/components/ui/PageHeader.vue';
 
 const { t } = useI18n();
+const { handleNotificationClick: navigateToTarget } = useNotificationNavigation();
 const activeTab = ref<'all' | 'unread'>('all');
 const currentPage = ref(1);
 const perPage = ref(10);
@@ -164,12 +166,13 @@ const formatDate = (dateStr: string | null) => {
           <div 
             v-for="notif in notifications" 
             :key="notif.id"
+            @click="navigateToTarget(notif)"
             :class="[
-              'p-4 flex gap-4 transition-colors hover:bg-slate-50 group',
+              'p-4 flex gap-4 transition-all hover:bg-slate-50/90 cursor-pointer group select-none',
               notif.is_read ? 'bg-white' : 'bg-slate-50/80 border-l-4 border-l-teal-internity'
             ]"
           >
-            <div class="pt-1 shrink-0">
+            <div class="pt-1 shrink-0" @click.stop>
               <input 
                 type="checkbox"
                 :checked="selectedIds.includes(Number(notif.id))" 
@@ -180,35 +183,41 @@ const formatDate = (dateStr: string | null) => {
             
             <div class="flex-1 min-w-0">
               <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-1 mb-1.5">
-                <h4 :class="['text-sm sm:text-base font-bold line-clamp-1', notif.is_read ? 'text-slate-700' : 'text-navy-internity']">
+                <h4 :class="['text-sm sm:text-base font-bold line-clamp-1 group-hover:text-teal-internity transition-colors', notif.is_read ? 'text-slate-700' : 'text-navy-internity']">
                   {{ notif.title }}
                 </h4>
                 <Badge variant="outline" class="whitespace-nowrap self-start text-slate-500">
                   {{ formatDate(notif.created_at) }}
                 </Badge>
               </div>
-              <p :class="['text-sm leading-relaxed mb-3', notif.is_read ? 'text-slate-500' : 'text-slate-600 font-medium']">
+              <p :class="['text-sm leading-relaxed mb-3 line-clamp-2', notif.is_read ? 'text-slate-500' : 'text-slate-600 font-medium']">
                 {{ notif.content }}
               </p>
               
-              <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Button 
-                  v-if="!notif.is_read" 
-                  variant="ghost" 
-                  size="sm" 
-                  @click="handleMarkAsRead(Number(notif.id))"
-                  class="h-7 text-xs font-semibold text-teal-internity hover:bg-teal-50 px-2"
-                >
-                  {{ t('notifications.markRead') }}
-                </Button>
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  @click="handleDelete(Number(notif.id))"
-                  class="h-7 text-xs font-semibold text-red-500 hover:bg-red-50 hover:text-red-600 px-2"
-                >
-                  {{ t('notifications.delete') }}
-                </Button>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity" @click.stop>
+                  <Button 
+                    v-if="!notif.is_read" 
+                    variant="ghost" 
+                    size="sm" 
+                    @click="handleMarkAsRead(Number(notif.id))"
+                    class="h-7 text-xs font-semibold text-teal-internity hover:bg-teal-50 px-2"
+                  >
+                    {{ t('notifications.markRead') }}
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    @click="handleDelete(Number(notif.id))"
+                    class="h-7 text-xs font-semibold text-red-500 hover:bg-red-50 hover:text-red-600 px-2"
+                  >
+                    {{ t('notifications.delete') }}
+                  </Button>
+                </div>
+                <div class="text-xs font-semibold text-teal-internity opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 ml-auto">
+                  <span>{{ t('notifications.openModule') }}</span>
+                  <ChevronRight :size="14" />
+                </div>
               </div>
             </div>
           </div>

@@ -949,6 +949,12 @@ const router = createRouter({
           meta: { permission: 'legal-documents:create' }
         },
         {
+          path: 'platform/legal-documents/:id/edit',
+          name: 'platform.legal-documents.edit',
+          component: () => import('@/views/Dashboard/Platform/LegalDocuments/EditView.vue'),
+          meta: { permission: 'legal-documents:update' }
+        },
+        {
           path: 'system/notifications',
           name: 'notifications',
           component: () => import('@/views/Dashboard/Notifications/IndexView.vue')

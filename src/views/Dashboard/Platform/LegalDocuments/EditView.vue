@@ -27,6 +27,7 @@ const { t } = useI18n();
 const documentId = computed(() => Number(route.params.id));
 
 const { data: documentData, isLoading: isLoadingDocument } = useLegalDocumentDetailQuery(documentId);
+const isPublished = computed(() => documentData.value?.data?.is_published === true);
 
 const formSchema = computed(() => toTypedSchema(z.object({
   title: z.string({ required_error: t('platform.legalDocuments.edit.validation.titleRequired') }).trim().min(1, t('platform.legalDocuments.edit.validation.titleRequired')).max(255, t('platform.legalDocuments.edit.validation.titleMax')),
@@ -81,6 +82,11 @@ const onSubmit = form.handleSubmit((values) => {
 
     <div v-if="isLoadingDocument" class="bg-white rounded-md border shadow-sm p-12 flex justify-center">
       <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    </div>
+
+    <div v-else-if="isPublished" class="bg-white rounded-md border shadow-sm p-12 flex flex-col items-center gap-4 text-center">
+      <p class="text-sm text-slate-600">{{ t('platform.legalDocuments.edit.publishedLocked') }}</p>
+      <Button variant="outline" @click="router.push('/dashboard/platform/legal-documents')">{{ t('common.actions.back') }}</Button>
     </div>
 
     <div v-else class="bg-white rounded-md border shadow-sm p-6 space-y-6">

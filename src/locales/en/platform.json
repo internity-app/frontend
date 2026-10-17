@@ -321,6 +321,7 @@
     "edit": {
       "title": "Edit Legal Document",
       "subtitle": "Update information and content of the legal document.",
+      "publishedLocked": "A published document cannot be modified. Create a new revision instead.",
       "titleLabel": "Document Title",
       "titlePlaceholder": "E.g. Terms and Conditions V2",
       "versionLabel": "Version",

@@ -31,7 +31,7 @@ const authStore = useAuthStore();
 
 const canCreate = computed(() => authStore.hasPermission('legal-documents:create'));
 const canUpdate = computed(() => authStore.hasPermission('legal-documents:update'));
-const canDelete = computed(() => authStore.hasPermission('legal-documents:delete') || authStore.hasPermission('legal-documents:update'));
+const canDelete = computed(() => authStore.hasPermission('legal-documents:delete'));
 const canPublish = computed(() => authStore.hasPermission('legal-documents:update'));
 
 const isDetailOpen = ref(false);
@@ -139,7 +139,7 @@ const columns = computed<ColumnDef<LegalDocument>[]>(() => [
           title: t('platform.legalDocuments.index.view'),
           onClick: () => handleView(row.original)
         }, () => h(Eye, { class: 'w-4 h-4' })),
-        canUpdate.value ? h(Button, {
+        canUpdate.value && !row.original.is_published ? h(Button, {
           variant: 'outline',
           size: 'icon',
           title: t('platform.legalDocuments.index.edit'),
@@ -151,7 +151,7 @@ const columns = computed<ColumnDef<LegalDocument>[]>(() => [
           title: t('platform.legalDocuments.index.publish'),
           onClick: () => handlePublish(row.original.id)
         }, () => h(Send, { class: 'w-4 h-4 text-blue-600' })) : null,
-        canDelete.value ? h(Button, {
+        canDelete.value && !row.original.is_published ? h(Button, {
           variant: 'destructive',
           size: 'icon',
           title: t('platform.legalDocuments.index.delete'),

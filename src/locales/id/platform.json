@@ -321,6 +321,7 @@
     "edit": {
       "title": "Edit Dokumen Legal",
       "subtitle": "Perbarui informasi dan isi dokumen legal.",
+      "publishedLocked": "Dokumen yang sudah dipublikasikan tidak dapat diubah. Buat revisi baru sebagai gantinya.",
       "titleLabel": "Judul Dokumen",
       "titlePlaceholder": "Contoh: Syarat dan Ketentuan V2",
       "versionLabel": "Versi",

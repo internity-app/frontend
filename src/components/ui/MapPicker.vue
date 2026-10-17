@@ -20,12 +20,20 @@ const props = withDefaults(defineProps<{
   readonly?: boolean;
   /** Titik tambahan yang hanya ditampilkan (mis. lokasi check-in dan check-out). */
   points?: MapPoint[];
+  /** Judul tooltip titik utama (mis. nama kantor); tanpa ini titik utama tidak punya tooltip. */
+  mainLabel?: string;
+  mainDetails?: string[];
+  /** Keterangan tooltip lingkaran radius. */
+  radiusLabel?: string;
 }>(), {
   latitude: null,
   longitude: null,
   radius: null,
   readonly: false,
   points: () => [],
+  mainLabel: undefined,
+  mainDetails: () => [],
+  radiusLabel: undefined,
 });
 
 const emit = defineEmits<{
@@ -61,12 +69,17 @@ const PIN_WIDTH = 28;
 const PIN_HEIGHT = 36;
 
 /** Pin peta dengan ujung bawah tepat di koordinat; pin yang berimpit digeser ke kiri dan kanan supaya keduanya tetap terlihat. */
-const pointIcon = (kind: MapPointKind | undefined, anchorX: number) => L.divIcon({
+const pinIcon = (colorClass: string, anchorX: number) => L.divIcon({
   className: '',
-  html: `<svg class="${POINT_COLORS[kind ?? 'default']} drop-shadow-md" width="${PIN_WIDTH}" height="${PIN_HEIGHT}" viewBox="0 0 24 31" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" stroke="#ffffff" stroke-width="1.5" d="M12 .75C5.8.75.75 5.8.75 12c0 8.4 11.25 18.25 11.25 18.25S23.25 20.4 23.25 12C23.25 5.8 18.2.75 12 .75z"/><circle cx="12" cy="12" r="4.5" fill="#ffffff"/></svg>`,
+  html: `<svg class="${colorClass} drop-shadow-md" width="${PIN_WIDTH}" height="${PIN_HEIGHT}" viewBox="0 0 24 31" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" stroke="#ffffff" stroke-width="1.5" d="M12 .75C5.8.75.75 5.8.75 12c0 8.4 11.25 18.25 11.25 18.25S23.25 20.4 23.25 12C23.25 5.8 18.2.75 12 .75z"/><circle cx="12" cy="12" r="4.5" fill="#ffffff"/></svg>`,
   iconSize: [PIN_WIDTH, PIN_HEIGHT],
   iconAnchor: [anchorX, PIN_HEIGHT],
 });
+
+const pointIcon = (kind: MapPointKind | undefined, anchorX: number) => pinIcon(POINT_COLORS[kind ?? 'default'], anchorX);
+
+/** Mode tampilan saja memakai pin untuk titik utama, sedangkan form pemilih koordinat tetap memakai titik bulat. */
+const mainPinIcon = pinIcon('text-teal-internity', PIN_WIDTH / 2);
 
 /** Isi tooltip dibuat dari teks biasa agar nama dari backend tidak dibaca sebagai HTML. */
 const buildContent = (title: string, lines: string[]): HTMLElement => {
@@ -84,9 +97,9 @@ const buildContent = (title: string, lines: string[]): HTMLElement => {
 };
 
 /** Tooltip muncul saat kursor diarahkan dan saat diketuk di layar sentuh, sehingga tidak perlu popup terpisah. */
-const bindInfo = (layer: L.Layer, title: string, lines: string[]) => {
+const bindInfo = (layer: L.Layer, title: string, lines: string[], options: L.TooltipOptions = { direction: 'top', offset: [0, -PIN_HEIGHT] }) => {
   layer.unbindTooltip();
-  layer.bindTooltip(buildContent(title, lines), { direction: 'top', offset: [0, -PIN_HEIGHT] });
+  layer.bindTooltip(buildContent(title, lines), options);
 };
 
 const round = (value: number) => Number(value.toFixed(7));
@@ -125,12 +138,18 @@ const renderMainPoint = () => {
   }
 
   if (!marker) {
-    marker = L.marker(center, { icon: mainIcon, draggable: !props.readonly }).addTo(map);
+    marker = L.marker(center, { icon: props.readonly ? mainPinIcon : mainIcon, draggable: !props.readonly }).addTo(map);
     marker.on('dragend', () => {
       if (marker) selectCoordinate(marker.getLatLng());
     });
   } else {
     marker.setLatLng(center);
+  }
+
+  if (props.mainLabel) {
+    bindInfo(marker, props.mainLabel, props.mainDetails);
+  } else {
+    marker.unbindTooltip();
   }
 
   const parsedRadius = toNumber(props.radius);
@@ -143,6 +162,12 @@ const renderMainPoint = () => {
   } else {
     circle.setLatLng(center);
     circle.setRadius(radius);
+  }
+
+  if (circle && props.radiusLabel) {
+    bindInfo(circle, props.radiusLabel, [], { direction: 'top', sticky: true });
+  } else {
+    circle?.unbindTooltip();
   }
 };
 
@@ -228,7 +253,7 @@ watch(() => [props.latitude, props.longitude], () => {
   }
 });
 
-watch(() => props.radius, () => renderMainPoint());
+watch(() => [props.radius, props.mainLabel, props.mainDetails, props.radiusLabel], () => renderMainPoint(), { deep: true });
 
 watch(() => props.points, () => {
   renderPoints();

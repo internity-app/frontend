@@ -33,6 +33,25 @@ const attendance = computed(() => data.value?.data ?? null);
 
 const showVerifyDialog = ref(false);
 
+/** Area absen dikirim backend bersama detail presensi; kosong untuk wirausaha atau presensi tanpa pengecekan lokasi. */
+const area = computed(() => {
+  const item = attendance.value?.geofence;
+  if (!item) return null;
+  const latitude = Number(item.latitude);
+  const longitude = Number(item.longitude);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  return {
+    latitude,
+    longitude,
+    radius: item.radius_meter,
+    label: item.name || t('studentAttendance.attendances.detail.pointOffice'),
+    radiusLabel: t('studentAttendance.attendances.detail.geofenceRadius', { meter: item.radius_meter }),
+    branchName: item.company_branch?.name ?? null,
+  };
+});
+
+const areaDetails = computed(() => (area.value ? [area.value.radiusLabel, ...(area.value.branchName ? [area.value.branchName] : [])] : []));
+
 const attendancePoints = computed<MapPoint[]>(() => {
   const item = attendance.value;
   if (!item) return [];
@@ -155,10 +174,22 @@ const attendancePoints = computed<MapPoint[]>(() => {
         </div>
       </div>
 
-      <div v-if="attendancePoints.length > 0" class="space-y-2">
+      <div v-if="attendancePoints.length > 0 || area" class="space-y-2">
         <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.detail.mapLocation') }}</p>
-        <MapPicker :points="attendancePoints" readonly />
+        <MapPicker
+          :latitude="area?.latitude"
+          :longitude="area?.longitude"
+          :radius="area?.radius"
+          :main-label="area?.label"
+          :main-details="areaDetails"
+          :radius-label="area?.radiusLabel"
+          :points="attendancePoints"
+          readonly
+        />
         <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500">
+          <span v-if="area" class="inline-flex items-center gap-1.5">
+            <MapPin class="w-4 h-4 text-teal-internity" />{{ area.label }}
+          </span>
           <span class="inline-flex items-center gap-1.5">
             <MapPin class="w-4 h-4 text-emerald-500" />{{ t('studentAttendance.attendances.detail.pointCheckIn') }}
           </span>

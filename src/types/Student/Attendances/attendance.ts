@@ -34,6 +34,21 @@ export interface AttendanceFile {
   file_size: number | null;
 }
 
+/**
+ * Area absen yang dipakai saat verifikasi lokasi. Untuk penempatan sekolah backend membentuknya dari
+ * profil sekolah sehingga `id` kosong; wirausaha dan presensi tanpa pengecekan lokasi tidak memilikinya.
+ */
+export interface AttendanceArea {
+  id: number | null;
+  company_branch_id: number | null;
+  company_branch: { id: number; name: string } | null;
+  name: string | null;
+  latitude: number | string;
+  longitude: number | string;
+  radius_meter: number;
+  is_active: boolean;
+}
+
 export interface Attendance {
   id: number;
   internship_placement_id: number;
@@ -53,6 +68,7 @@ export interface Attendance {
   check_in_file: AttendanceFile | null;
   check_out_file: AttendanceFile | null;
   geofence_id: number | null;
+  geofence?: AttendanceArea | null;
   distance_meter: number | string | null;
   is_inside_geofence: boolean;
   is_overtime: boolean;

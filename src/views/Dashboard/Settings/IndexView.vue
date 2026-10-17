@@ -5,10 +5,11 @@ import { resolveStorageUrl } from '@/lib/chat';
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
-import { useUploadSignatureMutation, useDeleteSignatureMutation } from '@/hooks/Authentication/settings.mutations';
+import { useUploadSignatureMutation, useDeleteSignatureMutation, useLinkGoogleMutation, useUnlinkGoogleMutation } from '@/hooks/Authentication/settings.mutations';
 import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
 import { useProfileQuery } from '@/hooks/Authentication/auth.queries';
-import { Settings, Lock, Shield, Save, Phone, Mail, UserCheck, Trash2, PenTool, RefreshCw } from 'lucide-vue-next';
+import { Settings, Lock, Shield, Save, Phone, Mail, UserCheck, Trash2, PenTool, RefreshCw, Link2, Ban, Loader2 } from 'lucide-vue-next';
+import type { CallbackTypes } from 'vue3-google-login';
 import ProfileForm from './_components/ProfileForm.vue';
 import PasswordForm from './_components/PasswordForm.vue';
 import { Button } from '@/components/ui/button';
@@ -20,12 +21,26 @@ const { t } = useI18n();
 const authStore = useAuthStore();
 const avatarUrl = computed(() => resolveStorageUrl(authStore.user?.avatar));
 const mustChangePassword = computed(() => !!authStore.user?.must_change_password);
-const activeTab = ref<'profile' | 'password' | 'signature'>(mustChangePassword.value ? 'password' : 'profile');
+const activeTab = ref<'profile' | 'password' | 'signature' | 'google'>(mustChangePassword.value ? 'password' : 'profile');
 const { isLoading: isLoadingProfile } = useProfileQuery();
 
 const { mutateAsync: uploadSignature, isPending: isUploadingSignature } = useUploadSignatureMutation();
 const { mutateAsync: deleteSignature, isPending: isDeletingSignature } = useDeleteSignatureMutation();
 const { data: signatureUrl, isLoading: isFetchingSignature } = useMasterSignatureQuery();
+
+const { mutate: linkGoogle, isPending: isLinkingGoogle } = useLinkGoogleMutation();
+const { mutate: unlinkGoogle, isPending: isUnlinkingGoogle } = useUnlinkGoogleMutation();
+const googleIdentity = computed(() => authStore.user?.social_identities?.find(identity => identity.provider === 'google') ?? null);
+
+const handleGoogleCallback = (response: CallbackTypes.CredentialPopupResponse) => {
+  if (response.credential) linkGoogle({ id_token: response.credential });
+};
+
+const handleUnlinkGoogle = async () => {
+  if (await confirmDialog({ title: t('settings.google.confirmTitle'), message: t('settings.google.confirmUnlink') })) {
+    unlinkGoogle();
+  }
+};
 
 const signatureBlob = ref<Blob | null>(null);
 
@@ -154,6 +169,12 @@ const roleName = computed(() => {
           >
             {{ t('settings.tabs.signature') }}
           </button>
+          <button
+            @click="activeTab = 'google'"
+            :class="['px-4 py-2 text-sm font-bold border-b-2 transition-colors', activeTab === 'google' ? 'border-teal-internity text-teal-internity' : 'border-transparent text-slate-500 hover:text-slate-700']"
+          >
+            {{ t('settings.tabs.google') }}
+          </button>
         </div>
 
         <div class="rounded-b-lg border border-slate-200 bg-white p-6 shadow-sm border-t-0">
@@ -227,6 +248,42 @@ const roleName = computed(() => {
                   <Save :size="14" />
                   {{ t('settings.signature.save') }}
                 </Button>
+              </div>
+            </div>
+          </div>
+
+          <div v-if="activeTab === 'google'" class="space-y-6 animate-in fade-in zoom-in-95 duration-300">
+            <div class="border-b border-slate-200 pb-3 flex items-center gap-2">
+              <Link2 :size="18" class="text-navy-internity" />
+              <div>
+                <h3 class="text-sm font-bold text-navy-internity uppercase tracking-wider">
+                  {{ t('settings.google.sectionTitle') }}
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  {{ t('settings.google.sectionDescription') }}
+                </p>
+              </div>
+            </div>
+
+            <div v-if="googleIdentity" class="space-y-4">
+              <p class="text-sm text-slate-600">
+                {{ t('settings.google.linkedAs', { email: googleIdentity.email }) }}
+              </p>
+              <div class="flex justify-end pt-3 border-t border-slate-200">
+                <Button type="button" variant="destructive" @click="handleUnlinkGoogle" :disabled="isUnlinkingGoogle">
+                  <Loader2 v-if="isUnlinkingGoogle" class="w-4 h-4 animate-spin" />
+                  <Ban v-else class="w-4 h-4" />
+                  {{ t('settings.google.unlink') }}
+                </Button>
+              </div>
+            </div>
+
+            <div v-else class="space-y-4">
+              <p class="text-sm text-slate-500">{{ t('settings.google.notLinked') }}</p>
+              <p class="text-sm text-slate-500">{{ t('settings.google.linkHint') }}</p>
+              <div class="flex items-center gap-3" :class="{ 'opacity-50 pointer-events-none': isLinkingGoogle }">
+                <GoogleLogin :callback="handleGoogleCallback" />
+                <Loader2 v-if="isLinkingGoogle" class="w-4 h-4 animate-spin text-slate-500" />
               </div>
             </div>
           </div>

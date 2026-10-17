@@ -13,7 +13,6 @@ export interface AppNotification {
 
 export interface FcmTokenPayload {
   fcm_token: string;
-  device_type?: 'Android' | 'iOS' | 'Web';
 }
 
 export interface BatchReadNotificationsPayload {

@@ -9,6 +9,7 @@ import type {
   User,
   ChangePasswordPayload,
   SocialGoogleAuthPayload,
+  LinkGoogleAccountPayload,
   UpdateProfilePayload,
 } from '@/types/Authentication/Auth';
 
@@ -20,6 +21,16 @@ export const AuthService = {
 
   async googleLogin(payload: SocialGoogleAuthPayload): Promise<ApiResponse<LoginResponseData>> {
     const response = await api.post<ApiResponse<LoginResponseData>>('/v1/auth/social/google', payload);
+    return response.data;
+  },
+
+  async linkGoogle(payload: LinkGoogleAccountPayload): Promise<ApiResponse<User>> {
+    const response = await api.post<ApiResponse<User>>('/v1/auth/social/google/link', payload);
+    return response.data;
+  },
+
+  async unlinkGoogle(): Promise<ApiResponse<User>> {
+    const response = await api.delete<ApiResponse<User>>('/v1/auth/social/google/unlink');
     return response.data;
   },
 

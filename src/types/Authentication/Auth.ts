@@ -27,7 +27,16 @@ export interface UpdateProfilePayload {
   avatar?: File;
 }
 
+export type SocialProvider = 'google';
+
+export interface SocialIdentity {
+  id: number;
+  provider: SocialProvider;
+  email: string;
+}
+
 export interface User {
+  social_identities?: SocialIdentity[];
   must_change_password?: boolean;
   locale?: AppLocale | null;
   school_id?: number | null;
@@ -86,4 +95,8 @@ export interface SocialGoogleAuthPayload {
   id_token: string;
   client_type: 'web' | 'mobile';
   fcm_token?: string;
+}
+
+export interface LinkGoogleAccountPayload {
+  id_token: string;
 }

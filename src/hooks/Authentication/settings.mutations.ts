@@ -5,7 +5,7 @@ import { toast } from '@/lib/toast';
 import { useRouter } from 'vue-router';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
-import type { AppLocale } from '@/types/Authentication/Auth';
+import type { AppLocale, User } from '@/types/Authentication/Auth';
 
 export const useUpdateProfileMutation = () => {
   const queryClient = useQueryClient();
@@ -30,6 +30,44 @@ export const useSyncLocaleMutation = () => {
     mutationFn: (locale: AppLocale) => AuthService.updateProfile({ locale }),
     onSuccess: (res) => {
       if (authStore.user && res.data?.locale) authStore.user.locale = res.data.locale;
+    },
+  });
+};
+
+const useSyncUserFromResponse = () => {
+  const authStore = useAuthStore();
+
+  return (user?: User) => {
+    if (user && authStore.access_token) authStore.setAuth(authStore.access_token, user);
+  };
+};
+
+export const useLinkGoogleMutation = () => {
+  const syncUser = useSyncUserFromResponse();
+
+  return useMutation({
+    mutationFn: AuthService.linkGoogle,
+    onSuccess: (res) => {
+      toast.success(res.message);
+      syncUser(res.data);
+    },
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+    },
+  });
+};
+
+export const useUnlinkGoogleMutation = () => {
+  const syncUser = useSyncUserFromResponse();
+
+  return useMutation({
+    mutationFn: AuthService.unlinkGoogle,
+    onSuccess: (res) => {
+      toast.success(res.message);
+      syncUser(res.data);
+    },
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
     },
   });
 };

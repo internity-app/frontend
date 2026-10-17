@@ -31,7 +31,7 @@ const initializeFCM = async () => {
       
       if (token) {
         rememberFcmToken(token)
-        registerToken({ fcm_token: token, device_type: 'Web' })
+        registerToken({ fcm_token: token })
       }
     }
   } catch (error) {

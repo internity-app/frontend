@@ -54,13 +54,13 @@ const { t } = useI18n()
                      <div class="flex items-center gap-3">
                         <div class="flex -space-x-3">
                            <div class="w-10 h-10 rounded-full border-2 border-navy-internity bg-slate-200 overflow-hidden relative">
-                              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix&backgroundColor=b6e3f4" alt="Image" class="object-contain" />
+                              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix&backgroundColor=b6e3f4" alt="" class="object-contain" />
                            </div>
                            <div class="w-10 h-10 rounded-full border-2 border-navy-internity bg-slate-300 overflow-hidden relative">
-                              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka&backgroundColor=c0aede" alt="Image" class="object-contain" />
+                              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka&backgroundColor=c0aede" alt="" class="object-contain" />
                            </div>
                            <div class="w-10 h-10 rounded-full border-2 border-navy-internity bg-slate-400 overflow-hidden relative">
-                              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mimi&backgroundColor=ffd5dc" alt="Image" class="object-contain" />
+                              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mimi&backgroundColor=ffd5dc" alt="" class="object-contain" />
                            </div>
                         </div>
                         <span class="text-white/80 text-sm font-medium"><strong class="text-white">10K+</strong> {{ t('landing.hero.connected') }}</span>
@@ -249,7 +249,7 @@ const { t } = useI18n()
                   <div>
                      <div class="flex items-center gap-3 mb-4">
                         <div class="h-10 w-10 overflow-hidden rounded-xl bg-navy-internity flex items-center justify-center p-2">
-                           <img src="/InternityLogoWhiteBG.svg" alt="Image" class="object-contain" />
+                           <img src="/InternityLogoWhiteBG.svg" alt="Internity" class="object-contain" />
                         </div>
                         <span class="text-2xl font-extrabold tracking-tight">{{ t('landing.brand') }}</span>
                      </div>

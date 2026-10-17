@@ -290,7 +290,7 @@ const handlePerPageChange = (newPerPage: number) => {
           <div v-else />
           <Button variant="outline" @click="isDetailOpen = false">
             <X class="w-4 h-4" />
-            {{ t('common.actions.close') }}
+            {{ t('ui.dialog.close') }}
           </Button>
         </DialogFooter>
       </DialogContent>

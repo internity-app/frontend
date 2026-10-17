@@ -10,12 +10,12 @@ import { Badge } from '@/components/ui/badge';
 import { useAttendanceDetailQuery } from '@/hooks/Student/Attendances/attendance.queries';
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
 import { LOCATION_BADGE, formatAttendanceDate, formatAttendanceTime, mapsUrl } from './_components/attendanceHelpers';
-import { CalendarCheck, CircleAlert, CircleCheck, ExternalLink, Loader2, LogIn, LogOut, ShieldCheck, TriangleAlert } from 'lucide-vue-next';
+import { CalendarCheck, CircleAlert, CircleCheck, ExternalLink, Loader2, LogIn, LogOut, MapPin, ShieldCheck, TriangleAlert } from 'lucide-vue-next';
 import {
   ATTENDANCE_STATUS_VARIANTS,
   ATTENDANCE_VERIFICATION_VARIANTS,
 } from '@/types/Student/Attendances/attendance';
-import type { MapPoint } from '@/types/map';
+import type { MapPoint, MapPointKind } from '@/types/map';
 
 const { t, te } = useI18n();
 const route = useRoute();
@@ -37,16 +37,20 @@ const attendancePoints = computed<MapPoint[]>(() => {
   const item = attendance.value;
   if (!item) return [];
 
-  const candidates: Array<{ label: string; latitude: string | number | null; longitude: string | number | null }> = [
-    { label: t('studentAttendance.attendances.detail.pointCheckIn'), latitude: item.check_in_latitude, longitude: item.check_in_longitude },
-    { label: t('studentAttendance.attendances.detail.pointCheckOut'), latitude: item.check_out_latitude, longitude: item.check_out_longitude },
+  const fakeGpsLine = item.is_mock_location ? [t('studentAttendance.attendances.detail.fakeGpsIndication')] : [];
+
+  const candidates: Array<{ kind: MapPointKind; label: string; time: string | null; latitude: string | number | null; longitude: string | number | null }> = [
+    { kind: 'checkIn', label: t('studentAttendance.attendances.detail.pointCheckIn'), time: item.check_in_at, latitude: item.check_in_latitude, longitude: item.check_in_longitude },
+    { kind: 'checkOut', label: t('studentAttendance.attendances.detail.pointCheckOut'), time: item.check_out_at, latitude: item.check_out_latitude, longitude: item.check_out_longitude },
   ];
 
   return candidates.flatMap((candidate) => {
     if (candidate.latitude === null || candidate.longitude === null || candidate.latitude === '' || candidate.longitude === '') return [];
     const latitude = Number(candidate.latitude);
     const longitude = Number(candidate.longitude);
-    return Number.isFinite(latitude) && Number.isFinite(longitude) ? [{ label: candidate.label, latitude, longitude }] : [];
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return [];
+    const timeLine = candidate.time ? [formatAttendanceTime(candidate.time)] : [];
+    return [{ kind: candidate.kind, label: candidate.label, latitude, longitude, details: [...timeLine, ...fakeGpsLine] }];
   });
 });
 </script>
@@ -154,6 +158,14 @@ const attendancePoints = computed<MapPoint[]>(() => {
       <div v-if="attendancePoints.length > 0" class="space-y-2">
         <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.detail.mapLocation') }}</p>
         <MapPicker :points="attendancePoints" readonly />
+        <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500">
+          <span class="inline-flex items-center gap-1.5">
+            <MapPin class="w-4 h-4 text-emerald-500" />{{ t('studentAttendance.attendances.detail.pointCheckIn') }}
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <MapPin class="w-4 h-4 text-amber-500" />{{ t('studentAttendance.attendances.detail.pointCheckOut') }}
+          </span>
+        </div>
       </div>
 
       <div v-if="attendance.notes">

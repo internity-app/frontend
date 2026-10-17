@@ -6,7 +6,7 @@ import 'leaflet/dist/leaflet.css';
 import { LocateFixed } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/lib/toast';
-import type { MapCoordinate, MapPoint } from '@/types/map';
+import type { MapCoordinate, MapPoint, MapPointKind } from '@/types/map';
 
 const { t } = useI18n();
 
@@ -51,12 +51,43 @@ const mainIcon = L.divIcon({
   iconAnchor: [10, 10],
 });
 
-const pointIcon = L.divIcon({
+const POINT_COLORS: Record<MapPointKind | 'default', string> = {
+  default: 'text-navy-internity',
+  checkIn: 'text-emerald-500',
+  checkOut: 'text-amber-500',
+};
+
+const PIN_WIDTH = 28;
+const PIN_HEIGHT = 36;
+
+/** Pin peta dengan ujung bawah tepat di koordinat; pin yang berimpit digeser ke kiri dan kanan supaya keduanya tetap terlihat. */
+const pointIcon = (kind: MapPointKind | undefined, anchorX: number) => L.divIcon({
   className: '',
-  html: '<div class="w-4 h-4 rounded-full border-2 border-white bg-navy-internity shadow-md"></div>',
-  iconSize: [16, 16],
-  iconAnchor: [8, 8],
+  html: `<svg class="${POINT_COLORS[kind ?? 'default']} drop-shadow-md" width="${PIN_WIDTH}" height="${PIN_HEIGHT}" viewBox="0 0 24 31" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" stroke="#ffffff" stroke-width="1.5" d="M12 .75C5.8.75.75 5.8.75 12c0 8.4 11.25 18.25 11.25 18.25S23.25 20.4 23.25 12C23.25 5.8 18.2.75 12 .75z"/><circle cx="12" cy="12" r="4.5" fill="#ffffff"/></svg>`,
+  iconSize: [PIN_WIDTH, PIN_HEIGHT],
+  iconAnchor: [anchorX, PIN_HEIGHT],
 });
+
+/** Isi tooltip dibuat dari teks biasa agar nama dari backend tidak dibaca sebagai HTML. */
+const buildContent = (title: string, lines: string[]): HTMLElement => {
+  const wrapper = document.createElement('div');
+  const heading = document.createElement('div');
+  heading.className = 'font-bold';
+  heading.textContent = title;
+  wrapper.appendChild(heading);
+  for (const line of lines) {
+    const row = document.createElement('div');
+    row.textContent = line;
+    wrapper.appendChild(row);
+  }
+  return wrapper;
+};
+
+/** Tooltip muncul saat kursor diarahkan dan saat diketuk di layar sentuh, sehingga tidak perlu popup terpisah. */
+const bindInfo = (layer: L.Layer, title: string, lines: string[]) => {
+  layer.unbindTooltip();
+  layer.bindTooltip(buildContent(title, lines), { direction: 'top', offset: [0, -PIN_HEIGHT] });
+};
 
 const round = (value: number) => Number(value.toFixed(7));
 
@@ -119,9 +150,12 @@ const renderPoints = () => {
   if (!map || !pointLayer) return;
   pointLayer.clearLayers();
   for (const point of props.points) {
-    L.marker([point.latitude, point.longitude], { icon: pointIcon })
-      .bindTooltip(point.label, { permanent: false })
-      .addTo(pointLayer);
+    const overlaps = props.points.some(other => other !== point && other.latitude === point.latitude && other.longitude === point.longitude);
+    const centerX = PIN_WIDTH / 2;
+    const anchorX = overlaps ? (point.kind === 'checkOut' ? centerX - 12 : centerX + 12) : centerX;
+    const pointMarker = L.marker([point.latitude, point.longitude], { icon: pointIcon(point.kind, anchorX) });
+    bindInfo(pointMarker, point.label, point.details ?? []);
+    pointMarker.addTo(pointLayer);
   }
 };
 

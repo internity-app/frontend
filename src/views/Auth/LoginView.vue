@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import * as z from 'zod'
-import { Loader2 } from 'lucide-vue-next'
+import { ArrowLeft, Loader2 } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import {
   FormControl,
@@ -16,6 +16,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/ui/password-input'
 import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue'
+import AuthBackdrop from '@/components/ui/AuthBackdrop.vue'
 import { useLoginMutation, useGoogleLoginMutation } from '@/hooks/Authentication/auth.mutations'
 import type { LoginPayload } from '@/types/Authentication/Auth'
 import type { CallbackTypes } from 'vue3-google-login'
@@ -69,7 +70,8 @@ const onSubmit = form.handleSubmit(async (values) => {
 </script>
 
 <template>
-  <div class="relative flex min-h-screen items-center justify-center bg-slate-100 font-sans p-4 sm:p-8">
+  <div class="relative isolate flex min-h-screen items-center justify-center font-sans p-4 sm:p-8">
+    <AuthBackdrop />
     <div class="flex w-full max-w-5xl min-h-150 flex-col md:flex-row rounded-4xl bg-white p-6 overflow-hidden shadow-2xl shadow-navy-internity/10">
 
       <div class="relative hidden w-1/2 flex-col rounded-4xl bg-linear-to-br from-navy-internity via-navy-internity to-teal-internity p-12 md:flex overflow-hidden">
@@ -101,7 +103,14 @@ const onSubmit = form.handleSubmit(async (values) => {
 
       <div class="flex w-full md:w-1/2 flex-col items-center justify-center p-6 sm:p-12 relative">
 
-        <div class="self-end md:absolute md:top-6 md:right-6">
+        <div class="flex w-full items-center justify-between md:absolute md:left-6 md:right-6 md:top-6 md:w-auto">
+          <RouterLink
+            to="/"
+            class="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-slate-500 transition-colors hover:bg-slate-100 hover:text-navy-internity"
+          >
+            <ArrowLeft class="size-3.5" />
+            {{ t('auth.login.backToHome') }}
+          </RouterLink>
           <LocaleSwitcher />
         </div>
 

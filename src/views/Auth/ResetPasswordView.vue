@@ -17,6 +17,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/ui/password-input'
 import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue'
+import AuthBackdrop from '@/components/ui/AuthBackdrop.vue'
 import { useForgotPasswordMutation, useResetPasswordMutation, useVerifyOtpMutation } from '@/hooks/Authentication/auth.mutations'
 import type { ResetPasswordPayload, VerifyOtpPayload } from '@/types/Authentication/Auth'
 import type { AxiosError } from 'axios'
@@ -108,7 +109,8 @@ const onSubmit = form.handleSubmit(async (values) => {
 </script>
 
 <template>
-  <div class="relative flex min-h-screen items-center justify-center bg-slate-100 font-sans p-4 sm:p-8">
+  <div class="relative isolate flex min-h-screen items-center justify-center font-sans p-4 sm:p-8">
+    <AuthBackdrop />
     <div class="flex w-full max-w-5xl min-h-160 flex-col md:flex-row rounded-3xl bg-white p-6 overflow-hidden shadow-2xl shadow-navy-internity/10">
 
       <div class="relative hidden w-1/2 flex-col rounded-3xl bg-linear-to-br from-navy-internity via-navy-internity to-teal-internity p-12 md:flex overflow-hidden">

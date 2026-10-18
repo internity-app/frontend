@@ -16,6 +16,7 @@ import { Loader2, Link2, CheckCircle2, AlertCircle, GraduationCap, School, LogIn
 import type { ClaimPairingResult } from '@/types/Pairing/pairing';
 import GuardianRegisterForm from './_components/GuardianRegisterForm.vue';
 import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue';
+import AuthBackdrop from '@/components/ui/AuthBackdrop.vue';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -57,7 +58,8 @@ const handleClaim = () => {
 </script>
 
 <template>
-  <div class="relative flex min-h-screen items-center justify-center bg-slate-100 font-sans p-4 sm:p-8">
+  <div class="relative isolate flex min-h-screen items-center justify-center font-sans p-4 sm:p-8">
+    <AuthBackdrop />
     <div class="absolute right-4 top-4 sm:right-8 sm:top-8">
       <LocaleSwitcher />
     </div>

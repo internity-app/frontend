@@ -10,7 +10,9 @@
     "titleLine1": "Wujudkan",
     "titleLine2": "Potensi Sekolah Anda.",
     "description": "Internity memberdayakan perjalanan Praktek Kerja Lapangan siswa dengan integrasi geolokasi, jurnal cerdas, dan sinkronisasi industri.",
-    "connected": "Terhubung"
+    "connected": "Terhubung",
+    "ctaPrimary": "Masuk ke Internity",
+    "ctaSecondary": "Lihat Fitur"
   },
   "phone": {
     "today": "Hari Ini",
@@ -51,7 +53,6 @@
     "description": "Membangun ekosistem magang yang transparan, akurat, dan terukur untuk masa depan vokasi Indonesia.",
     "platform": "Platform",
     "features": "Fitur",
-    "guide": "Panduan",
     "changelog": "Catatan Rilis",
     "legal": "Legal",
     "privacy": "Privasi",

@@ -40,6 +40,26 @@
   --text-3xl: 1.5rem;      /* 24px - Landing page heading kecil */
   --text-4xl: 1.875rem;    /* 30px - Landing page heading utama */
   --text-5xl: 2.25rem;     /* 36px - Hero text besar */
+
+  /* Animasi dekoratif Landing dan Auth; selalu dipasangkan dengan motion-reduce:animate-none */
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-drift: drift 18s ease-in-out infinite;
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-0.75rem); }
+  }
+
+  @keyframes drift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(2rem, -1.5rem) scale(1.12); }
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
 }
 
 @theme inline {
@@ -157,6 +177,17 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* Pola titik dekoratif untuk latar gelap (Landing dan Auth) dan latar terang, memakai token tema */
+.bg-grid-dots {
+  background-image: radial-gradient(color-mix(in oklab, var(--color-teal-internity) 45%, transparent) 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+}
+
+.bg-grid-dots-light {
+  background-image: radial-gradient(color-mix(in oklab, var(--color-navy-internity) 16%, transparent) 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
 }
 
 /* Lingkaran radius geofence pada peta (Leaflet menggambar SVG, jadi warna diatur lewat CSS dengan token tema) */

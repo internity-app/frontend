@@ -10,7 +10,9 @@
     "titleLine1": "Unlock Your",
     "titleLine2": "School Potential.",
     "description": "Internity empowers students' internship journeys with geolocation, smart journals, and industry synchronization.",
-    "connected": "Connected"
+    "connected": "Connected",
+    "ctaPrimary": "Sign in to Internity",
+    "ctaSecondary": "See Features"
   },
   "phone": {
     "today": "Today",
@@ -51,7 +53,6 @@
     "description": "Building a transparent, accurate, and measurable internship ecosystem for the future of vocational education in Indonesia.",
     "platform": "Platform",
     "features": "Features",
-    "guide": "Guide",
     "changelog": "Release Notes",
     "legal": "Legal",
     "privacy": "Privacy",

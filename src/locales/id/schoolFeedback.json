@@ -340,6 +340,7 @@
       "major": "Jurusan",
       "majorOptional": "Jurusan (Opsional)",
       "majorPlaceholder": "Pilih Jurusan Terikat",
+      "noMajor": "Tidak ada jurusan. Anda belum menjadi kepala jurusan manapun.",
       "itemsTitle": "Komponen Penilaian",
       "itemsHint": "Tentukan elemen dan bobotnya (dalam %). Setiap komponen dinilai dengan skala 0-100.",
       "addItem": "Tambah Komponen",

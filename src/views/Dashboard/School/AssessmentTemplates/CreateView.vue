@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm, useFieldArray } from 'vee-validate';
@@ -17,7 +17,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { useCreateAssessmentTemplateMutation } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.mutations';
-import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
+import { useTemplateMajors } from '@/composables/School/AssessmentTemplates/useTemplateMajors';
 import { ClipboardList, Loader2, Save, X, Plus, Trash2 } from 'lucide-vue-next';
 import type { AssessmentTemplatePayload } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 
@@ -54,8 +54,16 @@ const { handleSubmit, setFieldValue, values, errors } = useForm<AssessmentTempla
 
 const { fields, push, remove } = useFieldArray('items');
 
-const { data: majorsData } = useSchoolMajorsListQuery();
+const { majors, canManageAllMajors, isLoadingMajors } = useTemplateMajors();
 const { mutate: createTemplate, isPending } = useCreateAssessmentTemplateMutation();
+
+/** Kepala jurusan dengan satu jurusan: jurusan terisi otomatis dan tidak perlu dipilih. */
+const fixedMajor = computed(() => (!canManageAllMajors.value && majors.value.length === 1 ? majors.value[0] : null));
+const hasNoMajor = computed(() => !canManageAllMajors.value && !isLoadingMajors.value && majors.value.length === 0);
+
+watch(fixedMajor, (major) => {
+  if (major) setFieldValue('major_id', major.id);
+}, { immediate: true });
 
 const totalWeight = computed(() => (values.items ?? []).reduce((sum, item) => sum + (Number(item.weight) || 0), 0));
 
@@ -101,7 +109,14 @@ const handleAddItem = () => {
         <FormField v-slot="{ componentField }" name="major_id">
           <FormItem>
             <FormLabel>{{ t('schoolFeedback.assessmentTemplates.form.major') }}</FormLabel>
-            <Select 
+            <p v-if="fixedMajor" class="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-navy-internity">
+              {{ fixedMajor.code }} - {{ fixedMajor.name }}
+            </p>
+            <p v-else-if="hasNoMajor" class="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500">
+              {{ t('schoolFeedback.assessmentTemplates.form.noMajor') }}
+            </p>
+            <Select
+              v-else
               :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
               @update:model-value="(val) => setFieldValue('major_id', Number(val))"
             >
@@ -111,16 +126,16 @@ const handleAddItem = () => {
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
-                <SelectItem 
-                  v-for="major in majorsData?.data?.data || []" 
-                  :key="major.id" 
+                <SelectItem
+                  v-for="major in majors"
+                  :key="major.id"
                   :value="String(major.id)"
                 >
                   {{ major.name }}
                 </SelectItem>
               </SelectContent>
             </Select>
-            <FormMessage />
+            <FormMessage v-if="!hasNoMajor" />
           </FormItem>
         </FormField>
       </div>
@@ -185,7 +200,7 @@ const handleAddItem = () => {
           <X class="w-4 h-4 " />
           {{ t('schoolFeedback.common.cancel') }}
         </Button>
-        <Button type="submit" variant="navy" :disabled="isPending">
+        <Button type="submit" variant="navy" :disabled="isPending || hasNoMajor">
           <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
           <Save v-else class="w-4 h-4 " />
           {{ t('schoolFeedback.assessmentTemplates.create.submit') }}

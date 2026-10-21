@@ -340,6 +340,7 @@
       "major": "Major",
       "majorOptional": "Major (Optional)",
       "majorPlaceholder": "Select Linked Major",
+      "noMajor": "No major available. You are not the head of any major.",
       "itemsTitle": "Assessment Components",
       "itemsHint": "Define the elements and their weights (in %). Each component is scored on a 0-100 scale.",
       "addItem": "Add Component",

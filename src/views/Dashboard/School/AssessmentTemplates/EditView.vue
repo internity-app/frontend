@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/form';
 import { useAssessmentTemplateDetailQuery } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.queries';
 import { useUpdateAssessmentTemplateMutation } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.mutations';
-import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
+import { useTemplateMajors } from '@/composables/School/AssessmentTemplates/useTemplateMajors';
 import { ClipboardList, Loader2, Save, X, Plus, Trash2 } from 'lucide-vue-next';
 import type { AssessmentTemplatePayload, AssessmentTemplateItemPayload } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 
@@ -56,8 +56,11 @@ const { handleSubmit, setFieldValue, resetForm, values, errors } = useForm<Asses
 const { fields, push, remove } = useFieldArray('items');
 
 const { data: detailData, isLoading: isLoadingDetail } = useAssessmentTemplateDetailQuery(templateId);
-const { data: majorsData } = useSchoolMajorsListQuery();
+const { majors, canManageAllMajors } = useTemplateMajors();
 const { mutate: updateTemplate, isPending } = useUpdateAssessmentTemplateMutation();
+
+/** Kepala jurusan tidak dapat memindahkan template ke jurusan lain, jadi jurusannya hanya ditampilkan. */
+const templateMajor = computed(() => detailData.value?.data?.major ?? null);
 
 const toItemPayload = (items: AssessmentTemplateItemPayload[] | undefined) =>
   (items ?? []).map((i) => ({ component_name: i.component_name.trim(), weight: Number(i.weight) }));
@@ -130,8 +133,12 @@ const handleAddItem = () => {
 
         <FormField v-slot="{ componentField }" name="major_id">
           <FormItem>
-            <FormLabel>{{ t('schoolFeedback.assessmentTemplates.form.majorOptional') }}</FormLabel>
-            <Select 
+            <FormLabel>{{ t(canManageAllMajors ? 'schoolFeedback.assessmentTemplates.form.majorOptional' : 'schoolFeedback.assessmentTemplates.form.major') }}</FormLabel>
+            <p v-if="!canManageAllMajors" class="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-navy-internity">
+              {{ templateMajor ? `${templateMajor.code} - ${templateMajor.name}` : '-' }}
+            </p>
+            <Select
+              v-else
               :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
               @update:model-value="(val) => setFieldValue('major_id', Number(val))"
             >
@@ -141,16 +148,16 @@ const handleAddItem = () => {
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
-                <SelectItem 
-                  v-for="major in majorsData?.data?.data || []" 
-                  :key="major.id" 
+                <SelectItem
+                  v-for="major in majors"
+                  :key="major.id"
                   :value="String(major.id)"
                 >
                   {{ major.name }}
                 </SelectItem>
               </SelectContent>
             </Select>
-            <FormMessage />
+            <FormMessage v-if="canManageAllMajors" />
           </FormItem>
         </FormField>
       </div>

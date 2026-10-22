@@ -140,17 +140,17 @@ const onSubmit = form.handleSubmit(async (values) => {
         </div>
       </div>
 
-      <div class="flex w-full md:w-1/2 flex-col items-center justify-center p-6 sm:p-12 relative">
-        <div class="self-end md:absolute md:top-6 md:right-6">
+      <div class="flex w-full md:w-1/2 flex-col p-6 sm:p-10 md:p-12">
+        <div class="flex w-full items-center justify-between">
+          <RouterLink to="/" class="inline-flex items-center gap-2">
+            <img src="/InternityLogoTransparant.svg" :alt="t('auth.logoAlt')" class="w-9 h-9 object-contain" />
+            <span class="text-xl font-bold text-navy-internity tracking-tight">Internity</span>
+          </RouterLink>
           <LocaleSwitcher />
         </div>
 
-        <div class="md:absolute md:top-10 flex items-center justify-center gap-2 mb-6 md:mb-0">
-          <img src="/InternityLogoTransparant.svg" :alt="t('auth.logoAlt')" class="w-9 h-9 object-contain" />
-          <span class="text-xl font-bold text-navy-internity tracking-tight">Internity</span>
-        </div>
-
-        <div class="w-full max-w-sm text-center md:mt-12 mb-8">
+        <div class="flex flex-1 flex-col items-center justify-center py-10 md:py-8">
+        <div class="w-full max-w-sm text-center mb-8">
           <h2 class="text-3xl sm:text-4xl font-bold text-navy-internity tracking-tight">{{ resetToken ? t('auth.reset.titleNew') : t('auth.reset.titleVerify') }}</h2>
           <p class="text-sm text-slate-400 mt-2">
             <template v-if="resetToken">{{ t('auth.reset.subtitleNew') }}</template>
@@ -213,6 +213,7 @@ const onSubmit = form.handleSubmit(async (values) => {
         <RouterLink to="/forgot-password" class="mt-8 text-sm text-slate-400 hover:text-navy-internity transition-colors font-medium flex items-center gap-2">
           <ArrowLeft class="w-4 h-4" /> {{ t('auth.reset.changeEmail') }}
         </RouterLink>
+        </div>
 
       </div>
     </div>

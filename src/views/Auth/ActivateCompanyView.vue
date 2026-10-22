@@ -107,22 +107,22 @@ const inputClass = 'rounded-full h-12 px-5 bg-white border-slate-200 focus-visib
         </div>
       </div>
 
-      <div class="flex w-full md:w-1/2 flex-col items-center justify-center p-6 sm:p-12 relative">
-        <div class="self-end md:absolute md:top-6 md:right-6">
+      <div class="flex w-full md:w-1/2 flex-col p-6 sm:p-10 md:p-12">
+        <div class="flex w-full items-center justify-between">
+          <RouterLink to="/" class="inline-flex items-center gap-2">
+            <img src="/InternityLogoTransparant.svg" :alt="t('auth.logoAlt')" class="w-9 h-9 object-contain" />
+            <span class="text-xl font-bold text-navy-internity tracking-tight">Internity</span>
+          </RouterLink>
           <LocaleSwitcher />
         </div>
 
-        <div class="md:absolute md:top-10 flex items-center justify-center gap-2 mb-6 md:mb-0">
-          <img src="/InternityLogoTransparant.svg" :alt="t('auth.logoAlt')" class="w-9 h-9 object-contain" />
-          <span class="text-xl font-bold text-navy-internity tracking-tight">Internity</span>
-        </div>
-
+        <div class="flex flex-1 flex-col items-center justify-center py-10 md:py-8">
         <div v-if="isVerifying" class="flex flex-col items-center gap-3 text-slate-500">
           <Loader2 class="h-8 w-8 animate-spin text-navy-internity" />
           <p class="text-sm">{{ t('auth.activate.verifying') }}</p>
         </div>
 
-        <div v-else-if="isError || !invitation" class="w-full max-w-sm text-center space-y-4 md:mt-12">
+        <div v-else-if="isError || !invitation" class="w-full max-w-sm text-center space-y-4">
           <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-600">
             <TriangleAlert class="h-7 w-7" />
           </div>
@@ -134,7 +134,7 @@ const inputClass = 'rounded-full h-12 px-5 bg-white border-slate-200 focus-visib
         </div>
 
         <template v-else>
-          <div class="w-full max-w-sm text-center md:mt-12 mb-6">
+          <div class="w-full max-w-sm text-center mb-6">
             <h2 class="text-3xl font-bold text-navy-internity tracking-tight">{{ t('auth.activate.title') }}</h2>
             <p class="text-sm text-slate-400 mt-2">{{ t('auth.activate.invitedBy', { school: invitation.school_name || t('auth.activate.defaultSchool') }) }}</p>
           </div>
@@ -211,6 +211,7 @@ const inputClass = 'rounded-full h-12 px-5 bg-white border-slate-200 focus-visib
             </Button>
           </form>
         </template>
+        </div>
       </div>
     </div>
   </div>

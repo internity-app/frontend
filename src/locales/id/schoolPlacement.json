@@ -393,7 +393,7 @@
     "generate": {
       "title": "Buat Sertifikat Sekolah",
       "description": "Pilih penempatan PKL siswa. Sertifikat berstatus draf akan dibuat otomatis jika penilaian siswa sudah lengkap dan belum pernah dibuatkan sertifikat.",
-      "searchPlaceholder": "Cari nama siswa atau NIS...",
+      "statusLabel": "Status Penempatan",
       "statusPlaceholder": "Status Penempatan",
       "field": "Siswa / Penempatan PKL",
       "loadingPlacements": "Memuat penempatan...",

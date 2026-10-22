@@ -173,6 +173,7 @@
       },
       "actions": {
         "openFile": "Buka Berkas",
+        "viewPhoto": "Lihat Foto",
         "edit": "Edit",
         "delete": "Hapus"
       }

@@ -7,6 +7,9 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import MapPicker from '@/components/ui/MapPicker.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import { useImagePreview } from '@/composables/Common/useImagePreview';
+import type { PreviewImage } from '@/types/Common/imagePreview';
 import { useAttendanceDetailQuery } from '@/hooks/Student/Attendances/attendance.queries';
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
 import { LOCATION_BADGE, formatAttendanceDate, formatAttendanceTime, mapsUrl } from './_components/attendanceHelpers';
@@ -32,6 +35,17 @@ const { data, isLoading } = useAttendanceDetailQuery(attendanceId);
 const attendance = computed(() => data.value?.data ?? null);
 
 const showVerifyDialog = ref(false);
+
+const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
+
+const openPhoto = (index: number) => {
+  const item = attendance.value;
+  if (!item) return;
+  const photos: PreviewImage[] = [];
+  if (item.check_in_file) photos.push({ url: item.check_in_file.file_path, title: t('studentAttendance.attendances.detail.checkInPhoto') });
+  if (item.check_out_file) photos.push({ url: item.check_out_file.file_path, title: t('studentAttendance.attendances.detail.checkOutPhoto') });
+  showPreview(photos, index);
+};
 
 /** Area absen dikirim backend bersama detail presensi; kosong untuk wirausaha atau presensi tanpa pengecekan lokasi. */
 const area = computed(() => {
@@ -137,9 +151,9 @@ const attendancePoints = computed<MapPoint[]>(() => {
           <p class="flex items-center gap-2 font-bold text-navy-internity">
             <LogIn class="w-4 h-4 text-teal-internity" /> {{ t('studentAttendance.attendances.detail.checkInLabel', { time: formatAttendanceTime(attendance.check_in_at) }) }}
           </p>
-          <a v-if="attendance.check_in_file" :href="attendance.check_in_file.file_path" target="_blank" rel="noopener noreferrer">
+          <button v-if="attendance.check_in_file" type="button" class="block w-full cursor-pointer" @click="openPhoto(0)">
             <img :src="attendance.check_in_file.file_path" :alt="t('studentAttendance.attendances.detail.checkInPhoto')" class="h-64 w-full rounded-lg bg-slate-100 object-cover" />
-          </a>
+          </button>
           <p v-else class="text-xs text-slate-400">{{ t('studentAttendance.attendances.detail.noPhoto') }}</p>
           <a
             v-if="mapsUrl(attendance.check_in_latitude, attendance.check_in_longitude)"
@@ -157,9 +171,9 @@ const attendancePoints = computed<MapPoint[]>(() => {
           <p class="flex items-center gap-2 font-bold text-navy-internity">
             <LogOut class="w-4 h-4 text-amber-600" /> {{ t('studentAttendance.attendances.detail.checkOutLabel', { time: attendance.check_out_at ? formatAttendanceTime(attendance.check_out_at) : t('studentAttendance.attendances.detail.notYet') }) }}
           </p>
-          <a v-if="attendance.check_out_file" :href="attendance.check_out_file.file_path" target="_blank" rel="noopener noreferrer">
+          <button v-if="attendance.check_out_file" type="button" class="block w-full cursor-pointer" @click="openPhoto(attendance.check_in_file ? 1 : 0)">
             <img :src="attendance.check_out_file.file_path" :alt="t('studentAttendance.attendances.detail.checkOutPhoto')" class="h-64 w-full rounded-lg bg-slate-100 object-cover" />
-          </a>
+          </button>
           <p v-else class="text-xs text-slate-400">{{ t('studentAttendance.attendances.detail.noPhoto') }}</p>
           <a
             v-if="mapsUrl(attendance.check_out_latitude, attendance.check_out_longitude)"
@@ -206,5 +220,6 @@ const attendancePoints = computed<MapPoint[]>(() => {
     </div>
 
     <VerifyAttendanceDialog v-if="canValidate" v-model:open="showVerifyDialog" :attendance="attendance" />
+    <ImagePreviewDialog v-model:open="previewOpen" :images="previewImages" :start-index="previewStart" />
   </div>
 </template>

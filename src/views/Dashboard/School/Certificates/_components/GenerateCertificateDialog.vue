@@ -2,20 +2,20 @@
 import { computed, ref, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
-import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import * as z from 'zod';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useGenerateCertificateMutation } from '@/hooks/School/Certificates/certificate.mutations';
 import { Loader2, FilePlus2, X } from 'lucide-vue-next';
-import type { PlacementFilters } from '@/types/School/Placements/placement';
+import { PLACEMENT_STATUS_OPTIONS } from '@/types/School/Placements/placement';
+import type { PlacementFilters, PlacementStatus } from '@/types/School/Placements/placement';
 
 const props = defineProps<{
   open: boolean;
@@ -28,12 +28,14 @@ const emit = defineEmits<{
 /**
  * Backend menolak penempatan berstatus Cancelled/Dropped, sertifikat yang sudah ada, dan penilaian yang belum lengkap.
  */
-const { t } = useI18n();
+const { t, te } = useI18n();
 
-const ELIGIBLE_STATUS_OPTIONS = computed<Array<{ value: string; label: string }>>(() => [
-  { value: 'Completed', label: t('companyOps.allocations.status.Completed') },
-  { value: 'Active', label: t('companyOps.allocations.status.Active') }
-]);
+const ALL_STATUSES = 'all';
+
+const getStatusLabel = (status: PlacementStatus) => {
+  const key = `companyOps.allocations.status.${status}`;
+  return te(key) ? t(key) : status;
+};
 
 const schema = computed(() => toTypedSchema(z.object({
   internship_placement_id: z
@@ -49,13 +51,13 @@ const { handleSubmit, setFieldValue, resetForm } = useForm({
   validationSchema: schema
 });
 
-const search = ref('');
-const debouncedSearch = useDebounce(search, 400);
+const MAX_PLACEMENT_OPTIONS = 1000;
+
 const placementStatus = ref('Completed');
 
 const placementFilters = computed<PlacementFilters>(() => {
-  const f: PlacementFilters = { page: 1, per_page: 100, status: placementStatus.value };
-  if (debouncedSearch.value) f.search = debouncedSearch.value;
+  const f: PlacementFilters = { page: 1, per_page: MAX_PLACEMENT_OPTIONS };
+  if (placementStatus.value !== ALL_STATUSES) f.status = placementStatus.value;
   return f;
 });
 
@@ -67,12 +69,11 @@ const placements = computed(() => placementsData.value?.data?.data ?? []);
 watch(() => props.open, (isOpen) => {
   if (isOpen) {
     resetForm();
-    search.value = '';
     placementStatus.value = 'Completed';
   }
 });
 
-watch([debouncedSearch, placementStatus], () => {
+watch(placementStatus, () => {
   resetForm();
 });
 
@@ -94,15 +95,14 @@ const onSubmit = handleSubmit((values) => {
       </DialogHeader>
 
       <form id="generate-certificate-form" class="space-y-4" @submit.prevent="onSubmit">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="sm:col-span-2">
-            <Input v-model="search" :placeholder="t('schoolPlacement.certificates.generate.searchPlaceholder')" class="w-full" />
-          </div>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.certificates.generate.statusLabel') }}</Label>
           <Select v-model="placementStatus">
             <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.certificates.generate.statusPlaceholder')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem v-for="st in ELIGIBLE_STATUS_OPTIONS" :key="st.value" :value="st.value">
-                {{ st.label }}
+              <SelectItem :value="ALL_STATUSES">{{ t('schoolPlacement.placements.index.allStatuses') }}</SelectItem>
+              <SelectItem v-for="st in PLACEMENT_STATUS_OPTIONS" :key="st" :value="st">
+                {{ getStatusLabel(st) }}
               </SelectItem>
             </SelectContent>
           </Select>

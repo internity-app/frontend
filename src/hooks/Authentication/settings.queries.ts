@@ -10,7 +10,7 @@ export const useMasterSignatureQuery = () => {
     queryFn: async () => {
       try {
         const res = await AuthService.getSignature();
-        return res.data?.signature_url || null;
+        return res.data?.file_path || null;
       } catch (error) {
         const err = error as AxiosError;
         if (err.response?.status === 404) return null;

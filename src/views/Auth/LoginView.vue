@@ -101,28 +101,21 @@ const onSubmit = form.handleSubmit(async (values) => {
         </div>
       </div>
 
-      <div class="flex w-full md:w-1/2 flex-col items-center justify-center p-6 sm:p-12 relative">
+      <div class="flex w-full md:w-1/2 flex-col p-6 sm:p-10 md:p-12">
 
-        <div class="flex w-full items-center justify-between md:absolute md:left-6 md:right-6 md:top-6 md:w-auto">
-          <RouterLink
-            to="/"
-            class="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-slate-500 transition-colors hover:bg-slate-100 hover:text-navy-internity"
-          >
-            <ArrowLeft class="size-3.5" />
-            {{ t('auth.login.backToHome') }}
+        <div class="flex w-full items-center justify-between">
+          <RouterLink to="/" class="inline-flex items-center gap-2">
+            <img src="/InternityLogoTransparant.svg" :alt="t('auth.logoAlt')" class="w-9 h-9 object-contain" />
+            <span class="text-xl font-bold text-navy-internity tracking-tight">Internity</span>
           </RouterLink>
           <LocaleSwitcher />
         </div>
 
-        <div class="md:absolute md:top-10 flex items-center justify-center gap-2 mb-6 md:mb-0">
-          <img src="/InternityLogoTransparant.svg" :alt="t('auth.logoAlt')" class="w-9 h-9 object-contain" />
-          <span class="text-xl font-bold text-navy-internity tracking-tight">Internity</span>
-        </div>
-
-        <div class="w-full max-w-sm text-center md:mt-12 mb-8">
-          <h2 class="text-3xl sm:text-4xl font-bold text-navy-internity tracking-tight">{{ t('auth.login.title') }}</h2>
-          <p class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-400 mt-2">{{ t('auth.login.subtitle') }}</p>
-        </div>
+        <div class="flex flex-1 flex-col items-center justify-center py-10 md:py-8">
+          <div class="w-full max-w-sm text-center mb-8 space-y-2">
+            <h2 class="text-3xl sm:text-4xl font-bold text-navy-internity tracking-tight">{{ t('auth.login.title') }}</h2>
+            <p class="text-sm font-medium leading-relaxed text-slate-400">{{ t('auth.login.subtitle') }}</p>
+          </div>
 
         <form @submit="onSubmit" class="w-full max-w-sm space-y-4">
           <FormField v-slot="{ componentField }" name="login">
@@ -177,6 +170,17 @@ const onSubmit = form.handleSubmit(async (values) => {
         <RouterLink to="/forgot-password" class="mt-8 text-sm text-slate-400 hover:text-navy-internity transition-colors font-medium">
           {{ t('auth.login.forgotPassword') }}
         </RouterLink>
+        </div>
+
+        <div class="flex justify-center">
+          <RouterLink
+            to="/"
+            class="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-slate-500 transition-colors hover:bg-slate-100 hover:text-navy-internity"
+          >
+            <ArrowLeft class="size-3.5" />
+            {{ t('auth.login.backToHome') }}
+          </RouterLink>
+        </div>
 
       </div>
     </div>

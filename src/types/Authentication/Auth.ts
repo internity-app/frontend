@@ -21,6 +21,13 @@ export interface UserProfile {
 
 export type AppLocale = 'id' | 'en';
 
+export interface SignatureFile {
+  id: number;
+  file_path: string;
+  file_name: string;
+  file_size: number;
+}
+
 export interface UpdateProfilePayload {
   phone_number?: string;
   locale?: AppLocale;

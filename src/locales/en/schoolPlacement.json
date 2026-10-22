@@ -393,7 +393,7 @@
     "generate": {
       "title": "Create School Certificate",
       "description": "Select the student's internship placement. A draft certificate will be created automatically if the student's assessment is complete and no certificate has been issued yet.",
-      "searchPlaceholder": "Search student name or student ID...",
+      "statusLabel": "Placement Status",
       "statusPlaceholder": "Placement Status",
       "field": "Student / Internship Placement",
       "loadingPlacements": "Loading placements...",

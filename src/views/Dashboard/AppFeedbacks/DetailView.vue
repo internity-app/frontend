@@ -3,6 +3,8 @@ import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { useUserAppFeedbackDetailQuery } from '@/hooks/AppFeedbacks/appFeedback.queries';
 import { formatDate, formatDateLong } from '@/lib/date';
 import { MessageSquare } from 'lucide-vue-next';
@@ -12,6 +14,14 @@ const { t, te } = useI18n();
 const id = route.params.id as string;
 
 const { data: feedbackData, isLoading } = useUserAppFeedbackDetailQuery(id);
+
+const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
+
+const openScreenshot = () => {
+  const screenshot = feedbackData.value?.data?.screenshot;
+  if (!screenshot) return;
+  showPreview([{ url: screenshot.url, title: screenshot.original_name }]);
+};
 
 const getStatusLabel = (status: string): string => (te(`feedback.status.${status}`) ? t(`feedback.status.${status}`) : status);
 const getCategoryLabel = (category: string): string => (te(`feedback.category.${category}`) ? t(`feedback.category.${category}`) : category);
@@ -66,13 +76,13 @@ const getStatusVariant = (s: string): BadgeVariants['variant'] => {
 
             <div v-if="feedbackData.data.screenshot">
               <h3 class="text-sm font-semibold text-slate-700 mb-2">{{ t('feedback.detail.attachment') }}</h3>
-              <a :href="feedbackData.data.screenshot.url" target="_blank" rel="noopener" class="inline-block">
+              <button type="button" class="inline-block cursor-pointer" @click="openScreenshot">
                 <img
                   :src="feedbackData.data.screenshot.url"
                   :alt="feedbackData.data.screenshot.original_name"
                   class="max-h-80 rounded-md border border-slate-200 object-contain"
                 />
-              </a>
+              </button>
               <p class="text-xs text-slate-500 mt-1">{{ feedbackData.data.screenshot.original_name }}</p>
             </div>
           </div>
@@ -111,5 +121,7 @@ const getStatusVariant = (s: string): BadgeVariants['variant'] => {
         </div>
       </div>
     </div>
+
+    <ImagePreviewDialog v-model:open="previewOpen" :images="previewImages" :start-index="previewStart" />
   </div>
 </template>

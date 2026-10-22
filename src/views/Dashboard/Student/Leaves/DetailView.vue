@@ -6,6 +6,8 @@ import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { useStudentLeaveDetailQuery } from '@/hooks/Student/Leaves/leave.queries';
 import VerifyLeaveDialog from './_components/VerifyLeaveDialog.vue';
 import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, formatLeaveDateTime, getLeaveStatusVariant, needsCompanyApproval } from './_components/leaveHelpers';
@@ -37,6 +39,14 @@ const isImageAttachment = computed(() => {
   if (!attachment) return false;
   return /\.(jpe?g|png)$/i.test(attachment.file_name || attachment.file_path);
 });
+
+const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
+
+const openAttachment = () => {
+  const attachment = leave.value?.attachment;
+  if (!attachment) return;
+  showPreview([{ url: attachment.file_path, title: attachment.file_name || t('studentServices.leaves.detail.attachmentAlt') }]);
+};
 </script>
 
 <template>
@@ -91,13 +101,13 @@ const isImageAttachment = computed(() => {
       <div>
         <p class="text-xs text-slate-500 mb-2">{{ t('studentServices.leaves.detail.attachment') }}</p>
         <template v-if="leave.attachment">
-          <a v-if="isImageAttachment" :href="leave.attachment.file_path" target="_blank" rel="noopener noreferrer" class="inline-block">
+          <button v-if="isImageAttachment" type="button" class="inline-block cursor-pointer" @click="openAttachment">
             <img
               :src="leave.attachment.file_path"
               :alt="leave.attachment.file_name || t('studentServices.leaves.detail.attachmentAlt')"
               class="max-h-80 rounded-lg border border-slate-200 bg-slate-100 object-contain"
             />
-          </a>
+          </button>
           <a
             :href="leave.attachment.file_path"
             target="_blank"
@@ -134,5 +144,6 @@ const isImageAttachment = computed(() => {
     </div>
 
     <VerifyLeaveDialog v-if="canVerify" v-model:open="showVerifyDialog" :leave="leave" />
+    <ImagePreviewDialog v-model:open="previewOpen" :images="previewImages" :start-index="previewStart" />
   </div>
 </template>

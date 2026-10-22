@@ -11,6 +11,9 @@ import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import { useImagePreview } from '@/composables/Common/useImagePreview';
+import type { PreviewImage } from '@/types/Common/imagePreview';
 import { useAttendancesQuery, useAttendanceFilterOptionsQuery } from '@/hooks/Student/Attendances/attendance.queries';
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
 import ManualAttendanceDialog from './_components/ManualAttendanceDialog.vue';
@@ -108,12 +111,25 @@ const openVerify = (attendance: Attendance) => {
   showVerifyDialog.value = true;
 };
 
-const photoThumb = (file: AttendanceFile | null, alt: string) =>
-  file
-    ? h('a', { href: file.file_path, target: '_blank', rel: 'noopener noreferrer' }, [
-      h('img', { src: file.file_path, alt, class: 'h-12 w-12 rounded-md border border-slate-200 object-cover' }),
-    ])
-    : null;
+const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
+
+const attendancePhotos = (attendance: Attendance): PreviewImage[] => {
+  const photos: PreviewImage[] = [];
+  if (attendance.check_in_file) photos.push({ url: attendance.check_in_file.file_path, title: t('studentAttendance.attendances.index.checkInPhoto') });
+  if (attendance.check_out_file) photos.push({ url: attendance.check_out_file.file_path, title: t('studentAttendance.attendances.index.checkOutPhoto') });
+  return photos;
+};
+
+const photoThumb = (attendance: Attendance, kind: 'in' | 'out') => {
+  const file: AttendanceFile | null = kind === 'in' ? attendance.check_in_file : attendance.check_out_file;
+  if (!file) return null;
+  const alt = t(kind === 'in' ? 'studentAttendance.attendances.index.checkInPhoto' : 'studentAttendance.attendances.index.checkOutPhoto');
+  const photos = attendancePhotos(attendance);
+  const index = kind === 'in' ? 0 : photos.length - 1;
+  return h('button', { type: 'button', title: alt, class: 'shrink-0 cursor-pointer', onClick: () => showPreview(photos, index) }, [
+    h('img', { src: file.file_path, alt, class: 'h-12 w-12 rounded-md border border-slate-200 object-cover' }),
+  ]);
+};
 
 const columns = computed<ColumnDef<Attendance>[]>(() => [
   {
@@ -155,7 +171,7 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
     id: 'check_in',
     header: t('studentAttendance.attendances.index.columns.checkIn'),
     cell: ({ row }) => h('div', { class: 'flex items-center gap-2' }, [
-      photoThumb(row.original.check_in_file, t('studentAttendance.attendances.index.checkInPhoto')),
+      photoThumb(row.original, 'in'),
       h('span', { class: 'font-mono text-sm font-bold text-teal-internity' }, formatAttendanceTime(row.original.check_in_at)),
     ]),
   },
@@ -163,7 +179,7 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
     id: 'check_out',
     header: t('studentAttendance.attendances.index.columns.checkOut'),
     cell: ({ row }) => h('div', { class: 'flex items-center gap-2' }, [
-      photoThumb(row.original.check_out_file, t('studentAttendance.attendances.index.checkOutPhoto')),
+      photoThumb(row.original, 'out'),
       h('span', { class: 'font-mono text-sm font-bold text-amber-600' }, row.original.check_out_at ? formatAttendanceTime(row.original.check_out_at) : t('studentAttendance.attendances.index.notYet')),
     ]),
   },
@@ -264,5 +280,6 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
 
     <VerifyAttendanceDialog v-if="canValidate" v-model:open="showVerifyDialog" :attendance="selectedAttendance" />
     <ManualAttendanceDialog v-if="canValidate" v-model:open="showManualDialog" />
+    <ImagePreviewDialog v-model:open="previewOpen" :images="previewImages" :start-index="previewStart" />
   </div>
 </template>

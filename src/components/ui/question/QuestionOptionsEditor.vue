@@ -7,6 +7,12 @@ import { Input } from '@/components/ui/input';
 
 const MIN_OPTIONS = 2;
 
+/**
+ * Atribut dari vee-validate (onInput/onChange/onBlur) tidak boleh jatuh ke elemen akar:
+ * event input native dari kolom teks akan menggelembung ke sana dan menimpa array opsi dengan string.
+ */
+defineOptions({ inheritAttrs: false });
+
 const { t } = useI18n();
 
 const props = defineProps<{

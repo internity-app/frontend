@@ -24,8 +24,8 @@ const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
-const canCreate = computed(() => authStore.hasPermission('company-questionnaires:create'));
 const canManageOwned = computed(() => authStore.isCompanyUser || authStore.isSuperAdmin);
+const canCreate = computed(() => canManageOwned.value && authStore.hasPermission('company-questionnaires:create'));
 const canUpdate = computed(() => canManageOwned.value && authStore.hasPermission('company-questionnaires:update'));
 const canDelete = computed(() => canManageOwned.value && authStore.hasPermission('company-questionnaires:delete'));
 

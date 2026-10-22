@@ -49,6 +49,8 @@ import {
 } from '@/hooks/Chat/chat.mutations';
 import { CHAT_MEDIA_TYPE_OPTIONS } from '@/types/Chat/chat';
 import type { ChatContact, ChatMediaType, ChatRoomMember } from '@/types/Chat/chat';
+import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import { useImagePreview } from '@/composables/Common/useImagePreview';
 import ChatAvatar from './ChatAvatar.vue';
 
 const props = defineProps<{
@@ -86,6 +88,19 @@ const permissions = computed(() => room.value?.permissions ?? null);
 const mediaType = ref<ChatMediaType>('all');
 const { data: mediaData, isLoading: isLoadingMedia } = useChatMediaQuery(roomIdRef, mediaType, isOpen);
 const mediaItems = computed(() => mediaData.value?.data.data ?? []);
+
+const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
+
+const openMediaImage = (itemId: number) => {
+  const images = mediaItems.value.filter((item) => item.message_type === 'image');
+  showPreview(
+    images.map((item) => ({
+      url: resolveStorageUrl(item.attachment?.file_path),
+      title: item.attachment?.file_name ?? t('chats.roomInfo.imageAlt'),
+    })),
+    images.findIndex((item) => item.id === itemId),
+  );
+};
 
 const { mutate: togglePin } = useToggleChatPinMutation();
 const { mutate: muteRoom } = useMuteChatMutation();
@@ -428,20 +443,28 @@ watch(
           <div v-if="isLoadingMedia" class="flex justify-center py-4"><Loader2 class="w-5 h-5 animate-spin text-teal-internity" /></div>
           <p v-else-if="mediaItems.length === 0" class="py-4 text-center text-xs text-slate-500">{{ t('chats.roomInfo.noMedia') }}</p>
           <div v-else class="grid grid-cols-3 gap-2">
-            <a
-              v-for="item in mediaItems"
-              :key="item.id"
-              :href="resolveStorageUrl(item.attachment?.file_path)"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="flex aspect-square items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 text-slate-400 hover:border-teal-internity"
-            >
-              <img v-if="item.message_type === 'image'" :src="resolveStorageUrl(item.attachment?.file_path)" :alt="item.attachment?.file_name ?? t('chats.roomInfo.imageAlt')" class="h-full w-full object-cover" />
-              <span v-else class="flex flex-col items-center gap-1 px-1 text-center">
-                <FileText class="w-6 h-6" />
-                <span class="line-clamp-2 text-xs">{{ item.attachment?.file_name }}</span>
-              </span>
-            </a>
+            <template v-for="item in mediaItems" :key="item.id">
+              <button
+                v-if="item.message_type === 'image'"
+                type="button"
+                class="flex aspect-square cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 text-slate-400 hover:border-teal-internity"
+                @click="openMediaImage(item.id)"
+              >
+                <img :src="resolveStorageUrl(item.attachment?.file_path)" :alt="item.attachment?.file_name ?? t('chats.roomInfo.imageAlt')" class="h-full w-full object-cover" />
+              </button>
+              <a
+                v-else
+                :href="resolveStorageUrl(item.attachment?.file_path)"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex aspect-square items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 text-slate-400 hover:border-teal-internity"
+              >
+                <span class="flex flex-col items-center gap-1 px-1 text-center">
+                  <FileText class="w-6 h-6" />
+                  <span class="line-clamp-2 text-xs">{{ item.attachment?.file_name }}</span>
+                </span>
+              </a>
+            </template>
           </div>
         </div>
 
@@ -473,6 +496,8 @@ watch(
           </Button>
         </div>
       </template>
+
+      <ImagePreviewDialog v-model:open="previewOpen" :images="previewImages" :start-index="previewStart" />
     </DialogContent>
   </Dialog>
 </template>

@@ -11,6 +11,7 @@ import type {
   SocialGoogleAuthPayload,
   LinkGoogleAccountPayload,
   UpdateProfilePayload,
+  SignatureFile,
 } from '@/types/Authentication/Auth';
 
 export const AuthService = {
@@ -76,13 +77,13 @@ export const AuthService = {
     return response.data;
   },
 
-  async getSignature(): Promise<ApiResponse<{ signature_url: string }>> {
-    const response = await api.get<ApiResponse<{ signature_url: string }>>('/v1/auth/signature');
+  async getSignature(): Promise<ApiResponse<SignatureFile | null>> {
+    const response = await api.get<ApiResponse<SignatureFile | null>>('/v1/auth/signature');
     return response.data;
   },
 
-  async uploadSignature(payload: FormData): Promise<ApiResponse<{ signature_url: string }>> {
-    const response = await api.post<ApiResponse<{ signature_url: string }>>('/v1/auth/signature', payload, {
+  async uploadSignature(payload: FormData): Promise<ApiResponse<SignatureFile>> {
+    const response = await api.post<ApiResponse<SignatureFile>>('/v1/auth/signature', payload, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },

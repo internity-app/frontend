@@ -78,6 +78,14 @@
     "hint": "Draw your signature above.",
     "clear": "Clear"
   },
+  "imagePreview": {
+    "description": "Photo preview",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "position": "{current} / {total}",
+    "openOriginal": "Open / Download",
+    "loadFailed": "The photo could not be loaded."
+  },
   "image": {
     "pick": "Click to choose images",
     "hint": "JPG or PNG format, maximum 5 MB per image.",

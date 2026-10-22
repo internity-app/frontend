@@ -78,6 +78,14 @@
     "hint": "Gambar tanda tangan Anda di atas.",
     "clear": "Bersihkan"
   },
+  "imagePreview": {
+    "description": "Pratinjau foto",
+    "previous": "Foto sebelumnya",
+    "next": "Foto berikutnya",
+    "position": "{current} / {total}",
+    "openOriginal": "Buka / Unduh",
+    "loadFailed": "Foto tidak dapat dimuat."
+  },
   "image": {
     "pick": "Klik untuk memilih gambar",
     "hint": "Format JPG atau PNG, maksimal 5 MB per gambar.",

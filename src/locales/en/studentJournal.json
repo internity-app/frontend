@@ -173,6 +173,7 @@
       },
       "actions": {
         "openFile": "Open File",
+        "viewPhoto": "View Photo",
         "edit": "Edit",
         "delete": "Delete"
       }

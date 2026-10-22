@@ -12,10 +12,12 @@ import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useStudentDocumentationsQuery } from '@/hooks/Student/Documentations/documentation.queries';
 import { useDeleteStudentDocumentationMutation } from '@/hooks/Student/Documentations/documentation.mutations';
-import { Images, Plus, Edit, Trash2, Download, FileText, Camera, Presentation, CalendarDays } from 'lucide-vue-next';
+import { Images, Image as ImageIcon, Plus, Edit, Trash2, Download, FileText, Camera, Presentation, CalendarDays } from 'lucide-vue-next';
 import type { Component } from 'vue';
 import type { BadgeVariants } from '@/components/ui/badge';
 import type { ColumnDef } from '@tanstack/vue-table';
@@ -89,6 +91,18 @@ const isImage = (documentation: Documentation) => {
   return DOCUMENTATION_IMAGE_EXTENSIONS.includes(extension);
 };
 
+const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
+
+const imageDocumentations = computed(() => (data.value?.data?.data ?? []).filter((documentation) => isImage(documentation) && documentation.attachment));
+
+const openImage = (documentation: Documentation) => {
+  const list = imageDocumentations.value;
+  showPreview(
+    list.map((item) => ({ url: item.attachment?.file_path ?? '', title: item.title })),
+    list.findIndex((item) => item.id === documentation.id),
+  );
+};
+
 const categoryLabel = (value: DocumentationCategory): string => {
   const key = `studentJournal.documentations.category.${value}`;
   return te(key) ? t(key) : value;
@@ -104,7 +118,9 @@ const columns = computed<ColumnDef<Documentation>[]>(() => [
     id: 'preview',
     header: t('studentJournal.documentations.index.columns.file'),
     cell: ({ row }) => isImage(row.original) && row.original.attachment
-      ? h('img', { src: row.original.attachment.file_path, alt: row.original.title, class: 'h-12 w-12 rounded-md border border-slate-200 object-cover' })
+      ? h('button', { type: 'button', title: row.original.title, class: 'cursor-pointer', onClick: () => openImage(row.original) }, [
+        h('img', { src: row.original.attachment.file_path, alt: row.original.title, class: 'h-12 w-12 rounded-md border border-slate-200 object-cover' }),
+      ])
       : h('div', { class: 'flex h-12 w-12 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-400' }, [h(FileText, { class: 'w-5 h-5' })]),
   },
   {
@@ -142,10 +158,15 @@ const columns = computed<ColumnDef<Documentation>[]>(() => [
     id: 'actions',
     header: t('studentJournal.documentations.index.columns.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      row.original.attachment && h(Button, {
-        variant: 'outline', size: 'icon', title: t('studentJournal.documentations.index.actions.openFile'),
-        onClick: () => window.open(row.original.attachment?.file_path, '_blank', 'noopener')
-      }, () => h(Download, { class: 'w-4 h-4 text-slate-600' })),
+      row.original.attachment && (isImage(row.original)
+        ? h(Button, {
+          variant: 'outline', size: 'icon', title: t('studentJournal.documentations.index.actions.viewPhoto'),
+          onClick: () => openImage(row.original)
+        }, () => h(ImageIcon, { class: 'w-4 h-4 text-teal-600' }))
+        : h(Button, {
+          variant: 'outline', size: 'icon', title: t('studentJournal.documentations.index.actions.openFile'),
+          onClick: () => window.open(row.original.attachment?.file_path, '_blank', 'noopener')
+        }, () => h(Download, { class: 'w-4 h-4 text-slate-600' }))),
       canUpdate.value && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentJournal.documentations.index.actions.edit'),
         onClick: () => router.push({ name: 'student.documentations.edit', params: { id: row.original.id } })
@@ -203,5 +224,7 @@ const columns = computed<ColumnDef<Documentation>[]>(() => [
       @update:page-index="(val: number) => pageIndex = val"
       @update:per-page="handlePerPageChange"
     />
+
+    <ImagePreviewDialog v-model:open="previewOpen" :images="previewImages" :start-index="previewStart" />
   </div>
 </template>

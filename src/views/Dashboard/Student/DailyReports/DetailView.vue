@@ -7,6 +7,8 @@ import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { useStudentDailyReportDetailQuery } from '@/hooks/Student/DailyReports/dailyReport.queries';
 import VerifyDailyReportDialog from './_components/VerifyDailyReportDialog.vue';
 import {
@@ -26,6 +28,19 @@ const { data, isLoading } = useStudentDailyReportDetailQuery(reportId);
 const report = computed(() => data.value?.data ?? null);
 
 const showVerifyDialog = ref(false);
+
+const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
+
+const openAttachment = (index: number) => {
+  const attachments = report.value?.attachments ?? [];
+  showPreview(
+    attachments.map((attachment) => ({
+      url: attachment.file_path,
+      title: attachment.file_name || t('studentJournal.dailyReports.detail.attachmentAlt'),
+    })),
+    index,
+  );
+};
 
 const textSections = computed(() => {
   if (!report.value) return [];
@@ -108,13 +123,12 @@ const placementLabel = (item: DailyReport): string => {
       <div>
         <p class="text-xs text-slate-500 mb-2">{{ t('studentJournal.dailyReports.detail.photoAttachments') }}</p>
         <div v-if="report.attachments.length" class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-          <a
-            v-for="attachment in report.attachments"
+          <button
+            v-for="(attachment, index) in report.attachments"
             :key="attachment.id"
-            :href="attachment.file_path"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="block"
+            type="button"
+            class="block cursor-pointer text-left"
+            @click="openAttachment(index)"
           >
             <img
               :src="attachment.file_path"
@@ -122,7 +136,7 @@ const placementLabel = (item: DailyReport): string => {
               class="h-40 w-full rounded-lg border border-slate-200 bg-slate-100 object-cover"
             />
             <p v-if="attachment.file_name" class="mt-1 truncate text-xs text-slate-500">{{ attachment.file_name }}</p>
-          </a>
+          </button>
         </div>
         <p v-else class="text-slate-400">{{ t('studentJournal.dailyReports.detail.noAttachments') }}</p>
       </div>
@@ -146,5 +160,6 @@ const placementLabel = (item: DailyReport): string => {
     </div>
 
     <VerifyDailyReportDialog v-if="canVerify" v-model:open="showVerifyDialog" :report="report" />
+    <ImagePreviewDialog v-model:open="previewOpen" :images="previewImages" :start-index="previewStart" />
   </div>
 </template>

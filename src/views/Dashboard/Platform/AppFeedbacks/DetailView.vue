@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n';
 import { formatDateTime } from '@/lib/date';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { useAppFeedbackDetailQuery } from '@/hooks/Platform/AppFeedbacks/appFeedback.queries';
 import { MessageSquare } from 'lucide-vue-next';
 
@@ -12,6 +14,14 @@ const { t, te } = useI18n();
 const id = route.params.id as string;
 
 const { data: feedbackData, isLoading } = useAppFeedbackDetailQuery(id);
+
+const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
+
+const openScreenshot = () => {
+  const screenshot = feedbackData.value?.data?.screenshot;
+  if (!screenshot) return;
+  showPreview([{ url: screenshot.url, title: screenshot.original_name }]);
+};
 
 const translateOrRaw = (key: string, raw: string): string => (te(key) ? t(key) : raw);
 
@@ -79,13 +89,13 @@ const getStatusVariant = (s: string): BadgeVariants['variant'] => {
 
         <div v-if="feedbackData.data.screenshot">
           <span class="text-muted-foreground block mb-2 text-sm">{{ t('platform.appFeedbacks.detail.attachment') }}</span>
-          <a :href="feedbackData.data.screenshot.url" target="_blank" rel="noopener" class="inline-block">
+          <button type="button" class="inline-block cursor-pointer" @click="openScreenshot">
             <img
               :src="feedbackData.data.screenshot.url"
               :alt="feedbackData.data.screenshot.original_name"
               class="max-h-80 rounded-md border object-contain"
             />
-          </a>
+          </button>
           <p class="text-xs text-muted-foreground mt-1">{{ feedbackData.data.screenshot.original_name }}</p>
         </div>
         
@@ -100,6 +110,8 @@ const getStatusVariant = (s: string): BadgeVariants['variant'] => {
         </div>
       </div>
     </div>
+
+    <ImagePreviewDialog v-model:open="previewOpen" :images="previewImages" :start-index="previewStart" />
   </div>
 </template>
 

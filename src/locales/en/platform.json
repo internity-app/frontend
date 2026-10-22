@@ -38,6 +38,9 @@
         "type": "Type",
         "severity": "Severity",
         "status": "Status",
+        "blocking": "Blocking",
+        "startsAt": "Starts",
+        "endsAt": "Ends",
         "createdAt": "Created At",
         "actions": "Actions"
       }
@@ -49,7 +52,8 @@
     "edit": {
       "title": "Edit Platform Announcement",
       "subtitle": "Update the global announcement.",
-      "submit": "Save Changes"
+      "submit": "Save Changes",
+      "notFound": "Announcement not found."
     },
     "form": {
       "titleLabel": "Announcement Title",
@@ -65,10 +69,13 @@
       "actionLabelLabel": "Action Label (Optional)",
       "actionLabelPlaceholder": "E.g. Learn more",
       "actionUrlLabel": "Action URL (Optional)",
+      "actionUrlPlaceholder": "https://...",
       "blockingLabel": "Blocking (Prevent Interaction)",
       "blockingDescription": "Blocks all system interaction for regular users until the announcement ends.",
       "activeImmediately": "Activate Immediately",
       "activeImmediatelyDescription": "The announcement is immediately active and published globally upon saving.",
+      "activeLabel": "Announcement Active",
+      "activeDescription": "The announcement is shown to users while it is within its schedule. Turn off to hide it.",
       "validation": {
         "titleRequired": "Title is required",
         "titleMax": "Title must be at most 255 characters",
@@ -78,7 +85,8 @@
         "severityRequired": "Severity is required",
         "severityInvalid": "Invalid severity",
         "actionUrlInvalid": "Invalid action URL (e.g. https://...)",
-        "actionLabelMax": "Action label must be at most 64 characters"
+        "actionLabelMax": "Action label must be at most 64 characters",
+        "endsAtAfterStartsAt": "End date must be after the start date"
       }
     }
   },

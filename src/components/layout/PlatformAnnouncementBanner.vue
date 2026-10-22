@@ -4,7 +4,6 @@ import { useI18n } from 'vue-i18n';
 import { useIntervalFn } from '@vueuse/core';
 import { formatDateTime } from '@/lib/date';
 import { Info, Megaphone, TriangleAlert, Wrench, X, ExternalLink, RefreshCw, LogOut, Siren } from 'lucide-vue-next';
-import { useAuthStore } from '@/stores/auth';
 import { useActivePlatformAnnouncementQuery } from '@/hooks/Platform/Announcements/platformAnnouncement.queries';
 import { useMarkPlatformAnnouncementReadMutation } from '@/hooks/Platform/Announcements/platformAnnouncement.mutations';
 import { useLogoutMutation } from '@/hooks/Authentication/auth.mutations';
@@ -15,7 +14,6 @@ import type { PlatformAnnouncementSeverity, PlatformAnnouncementType } from '@/t
 const REFRESH_INTERVAL_MS = 60 * 1000;
 
 const { t } = useI18n();
-const authStore = useAuthStore();
 const dismissedAnnouncementId = ref<number | null>(null);
 
 const { data, refetch, isFetching } = useActivePlatformAnnouncementQuery();
@@ -28,11 +26,7 @@ useIntervalFn(() => {
 
 const announcement = computed(() => data.value?.data ?? null);
 
-/**
- * Admin pengelola pengumuman tidak boleh terkunci oleh pengumuman pemblokir yang ia kelola sendiri.
- */
-const canManage = computed(() => authStore.hasPermission('platform-announcements:read'));
-const isBlockingForUser = computed(() => !!announcement.value?.is_blocking && !canManage.value);
+const isBlockingForUser = computed(() => !!announcement.value?.is_blocking_for_user);
 
 const isDismissed = computed(() => {
   if (!announcement.value) return true;

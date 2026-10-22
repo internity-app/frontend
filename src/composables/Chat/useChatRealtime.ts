@@ -7,10 +7,13 @@ import { i18n } from '@/plugins/i18n';
 import { CHAT_QUERY_KEYS } from '@/constants/chatQueryKeys';
 import {
   applyChatDelivered,
+  applyChatDeliveredToRooms,
   applyChatRead,
+  applyChatReadToRooms,
   applyIncomingMessageToRooms,
   flattenChatRooms,
   markChatMessagesDeleted,
+  markChatUserOnline,
   upsertChatMessage,
 } from '@/lib/chatCache';
 import { useChatRoomsInfiniteQuery } from '@/hooks/Chat/chat.queries';
@@ -29,7 +32,7 @@ import type {
   RoomUpdatedEvent,
 } from '@/types/Chat/chat';
 
-const ROOMS_REFRESH_INTERVAL_MS = 60000;
+const ROOMS_REFRESH_INTERVAL_MS = 30000;
 const MAX_INITIAL_DELIVERY_SYNC = 20;
 
 export const useChatRealtime = () => {
@@ -68,6 +71,7 @@ export const useChatRealtime = () => {
     applyIncomingMessageToRooms(queryClient, message, isOwn, !isActive);
 
     if (isOwn || message.message_type === 'system') return;
+    if (message.sender?.id) markChatUserOnline(queryClient, message.sender.id);
     if (isActive) {
       markRead(message.room_id);
     } else {
@@ -77,10 +81,14 @@ export const useChatRealtime = () => {
 
   const handleMessageRead = (event: MessageReadEvent) => {
     applyChatRead(queryClient, event.room_id, event.user_id, event.last_read_message_id, event.read_at);
+    applyChatReadToRooms(queryClient, event.room_id, event.user_id, event.last_read_message_id, event.read_at);
+    if (event.user_id !== userId.value) markChatUserOnline(queryClient, event.user_id);
   };
 
   const handleMessageDelivered = (event: MessageDeliveredEvent) => {
     applyChatDelivered(queryClient, event.room_id, event.message_ids, event.delivered_at);
+    applyChatDeliveredToRooms(queryClient, event.room_id, event.message_ids, event.delivered_at);
+    if (event.user_id !== userId.value) markChatUserOnline(queryClient, event.user_id);
   };
 
   const handleMessagesDeleted = (event: MessagesBatchDeletedEvent) => {
@@ -192,6 +200,9 @@ export const useChatRealtime = () => {
     refreshTimer = setInterval(() => {
       if (document.visibilityState === 'visible') {
         queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.rooms });
+        if (chatStore.activeRoomId) {
+          queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.roomDetail(chatStore.activeRoomId) });
+        }
       }
     }, ROOMS_REFRESH_INTERVAL_MS);
     document.addEventListener('visibilitychange', handleVisibilityChange);

@@ -1,7 +1,7 @@
 import type { InfiniteData, QueryClient } from '@tanstack/vue-query';
 import { CHAT_QUERY_KEYS } from '@/constants/chatQueryKeys';
 import type { ApiPaginationResponse, ApiResponse } from '@/types/api';
-import type { ChatMessage, ChatMessagesPage, ChatRoom } from '@/types/Chat/chat';
+import type { ChatMessage, ChatMessagesPage, ChatRoom, ChatRoomDetail } from '@/types/Chat/chat';
 
 type MessagesData = InfiniteData<ApiResponse<ChatMessagesPage>, unknown>;
 type RoomsData = InfiniteData<ApiResponse<ApiPaginationResponse<ChatRoom>>, unknown>;
@@ -114,6 +114,58 @@ export const patchChatRooms = (queryClient: QueryClient, roomId: number, patcher
       },
     };
     return { ...data, pages };
+  });
+};
+
+export const applyChatReadToRooms = (queryClient: QueryClient, roomId: number, readerId: number, lastReadMessageId: number | null, readAt: string) => {
+  if (lastReadMessageId === null) return;
+  patchChatRooms(queryClient, roomId, (room) => {
+    const last = room.last_message;
+    if (!last || last.id > lastReadMessageId || last.sender_id === readerId || last.status === 'read') return room;
+    return { ...room, last_message: { ...last, status: 'read', read_at: readAt, is_read: true } };
+  });
+};
+
+export const applyChatDeliveredToRooms = (queryClient: QueryClient, roomId: number, messageIds: number[], deliveredAt: string) => {
+  patchChatRooms(queryClient, roomId, (room) => {
+    const last = room.last_message;
+    if (!last || last.status !== 'sent' || !messageIds.includes(last.id)) return room;
+    return { ...room, last_message: { ...last, status: 'delivered', delivered_at: deliveredAt } };
+  });
+};
+
+/**
+ * Menandai user online di cache daftar ruang dan detail ruang. Dipakai saat ada event dari user tersebut,
+ * karena event itu membuktikan ia sedang aktif.
+ */
+export const markChatUserOnline = (queryClient: QueryClient, userId: number) => {
+  const lastSeen = Math.floor(Date.now() / 1000);
+
+  queryClient.setQueriesData<RoomsData>({ queryKey: CHAT_QUERY_KEYS.rooms }, (data) => {
+    if (!data) return data;
+    return {
+      ...data,
+      pages: data.pages.map((page) => ({
+        ...page,
+        data: {
+          ...page.data,
+          data: page.data.data.map((room) =>
+            room.counterpart?.id === userId ? { ...room, counterpart: { ...room.counterpart, is_online: true, last_seen: lastSeen } } : room
+          ),
+        },
+      })),
+    };
+  });
+
+  queryClient.setQueriesData<ApiResponse<ChatRoomDetail>>({ queryKey: ['chat', 'room-detail'] }, (data) => {
+    if (!data?.data) return data;
+    return {
+      ...data,
+      data: {
+        ...data.data,
+        members: data.data.members.map((member) => (member.id === userId ? { ...member, is_online: true, last_seen: lastSeen } : member)),
+      },
+    };
   });
 };
 

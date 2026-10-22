@@ -10,15 +10,7 @@ import type {
 
 export const PlatformAnnouncementService = {
   async getActiveAnnouncement(): Promise<ActivePlatformAnnouncementResponse> {
-    const response = await api.get<ActivePlatformAnnouncementResponse>('/v1/platform/announcements/active', {
-      headers: {
-        'Cache-Control': 'no-cache',
-        Pragma: 'no-cache',
-      },
-      params: {
-        _t: Date.now(),
-      },
-    });
+    const response = await api.get<ActivePlatformAnnouncementResponse>('/v1/platform/announcements/active');
     return response.data;
   },
 

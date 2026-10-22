@@ -40,7 +40,10 @@ const formSchema = computed(() => toTypedSchema(z.object({
   action_label: z.string().max(64, t('platform.announcements.form.validation.actionLabelMax')).nullable().optional().transform(emptyToNull),
   starts_at: z.string().nullable().optional().transform(emptyToNull),
   ends_at: z.string().nullable().optional().transform(emptyToNull),
-})));
+}).refine(
+  (v) => !v.starts_at || !v.ends_at || new Date(v.ends_at).getTime() > new Date(v.starts_at).getTime(),
+  { message: t('platform.announcements.form.validation.endsAtAfterStartsAt'), path: ['ends_at'] }
+)));
 
 const toLocalDatetime = (dateStr: string) => {
   const d = new Date(dateStr);
@@ -68,17 +71,19 @@ const { mutate: updateAnnouncement, isPending } = useUpdatePlatformAnnouncementM
 
 watch(() => announcementData.value?.data, (newData) => {
   if (newData) {
-    form.setValues({
-      title: newData.title,
-      message: newData.message,
-      type: newData.type,
-      severity: newData.severity,
-      is_blocking: newData.is_blocking,
-      is_active: newData.is_active,
-      action_url: newData.action_url || '',
-      action_label: newData.action_label || '',
-      starts_at: newData.starts_at ? toLocalDatetime(newData.starts_at) : '',
-      ends_at: newData.ends_at ? toLocalDatetime(newData.ends_at) : ''
+    form.resetForm({
+      values: {
+        title: newData.title,
+        message: newData.message,
+        type: newData.type,
+        severity: newData.severity,
+        is_blocking: newData.is_blocking,
+        is_active: newData.is_active,
+        action_url: newData.action_url || '',
+        action_label: newData.action_label || '',
+        starts_at: newData.starts_at ? toLocalDatetime(newData.starts_at) : '',
+        ends_at: newData.ends_at ? toLocalDatetime(newData.ends_at) : ''
+      }
     });
   }
 }, { immediate: true });
@@ -106,13 +111,17 @@ const onSubmit = form.handleSubmit((values) => {
       <Loader2 class="w-8 h-8 animate-spin text-muted-foreground" />
     </div>
 
+    <div v-else-if="!announcementData?.data" class="p-12 text-center text-sm text-slate-500 bg-white rounded-md border shadow-sm">
+      {{ t('platform.announcements.edit.notFound') }}
+    </div>
+
     <div v-else class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <form @submit="onSubmit" class="space-y-6">
-        <FormField v-slot="{ field }" name="title">
+        <FormField v-slot="{ componentField }" name="title">
           <FormItem class="space-y-2">
             <FormLabel>{{ t('platform.announcements.form.titleLabel') }}</FormLabel>
             <FormControl>
-              <Input v-bind="field" :placeholder="t('platform.announcements.form.titlePlaceholder')" />
+              <Input v-bind="componentField":placeholder="t('platform.announcements.form.titlePlaceholder')" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -196,11 +205,11 @@ const onSubmit = form.handleSubmit((values) => {
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField v-slot="{ field }" name="action_label">
+          <FormField v-slot="{ componentField }" name="action_label">
             <FormItem class="space-y-2">
               <FormLabel>{{ t('platform.announcements.form.actionLabelLabel') }}</FormLabel>
               <FormControl>
-                <Input v-bind="field" :placeholder="t('platform.announcements.form.actionLabelPlaceholder')" />
+                <Input v-bind="componentField":placeholder="t('platform.announcements.form.actionLabelPlaceholder')" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -210,7 +219,7 @@ const onSubmit = form.handleSubmit((values) => {
             <FormItem class="space-y-2">
               <FormLabel>{{ t('platform.announcements.form.actionUrlLabel') }}</FormLabel>
               <FormControl>
-                <Input :model-value="form.values.action_url || ''" @update:model-value="form.setFieldValue('action_url', $event as string)" placeholder="https://..." />
+                <Input :model-value="form.values.action_url || ''" @update:model-value="form.setFieldValue('action_url', $event as string)" :placeholder="t('platform.announcements.form.actionUrlPlaceholder')" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -256,8 +265,8 @@ const onSubmit = form.handleSubmit((values) => {
                   />
                 </FormControl>
                 <div class="space-y-1">
-                  <p class="text-sm font-semibold text-navy-internity leading-none">{{ t('platform.announcements.form.activeImmediately') }}</p>
-                  <p class="text-xs text-slate-500 leading-relaxed">{{ t('platform.announcements.form.activeImmediatelyDescription') }}</p>
+                  <p class="text-sm font-semibold text-navy-internity leading-none">{{ t('platform.announcements.form.activeLabel') }}</p>
+                  <p class="text-xs text-slate-500 leading-relaxed">{{ t('platform.announcements.form.activeDescription') }}</p>
                 </div>
               </label>
               <FormMessage />

@@ -19,14 +19,11 @@ export const usePlatformAnnouncementsQuery = (filters: Ref<PlatformAnnouncementF
   });
 };
 
+// Dipanggil berkala di latar belakang oleh banner, jadi kegagalan tidak memunculkan toast.
 export const useActivePlatformAnnouncementQuery = () => {
   return useQuery({
     queryKey: ['platformAnnouncementActive'],
     queryFn: () => PlatformAnnouncementService.getActiveAnnouncement(),
-    throwOnError: (error: AxiosError<ApiErrorResponse>) => {
-      toast.error(error.response?.data?.message as string);
-      return false;
-    }
   });
 };
 

@@ -37,7 +37,10 @@ const formSchema = computed(() => toTypedSchema(z.object({
   action_label: z.string().max(64, t('platform.announcements.form.validation.actionLabelMax')).nullable().optional().transform(emptyToNull),
   starts_at: z.string().nullable().optional().transform(emptyToNull),
   ends_at: z.string().nullable().optional().transform(emptyToNull),
-})));
+}).refine(
+  (v) => !v.starts_at || !v.ends_at || new Date(v.ends_at).getTime() > new Date(v.starts_at).getTime(),
+  { message: t('platform.announcements.form.validation.endsAtAfterStartsAt'), path: ['ends_at'] }
+)));
 
 const form = useForm({
   validationSchema: formSchema,
@@ -179,7 +182,7 @@ const onSubmit = form.handleSubmit((values) => {
             <FormItem class="space-y-2">
               <FormLabel>{{ t('platform.announcements.form.actionUrlLabel') }}</FormLabel>
               <FormControl>
-                <Input :model-value="form.values.action_url || ''" @update:model-value="form.setFieldValue('action_url', $event as string)" placeholder="https://..." />
+                <Input :model-value="form.values.action_url || ''" @update:model-value="form.setFieldValue('action_url', $event as string)" :placeholder="t('platform.announcements.form.actionUrlPlaceholder')" />
               </FormControl>
               <FormMessage />
             </FormItem>

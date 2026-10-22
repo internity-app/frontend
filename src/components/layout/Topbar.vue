@@ -15,6 +15,7 @@ import { useChatRoomsInfiniteQuery } from '@/hooks/Chat/chat.queries'
 import { flattenChatRooms } from '@/lib/chatCache'
 import { formatChatListTime, getMessagePreview } from '@/lib/chat'
 import ChatAvatar from '@/views/Dashboard/General/Chats/_components/ChatAvatar.vue'
+import { resolveStorageUrl } from '@/lib/chat'
 import GlobalSearchDialog from './GlobalSearchDialog.vue'
 import LocaleSwitcher from './LocaleSwitcher.vue'
 
@@ -120,6 +121,9 @@ const allChatRooms = computed(() => flattenChatRooms(chatRoomsData.value))
 const recentChatRooms = computed(() => allChatRooms.value.slice(0, 5))
 const chatUnreadCount = computed(() => allChatRooms.value.reduce((total, room) => total + (room.is_muted ? 0 : room.unread_count), 0))
 const canReadAnnouncements = computed(() => authStore.hasPermission("announcements:read"))
+
+const userAvatarUrl = computed(() => resolveStorageUrl(authStore.user?.avatar))
+const failedAvatarUrl = ref<string | null>(null)
 </script>
 
 <template>
@@ -391,7 +395,14 @@ const canReadAnnouncements = computed(() => authStore.hasPermission("announcemen
           class="relative z-30 flex items-center gap-2 sm:gap-3 rounded-lg p-1.5 sm:p-2 hover:bg-slate-50 transition border border-transparent hover:border-slate-200 cursor-pointer"
         >
           <div class="flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-500 shrink-0 overflow-hidden">
-            <UserIcon :size="22" class="md:h-6 md:w-6" />
+            <img
+              v-if="userAvatarUrl && userAvatarUrl !== failedAvatarUrl"
+              :src="userAvatarUrl"
+              :alt="t('settings.profilePhotoAlt')"
+              class="h-full w-full object-cover"
+              @error="failedAvatarUrl = userAvatarUrl"
+            />
+            <UserIcon v-else :size="22" class="md:h-6 md:w-6" />
           </div>
   
           <div class="hidden text-left md:block">

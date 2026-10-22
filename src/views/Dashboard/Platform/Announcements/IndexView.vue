@@ -3,7 +3,7 @@ import { confirmDialog } from '@/lib/confirm';
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { formatDate } from '@/lib/date';
+import { formatDate, formatDateTime } from '@/lib/date';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -124,6 +124,21 @@ const columns = computed<ColumnDef<PlatformAnnouncement>[]>(() => [
     accessorKey: 'is_active',
     header: t('platform.announcements.index.columns.status'),
     cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => row.original.is_active ? t('platform.announcements.index.active') : t('platform.announcements.index.inactive')),
+  },
+  {
+    accessorKey: 'is_blocking',
+    header: t('platform.announcements.index.columns.blocking'),
+    cell: ({ row }) => h(Badge, { variant: row.original.is_blocking ? 'destructive' : 'secondary' }, () => row.original.is_blocking ? t('platform.announcements.index.blocking') : t('platform.announcements.index.nonBlocking')),
+  },
+  {
+    accessorKey: 'starts_at',
+    header: t('platform.announcements.index.columns.startsAt'),
+    cell: ({ row }) => h('span', formatDateTime(row.original.starts_at) || '-'),
+  },
+  {
+    accessorKey: 'ends_at',
+    header: t('platform.announcements.index.columns.endsAt'),
+    cell: ({ row }) => h('span', formatDateTime(row.original.ends_at) || '-'),
   },
   {
     accessorKey: 'created_at',

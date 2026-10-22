@@ -1,7 +1,11 @@
-import type { User } from '@/types/Authentication/Auth';
-
 export type PlatformAnnouncementType = 'maintenance' | 'incident' | 'announcement';
 export type PlatformAnnouncementSeverity = 'info' | 'warning' | 'critical';
+
+export interface PlatformAnnouncementCreator {
+  id: number;
+  username: string;
+  full_name: string;
+}
 
 export interface PlatformAnnouncement {
   id: number;
@@ -11,14 +15,13 @@ export interface PlatformAnnouncement {
   severity: PlatformAnnouncementSeverity;
   is_blocking: boolean;
   is_active: boolean;
-  action_url?: string;
-  action_label?: string;
-  starts_at?: string;
-  ends_at?: string;
-  created_by_user_id: number;
+  action_url: string | null;
+  action_label: string | null;
+  starts_at: string | null;
+  ends_at: string | null;
+  creator: PlatformAnnouncementCreator | null;
   created_at: string;
   updated_at: string;
-  creator?: User;
 }
 
 export interface ActivePlatformAnnouncement {
@@ -28,6 +31,7 @@ export interface ActivePlatformAnnouncement {
   type: PlatformAnnouncementType;
   severity: PlatformAnnouncementSeverity;
   is_blocking: boolean;
+  is_blocking_for_user: boolean;
   action_url: string | null;
   action_label: string | null;
   starts_at: string | null;

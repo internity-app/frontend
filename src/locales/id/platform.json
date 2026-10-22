@@ -38,6 +38,9 @@
         "type": "Tipe",
         "severity": "Keparahan",
         "status": "Status",
+        "blocking": "Pemblokiran",
+        "startsAt": "Mulai",
+        "endsAt": "Berakhir",
         "createdAt": "Tanggal Dibuat",
         "actions": "Aksi"
       }
@@ -49,7 +52,8 @@
     "edit": {
       "title": "Edit Pengumuman Platform",
       "subtitle": "Perbarui pengumuman global.",
-      "submit": "Simpan Perubahan"
+      "submit": "Simpan Perubahan",
+      "notFound": "Pengumuman tidak ditemukan."
     },
     "form": {
       "titleLabel": "Judul Pengumuman",
@@ -65,10 +69,13 @@
       "actionLabelLabel": "Label Aksi (Opsional)",
       "actionLabelPlaceholder": "Contoh: Selengkapnya",
       "actionUrlLabel": "URL Aksi (Opsional)",
+      "actionUrlPlaceholder": "https://...",
       "blockingLabel": "Blocking (Halangi Interaksi)",
       "blockingDescription": "Memblokir seluruh interaksi sistem bagi pengguna biasa hingga pengumuman selesai.",
       "activeImmediately": "Aktif Langsung",
       "activeImmediatelyDescription": "Pengumuman langsung aktif dan dipublikasikan secara global saat disimpan.",
+      "activeLabel": "Pengumuman Aktif",
+      "activeDescription": "Pengumuman tampil kepada pengguna selama berada dalam rentang jadwal. Matikan untuk menyembunyikannya.",
       "validation": {
         "titleRequired": "Judul wajib diisi",
         "titleMax": "Judul maksimal 255 karakter",
@@ -78,7 +85,8 @@
         "severityRequired": "Keparahan wajib dipilih",
         "severityInvalid": "Keparahan tidak valid",
         "actionUrlInvalid": "URL aksi tidak valid (contoh: https://...)",
-        "actionLabelMax": "Label aksi maksimal 64 karakter"
+        "actionLabelMax": "Label aksi maksimal 64 karakter",
+        "endsAtAfterStartsAt": "Tanggal berakhir harus setelah tanggal mulai"
       }
     }
   },

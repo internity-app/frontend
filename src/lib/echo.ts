@@ -21,7 +21,7 @@ let echoInstance: ChatEcho | null = null;
 
 const resolveAuthEndpoint = (): string => {
   const origin = import.meta.env.DEV ? window.location.origin : new URL(String(import.meta.env.VITE_API_BASE_URL)).origin;
-  return `${origin}/broadcasting/auth`;
+  return `${origin}/api/broadcasting/auth`;
 };
 
 const resolveAccessToken = async (): Promise<string | null> => {

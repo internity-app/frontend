@@ -87,6 +87,12 @@ export interface AttendanceGeofence {
   radius_meter: number;
 }
 
+type TodayAttendanceRecordKeys = 'proposed_status' | 'attendance_status' | 'attendance_location';
+
+export type TodayAttendanceRecord = Omit<Attendance, TodayAttendanceRecordKeys> & {
+  [K in TodayAttendanceRecordKeys]: NonNullable<Attendance[K]>;
+};
+
 export interface TodayAttendance {
   schedule_date: string;
   placement_type: string | null;
@@ -97,20 +103,7 @@ export interface TodayAttendance {
     work_end_time: string;
     late_after: string;
   } | null;
-  attendance: {
-    id: number;
-    proposed_status: AttendanceStatus;
-    attendance_status: AttendanceStatus;
-    attendance_location: AttendanceLocation;
-    check_in_at: string | null;
-    check_out_at: string | null;
-    is_inside_geofence: boolean;
-    is_mock_location: boolean;
-    distance_meter: number | string | null;
-    check_in_notes: string | null;
-    check_out_notes: string | null;
-    notes: string | null;
-  } | null;
+  attendance: TodayAttendanceRecord | null;
 }
 
 export interface AttendanceFilters {

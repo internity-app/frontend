@@ -22,6 +22,11 @@ const { t, te } = useI18n();
 const leaveAndSickDays = computed(() => (props.data.attendance_summary?.sick ?? 0) + (props.data.attendance_summary?.permission ?? 0));
 
 const placementInfo = computed(() => (props.data.placement ? placementDisplay(props.data.placement, t, te) : null));
+const otherPlacements = computed(() =>
+  props.data.active_placements
+    .filter((placement) => placement.id !== props.data.placement?.id)
+    .map((placement) => ({ ...placement, ...placementDisplay(placement, t, te) })),
+);
 
 const attendanceVariant = (status?: string | null): BadgeVariants['variant'] => {
   switch (status) {
@@ -176,6 +181,14 @@ const formatTime = (time: string | undefined) => {
         <div v-else class="text-sm font-medium text-amber-700 bg-amber-50 p-4 rounded-xl flex items-center gap-2">
           <AlertCircle :size="18" />
           {{ t('dashboard.student.noPlacement') }}
+        </div>
+
+        <div v-if="otherPlacements.length" class="mt-6 pt-4 border-t border-slate-100 space-y-2">
+          <div class="text-xs text-slate-400 font-semibold">{{ t('dashboard.student.otherPlacements') }}</div>
+          <div v-for="item in otherPlacements" :key="item.id" class="text-sm text-slate-700">
+            <span class="font-bold">{{ item.name }}</span>
+            <span class="text-slate-500"> - {{ item.location }} ({{ item.start_date }} - {{ item.end_date }})</span>
+          </div>
         </div>
       </div>
 

@@ -94,7 +94,8 @@
       "revision": "Revision",
       "rejected": "Rejected"
     },
-    "journalDataset": "Journals"
+    "journalDataset": "Journals",
+    "otherPlacements": "Other active placements"
   },
   "guardian": {
     "defaultName": "Guardian",

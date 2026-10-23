@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,8 @@ import { Badge } from '@/components/ui/badge';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import MobileOnlyNotice from './_components/MobileOnlyNotice.vue';
 import { useTodayAttendanceQuery } from '@/hooks/Student/Attendances/attendance.queries';
+import { useOwnActivePlacementsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { isMobileDevice, requestMotionPermission } from '@/lib/device';
 import { Building2, CalendarClock, Camera, Clock, History, Laptop, Loader2, LogIn, LogOut, MapPin, TriangleAlert, Trees } from 'lucide-vue-next';
 import {
@@ -18,6 +20,7 @@ import type { AttendanceLocation } from '@/types/Student/Attendances/attendance'
 import { intlLocale } from '@/lib/locale';
 
 const { t, te } = useI18n();
+const route = useRoute();
 const router = useRouter();
 
 const labelOf = (section: string, value: string): string => {
@@ -26,7 +29,13 @@ const labelOf = (section: string, value: string): string => {
 };
 const isMobile = isMobileDevice();
 
-const { data, isLoading } = useTodayAttendanceQuery();
+const { options: placementOptions } = useOwnActivePlacementsQuery();
+const queryPlacementId = Array.isArray(route.query.internship_placement_id) ? route.query.internship_placement_id[0] : route.query.internship_placement_id;
+const selectedPlacementId = ref<number | undefined>(queryPlacementId ? Number(queryPlacementId) : undefined);
+const placementId = computed(() => selectedPlacementId.value ?? placementOptions.value[0]?.placementId);
+const hasMultiplePlacements = computed(() => placementOptions.value.length > 1);
+
+const { data, isLoading } = useTodayAttendanceQuery(placementId);
 const today = computed(() => data.value?.data ?? null);
 const attendance = computed(() => today.value?.attendance ?? null);
 
@@ -59,7 +68,7 @@ const startAttendance = async () => {
     motionError.value = t('studentAttendance.attendances.today.motionDenied');
     return;
   }
-  router.push({ name: 'student.attendances.camera', query: { location: currentLocation.value } });
+  router.push({ name: 'student.attendances.camera', query: { location: currentLocation.value, internship_placement_id: placementId.value } });
 };
 </script>
 
@@ -90,6 +99,16 @@ const startAttendance = async () => {
     </div>
 
     <template v-else>
+      <section v-if="hasMultiplePlacements" class="space-y-2 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <p class="text-sm font-semibold text-navy-internity">{{ t('studentAttendance.attendances.today.placementLabel') }}</p>
+        <Select :model-value="placementId ? String(placementId) : undefined" @update:model-value="(val) => { selectedPlacementId = Number(val); }">
+          <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentAttendance.attendances.today.placementPlaceholder')" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="option in placementOptions" :key="option.placementId" :value="String(option.placementId)">{{ option.label }}</SelectItem>
+          </SelectContent>
+        </Select>
+      </section>
+
       <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">

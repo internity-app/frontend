@@ -94,7 +94,8 @@
       "revision": "Revisi",
       "rejected": "Ditolak"
     },
-    "journalDataset": "Jurnal"
+    "journalDataset": "Jurnal",
+    "otherPlacements": "Penempatan aktif lainnya"
   },
   "guardian": {
     "defaultName": "Wali Murid",

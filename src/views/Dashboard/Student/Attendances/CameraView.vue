@@ -34,7 +34,12 @@ const requestedLocation = computed<AttendanceLocation>(() => {
   return ATTENDANCE_LOCATION_OPTIONS.find((o) => o.value === value)?.value ?? 'Office';
 });
 
-const { data, isLoading } = useTodayAttendanceQuery();
+const requestedPlacementId = computed<number | undefined>(() => {
+  const value = Array.isArray(route.query.internship_placement_id) ? route.query.internship_placement_id[0] : route.query.internship_placement_id;
+  return value ? Number(value) : undefined;
+});
+
+const { data, isLoading } = useTodayAttendanceQuery(requestedPlacementId);
 const today = computed(() => data.value?.data ?? null);
 const attendance = computed(() => today.value?.attendance ?? null);
 const isCheckedIn = computed(() => !!attendance.value?.check_in_at);
@@ -42,7 +47,7 @@ const isCheckedOut = computed(() => !!attendance.value?.check_out_at);
 const locationType = computed<AttendanceLocation>(() => attendance.value?.attendance_location ?? requestedLocation.value);
 
 watch([isLoading, isCheckedOut, today], () => {
-  if (!isLoading.value && (isCheckedOut.value || !today.value)) router.replace({ name: 'student.attendances.today' });
+  if (!isLoading.value && (isCheckedOut.value || !today.value)) router.replace({ name: 'student.attendances.today', query: { internship_placement_id: requestedPlacementId.value } });
 });
 
 const captured = ref<SmartCameraCapture | null>(null);
@@ -118,13 +123,14 @@ const { mutate: checkIn, isPending: isCheckingIn } = useCheckInMutation();
 const { mutate: checkOut, isPending: isCheckingOut } = useCheckOutMutation();
 const isSubmitting = computed(() => isCheckingIn.value || isCheckingOut.value);
 
-const goToday = () => router.push({ name: 'student.attendances.today' });
+const goToday = () => router.push({ name: 'student.attendances.today', query: { internship_placement_id: requestedPlacementId.value } });
 
 const onSubmit = handleSubmit((formValues) => {
   const shot = captured.value;
   if (!shot) return;
 
   const base = {
+    internship_placement_id: requestedPlacementId.value,
     latitude: shot.latitude,
     longitude: shot.longitude,
     is_mock_location: shot.isMockLocation,

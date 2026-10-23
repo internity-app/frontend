@@ -82,7 +82,9 @@
       "tipGps": "Aktifkan GPS dan pegang HP dengan tangan (bukan diletakkan).",
       "motionDenied": "Izin sensor gerak ditolak. Izinkan sensor gerak agar absensi dapat diverifikasi.",
       "checkOutNow": "Absen Pulang Sekarang",
-      "checkInNow": "Absen Masuk Sekarang"
+      "checkInNow": "Absen Masuk Sekarang",
+      "placementLabel": "Penempatan PKL",
+      "placementPlaceholder": "Pilih penempatan"
     },
     "detail": {
       "title": "Detail Absensi",

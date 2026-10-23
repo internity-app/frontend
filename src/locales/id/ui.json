@@ -24,6 +24,8 @@
     "allAcademicYears": "Semua Tahun Ajaran",
     "period": "Periode PKL",
     "allPeriods": "Semua Periode PKL",
+    "placement": "Penempatan PKL",
+    "allPlacements": "Semua Penempatan PKL",
     "active": "(Aktif)",
     "reset": "Reset Filter",
     "resetTitle": "Reset semua filter"

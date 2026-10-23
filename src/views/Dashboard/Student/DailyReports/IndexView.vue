@@ -9,6 +9,8 @@ import { confirmDialog } from '@/lib/confirm';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
+import PlacementFilter from '@/components/ui/PlacementFilter.vue';
+import { useOwnActivePlacementsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -44,6 +46,7 @@ const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
 const academicYearId = ref<number | undefined>(undefined);
 const periodId = ref<number | undefined>(undefined);
+const placementId = ref<number | undefined>(undefined);
 const status = ref<DailyReportStatus | undefined>(undefined);
 const startDate = ref('');
 const endDate = ref('');
@@ -55,6 +58,7 @@ const queryFilters = computed<DailyReportFilters>(() => {
   const f: DailyReportFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (periodId.value) f.internship_period_id = periodId.value;
+  if (placementId.value) f.internship_placement_id = placementId.value;
   if (status.value) f.status = status.value;
   if (isDateRangeValid.value) {
     if (startDate.value) f.start_date = startDate.value;
@@ -71,10 +75,14 @@ const { data: placementOptions } = usePlacementFilterOptionsQuery(canReadPlaceme
 const academicYears = computed(() => placementOptions.value?.data?.academic_years ?? []);
 const periods = computed(() => placementOptions.value?.data?.internship_periods ?? []);
 
+const { options: ownPlacementOptions } = useOwnActivePlacementsQuery();
+const showPlacementFilter = computed(() => isStudent.value && ownPlacementOptions.value.length > 1);
+
 const hasActiveFilters = computed(() =>
   search.value.trim() !== '' ||
   academicYearId.value !== undefined ||
   periodId.value !== undefined ||
+  placementId.value !== undefined ||
   status.value !== undefined ||
   startDate.value !== '' ||
   endDate.value !== ''
@@ -90,6 +98,7 @@ const handleResetFilters = () => {
   search.value = '';
   academicYearId.value = undefined;
   periodId.value = undefined;
+  placementId.value = undefined;
   status.value = undefined;
   startDate.value = '';
   endDate.value = '';
@@ -214,6 +223,13 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
         v-model:academic-year-id="academicYearId"
         v-model:period-id="periodId"
         @update:period-id="resetPage"
+      />
+
+      <PlacementFilter
+        v-if="showPlacementFilter"
+        :options="ownPlacementOptions"
+        v-model:placement-id="placementId"
+        @update:placement-id="resetPage"
       />
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">

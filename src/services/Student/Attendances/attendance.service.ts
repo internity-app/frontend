@@ -9,6 +9,7 @@ import type {
   CheckOutPayload,
   ManualAttendancePayload,
   TodayAttendance,
+  TodayAttendanceParams,
   VerifyAttendancePayload,
 } from '@/types/Student/Attendances/attendance';
 
@@ -16,6 +17,7 @@ const MULTIPART = { headers: { 'Content-Type': 'multipart/form-data' } };
 
 const toFormData = (payload: CheckInPayload | CheckOutPayload) => {
   const formData = new FormData();
+  if (payload.internship_placement_id) formData.append('internship_placement_id', String(payload.internship_placement_id));
   formData.append('latitude', String(payload.latitude));
   formData.append('longitude', String(payload.longitude));
   formData.append('is_mock_location', payload.is_mock_location ? '1' : '0');
@@ -41,8 +43,8 @@ export const AttendanceService = {
     return response.data;
   },
 
-  getToday: async () => {
-    const response = await api.get<ApiResponse<TodayAttendance | null>>('v1/student/attendance/today');
+  getToday: async (params?: TodayAttendanceParams) => {
+    const response = await api.get<ApiResponse<TodayAttendance | null>>('v1/student/attendance/today', { params });
     return response.data;
   },
 

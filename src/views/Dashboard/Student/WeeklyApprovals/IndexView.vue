@@ -6,6 +6,8 @@ import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
+import PlacementFilter from '@/components/ui/PlacementFilter.vue';
+import { useOwnActivePlacementsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -39,6 +41,7 @@ const pageIndex = ref(1);
 const perPage = ref(10);
 const academicYearId = ref<number | undefined>(undefined);
 const periodId = ref<number | undefined>(undefined);
+const placementId = ref<number | undefined>(undefined);
 const majorId = ref<number | undefined>(undefined);
 const classId = ref<number | undefined>(undefined);
 const companyId = ref<number | undefined>(undefined);
@@ -48,6 +51,7 @@ const companyStatus = ref<WeeklyApprovalStatus | undefined>(undefined);
 const queryFilters = computed<WeeklyApprovalFilters>(() => {
   const f: WeeklyApprovalFilters = { page: pageIndex.value, per_page: perPage.value };
   if (periodId.value) f.internship_period_id = periodId.value;
+  if (placementId.value) f.internship_placement_id = placementId.value;
   if (majorId.value) f.major_id = majorId.value;
   if (classId.value) f.class_id = classId.value;
   if (companyId.value) f.company_id = companyId.value;
@@ -73,9 +77,13 @@ const classes = computed(() => filterOptions.value?.data?.classes ?? []);
 const companies = computed(() => filterOptions.value?.data?.companies ?? []);
 const statuses = computed(() => filterOptions.value?.data?.statuses ?? []);
 
+const { options: placementOptions } = useOwnActivePlacementsQuery();
+const showPlacementFilter = computed(() => isStudent.value && placementOptions.value.length > 1);
+
 const hasActiveFilters = computed(() =>
   academicYearId.value !== undefined ||
   periodId.value !== undefined ||
+  placementId.value !== undefined ||
   majorId.value !== undefined ||
   classId.value !== undefined ||
   companyId.value !== undefined ||
@@ -90,6 +98,7 @@ const resetPage = () => {
 const handleResetFilters = () => {
   academicYearId.value = undefined;
   periodId.value = undefined;
+  placementId.value = undefined;
   majorId.value = undefined;
   classId.value = undefined;
   companyId.value = undefined;
@@ -200,6 +209,13 @@ const columns = computed<ColumnDef<WeeklyApproval>[]>(() => [
         v-model:academic-year-id="academicYearId"
         v-model:period-id="periodId"
         @update:period-id="resetPage"
+      />
+
+      <PlacementFilter
+        v-if="showPlacementFilter"
+        :options="placementOptions"
+        v-model:placement-id="placementId"
+        @update:placement-id="resetPage"
       />
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">

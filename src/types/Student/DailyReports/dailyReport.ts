@@ -19,6 +19,7 @@ export interface DailyReportFilters {
   company_id?: number;
   company_branch_id?: number;
   internship_period_id?: number;
+  internship_placement_id?: number;
   start_date?: string;
   end_date?: string;
   /**

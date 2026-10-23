@@ -82,7 +82,9 @@
       "tipGps": "Turn on GPS and hold your phone in your hand (do not place it down).",
       "motionDenied": "Motion sensor permission was denied. Allow the motion sensor so attendance can be verified.",
       "checkOutNow": "Check Out Now",
-      "checkInNow": "Check In Now"
+      "checkInNow": "Check In Now",
+      "placementLabel": "Internship placement",
+      "placementPlaceholder": "Select placement"
     },
     "detail": {
       "title": "Attendance Details",

@@ -43,3 +43,33 @@ export const useOwnPlacementOptionsQuery = () => {
 
   return { ...query, options };
 };
+
+export interface ActivePlacementOption {
+  placementId: number;
+  label: string;
+}
+
+/**
+ * Seluruh penempatan aktif siswa yang login (dasbor mengembalikan `active_placements`),
+ * dipakai untuk memilih penempatan saat siswa punya lebih dari satu.
+ */
+export const useOwnActivePlacementsQuery = () => {
+  const { t, te } = useI18n();
+  const params = ref<DashboardParams>({});
+  const query = useDashboardQuery(params);
+
+  const options = computed<ActivePlacementOption[]>(() => {
+    const data = query.data.value?.data;
+    if (data?.role !== 'student') return [];
+
+    return data.active_placements.map((placement) => {
+      const display = placementDisplay(placement, t, te);
+      return {
+        placementId: placement.id,
+        label: display.location !== '-' ? `${display.name} - ${display.location}` : display.name,
+      };
+    });
+  });
+
+  return { ...query, options };
+};

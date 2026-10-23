@@ -19,7 +19,18 @@ export interface Student {
     full_name: string | null;
     relationship: string | null;
   } | null;
+  placements: StudentPlacementSummary[];
   created_at: string | null;
+}
+
+export interface StudentPlacementSummary {
+  id: number;
+  placement_type: string;
+  company_name: string | null;
+  branch_name: string | null;
+  status: string;
+  start_date: string | null;
+  end_date: string | null;
 }
 
 export type StudentStatus = 'Active' | 'Alumni' | 'Inactive';

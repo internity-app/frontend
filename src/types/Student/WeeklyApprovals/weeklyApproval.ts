@@ -35,6 +35,7 @@ export interface WeeklyApprovalFilters {
   company_id?: number;
   company_branch_id?: number;
   internship_period_id?: number;
+  internship_placement_id?: number;
   school_status?: WeeklyApprovalStatus;
   company_status?: WeeklyApprovalStatus;
 }

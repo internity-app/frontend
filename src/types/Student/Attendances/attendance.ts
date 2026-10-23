@@ -118,6 +118,11 @@ export interface AttendanceFilters {
   internship_period_id?: number;
   start_date?: string;
   end_date?: string;
+  internship_placement_id?: number;
+}
+
+export interface TodayAttendanceParams {
+  internship_placement_id?: number;
 }
 
 export interface AttendanceFilterOptions {
@@ -138,6 +143,7 @@ export interface AttendanceFilterOptionsParams {
 }
 
 export interface CheckInPayload {
+  internship_placement_id?: number;
   latitude: number;
   longitude: number;
   is_mock_location: boolean;
@@ -147,6 +153,7 @@ export interface CheckInPayload {
 }
 
 export interface CheckOutPayload {
+  internship_placement_id?: number;
   latitude: number;
   longitude: number;
   is_mock_location: boolean;

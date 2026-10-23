@@ -95,6 +95,7 @@ export interface StudentDashboardData extends BaseDashboardResponse {
   student_id: number | null;
   student_name: string | null;
   placement: StudentPlacement | null;
+  active_placements: StudentPlacement[];
   attendance_summary: AttendanceSummary | null;
   journal_summary: JournalSummary | null;
   today_attendance: TodayAttendance | null;

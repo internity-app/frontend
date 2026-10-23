@@ -95,7 +95,8 @@
       "rejected": "Ditolak"
     },
     "journalDataset": "Jurnal",
-    "otherPlacements": "Penempatan aktif lainnya"
+    "otherPlacements": "Penempatan aktif lainnya",
+    "latestPlacementNote": "Penempatan terakhir. Ringkasan absensi dan jurnal berasal dari penempatan ini."
   },
   "guardian": {
     "defaultName": "Wali Murid",
@@ -110,6 +111,7 @@
     "placement": "Penempatan",
     "period": "Periode",
     "noPlacement": "Belum ada penempatan",
+    "latestPlacementNote": "Penempatan terakhir. Ringkasan berasal dari penempatan ini.",
     "todayStatus": "Status Hari Ini",
     "status": "Status",
     "checkIn": "JAM MASUK",

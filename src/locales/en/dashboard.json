@@ -95,7 +95,8 @@
       "rejected": "Rejected"
     },
     "journalDataset": "Journals",
-    "otherPlacements": "Other active placements"
+    "otherPlacements": "Other active placements",
+    "latestPlacementNote": "Latest placement. The attendance and journal summaries come from this placement."
   },
   "guardian": {
     "defaultName": "Guardian",
@@ -110,6 +111,7 @@
     "placement": "Placement",
     "period": "Period",
     "noPlacement": "No placement yet",
+    "latestPlacementNote": "Latest placement. The summary comes from this placement.",
     "todayStatus": "Today's Status",
     "status": "Status",
     "checkIn": "CHECK-IN",

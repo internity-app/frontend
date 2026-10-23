@@ -95,6 +95,10 @@ export interface StudentDashboardData extends BaseDashboardResponse {
   student_id: number | null;
   student_name: string | null;
   placement: StudentPlacement | null;
+  /**
+   * Penempatan aktif bila ada, jika tidak penempatan terakhir (asal ringkasan absensi dan jurnal).
+   */
+  latest_placement: StudentPlacement | null;
   active_placements: StudentPlacement[];
   attendance_summary: AttendanceSummary | null;
   journal_summary: JournalSummary | null;

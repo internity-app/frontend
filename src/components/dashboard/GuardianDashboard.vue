@@ -24,6 +24,15 @@ const attendanceVariant = (status?: string | null): BadgeVariants['variant'] => 
   }
 };
 
+type GuardianStudent = GuardianDashboardData['students'][number];
+
+const shownPlacement = (student: GuardianStudent) => student.placement ?? student.latest_placement;
+const isLatestOnly = (student: GuardianStudent) => !student.placement && !!student.latest_placement;
+const shownDisplay = (student: GuardianStudent) => {
+  const placement = shownPlacement(student);
+  return placement ? placementDisplay(placement, t, te) : null;
+};
+
 const formatTime = (time: string | undefined) => {
   if (!time) return '-';
   return time.substring(0, 5);
@@ -84,17 +93,20 @@ const formatTime = (time: string | undefined) => {
               <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                 <Building2 :size="14" class="text-teal-600" /> {{ t('dashboard.guardian.placement') }}
               </h4>
-              <div v-if="student.placement" class="space-y-3 flex-1">
+              <div v-if="shownPlacement(student)" class="space-y-3 flex-1">
+                <p v-if="isLatestOnly(student)" class="text-xs font-medium text-amber-700 bg-amber-50 p-2 rounded-lg">
+                  {{ t('dashboard.guardian.latestPlacementNote') }}
+                </p>
                 <div>
-                  <div class="text-sm font-bold text-navy-internity">{{ placementDisplay(student.placement, t, te).name }}</div>
+                  <div class="text-sm font-bold text-navy-internity">{{ shownDisplay(student)?.name }}</div>
                   <div class="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
-                    <MapPin :size="12" /> {{ placementDisplay(student.placement, t, te).location }}
+                    <MapPin :size="12" /> {{ shownDisplay(student)?.location }}
                   </div>
                 </div>
                 <div class="pt-2 border-t border-slate-50 mt-auto">
                   <div class="text-xs text-slate-400 font-semibold mb-0.5 uppercase">{{ t('dashboard.guardian.period') }}</div>
                   <div class="text-xs font-medium text-slate-600 flex items-center gap-1">
-                    <Calendar :size="12" /> {{ student.placement.start_date }} - {{ student.placement.end_date }}
+                    <Calendar :size="12" /> {{ shownPlacement(student)?.start_date }} - {{ shownPlacement(student)?.end_date }}
                   </div>
                 </div>
               </div>

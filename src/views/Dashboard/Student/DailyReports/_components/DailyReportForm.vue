@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
@@ -10,6 +10,8 @@ import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useOwnActivePlacementsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import ImageAttachmentPicker from '@/components/ui/ImageAttachmentPicker.vue';
 import { Loader2, Save, X, Paperclip } from 'lucide-vue-next';
@@ -42,6 +44,7 @@ const schema = computed(() => {
   const timeField = z.string().regex(/^(\d{2}:\d{2})?$/, t('studentJournal.dailyReports.form.validation.timeInvalid'));
 
   return toTypedSchema(z.object({
+    internship_placement_id: z.number().optional(),
     report_date: z
       .string({ required_error: t('studentJournal.dailyReports.form.validation.dateRequired') })
       .min(1, t('studentJournal.dailyReports.form.validation.dateRequired'))
@@ -74,6 +77,7 @@ const schema = computed(() => {
 });
 
 interface DailyReportFormValues {
+  internship_placement_id?: number;
   report_date: string;
   start_time: string;
   end_time: string;
@@ -103,6 +107,19 @@ const { handleSubmit, setFieldValue, values } = useForm<DailyReportFormValues>({
   },
 });
 
+const { options: placementOptions } = useOwnActivePlacementsQuery();
+const showPlacementPicker = computed(() => !isEdit.value && placementOptions.value.length > 1);
+
+watch(
+  placementOptions,
+  (options) => {
+    if (options.length > 1 && values.internship_placement_id === undefined) {
+      setFieldValue('internship_placement_id', options[0].placementId);
+    }
+  },
+  { immediate: true },
+);
+
 const onSubmit = handleSubmit((formValues) => {
   const payload: UpdateDailyReportPayload = {
     report_date: formValues.report_date,
@@ -123,7 +140,12 @@ const onSubmit = handleSubmit((formValues) => {
   }
 
   if (!payload.report_date || !payload.work_description) return;
-  emit('create', { ...payload, report_date: payload.report_date, work_description: payload.work_description });
+  emit('create', {
+    ...payload,
+    report_date: payload.report_date,
+    work_description: payload.work_description,
+    internship_placement_id: showPlacementPicker.value ? formValues.internship_placement_id : undefined,
+  });
 });
 
 const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} KB` : '');
@@ -142,6 +164,26 @@ const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} K
 
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <h3 class="text-lg font-bold text-navy-internity">{{ t('studentJournal.dailyReports.form.timeSection') }}</h3>
+
+      <FormField v-if="showPlacementPicker" name="internship_placement_id">
+        <FormItem>
+          <FormLabel>{{ t('studentJournal.dailyReports.form.placement') }}</FormLabel>
+          <Select
+            :model-value="values.internship_placement_id ? String(values.internship_placement_id) : undefined"
+            @update:model-value="(val) => setFieldValue('internship_placement_id', Number(val))"
+          >
+            <FormControl>
+              <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentJournal.dailyReports.form.placementPlaceholder')" /></SelectTrigger>
+            </FormControl>
+            <SelectContent>
+              <SelectItem v-for="option in placementOptions" :key="option.placementId" :value="String(option.placementId)">{{ option.label }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <FormDescription>{{ t('studentJournal.dailyReports.form.placementHint') }}</FormDescription>
+          <FormMessage />
+        </FormItem>
+      </FormField>
+
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <FormField v-slot="{ componentField }" name="report_date">
           <FormItem>

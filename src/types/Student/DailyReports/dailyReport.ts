@@ -29,6 +29,10 @@ export interface DailyReportFilters {
 }
 
 export interface DailyReportPayload {
+  /**
+   * Hanya dikirim saat membuat jurnal untuk siswa dengan lebih dari satu penempatan aktif.
+   */
+  internship_placement_id?: number;
   report_date: string;
   start_time?: string | null;
   end_time?: string | null;

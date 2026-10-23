@@ -21,7 +21,9 @@ const { t, te } = useI18n();
 
 const leaveAndSickDays = computed(() => (props.data.attendance_summary?.sick ?? 0) + (props.data.attendance_summary?.permission ?? 0));
 
-const placementInfo = computed(() => (props.data.placement ? placementDisplay(props.data.placement, t, te) : null));
+const shownPlacement = computed(() => props.data.placement ?? props.data.latest_placement);
+const isLatestOnly = computed(() => !props.data.placement && !!props.data.latest_placement);
+const placementInfo = computed(() => (shownPlacement.value ? placementDisplay(shownPlacement.value, t, te) : null));
 const otherPlacements = computed(() =>
   props.data.active_placements
     .filter((placement) => placement.id !== props.data.placement?.id)
@@ -160,7 +162,10 @@ const formatTime = (time: string | undefined) => {
           <h3 class="text-lg font-bold text-navy-internity">{{ t('dashboard.student.placementInfo') }}</h3>
         </div>
 
-        <div v-if="data.placement && placementInfo" class="grid grid-cols-2 gap-y-6 gap-x-4">
+        <div v-if="shownPlacement && placementInfo" class="grid grid-cols-2 gap-y-6 gap-x-4">
+          <p v-if="isLatestOnly" class="col-span-2 text-xs font-medium text-amber-700 bg-amber-50 p-3 rounded-xl">
+            {{ t('dashboard.student.latestPlacementNote') }}
+          </p>
           <div>
             <div class="text-xs text-slate-400 font-semibold mb-1">{{ t('dashboard.student.company') }}</div>
             <div class="text-sm font-bold text-slate-700">{{ placementInfo.name }}</div>
@@ -171,11 +176,11 @@ const formatTime = (time: string | undefined) => {
           </div>
           <div>
             <div class="text-xs text-slate-400 font-semibold mb-1">{{ t('dashboard.student.startDate') }}</div>
-            <div class="text-sm font-bold text-slate-700">{{ data.placement.start_date }}</div>
+            <div class="text-sm font-bold text-slate-700">{{ shownPlacement.start_date }}</div>
           </div>
           <div>
             <div class="text-xs text-slate-400 font-semibold mb-1">{{ t('dashboard.student.endDate') }}</div>
-            <div class="text-sm font-bold text-slate-700">{{ data.placement.end_date }}</div>
+            <div class="text-sm font-bold text-slate-700">{{ shownPlacement.end_date }}</div>
           </div>
         </div>
         <div v-else class="text-sm font-medium text-amber-700 bg-amber-50 p-4 rounded-xl flex items-center gap-2">

@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
+import { useRouter } from 'vue-router';
 import { PairingService } from '@/services/Pairing/pairing.service';
 import { AuthService } from '@/services/Authentication/auth.service';
 import { useAuthStore } from '@/stores/auth';
@@ -33,6 +34,7 @@ export const useClaimPairingMutation = () => {
 export const useRegisterGuardianMutation = () => {
   const queryClient = useQueryClient();
   const authStore = useAuthStore();
+  const router = useRouter();
 
   return useMutation({
     mutationFn: ({ code, payload }: { code: string; payload: RegisterGuardianPayload }) =>
@@ -42,6 +44,7 @@ export const useRegisterGuardianMutation = () => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       queryClient.invalidateQueries({ queryKey: ['guardian-my-students'] });
+      router.push('/dashboard');
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
       if (error.response?.status !== 422) {

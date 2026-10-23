@@ -72,7 +72,7 @@ const placementLabel = (item: DailyReport): string => {
       :icon="BookOpen"
     >
       <template #action>
-        <Button v-if="canVerify && report && report.report_status !== 'Draft'" variant="navy" @click="showVerifyDialog = true">
+        <Button v-if="canVerify && report && report.report_status === 'Submitted'" variant="navy" @click="showVerifyDialog = true">
           <ShieldCheck class="w-4 h-4" />
           {{ t('studentJournal.dailyReports.detail.verify') }}
         </Button>

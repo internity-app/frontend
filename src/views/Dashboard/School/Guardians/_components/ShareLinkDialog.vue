@@ -74,7 +74,7 @@ const openWhatsapp = () => {
       <DialogHeader>
         <DialogTitle>{{ t('schoolPeople.guardians.share.title') }}</DialogTitle>
         <DialogDescription>
-          <i18n-t keypath="schoolPeople.guardians.share.description" tag="span">
+          <i18n-t keypath="schoolPeople.guardians.share.description" tag="span" scope="global">
             <template #name><strong>{{ studentName }}</strong></template>
           </i18n-t>
         </DialogDescription>

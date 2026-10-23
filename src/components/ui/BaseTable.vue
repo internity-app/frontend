@@ -118,7 +118,7 @@ const endData = computed(() => {
     <!-- Pagination Controls -->
     <div v-if="pageCount !== undefined" class="flex flex-col sm:flex-row items-center justify-between px-4 py-3 gap-4 border-t bg-white">
       <div class="flex-1 text-sm text-slate-500">
-        <i18n-t v-if="totalData !== undefined" keypath="ui.table.showing" tag="span">
+        <i18n-t v-if="totalData !== undefined" keypath="ui.table.showing" tag="span" scope="global">
           <template #range><b class="text-navy-internity">{{ startData }}-{{ endData }}</b></template>
           <template #total><b class="text-navy-internity">{{ totalData }}</b></template>
         </i18n-t>

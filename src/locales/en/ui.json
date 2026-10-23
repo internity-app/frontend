@@ -144,6 +144,11 @@
     "signatures": "Digital Signatures",
     "noSignatures": "This certificate has no digital signatures yet.",
     "nip": "NIP {nip}",
+    "signatureStatus": {
+      "pending": "Pending",
+      "signed": "Signed",
+      "failed": "Failed"
+    },
     "file": "File",
     "fileDefaultName": "Certificate",
     "viewDownload": "View / Download",

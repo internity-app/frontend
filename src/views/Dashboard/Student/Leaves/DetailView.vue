@@ -10,7 +10,7 @@ import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { useStudentLeaveDetailQuery } from '@/hooks/Student/Leaves/leave.queries';
 import VerifyLeaveDialog from './_components/VerifyLeaveDialog.vue';
-import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, formatLeaveDateTime, getLeaveStatusVariant, needsCompanyApproval } from './_components/leaveHelpers';
+import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, formatLeaveDateTime, getLeaveStatusVariant, isLeaveAwaitingVerification, needsCompanyApproval } from './_components/leaveHelpers';
 import { CalendarOff, Loader2, Paperclip, ShieldCheck } from 'lucide-vue-next';
 import type { LeaveApprovalStatus, LeaveType } from '@/types/Student/Leaves/leave';
 
@@ -27,10 +27,12 @@ const typeLabel = (type: LeaveType) => {
 };
 const authStore = useAuthStore();
 const canVerify = computed(() => authStore.hasPermission('leaves:approve'));
+const isCompanyReviewer = computed(() => authStore.hasRoleType('Company'));
 
 const leaveId = computed(() => Number(route.params.id) || null);
 const { data, isLoading } = useStudentLeaveDetailQuery(leaveId);
 const leave = computed(() => data.value?.data ?? null);
+const canShowVerify = computed(() => canVerify.value && leave.value !== null && isLeaveAwaitingVerification(leave.value, isCompanyReviewer.value));
 
 const showVerifyDialog = ref(false);
 
@@ -58,7 +60,7 @@ const openAttachment = () => {
       :icon="CalendarOff"
     >
       <template #action>
-        <Button v-if="canVerify && leave" variant="navy" @click="showVerifyDialog = true">
+        <Button v-if="canShowVerify" variant="navy" @click="showVerifyDialog = true">
           <ShieldCheck class="w-4 h-4" />
           {{ t('studentServices.leaves.detail.verify') }}
         </Button>

@@ -1,5 +1,7 @@
 import type { Placement, PlacementStatus } from '@/types/School/Placements/placement';
 
+export const ALLOCATION_STATUS_OPTIONS: PlacementStatus[] = ['Pending', 'Active', 'Cancelled'];
+
 export interface Allocation extends Placement {
   default_work_schedule: {
     id: number;
@@ -31,7 +33,7 @@ export interface AllocationFilterOptions {
 export interface AllocationFormOptions {
   branches: Array<{ id: number; company_id: number; name: string; address: string | null }>;
   supervisors: Array<{ id: number; name: string | null; position: string | null }>;
-  work_schedules: Array<{ id: number; company_branch_id: number; name: string; start_time?: string | null; end_time?: string | null; work_start_time?: string | null; work_end_time?: string | null }>;
+  work_schedules: Array<{ id: number; company_branch_id: number; name: string; work_start_time: string; work_end_time: string }>;
 }
 
 export interface AllocationPayload {

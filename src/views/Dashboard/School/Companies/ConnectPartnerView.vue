@@ -120,7 +120,7 @@ const onSubmit = handleSubmit(async (formValues) => {
       <Info :size="18" class="text-teal-internity mt-0.5 shrink-0" />
       <div class="text-xs text-navy-internity leading-relaxed">
         <span class="font-bold">{{ t('schoolPlacement.companies.connect.infoTitle') }}</span>
-        <i18n-t keypath="schoolPlacement.companies.connect.infoBody" tag="span">
+        <i18n-t keypath="schoolPlacement.companies.connect.infoBody" tag="span" scope="global">
           <template #button><b>{{ t('schoolPlacement.companies.connect.infoButton') }}</b></template>
         </i18n-t>
       </div>

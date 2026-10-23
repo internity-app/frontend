@@ -43,13 +43,17 @@ const router = useRouter();
 const { t, te } = useI18n();
 const isEdit = computed(() => !!props.placement);
 
+const CREATE_STATUS_OPTIONS: PlacementStatus[] = ['Draft', 'Pending'];
+
 /**
+ * Saat membuat penempatan hanya Draft atau Pending yang boleh dipilih.
  * Status Completed hanya lewat Finalisasi: backend tidak menjalankan cek sertifikat, tanggal selesai aktual,
  * dan pengarsipan alumni bila status diubah lewat edit. Tetap tampil jika penempatan memang sudah Completed.
  */
-const statusOptions = computed(() =>
-  PLACEMENT_STATUS_OPTIONS.filter((st) => st !== 'Completed' || props.placement?.status === 'Completed')
-);
+const statusOptions = computed(() => {
+  if (!isEdit.value) return CREATE_STATUS_OPTIONS;
+  return PLACEMENT_STATUS_OPTIONS.filter((st) => st !== 'Completed' || props.placement?.status === 'Completed');
+});
 
 const getStatusLabel = (status: PlacementStatus) => {
   const key = `companyOps.allocations.status.${status}`;
@@ -94,7 +98,7 @@ interface PlacementFormValues {
 }
 
 const p = props.placement;
-const { handleSubmit, setFieldValue, values } = useForm<PlacementFormValues>({
+const { handleSubmit, setFieldValue, values, errors } = useForm<PlacementFormValues>({
   validationSchema: schema,
   initialValues: {
     placement_type: p?.placement_type ?? 'Industry',
@@ -107,7 +111,7 @@ const { handleSubmit, setFieldValue, values } = useForm<PlacementFormValues>({
     company_id: p?.company?.id ?? null,
     company_branch_id: p?.company_branch?.id ?? null,
     company_supervisor_id: p?.company_supervisor?.id ?? null,
-    status: p?.status,
+    status: p?.status ?? 'Draft',
     notes: p?.notes ?? null,
   },
 });
@@ -120,12 +124,11 @@ const selectedType = computed(() => PLACEMENT_TYPE_OPTIONS.find(o => o.value ===
 const companyIdRef = computed(() => (isIndustry.value && values.company_id ? values.company_id : 0));
 const { data: companyDetail, isFetching: isLoadingCompany } = useCompanyDetailQuery(companyIdRef);
 
-const periodOptions = computed(() => {
-  const list = (formOptions.value?.data?.internship_periods ?? []).map(o => ({ id: o.id, name: o.name }));
-  const current = props.placement?.internship_period;
-  if (current && !list.some(o => o.id === current.id)) list.unshift({ id: current.id, name: current.name });
-  return list;
-});
+watch(formOptions, (options) => {
+  if (values.internship_period_id) return;
+  const activePeriod = options?.data?.internship_periods.find(o => o.is_active);
+  if (activePeriod) setFieldValue('internship_period_id', activePeriod.id);
+}, { immediate: true });
 
 const studentOptions = computed(() => {
   const list = (formOptions.value?.data?.available_students ?? []).map(o => ({
@@ -234,7 +237,7 @@ const onSubmit = handleSubmit((formValues) => {
     company_supervisor_id: industry ? formValues.company_supervisor_id ?? null : null,
     notes: formValues.notes || null,
   };
-  if (isEdit.value && formValues.status) payload.status = formValues.status;
+  if (formValues.status) payload.status = formValues.status;
   emit('submit', payload);
 });
 </script>
@@ -266,25 +269,7 @@ const onSubmit = handleSubmit((formValues) => {
           </FormItem>
         </FormField>
 
-        <FormField name="internship_period_id">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.placements.form.period') }}</FormLabel>
-            <Select
-              :model-value="toStr(values.internship_period_id)"
-              @update:model-value="(val) => setFieldValue('internship_period_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.form.periodPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="opt in periodOptions" :key="opt.id" :value="String(opt.id)">
-                  {{ opt.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <p v-if="errors.internship_period_id" class="text-sm text-destructive md:col-span-2">{{ errors.internship_period_id }}</p>
 
         <FormField name="student_id">
           <FormItem>
@@ -346,7 +331,7 @@ const onSubmit = handleSubmit((formValues) => {
           </FormItem>
         </FormField>
 
-        <FormField v-if="isEdit" name="status">
+        <FormField name="status">
           <FormItem>
             <FormLabel>{{ t('schoolPlacement.placements.form.status') }}</FormLabel>
             <Select
@@ -360,7 +345,7 @@ const onSubmit = handleSubmit((formValues) => {
                 <SelectItem v-for="st in statusOptions" :key="st" :value="st">{{ getStatusLabel(st) }}</SelectItem>
               </SelectContent>
             </Select>
-            <p class="text-xs text-slate-500">{{ t('schoolPlacement.placements.form.statusHint') }}</p>
+            <p class="text-xs text-slate-500">{{ t(isEdit ? 'schoolPlacement.placements.form.statusHint' : 'schoolPlacement.placements.form.statusHintCreate') }}</p>
             <FormMessage />
           </FormItem>
         </FormField>

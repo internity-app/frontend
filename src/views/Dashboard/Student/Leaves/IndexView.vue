@@ -18,7 +18,7 @@ import { useStudentLeavesQuery } from '@/hooks/Student/Leaves/leave.queries';
 import { useDeleteStudentLeaveMutation } from '@/hooks/Student/Leaves/leave.mutations';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import VerifyLeaveDialog from './_components/VerifyLeaveDialog.vue';
-import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getLeaveStatusVariant, isLeaveEditable, needsCompanyApproval } from './_components/leaveHelpers';
+import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getLeaveStatusVariant, isLeaveAwaitingVerification, isLeaveEditable, needsCompanyApproval } from './_components/leaveHelpers';
 import { CalendarOff, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { LEAVE_APPROVAL_STATUS_OPTIONS } from '@/types/Student/Leaves/leave';
@@ -53,6 +53,7 @@ const canManageOwnRows = computed(() => isStudent.value || isGuardian.value || a
 const canUpdate = computed(() => canManageOwnRows.value && authStore.hasPermission('leaves:update'));
 const canDelete = computed(() => canManageOwnRows.value && authStore.hasPermission('leaves:delete'));
 const canVerify = computed(() => authStore.hasPermission('leaves:approve'));
+const isCompanyReviewer = computed(() => authStore.hasRoleType('Company'));
 
 const pageIndex = ref(1);
 const perPage = ref(10);
@@ -198,7 +199,7 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       h(Button, { variant: 'outline', size: 'icon', title: t('studentServices.leaves.index.actions.view'), onClick: () => openDetail(row.original) },
         () => h(Eye, { class: 'w-4 h-4' })),
-      canVerify.value && h(Button, { variant: 'outline', size: 'icon', title: t('studentServices.leaves.index.actions.verify'), onClick: () => openVerify(row.original) },
+      canVerify.value && isLeaveAwaitingVerification(row.original, isCompanyReviewer.value) && h(Button, { variant: 'outline', size: 'icon', title: t('studentServices.leaves.index.actions.verify'), onClick: () => openVerify(row.original) },
         () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
       canUpdate.value && isLeaveEditable(row.original) && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentServices.leaves.index.actions.edit'),

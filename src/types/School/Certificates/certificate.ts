@@ -14,9 +14,8 @@ export interface CertificateSignature {
   signer_name: string | null;
   signer_nip: string | null;
   provider: string;
-  signature_hash: string;
   signed_at: string | null;
-  status: string;
+  status: 'pending' | 'signed' | 'failed';
 }
 
 export interface CertificatePlacement {

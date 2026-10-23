@@ -144,6 +144,11 @@
     "signatures": "Tanda Tangan Digital",
     "noSignatures": "Belum ada tanda tangan digital pada sertifikat ini.",
     "nip": "NIP {nip}",
+    "signatureStatus": {
+      "pending": "Menunggu",
+      "signed": "Ditandatangani",
+      "failed": "Gagal"
+    },
     "file": "Berkas",
     "fileDefaultName": "Sertifikat",
     "viewDownload": "Lihat / Unduh",

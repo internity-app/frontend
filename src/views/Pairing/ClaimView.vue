@@ -98,7 +98,7 @@ const handleClaim = () => {
         <CheckCircle2 class="w-14 h-14 mx-auto text-teal-internity" />
         <div class="space-y-1">
           <h2 class="text-lg font-bold text-navy-internity">{{ t('pairing.claimed.title') }}</h2>
-          <i18n-t keypath="pairing.claimed.description" tag="p" class="text-sm text-slate-600">
+          <i18n-t keypath="pairing.claimed.description" tag="p" scope="global" class="text-sm text-slate-600">
             <template #name><strong>{{ claimed.student_name }}</strong></template>
             <template #className>{{ claimed.class_name ? t('pairing.claimed.classSuffix', { name: claimed.class_name }) : '' }}</template>
             <template #schoolName>{{ claimed.school_name ? t('pairing.claimed.schoolSuffix', { name: claimed.school_name }) : '' }}</template>

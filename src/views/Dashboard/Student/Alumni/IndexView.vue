@@ -57,7 +57,7 @@ const handleSubmit = (payload: StoreAlumniTracerPayload) => {
     <template v-else-if="profile">
       <div v-if="!isAlumni" class="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
         <Info class="w-5 h-5 shrink-0 text-blue-600" />
-        <i18n-t keypath="studentServices.alumni.index.notAlumni" tag="p">
+        <i18n-t keypath="studentServices.alumni.index.notAlumni" tag="p" scope="global">
           <template #status>
             <span class="font-bold">{{ studentStatusLabel(profile.status) }}</span>
           </template>

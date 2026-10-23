@@ -129,6 +129,7 @@
       "status": "Status (Optional)",
       "statusPlaceholder": "Select Status",
       "statusHint": "To complete a placement, use the Finalize Placements menu.",
+      "statusHintCreate": "Draft is not running yet, Pending is waiting to be activated. School and Entrepreneurship placements set to Pending automatically become Active.",
       "company": "Company / Partner",
       "companyPlaceholder": "Select Partner",
       "recommendations": "View Recommendations",
@@ -145,7 +146,7 @@
       "save": "Save Data",
       "validation": {
         "typeRequired": "Placement type is required",
-        "periodRequired": "Period is required",
+        "periodRequired": "There is no active internship period. Activate an internship period first",
         "studentRequired": "Student is required",
         "supervisorRequired": "Supervising teacher is required",
         "templateRequired": "Assessment template is required",

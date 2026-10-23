@@ -17,9 +17,8 @@ import { useAllocationsQuery, useAllocationFilterOptionsQuery } from '@/hooks/Co
 import { usePlacementsQuery, usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { UserCheck, Edit } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
-import { PLACEMENT_STATUS_OPTIONS } from '@/types/School/Placements/placement';
 import type { Placement, PlacementStatus } from '@/types/School/Placements/placement';
-import type { AllocationFilters, AllocationFilterOptionsParams } from '@/types/Company/Allocations/allocation';
+import { ALLOCATION_STATUS_OPTIONS, type AllocationFilters, type AllocationFilterOptionsParams } from '@/types/Company/Allocations/allocation';
 
 const router = useRouter();
 const { t, te } = useI18n();
@@ -77,11 +76,13 @@ const periodOptions = computed(() =>
 const companyOptions = computed(() => placementOptions.value?.data?.companies ?? []);
 const statusOptions = computed(() =>
   isCompany.value
-    ? (allocationOptions.value?.data?.statuses ?? []).map((item) => ({
-        value: item.value,
-        label: statusLabel(item.value, item.label),
-      }))
-    : PLACEMENT_STATUS_OPTIONS.map((value) => ({ value, label: statusLabel(value) }))
+    ? (allocationOptions.value?.data?.statuses ?? [])
+        .filter((item) => ALLOCATION_STATUS_OPTIONS.includes(item.value))
+        .map((item) => ({
+          value: item.value,
+          label: statusLabel(item.value, item.label),
+        }))
+    : ALLOCATION_STATUS_OPTIONS.map((value) => ({ value, label: statusLabel(value) }))
 );
 
 const hasActiveFilters = computed(() =>

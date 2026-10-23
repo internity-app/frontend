@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatDateLong } from '@/lib/date';
 import { formatFileSize, resolveStorageUrl } from '@/lib/chat';
-import type { Certificate } from '@/types/School/Certificates/certificate';
+import type { Certificate, CertificateSignature } from '@/types/School/Certificates/certificate';
 
 const props = defineProps<{
   certificate: Certificate;
@@ -22,6 +22,14 @@ const student = computed(() => placement.value?.student ?? null);
 const signatures = computed(() => props.certificate.digital_signatures ?? []);
 const fileUrl = computed(() => resolveStorageUrl(props.certificate.file?.file_path));
 const typeLabel = computed(() => translateOrRaw(`studentServices.certificates.type.${props.certificate.type}`, props.certificate.type));
+const signatureStatusVariant = (status: CertificateSignature['status']) => {
+  switch (status) {
+    case 'signed': return 'success';
+    case 'failed': return 'destructive';
+    case 'pending':
+    default: return 'warning';
+  }
+};
 const statusLabel = computed(() => translateOrRaw(`studentServices.certificates.status.${props.certificate.status}`, props.certificate.status));
 </script>
 
@@ -101,11 +109,10 @@ const statusLabel = computed(() => translateOrRaw(`studentServices.certificates.
             <div class="min-w-0">
               <p class="font-semibold text-slate-700">{{ signature.signer_name || '-' }}</p>
               <p v-if="signature.signer_nip" class="text-xs text-slate-500">{{ t('ui.certificate.nip', { nip: signature.signer_nip }) }}</p>
-              <p class="mt-1 break-all font-mono text-xs text-slate-400" :title="signature.signature_hash">{{ signature.signature_hash }}</p>
             </div>
-            <div class="text-right text-xs text-slate-500">
+            <div class="flex flex-col items-end gap-1 text-xs text-slate-500">
+              <Badge :variant="signatureStatusVariant(signature.status)">{{ t(`ui.certificate.signatureStatus.${signature.status}`) }}</Badge>
               <p>{{ formatDateLong(signature.signed_at) }}</p>
-              <p>{{ signature.provider }} · {{ signature.status }}</p>
             </div>
           </li>
         </ul>

@@ -49,5 +49,10 @@ export const formatLeavePeriod = (leave: Leave): string => {
 
 export const needsCompanyApproval = (leave: Leave): boolean => leave.internship_placement?.placement_type === 'Industry';
 
+export const isLeaveAwaitingVerification = (leave: Leave, isCompanyReviewer: boolean): boolean =>
+  isCompanyReviewer
+    ? needsCompanyApproval(leave) && leave.company_approval_status === 'Pending'
+    : leave.school_approval_status === 'Pending';
+
 export const isLeaveEditable = (leave: Leave): boolean =>
   leave.school_approval_status === 'Pending' && (!needsCompanyApproval(leave) || leave.company_approval_status === 'Pending');

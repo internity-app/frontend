@@ -13,9 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useAllocationFormOptionsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { Loader2, Save, X } from 'lucide-vue-next';
-import { PLACEMENT_STATUS_OPTIONS } from '@/types/School/Placements/placement';
 import type { PlacementStatus } from '@/types/School/Placements/placement';
-import type { Allocation, AllocationPayload } from '@/types/Company/Allocations/allocation';
+import { ALLOCATION_STATUS_OPTIONS, type Allocation, type AllocationPayload } from '@/types/Company/Allocations/allocation';
 
 const props = defineProps<{
   allocation: Allocation;
@@ -210,7 +209,7 @@ const onSubmit = handleSubmit((formValues) => {
                   <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.allocations.form.statusPlaceholder')" /></SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem v-for="st in PLACEMENT_STATUS_OPTIONS" :key="st" :value="st">
+                  <SelectItem v-for="st in ALLOCATION_STATUS_OPTIONS" :key="st" :value="st">
                     {{ statusLabel(st) }}
                   </SelectItem>
                 </SelectContent>

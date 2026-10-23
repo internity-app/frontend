@@ -129,6 +129,7 @@
       "status": "Status (Opsional)",
       "statusPlaceholder": "Pilih Status",
       "statusHint": "Untuk menyelesaikan penempatan, gunakan menu Finalisasi Penempatan.",
+      "statusHintCreate": "Draft belum berjalan, Pending menunggu diaktifkan. Penempatan tipe Sekolah dan Wirausaha dengan status Pending otomatis menjadi Aktif.",
       "company": "Perusahaan / Mitra",
       "companyPlaceholder": "Pilih Mitra",
       "recommendations": "Lihat Rekomendasi",
@@ -145,7 +146,7 @@
       "save": "Simpan Data",
       "validation": {
         "typeRequired": "Tipe penempatan wajib dipilih",
-        "periodRequired": "Periode wajib dipilih",
+        "periodRequired": "Belum ada periode PKL aktif. Aktifkan periode PKL terlebih dahulu",
         "studentRequired": "Siswa wajib dipilih",
         "supervisorRequired": "Guru pembimbing wajib dipilih",
         "templateRequired": "Template penilaian wajib dipilih",

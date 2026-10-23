@@ -154,7 +154,7 @@ const onSubmit = form.handleSubmit(async (values) => {
           <h2 class="text-3xl sm:text-4xl font-bold text-navy-internity tracking-tight">{{ resetToken ? t('auth.reset.titleNew') : t('auth.reset.titleVerify') }}</h2>
           <p class="text-sm text-slate-400 mt-2">
             <template v-if="resetToken">{{ t('auth.reset.subtitleNew') }}</template>
-            <i18n-t v-else keypath="auth.reset.subtitleVerify" tag="span">
+            <i18n-t v-else keypath="auth.reset.subtitleVerify" tag="span" scope="global">
               <template #email><span class="font-semibold text-slate-600">{{ email }}</span></template>
             </i18n-t>
           </p>

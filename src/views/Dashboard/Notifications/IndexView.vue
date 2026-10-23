@@ -225,7 +225,7 @@ const formatDate = (dateStr: string | null) => {
       </div>
       
       <div v-if="meta && meta.last_page > 1" class="p-4 border-t border-slate-200 flex items-center justify-between bg-slate-50">
-        <i18n-t keypath="notifications.showing" tag="span" class="text-sm font-medium text-slate-500">
+        <i18n-t keypath="notifications.showing" tag="span" scope="global" class="text-sm font-medium text-slate-500">
           <template #from><span class="text-navy-internity font-bold">{{ meta.from }}</span></template>
           <template #to><span class="text-navy-internity font-bold">{{ meta.to }}</span></template>
           <template #total><span class="text-navy-internity font-bold">{{ meta.total }}</span></template>

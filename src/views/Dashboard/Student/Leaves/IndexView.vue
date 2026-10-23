@@ -11,6 +11,7 @@ import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useStudentLeavesQuery } from '@/hooks/Student/Leaves/leave.queries';
@@ -265,11 +266,11 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
 
         <div class="w-full">
           <label class="text-xs font-medium text-slate-600" for="leave-start-date">{{ t('studentServices.leaves.index.startDate') }}</label>
-          <Input id="leave-start-date" v-model="startDate" type="date" class="w-full" @update:model-value="resetPage" />
+          <DateInput id="leave-start-date" v-model="startDate" class="w-full" @update:model-value="resetPage" />
         </div>
         <div class="w-full">
           <label class="text-xs font-medium text-slate-600" for="leave-end-date">{{ t('studentServices.leaves.index.endDate') }}</label>
-          <Input id="leave-end-date" v-model="endDate" type="date" :min="startDate || undefined" class="w-full" @update:model-value="resetPage" />
+          <DateInput id="leave-end-date" v-model="endDate" :min="startDate || undefined" class="w-full" @update:model-value="resetPage" />
           <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
         </div>
       </div>

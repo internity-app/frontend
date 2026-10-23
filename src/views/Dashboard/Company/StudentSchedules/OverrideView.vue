@@ -10,7 +10,7 @@ import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -199,7 +199,7 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
             <FormItem>
               <FormLabel>{{ t('companyAdmin.studentSchedules.override.date') }}</FormLabel>
               <FormControl>
-                <Input type="date" class="w-full" v-bind="componentField" />
+                <DateInput class="w-full" v-bind="componentField" />
               </FormControl>
               <FormMessage />
             </FormItem>

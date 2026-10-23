@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
@@ -183,21 +184,21 @@ const onSubmit = form.handleSubmit((values) => {
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField v-slot="{ field }" name="starts_at">
+          <FormField v-slot="{ componentField }" name="starts_at">
             <FormItem class="space-y-2">
               <FormLabel>{{ t('platform.announcements.form.startsAtLabel') }}</FormLabel>
               <FormControl>
-                <input type="datetime-local" v-bind="field" class="flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950" />
+                <DateInput with-time v-bind="componentField" />
               </FormControl>
               <FormMessage />
             </FormItem>
           </FormField>
 
-          <FormField v-slot="{ field }" name="ends_at">
+          <FormField v-slot="{ componentField }" name="ends_at">
             <FormItem class="space-y-2">
               <FormLabel>{{ t('platform.announcements.form.endsAtLabel') }}</FormLabel>
               <FormControl>
-                <input type="datetime-local" v-bind="field" class="flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-slate-950" />
+                <DateInput with-time v-bind="componentField" />
               </FormControl>
               <FormMessage />
             </FormItem>

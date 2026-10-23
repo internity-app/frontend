@@ -50,7 +50,8 @@ const queryFilters = computed<AssessmentTemplateFilters>(() => {
 });
 
 const { data, isLoading } = useAssessmentTemplatesQuery(queryFilters);
-const { data: majorsData } = useSchoolMajorsListQuery();
+const canReadMajors = computed(() => authStore.hasPermission('classes:read'));
+const { data: majorsData } = useSchoolMajorsListQuery(canReadMajors);
 const { mutate: deleteTemplate, isPending: isDeleting } = useDeleteAssessmentTemplateMutation();
 
 const majorFilterValue = computed({
@@ -167,7 +168,7 @@ const columns = computed<ColumnDef<AssessmentTemplate>[]>(() => [
           :placeholder="t('schoolFeedback.assessmentTemplates.index.searchPlaceholder')"
           class="w-full"
         />
-        <Select v-model="majorFilterValue">
+        <Select v-if="canReadMajors" v-model="majorFilterValue">
           <SelectTrigger class="w-full">
             <SelectValue :placeholder="t('schoolFeedback.assessmentTemplates.index.allMajors')" />
           </SelectTrigger>

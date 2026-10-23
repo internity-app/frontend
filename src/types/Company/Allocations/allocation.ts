@@ -30,7 +30,7 @@ export interface AllocationFilterOptions {
 
 export interface AllocationFormOptions {
   branches: Array<{ id: number; company_id: number; name: string; address: string | null }>;
-  supervisors: Array<{ id: number; name: string | null; employee_number: string | null }>;
+  supervisors: Array<{ id: number; name: string | null; position: string | null }>;
   work_schedules: Array<{ id: number; company_branch_id: number; name: string; start_time?: string | null; end_time?: string | null; work_start_time?: string | null; work_end_time?: string | null }>;
 }
 

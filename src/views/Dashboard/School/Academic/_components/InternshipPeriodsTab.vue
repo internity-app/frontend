@@ -13,6 +13,7 @@ import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Label } from '@/components/ui/label';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
@@ -284,12 +285,12 @@ const handlePageChange = (newPage: number) => {
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="space-y-2">
               <Label for="ip-start">{{ t('schoolAcademic.academic.periods.form.startDate') }} <span class="text-red-500">*</span></Label>
-              <Input id="ip-start" :model-value="values.start_date" @update:model-value="(val) => setFieldValue('start_date', String(val ?? ''))" type="date" />
+              <DateInput id="ip-start" :model-value="values.start_date" @update:model-value="(val) => setFieldValue('start_date', val)" />
               <p v-if="errors.start_date" class="text-xs text-red-500">{{ errors.start_date }}</p>
             </div>
             <div class="space-y-2">
               <Label for="ip-end">{{ t('schoolAcademic.academic.periods.form.endDate') }} <span class="text-red-500">*</span></Label>
-              <Input id="ip-end" :model-value="values.end_date" @update:model-value="(val) => setFieldValue('end_date', String(val ?? ''))" type="date" />
+              <DateInput id="ip-end" :model-value="values.end_date" @update:model-value="(val) => setFieldValue('end_date', val)" />
               <p v-if="errors.end_date" class="text-xs text-red-500">{{ errors.end_date }}</p>
             </div>
           </div>

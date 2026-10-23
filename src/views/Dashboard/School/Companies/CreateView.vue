@@ -9,6 +9,7 @@ import * as z from 'zod';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
 import {
   FormControl,
@@ -163,7 +164,7 @@ const onSubmit = handleSubmit((values) => {
           <FormItem>
             <FormLabel>{{ t('schoolPlacement.companies.form.mouStart') }}</FormLabel>
             <FormControl>
-              <Input type="date" v-bind="componentField" />
+              <DateInput v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -173,7 +174,7 @@ const onSubmit = handleSubmit((values) => {
           <FormItem>
             <FormLabel>{{ t('schoolPlacement.companies.form.mouEnd') }}</FormLabel>
             <FormControl>
-              <Input type="date" v-bind="componentField" />
+              <DateInput v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>

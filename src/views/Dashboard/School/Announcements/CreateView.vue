@@ -8,6 +8,7 @@ import * as z from 'zod';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import {
@@ -204,7 +205,7 @@ const onSubmit = handleSubmit((formValues) => {
           <FormItem>
             <FormLabel>{{ t('schoolFeedback.announcements.form.publishedAt') }}</FormLabel>
             <FormControl>
-              <Input type="datetime-local" v-bind="componentField" class="w-full" />
+              <DateInput with-time v-bind="componentField" class="w-full" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -214,7 +215,7 @@ const onSubmit = handleSubmit((formValues) => {
           <FormItem>
             <FormLabel>{{ t('schoolFeedback.announcements.form.expiresAt') }}</FormLabel>
             <FormControl>
-              <Input type="datetime-local" v-bind="componentField" class="w-full" />
+              <DateInput with-time v-bind="componentField" class="w-full" />
             </FormControl>
             <FormMessage />
           </FormItem>

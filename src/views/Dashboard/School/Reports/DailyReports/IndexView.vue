@@ -11,6 +11,7 @@ import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useDailyReportsQuery, useDailyReportFilterOptionsQuery } from '@/hooks/School/Reports/DailyReports/dailyReport.queries';
@@ -366,11 +367,11 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
         <div class="w-full">
-          <Input v-model="startDate" type="date" class="w-full" :aria-label="t('schoolReports.dailyReports.startDate')" />
+          <DateInput v-model="startDate" class="w-full" :aria-label="t('schoolReports.dailyReports.startDate')" />
           <p class="text-xs text-slate-500">{{ t('schoolReports.dailyReports.startDate') }}</p>
         </div>
         <div class="w-full">
-          <Input v-model="endDate" type="date" class="w-full" :aria-label="t('schoolReports.dailyReports.endDate')" :min="startDate || undefined" />
+          <DateInput v-model="endDate" class="w-full" :aria-label="t('schoolReports.dailyReports.endDate')" :min="startDate || undefined" />
           <p class="text-xs text-slate-500">{{ t('schoolReports.dailyReports.endDate') }}</p>
           <p v-if="dateForm.errors.value.end_date" class="text-xs text-red-600">{{ dateForm.errors.value.end_date }}</p>
         </div>

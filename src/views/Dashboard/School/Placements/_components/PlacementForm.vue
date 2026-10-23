@@ -6,7 +6,7 @@ import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
@@ -443,7 +443,7 @@ const onSubmit = handleSubmit((formValues) => {
           <FormItem>
             <FormLabel>{{ t('schoolPlacement.placements.form.startDate') }}</FormLabel>
             <FormControl>
-              <Input type="date" v-bind="componentField" />
+              <DateInput v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -453,7 +453,7 @@ const onSubmit = handleSubmit((formValues) => {
           <FormItem>
             <FormLabel>{{ t('schoolPlacement.placements.form.endDate') }}</FormLabel>
             <FormControl>
-              <Input type="date" v-bind="componentField" />
+              <DateInput v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>

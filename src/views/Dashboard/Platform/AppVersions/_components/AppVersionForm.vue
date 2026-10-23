@@ -7,6 +7,7 @@ import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import StringListEditor from '@/components/ui/StringListEditor.vue';
@@ -193,7 +194,7 @@ const onSubmit = handleSubmit((formValues) => {
           <FormItem class="md:col-span-2">
             <FormLabel>{{ t('platform.appVersions.form.releasedAtLabel') }}</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" type="datetime-local" class="w-full" />
+              <DateInput v-bind="componentField" with-time class="w-full" />
             </FormControl>
             <FormDescription>{{ t('platform.appVersions.form.releasedAtHint') }}</FormDescription>
             <FormMessage />

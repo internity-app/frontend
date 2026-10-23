@@ -10,6 +10,7 @@ import { Link, Search, Building2, Loader2, Save, X, Info } from 'lucide-vue-next
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useSearchCompanyDirectoryQuery } from '@/hooks/School/Companies/company.queries';
@@ -237,13 +238,13 @@ const onSubmit = handleSubmit(async (formValues) => {
               <div class="space-y-1.5">
                 <Label for="mou_start">{{ t('schoolPlacement.companies.connect.mouStart') }}</Label>
                 <div class="relative w-full items-center">
-                  <Input id="mou_start" type="date" :model-value="values.mou_starts_at ?? ''" @update:model-value="(val) => setFieldValue('mou_starts_at', String(val))" />
+                  <DateInput id="mou_start" :model-value="values.mou_starts_at ?? ''" @update:model-value="(val) => setFieldValue('mou_starts_at', val)" />
                 </div>
               </div>
               <div class="space-y-1.5">
                 <Label for="mou_end">{{ t('schoolPlacement.companies.connect.mouEnd') }}</Label>
                 <div class="relative w-full items-center">
-                  <Input id="mou_end" type="date" :model-value="values.mou_ends_at ?? ''" @update:model-value="(val) => setFieldValue('mou_ends_at', String(val))" />
+                  <DateInput id="mou_end" :model-value="values.mou_ends_at ?? ''" @update:model-value="(val) => setFieldValue('mou_ends_at', val)" />
                 </div>
                 <p v-if="errors.mou_ends_at" class="text-xs text-red-500">{{ errors.mou_ends_at }}</p>
               </div>

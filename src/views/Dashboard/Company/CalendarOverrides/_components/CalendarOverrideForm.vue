@@ -6,7 +6,7 @@ import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -121,7 +121,7 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
           <FormItem>
             <FormLabel>{{ t('companyOps.calendarOverrides.form.startDate') }}</FormLabel>
             <FormControl>
-              <Input type="date" class="w-full" v-bind="componentField" />
+              <DateInput class="w-full" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -131,7 +131,7 @@ const toStr = (value: number | null | undefined) => (value ? String(value) : und
           <FormItem>
             <FormLabel>{{ t('companyOps.calendarOverrides.form.endDate') }}</FormLabel>
             <FormControl>
-              <Input type="date" class="w-full" :min="values.start_date || undefined" v-bind="componentField" />
+              <DateInput class="w-full" :min="values.start_date || undefined" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>

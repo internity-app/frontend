@@ -9,6 +9,7 @@ import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAttendanceReportsQuery, useAttendanceReportFilterOptionsQuery } from '@/hooks/School/Reports/Attendances/attendanceReport.queries';
@@ -293,11 +294,11 @@ const columns = computed<ColumnDef<AttendanceReport>[]>(() => [
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
         <div class="w-full">
           <label class="text-xs font-medium text-slate-600" for="attendance-start-date">{{ t('schoolReports.reports.attendances.startDate') }}</label>
-          <Input id="attendance-start-date" v-model="startDate" type="date" class="w-full" @update:model-value="resetPage" />
+          <DateInput id="attendance-start-date" v-model="startDate" class="w-full" @update:model-value="resetPage" />
         </div>
         <div class="w-full">
           <label class="text-xs font-medium text-slate-600" for="attendance-end-date">{{ t('schoolReports.reports.attendances.endDate') }}</label>
-          <Input id="attendance-end-date" v-model="endDate" type="date" :min="startDate || undefined" class="w-full" @update:model-value="resetPage" />
+          <DateInput id="attendance-end-date" v-model="endDate" :min="startDate || undefined" class="w-full" @update:model-value="resetPage" />
           <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
         </div>
       </div>

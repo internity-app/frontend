@@ -78,6 +78,9 @@
     "hint": "Draw your signature above.",
     "clear": "Clear"
   },
+  "dateInput": {
+    "openCalendar": "Open calendar"
+  },
   "imagePreview": {
     "description": "Photo preview",
     "previous": "Previous photo",

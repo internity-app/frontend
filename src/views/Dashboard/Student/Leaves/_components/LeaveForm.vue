@@ -7,6 +7,7 @@ import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -213,7 +214,7 @@ const onSubmit = handleSubmit((formValues) => {
           <FormItem>
             <FormLabel>{{ t('studentServices.leaves.form.startDate') }}</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" type="date" class="w-full" />
+              <DateInput v-bind="componentField" class="w-full" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -223,7 +224,7 @@ const onSubmit = handleSubmit((formValues) => {
           <FormItem>
             <FormLabel>{{ t('studentServices.leaves.form.endDate') }}</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" type="date" :min="values.start_date || undefined" :disabled="isSingleDay" class="w-full" />
+              <DateInput v-bind="componentField" :min="values.start_date || undefined" :disabled="isSingleDay" class="w-full" />
             </FormControl>
             <FormMessage />
           </FormItem>

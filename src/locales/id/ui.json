@@ -78,6 +78,9 @@
     "hint": "Gambar tanda tangan Anda di atas.",
     "clear": "Bersihkan"
   },
+  "dateInput": {
+    "openCalendar": "Buka kalender"
+  },
   "imagePreview": {
     "description": "Pratinjau foto",
     "previous": "Foto sebelumnya",

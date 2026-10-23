@@ -169,7 +169,7 @@ const onSubmit = handleSubmit((formValues) => {
                 </FormControl>
                 <SelectContent>
                   <SelectItem v-for="sv in supervisors" :key="sv.id" :value="String(sv.id)">
-                    {{ sv.name || '-' }}{{ sv.employee_number ? ` (${sv.employee_number})` : '' }}
+                    {{ sv.name || '-' }}{{ sv.position ? ` (${sv.position})` : '' }}
                   </SelectItem>
                 </SelectContent>
               </Select>

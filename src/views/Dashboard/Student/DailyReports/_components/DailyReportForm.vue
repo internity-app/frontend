@@ -7,6 +7,7 @@ import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -146,7 +147,7 @@ const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} K
           <FormItem>
             <FormLabel>{{ t('studentJournal.dailyReports.form.date') }}</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" type="date" :max="todayString" class="w-full" />
+              <DateInput v-bind="componentField" :max="todayString" class="w-full" />
             </FormControl>
             <FormDescription>{{ t('studentJournal.dailyReports.form.datePerDay') }}</FormDescription>
             <FormMessage />

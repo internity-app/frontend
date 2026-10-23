@@ -10,6 +10,7 @@ import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Badge } from '@/components/ui/badge';
 import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
@@ -254,11 +255,11 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
         </div>
         <div class="w-full">
           <label class="text-xs font-medium text-slate-600" for="attendance-history-start">{{ t('studentAttendance.attendances.index.startDate') }}</label>
-          <Input id="attendance-history-start" v-model="startDate" type="date" class="w-full" @update:model-value="resetPage" />
+          <DateInput id="attendance-history-start" v-model="startDate" class="w-full" @update:model-value="resetPage" />
         </div>
         <div class="w-full">
           <label class="text-xs font-medium text-slate-600" for="attendance-history-end">{{ t('studentAttendance.attendances.index.endDate') }}</label>
-          <Input id="attendance-history-end" v-model="endDate" type="date" :min="startDate || undefined" class="w-full" @update:model-value="resetPage" />
+          <DateInput id="attendance-history-end" v-model="endDate" :min="startDate || undefined" class="w-full" @update:model-value="resetPage" />
           <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
         </div>
       </div>

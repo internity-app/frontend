@@ -7,6 +7,7 @@ import { useCompanyCertificateFilterOptionsQuery } from '@/hooks/Company/Certifi
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import { Input } from '@/components/ui/input';
+import { DateInput } from '@/components/ui/date-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DAILY_REPORT_STATUS_OPTIONS } from '@/types/School/Reports/DailyReports/dailyReport';
 import type { DailyReportStatus } from '@/types/School/Reports/DailyReports/dailyReport';
@@ -110,11 +111,11 @@ const handleReset = () => {
 
       <div class="w-full">
         <label class="text-xs font-medium text-slate-600" for="company-report-start-date">{{ t('companyAdmin.reports.filters.startDate') }}</label>
-        <Input id="company-report-start-date" v-model="startDate" type="date" class="w-full" @update:model-value="emit('change')" />
+        <DateInput id="company-report-start-date" v-model="startDate" class="w-full" @update:model-value="emit('change')" />
       </div>
       <div class="w-full">
         <label class="text-xs font-medium text-slate-600" for="company-report-end-date">{{ t('companyAdmin.reports.filters.endDate') }}</label>
-        <Input id="company-report-end-date" v-model="endDate" type="date" :min="startDate || undefined" class="w-full" @update:model-value="emit('change')" />
+        <DateInput id="company-report-end-date" v-model="endDate" :min="startDate || undefined" class="w-full" @update:model-value="emit('change')" />
         <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
       </div>
     </div>

@@ -1,6 +1,14 @@
 import api from '@/plugins/axios';
 import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
-import type { Questionnaire, QuestionnaireFilters, QuestionnairePayload } from '@/types/Company/Questionnaires/questionnaire';
+import type {
+  Questionnaire,
+  QuestionnaireFilters,
+  QuestionnairePayload,
+  QuestionnaireRespondent,
+  QuestionnaireRespondentFilters,
+  QuestionnaireResponseDetail,
+  QuestionnaireReport,
+} from '@/types/Company/Questionnaires/questionnaire';
 
 export const QuestionnaireService = {
   getQuestionnaires: async (params?: QuestionnaireFilters) => {
@@ -20,6 +28,21 @@ export const QuestionnaireService = {
 
   updateQuestionnaire: async (id: number, payload: Partial<QuestionnairePayload>) => {
     const response = await api.put<ApiResponse<Questionnaire>>(`v1/company/questionnaires/${id}`, payload);
+    return response.data;
+  },
+
+  getRespondents: async (id: number, params?: QuestionnaireRespondentFilters) => {
+    const response = await api.get<ApiResponse<ApiPaginationResponse<QuestionnaireRespondent>>>(`v1/company/questionnaires/${id}/responses`, { params });
+    return response.data;
+  },
+
+  getResponseDetail: async (id: number, responseId: number) => {
+    const response = await api.get<ApiResponse<QuestionnaireResponseDetail>>(`v1/company/questionnaires/${id}/responses/${responseId}`);
+    return response.data;
+  },
+
+  getReport: async (id: number) => {
+    const response = await api.get<ApiResponse<QuestionnaireReport>>(`v1/company/questionnaires/${id}/report`);
     return response.data;
   },
 

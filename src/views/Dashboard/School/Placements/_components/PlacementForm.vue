@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
@@ -16,12 +16,10 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { usePlacementFormOptionsQuery } from '@/hooks/School/Placements/placement.queries';
+import { usePlacementFormOptionsQuery, useRecommendedCompaniesQuery } from '@/hooks/School/Placements/placement.queries';
 import { useCompanyDetailQuery } from '@/hooks/School/Companies/company.queries';
-import RecommendedCompaniesDialog from './RecommendedCompaniesDialog.vue';
-import { Loader2, Save, X, Sparkles } from 'lucide-vue-next';
+import { Loader2, Save, X } from 'lucide-vue-next';
 import {
-  type RecommendedCompany,
   PLACEMENT_STATUS_OPTIONS,
   PLACEMENT_TYPE_OPTIONS,
   type Placement,
@@ -71,11 +69,15 @@ const schema = computed(() => toTypedSchema(z.object({
   company_id: z.number().nullable().optional(),
   company_branch_id: z.number().nullable().optional(),
   company_supervisor_id: z.number().nullable().optional(),
+  default_work_schedule_id: z.number().nullable().optional(),
   status: z.enum(['Draft', 'Pending', 'Active', 'Completed', 'Cancelled', 'Dropped']).optional(),
   notes: z.string().nullable().optional(),
 }).superRefine((data, ctx) => {
   if (data.placement_type === 'Industry' && !data.company_id) {
     ctx.addIssue({ code: 'custom', path: ['company_id'], message: t('schoolPlacement.placements.form.validation.companyRequired') });
+  }
+  if (data.placement_type !== 'Industry' && !data.default_work_schedule_id) {
+    ctx.addIssue({ code: 'custom', path: ['default_work_schedule_id'], message: t('schoolPlacement.placements.form.validation.workScheduleRequired') });
   }
   if (data.start_date && data.end_date && data.end_date < data.start_date) {
     ctx.addIssue({ code: 'custom', path: ['end_date'], message: t('schoolPlacement.placements.form.validation.endBeforeStart') });
@@ -93,6 +95,7 @@ interface PlacementFormValues {
   company_id: number | null;
   company_branch_id: number | null;
   company_supervisor_id: number | null;
+  default_work_schedule_id: number | null;
   status?: PlacementStatus;
   notes: string | null;
 }
@@ -111,6 +114,7 @@ const { handleSubmit, setFieldValue, values, errors } = useForm<PlacementFormVal
     company_id: p?.company?.id ?? null,
     company_branch_id: p?.company_branch?.id ?? null,
     company_supervisor_id: p?.company_supervisor?.id ?? null,
+    default_work_schedule_id: p?.default_work_schedule_id ?? null,
     status: p?.status ?? 'Draft',
     notes: p?.notes ?? null,
   },
@@ -154,22 +158,54 @@ const supervisorOptions = computed(() => {
   return list;
 });
 
+const studentMajorId = computed(() =>
+  (formOptions.value?.data?.available_students ?? []).find(o => o.id === values.student_id)?.major_id ?? null
+);
+
+// Template mengikuti jurusan siswa; sebelum siswa dipilih semua template ditampilkan.
 const templateOptions = computed(() => {
-  const list = (formOptions.value?.data?.assessment_templates ?? []).map(o => ({ id: o.id, name: o.name }));
+  const list = (formOptions.value?.data?.assessment_templates ?? [])
+    .filter(o => studentMajorId.value === null || o.major_id === studentMajorId.value)
+    .map(o => ({ id: o.id, name: o.name }));
   const current = props.placement?.school_assessment_template;
   if (current && !list.some(o => o.id === current.id)) list.unshift({ id: current.id, name: current.name });
   return list;
 });
 
-const showRecommendations = ref(false);
-const pickedCompany = ref<{ id: number; name: string } | null>(null);
+watch(studentMajorId, () => {
+  if (templateOptions.value.some(o => o.id === values.school_assessment_template_id)) return;
+  setFieldValue('school_assessment_template_id', templateOptions.value.length === 1 ? templateOptions.value[0].id : 0);
+});
 
+const workScheduleOptions = computed(() =>
+  (formOptions.value?.data?.work_schedules ?? []).map(o => ({
+    id: o.id,
+    label: `${o.name} (${o.work_start_time.slice(0, 5)} - ${o.work_end_time.slice(0, 5)})`,
+  }))
+);
+
+// Satu-satunya jadwal langsung dipilih agar siswa tidak perlu memilih manual.
+watch([workScheduleOptions, isIndustry], ([options, industry]) => {
+  if (!industry && !values.default_work_schedule_id && options.length === 1) {
+    setFieldValue('default_work_schedule_id', options[0].id);
+  }
+}, { immediate: true });
+
+const { data: recommendedData, isFetching: isLoadingRecommended } = useRecommendedCompaniesQuery(studentMajorId);
+
+const companyPlaceholder = computed(() => {
+  if (!studentMajorId.value) return t('schoolPlacement.placements.form.companyStudentFirst');
+  if (isLoadingRecommended.value) return t('common.state.loading');
+  return companyOptions.value.length === 0
+    ? t('schoolPlacement.placements.form.companyEmpty')
+    : t('schoolPlacement.placements.form.companyPlaceholder');
+});
+
+// Mitra diambil dari rekomendasi sesuai jurusan siswa yang dipilih.
 const companyOptions = computed(() => {
-  const list = (formOptions.value?.data?.companies ?? []).map(o => ({ id: o.id, name: o.name }));
+  const list = (recommendedData.value?.data ?? []).map(o => ({ id: o.id, name: o.name }));
   const current = props.placement?.company;
   if (current && !list.some(o => o.id === current.id)) list.unshift({ id: current.id, name: current.name });
-  const picked = pickedCompany.value;
-  if (picked && !list.some(o => o.id === picked.id)) list.unshift({ id: picked.id, name: picked.name });
   return list;
 });
 
@@ -210,11 +246,6 @@ const onCompanyChange = (val: unknown) => {
   setFieldValue('company_supervisor_id', null);
 };
 
-const onRecommendedSelect = (company: RecommendedCompany) => {
-  pickedCompany.value = { id: company.id, name: company.name };
-  onCompanyChange(company.id);
-};
-
 watch(() => values.company_id, (id) => {
   if (!id) {
     setFieldValue('company_branch_id', null);
@@ -235,6 +266,7 @@ const onSubmit = handleSubmit((formValues) => {
     company_id: industry ? formValues.company_id ?? null : null,
     company_branch_id: industry ? formValues.company_branch_id ?? null : null,
     company_supervisor_id: industry ? formValues.company_supervisor_id ?? null : null,
+    default_work_schedule_id: industry ? null : formValues.default_work_schedule_id ?? null,
     notes: formValues.notes || null,
   };
   if (formValues.status) payload.status = formValues.status;
@@ -331,6 +363,27 @@ const onSubmit = handleSubmit((formValues) => {
           </FormItem>
         </FormField>
 
+        <FormField v-if="!isIndustry" name="default_work_schedule_id">
+          <FormItem>
+            <FormLabel>{{ t('schoolPlacement.placements.form.workSchedule') }}</FormLabel>
+            <Select
+              :model-value="toStr(values.default_work_schedule_id)"
+              @update:model-value="(val) => setFieldValue('default_work_schedule_id', Number(val))"
+            >
+              <FormControl>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.form.workSchedulePlaceholder')" /></SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                <SelectItem v-for="opt in workScheduleOptions" :key="opt.id" :value="String(opt.id)">
+                  {{ opt.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <p class="text-xs text-slate-500">{{ t('schoolPlacement.placements.form.workScheduleHint') }}</p>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+
         <FormField name="status">
           <FormItem>
             <FormLabel>{{ t('schoolPlacement.placements.form.status') }}</FormLabel>
@@ -358,21 +411,20 @@ const onSubmit = handleSubmit((formValues) => {
         <FormField name="company_id">
           <FormItem class="md:col-span-2">
             <FormLabel>{{ t('schoolPlacement.placements.form.company') }}</FormLabel>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <Select :model-value="toStr(values.company_id)" @update:model-value="onCompanyChange">
-                <FormControl>
-                  <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.form.companyPlaceholder')" /></SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem v-for="opt in companyOptions" :key="opt.id" :value="String(opt.id)">
-                    {{ opt.name }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-              <Button type="button" variant="outline" @click="showRecommendations = true">
-                <Sparkles class="w-4 h-4 " /> {{ t('schoolPlacement.placements.form.recommendations') }}
-              </Button>
-            </div>
+            <Select
+              :model-value="toStr(values.company_id)"
+              :disabled="!studentMajorId && !values.company_id"
+              @update:model-value="onCompanyChange"
+            >
+              <FormControl>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="companyPlaceholder" /></SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                <SelectItem v-for="opt in companyOptions" :key="opt.id" :value="String(opt.id)">
+                  {{ opt.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
             <FormMessage />
           </FormItem>
         </FormField>
@@ -467,7 +519,5 @@ const onSubmit = handleSubmit((formValues) => {
         {{ t('schoolPlacement.placements.form.save') }}
       </Button>
     </div>
-
-    <RecommendedCompaniesDialog v-model:open="showRecommendations" @select="onRecommendedSelect" />
   </form>
 </template>

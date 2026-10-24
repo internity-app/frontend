@@ -92,10 +92,11 @@ export interface PlacementPayload {
 
 export interface FormOptions {
   internship_periods: Array<{ id: number; academic_year_id: number; name: string; start_date: string; end_date: string; is_active: boolean }>;
-  available_students: Array<{ id: number; name: string | null; student_number: string | null; class_name: string | null }>;
+  available_students: Array<{ id: number; name: string | null; student_number: string | null; class_name: string | null; major_id: number | null }>;
   companies: Array<{ id: number; name: string }>;
   supervisors: Array<{ id: number; name: string | null; employee_number: string | null }>;
   assessment_templates: Array<{ id: number; major_id: number | null; name: string }>;
+  work_schedules: Array<{ id: number; name: string; work_start_time: string; work_end_time: string }>;
 }
 
 export interface FilterOptions {

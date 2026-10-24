@@ -148,9 +148,12 @@
         "questions": "Questions",
         "status": "Status",
         "created": "Created",
-        "actions": "Actions"
+        "actions": "Actions",
+        "respondents": "Respondents"
       },
       "questionsCount": "{count} questions",
+      "respondentsCount": "{answered} / {eligible} answered",
+      "detail": "Detail",
       "edit": "Edit",
       "delete": "Delete",
       "deleteTitle": "Delete Questionnaire",
@@ -160,6 +163,49 @@
       "title": "Add Questionnaire",
       "subtitle": "Create a company questionnaire along with its list of questions.",
       "submit": "Save Questionnaire"
+    },
+    "detail": {
+      "title": "Questionnaire Detail",
+      "subtitle": "See the answer summary and who has answered.",
+      "loadError": "The questionnaire could not be loaded.",
+      "company": "Company",
+      "questionCount": "Number of Questions",
+      "totalResponses": "Total Responses",
+      "reportTitle": "Answer Summary",
+      "reportError": "The answer summary could not be loaded.",
+      "noQuestions": "This questionnaire has no questions yet.",
+      "answersCount": "{count} answers",
+      "average": "Average:",
+      "essayHint": "Essay answers are read per student using View Answers in the respondents list.",
+      "respondentsTitle": "Respondents",
+      "searchPlaceholder": "Search student name or number...",
+      "viewAnswers": "View Answers",
+      "columns": {
+        "student": "Student",
+        "class": "Class",
+        "status": "Status",
+        "submitted": "Submitted At"
+      },
+      "status": {
+        "answered": "Answered",
+        "unanswered": "Not Answered"
+      },
+      "questionType": {
+        "Essay": "Essay",
+        "Options": "Options",
+        "Scale": "Scale"
+      }
+    },
+    "response": {
+      "title": "Student Answers",
+      "subtitle": "One student's answers to this questionnaire.",
+      "notFound": "Response not found.",
+      "student": "Student",
+      "studentNumber": "Student Number",
+      "class": "Class",
+      "submitted": "Submitted At",
+      "answersTitle": "Answers",
+      "noAnswers": "No answers yet."
     },
     "edit": {
       "title": "Edit Questionnaire",

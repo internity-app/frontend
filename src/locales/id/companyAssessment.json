@@ -146,11 +146,14 @@
         "number": "No",
         "title": "Judul Kuesioner",
         "questions": "Pertanyaan",
+        "respondents": "Responden",
         "status": "Status",
         "created": "Dibuat",
         "actions": "Aksi"
       },
       "questionsCount": "{count} pertanyaan",
+      "respondentsCount": "{answered} / {eligible} menjawab",
+      "detail": "Detail",
       "edit": "Edit",
       "delete": "Hapus",
       "deleteTitle": "Hapus Kuesioner",
@@ -160,6 +163,49 @@
       "title": "Tambah Kuesioner",
       "subtitle": "Buat kuesioner perusahaan beserta daftar pertanyaannya.",
       "submit": "Simpan Kuesioner"
+    },
+    "detail": {
+      "title": "Detail Kuesioner",
+      "subtitle": "Lihat ringkasan jawaban dan siapa saja yang sudah menjawab.",
+      "loadError": "Kuesioner tidak dapat dimuat.",
+      "company": "Perusahaan",
+      "questionCount": "Jumlah Pertanyaan",
+      "totalResponses": "Total Respons",
+      "reportTitle": "Ringkasan Jawaban",
+      "reportError": "Ringkasan jawaban tidak dapat dimuat.",
+      "noQuestions": "Kuesioner ini belum memiliki pertanyaan.",
+      "answersCount": "{count} jawaban",
+      "average": "Rata-rata:",
+      "essayHint": "Jawaban esai dibaca per siswa lewat tombol Lihat Jawaban di daftar responden.",
+      "respondentsTitle": "Daftar Responden",
+      "searchPlaceholder": "Cari nama atau NISN siswa...",
+      "viewAnswers": "Lihat Jawaban",
+      "columns": {
+        "student": "Siswa",
+        "class": "Kelas",
+        "status": "Status",
+        "submitted": "Waktu Kirim"
+      },
+      "status": {
+        "answered": "Sudah Menjawab",
+        "unanswered": "Belum Menjawab"
+      },
+      "questionType": {
+        "Essay": "Esai",
+        "Options": "Pilihan",
+        "Scale": "Skala"
+      }
+    },
+    "response": {
+      "title": "Jawaban Siswa",
+      "subtitle": "Jawaban satu siswa untuk kuesioner ini.",
+      "notFound": "Respons tidak ditemukan.",
+      "student": "Siswa",
+      "studentNumber": "NISN",
+      "class": "Kelas",
+      "submitted": "Waktu Kirim",
+      "answersTitle": "Jawaban",
+      "noAnswers": "Belum ada jawaban."
     },
     "edit": {
       "title": "Edit Kuesioner",

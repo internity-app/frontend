@@ -126,13 +126,17 @@
       "supervisorPlaceholder": "Select Supervising Teacher",
       "template": "Assessment Template",
       "templatePlaceholder": "Select Template",
+      "workSchedule": "Work Schedule",
+      "workSchedulePlaceholder": "Select Work Schedule",
+      "workScheduleHint": "School-owned work schedule for School and Entrepreneurship placements.",
       "status": "Status (Optional)",
       "statusPlaceholder": "Select Status",
       "statusHint": "To complete a placement, use the Finalize Placements menu.",
       "statusHintCreate": "Draft is not running yet, Pending is waiting to be activated. School and Entrepreneurship placements set to Pending automatically become Active.",
       "company": "Company / Partner",
       "companyPlaceholder": "Select Partner",
-      "recommendations": "View Recommendations",
+      "companyStudentFirst": "Select a student first",
+      "companyEmpty": "No partners for the student's major",
       "branch": "Branch (Optional)",
       "branchPlaceholder": "Select Branch",
       "companySupervisor": "Partner Supervisor (Optional)",
@@ -150,6 +154,7 @@
         "studentRequired": "Student is required",
         "supervisorRequired": "Supervising teacher is required",
         "templateRequired": "Assessment template is required",
+        "workScheduleRequired": "Work schedule is required",
         "startDateRequired": "Start date is required",
         "endDateRequired": "End date is required",
         "companyRequired": "Company is required for the Industry type",
@@ -354,6 +359,22 @@
       },
       "cancel": "Cancel",
       "submit": "Start Import"
+    }
+  },
+  "workSchedules": {
+    "index": {
+      "title": "School Work Schedules",
+      "subtitle": "Manage work hours for School and Entrepreneurship placements.",
+      "deleteTitle": "Delete Work Schedule",
+      "deleteMessage": "Delete schedule {name}? Schedules still used by student placements cannot be deleted."
+    },
+    "create": {
+      "title": "Add School Work Schedule",
+      "subtitle": "Set the work hours, late threshold, and work days for School and Entrepreneurship placements."
+    },
+    "edit": {
+      "title": "Edit School Work Schedule",
+      "subtitle": "Update the work hours, late threshold, and work days."
     }
   },
   "certificates": {

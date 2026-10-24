@@ -126,13 +126,17 @@
       "supervisorPlaceholder": "Pilih Guru Pembimbing",
       "template": "Template Penilaian",
       "templatePlaceholder": "Pilih Template",
+      "workSchedule": "Jadwal Kerja",
+      "workSchedulePlaceholder": "Pilih Jadwal Kerja",
+      "workScheduleHint": "Jadwal kerja milik sekolah untuk penempatan Sekolah dan Wirausaha.",
       "status": "Status (Opsional)",
       "statusPlaceholder": "Pilih Status",
       "statusHint": "Untuk menyelesaikan penempatan, gunakan menu Finalisasi Penempatan.",
       "statusHintCreate": "Draft belum berjalan, Pending menunggu diaktifkan. Penempatan tipe Sekolah dan Wirausaha dengan status Pending otomatis menjadi Aktif.",
       "company": "Perusahaan / Mitra",
       "companyPlaceholder": "Pilih Mitra",
-      "recommendations": "Lihat Rekomendasi",
+      "companyStudentFirst": "Pilih siswa terlebih dahulu",
+      "companyEmpty": "Tidak ada mitra untuk jurusan siswa",
       "branch": "Cabang (Opsional)",
       "branchPlaceholder": "Pilih Cabang",
       "companySupervisor": "Supervisor Mitra (Opsional)",
@@ -150,6 +154,7 @@
         "studentRequired": "Siswa wajib dipilih",
         "supervisorRequired": "Guru pembimbing wajib dipilih",
         "templateRequired": "Template penilaian wajib dipilih",
+        "workScheduleRequired": "Jadwal kerja wajib dipilih",
         "startDateRequired": "Tanggal mulai wajib diisi",
         "endDateRequired": "Tanggal selesai wajib diisi",
         "companyRequired": "Perusahaan wajib dipilih untuk tipe Industri",
@@ -354,6 +359,22 @@
       },
       "cancel": "Batal",
       "submit": "Proses Impor"
+    }
+  },
+  "workSchedules": {
+    "index": {
+      "title": "Jadwal Kerja Sekolah",
+      "subtitle": "Kelola jam kerja untuk penempatan PKL di Sekolah dan Wirausaha.",
+      "deleteTitle": "Hapus Jadwal Kerja",
+      "deleteMessage": "Hapus jadwal {name}? Jadwal yang masih dipakai penempatan siswa tidak dapat dihapus."
+    },
+    "create": {
+      "title": "Tambah Jadwal Kerja Sekolah",
+      "subtitle": "Atur jam kerja, batas terlambat, dan hari kerja untuk penempatan Sekolah dan Wirausaha."
+    },
+    "edit": {
+      "title": "Edit Jadwal Kerja Sekolah",
+      "subtitle": "Perbarui jam kerja, batas terlambat, dan hari kerja."
     }
   },
   "certificates": {

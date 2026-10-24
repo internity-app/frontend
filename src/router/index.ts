@@ -224,6 +224,24 @@ const router = createRouter({
           meta: { permission: 'guardians:update', roleType: ['School', 'Admin'] }
         },
         {
+          path: 'school/work-schedules',
+          name: 'school.work-schedules',
+          component: () => import('@/views/Dashboard/School/WorkSchedules/IndexView.vue'),
+          meta: { permission: 'school-work-schedules:read', roleType: ['School', 'Admin'] }
+        },
+        {
+          path: 'school/work-schedules/create',
+          name: 'school.work-schedules.create',
+          component: () => import('@/views/Dashboard/School/WorkSchedules/CreateView.vue'),
+          meta: { permission: 'school-work-schedules:create', roleType: ['School', 'Admin'] }
+        },
+        {
+          path: 'school/work-schedules/:id/edit',
+          name: 'school.work-schedules.edit',
+          component: () => import('@/views/Dashboard/School/WorkSchedules/EditView.vue'),
+          meta: { permission: 'school-work-schedules:update', roleType: ['School', 'Admin'] }
+        },
+        {
           path: 'school/grade-rules',
           name: 'school.grade-rules',
           component: () => import('@/views/Dashboard/School/GradeRules/IndexView.vue'),
@@ -562,6 +580,18 @@ const router = createRouter({
           name: 'company.questionnaires.create',
           component: () => import('@/views/Dashboard/Company/Questionnaires/CreateView.vue'),
           meta: { permission: 'company-questionnaires:create', roleType: ['Company', 'School', 'Admin'] }
+        },
+        {
+          path: 'company/questionnaires/:id',
+          name: 'company.questionnaires.detail',
+          component: () => import('@/views/Dashboard/Company/Questionnaires/DetailView.vue'),
+          meta: { permission: 'company-questionnaires:read', roleType: ['Company', 'School', 'Admin'] }
+        },
+        {
+          path: 'company/questionnaires/:id/responses/:responseId',
+          name: 'company.questionnaires.responses.detail',
+          component: () => import('@/views/Dashboard/Company/Questionnaires/ResponseDetailView.vue'),
+          meta: { permission: 'company-questionnaires:read', roleType: ['Company', 'School', 'Admin'] }
         },
         {
           path: 'company/questionnaires/:id/edit',

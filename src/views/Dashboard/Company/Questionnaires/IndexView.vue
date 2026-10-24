@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Edit, Trash2, ClipboardList } from 'lucide-vue-next';
+import { Plus, Edit, Eye, Trash2, ClipboardList } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { useQuestionnairesQuery } from '@/hooks/Company/Questionnaires/questionnaire.queries';
 import { useDeleteQuestionnaireMutation } from '@/hooks/Company/Questionnaires/questionnaire.mutations';
@@ -97,6 +97,11 @@ const columns = computed<ColumnDef<Questionnaire>[]>(() => [
     cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, t('companyAssessment.questionnaires.index.questionsCount', { count: row.original.questions?.length || 0 }))
   },
   {
+    id: 'respondents',
+    header: t('companyAssessment.questionnaires.index.columns.respondents'),
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, t('companyAssessment.questionnaires.index.respondentsCount', { answered: row.original.responses_count ?? 0, eligible: row.original.eligible_count ?? 0 }))
+  },
+  {
     id: 'is_active',
     header: t('companyAssessment.questionnaires.index.columns.status'),
     cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => row.original.is_active ? t('companyAssessment.questionnaires.index.active') : t('companyAssessment.questionnaires.index.inactive'))
@@ -110,6 +115,12 @@ const columns = computed<ColumnDef<Questionnaire>[]>(() => [
     id: 'actions',
     header: t('companyAssessment.questionnaires.index.columns.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
+      h(Button, {
+        variant: 'outline',
+        size: 'icon',
+        title: t('companyAssessment.questionnaires.index.detail'),
+        onClick: () => router.push({ name: 'company.questionnaires.detail', params: { id: row.original.id } })
+      }, () => h(Eye, { class: 'w-4 h-4 text-teal-600' })),
       canUpdate.value && h(Button, {
         variant: 'outline',
         size: 'icon',

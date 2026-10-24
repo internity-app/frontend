@@ -12,6 +12,7 @@ import { useImagePreview } from '@/composables/Common/useImagePreview';
 import type { PreviewImage } from '@/types/Common/imagePreview';
 import { useAttendanceDetailQuery } from '@/hooks/Student/Attendances/attendance.queries';
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
+import { canHandlePlacementType } from '@/lib/placementAccess';
 import { LOCATION_BADGE, formatAttendanceDate, formatAttendanceTime, mapsUrl } from './_components/attendanceHelpers';
 import { CalendarCheck, CircleAlert, CircleCheck, ExternalLink, Loader2, LogIn, LogOut, MapPin, ShieldCheck, TriangleAlert } from 'lucide-vue-next';
 import {
@@ -29,6 +30,7 @@ const labelOf = (section: string, value: string): string => {
 };
 const authStore = useAuthStore();
 const canValidate = computed(() => authStore.hasPermission('validate-attendances:approve'));
+const placementActor = computed(() => ({ isCompanyUser: authStore.isCompanyUser, isSuperAdmin: authStore.isSuperAdmin }));
 
 const attendanceId = computed(() => Number(route.params.id) || null);
 const { data, isLoading } = useAttendanceDetailQuery(attendanceId);
@@ -97,7 +99,7 @@ const attendancePoints = computed<MapPoint[]>(() => {
       :icon="CalendarCheck"
     >
       <template #action>
-        <Button v-if="canValidate && attendance && attendance.verification_status !== 'Approved'" variant="navy" @click="showVerifyDialog = true">
+        <Button v-if="canValidate && attendance && canHandlePlacementType(attendance.internship_placement?.placement_type, placementActor) && attendance.verification_status !== 'Approved'" variant="navy" @click="showVerifyDialog = true">
           <ShieldCheck class="w-4 h-4" />
           {{ t('studentAttendance.attendances.detail.validate') }}
         </Button>

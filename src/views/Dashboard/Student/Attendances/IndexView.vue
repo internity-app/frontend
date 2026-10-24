@@ -20,6 +20,7 @@ import type { PreviewImage } from '@/types/Common/imagePreview';
 import { useAttendancesQuery, useAttendanceFilterOptionsQuery } from '@/hooks/Student/Attendances/attendance.queries';
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
 import ManualAttendanceDialog from './_components/ManualAttendanceDialog.vue';
+import { canHandlePlacementType } from '@/lib/placementAccess';
 import { LOCATION_BADGE, formatAttendanceDate, formatAttendanceTime } from './_components/attendanceHelpers';
 import { CalendarCheck, Camera, CircleAlert, CircleCheck, Eye, Plus, CheckCircle, TriangleAlert } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
@@ -41,6 +42,7 @@ const authStore = useAuthStore();
 const isStudent = computed(() => authStore.hasRoleType('Student'));
 const canCheckIn = computed(() => isStudent.value && authStore.hasPermission('attendances:create'));
 const canValidate = computed(() => authStore.hasPermission('validate-attendances:approve'));
+const placementActor = computed(() => ({ isCompanyUser: authStore.isCompanyUser, isSuperAdmin: authStore.isSuperAdmin }));
 
 const pageIndex = ref(1);
 const perPage = ref(10);
@@ -221,7 +223,7 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       h(Button, { variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.viewDetail'), onClick: () => openDetail(row.original) },
         () => h(Eye, { class: 'w-4 h-4' })),
-      canValidate.value && row.original.verification_status !== 'Approved' && h(Button, {
+      canValidate.value && canHandlePlacementType(row.original.internship_placement?.placement_type, placementActor.value) && row.original.verification_status !== 'Approved' && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.validate'), onClick: () => openVerify(row.original)
       }, () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
     ]),

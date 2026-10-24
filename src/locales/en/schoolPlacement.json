@@ -189,20 +189,6 @@
       "step2": "2. Select the import file",
       "cancel": "Cancel",
       "submit": "Start Import"
-    },
-    "recommended": {
-      "title": "Recommended Companies",
-      "description": "Companies that match the categories mapped to the student's major.",
-      "major": "Major",
-      "majorPlaceholder": "Select Major",
-      "pickMajor": "Select a major to see the recommended companies.",
-      "emptyTitle": "No recommendations for this major yet.",
-      "emptyDescription": "This major has not been mapped to a company category, or there are no companies in the mapped categories.",
-      "mapMajors": "Configure major category mapping",
-      "quota": "Quota {quota} · Filled {filled} · Available {available}",
-      "quotaUnset": "Quota not set · Filled {filled}",
-      "select": "Select",
-      "close": "Close"
     }
   },
   "companies": {
@@ -320,6 +306,7 @@
       "searching": "Searching...",
       "noResults": "No company found for the keyword \"{query}\"",
       "noWebsite": "No website",
+      "detailsAfterPartner": "Details are shown after becoming a partner",
       "alreadyPartner": "Already a Partner · {status}",
       "pickCompany": "Select a company from the list to set up the partnership.",
       "alreadyPartnerNotice": "This company is already a partner of your school ({status} status). Change the quota, MoU, or partnership status from the edit company page.",

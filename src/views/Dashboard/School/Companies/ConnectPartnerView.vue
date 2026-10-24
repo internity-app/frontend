@@ -165,7 +165,7 @@ const onSubmit = handleSubmit(async (formValues) => {
               ]"
             >
               <h4 class="font-bold text-sm text-slate-800">{{ company.name }}</h4>
-              <p class="text-xs text-slate-500 mt-1 line-clamp-1">{{ company.website || t('schoolPlacement.companies.connect.noWebsite') }}</p>
+              <p class="text-xs text-slate-500 mt-1 line-clamp-1">{{ company.website || t(company.partnership_status ? 'schoolPlacement.companies.connect.noWebsite' : 'schoolPlacement.companies.connect.detailsAfterPartner') }}</p>
               <Badge v-if="company.partnership_status" :variant="PARTNERSHIP_STATUS_BADGE[company.partnership_status].variant" class="mt-2">
                 {{ t('schoolPlacement.companies.connect.alreadyPartner', { status: getPartnershipLabel(company.partnership_status) }) }}
               </Badge>

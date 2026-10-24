@@ -82,65 +82,67 @@ const placementLabel = (item: DailyReport): string => {
       <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
     </div>
 
-    <div v-else-if="report" class="bg-white rounded-md border shadow-sm p-6 space-y-6 text-sm">
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div v-else-if="report" class="grid grid-cols-1 gap-6 text-sm lg:grid-cols-3 lg:items-start">
+      <div class="bg-white rounded-md border shadow-sm p-6 space-y-4 lg:col-start-3 lg:row-start-1">
         <div>
           <p class="text-xs text-slate-500">{{ t('studentJournal.dailyReports.detail.student') }}</p>
           <p class="font-bold text-navy-internity">{{ report.student_name || '-' }}</p>
           <p class="text-xs text-slate-500">{{ t('studentJournal.dailyReports.detail.nis', { nis: report.nis || '-' }) }}</p>
         </div>
-        <div>
+        <div class="border-t border-slate-100 pt-4">
           <p class="text-xs text-slate-500">{{ t('studentJournal.dailyReports.detail.classMajor') }}</p>
           <p class="font-semibold text-slate-700">{{ report.class_name || '-' }}</p>
           <p class="text-xs text-slate-500">{{ report.major_name || '-' }}</p>
         </div>
-        <div>
+        <div class="border-t border-slate-100 pt-4">
           <p class="text-xs text-slate-500">{{ t('studentJournal.dailyReports.detail.placement') }}</p>
           <p class="font-semibold text-slate-700">{{ placementLabel(report) }}</p>
         </div>
-        <div>
+        <div class="border-t border-slate-100 pt-4">
           <p class="text-xs text-slate-500">{{ t('studentJournal.dailyReports.detail.supervisor') }}</p>
           <p class="font-semibold text-slate-700">{{ report.school_supervisor_name || '-' }}</p>
         </div>
-        <div>
+        <div class="border-t border-slate-100 pt-4">
           <p class="text-xs text-slate-500">{{ t('studentJournal.dailyReports.detail.workHours') }}</p>
           <p class="font-semibold text-slate-700">{{ formatClock(report.start_time) }} - {{ formatClock(report.end_time) }}</p>
         </div>
-        <div>
-          <p class="text-xs text-slate-500">{{ t('studentJournal.dailyReports.detail.status') }}</p>
+        <div class="border-t border-slate-100 pt-4">
+          <p class="mb-1 text-xs text-slate-500">{{ t('studentJournal.dailyReports.detail.status') }}</p>
           <Badge :variant="getDailyReportStatusVariant(report.report_status)">
             {{ report.report_status ? t(`studentJournal.dailyReports.status.${report.report_status}`) : '-' }}
           </Badge>
         </div>
       </div>
 
-      <div v-for="section in textSections" :key="section.label">
-        <p class="text-xs text-slate-500">{{ section.label }}</p>
-        <p class="whitespace-pre-line text-slate-700">{{ section.value || '-' }}</p>
-      </div>
-
-      <div>
-        <p class="text-xs text-slate-500 mb-2">{{ t('studentJournal.dailyReports.detail.photoAttachments') }}</p>
-        <div v-if="report.attachments.length" class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-          <button
-            v-for="(attachment, index) in report.attachments"
-            :key="attachment.id"
-            type="button"
-            class="block cursor-pointer text-left"
-            @click="openAttachment(index)"
-          >
-            <img
-              :src="attachment.file_path"
-              :alt="attachment.file_name || t('studentJournal.dailyReports.detail.attachmentAlt')"
-              class="h-40 w-full rounded-lg border border-slate-200 bg-slate-100 object-cover"
-            />
-            <p v-if="attachment.file_name" class="mt-1 truncate text-xs text-slate-500">{{ attachment.file_name }}</p>
-          </button>
+      <div class="bg-white rounded-md border shadow-sm p-6 space-y-6 lg:col-span-2 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+        <div v-for="section in textSections" :key="section.label">
+          <p class="text-xs text-slate-500">{{ section.label }}</p>
+          <p class="whitespace-pre-line text-slate-700">{{ section.value || '-' }}</p>
         </div>
-        <p v-else class="text-slate-400">{{ t('studentJournal.dailyReports.detail.noAttachments') }}</p>
+
+        <div>
+          <p class="text-xs text-slate-500 mb-2">{{ t('studentJournal.dailyReports.detail.photoAttachments') }}</p>
+          <div v-if="report.attachments.length" class="grid grid-cols-2 gap-3 md:grid-cols-3">
+            <button
+              v-for="(attachment, index) in report.attachments"
+              :key="attachment.id"
+              type="button"
+              class="block cursor-pointer text-left"
+              @click="openAttachment(index)"
+            >
+              <img
+                :src="attachment.file_path"
+                :alt="attachment.file_name || t('studentJournal.dailyReports.detail.attachmentAlt')"
+                class="h-40 w-full rounded-lg border border-slate-200 bg-slate-100 object-cover"
+              />
+              <p v-if="attachment.file_name" class="mt-1 truncate text-xs text-slate-500">{{ attachment.file_name }}</p>
+            </button>
+          </div>
+          <p v-else class="text-slate-400">{{ t('studentJournal.dailyReports.detail.noAttachments') }}</p>
+        </div>
       </div>
 
-      <div class="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2">
+      <div class="bg-white rounded-md border shadow-sm p-6 space-y-3 lg:col-start-3 lg:row-start-2">
         <div class="flex items-center gap-2">
           <p class="text-xs font-bold text-slate-500">{{ t('studentJournal.dailyReports.detail.verification') }}</p>
           <Badge :variant="report.verified_by ? 'success' : 'secondary'">
@@ -151,7 +153,7 @@ const placementLabel = (item: DailyReport): string => {
           <p class="text-slate-700">{{ t('studentJournal.dailyReports.detail.verifiedBy') }} <span class="font-semibold">{{ report.verifier?.full_name || '-' }}</span></p>
           <p class="text-slate-700">{{ t('studentJournal.dailyReports.detail.verifiedAt', { time: formatDateTime(report.verified_at) || '-' }) }}</p>
         </template>
-        <div v-if="report.feedback">
+        <div v-if="report.feedback" class="border-t border-slate-100 pt-3">
           <p class="text-xs text-slate-500">{{ t('studentJournal.dailyReports.detail.supervisorNote') }}</p>
           <p class="whitespace-pre-line text-slate-700">{{ report.feedback }}</p>
         </div>

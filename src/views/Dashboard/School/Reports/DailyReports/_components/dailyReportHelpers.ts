@@ -6,7 +6,7 @@ export const getDailyReportStatusVariant = (status: DailyReportStatus | null): B
   switch (status) {
     case 'Approved': return 'success';
     case 'Submitted': return 'warning';
-    case 'Revision': return 'tealOutline';
+    case 'Revision': return 'warning';
     case 'Rejected': return 'destructive';
     case 'Draft':
     default: return 'secondary';

@@ -14,7 +14,7 @@ import { useAttendanceDetailQuery } from '@/hooks/Student/Attendances/attendance
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
 import { formatDateWithWeekday, formatTime } from '@/lib/date';
 import { LOCATION_BADGE, mapsUrl } from './_components/attendanceHelpers';
-import { CalendarCheck, CircleAlert, CircleCheck, ExternalLink, Loader2, LogIn, LogOut, MapPin, ShieldCheck, TriangleAlert } from 'lucide-vue-next';
+import { CalendarCheck, CircleAlert, CircleCheck, ExternalLink, Image as ImageIcon, Loader2, LogIn, LogOut, MapPin, ShieldCheck, TriangleAlert } from 'lucide-vue-next';
 import {
   ATTENDANCE_STATUS_VARIANTS,
   ATTENDANCE_VERIFICATION_VARIANTS,
@@ -152,9 +152,9 @@ const attendancePoints = computed<MapPoint[]>(() => {
           <p class="flex items-center gap-2 font-bold text-navy-internity">
             <LogIn class="w-4 h-4 text-teal-internity" /> {{ t('studentAttendance.attendances.detail.checkInLabel', { time: formatTime(attendance.check_in_at) || '-' }) }}
           </p>
-          <button v-if="attendance.check_in_file" type="button" class="block w-full cursor-pointer" @click="openPhoto(0)">
-            <img :src="attendance.check_in_file.file_path" :alt="t('studentAttendance.attendances.detail.checkInPhoto')" class="h-64 w-full rounded-lg bg-slate-100 object-cover" />
-          </button>
+          <Button v-if="attendance.check_in_file" type="button" variant="outline" size="sm" @click="openPhoto(0)">
+            <ImageIcon class="w-4 h-4" /> {{ t('studentAttendance.attendances.detail.viewPhoto') }}
+          </Button>
           <p v-else class="text-xs text-slate-400">{{ t('studentAttendance.attendances.detail.noPhoto') }}</p>
           <a
             v-if="mapsUrl(attendance.check_in_latitude, attendance.check_in_longitude)"
@@ -172,9 +172,9 @@ const attendancePoints = computed<MapPoint[]>(() => {
           <p class="flex items-center gap-2 font-bold text-navy-internity">
             <LogOut class="w-4 h-4 text-amber-600" /> {{ t('studentAttendance.attendances.detail.checkOutLabel', { time: attendance.check_out_at ? formatTime(attendance.check_out_at) : t('studentAttendance.attendances.detail.notYet') }) }}
           </p>
-          <button v-if="attendance.check_out_file" type="button" class="block w-full cursor-pointer" @click="openPhoto(attendance.check_in_file ? 1 : 0)">
-            <img :src="attendance.check_out_file.file_path" :alt="t('studentAttendance.attendances.detail.checkOutPhoto')" class="h-64 w-full rounded-lg bg-slate-100 object-cover" />
-          </button>
+          <Button v-if="attendance.check_out_file" type="button" variant="outline" size="sm" @click="openPhoto(attendance.check_in_file ? 1 : 0)">
+            <ImageIcon class="w-4 h-4" /> {{ t('studentAttendance.attendances.detail.viewPhoto') }}
+          </Button>
           <p v-else class="text-xs text-slate-400">{{ t('studentAttendance.attendances.detail.noPhoto') }}</p>
           <a
             v-if="mapsUrl(attendance.check_out_latitude, attendance.check_out_longitude)"

@@ -221,7 +221,7 @@ const locateMe = () => {
 onMounted(() => {
   if (!container.value) return;
 
-  map = L.map(container.value, { scrollWheelZoom: false }).setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+  map = L.map(container.value, { scrollWheelZoom: true }).setView(DEFAULT_CENTER, DEFAULT_ZOOM);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',

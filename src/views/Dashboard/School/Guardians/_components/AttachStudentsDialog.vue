@@ -7,6 +7,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { usePagination } from '@/composables/Common/usePagination';
 import { useStudentsQuery } from '@/hooks/School/Students/student.queries';
 import { useAttachGuardianStudentsMutation } from '@/hooks/School/Guardians/guardian.mutations';
 import { Loader2, Link2, X } from 'lucide-vue-next';
@@ -25,11 +26,12 @@ const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
 }>();
 
-const filters = ref<StudentFilters>({ page: 1, per_page: 10, search: '' });
+const { pageIndex: page, perPage, resetPage, handlePageChange, reset: resetPagination } = usePagination();
+const filters = ref<StudentFilters>({ search: '' });
 const selectedIds = ref<number[]>([]);
 
 const queryFilters = computed<StudentFilters>(() => {
-  const f: StudentFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+  const f: StudentFilters = { page: page.value, per_page: perPage.value };
   if (filters.value.search) f.search = filters.value.search;
   return f;
 });
@@ -43,13 +45,12 @@ const lastPage = computed(() => data.value?.data?.meta?.last_page ?? 1);
 watch(() => props.open, (isOpen) => {
   if (isOpen) {
     selectedIds.value = [];
-    filters.value = { page: 1, per_page: 10, search: '' };
+    filters.value = { search: '' };
+    resetPagination();
   }
 });
 
-watch(() => filters.value.search, () => {
-  filters.value.page = 1;
-});
+watch(() => filters.value.search, resetPage);
 
 const isLinked = (id: number) => props.linkedStudentIds.includes(id);
 
@@ -107,11 +108,11 @@ const handleSubmit = () => {
         </div>
 
         <div v-if="lastPage > 1" class="flex items-center justify-between text-sm text-slate-500">
-          <Button type="button" variant="outline" size="sm" :disabled="(filters.page || 1) <= 1" @click="filters.page = (filters.page || 1) - 1">
+          <Button type="button" variant="outline" size="sm" :disabled="page <= 1" @click="handlePageChange(page - 1)">
             {{ t('schoolPeople.guardians.attach.previous') }}
           </Button>
-          <span>{{ t('schoolPeople.guardians.attach.page', { page: filters.page, total: lastPage }) }}</span>
-          <Button type="button" variant="outline" size="sm" :disabled="(filters.page || 1) >= lastPage" @click="filters.page = (filters.page || 1) + 1">
+          <span>{{ t('schoolPeople.guardians.attach.page', { page, total: lastPage }) }}</span>
+          <Button type="button" variant="outline" size="sm" :disabled="page >= lastPage" @click="handlePageChange(page + 1)">
             {{ t('schoolPeople.guardians.attach.next') }}
           </Button>
         </div>

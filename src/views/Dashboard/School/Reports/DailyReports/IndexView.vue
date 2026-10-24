@@ -26,22 +26,20 @@ import ExportDailyReportDialog from './_components/ExportDailyReportDialog.vue';
 import {
   getDailyReportStatusVariant,
   getDailyReportPlacementLabel,
-  formatReportDate,
-  formatReportTime,
 } from './_components/dailyReportHelpers';
+import { formatClock, formatDateLong } from '@/lib/date';
+import { usePagination } from '@/composables/Common/usePagination';
 
 const { t, te } = useI18n();
 const authStore = useAuthStore();
 const canExport = computed(() => authStore.hasPermission('rekap-daily-reports:export'));
 
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const showExportDialog = ref(false);
 const showDetailDialog = ref(false);
 const selectedReport = ref<DailyReport | null>(null);
 
 const filters = ref<DailyReportFilters>({
-  page: 1,
-  per_page: 10,
   search: '',
   academic_year_id: undefined,
   internship_period_id: undefined,
@@ -82,15 +80,14 @@ watch([startDate, endDate], () => {
   const valid = !dateForm.errors.value.end_date;
   filters.value.start_date = startDate.value || undefined;
   filters.value.end_date = valid ? endDate.value || undefined : undefined;
-  filters.value.page = 1;
-  pageIndex.value = 1;
+  resetPage();
 });
 
 const debouncedSearch = useDebounce(computed(() => filters.value.search ?? ''), 400);
 
 const queryFilters = computed(() => {
   const f = filters.value;
-  const q: DailyReportFilters = { page: f.page || 1, per_page: f.per_page || 10 };
+  const q: DailyReportFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) q.search = debouncedSearch.value.trim();
   if (f.academic_year_id) q.academic_year_id = f.academic_year_id;
   if (f.internship_period_id) q.internship_period_id = f.internship_period_id;
@@ -132,8 +129,6 @@ const hasActiveFilters = computed(() => {
 
 const handleResetFilters = () => {
   filters.value = {
-    page: 1,
-    per_page: filters.value.per_page || 10,
     search: '',
     academic_year_id: undefined,
     internship_period_id: undefined,
@@ -146,26 +141,10 @@ const handleResetFilters = () => {
     end_date: undefined,
   };
   dateForm.resetForm({ values: { start_date: '', end_date: '' } });
-  pageIndex.value = 1;
+  resetPage();
 };
 
-const resetPage = () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
-
-watch(debouncedSearch, () => resetPage());
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
+watch(debouncedSearch, resetPage);
 
 const openDetail = (report: DailyReport) => {
   selectedReport.value = report;
@@ -182,14 +161,14 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolReports.shared.no')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
   {
     id: 'report_date',
     header: t('schoolReports.dailyReports.columns.date'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700 whitespace-nowrap' }, formatReportDate(row.original.report_date)),
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700 whitespace-nowrap' }, formatDateLong(row.original.report_date)),
   },
   {
     id: 'student',
@@ -217,7 +196,7 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
       h(
         'span',
         { class: 'text-sm text-slate-700 whitespace-nowrap' },
-        `${formatReportTime(row.original.start_time)} - ${formatReportTime(row.original.end_time)}`
+        `${formatClock(row.original.start_time)} - ${formatClock(row.original.end_time)}`
       ),
   },
   {
@@ -385,7 +364,7 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="filters.per_page || 10"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

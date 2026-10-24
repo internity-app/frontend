@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
+import { formatClock } from '@/lib/date';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
@@ -99,7 +100,6 @@ interface LeaveFormValues {
 }
 
 const l = props.leave;
-const toHourMinute = (value: string | null | undefined) => (value ? value.slice(0, 5) : '');
 
 const { handleSubmit, setFieldValue, values } = useForm<LeaveFormValues>({
   validationSchema: schema,
@@ -108,8 +108,8 @@ const { handleSubmit, setFieldValue, values } = useForm<LeaveFormValues>({
     leave_type: l?.leave_type,
     start_date: l?.start_date ?? '',
     end_date: l?.end_date ?? '',
-    start_time: toHourMinute(l?.start_time),
-    end_time: toHourMinute(l?.end_time),
+    start_time: formatClock(l?.start_time, ''),
+    end_time: formatClock(l?.end_time, ''),
     reason: l?.reason ?? '',
     attachment_file: null,
   },

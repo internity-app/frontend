@@ -1,4 +1,12 @@
+import type { BadgeVariants } from '@/components/ui/badge';
+
 export type CertificateStatus = 'Draft' | 'Active' | 'Revoked';
+
+export const CERTIFICATE_STATUS_VARIANTS: Record<CertificateStatus, BadgeVariants['variant']> = {
+  Draft: 'warning',
+  Active: 'success',
+  Revoked: 'destructive',
+};
 
 export const CERTIFICATE_STATUS_OPTIONS: CertificateStatus[] = ['Draft', 'Active', 'Revoked'];
 

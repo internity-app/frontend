@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
+import { toStr } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
@@ -228,8 +229,6 @@ const companySupervisorOptions = computed(() => {
   }
   return list;
 });
-
-const toStr = (v: number | null | undefined) => (v ? String(v) : undefined);
 
 const onTypeChange = (val: unknown) => {
   setFieldValue('placement_type', String(val) as PlacementType);

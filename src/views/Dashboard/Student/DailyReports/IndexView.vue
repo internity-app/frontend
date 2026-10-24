@@ -2,10 +2,11 @@
 import { h, ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import { formatDateLong } from '@/lib/date';
+import { formatClock, formatDateLong } from '@/lib/date';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
-import { confirmDialog } from '@/lib/confirm';
+import { usePagination } from '@/composables/Common/usePagination';
+import { confirmThen } from '@/lib/confirm';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
@@ -23,7 +24,6 @@ import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placem
 import VerifyDailyReportDialog from './_components/VerifyDailyReportDialog.vue';
 import {
   getDailyReportStatusVariant,
-  formatReportTime,
 } from '@/views/Dashboard/School/Reports/DailyReports/_components/dailyReportHelpers';
 import { BookOpen, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
@@ -40,8 +40,7 @@ const canUpdate = computed(() => authStore.hasPermission('daily-reports:update')
 const canDelete = computed(() => authStore.hasPermission('daily-reports:delete'));
 const canVerify = computed(() => authStore.hasPermission('validate-daily-reports:approve'));
 
-const pageIndex = ref(1);
-const perPage = ref(10);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
 const academicYearId = ref<number | undefined>(undefined);
@@ -88,10 +87,6 @@ const hasActiveFilters = computed(() =>
   endDate.value !== ''
 );
 
-const resetPage = () => {
-  pageIndex.value = 1;
-};
-
 watch(debouncedSearch, resetPage);
 
 const handleResetFilters = () => {
@@ -102,12 +97,7 @@ const handleResetFilters = () => {
   status.value = undefined;
   startDate.value = '';
   endDate.value = '';
-  pageIndex.value = 1;
-};
-
-const handlePerPageChange = (value: number) => {
-  perPage.value = value;
-  pageIndex.value = 1;
+  resetPage();
 };
 
 const showVerifyDialog = ref(false);
@@ -122,12 +112,11 @@ const openVerify = (report: DailyReport) => {
   showVerifyDialog.value = true;
 };
 
-const handleDelete = async (report: DailyReport) => {
-  const confirmed = await confirmDialog({
+const handleDelete = (report: DailyReport) => {
+  confirmThen({
     title: t('studentJournal.dailyReports.index.deleteTitle'),
     message: t('studentJournal.dailyReports.index.deleteMessage', { date: formatDateLong(report.report_date) })
-  });
-  if (confirmed) deleteReport(report.id);
+  }, () => deleteReport(report.id));
 };
 
 const isLocked = (report: DailyReport) => report.report_status === 'Approved';
@@ -147,7 +136,7 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
     header: t('studentJournal.dailyReports.index.columns.date'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'text-sm font-semibold text-navy-internity whitespace-nowrap' }, formatDateLong(row.original.report_date)),
-      h('span', { class: 'text-xs text-slate-500' }, `${formatReportTime(row.original.start_time)} - ${formatReportTime(row.original.end_time)}`),
+      h('span', { class: 'text-xs text-slate-500' }, `${formatClock(row.original.start_time)} - ${formatClock(row.original.end_time)}`),
     ]),
   },
   ...(isStudent.value ? [] : [{
@@ -268,7 +257,7 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
       :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="(val: number) => pageIndex = val"
+      @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
 

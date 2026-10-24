@@ -6,7 +6,8 @@ import { formatDateTime as formatDateTimeValue } from '@/lib/date';
 import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
-import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
+import { getScoreVariant } from '@/lib/score';
 import { useCompanyAssessmentDetailQuery } from '@/hooks/Company/Assessments/assessment.queries';
 import { ClipboardCheck, Edit, Loader2 } from 'lucide-vue-next';
 
@@ -24,14 +25,6 @@ const detail = computed(() => data.value?.data ?? null);
 const formatDateTime = (value: string | null) => {
   if (!value) return '-';
   return formatDateTimeValue(value);
-};
-
-const getScoreVariant = (score: number | null): BadgeVariants['variant'] => {
-  if (score === null) return 'outline';
-  if (score >= 85) return 'success';
-  if (score >= 70) return 'teal';
-  if (score >= 55) return 'warning';
-  return 'destructive';
 };
 </script>
 

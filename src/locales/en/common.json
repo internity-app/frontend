@@ -17,14 +17,10 @@
     "back": "Back",
     "delete": "Delete",
     "edit": "Edit",
-    "detail": "Details",
-    "search": "Search",
-    "reset": "Reset"
+    "detail": "Details"
   },
   "state": {
-    "loading": "Loading...",
-    "empty": "No data yet.",
-    "notFound": "Not found"
+    "loading": "Loading..."
   },
   "notFound": {
     "title": "Page Not Found",

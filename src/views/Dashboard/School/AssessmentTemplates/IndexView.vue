@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
+import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -15,7 +16,7 @@ import { useAssessmentTemplatesQuery } from '@/hooks/School/AssessmentTemplates/
 import { useDeleteAssessmentTemplateMutation } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.mutations';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { ClipboardList, Plus, Edit, Trash2 } from 'lucide-vue-next';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { AssessmentTemplate, AssessmentTemplateFilters } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 
@@ -26,24 +27,18 @@ const authStore = useAuthStore();
 const canCreate = computed(() => authStore.hasPermission('school-assessment-templates:create'));
 const canUpdate = computed(() => authStore.hasPermission('school-assessment-templates:update'));
 const canDelete = computed(() => authStore.hasPermission('school-assessment-templates:delete'));
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const filters = ref<AssessmentTemplateFilters>({
-  page: 1,
-  per_page: 10,
   search: '',
   major_id: undefined
 });
 const debouncedSearch = useDebounce(computed(() => filters.value.search ?? ''), 400);
 
-const resetPage = () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
 watch(debouncedSearch, resetPage);
 
 const queryFilters = computed<AssessmentTemplateFilters>(() => {
-  const f: AssessmentTemplateFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+  const f: AssessmentTemplateFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filters.value.major_id) f.major_id = filters.value.major_id;
   return f;
@@ -67,33 +62,19 @@ const hasActiveFilters = computed(() => {
 });
 
 const handleResetFilters = () => {
-  filters.value = { page: 1, per_page: 10, search: '', major_id: undefined };
-  pageIndex.value = 1;
-};
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
+  filters.value = { search: '', major_id: undefined };
+  resetPagination();
 };
 
 const handleEdit = (id: number) => {
   router.push({ name: 'school.assessment-templates.edit', params: { id } });
 };
 
-const handleDelete = async (id: number) => {
-  const confirmed = await confirmDialog({
+const handleDelete = (id: number) => {
+  confirmThen({
     title: t('schoolFeedback.assessmentTemplates.index.deleteTitle'),
     message: t('schoolFeedback.assessmentTemplates.index.deleteMessage')
-  });
-  if (confirmed) {
-    deleteTemplate(id);
-  }
+  }, () => deleteTemplate(id));
 };
 
 const columns = computed<ColumnDef<AssessmentTemplate>[]>(() => [
@@ -101,7 +82,7 @@ const columns = computed<ColumnDef<AssessmentTemplate>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolFeedback.common.number')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -193,7 +174,7 @@ const columns = computed<ColumnDef<AssessmentTemplate>[]>(() => [
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="filters.per_page || 10"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

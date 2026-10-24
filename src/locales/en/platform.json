@@ -289,10 +289,8 @@
       "confirmPublish": "Are you sure you want to publish this document? A published document will replace the previously active version.",
       "confirmDelete": "Are you sure you want to delete this legal document?",
       "detail": {
-        "title": "Legal Document Details",
         "meta": "Created by {author} on {date}",
-        "contentHash": "Content Hash",
-        "publishedAt": "Published on {date}"
+        "contentHash": "Content Hash"
       },
       "columns": {
         "number": "No",

@@ -3,7 +3,7 @@ import { h, ref, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
@@ -33,14 +33,13 @@ const guardian = computed(() => guardianData.value?.data);
 const students = computed(() => studentsData.value?.data ?? []);
 const linkedStudentIds = computed(() => students.value.map(s => s.id));
 
-const handleDetach = async (student: GuardianStudent) => {
-  const confirmed = await confirmDialog({
+const handleDetach = (student: GuardianStudent) => {
+  confirmThen({
     title: t('schoolPeople.guardians.detail.detachConfirm.title'),
     message: t('schoolPeople.guardians.detail.detachConfirm.message', {
       name: student.full_name ?? t('schoolPeople.guardians.detail.detachConfirm.fallbackName')
     })
-  });
-  if (confirmed) detachStudent({ id: guardianId.value, studentId: student.id });
+  }, () => detachStudent({ id: guardianId.value, studentId: student.id }));
 };
 
 const columns = computed<ColumnDef<GuardianStudent>[]>(() => [

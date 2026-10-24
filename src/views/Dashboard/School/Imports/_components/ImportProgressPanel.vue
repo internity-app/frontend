@@ -4,6 +4,7 @@ import { useIntervalFn } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { AlertCircle, CheckCircle2, Clock, Loader2, XCircle } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
+import ProgressBar from '@/components/ui/ProgressBar.vue';
 import { useImportBatchDetailQuery } from '@/hooks/School/Imports/importBatch.queries';
 import { useRefreshImportedData } from '@/hooks/System/BackgroundJobs/job.queries';
 import { useJobTrackerStore } from '@/stores/jobTracker';
@@ -90,16 +91,12 @@ onBeforeUnmount(() => {
         <span>{{ t('schoolAcademic.imports.progress.progress') }}</span>
         <span class="font-semibold text-navy-internity">{{ progress }}%</span>
       </div>
-      <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-        <div
-          :class="[
-            'h-full rounded-full transition-all duration-500',
-            status === 'failed' ? 'bg-red-500' : 'bg-teal-internity',
-            status === 'pending' ? 'animate-pulse' : '',
-          ]"
-          :style="{ width: status === 'pending' && progress === 0 ? '100%' : `${progress}%` }"
-        ></div>
-      </div>
+      <ProgressBar
+        :value="progress"
+        :tone="status === 'failed' ? 'danger' : 'teal'"
+        :pulse="status === 'pending'"
+        :indeterminate="status === 'pending' && progress === 0"
+      />
     </div>
 
     <div class="grid grid-cols-3 gap-2 text-center">

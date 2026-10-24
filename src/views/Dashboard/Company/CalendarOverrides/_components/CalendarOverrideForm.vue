@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
+import { toStr } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
@@ -88,8 +89,6 @@ const onSubmit = handleSubmit((formValues) => {
     notes: formValues.notes?.trim() || null,
   });
 });
-
-const toStr = (value: number | null | undefined) => (value ? String(value) : undefined);
 </script>
 
 <template>

@@ -2,6 +2,7 @@
 import { h, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { usePagination } from '@/composables/Common/usePagination';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -12,7 +13,7 @@ import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useStudentsQuery } from '@/hooks/School/Students/student.queries';
 import { useDeleteStudentMutation } from '@/hooks/School/Students/student.mutations';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import ImportStudentModal from './_components/ImportStudentModal.vue';
@@ -29,16 +30,14 @@ const canCreate = computed(() => authStore.hasPermission('students:create'));
 const canUpdate = computed(() => authStore.hasPermission('students:update'));
 const canDelete = computed(() => authStore.hasPermission('students:delete'));
 const showImportModal = ref(false);
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const filters = ref<StudentFilters>({
-  page: 1,
-  per_page: 10,
   search: ''
 });
 
 const queryFilters = computed<StudentFilters>(() => {
-  const f: StudentFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+  const f: StudentFilters = { page: pageIndex.value, per_page: perPage.value };
   if (filters.value.search) f.search = filters.value.search;
   if (filters.value.major_id) f.major_id = filters.value.major_id;
   if (filters.value.class_id) f.class_id = filters.value.class_id;
@@ -65,25 +64,9 @@ const hasActiveFilters = computed(() => {
   );
 });
 
-const resetPage = () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
-
 const handleResetFilters = () => {
-  filters.value = { page: 1, per_page: 10, search: '' };
-  pageIndex.value = 1;
-};
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
+  filters.value = { search: '' };
+  resetPagination();
 };
 
 const handleMajorChange = (value: unknown) => {
@@ -108,16 +91,15 @@ const handleEdit = (id: number) => {
 
 const { mutate: deleteStudent, isPending: isDeleting } = useDeleteStudentMutation();
 
-const handleDelete = async (student: Student) => {
-  const confirmed = await confirmDialog({
+const handleDelete = (student: Student) => {
+  confirmThen({
     title: t('schoolPeople.students.index.deleteConfirm.title'),
     message: t('schoolPeople.students.index.deleteConfirm.message', {
       name: student.full_name ?? t('schoolPeople.students.index.deleteConfirm.fallbackName')
     }),
     confirmText: t('schoolPeople.students.index.deleteConfirm.confirm'),
     variant: 'destructive'
-  });
-  if (confirmed) deleteStudent(student.id);
+  }, () => deleteStudent(student.id));
 };
 
 const statusLabel = (status: StudentStatus) => t(`schoolPeople.students.status.${status}`);
@@ -133,7 +115,7 @@ const columns = computed<ColumnDef<Student>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolPeople.shared.no')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -289,7 +271,7 @@ const columns = computed<ColumnDef<Student>[]>(() => [
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="filters.per_page || 10"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

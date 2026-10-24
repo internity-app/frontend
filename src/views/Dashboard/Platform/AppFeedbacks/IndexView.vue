@@ -3,12 +3,13 @@ import { h, ref, computed, watch, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
+import { usePagination } from '@/composables/Common/usePagination';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
-import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -24,6 +25,7 @@ import { useAppFeedbacksQuery, useAppFeedbackDetailQuery } from '@/hooks/Platfor
 import { useUpdateAppFeedbackStatusMutation } from '@/hooks/Platform/AppFeedbacks/appFeedback.mutations';
 import { MessageSquare, Eye, Send, Save, Loader2 } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
+import { APP_FEEDBACK_STATUS_VARIANTS } from '@/types/AppFeedbacks/appFeedback';
 import type { AppFeedback, AppFeedbackStatus } from '@/types/Platform/AppFeedbacks/appFeedback';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
@@ -35,10 +37,8 @@ const authStore = useAuthStore();
 
 const canUpdate = computed(() => authStore.hasPermission('platform-app-feedbacks:update'));
 
-const pageIndex = ref(1);
-const filters = ref<{ page: number; per_page: number; search?: string; status?: string; category?: string; client_type?: string }>({
-  page: 1,
-  per_page: 10,
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
+const filters = ref<{ search?: string; status?: string; category?: string; client_type?: string }>({
   search: '',
   status: 'all',
   category: 'all',
@@ -46,7 +46,7 @@ const filters = ref<{ page: number; per_page: number; search?: string; status?: 
 });
 
 const queryFilters = computed(() => {
-  const f: Record<string, string | number> = { page: filters.value.page, per_page: filters.value.per_page };
+  const f: Record<string, string | number> = { page: pageIndex.value, per_page: perPage.value };
   if (filters.value.search) f.search = filters.value.search;
   if (filters.value.status && filters.value.status !== 'all') f.status = filters.value.status;
   if (filters.value.category && filters.value.category !== 'all') f.category = filters.value.category;
@@ -64,27 +64,14 @@ const hasActiveFilters = computed(() => {
     (filters.value.client_type !== undefined && filters.value.client_type !== 'all');
 });
 
-watch(() => [filters.value.search, filters.value.status, filters.value.category, filters.value.client_type], () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-});
+watch(() => [filters.value.search, filters.value.status, filters.value.category, filters.value.client_type], resetPage);
 
 const handleResetFilters = () => {
-  filters.value = { page: 1, per_page: 10, search: '', status: 'all', category: 'all', client_type: 'all' };
-  pageIndex.value = 1;
+  filters.value = { search: '', status: 'all', category: 'all', client_type: 'all' };
+  resetPagination();
 };
 
 const getStatusLabel = (status: string): string => (te(`feedback.status.${status}`) ? t(`feedback.status.${status}`) : status);
-
-const getStatusVariant = (status: string): BadgeVariants['variant'] => {
-  switch (status) {
-    case 'pending': return 'warning';
-    case 'in_investigation': return 'teal';
-    case 'resolved': return 'success';
-    case 'rejected': return 'destructive';
-    default: return 'outline';
-  }
-};
 
 const getCategoryLabel = (category: string): string => (te(`feedback.category.${category}`) ? t(`feedback.category.${category}`) : category);
 
@@ -143,7 +130,7 @@ const columns = computed<ColumnDef<AppFeedback>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('platform.appFeedbacks.index.columns.number')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * filters.value.per_page + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -160,7 +147,7 @@ const columns = computed<ColumnDef<AppFeedback>[]>(() => [
   {
     accessorKey: 'status',
     header: t('platform.appFeedbacks.index.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: getStatusVariant(row.original.status) }, () => getStatusLabel(row.original.status)),
+    cell: ({ row }) => h(Badge, { variant: APP_FEEDBACK_STATUS_VARIANTS[row.original.status] ?? 'outline' }, () => getStatusLabel(row.original.status)),
   },
   {
     accessorKey: 'created_at',
@@ -188,17 +175,6 @@ const columns = computed<ColumnDef<AppFeedback>[]>(() => [
     }
   }
 ]);
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
 </script>
 
 <template>
@@ -254,7 +230,7 @@ const handlePerPageChange = (newPerPage: number) => {
     </FilterContainer>
 
     <BaseTable :columns="columns" :data="data?.data?.data || []" :is-loading="isLoading" :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1" :total-data="data?.data?.meta?.total" :per-page="filters.per_page"
+      :page-count="data?.data?.meta?.last_page || 1" :total-data="data?.data?.meta?.total" :per-page="perPage"
       :can-previous-page="pageIndex > 1" :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange" @update:per-page="handlePerPageChange" />
 

@@ -1,6 +1,15 @@
+import type { BadgeVariants } from '@/components/ui/badge';
 import type { PlacementStatus } from '@/types/School/Placements/placement';
 
 export type AssessmentEvaluationStatus = 'all' | 'completed' | 'pending_school' | 'pending_company' | 'ungraded';
+
+export const ASSESSMENT_EVALUATION_VARIANTS: Record<AssessmentEvaluationStatus, BadgeVariants['variant']> = {
+  all: 'secondary',
+  completed: 'success',
+  pending_school: 'warning',
+  pending_company: 'navyOutline',
+  ungraded: 'secondary',
+};
 
 export type AssessmentReportSortBy =
   | 'latest'

@@ -49,7 +49,7 @@ const schema = computed(() => toTypedSchema(z.object({
   })).min(1, t('companyAssessment.assessments.validation.scoresMin'))
 })));
 
-const { handleSubmit, setFieldValue, values, errors } = useForm({
+const { handleSubmit, setFieldValue, resetField, values, errors } = useForm({
   validationSchema: schema,
   initialValues: {
     notes: null,
@@ -99,7 +99,7 @@ watch(templateDetail, (newVal) => {
   if (newVal?.data?.items) {
     replace(newVal.data.items.map((item) => ({
       template_item_id: item.id,
-      score: undefined as unknown as number
+      score: undefined
     })));
   } else {
     replace([]);
@@ -128,7 +128,7 @@ const totalPreview = computed(() => {
 
 const handleSelectPlacement = (val: unknown) => {
   setFieldValue('internship_placement_id', Number(val));
-  setFieldValue('company_assessment_template_id', undefined as unknown as number);
+  resetField('company_assessment_template_id');
   replace([]);
 };
 

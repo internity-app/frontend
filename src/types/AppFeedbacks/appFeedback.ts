@@ -1,8 +1,16 @@
+import type { BadgeVariants } from '@/components/ui/badge';
 import type { User } from '@/types/Authentication/Auth';
 
 export type AppFeedbackCategory = 'bug' | 'suggestion' | 'other';
 export type AppFeedbackStatus = 'pending' | 'in_investigation' | 'resolved' | 'rejected';
 export type ClientType = 'web' | 'mobile';
+
+export const APP_FEEDBACK_STATUS_VARIANTS: Record<AppFeedbackStatus, BadgeVariants['variant']> = {
+  pending: 'warning',
+  in_investigation: 'teal',
+  resolved: 'success',
+  rejected: 'destructive',
+};
 
 export interface AppFeedbackScreenshot {
   id: number;

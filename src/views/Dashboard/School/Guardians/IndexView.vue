@@ -3,6 +3,7 @@ import { h, ref, computed, toRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
+import { usePagination } from '@/composables/Common/usePagination';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -10,7 +11,7 @@ import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import { useGuardiansQuery } from '@/hooks/School/Guardians/guardian.queries';
 import { useDeleteGuardianMutation } from '@/hooks/School/Guardians/guardian.mutations';
 import { UserCheck, Plus, Edit, Eye, Trash2, Link2 } from 'lucide-vue-next';
@@ -24,23 +25,18 @@ const authStore = useAuthStore();
 const canCreate = computed(() => authStore.hasPermission('guardians:create'));
 const canUpdate = computed(() => authStore.hasPermission('guardians:update'));
 const canDelete = computed(() => authStore.hasPermission('guardians:delete'));
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const filters = ref<GuardianFilters>({
-  page: 1,
-  per_page: 10,
   search: ''
 });
 
 const debouncedSearch = useDebounce(toRef(() => filters.value.search ?? ''), 400);
 
-watch(debouncedSearch, () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-});
+watch(debouncedSearch, resetPage);
 
 const queryFilters = computed<GuardianFilters>(() => {
-  const f: GuardianFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+  const f: GuardianFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   return f;
 });
@@ -53,33 +49,21 @@ const hasActiveFilters = computed(() => {
 });
 
 const handleResetFilters = () => {
-  filters.value = { page: 1, per_page: 10, search: '' };
-  pageIndex.value = 1;
-};
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
+  filters.value = { search: '' };
+  resetPagination();
 };
 
 const handleEdit = (id: number) => {
   router.push({ name: 'school.guardians.edit', params: { id } });
 };
 
-const handleDelete = async (guardian: Guardian) => {
-  const confirmed = await confirmDialog({
+const handleDelete = (guardian: Guardian) => {
+  confirmThen({
     title: t('schoolPeople.guardians.index.deleteConfirm.title'),
     message: t('schoolPeople.guardians.index.deleteConfirm.message', {
       name: guardian.full_name ?? t('schoolPeople.guardians.index.deleteConfirm.fallbackName')
     })
-  });
-  if (confirmed) deleteGuardian(guardian.id);
+  }, () => deleteGuardian(guardian.id));
 };
 
 const columns = computed<ColumnDef<Guardian>[]>(() => [
@@ -87,7 +71,7 @@ const columns = computed<ColumnDef<Guardian>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolPeople.shared.no')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -183,7 +167,7 @@ const columns = computed<ColumnDef<Guardian>[]>(() => [
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="filters.per_page || 10"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

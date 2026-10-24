@@ -5,6 +5,8 @@ import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
+import { formatClock } from '@/lib/date';
+import { toStr } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -86,16 +88,15 @@ interface WorkScheduleFormValues {
 }
 
 const s = props.schedule;
-const toTime = (value: string | null | undefined) => (value ? value.slice(0, 5) : '');
 
 const { handleSubmit, setFieldValue, values } = useForm<WorkScheduleFormValues>({
   validationSchema: schema,
   initialValues: {
     company_branch_id: s?.company_branch_id ?? null,
     name: s?.name ?? '',
-    work_start_time: toTime(s?.work_start_time),
-    work_end_time: toTime(s?.work_end_time),
-    late_after: toTime(s?.late_after),
+    work_start_time: formatClock(s?.work_start_time, ''),
+    work_end_time: formatClock(s?.work_end_time, ''),
+    late_after: formatClock(s?.late_after, ''),
     is_monday: s?.is_monday ?? true,
     is_tuesday: s?.is_tuesday ?? true,
     is_wednesday: s?.is_wednesday ?? true,
@@ -132,8 +133,6 @@ const onSubmit = handleSubmit((formValues) => {
     is_active: formValues.is_active,
   });
 });
-
-const toStr = (value: number | null | undefined) => (value ? String(value) : undefined);
 </script>
 
 <template>

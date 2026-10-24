@@ -10,7 +10,8 @@ import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { useStudentLeaveDetailQuery } from '@/hooks/Student/Leaves/leave.queries';
 import VerifyLeaveDialog from './_components/VerifyLeaveDialog.vue';
-import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, formatLeaveDateTime, getLeaveStatusVariant, isLeaveAwaitingVerification, needsCompanyApproval } from './_components/leaveHelpers';
+import { formatDateTimeShort } from '@/lib/date';
+import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getLeaveStatusVariant, isLeaveAwaitingVerification, needsCompanyApproval } from './_components/leaveHelpers';
 import { CalendarOff, Loader2, Paperclip, ShieldCheck } from 'lucide-vue-next';
 import type { LeaveApprovalStatus, LeaveType } from '@/types/Student/Leaves/leave';
 
@@ -129,7 +130,7 @@ const openAttachment = () => {
             <component :is="LEAVE_STATUS_ICON[leave.school_approval_status]" class="w-3.5 h-3.5" />
             {{ statusLabel(leave.school_approval_status) }}
           </Badge>
-          <p v-if="leave.school_verified_at" class="text-xs text-slate-500">{{ formatLeaveDateTime(leave.school_verified_at) }}</p>
+          <p v-if="leave.school_verified_at" class="text-xs text-slate-500">{{ formatDateTimeShort(leave.school_verified_at) }}</p>
         </div>
         <div class="space-y-1">
           <p class="text-xs text-slate-500">{{ t('studentServices.leaves.detail.companyApproval') }}</p>
@@ -138,7 +139,7 @@ const openAttachment = () => {
               <component :is="LEAVE_STATUS_ICON[leave.company_approval_status]" class="w-3.5 h-3.5" />
               {{ statusLabel(leave.company_approval_status) }}
             </Badge>
-            <p v-if="leave.company_verified_at" class="text-xs text-slate-500">{{ formatLeaveDateTime(leave.company_verified_at) }}</p>
+            <p v-if="leave.company_verified_at" class="text-xs text-slate-500">{{ formatDateTimeShort(leave.company_verified_at) }}</p>
           </template>
           <Badge v-else variant="outline" class="px-2.5 py-1 text-slate-500">{{ t('studentServices.leaves.notRequired') }}</Badge>
         </div>

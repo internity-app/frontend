@@ -6,7 +6,8 @@ import { useAuthStore } from '@/stores/auth';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
+import { usePagination } from '@/composables/Common/usePagination';
 
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -39,8 +40,7 @@ const canUpdate = computed(() => authStore.hasPermission('categories:update'));
 const canDelete = computed(() => authStore.hasPermission('categories:delete'));
 const editingId = ref<number | null>(null);
 
-const currentPage = ref(1);
-const perPage = ref(10);
+const { pageIndex, perPage, resetPage, handlePageChange } = usePagination();
 const search = ref('');
 const selectedMajor = ref<string | undefined>(undefined);
 const selectedCompany = ref<string | undefined>(undefined);
@@ -48,7 +48,7 @@ const debouncedSearch = useDebounce(search, 400);
 
 const queryFilters = computed(() => {
   const f: Record<string, string | number> = {
-    page: currentPage.value,
+    page: pageIndex.value,
     per_page: perPage.value,
     search: debouncedSearch.value.trim(),
   };
@@ -57,13 +57,13 @@ const queryFilters = computed(() => {
   return f;
 });
 
-watch([debouncedSearch, selectedMajor, selectedCompany], () => { currentPage.value = 1; });
+watch([debouncedSearch, selectedMajor, selectedCompany], resetPage);
 
 const resetFilters = () => {
   search.value = '';
   selectedMajor.value = undefined;
   selectedCompany.value = undefined;
-  currentPage.value = 1;
+  resetPage();
 };
 
 const { data, isLoading } = useSchoolCategoriesQuery(queryFilters);
@@ -113,10 +113,8 @@ watchEffect(() => {
   isPrefilled.value = true;
 });
 
-const handleDelete = async (id: number) => {
-  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('schoolAcademic.categories.index.confirmDelete') })) {
-    deleteMutation.mutate(id);
-  }
+const handleDelete = (id: number) => {
+  confirmThen({ title: t('ui.confirm.title'), message: t('schoolAcademic.categories.index.confirmDelete') }, () => deleteMutation.mutate(id));
 };
 
 const onModalSubmit = handleSubmit(async (formValues) => {
@@ -145,7 +143,7 @@ const columns = computed<ColumnDef<Category>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolAcademic.categories.index.columns.no')),
     cell: ({ row }) => {
-      const index = (currentPage.value - 1) * perPage.value + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -231,13 +229,13 @@ const columns = computed<ColumnDef<Category>[]>(() => [
       :columns="columns"
       :data="data?.data?.data || []"
       :is-loading="isLoading"
-      :page-index="currentPage"
+      :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="10"
-      :can-previous-page="currentPage > 1"
-      :can-next-page="currentPage < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="(val: number) => currentPage = val"
+      :per-page="perPage"
+      :can-previous-page="pageIndex > 1"
+      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+      @update:page-index="handlePageChange"
     />
 
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">

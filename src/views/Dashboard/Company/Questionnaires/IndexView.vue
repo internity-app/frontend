@@ -5,7 +5,8 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
 import { useAuthStore } from '@/stores/auth';
-import { confirmDialog } from '@/lib/confirm';
+import { usePagination } from '@/composables/Common/usePagination';
+import { confirmThen } from '@/lib/confirm';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -34,11 +35,10 @@ const canListCompanies = computed(() => showCompanyFilter.value && authStore.has
 const { data: companiesData } = useCompanyOptionsQuery(canListCompanies);
 const companyOptions = computed(() => companiesData.value?.data?.data ?? []);
 
-const pageIndex = ref(1);
-const perPage = ref(10);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
-watch(debouncedSearch, () => { pageIndex.value = 1; });
+watch(debouncedSearch, resetPage);
 const companyId = ref<number | undefined>(undefined);
 const status = ref<'all' | 'active' | 'inactive'>('all');
 
@@ -59,20 +59,14 @@ const handleResetFilters = () => {
   search.value = '';
   companyId.value = undefined;
   status.value = 'all';
-  pageIndex.value = 1;
+  resetPage();
 };
 
-const handlePerPageChange = (value: number) => {
-  perPage.value = value;
-  pageIndex.value = 1;
-};
-
-const handleDelete = async (questionnaire: Questionnaire) => {
-  const confirmed = await confirmDialog({
+const handleDelete = (questionnaire: Questionnaire) => {
+  confirmThen({
     title: t('companyAssessment.questionnaires.index.deleteTitle'),
     message: t('companyAssessment.questionnaires.index.deleteMessage', { title: questionnaire.title })
-  });
-  if (confirmed) deleteQuestionnaire(questionnaire.id);
+  }, () => deleteQuestionnaire(questionnaire.id));
 };
 
 const columns = computed<ColumnDef<Questionnaire>[]>(() => [
@@ -155,12 +149,12 @@ const columns = computed<ColumnDef<Questionnaire>[]>(() => [
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-        <Input v-model="search" :placeholder="t('companyAssessment.questionnaires.index.searchPlaceholder')" class="w-full md:col-span-2" @update:model-value="pageIndex = 1" />
+        <Input v-model="search" :placeholder="t('companyAssessment.questionnaires.index.searchPlaceholder')" class="w-full md:col-span-2" @update:model-value="resetPage" />
 
         <div v-if="showCompanyFilter && companyOptions.length > 0" class="w-full">
           <Select
             :model-value="companyId ? String(companyId) : 'all'"
-            @update:model-value="(v) => { companyId = v === 'all' ? undefined : Number(v); pageIndex = 1; }"
+            @update:model-value="(v) => { companyId = v === 'all' ? undefined : Number(v); resetPage(); }"
           >
             <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyAssessment.questionnaires.index.companyPlaceholder')" /></SelectTrigger>
             <SelectContent>
@@ -175,7 +169,7 @@ const columns = computed<ColumnDef<Questionnaire>[]>(() => [
         <div class="w-full">
           <Select
             :model-value="status"
-            @update:model-value="(v) => { status = String(v) as 'all' | 'active' | 'inactive'; pageIndex = 1; }"
+            @update:model-value="(v) => { status = String(v) as 'all' | 'active' | 'inactive'; resetPage(); }"
           >
             <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyAssessment.questionnaires.index.statusPlaceholder')" /></SelectTrigger>
             <SelectContent>
@@ -198,7 +192,7 @@ const columns = computed<ColumnDef<Questionnaire>[]>(() => [
       :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="(val: number) => pageIndex = val"
+      @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
   </div>

@@ -12,8 +12,8 @@ import { useImagePreview } from '@/composables/Common/useImagePreview';
 import type { PreviewImage } from '@/types/Common/imagePreview';
 import { useAttendanceDetailQuery } from '@/hooks/Student/Attendances/attendance.queries';
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
-import { canHandlePlacementType } from '@/lib/placementAccess';
-import { LOCATION_BADGE, formatAttendanceDate, formatAttendanceTime, mapsUrl } from './_components/attendanceHelpers';
+import { formatDateWithWeekday, formatTime } from '@/lib/date';
+import { LOCATION_BADGE, mapsUrl } from './_components/attendanceHelpers';
 import { CalendarCheck, CircleAlert, CircleCheck, ExternalLink, Loader2, LogIn, LogOut, MapPin, ShieldCheck, TriangleAlert } from 'lucide-vue-next';
 import {
   ATTENDANCE_STATUS_VARIANTS,
@@ -30,7 +30,6 @@ const labelOf = (section: string, value: string): string => {
 };
 const authStore = useAuthStore();
 const canValidate = computed(() => authStore.hasPermission('validate-attendances:approve'));
-const placementActor = computed(() => ({ isCompanyUser: authStore.isCompanyUser, isSuperAdmin: authStore.isSuperAdmin }));
 
 const attendanceId = computed(() => Number(route.params.id) || null);
 const { data, isLoading } = useAttendanceDetailQuery(attendanceId);
@@ -84,7 +83,7 @@ const attendancePoints = computed<MapPoint[]>(() => {
     const latitude = Number(candidate.latitude);
     const longitude = Number(candidate.longitude);
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return [];
-    const timeLine = candidate.time ? [formatAttendanceTime(candidate.time)] : [];
+    const timeLine = candidate.time ? [formatTime(candidate.time)] : [];
     return [{ kind: candidate.kind, label: candidate.label, latitude, longitude, details: [...timeLine, ...fakeGpsLine] }];
   });
 });
@@ -94,12 +93,12 @@ const attendancePoints = computed<MapPoint[]>(() => {
   <div class="space-y-6 w-full">
     <SubpageHeader
       :title="t('studentAttendance.attendances.detail.title')"
-      :subtitle="attendance ? `${attendance.internship_placement?.student?.full_name || t('studentAttendance.attendances.studentFallback')} · ${formatAttendanceDate(attendance.attendance_date ?? attendance.created_at)}` : t('studentAttendance.attendances.detail.loading')"
+      :subtitle="attendance ? `${attendance.internship_placement?.student?.full_name || t('studentAttendance.attendances.studentFallback')} · ${formatDateWithWeekday(attendance.attendance_date ?? attendance.created_at)}` : t('studentAttendance.attendances.detail.loading')"
       backUrl="/dashboard/student/attendances"
       :icon="CalendarCheck"
     >
       <template #action>
-        <Button v-if="canValidate && attendance && canHandlePlacementType(attendance.internship_placement?.placement_type, placementActor) && attendance.verification_status !== 'Approved'" variant="navy" @click="showVerifyDialog = true">
+        <Button v-if="canValidate && attendance && attendance.verification_status !== 'Approved'" variant="navy" @click="showVerifyDialog = true">
           <ShieldCheck class="w-4 h-4" />
           {{ t('studentAttendance.attendances.detail.validate') }}
         </Button>
@@ -151,7 +150,7 @@ const attendancePoints = computed<MapPoint[]>(() => {
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div class="space-y-2 rounded-xl border border-slate-200 p-3">
           <p class="flex items-center gap-2 font-bold text-navy-internity">
-            <LogIn class="w-4 h-4 text-teal-internity" /> {{ t('studentAttendance.attendances.detail.checkInLabel', { time: formatAttendanceTime(attendance.check_in_at) }) }}
+            <LogIn class="w-4 h-4 text-teal-internity" /> {{ t('studentAttendance.attendances.detail.checkInLabel', { time: formatTime(attendance.check_in_at) || '-' }) }}
           </p>
           <button v-if="attendance.check_in_file" type="button" class="block w-full cursor-pointer" @click="openPhoto(0)">
             <img :src="attendance.check_in_file.file_path" :alt="t('studentAttendance.attendances.detail.checkInPhoto')" class="h-64 w-full rounded-lg bg-slate-100 object-cover" />
@@ -171,7 +170,7 @@ const attendancePoints = computed<MapPoint[]>(() => {
 
         <div class="space-y-2 rounded-xl border border-slate-200 p-3">
           <p class="flex items-center gap-2 font-bold text-navy-internity">
-            <LogOut class="w-4 h-4 text-amber-600" /> {{ t('studentAttendance.attendances.detail.checkOutLabel', { time: attendance.check_out_at ? formatAttendanceTime(attendance.check_out_at) : t('studentAttendance.attendances.detail.notYet') }) }}
+            <LogOut class="w-4 h-4 text-amber-600" /> {{ t('studentAttendance.attendances.detail.checkOutLabel', { time: attendance.check_out_at ? formatTime(attendance.check_out_at) : t('studentAttendance.attendances.detail.notYet') }) }}
           </p>
           <button v-if="attendance.check_out_file" type="button" class="block w-full cursor-pointer" @click="openPhoto(attendance.check_in_file ? 1 : 0)">
             <img :src="attendance.check_out_file.file_path" :alt="t('studentAttendance.attendances.detail.checkOutPhoto')" class="h-64 w-full rounded-lg bg-slate-100 object-cover" />

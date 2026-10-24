@@ -17,14 +17,10 @@
     "back": "Kembali",
     "delete": "Hapus",
     "edit": "Ubah",
-    "detail": "Detail",
-    "search": "Cari",
-    "reset": "Atur Ulang"
+    "detail": "Detail"
   },
   "state": {
-    "loading": "Memuat...",
-    "empty": "Belum ada data.",
-    "notFound": "Tidak ditemukan"
+    "loading": "Memuat..."
   },
   "notFound": {
     "title": "Halaman Tidak Ditemukan",

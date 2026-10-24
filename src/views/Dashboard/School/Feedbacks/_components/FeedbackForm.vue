@@ -98,7 +98,7 @@ const { handleSubmit, setFieldValue, resetForm } = useForm({
   },
 });
 
-const { fields, push, remove } = useFieldArray<QuestionFormValue>('questions');
+const { fields, push, remove, update } = useFieldArray<QuestionFormValue>('questions');
 
 const toFormQuestions = (feedback: Feedback): QuestionFormValue[] =>
   (feedback.questions ?? []).map((q) => ({
@@ -149,12 +149,17 @@ const onSubmit = handleSubmit((values) => {
   emit('submit', payload);
 });
 
+const updateQuestion = (index: number, changes: Partial<QuestionFormValue>) => {
+  const current = fields.value[index]?.value;
+  if (current) update(index, { ...current, ...changes });
+};
+
 const handleTypeChange = (index: number, value: unknown) => {
-  setFieldValue(`questions[${index}].type` as never, String(value) as FeedbackQuestionType as never);
+  updateQuestion(index, { type: String(value) as FeedbackQuestionType });
 };
 
 const handleRequiredChange = (index: number, value: unknown) => {
-  setFieldValue(`questions[${index}].is_required` as never, (value === 'required') as never);
+  updateQuestion(index, { is_required: value === 'required' });
 };
 </script>
 

@@ -2,7 +2,9 @@
 import { h, ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
+import { formatDateTimeShort } from '@/lib/date';
 import { useAuthStore } from '@/stores/auth';
+import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
@@ -15,7 +17,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useWeeklyApprovalsQuery, useWeeklyApprovalFilterOptionsQuery } from '@/hooks/Student/WeeklyApprovals/weeklyApproval.queries';
 import SignWeeklyApprovalDialog from './_components/SignWeeklyApprovalDialog.vue';
 import {
-  formatWeeklyDateTime,
   getWeekRangeLabel,
   getWeeklyStatusVariant,
   isFullyApproved,
@@ -37,8 +38,7 @@ const router = useRouter();
 const isStudent = computed(() => authStore.hasRoleType('Student'));
 const canSign = computed(() => authStore.hasPermission('weekly-approvals:approve'));
 
-const pageIndex = ref(1);
-const perPage = ref(10);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const academicYearId = ref<number | undefined>(undefined);
 const periodId = ref<number | undefined>(undefined);
 const placementId = ref<number | undefined>(undefined);
@@ -91,10 +91,6 @@ const hasActiveFilters = computed(() =>
   companyStatus.value !== undefined
 );
 
-const resetPage = () => {
-  pageIndex.value = 1;
-};
-
 const handleResetFilters = () => {
   academicYearId.value = undefined;
   periodId.value = undefined;
@@ -104,12 +100,7 @@ const handleResetFilters = () => {
   companyId.value = undefined;
   schoolStatus.value = undefined;
   companyStatus.value = undefined;
-  pageIndex.value = 1;
-};
-
-const handlePerPageChange = (value: number) => {
-  perPage.value = value;
-  pageIndex.value = 1;
+  resetPage();
 };
 
 const showSignDialog = ref(false);
@@ -177,7 +168,7 @@ const columns = computed<ColumnDef<WeeklyApproval>[]>(() => [
   {
     id: 'approved_at',
     header: t('studentJournal.weeklyApprovals.index.columns.approved'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600 whitespace-nowrap' }, formatWeeklyDateTime(row.original.approved_at)),
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600 whitespace-nowrap' }, formatDateTimeShort(row.original.approved_at)),
   },
   {
     id: 'actions',
@@ -293,7 +284,7 @@ const columns = computed<ColumnDef<WeeklyApproval>[]>(() => [
       :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="(val: number) => pageIndex = val"
+      @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
 

@@ -2,6 +2,7 @@
 import { h, ref, computed } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
+import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
@@ -11,9 +12,8 @@ import DailyReportDetailDialog from '@/views/Dashboard/School/Reports/DailyRepor
 import {
   getDailyReportStatusVariant,
   getDailyReportPlacementLabel,
-  formatReportDate,
-  formatReportTime,
 } from '@/views/Dashboard/School/Reports/DailyReports/_components/dailyReportHelpers';
+import { formatClock, formatDateLong } from '@/lib/date';
 import { useCompanyDailyReportsQuery } from '@/hooks/Company/Reports/DailyReports/dailyReport.queries';
 import { BookOpen, Eye } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
@@ -21,8 +21,7 @@ import type { DailyReport, DailyReportStatus, CompanyDailyReportFilters } from '
 
 const { t, te } = useI18n();
 
-const pageIndex = ref(1);
-const perPage = ref(10);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const showDetailDialog = ref(false);
 const selectedReport = ref<DailyReport | null>(null);
 
@@ -51,15 +50,6 @@ const queryFilters = computed<CompanyDailyReportFilters>(() => {
 
 const { data, isLoading } = useCompanyDailyReportsQuery(queryFilters);
 
-const resetPage = () => {
-  pageIndex.value = 1;
-};
-
-const handlePerPageChange = (value: number) => {
-  perPage.value = value;
-  pageIndex.value = 1;
-};
-
 const openDetail = (report: DailyReport) => {
   selectedReport.value = report;
   showDetailDialog.value = true;
@@ -77,7 +67,7 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
   {
     id: 'report_date',
     header: t('companyAdmin.reports.columns.date'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700 whitespace-nowrap' }, formatReportDate(row.original.report_date)),
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700 whitespace-nowrap' }, formatDateLong(row.original.report_date)),
   },
   {
     id: 'student',
@@ -95,7 +85,7 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
   {
     id: 'time',
     header: t('companyAdmin.reports.columns.time'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700 whitespace-nowrap' }, `${formatReportTime(row.original.start_time)} - ${formatReportTime(row.original.end_time)}`),
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700 whitespace-nowrap' }, `${formatClock(row.original.start_time)} - ${formatClock(row.original.end_time)}`),
   },
   {
     id: 'work_description',
@@ -156,7 +146,7 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
       :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="(p: number) => (pageIndex = p)"
+      @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
 

@@ -5,7 +5,8 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
+import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -43,8 +44,7 @@ const canCreate = computed(() => authStore.hasPermission('documentations:create'
 const canUpdate = computed(() => authStore.hasPermission('documentations:update'));
 const canDelete = computed(() => authStore.hasPermission('documentations:delete'));
 
-const pageIndex = ref(1);
-const perPage = ref(10);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
 const category = ref<DocumentationCategory | undefined>(undefined);
@@ -61,29 +61,19 @@ const { mutate: deleteDocumentation, isPending: isDeleting } = useDeleteStudentD
 
 const hasActiveFilters = computed(() => search.value.trim() !== '' || category.value !== undefined);
 
-const resetPage = () => {
-  pageIndex.value = 1;
-};
-
 watch(debouncedSearch, resetPage);
 
 const handleResetFilters = () => {
   search.value = '';
   category.value = undefined;
-  pageIndex.value = 1;
+  resetPage();
 };
 
-const handlePerPageChange = (value: number) => {
-  perPage.value = value;
-  pageIndex.value = 1;
-};
-
-const handleDelete = async (documentation: Documentation) => {
-  const confirmed = await confirmDialog({
+const handleDelete = (documentation: Documentation) => {
+  confirmThen({
     title: t('studentJournal.documentations.index.deleteTitle'),
     message: t('studentJournal.documentations.index.deleteMessage', { title: documentation.title })
-  });
-  if (confirmed) deleteDocumentation(documentation.id);
+  }, () => deleteDocumentation(documentation.id));
 };
 
 const isImage = (documentation: Documentation) => {
@@ -221,7 +211,7 @@ const columns = computed<ColumnDef<Documentation>[]>(() => [
       :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="(val: number) => pageIndex = val"
+      @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
 

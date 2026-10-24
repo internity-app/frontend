@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import { getRoleTypeVariant } from '@/lib/role';
 import { h, computed } from 'vue';
 import { useRouter } from 'vue-router';
@@ -26,10 +26,8 @@ const canDelete = computed(() => authStore.hasPermission('rbac:delete'));
 const { data, isLoading } = useRolesQuery();
 const { mutate: deleteRole, isPending: isDeleting } = useDeleteRoleMutation();
 
-const handleDelete = async (id: number) => {
-  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('system.roles.index.confirmDelete') })) {
-    deleteRole(id);
-  }
+const handleDelete = (id: number) => {
+  confirmThen({ title: t('ui.confirm.title'), message: t('system.roles.index.confirmDelete') }, () => deleteRole(id));
 };
 
 const roleTypeLabel = (roleType: string | null | undefined): string => {

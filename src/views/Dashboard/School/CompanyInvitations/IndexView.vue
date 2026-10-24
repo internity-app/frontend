@@ -5,7 +5,8 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
+import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -35,27 +36,22 @@ const authStore = useAuthStore();
 const canDispatch = computed(() => authStore.hasPermission('companies:create'));
 const canResend = computed(() => authStore.hasPermission('companies:update'));
 
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 interface InvitationFilterState extends Omit<CompanyInvitationFilters, 'status'> {
   status: CompanyInvitationStatus | 'all';
 }
 
 const filters = ref<InvitationFilterState>({
-  page: 1,
-  per_page: 10,
   search: '',
   status: 'all',
 });
 
 const debouncedSearch = useDebounce(toRef(() => filters.value.search ?? ''), 400);
 
-watch([debouncedSearch, () => filters.value.status], () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-});
+watch([debouncedSearch, () => filters.value.status], resetPage);
 
 const queryFilters = computed(() => {
-  const f: CompanyInvitationFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+  const f: CompanyInvitationFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filters.value.status && filters.value.status !== 'all') f.status = filters.value.status;
   return f;
@@ -72,43 +68,29 @@ const hasActiveFilters = computed(() => {
 });
 
 const handleResetFilters = () => {
-  filters.value = { page: 1, per_page: 10, search: '', status: 'all' };
-  pageIndex.value = 1;
+  filters.value = { search: '', status: 'all' };
+  resetPagination();
 };
 
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
-
-const handleDispatchAll = async () => {
-  const confirmed = await confirmDialog({
+const handleDispatchAll = () => {
+  confirmThen({
     title: t('schoolPeople.companyInvitations.dispatchConfirm.title'),
     message: t('schoolPeople.companyInvitations.dispatchConfirm.message')
-  });
-  if (confirmed) dispatchInvitations({});
+  }, () => dispatchInvitations({}));
 };
 
-const handleResend = async (invitation: CompanyInvitation) => {
-  const confirmed = await confirmDialog({
+const handleResend = (invitation: CompanyInvitation) => {
+  confirmThen({
     title: t('schoolPeople.companyInvitations.resendConfirm.title'),
     message: t('schoolPeople.companyInvitations.resendConfirm.message', { email: invitation.email })
-  });
-  if (confirmed) resendInvitation(invitation.id);
+  }, () => resendInvitation(invitation.id));
 };
 
-const handleCancel = async (invitation: CompanyInvitation) => {
-  const confirmed = await confirmDialog({
+const handleCancel = (invitation: CompanyInvitation) => {
+  confirmThen({
     title: t('schoolPeople.companyInvitations.cancelConfirm.title'),
     message: t('schoolPeople.companyInvitations.cancelConfirm.message', { email: invitation.email })
-  });
-  if (confirmed) cancelInvitation(invitation.id);
+  }, () => cancelInvitation(invitation.id));
 };
 
 const statusLabel = (status: CompanyInvitationStatus) => {
@@ -135,7 +117,7 @@ const columns = computed<ColumnDef<CompanyInvitation>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolPeople.shared.no')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -244,7 +226,7 @@ const columns = computed<ColumnDef<CompanyInvitation>[]>(() => [
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="filters.per_page || 10"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

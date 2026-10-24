@@ -2,6 +2,7 @@
 import { h, ref, computed } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
+import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
@@ -17,8 +18,7 @@ import type {
 
 const { t } = useI18n();
 
-const pageIndex = ref(1);
-const perPage = ref(10);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
@@ -42,15 +42,6 @@ const queryFilters = computed<CompanyAttendanceReportFilters>(() => {
 });
 
 const { data, isLoading } = useCompanyAttendanceReportsQuery(queryFilters);
-
-const resetPage = () => {
-  pageIndex.value = 1;
-};
-
-const handlePerPageChange = (value: number) => {
-  perPage.value = value;
-  pageIndex.value = 1;
-};
 
 const getPlacementLabel = (row: AttendanceReport) => {
   switch (row.placement_type) {
@@ -138,7 +129,7 @@ const columns = computed<ColumnDef<AttendanceReport>[]>(() => [
       :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="(p: number) => (pageIndex = p)"
+      @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
   </div>

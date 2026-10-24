@@ -30,7 +30,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import { formatChatLastSeen, resolveStorageUrl } from '@/lib/chat';
 import { getRoleTypeLabel } from '@/lib/role';
 import { useAuthStore } from '@/stores/auth';
@@ -165,10 +165,10 @@ const handleMute = (value: string) => {
   muteRoom({ roomId: props.roomId, payload: { muted_until: until } });
 };
 
-const handleClear = async () => {
-  if (!props.roomId) return;
-  const confirmed = await confirmDialog({ title: t('chats.roomInfo.clearTitle'), message: t('chats.roomInfo.clearMessage') });
-  if (confirmed) clearChat(props.roomId);
+const handleClear = () => {
+  const roomId = props.roomId;
+  if (!roomId) return;
+  confirmThen({ title: t('chats.roomInfo.clearTitle'), message: t('chats.roomInfo.clearMessage') }, () => clearChat(roomId));
 };
 
 const canManageMember = (member: ChatRoomMember): boolean =>
@@ -177,10 +177,10 @@ const canManageMember = (member: ChatRoomMember): boolean =>
 const canKick = (member: ChatRoomMember): boolean =>
   !!permissions.value?.can_kick_members && canManageMember(member) && (!member.is_admin || !!room.value?.is_creator);
 
-const handleKick = async (member: ChatRoomMember) => {
-  if (!props.roomId) return;
-  const confirmed = await confirmDialog({ title: t('chats.roomInfo.kickTitle'), message: t('chats.roomInfo.kickMessage', { name: member.full_name }) });
-  if (confirmed) kickMember({ roomId: props.roomId, memberId: member.id });
+const handleKick = (member: ChatRoomMember) => {
+  const roomId = props.roomId;
+  if (!roomId) return;
+  confirmThen({ title: t('chats.roomInfo.kickTitle'), message: t('chats.roomInfo.kickMessage', { name: member.full_name }) }, () => kickMember({ roomId, memberId: member.id }));
 };
 
 const handleRole = (member: ChatRoomMember) => {
@@ -188,10 +188,10 @@ const handleRole = (member: ChatRoomMember) => {
   setMemberRole({ roomId: props.roomId, memberId: member.id, isAdmin: !member.is_admin });
 };
 
-const handleTransfer = async (member: ChatRoomMember) => {
-  if (!props.roomId) return;
-  const confirmed = await confirmDialog({ title: t('chats.roomInfo.transferTitle'), message: t('chats.roomInfo.transferMessage', { name: member.full_name }) });
-  if (confirmed) transferOwnership({ roomId: props.roomId, newOwnerId: member.id });
+const handleTransfer = (member: ChatRoomMember) => {
+  const roomId = props.roomId;
+  if (!roomId) return;
+  confirmThen({ title: t('chats.roomInfo.transferTitle'), message: t('chats.roomInfo.transferMessage', { name: member.full_name }) }, () => transferOwnership({ roomId, newOwnerId: member.id }));
 };
 
 const isAddOpen = ref(false);
@@ -223,34 +223,33 @@ const handleAddMembers = () => {
 const successorId = ref<string>('');
 const successorOptions = computed(() => room.value?.members.filter((member) => member.id !== currentUserId.value) ?? []);
 
-const handleLeave = async () => {
-  if (!props.roomId || !room.value) return;
-  if (room.value.is_creator && !successorId.value && successorOptions.value.length > 0) {
+const handleLeave = () => {
+  const roomId = props.roomId;
+  const currentRoom = room.value;
+  if (!roomId || !currentRoom) return;
+  if (currentRoom.is_creator && !successorId.value && successorOptions.value.length > 0) {
     return;
   }
-  const confirmed = await confirmDialog({ title: t('chats.roomInfo.leaveTitle'), message: t('chats.roomInfo.leaveMessage') });
-  if (!confirmed) return;
-  leaveGroup(
-    { roomId: props.roomId, payload: { new_creator_id: room.value.is_creator && successorId.value ? Number(successorId.value) : null } },
+  confirmThen({ title: t('chats.roomInfo.leaveTitle'), message: t('chats.roomInfo.leaveMessage') }, () => leaveGroup(
+    { roomId, payload: { new_creator_id: currentRoom.is_creator && successorId.value ? Number(successorId.value) : null } },
     {
       onSuccess: () => {
         emit('update:open', false);
         emit('room-removed');
       },
     }
-  );
+  ));
 };
 
-const handleDisband = async () => {
-  if (!props.roomId) return;
-  const confirmed = await confirmDialog({ title: t('chats.roomInfo.disbandTitle'), message: t('chats.roomInfo.disbandMessage') });
-  if (!confirmed) return;
-  disbandGroup(props.roomId, {
+const handleDisband = () => {
+  const roomId = props.roomId;
+  if (!roomId) return;
+  confirmThen({ title: t('chats.roomInfo.disbandTitle'), message: t('chats.roomInfo.disbandMessage') }, () => disbandGroup(roomId, {
     onSuccess: () => {
       emit('update:open', false);
       emit('room-removed');
     },
-  });
+  }));
 };
 
 watch(

@@ -4,7 +4,8 @@ import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
-import { confirmDialog } from '@/lib/confirm';
+import { usePagination } from '@/composables/Common/usePagination';
+import { confirmThen } from '@/lib/confirm';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -33,12 +34,11 @@ const canListCompanies = computed(() => showCompanyFilter.value && authStore.has
 const { data: companiesData } = useCompanyOptionsQuery(canListCompanies);
 const companyOptions = computed(() => companiesData.value?.data?.data ?? []);
 
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
-watch(debouncedSearch, () => { pageIndex.value = 1; });
+watch(debouncedSearch, resetPage);
 const companyId = ref<number | undefined>(undefined);
-const perPage = ref(10);
 
 const queryFilters = computed<BranchFilters>(() => {
   const f: BranchFilters = { page: pageIndex.value, per_page: perPage.value };
@@ -55,25 +55,19 @@ const hasActiveFilters = computed(() => search.value.trim() !== '' || companyId.
 const handleResetFilters = () => {
   search.value = '';
   companyId.value = undefined;
-  pageIndex.value = 1;
+  resetPage();
 };
 
 const handleCompanyChange = (value: unknown) => {
   companyId.value = value === 'all' ? undefined : Number(value);
-  pageIndex.value = 1;
+  resetPage();
 };
 
-const handlePerPageChange = (value: number) => {
-  perPage.value = value;
-  pageIndex.value = 1;
-};
-
-const handleDelete = async (branch: Branch) => {
-  const confirmed = await confirmDialog({
+const handleDelete = (branch: Branch) => {
+  confirmThen({
     title: t('companyOps.branches.index.deleteTitle'),
     message: t('companyOps.branches.index.deleteMessage', { name: branch.name })
-  });
-  if (confirmed) deleteBranch(branch.id);
+  }, () => deleteBranch(branch.id));
 };
 
 const mapsUrl = (branch: Branch) => `https://www.google.com/maps?q=${branch.latitude},${branch.longitude}`;
@@ -173,7 +167,7 @@ const columns = computed<ColumnDef<Branch>[]>(() => [
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="flex flex-col sm:flex-row gap-4">
-        <Input v-model="search" :placeholder="t('companyOps.branches.index.searchPlaceholder')" class="flex-1" @update:model-value="pageIndex = 1" />
+        <Input v-model="search" :placeholder="t('companyOps.branches.index.searchPlaceholder')" class="flex-1" @update:model-value="resetPage" />
 
         <div v-if="showCompanyFilter && companyOptions.length > 0" class="w-full sm:w-64">
           <Select :model-value="companyId ? String(companyId) : 'all'" @update:model-value="handleCompanyChange">
@@ -199,7 +193,7 @@ const columns = computed<ColumnDef<Branch>[]>(() => [
       :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="(val: number) => pageIndex = val"
+      @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
   </div>

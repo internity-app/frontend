@@ -4,7 +4,9 @@ import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
+import { formatClock } from '@/lib/date';
+import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -25,11 +27,10 @@ const canCreate = computed(() => authStore.hasPermission('school-work-schedules:
 const canUpdate = computed(() => authStore.hasPermission('school-work-schedules:update'));
 const canDelete = computed(() => authStore.hasPermission('school-work-schedules:delete'));
 
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
-watch(debouncedSearch, () => { pageIndex.value = 1; });
-const perPage = ref(10);
+watch(debouncedSearch, resetPage);
 
 const queryFilters = computed<SchoolWorkScheduleFilters>(() => {
   const f: SchoolWorkScheduleFilters = { page: pageIndex.value, per_page: perPage.value };
@@ -44,23 +45,15 @@ const hasActiveFilters = computed(() => search.value.trim() !== '');
 
 const handleResetFilters = () => {
   search.value = '';
-  pageIndex.value = 1;
+  resetPage();
 };
 
-const handlePerPageChange = (value: number) => {
-  perPage.value = value;
-  pageIndex.value = 1;
-};
-
-const handleDelete = async (schedule: SchoolWorkSchedule) => {
-  const confirmed = await confirmDialog({
+const handleDelete = (schedule: SchoolWorkSchedule) => {
+  confirmThen({
     title: t('schoolPlacement.workSchedules.index.deleteTitle'),
     message: t('schoolPlacement.workSchedules.index.deleteMessage', { name: schedule.name })
-  });
-  if (confirmed) deleteSchedule(schedule.id);
+  }, () => deleteSchedule(schedule.id));
 };
-
-const formatTime = (value: string | null | undefined) => (value ? value.slice(0, 5) : '-');
 
 const columns = computed<ColumnDef<SchoolWorkSchedule>[]>(() => [
   {
@@ -76,12 +69,12 @@ const columns = computed<ColumnDef<SchoolWorkSchedule>[]>(() => [
   {
     id: 'work_time',
     header: t('companyOps.workSchedules.columns.workHours'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, `${formatTime(row.original.work_start_time)} - ${formatTime(row.original.work_end_time)}`)
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, `${formatClock(row.original.work_start_time)} - ${formatClock(row.original.work_end_time)}`)
   },
   {
     id: 'late_after',
     header: t('companyOps.workSchedules.columns.lateAfter'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, formatTime(row.original.late_after))
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, formatClock(row.original.late_after))
   },
   {
     id: 'days',
@@ -132,7 +125,7 @@ const columns = computed<ColumnDef<SchoolWorkSchedule>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input v-model="search" :placeholder="t('companyOps.workSchedules.index.searchPlaceholder')" class="w-full" @update:model-value="pageIndex = 1" />
+      <Input v-model="search" :placeholder="t('companyOps.workSchedules.index.searchPlaceholder')" class="w-full" @update:model-value="resetPage" />
     </FilterContainer>
 
     <BaseTable
@@ -145,7 +138,7 @@ const columns = computed<ColumnDef<SchoolWorkSchedule>[]>(() => [
       :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="(val: number) => pageIndex = val"
+      @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
   </div>

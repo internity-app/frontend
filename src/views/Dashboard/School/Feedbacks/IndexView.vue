@@ -3,6 +3,7 @@ import { h, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
+import { usePagination } from '@/composables/Common/usePagination';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -11,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import { useFeedbacksQuery } from '@/hooks/School/Feedbacks/feedback.queries';
 import { useDeleteFeedbackMutation } from '@/hooks/School/Feedbacks/feedback.mutations';
 import { ClipboardList, Plus, Edit, Eye, Trash2, PenLine } from 'lucide-vue-next';
@@ -32,18 +33,16 @@ const authStore = useAuthStore();
 const canManage = computed(() => authStore.hasPermission('feedbacks:create'));
 const canRead = computed(() => authStore.hasPermission('feedbacks:read'));
 
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const filters = ref<FeedbackFilters>({
-  page: 1,
-  per_page: 10,
   search: '',
   target_role: undefined,
   is_active: undefined,
 });
 
 const queryFilters = computed(() => {
-  const f: FeedbackFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+  const f: FeedbackFilters = { page: pageIndex.value, per_page: perPage.value };
   if (filters.value.search) f.search = filters.value.search;
   if (filters.value.target_role) f.target_role = filters.value.target_role;
   if (filters.value.is_active !== undefined) f.is_active = filters.value.is_active;
@@ -62,32 +61,15 @@ const hasActiveFilters = computed(() => {
 });
 
 const handleResetFilters = () => {
-  filters.value = { page: 1, per_page: 10, search: '', target_role: undefined, is_active: undefined };
-  pageIndex.value = 1;
+  filters.value = { search: '', target_role: undefined, is_active: undefined };
+  resetPagination();
 };
 
-const resetPage = () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
-
-const handleDelete = async (feedback: Feedback) => {
-  const confirmed = await confirmDialog({
+const handleDelete = (feedback: Feedback) => {
+  confirmThen({
     title: t('schoolFeedback.feedbacks.index.deleteTitle'),
     message: t('schoolFeedback.feedbacks.index.deleteMessage', { title: feedback.title }),
-  });
-  if (confirmed) deleteFeedback(feedback.id);
+  }, () => deleteFeedback(feedback.id));
 };
 
 const columns = computed<ColumnDef<Feedback>[]>(() => [
@@ -95,7 +77,7 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolFeedback.common.number')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -226,7 +208,7 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="filters.per_page || 10"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

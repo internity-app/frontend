@@ -5,13 +5,15 @@ import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
+import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
+import { getScoreVariant } from '@/lib/score';
 import { useCompanyAssessmentsQuery, useCompanyAssessmentFilterOptionsQuery } from '@/hooks/Company/Assessments/assessment.queries';
 import { ClipboardCheck, Plus, Edit, Eye } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
@@ -23,11 +25,9 @@ const authStore = useAuthStore();
 
 const canRead = computed(() => authStore.hasPermission('industry-assessments:read'));
 const canCreate = computed(() => authStore.hasPermission('industry-assessments:create'));
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const filters = ref<CompanyAssessmentFilters>({
-  page: 1,
-  per_page: 10,
   search: '',
   internship_period_id: undefined
 });
@@ -36,7 +36,7 @@ const academicYearId = ref<number | undefined>(undefined);
 const debouncedSearch = useDebounce(computed(() => filters.value.search ?? ''), 400);
 
 const queryFilters = computed(() => {
-  const f: CompanyAssessmentFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+  const f: CompanyAssessmentFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filters.value.internship_period_id) f.internship_period_id = filters.value.internship_period_id;
   return f;
@@ -52,33 +52,9 @@ const hasActiveFilters = computed(() => {
 });
 
 const handleResetFilters = () => {
-  filters.value = { page: 1, per_page: 10, search: '', internship_period_id: undefined };
+  filters.value = { search: '', internship_period_id: undefined };
   academicYearId.value = undefined;
-  pageIndex.value = 1;
-};
-
-const resetPage = () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
-
-const getScoreVariant = (score: number | null): BadgeVariants['variant'] => {
-  if (score === null) return 'outline';
-  if (score >= 85) return 'success';
-  if (score >= 70) return 'teal';
-  if (score >= 55) return 'warning';
-  return 'destructive';
+  resetPagination();
 };
 
 const columns = computed<ColumnDef<CompanyAssessment>[]>(() => [
@@ -86,7 +62,7 @@ const columns = computed<ColumnDef<CompanyAssessment>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('companyAssessment.assessments.index.columns.number')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -186,7 +162,7 @@ const columns = computed<ColumnDef<CompanyAssessment>[]>(() => [
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="filters.per_page || 10"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

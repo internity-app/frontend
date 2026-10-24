@@ -13,7 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { useGradeRulesQuery } from '@/hooks/School/GradeRules/gradeRule.queries';
 import { useDeleteGradeRuleMutation } from '@/hooks/School/GradeRules/gradeRule.mutations';
 import { FileSignature, Plus, Edit, Trash2 } from 'lucide-vue-next';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { GradeRule } from '@/types/School/GradeRules/gradeRule';
 
@@ -47,14 +47,11 @@ const handleEdit = (id: number) => {
   router.push({ name: 'school.grade-rules.edit', params: { id } });
 };
 
-const handleDelete = async (id: number) => {
-  const confirmed = await confirmDialog({
+const handleDelete = (id: number) => {
+  confirmThen({
     title: t('schoolAcademic.gradeRules.index.confirmTitle'),
     message: t('schoolAcademic.gradeRules.index.confirmDelete')
-  });
-  if (confirmed) {
-    deleteGradeRule(id);
-  }
+  }, () => deleteGradeRule(id));
 };
 
 const columns = computed<ColumnDef<GradeRule>[]>(() => [

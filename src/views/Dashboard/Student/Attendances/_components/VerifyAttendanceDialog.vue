@@ -16,7 +16,7 @@ import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries
 import { useVerifyAttendanceMutation } from '@/hooks/Student/Attendances/attendance.mutations';
 import { CheckCheck, Loader2, TriangleAlert, X } from 'lucide-vue-next';
 import type { Attendance, AttendanceVerificationStatus } from '@/types/Student/Attendances/attendance';
-import { formatAttendanceDate } from './attendanceHelpers';
+import { formatDateWithWeekday } from '@/lib/date';
 
 const props = defineProps<{
   open: boolean;
@@ -100,7 +100,7 @@ const onSubmit = handleSubmit((formValues) => {
       <DialogHeader>
         <DialogTitle>{{ t('studentAttendance.attendances.verifyDialog.title') }}</DialogTitle>
         <DialogDescription>
-          {{ attendance?.internship_placement?.student?.full_name || t('studentAttendance.attendances.verifyDialog.studentFallback') }} &middot; {{ formatAttendanceDate(attendance?.attendance_date ?? attendance?.created_at) }}
+          {{ attendance?.internship_placement?.student?.full_name || t('studentAttendance.attendances.verifyDialog.studentFallback') }} &middot; {{ formatDateWithWeekday(attendance?.attendance_date ?? attendance?.created_at) }}
         </DialogDescription>
       </DialogHeader>
 

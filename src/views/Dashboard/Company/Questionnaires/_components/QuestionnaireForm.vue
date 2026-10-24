@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useForm, useFieldArray } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
+import { toStr } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -108,7 +109,7 @@ const { handleSubmit, setFieldValue, resetForm, values } = useForm({
   },
 });
 
-const { fields, push, remove } = useFieldArray<QuestionFormValue>('questions');
+const { fields, push, remove, update } = useFieldArray<QuestionFormValue>('questions');
 
 const toFormQuestions = (questionnaire: Questionnaire): QuestionFormValue[] =>
   (questionnaire.questions ?? []).map((q) => ({
@@ -168,15 +169,18 @@ const onSubmit = handleSubmit((formValues) => {
   emit('submit', payload);
 });
 
+const updateQuestion = (index: number, changes: Partial<QuestionFormValue>) => {
+  const current = fields.value[index]?.value;
+  if (current) update(index, { ...current, ...changes });
+};
+
 const handleTypeChange = (index: number, value: unknown) => {
-  setFieldValue(`questions[${index}].type` as never, String(value) as QuestionnaireQuestionType as never);
+  updateQuestion(index, { type: String(value) as QuestionnaireQuestionType });
 };
 
 const handleRequiredChange = (index: number, value: unknown) => {
-  setFieldValue(`questions[${index}].is_required` as never, (value === 'required') as never);
+  updateQuestion(index, { is_required: value === 'required' });
 };
-
-const toStr = (value: number | null | undefined) => (value ? String(value) : undefined);
 </script>
 
 <template>

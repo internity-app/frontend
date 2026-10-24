@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
+import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import CertificateCard from './_components/CertificateCard.vue';
@@ -13,9 +14,8 @@ const { t } = useI18n();
 const authStore = useAuthStore();
 const isGuardian = computed(() => authStore.hasRoleType('Guardian'));
 
-const PER_PAGE = 12;
-const page = ref(1);
-const filters = computed<StudentCertificateFilters>(() => ({ page: page.value, per_page: PER_PAGE }));
+const { pageIndex: page, perPage, handlePageChange } = usePagination(12);
+const filters = computed<StudentCertificateFilters>(() => ({ page: page.value, per_page: perPage.value }));
 
 const { data, isLoading, isFetching } = useStudentCertificatesQuery(filters);
 const certificates = computed(() => data.value?.data?.data ?? []);
@@ -53,11 +53,11 @@ const total = computed(() => data.value?.data?.meta?.total ?? 0);
       <div v-if="lastPage > 1" class="flex items-center justify-between gap-3 text-sm text-slate-600">
         <span>{{ t('studentServices.certificates.index.total', { count: total }) }}</span>
         <div class="flex items-center gap-2">
-          <Button variant="outline" size="icon" :title="t('studentServices.certificates.index.previousPage')" :disabled="page <= 1" @click="page -= 1">
+          <Button variant="outline" size="icon" :title="t('studentServices.certificates.index.previousPage')" :disabled="page <= 1" @click="handlePageChange(page - 1)">
             <ChevronLeft class="w-4 h-4" />
           </Button>
           <span>{{ t('ui.table.page', { page, count: lastPage }) }}</span>
-          <Button variant="outline" size="icon" :title="t('studentServices.certificates.index.nextPage')" :disabled="page >= lastPage" @click="page += 1">
+          <Button variant="outline" size="icon" :title="t('studentServices.certificates.index.nextPage')" :disabled="page >= lastPage" @click="handlePageChange(page + 1)">
             <ChevronRight class="w-4 h-4" />
           </Button>
         </div>

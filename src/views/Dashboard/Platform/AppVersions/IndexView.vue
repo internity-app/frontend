@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatDate } from '@/lib/date';
+import { usePagination } from '@/composables/Common/usePagination';
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -25,8 +26,7 @@ const authStore = useAuthStore();
 const canCreate = computed(() => authStore.hasPermission('app-versions:create'));
 const canUpdate = computed(() => authStore.hasPermission('app-versions:update'));
 
-const pageIndex = ref(1);
-const perPage = ref(10);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const platform = ref<AppVersionPlatform | undefined>(undefined);
 const status = ref<'all' | 'active' | 'inactive'>('all');
 const isCheckOpen = ref(false);
@@ -42,19 +42,12 @@ const { data, isLoading } = useAppVersionsQuery(queryFilters);
 
 const hasActiveFilters = computed(() => platform.value !== undefined || status.value !== 'all');
 
-watch([platform, status], () => {
-  pageIndex.value = 1;
-});
+watch([platform, status], resetPage);
 
 const handleResetFilters = () => {
   platform.value = undefined;
   status.value = 'all';
-  pageIndex.value = 1;
-};
-
-const handlePerPageChange = (value: number) => {
-  perPage.value = value;
-  pageIndex.value = 1;
+  resetPage();
 };
 
 const PLATFORM_BADGE: Record<AppVersionPlatform, { variant: BadgeVariants['variant']; icon: Component }> = {
@@ -156,7 +149,7 @@ const columns = computed<ColumnDef<AppVersion>[]>(() => [
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
         <Select
           :model-value="platform ?? 'all'"
-          @update:model-value="(v) => { platform = v === 'all' ? undefined : (String(v) as AppVersionPlatform); pageIndex = 1; }"
+          @update:model-value="(v) => { platform = v === 'all' ? undefined : (String(v) as AppVersionPlatform); resetPage(); }"
         >
           <SelectTrigger class="w-full"><SelectValue :placeholder="t('platform.appVersions.index.columns.platform')" /></SelectTrigger>
           <SelectContent>
@@ -167,7 +160,7 @@ const columns = computed<ColumnDef<AppVersion>[]>(() => [
 
         <Select
           :model-value="status"
-          @update:model-value="(v) => { status = String(v) as 'all' | 'active' | 'inactive'; pageIndex = 1; }"
+          @update:model-value="(v) => { status = String(v) as 'all' | 'active' | 'inactive'; resetPage(); }"
         >
           <SelectTrigger class="w-full"><SelectValue :placeholder="t('platform.appVersions.index.columns.status')" /></SelectTrigger>
           <SelectContent>
@@ -189,7 +182,7 @@ const columns = computed<ColumnDef<AppVersion>[]>(() => [
       :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="(val: number) => pageIndex = val"
+      @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
 

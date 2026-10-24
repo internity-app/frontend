@@ -2,8 +2,9 @@
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime } from '@/lib/date';
+import { APP_FEEDBACK_STATUS_VARIANTS } from '@/types/AppFeedbacks/appFeedback';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
-import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { useAppFeedbackDetailQuery } from '@/hooks/Platform/AppFeedbacks/appFeedback.queries';
@@ -26,16 +27,6 @@ const openScreenshot = () => {
 const translateOrRaw = (key: string, raw: string): string => (te(key) ? t(key) : raw);
 
 const getStatusLabel = (status: string): string => translateOrRaw(`feedback.status.${status}`, status);
-
-const getStatusVariant = (s: string): BadgeVariants['variant'] => {
-  switch (s) {
-    case 'pending': return 'warning';
-    case 'in_investigation': return 'teal';
-    case 'resolved': return 'success';
-    case 'rejected': return 'destructive';
-    default: return 'outline';
-  }
-};
 </script>
 
 <template>
@@ -55,7 +46,7 @@ const getStatusVariant = (s: string): BadgeVariants['variant'] => {
       <div class="bg-card border rounded-lg p-6 space-y-6">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-medium">{{ t('platform.appFeedbacks.detail.reportInfo') }}</h3>
-          <Badge :variant="getStatusVariant(feedbackData.data.status)">{{ getStatusLabel(feedbackData.data.status) }}</Badge>
+          <Badge :variant="APP_FEEDBACK_STATUS_VARIANTS[feedbackData.data.status] ?? 'outline'">{{ getStatusLabel(feedbackData.data.status) }}</Badge>
         </div>
         
         <div class="grid grid-cols-2 gap-4 text-sm">

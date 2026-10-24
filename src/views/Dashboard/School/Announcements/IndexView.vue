@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { formatDate } from '@/lib/date';
 import { useAuthStore } from '@/stores/auth';
+import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -29,8 +30,7 @@ const canCreate = computed(() => authStore.hasPermission('announcements:create')
 const canUpdate = computed(() => authStore.hasPermission('announcements:update'));
 const canDelete = computed(() => authStore.hasPermission('announcements:delete'));
 
-const currentPage = ref(1);
-const perPage = ref(10);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const filterType = ref<'all' | 'announcement' | 'vacancy'>('all');
 const filterStatus = ref<'all' | AnnouncementStatus>('all');
@@ -49,16 +49,14 @@ const STATUS_VARIANTS: Record<AnnouncementStatus, BadgeVariants['variant']> = {
 };
 
 const queryFilters = computed(() => {
-  const f: Record<string, string | number> = { page: currentPage.value, per_page: perPage.value };
+  const f: Record<string, string | number> = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filterType.value !== 'all') f.type = filterType.value;
   if (filterStatus.value !== 'all') f.status = filterStatus.value;
   return f;
 });
 
-watch([debouncedSearch, filterType, filterStatus], () => {
-  currentPage.value = 1;
-});
+watch([debouncedSearch, filterType, filterStatus], resetPage);
 
 const { data, isLoading } = useSchoolAnnouncementsQuery(queryFilters);
 const { mutate: deleteAnnouncement } = useDeleteAnnouncementMutation();
@@ -69,18 +67,11 @@ const handleResetFilters = () => {
   search.value = '';
   filterType.value = 'all';
   filterStatus.value = 'all';
-  currentPage.value = 1;
+  resetPage();
 };
 
-const handlePerPageChange = (value: number) => {
-  perPage.value = value;
-  currentPage.value = 1;
-};
-
-const handleDelete = async (id: number) => {
-  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('schoolFeedback.announcements.index.deleteMessage') })) {
-    deleteAnnouncement(id);
-  }
+const handleDelete = (id: number) => {
+  confirmThen({ title: t('ui.confirm.title'), message: t('schoolFeedback.announcements.index.deleteMessage') }, () => deleteAnnouncement(id));
 };
 
 const columns = computed<ColumnDef<SchoolAnnouncement>[]>(() => [
@@ -88,7 +79,7 @@ const columns = computed<ColumnDef<SchoolAnnouncement>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolFeedback.common.number')),
     cell: ({ row }) => {
-      const index = (currentPage.value - 1) * perPage.value + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -205,13 +196,13 @@ const columns = computed<ColumnDef<SchoolAnnouncement>[]>(() => [
       :columns="columns"
       :data="data?.data?.data || []"
       :is-loading="isLoading"
-      :page-index="currentPage"
+      :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
       :per-page="perPage"
-      :can-previous-page="currentPage > 1"
-      :can-next-page="currentPage < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="(val: number) => currentPage = val"
+      :can-previous-page="pageIndex > 1"
+      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+      @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
   </div>

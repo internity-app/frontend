@@ -4,7 +4,8 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { intlLocale } from '@/lib/locale';
 import { useAuthStore } from '@/stores/auth';
-import { confirmDialog } from '@/lib/confirm';
+import { usePagination } from '@/composables/Common/usePagination';
+import { confirmThen } from '@/lib/confirm';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -43,8 +44,7 @@ const canListCompanies = computed(() => showCompanyFilter.value && authStore.has
 const { data: companiesData } = useCompanyOptionsQuery(canListCompanies);
 const companyOptions = computed(() => companiesData.value?.data?.data ?? []);
 
-const pageIndex = ref(1);
-const perPage = ref(10);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const companyId = ref<number | undefined>(undefined);
 const branchId = ref<number | undefined>(undefined);
 const overrideType = ref<OverrideType | undefined>(undefined);
@@ -77,36 +77,30 @@ const handleResetFilters = () => {
   companyId.value = undefined;
   branchId.value = undefined;
   overrideType.value = undefined;
-  pageIndex.value = 1;
+  resetPage();
 };
 
 const handleCompanyChange = (value: unknown) => {
   companyId.value = value === 'all' ? undefined : Number(value);
   branchId.value = undefined;
-  pageIndex.value = 1;
+  resetPage();
 };
 
 const handleBranchChange = (value: unknown) => {
   branchId.value = value === 'all' ? undefined : Number(value);
-  pageIndex.value = 1;
+  resetPage();
 };
 
 const handleTypeChange = (value: unknown) => {
   overrideType.value = value === 'all' ? undefined : (String(value) as OverrideType);
-  pageIndex.value = 1;
+  resetPage();
 };
 
-const handlePerPageChange = (value: number) => {
-  perPage.value = value;
-  pageIndex.value = 1;
-};
-
-const handleDelete = async (item: CalendarOverride) => {
-  const confirmed = await confirmDialog({
+const handleDelete = (item: CalendarOverride) => {
+  confirmThen({
     title: t('companyOps.calendarOverrides.index.deleteTitle'),
     message: t('companyOps.calendarOverrides.index.deleteMessage', { branch: item.branch_name ?? '', range: formatRange(item) })
-  });
-  if (confirmed) deleteOverride(item.id);
+  }, () => deleteOverride(item.id));
 };
 
 const MS_PER_DAY = 86400000;
@@ -245,7 +239,7 @@ const columns = computed<ColumnDef<CalendarOverride>[]>(() => [
       :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="(val: number) => pageIndex = val"
+      @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
   </div>

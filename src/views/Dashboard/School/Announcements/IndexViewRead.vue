@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
+import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -11,8 +12,8 @@ import { useSchoolAnnouncementsQuery, useSchoolAnnouncementDetailQuery } from '@
 import { Megaphone, Calendar, User, Download, Loader2, ChevronLeft, ChevronRight, X } from 'lucide-vue-next';
 
 const { t } = useI18n();
-const pageIndex = ref(1);
-const filters = ref({ page: 1 });
+const { pageIndex, handlePageChange } = usePagination();
+const filters = computed(() => ({ page: pageIndex.value }));
 const { data, isLoading } = useSchoolAnnouncementsQuery(filters);
 
 const selectedAnnouncementId = ref<number | null>(null);
@@ -23,11 +24,6 @@ const { data: detailData, isLoading: isLoadingDetail } = useSchoolAnnouncementDe
 const openDetail = (id: number) => {
   selectedAnnouncementId.value = id;
   isDialogOpen.value = true;
-};
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
 };
 </script>
 

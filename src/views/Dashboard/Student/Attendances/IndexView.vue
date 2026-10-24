@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
+import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
@@ -20,8 +21,8 @@ import type { PreviewImage } from '@/types/Common/imagePreview';
 import { useAttendancesQuery, useAttendanceFilterOptionsQuery } from '@/hooks/Student/Attendances/attendance.queries';
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
 import ManualAttendanceDialog from './_components/ManualAttendanceDialog.vue';
-import { canHandlePlacementType } from '@/lib/placementAccess';
-import { LOCATION_BADGE, formatAttendanceDate, formatAttendanceTime } from './_components/attendanceHelpers';
+import { formatDateWithWeekday, formatTime } from '@/lib/date';
+import { LOCATION_BADGE } from './_components/attendanceHelpers';
 import { CalendarCheck, Camera, CircleAlert, CircleCheck, Eye, Plus, CheckCircle, TriangleAlert } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import {
@@ -42,10 +43,8 @@ const authStore = useAuthStore();
 const isStudent = computed(() => authStore.hasRoleType('Student'));
 const canCheckIn = computed(() => isStudent.value && authStore.hasPermission('attendances:create'));
 const canValidate = computed(() => authStore.hasPermission('validate-attendances:approve'));
-const placementActor = computed(() => ({ isCompanyUser: authStore.isCompanyUser, isSuperAdmin: authStore.isSuperAdmin }));
 
-const pageIndex = ref(1);
-const perPage = ref(10);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
 const academicYearId = ref<number | undefined>(undefined);
@@ -89,10 +88,6 @@ const hasActiveFilters = computed(() =>
   endDate.value !== ''
 );
 
-const resetPage = () => {
-  pageIndex.value = 1;
-};
-
 watch(debouncedSearch, resetPage);
 
 const handleResetFilters = () => {
@@ -102,12 +97,7 @@ const handleResetFilters = () => {
   placementId.value = undefined;
   startDate.value = '';
   endDate.value = '';
-  pageIndex.value = 1;
-};
-
-const handlePerPageChange = (value: number) => {
-  perPage.value = value;
-  pageIndex.value = 1;
+  resetPage();
 };
 
 const showVerifyDialog = ref(false);
@@ -162,7 +152,7 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
     id: 'date',
     header: t('studentAttendance.attendances.index.columns.dateLocation'),
     cell: ({ row }) => h('div', { class: 'flex flex-col gap-1' }, [
-      h('span', { class: 'text-sm font-semibold text-navy-internity whitespace-nowrap' }, formatAttendanceDate(row.original.attendance_date ?? row.original.created_at)),
+      h('span', { class: 'text-sm font-semibold text-navy-internity whitespace-nowrap' }, formatDateWithWeekday(row.original.attendance_date ?? row.original.created_at)),
       h('div', { class: 'flex flex-wrap items-center gap-1.5' }, [
         row.original.attendance_location && LOCATION_BADGE[row.original.attendance_location]
           ? h(Badge, { variant: LOCATION_BADGE[row.original.attendance_location].variant, class: 'gap-1.5 px-2.5 py-1' }, () => [
@@ -184,7 +174,7 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
     header: t('studentAttendance.attendances.index.columns.checkIn'),
     cell: ({ row }) => h('div', { class: 'flex items-center gap-2' }, [
       photoThumb(row.original, 'in'),
-      h('span', { class: 'font-mono text-sm font-bold text-teal-internity' }, formatAttendanceTime(row.original.check_in_at)),
+      h('span', { class: 'font-mono text-sm font-bold text-teal-internity' }, formatTime(row.original.check_in_at) || '-'),
     ]),
   },
   {
@@ -192,7 +182,7 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
     header: t('studentAttendance.attendances.index.columns.checkOut'),
     cell: ({ row }) => h('div', { class: 'flex items-center gap-2' }, [
       photoThumb(row.original, 'out'),
-      h('span', { class: 'font-mono text-sm font-bold text-amber-600' }, row.original.check_out_at ? formatAttendanceTime(row.original.check_out_at) : t('studentAttendance.attendances.index.notYet')),
+      h('span', { class: 'font-mono text-sm font-bold text-amber-600' }, row.original.check_out_at ? formatTime(row.original.check_out_at) : t('studentAttendance.attendances.index.notYet')),
     ]),
   },
   {
@@ -223,7 +213,7 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       h(Button, { variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.viewDetail'), onClick: () => openDetail(row.original) },
         () => h(Eye, { class: 'w-4 h-4' })),
-      canValidate.value && canHandlePlacementType(row.original.internship_placement?.placement_type, placementActor.value) && row.original.verification_status !== 'Approved' && h(Button, {
+      canValidate.value && row.original.verification_status !== 'Approved' && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.validate'), onClick: () => openVerify(row.original)
       }, () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
     ]),
@@ -293,7 +283,7 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
       :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="(val: number) => pageIndex = val"
+      @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
 

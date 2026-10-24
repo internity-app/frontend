@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import { h, ref, computed, toRef, watch, watchEffect } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
+import { usePagination } from '@/composables/Common/usePagination';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -28,28 +29,24 @@ import type { AcademicYear, CreateAcademicYearPayload } from '@/types/School/Aca
 
 const { t } = useI18n();
 const authStore = useAuthStore();
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange } = usePagination();
 
 const canCreate = computed(() => authStore.hasPermission('academic-years:create'));
 const canUpdate = computed(() => authStore.hasPermission('academic-years:update'));
 const canDelete = computed(() => authStore.hasPermission('academic-years:delete'));
-const filters = ref<Record<string, string | number>>({ page: 1, search: '' });
-const PER_PAGE = 10;
+const filters = ref<Record<string, string | number>>({ search: '' });
 const debouncedSearch = useDebounce(toRef(() => String(filters.value.search ?? '')), 400);
-watch(debouncedSearch, () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-});
+watch(debouncedSearch, resetPage);
 const queryFilters = computed(() => {
-  const f: Record<string, string | number> = { page: filters.value.page, per_page: PER_PAGE };
+  const f: Record<string, string | number> = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   return f;
 });
 
 const hasActiveFilters = computed(() => !!filters.value.search);
 const handleResetFilters = () => {
-  filters.value = { page: 1, search: '' };
-  pageIndex.value = 1;
+  filters.value = { search: '' };
+  resetPage();
 };
 
 const { data, isLoading } = useAcademicYearsQuery(queryFilters);
@@ -110,10 +107,8 @@ const handleSubmit = submitForm((formValues) => {
   }
 });
 
-const handleDelete = async (id: number) => {
-  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('schoolAcademic.academic.years.confirmDelete') })) {
-    deleteYear(id);
-  }
+const handleDelete = (id: number) => {
+  confirmThen({ title: t('ui.confirm.title'), message: t('schoolAcademic.academic.years.confirmDelete') }, () => deleteYear(id));
 };
 
 const columns = computed<ColumnDef<AcademicYear>[]>(() => [
@@ -121,7 +116,7 @@ const columns = computed<ColumnDef<AcademicYear>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolAcademic.academic.years.columns.no')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * 10 + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -158,11 +153,6 @@ const columns = computed<ColumnDef<AcademicYear>[]>(() => [
     }
   }
 ]);
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
 </script>
 
 <template>
@@ -188,7 +178,7 @@ const handlePageChange = (newPage: number) => {
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="10"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

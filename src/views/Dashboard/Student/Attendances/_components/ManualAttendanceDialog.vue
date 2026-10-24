@@ -14,7 +14,6 @@ import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessa
 import { useAllocationsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useManualAttendanceMutation } from '@/hooks/Student/Attendances/attendance.mutations';
-import { canHandlePlacementType } from '@/lib/placementAccess';
 import { Loader2, Save, X } from 'lucide-vue-next';
 import type { AllocationFilters } from '@/types/Company/Allocations/allocation';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
@@ -39,9 +38,8 @@ const { data: placementsData, isLoading: isLoadingPlacements } = usePlacementsQu
 
 const studentChoices = computed(() => {
   const source = authStore.isCompanyUser ? allocationsData.value?.data?.data : placementsData.value?.data?.data;
-  const actor = { isCompanyUser: authStore.isCompanyUser, isSuperAdmin: authStore.isSuperAdmin };
   return (source ?? []).flatMap((pl) =>
-    pl.student && canHandlePlacementType(pl.placement_type, actor) ? [{ id: pl.student.id, label: `${pl.student.full_name || '-'} (${pl.student.student_number || '-'}) - ${pl.company?.name || t('studentAttendance.attendances.manualDialog.noCompany')}` }] : []
+    pl.student ? [{ id: pl.student.id, label: `${pl.student.full_name || '-'} (${pl.student.student_number || '-'}) - ${pl.company?.name || t('studentAttendance.attendances.manualDialog.noCompany')}` }] : []
   );
 });
 const isLoadingChoices = computed(() => isLoadingAllocations.value || isLoadingPlacements.value);

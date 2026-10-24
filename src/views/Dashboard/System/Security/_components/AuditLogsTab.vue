@@ -2,6 +2,7 @@
 import { h, ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime } from '@/lib/date';
+import { usePagination } from '@/composables/Common/usePagination';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
@@ -16,13 +17,13 @@ import type { ColumnDef } from '@tanstack/vue-table';
 import type { AuditLog, AuditLogFilters } from '@/types/System/AuditLogs/auditLog';
 
 const { t } = useI18n();
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 const filters = ref<AuditLogFilters>({
-  page: 1, per_page: 10, search: ''
+  search: ''
 });
 
 const queryFilters = computed<AuditLogFilters>(() => {
-  const f: AuditLogFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+  const f: AuditLogFilters = { page: pageIndex.value, per_page: perPage.value };
   if (filters.value.search) f.search = filters.value.search;
   return f;
 });
@@ -33,14 +34,11 @@ const hasActiveFilters = computed(() => {
   return (filters.value.search !== undefined && filters.value.search.trim() !== '');
 });
 
-watch(() => filters.value.search, () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-});
+watch(() => filters.value.search, resetPage);
 
 const handleResetFilters = () => {
-  filters.value = { page: 1, per_page: 10, search: '' };
-  pageIndex.value = 1;
+  filters.value = { search: '' };
+  resetPagination();
 };
 
 const isModalOpen = ref(false);
@@ -58,7 +56,7 @@ const columns = computed<ColumnDef<AuditLog>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('system.common.no')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -113,17 +111,6 @@ const columns = computed<ColumnDef<AuditLog>[]>(() => [
     }
   }
 ]);
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
 </script>
 
 <template>
@@ -151,7 +138,7 @@ const handlePerPageChange = (newPerPage: number) => {
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="filters.per_page || 10"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

@@ -17,7 +17,7 @@ import {
   ATTENDANCE_STATUS_VARIANTS,
 } from '@/types/Student/Attendances/attendance';
 import type { AttendanceLocation } from '@/types/Student/Attendances/attendance';
-import { intlLocale } from '@/lib/locale';
+import { formatClock, formatDateWithWeekday, formatTime } from '@/lib/date';
 
 const { t, te } = useI18n();
 const route = useRoute();
@@ -49,12 +49,6 @@ const currentLocation = computed<AttendanceLocation>(() => attendance.value?.att
 
 const motionError = ref('');
 const isPreparing = ref(false);
-
-const formatTime = (value: string | null | undefined) => (value ? value.slice(0, 5) : '-');
-const formatDateTime = (value: string | null | undefined) =>
-  value ? new Date(value).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' }) : '-';
-const formatDate = (value: string | null | undefined) =>
-  value ? new Date(value).toLocaleDateString(intlLocale(), { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }) : '-';
 
 /**
  * Izin sensor gerak iOS harus diminta dari klik pengguna, jadi dilakukan sebelum membuka kamera.
@@ -113,7 +107,7 @@ const startAttendance = async () => {
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <CalendarClock class="w-5 h-5 text-teal-internity" />
-            <h2 class="text-lg font-bold text-navy-internity">{{ formatDate(today.schedule_date) }}</h2>
+            <h2 class="text-lg font-bold text-navy-internity">{{ formatDateWithWeekday(today.schedule_date, 'long') }}</h2>
           </div>
           <Badge v-if="isCheckedOut" variant="success">{{ t('studentAttendance.attendances.today.done') }}</Badge>
           <Badge v-else-if="isCheckedIn" variant="warning">{{ t('studentAttendance.attendances.today.working') }}</Badge>
@@ -123,15 +117,15 @@ const startAttendance = async () => {
         <div class="grid grid-cols-3 gap-3 text-center">
           <div class="rounded-xl bg-slate-50 p-3">
             <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.today.workStart') }}</p>
-            <p class="font-mono text-lg font-bold text-navy-internity">{{ formatTime(today.work_schedule?.work_start_time) }}</p>
+            <p class="font-mono text-lg font-bold text-navy-internity">{{ formatClock(today.work_schedule?.work_start_time) }}</p>
           </div>
           <div class="rounded-xl bg-slate-50 p-3">
             <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.today.lateAfter') }}</p>
-            <p class="font-mono text-lg font-bold text-amber-600">{{ formatTime(today.work_schedule?.late_after) }}</p>
+            <p class="font-mono text-lg font-bold text-amber-600">{{ formatClock(today.work_schedule?.late_after) }}</p>
           </div>
           <div class="rounded-xl bg-slate-50 p-3">
             <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.today.workEnd') }}</p>
-            <p class="font-mono text-lg font-bold text-navy-internity">{{ formatTime(today.work_schedule?.work_end_time) }}</p>
+            <p class="font-mono text-lg font-bold text-navy-internity">{{ formatClock(today.work_schedule?.work_end_time) }}</p>
           </div>
         </div>
 
@@ -140,7 +134,7 @@ const startAttendance = async () => {
             <LogIn class="w-5 h-5 text-teal-internity" />
             <div>
               <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.today.checkIn') }}</p>
-              <p class="font-mono font-bold text-navy-internity">{{ formatDateTime(attendance.check_in_at) }}</p>
+              <p class="font-mono font-bold text-navy-internity">{{ formatTime(attendance.check_in_at) || '-' }}</p>
             </div>
             <Badge :variant="ATTENDANCE_STATUS_VARIANTS[attendance.attendance_status]" class="ml-auto">
               {{ labelOf('status', attendance.attendance_status) }}
@@ -150,7 +144,7 @@ const startAttendance = async () => {
             <LogOut class="w-5 h-5 text-amber-600" />
             <div>
               <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.today.checkOut') }}</p>
-              <p class="font-mono font-bold text-navy-internity">{{ isCheckedOut ? formatDateTime(attendance.check_out_at) : t('studentAttendance.attendances.today.notYet') }}</p>
+              <p class="font-mono font-bold text-navy-internity">{{ isCheckedOut ? (formatTime(attendance.check_out_at) || '-') : t('studentAttendance.attendances.today.notYet') }}</p>
             </div>
             <span class="ml-auto flex items-center gap-1 text-xs text-slate-500">
               <MapPin class="w-3.5 h-3.5" /> {{ labelOf('location', attendance.attendance_location) }}

@@ -3,7 +3,8 @@ import { useI18n } from 'vue-i18n';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import type { DailyReport, DailyReportStatus } from '@/types/School/Reports/DailyReports/dailyReport';
-import { getDailyReportStatusVariant, getDailyReportPlacementLabel, formatReportDate, formatReportDateTime, formatReportTime } from './dailyReportHelpers';
+import { formatClock, formatDateLong, formatDateTimeShort } from '@/lib/date';
+import { getDailyReportStatusVariant, getDailyReportPlacementLabel } from './dailyReportHelpers';
 import { BookOpen } from 'lucide-vue-next';
 
 defineProps<{
@@ -33,7 +34,7 @@ const statusLabel = (status: DailyReportStatus | null): string => {
           {{ t('schoolReports.dailyReports.detail.title') }}
         </DialogTitle>
         <DialogDescription>
-          {{ report ? formatReportDate(report.report_date) : '-' }}
+          {{ report ? formatDateLong(report.report_date) : '-' }}
         </DialogDescription>
       </DialogHeader>
 
@@ -59,7 +60,7 @@ const statusLabel = (status: DailyReportStatus | null): string => {
           </div>
           <div>
             <p class="text-xs text-slate-500">{{ t('schoolReports.dailyReports.detail.workHours') }}</p>
-            <p class="font-semibold text-slate-700">{{ formatReportTime(report.start_time) }} - {{ formatReportTime(report.end_time) }}</p>
+            <p class="font-semibold text-slate-700">{{ formatClock(report.start_time) }} - {{ formatClock(report.end_time) }}</p>
           </div>
           <div>
             <p class="text-xs text-slate-500">{{ t('schoolReports.shared.status') }}</p>
@@ -99,7 +100,7 @@ const statusLabel = (status: DailyReportStatus | null): string => {
           </div>
           <template v-if="report.verified_by">
             <p class="text-slate-700">{{ t('schoolReports.dailyReports.detail.verifiedBy') }} <span class="font-semibold">{{ report.verifier?.full_name || '-' }}</span></p>
-            <p class="text-slate-700">{{ t('schoolReports.dailyReports.detail.time', { time: formatReportDateTime(report.verified_at) }) }}</p>
+            <p class="text-slate-700">{{ t('schoolReports.dailyReports.detail.time', { time: formatDateTimeShort(report.verified_at) }) }}</p>
           </template>
           <div v-if="report.feedback">
             <p class="text-xs text-slate-500">{{ t('schoolReports.dailyReports.detail.supervisorNote') }}</p>

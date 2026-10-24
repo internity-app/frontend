@@ -4,7 +4,9 @@ import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
-import { confirmDialog } from '@/lib/confirm';
+import { usePagination } from '@/composables/Common/usePagination';
+import { confirmThen } from '@/lib/confirm';
+import { formatClock } from '@/lib/date';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -34,13 +36,12 @@ const canListCompanies = computed(() => showCompanyFilter.value && authStore.has
 const { data: companiesData } = useCompanyOptionsQuery(canListCompanies);
 const companyOptions = computed(() => companiesData.value?.data?.data ?? []);
 
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
-watch(debouncedSearch, () => { pageIndex.value = 1; });
+watch(debouncedSearch, resetPage);
 const companyId = ref<number | undefined>(undefined);
 const branchId = ref<number | undefined>(undefined);
-const perPage = ref(10);
 
 const canListBranches = computed(() => authStore.hasPermission('company-branches:read'));
 const branchFilters = computed<BranchFilters>(() => {
@@ -70,34 +71,27 @@ const handleResetFilters = () => {
   search.value = '';
   companyId.value = undefined;
   branchId.value = undefined;
-  pageIndex.value = 1;
+  resetPage();
 };
 
 const handleCompanyChange = (value: unknown) => {
   companyId.value = value === 'all' ? undefined : Number(value);
   branchId.value = undefined;
-  pageIndex.value = 1;
+  resetPage();
 };
 
 const handleBranchChange = (value: unknown) => {
   branchId.value = value === 'all' ? undefined : Number(value);
-  pageIndex.value = 1;
+  resetPage();
 };
 
-const handlePerPageChange = (value: number) => {
-  perPage.value = value;
-  pageIndex.value = 1;
-};
-
-const handleDelete = async (schedule: WorkSchedule) => {
-  const confirmed = await confirmDialog({
+const handleDelete = (schedule: WorkSchedule) => {
+  confirmThen({
     title: t('companyOps.workSchedules.index.deleteTitle'),
     message: t('companyOps.workSchedules.index.deleteMessage', { name: schedule.name })
-  });
-  if (confirmed) deleteSchedule(schedule.id);
+  }, () => deleteSchedule(schedule.id));
 };
 
-const formatTime = (value: string | null | undefined) => (value ? value.slice(0, 5) : '-');
 
 const columns = computed<ColumnDef<WorkSchedule>[]>(() => [
   {
@@ -118,12 +112,12 @@ const columns = computed<ColumnDef<WorkSchedule>[]>(() => [
   {
     id: 'work_time',
     header: t('companyOps.workSchedules.columns.workHours'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, `${formatTime(row.original.work_start_time)} - ${formatTime(row.original.work_end_time)}`)
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, `${formatClock(row.original.work_start_time)} - ${formatClock(row.original.work_end_time)}`)
   },
   {
     id: 'late_after',
     header: t('companyOps.workSchedules.columns.lateAfter'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, formatTime(row.original.late_after))
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, formatClock(row.original.late_after))
   },
   {
     id: 'days',
@@ -175,7 +169,7 @@ const columns = computed<ColumnDef<WorkSchedule>[]>(() => [
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="flex flex-col sm:flex-row gap-4">
-        <Input v-model="search" :placeholder="t('companyOps.workSchedules.index.searchPlaceholder')" class="flex-1" @update:model-value="pageIndex = 1" />
+        <Input v-model="search" :placeholder="t('companyOps.workSchedules.index.searchPlaceholder')" class="flex-1" @update:model-value="resetPage" />
 
         <div v-if="showCompanyFilter && companyOptions.length > 0" class="w-full sm:w-64">
           <Select :model-value="companyId ? String(companyId) : 'all'" @update:model-value="handleCompanyChange">
@@ -213,7 +207,7 @@ const columns = computed<ColumnDef<WorkSchedule>[]>(() => [
       :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="(val: number) => pageIndex = val"
+      @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
   </div>

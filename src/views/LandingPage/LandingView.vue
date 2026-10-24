@@ -6,6 +6,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowRight, ArrowUpRight, Book, Building2, Check, GraduationCap, MapPin, Users } from 'lucide-vue-next'
 import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue'
+import { intlLocale } from '@/lib/locale'
 
 gsap.registerPlugin(ScrollTrigger)
 // Animasi mengikuti waktu nyata sehingga tetap tuntas di perangkat dengan frame rate rendah
@@ -23,7 +24,7 @@ const FACTS = [
   { key: 'schools', value: 40, suffix: '+' },
 ] as const
 
-const formatCount = (value: number, suffix: string) => `${Math.round(value).toLocaleString('en-US')}${suffix}`
+const formatCount = (value: number, suffix: string) => `${Math.round(value).toLocaleString(intlLocale())}${suffix}`
 
 const handleScroll = () => {
   isScrolled.value = window.scrollY > 24

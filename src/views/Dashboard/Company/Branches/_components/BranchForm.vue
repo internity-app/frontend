@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
+import { toStr } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -110,8 +111,6 @@ const onSubmit = handleSubmit((formValues) => {
 
   emit('submit', payload);
 });
-
-const toStr = (value: number | null | undefined) => (value ? String(value) : undefined);
 </script>
 
 <template>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { formatDate } from '@/lib/date';
 import { h, ref, computed } from 'vue';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
+import { usePagination } from '@/composables/Common/usePagination';
 
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -35,15 +36,14 @@ const canDelete = computed(() => authStore.hasPermission('companies:delete'));
 const canConnect = computed(() => canCreate.value || canUpdate.value);
 const isImportModalOpen = ref(false);
 
-const currentPage = ref(1);
-const perPage = ref(10);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const filterStatus = ref<PartnershipStatus | 'all'>('all');
 
 const debouncedSearch = useDebounce(search, 400);
 
 const queryFilters = computed(() => {
-  const f: Record<string, string | number> = { page: currentPage.value, per_page: perPage.value };
+  const f: Record<string, string | number> = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filterStatus.value !== 'all') f.partnership_status = filterStatus.value;
   return f;
@@ -54,17 +54,12 @@ const hasActiveFilters = computed(() => search.value.trim() !== '' || filterStat
 const handleResetFilters = () => {
   search.value = '';
   filterStatus.value = 'all';
-  currentPage.value = 1;
+  resetPage();
 };
 
 const handleStatusChange = (value: unknown) => {
   filterStatus.value = value as PartnershipStatus | 'all';
-  currentPage.value = 1;
-};
-
-const handlePerPageChange = (value: number) => {
-  perPage.value = value;
-  currentPage.value = 1;
+  resetPage();
 };
 
 const { data, isLoading } = useSchoolCompaniesQuery(queryFilters);
@@ -78,13 +73,11 @@ const openEdit = (item: Company) => {
   router.push({ name: 'school.companies.edit', params: { id: item.id } });
 };
 
-const handleDelete = async (item: Company) => {
-  if (await confirmDialog({
+const handleDelete = (item: Company) => {
+  confirmThen({
     title: t('schoolPlacement.companies.index.deleteConfirm.title'),
     message: t('schoolPlacement.companies.index.deleteConfirm.message', { name: item.name })
-  })) {
-    deleteMutation.mutate(item.id);
-  }
+  }, () => deleteMutation.mutate(item.id));
 };
 
 const daysUntil = (value: string | null) => {
@@ -104,7 +97,7 @@ const columns = computed<ColumnDef<Company>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolPlacement.companies.index.columns.no')),
     cell: ({ row }) => {
-      const index = (currentPage.value - 1) * perPage.value + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -244,7 +237,7 @@ const columns = computed<ColumnDef<Company>[]>(() => [
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="flex flex-col sm:flex-row gap-4">
-        <Input v-model="search" :placeholder="t('schoolPlacement.companies.index.searchPlaceholder')" class="flex-1" @update:model-value="currentPage = 1" />
+        <Input v-model="search" :placeholder="t('schoolPlacement.companies.index.searchPlaceholder')" class="flex-1" @update:model-value="resetPage" />
         <div class="w-full sm:w-56">
           <Select :model-value="filterStatus" @update:model-value="handleStatusChange">
             <SelectTrigger class="w-full">
@@ -265,13 +258,13 @@ const columns = computed<ColumnDef<Company>[]>(() => [
       :columns="columns"
       :data="data?.data?.data || []"
       :is-loading="isLoading"
-      :page-index="currentPage"
+      :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
       :per-page="perPage"
-      :can-previous-page="currentPage > 1"
-      :can-next-page="currentPage < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="(val: number) => currentPage = val"
+      :can-previous-page="pageIndex > 1"
+      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+      @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
 

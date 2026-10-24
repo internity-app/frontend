@@ -1,4 +1,13 @@
+import type { BadgeVariants } from '@/components/ui/badge';
+
 export type ImportBatchStatus = 'pending' | 'processing' | 'completed' | 'failed';
+
+export const IMPORT_BATCH_STATUS_VARIANTS: Record<ImportBatchStatus, BadgeVariants['variant']> = {
+  pending: 'warning',
+  processing: 'teal',
+  completed: 'success',
+  failed: 'destructive',
+};
 
 export interface ImportBatchError {
   row: number;

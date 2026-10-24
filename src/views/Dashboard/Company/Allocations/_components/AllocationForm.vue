@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
+import { toStr } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -69,8 +70,6 @@ const supervisors = computed(() => optionsData.value?.data?.supervisors ?? []);
 const schedules = computed(() => optionsData.value?.data?.work_schedules ?? []);
 
 const statusChanged = computed(() => values.status !== a.status);
-
-const toStr = (value: number | null | undefined) => (value ? String(value) : undefined);
 
 const handleBranchChange = (val: unknown) => {
   setFieldValue('company_branch_id', Number(val));

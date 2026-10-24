@@ -3,13 +3,14 @@ import { h, ref, computed } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { intlLocale } from '@/lib/locale';
+import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
@@ -27,6 +28,7 @@ import type { ColumnDef } from '@tanstack/vue-table';
 import { PLACEMENT_STATUS_OPTIONS } from '@/types/School/Placements/placement';
 import type { PlacementStatus } from '@/types/School/Placements/placement';
 import {
+  ASSESSMENT_EVALUATION_VARIANTS,
   EVALUATION_STATUS_OPTIONS,
   ASSESSMENT_SORT_OPTIONS,
 } from '@/types/School/Reports/Assessments/assessmentReport';
@@ -46,14 +48,12 @@ const canExport = computed(() => authStore.hasPermission('sidang-assessments:exp
 const canReadGradeRules = computed(() => authStore.hasPermission('grade-rules:read'));
 const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
 
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const showExportDialog = ref(false);
 const detailRow = ref<AssessmentReportItem | null>(null);
 const showDetailDialog = ref(false);
 
 const filters = ref<AssessmentReportFilters>({
-  page: 1,
-  per_page: 10,
   search: '',
   class_id: undefined,
   major_id: undefined,
@@ -117,8 +117,8 @@ const queryFilters = computed<AssessmentReportFilters>(() => {
   return {
     ...rest,
     ...(debouncedSearch.value.trim() ? { search: debouncedSearch.value.trim() } : {}),
-    page: filters.value.page || 1,
-    per_page: filters.value.per_page || 10,
+    page: pageIndex.value,
+    per_page: perPage.value,
   };
 });
 
@@ -149,15 +149,8 @@ const hasActiveFilters = computed(
     filters.value.sort_by !== 'latest',
 );
 
-const resetPage = () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
-
 const handleResetFilters = () => {
   filters.value = {
-    page: 1,
-    per_page: filters.value.per_page || 10,
     search: '',
     class_id: undefined,
     major_id: undefined,
@@ -172,18 +165,7 @@ const handleResetFilters = () => {
   academicYearId.value = undefined;
   minScoreInput.value = '';
   maxScoreInput.value = '';
-  pageIndex.value = 1;
-};
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
+  resetPage();
 };
 
 const openDetail = (row: AssessmentReportItem) => {
@@ -205,22 +187,13 @@ const evaluationStatusLabel = (status: AssessmentEvaluationStatus): string =>
 const sortLabel = (sort: AssessmentReportSortBy): string =>
   labelOrRaw(`schoolReports.reports.assessments.sortLabels.${sort}`, sort);
 
-const getEvaluationVariant = (status: AssessmentEvaluationStatus | null): BadgeVariants['variant'] => {
-  switch (status) {
-    case 'completed': return 'success';
-    case 'pending_school': return 'warning';
-    case 'pending_company': return 'navyOutline';
-    case 'ungraded':
-    default: return 'secondary';
-  }
-};
 
 const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
   {
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolReports.shared.no')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -285,7 +258,7 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
     id: 'evaluation_status',
     header: t('schoolReports.reports.assessments.evaluationStatus'),
     cell: ({ row }) => row.original.evaluation_status
-      ? h(Badge, { variant: getEvaluationVariant(row.original.evaluation_status) }, () =>
+      ? h(Badge, { variant: ASSESSMENT_EVALUATION_VARIANTS[row.original.evaluation_status ?? 'ungraded'] ?? 'secondary' }, () =>
           evaluationStatusLabel(row.original.evaluation_status as AssessmentEvaluationStatus))
       : h('span', { class: 'text-slate-400' }, '-'),
   },
@@ -502,7 +475,7 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="filters.per_page || 10"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

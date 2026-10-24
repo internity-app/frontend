@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
+import { formatClock } from '@/lib/date';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
@@ -90,14 +91,13 @@ interface DailyReportFormValues {
 }
 
 const r = props.report;
-const toHourMinute = (value: string | null | undefined) => (value ? value.slice(0, 5) : '');
 
 const { handleSubmit, setFieldValue, values } = useForm<DailyReportFormValues>({
   validationSchema: schema,
   initialValues: {
     report_date: r?.report_date ?? todayString,
-    start_time: toHourMinute(r?.start_time),
-    end_time: toHourMinute(r?.end_time),
+    start_time: formatClock(r?.start_time, ''),
+    end_time: formatClock(r?.end_time, ''),
     work_description: r?.work_description ?? '',
     tools: r?.tools ?? '',
     skills: r?.skills ?? '',

@@ -6,7 +6,7 @@ import { useI18n } from 'vue-i18n';
 import { ArrowLeft, CheckSquare, Info, Loader2, MessageSquareDashed, Search, Trash2, X } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/auth';
 import { useChatStore } from '@/stores/chat';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import { flattenChatMessages, resetChatRoomUnread } from '@/lib/chatCache';
 import { formatChatDayLabel, formatChatLastSeen, getMessagePreview } from '@/lib/chat';
 import { Button } from '@/components/ui/button';
@@ -88,13 +88,12 @@ const toggleSelect = (message: ChatMessage) => {
   }
 };
 
-const handleDeleteSelected = async () => {
+const handleDeleteSelected = () => {
   if (selectedIds.value.length === 0) return;
-  const confirmed = await confirmDialog({
+  confirmThen({
     title: t('chats.window.deleteTitle'),
     message: t('chats.window.deleteMany', { count: selectedIds.value.length }),
-  });
-  if (confirmed) deleteMessages({ roomId: props.roomId, messageIds: selectedIds.value }, { onSuccess: exitSelection });
+  }, () => deleteMessages({ roomId: props.roomId, messageIds: selectedIds.value }, { onSuccess: exitSelection }));
 };
 
 const scroller = ref<HTMLDivElement | null>(null);
@@ -203,9 +202,8 @@ const handleSaveEdit = (messageId: number, message: string) => {
   updateMessage({ messageId, message }, { onSuccess: () => (editingMessage.value = null) });
 };
 
-const handleDelete = async (message: ChatMessage) => {
-  const confirmed = await confirmDialog({ title: t('chats.window.deleteTitle'), message: t('chats.window.deleteOne') });
-  if (confirmed) deleteMessages({ roomId: props.roomId, messageIds: [message.id] });
+const handleDelete = (message: ChatMessage) => {
+  confirmThen({ title: t('chats.window.deleteTitle'), message: t('chats.window.deleteOne') }, () => deleteMessages({ roomId: props.roomId, messageIds: [message.id] }));
 };
 
 const handleRetry = (message: ChatMessage) => {

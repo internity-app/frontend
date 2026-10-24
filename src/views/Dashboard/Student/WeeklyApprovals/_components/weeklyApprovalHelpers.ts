@@ -37,11 +37,6 @@ export const getWeekRangeLabel = (approval: WeeklyApproval): string => {
   return `${formatShortDate(start)} - ${formatShortDate(end)}`;
 };
 
-export const formatWeeklyDateTime = (value: string | null): string =>
-  value
-    ? new Date(value).toLocaleString(intlLocale(), { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-    : '-';
-
 export const needsCompanySignature = (approval: WeeklyApproval): boolean =>
   approval.internship_placement?.placement_type === 'Industry' || approval.internship_placement?.placement_type === undefined;
 

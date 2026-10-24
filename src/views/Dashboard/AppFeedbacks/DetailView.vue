@@ -2,11 +2,12 @@
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
-import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { useUserAppFeedbackDetailQuery } from '@/hooks/AppFeedbacks/appFeedback.queries';
 import { formatDate, formatDateLong } from '@/lib/date';
+import { APP_FEEDBACK_STATUS_VARIANTS } from '@/types/AppFeedbacks/appFeedback';
 import { MessageSquare } from 'lucide-vue-next';
 
 const route = useRoute();
@@ -26,16 +27,6 @@ const openScreenshot = () => {
 const getStatusLabel = (status: string): string => (te(`feedback.status.${status}`) ? t(`feedback.status.${status}`) : status);
 const getCategoryLabel = (category: string): string => (te(`feedback.category.${category}`) ? t(`feedback.category.${category}`) : category);
 const getClientLabel = (client: string): string => (te(`feedback.client.${client}`) ? t(`feedback.client.${client}`) : client);
-
-const getStatusVariant = (s: string): BadgeVariants['variant'] => {
-  switch (s) {
-    case 'pending': return 'warning';
-    case 'in_investigation': return 'teal';
-    case 'resolved': return 'success';
-    case 'rejected': return 'destructive';
-    default: return 'outline';
-  }
-};
 </script>
 
 <template>
@@ -61,7 +52,7 @@ const getStatusVariant = (s: string): BadgeVariants['variant'] => {
                 {{ t('feedback.detail.sentAt', { date: formatDateLong(feedbackData.data.created_at) }) }}
               </p>
             </div>
-            <Badge :variant="getStatusVariant(feedbackData.data.status)" class="uppercase tracking-wider">
+            <Badge :variant="APP_FEEDBACK_STATUS_VARIANTS[feedbackData.data.status] ?? 'outline'" class="uppercase tracking-wider">
               {{ getStatusLabel(feedbackData.data.status) }}
             </Badge>
           </div>

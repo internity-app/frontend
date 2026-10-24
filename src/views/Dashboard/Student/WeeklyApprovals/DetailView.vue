@@ -2,13 +2,14 @@
 import { ref, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { formatDateTimeShort } from '@/lib/date';
 import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useWeeklyApprovalDetailQuery } from '@/hooks/Student/WeeklyApprovals/weeklyApproval.queries';
 import SignWeeklyApprovalDialog from './_components/SignWeeklyApprovalDialog.vue';
-import { formatWeeklyDateTime, getWeekRangeLabel, getWeeklyStatusVariant, isFullyApproved, needsCompanySignature } from './_components/weeklyApprovalHelpers';
+import { getWeekRangeLabel, getWeeklyStatusVariant, isFullyApproved, needsCompanySignature } from './_components/weeklyApprovalHelpers';
 import { CalendarRange, Loader2, PenLine } from 'lucide-vue-next';
 
 const { t, te } = useI18n();
@@ -78,7 +79,7 @@ const statusLabel = (status: string): string => {
         </div>
       </div>
 
-      <p v-if="approval.approved_at" class="text-xs text-slate-500">{{ t('studentJournal.weeklyApprovals.detail.fullyApprovedAt', { time: formatWeeklyDateTime(approval.approved_at) }) }}</p>
+      <p v-if="approval.approved_at" class="text-xs text-slate-500">{{ t('studentJournal.weeklyApprovals.detail.fullyApprovedAt', { time: formatDateTimeShort(approval.approved_at) }) }}</p>
     </div>
 
     <SignWeeklyApprovalDialog v-if="canSign" v-model:open="showSignDialog" :approval="approval" />

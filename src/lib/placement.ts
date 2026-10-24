@@ -1,0 +1,54 @@
+import type { BadgeVariants } from '@/components/ui/badge';
+import { i18n } from '@/plugins/i18n';
+import type { Placement, PlacementStatus } from '@/types/School/Placements/placement';
+
+const MS_PER_DAY = 86400000;
+
+export const getPlacementStatusVariant = (status: PlacementStatus): BadgeVariants['variant'] => {
+  switch (status) {
+    case 'Active': return 'success';
+    case 'Pending': return 'warning';
+    case 'Completed': return 'teal';
+    case 'Cancelled': return 'destructive';
+    case 'Dropped': return 'outline';
+    case 'Draft':
+    default: return 'secondary';
+  }
+};
+
+export const getPlacementStatusLabel = (status: PlacementStatus): string => {
+  const key = `companyOps.allocations.status.${status}`;
+  return i18n.global.te(key) ? i18n.global.t(key) : status;
+};
+
+export const getPlacementLocation = (placement: Placement): { title: string; subtitle: string } => {
+  const { t } = i18n.global;
+
+  switch (placement.placement_type) {
+    case 'Industry':
+      return {
+        title: placement.company?.name || '-',
+        subtitle: placement.company_branch?.name
+          ? t('schoolPlacement.placements.location.branch', { name: placement.company_branch.name })
+          : t('schoolPlacement.placements.location.industry')
+      };
+    case 'Entrepreneurship':
+      return {
+        title: t('schoolPlacement.placements.location.entrepreneurshipTitle'),
+        subtitle: t('schoolPlacement.placements.location.entrepreneurshipSubtitle')
+      };
+    case 'School':
+      return {
+        title: placement.school_name || t('schoolPlacement.placements.location.schoolTitle'),
+        subtitle: t('schoolPlacement.placements.location.schoolSubtitle')
+      };
+    default:
+      return { title: placement.company?.name || '-', subtitle: '' };
+  }
+};
+
+export const getDurationDays = (start: string | null, end: string | null): number | null => {
+  if (!start || !end) return null;
+  const diff = Math.round((new Date(end).getTime() - new Date(start).getTime()) / MS_PER_DAY) + 1;
+  return diff > 0 ? diff : null;
+};

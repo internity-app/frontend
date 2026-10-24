@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import { flattenChatRooms } from '@/lib/chatCache';
 import { useChatFiltersQuery, useChatRoomsInfiniteQuery } from '@/hooks/Chat/chat.queries';
 import {
@@ -91,9 +91,8 @@ const handleSubmit = form.handleSubmit((values) => {
   }
 });
 
-const handleDelete = async (filter: ChatFilter) => {
-  const confirmed = await confirmDialog({ title: t('chats.filters.deleteTitle'), message: t('chats.filters.deleteMessage', { name: filter.name }) });
-  if (confirmed) deleteFilter(filter.id);
+const handleDelete = (filter: ChatFilter) => {
+  confirmThen({ title: t('chats.filters.deleteTitle'), message: t('chats.filters.deleteMessage', { name: filter.name }) }, () => deleteFilter(filter.id));
 };
 </script>
 

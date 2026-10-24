@@ -1,5 +1,13 @@
+import type { BadgeVariants } from '@/components/ui/badge';
+
 export type PlatformAnnouncementType = 'maintenance' | 'incident' | 'announcement';
 export type PlatformAnnouncementSeverity = 'info' | 'warning' | 'critical';
+
+export const PLATFORM_ANNOUNCEMENT_SEVERITY_VARIANTS: Record<PlatformAnnouncementSeverity, BadgeVariants['variant']> = {
+  info: 'outline',
+  warning: 'warning',
+  critical: 'destructive',
+};
 
 export interface PlatformAnnouncementCreator {
   id: number;

@@ -289,10 +289,8 @@
       "confirmPublish": "Yakin ingin mempublikasikan dokumen ini? Dokumen yang terpublikasi akan menggantikan versi aktif sebelumnya.",
       "confirmDelete": "Apakah Anda yakin ingin menghapus dokumen legal ini?",
       "detail": {
-        "title": "Detail Dokumen Legal",
         "meta": "Dibuat oleh {author} pada {date}",
-        "contentHash": "Hash Konten",
-        "publishedAt": "Dipublikasikan pada {date}"
+        "contentHash": "Hash Konten"
       },
       "columns": {
         "number": "No",

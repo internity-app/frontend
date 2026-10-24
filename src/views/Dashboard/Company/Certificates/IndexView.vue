@@ -8,7 +8,7 @@ import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCompanyCertificatesQuery, useCompanyCertificateFilterOptionsQuery } from '@/hooks/Company/Certificates/certificate.queries';
 import { useDeleteCompanyCertificateMutation } from '@/hooks/Company/Certificates/certificate.mutations';
@@ -16,11 +16,12 @@ import UploadCertificateDialog from './_components/UploadCertificateDialog.vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Award, Upload, Trash2, Download, Eye } from 'lucide-vue-next';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import { resolveStorageUrl } from '@/lib/chat';
 import { useAuthStore } from '@/stores/auth';
+import { usePagination } from '@/composables/Common/usePagination';
 import type { ColumnDef } from '@tanstack/vue-table';
-import type { CertificateStatus } from '@/types/School/Certificates/certificate';
+import { CERTIFICATE_STATUS_VARIANTS } from '@/types/School/Certificates/certificate';
 import type { Certificate, CompanyCertificateFilters, CompanyCertificateFilterOptionsParams } from '@/types/Company/Certificates/certificate';
 
 const authStore = useAuthStore();
@@ -33,8 +34,7 @@ const statusLabel = (value: string, fallback?: string) =>
 const canCreate = computed(() => authStore.hasPermission('industry-certificates:create'));
 const canDelete = computed(() => authStore.hasPermission('industry-certificates:delete'));
 
-const pageIndex = ref(1);
-const perPage = ref(10);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const isUploadOpen = ref(false);
 
 const search = ref('');
@@ -64,10 +64,6 @@ const hasActiveFilters = computed(() =>
   search.value.trim() !== '' || status.value !== undefined || periodId.value !== undefined || academicYearId.value !== undefined
 );
 
-const resetPage = () => {
-  pageIndex.value = 1;
-};
-
 watch(debouncedSearch, resetPage);
 
 const handleResetFilters = () => {
@@ -75,33 +71,18 @@ const handleResetFilters = () => {
   status.value = undefined;
   periodId.value = undefined;
   academicYearId.value = undefined;
-  pageIndex.value = 1;
+  resetPage();
 };
 
-const handlePerPageChange = (value: number) => {
-  perPage.value = value;
-  pageIndex.value = 1;
-};
-
-const handleDelete = async (certificate: Certificate) => {
-  const confirmed = await confirmDialog({
+const handleDelete = (certificate: Certificate) => {
+  confirmThen({
     title: t('companyAdmin.certificates.index.deleteTitle'),
     message: t('companyAdmin.certificates.index.deleteMessage', { name: certificate.student_name ?? t('companyAdmin.certificates.index.fallbackStudent') })
-  });
-  if (confirmed) deleteCertificate(certificate.id);
+  }, () => deleteCertificate(certificate.id));
 };
 
 const handleOpenFile = (certificate: Certificate) => {
   if (certificate.file?.file_path) window.open(resolveStorageUrl(certificate.file.file_path), '_blank', 'noopener');
-};
-
-const getStatusVariant = (value: CertificateStatus): BadgeVariants['variant'] => {
-  switch (value) {
-    case 'Active': return 'success';
-    case 'Draft': return 'warning';
-    case 'Revoked': return 'destructive';
-    default: return 'secondary';
-  }
 };
 
 const columns = computed<ColumnDef<Certificate>[]>(() => [
@@ -138,7 +119,7 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
   {
     id: 'status',
     header: t('companyAdmin.certificates.index.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: getStatusVariant(row.original.status) }, () => statusLabel(row.original.status))
+    cell: ({ row }) => h(Badge, { variant: CERTIFICATE_STATUS_VARIANTS[row.original.status] ?? 'secondary' }, () => statusLabel(row.original.status))
   },
   {
     id: 'actions',
@@ -220,7 +201,7 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
       :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="(val: number) => pageIndex = val"
+      @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
 

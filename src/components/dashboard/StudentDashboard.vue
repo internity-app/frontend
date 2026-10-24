@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { formatClock } from '@/lib/date';
 import type { StudentDashboardData } from '@/types/Dashboard/Dashboard';
 import { Building2, ClipboardList, Clock, Activity, FileCheck2, AlertCircle, CalendarClock, CalendarOff, UserCheck } from 'lucide-vue-next';
 import { Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale } from 'chart.js';
@@ -105,11 +106,6 @@ const barChartOptions = {
     y: { beginAtZero: true, ticks: { stepSize: 1 } }
   }
 };
-
-const formatTime = (time: string | undefined) => {
-  if (!time) return '-';
-  return time.substring(0, 5);
-};
 </script>
 
 <template>
@@ -212,15 +208,15 @@ const formatTime = (time: string | undefined) => {
           </div>
           <div class="flex justify-between items-center pb-3 border-b border-slate-100">
             <span class="text-sm text-slate-500 font-medium">{{ t('dashboard.student.checkIn') }}</span>
-            <span class="text-sm font-bold text-slate-700">{{ formatTime(data.today_attendance.work_schedule?.work_start_time) }}</span>
+            <span class="text-sm font-bold text-slate-700">{{ formatClock(data.today_attendance.work_schedule?.work_start_time) }}</span>
           </div>
           <div class="flex justify-between items-center pb-3 border-b border-slate-100">
             <span class="text-sm text-slate-500 font-medium">{{ t('dashboard.student.checkOut') }}</span>
-            <span class="text-sm font-bold text-slate-700">{{ formatTime(data.today_attendance.work_schedule?.work_end_time) }}</span>
+            <span class="text-sm font-bold text-slate-700">{{ formatClock(data.today_attendance.work_schedule?.work_end_time) }}</span>
           </div>
           <div class="flex justify-between items-center pb-3 border-b border-slate-100">
             <span class="text-sm text-slate-500 font-medium">{{ t('dashboard.student.lateTolerance') }}</span>
-            <span class="text-sm font-bold text-slate-700">{{ formatTime(data.today_attendance.work_schedule?.late_after) }}</span>
+            <span class="text-sm font-bold text-slate-700">{{ formatClock(data.today_attendance.work_schedule?.late_after) }}</span>
           </div>
           <div class="flex justify-between items-center">
             <span class="text-sm text-slate-500 font-medium">{{ t('dashboard.student.yourStatus') }}</span>

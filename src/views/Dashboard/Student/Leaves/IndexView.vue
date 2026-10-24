@@ -4,7 +4,8 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
+import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
@@ -55,8 +56,7 @@ const canDelete = computed(() => canManageOwnRows.value && authStore.hasPermissi
 const canVerify = computed(() => authStore.hasPermission('leaves:approve'));
 const isCompanyReviewer = computed(() => authStore.hasRoleType('Company'));
 
-const pageIndex = ref(1);
-const perPage = ref(10);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
 const academicYearId = ref<number | undefined>(undefined);
@@ -100,10 +100,6 @@ const hasActiveFilters = computed(() =>
   endDate.value !== ''
 );
 
-const resetPage = () => {
-  pageIndex.value = 1;
-};
-
 watch(debouncedSearch, resetPage);
 
 const handleResetFilters = () => {
@@ -114,12 +110,7 @@ const handleResetFilters = () => {
   companyStatus.value = undefined;
   startDate.value = '';
   endDate.value = '';
-  pageIndex.value = 1;
-};
-
-const handlePerPageChange = (value: number) => {
-  perPage.value = value;
-  pageIndex.value = 1;
+  resetPage();
 };
 
 const showVerifyDialog = ref(false);
@@ -134,12 +125,11 @@ const openVerify = (leave: Leave) => {
   showVerifyDialog.value = true;
 };
 
-const handleDelete = async (leave: Leave) => {
-  const confirmed = await confirmDialog({
+const handleDelete = (leave: Leave) => {
+  confirmThen({
     title: t('studentServices.leaves.index.cancelTitle'),
     message: t('studentServices.leaves.index.cancelMessage', { type: typeLabel(leave.leave_type), period: formatLeavePeriod(leave) }),
-  });
-  if (confirmed) deleteLeave(leave.id);
+  }, () => deleteLeave(leave.id));
 };
 
 const renderStatusBadge = (status: LeaveApprovalStatus) =>
@@ -287,7 +277,7 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
       :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="(val: number) => pageIndex = val"
+      @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
 

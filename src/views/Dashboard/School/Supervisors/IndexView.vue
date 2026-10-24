@@ -3,6 +3,7 @@ import { h, ref, computed, toRef, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { usePagination } from '@/composables/Common/usePagination';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -13,7 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { useSupervisorsQuery } from '@/hooks/School/Supervisors/supervisor.queries';
 import { useDeleteSupervisorMutation } from '@/hooks/School/Supervisors/supervisor.mutations';
 import { UsersRound, Plus, Edit, Trash2 } from 'lucide-vue-next';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Supervisor, SupervisorFilters } from '@/types/School/Supervisors/supervisor';
 
@@ -24,23 +25,18 @@ const authStore = useAuthStore();
 const canCreate = computed(() => authStore.hasPermission('school-users:create'));
 const canUpdate = computed(() => authStore.hasPermission('school-users:update'));
 const canDelete = computed(() => authStore.hasPermission('school-users:delete'));
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const filters = ref<SupervisorFilters>({
-  page: 1,
-  per_page: 10,
   search: ''
 });
 
 const debouncedSearch = useDebounce(toRef(() => filters.value.search ?? ''), 400);
 
-watch(debouncedSearch, () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-});
+watch(debouncedSearch, resetPage);
 
 const queryFilters = computed<SupervisorFilters>(() => {
-  const f: SupervisorFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+  const f: SupervisorFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   return f;
 });
@@ -53,33 +49,19 @@ const hasActiveFilters = computed(() => {
 });
 
 const handleResetFilters = () => {
-  filters.value = { page: 1, per_page: 10, search: '' };
-  pageIndex.value = 1;
-};
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
+  filters.value = { search: '' };
+  resetPagination();
 };
 
 const handleEdit = (id: number) => {
   router.push({ name: 'school.supervisors.edit', params: { id } });
 };
 
-const handleDelete = async (id: number) => {
-  const confirmed = await confirmDialog({
+const handleDelete = (id: number) => {
+  confirmThen({
     title: t('schoolPeople.supervisors.index.deleteConfirm.title'),
     message: t('schoolPeople.supervisors.index.deleteConfirm.message')
-  });
-  if (confirmed) {
-    deleteSupervisor(id);
-  }
+  }, () => deleteSupervisor(id));
 };
 
 const columns = computed<ColumnDef<Supervisor>[]>(() => [
@@ -87,7 +69,7 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolPeople.shared.no')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -174,7 +156,7 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="filters.per_page || 10"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

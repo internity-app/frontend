@@ -1,6 +1,6 @@
 import { AlarmClock, BadgeCheck, CircleCheck, CircleX, ClipboardList, Clock, HeartPulse, LogOut, Repeat, Siren, SunMedium } from 'lucide-vue-next';
 import type { Component } from 'vue';
-import { intlLocale } from '@/lib/locale';
+import { formatClock, formatDate } from '@/lib/date';
 import type { BadgeVariants } from '@/components/ui/badge';
 import type { Leave, LeaveApprovalStatus, LeaveType } from '@/types/Student/Leaves/leave';
 
@@ -30,20 +30,10 @@ export const getLeaveStatusVariant = (status: LeaveApprovalStatus | null): Badge
   }
 };
 
-export const formatLeaveDate = (value: string | null): string =>
-  value ? new Date(value).toLocaleDateString(intlLocale(), { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
-
-export const formatLeaveDateTime = (value: string | null): string =>
-  value
-    ? new Date(value).toLocaleString(intlLocale(), { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-    : '-';
-
-export const formatLeaveTime = (value: string | null): string => (value ? value.slice(0, 5) : '');
-
 export const formatLeavePeriod = (leave: Leave): string => {
   const sameDay = leave.start_date === leave.end_date;
-  const dates = sameDay ? formatLeaveDate(leave.start_date) : `${formatLeaveDate(leave.start_date)} - ${formatLeaveDate(leave.end_date)}`;
-  const times = leave.start_time && leave.end_time ? ` (${formatLeaveTime(leave.start_time)} - ${formatLeaveTime(leave.end_time)})` : '';
+  const dates = sameDay ? formatDate(leave.start_date) : `${formatDate(leave.start_date)} - ${formatDate(leave.end_date)}`;
+  const times = leave.start_time && leave.end_time ? ` (${formatClock(leave.start_time)} - ${formatClock(leave.end_time)})` : '';
   return `${dates}${times}`;
 };
 

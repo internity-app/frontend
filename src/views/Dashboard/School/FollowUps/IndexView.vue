@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useFollowUpsQuery, useFollowUpFilterOptionsQuery } from '@/hooks/School/FollowUps/followUp.queries';
 import { useDeleteFollowUpMutation } from '@/hooks/School/FollowUps/followUp.mutations';
 import { MessageSquareText, Plus, Edit, Trash2 } from 'lucide-vue-next';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import { FOLLOW_UP_CATEGORY_BADGE } from './_components/followUpHelpers';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { FollowUp, FollowUpFilters } from '@/types/School/FollowUps/followUp';
@@ -83,14 +83,11 @@ const handleEdit = (id: number) => {
   router.push({ name: 'school.follow-ups.edit', params: { id } });
 };
 
-const handleDelete = async (id: number) => {
-  const confirmed = await confirmDialog({
+const handleDelete = (id: number) => {
+  confirmThen({
     title: t('schoolFeedback.followUps.index.deleteTitle'),
     message: t('schoolFeedback.followUps.index.deleteMessage')
-  });
-  if (confirmed) {
-    deleteFollowUp(id);
-  }
+  }, () => deleteFollowUp(id));
 };
 
 const columns = computed<ColumnDef<FollowUp>[]>(() => [

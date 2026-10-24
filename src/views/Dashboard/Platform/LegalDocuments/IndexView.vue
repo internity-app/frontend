@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
+import { usePagination } from '@/composables/Common/usePagination';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -42,21 +43,22 @@ const handleView = (doc: LegalDocument) => {
   isDetailOpen.value = true;
 };
 
-const handlePublishFromModal = async () => {
-  if (!selectedDocument.value) return;
-  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('platform.legalDocuments.index.confirmPublish') })) {
-    publishDocument(selectedDocument.value.id);
+const handlePublishFromModal = () => {
+  const doc = selectedDocument.value;
+  if (!doc) return;
+  confirmThen({ title: t('ui.confirm.title'), message: t('platform.legalDocuments.index.confirmPublish') }, () => {
+    publishDocument(doc.id);
     isDetailOpen.value = false;
-  }
+  });
 };
 
-const pageIndex = ref(1);
-const filters = ref<{ page: number; per_page: number; type?: string; is_published?: string }>({ 
-  page: 1, per_page: 10, type: 'all', is_published: 'all' 
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
+const filters = ref<{ type?: string; is_published?: string }>({
+  type: 'all', is_published: 'all'
 });
 
 const queryFilters = computed(() => {
-  const f: Record<string, string | number> = { page: filters.value.page, per_page: filters.value.per_page };
+  const f: Record<string, string | number> = { page: pageIndex.value, per_page: perPage.value };
   if (filters.value.type && filters.value.type !== 'all') f.type = filters.value.type;
   if (filters.value.is_published && filters.value.is_published !== 'all') f.is_published = filters.value.is_published;
   return f;
@@ -66,10 +68,8 @@ const { data, isLoading } = useLegalDocumentsQuery(queryFilters);
 const { mutate: publishDocument } = usePublishLegalDocumentMutation();
 const { mutate: deleteDocument } = useDeleteLegalDocumentMutation();
 
-const handleDelete = async (id: number) => {
-  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('platform.legalDocuments.index.confirmDelete') })) {
-    deleteDocument(id);
-  }
+const handleDelete = (id: number) => {
+  confirmThen({ title: t('ui.confirm.title'), message: t('platform.legalDocuments.index.confirmDelete') }, () => deleteDocument(id));
 };
 
 const hasActiveFilters = computed(() => {
@@ -77,20 +77,15 @@ const hasActiveFilters = computed(() => {
          (filters.value.is_published !== undefined && filters.value.is_published !== 'all');
 });
 
-watch(() => [filters.value.type, filters.value.is_published], () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-});
+watch(() => [filters.value.type, filters.value.is_published], resetPage);
 
 const handleResetFilters = () => {
-  filters.value = { page: 1, per_page: 10, type: 'all', is_published: 'all' };
-  pageIndex.value = 1;
+  filters.value = { type: 'all', is_published: 'all' };
+  resetPagination();
 };
 
-const handlePublish = async (id: number) => {
-  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('platform.legalDocuments.index.confirmPublish') })) {
-    publishDocument(id);
-  }
+const handlePublish = (id: number) => {
+  confirmThen({ title: t('ui.confirm.title'), message: t('platform.legalDocuments.index.confirmPublish') }, () => publishDocument(id));
 };
 
 const getTypeName = (type: string): string => (te(`platform.legalDocuments.type.${type}`) ? t(`platform.legalDocuments.type.${type}`) : type);
@@ -100,7 +95,7 @@ const columns = computed<ColumnDef<LegalDocument>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('platform.legalDocuments.index.columns.number')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * filters.value.per_page + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -161,17 +156,6 @@ const columns = computed<ColumnDef<LegalDocument>[]>(() => [
     }
   }
 ]);
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
 </script>
 
 <template>
@@ -233,7 +217,7 @@ const handlePerPageChange = (newPerPage: number) => {
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="filters.per_page"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

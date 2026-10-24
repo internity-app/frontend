@@ -4,7 +4,8 @@ import { useDebounce } from '@vueuse/core';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
-import { confirmDialog } from '@/lib/confirm';
+import { usePagination } from '@/composables/Common/usePagination';
+import { confirmThen } from '@/lib/confirm';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -31,11 +32,10 @@ const canDelete = computed(() => canWrite.value && authStore.hasPermission('geof
 
 const presetBranch = Number(route.query.branch);
 
-const pageIndex = ref(1);
-const perPage = ref(10);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
-watch(debouncedSearch, () => { pageIndex.value = 1; });
+watch(debouncedSearch, resetPage);
 const branchId = ref<number | undefined>(Number.isFinite(presetBranch) && presetBranch > 0 ? presetBranch : undefined);
 
 const queryFilters = computed<GeofenceFilters>(() => {
@@ -58,25 +58,19 @@ const hasActiveFilters = computed(() => search.value.trim() !== '' || branchId.v
 const handleResetFilters = () => {
   search.value = '';
   branchId.value = undefined;
-  pageIndex.value = 1;
+  resetPage();
 };
 
 const handleBranchChange = (value: unknown) => {
   branchId.value = value === 'all' ? undefined : Number(value);
-  pageIndex.value = 1;
+  resetPage();
 };
 
-const handlePerPageChange = (value: number) => {
-  perPage.value = value;
-  pageIndex.value = 1;
-};
-
-const handleDelete = async (geofence: Geofence) => {
-  const confirmed = await confirmDialog({
+const handleDelete = (geofence: Geofence) => {
+  confirmThen({
     title: t('companyOps.geofences.index.deleteTitle'),
     message: t('companyOps.geofences.index.deleteMessage', { name: geofence.name || `#${geofence.id}` })
-  });
-  if (confirmed) deleteGeofence(geofence.id);
+  }, () => deleteGeofence(geofence.id));
 };
 
 const mapsUrl = (geofence: Geofence) => `https://www.google.com/maps?q=${geofence.latitude},${geofence.longitude}`;
@@ -159,7 +153,7 @@ const columns = computed<ColumnDef<Geofence>[]>(() => [
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="flex flex-col sm:flex-row gap-4">
-        <Input v-model="search" :placeholder="t('companyOps.geofences.index.searchPlaceholder')" class="flex-1" @update:model-value="pageIndex = 1" />
+        <Input v-model="search" :placeholder="t('companyOps.geofences.index.searchPlaceholder')" class="flex-1" @update:model-value="resetPage" />
 
         <div v-if="branchOptions.length > 0" class="w-full sm:w-64">
           <Select :model-value="branchId ? String(branchId) : 'all'" @update:model-value="handleBranchChange">
@@ -185,7 +179,7 @@ const columns = computed<ColumnDef<Geofence>[]>(() => [
       :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="(val: number) => pageIndex = val"
+      @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
   </div>

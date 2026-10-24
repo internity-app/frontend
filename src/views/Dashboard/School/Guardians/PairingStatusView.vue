@@ -4,7 +4,7 @@ import { h, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -63,15 +63,14 @@ const openShare = (item: ClassPairingStatus) => {
   shareOpen.value = true;
 };
 
-const handleRevoke = async (item: ClassPairingStatus, guardian: PairingGuardian) => {
-  const confirmed = await confirmDialog({
+const handleRevoke = (item: ClassPairingStatus, guardian: PairingGuardian) => {
+  confirmThen({
     title: t('schoolPeople.guardians.pairing.revokeConfirm.title'),
     message: t('schoolPeople.guardians.pairing.revokeConfirm.message', {
       guardian: guardian.full_name ?? t('schoolPeople.guardians.pairing.revokeConfirm.fallbackGuardian'),
       student: item.student_name ?? item.nisn
     })
-  });
-  if (confirmed) revokeGuardian({ studentId: item.student_id, guardianId: guardian.guardian_id });
+  }, () => revokeGuardian({ studentId: item.student_id, guardianId: guardian.guardian_id }));
 };
 
 const columns = computed<ColumnDef<ClassPairingStatus>[]>(() => [

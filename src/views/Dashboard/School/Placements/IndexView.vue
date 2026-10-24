@@ -10,21 +10,23 @@ import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { usePlacementsQuery, usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useDeletePlacementMutation, useExportPlacementDocumentationsMutation } from '@/hooks/School/Placements/placement.mutations';
 import ImportPlacementModal from './_components/ImportPlacementModal.vue';
 import ExportPlacementDialog from './_components/ExportPlacementDialog.vue';
 import { MapPin, Plus, Edit, Trash2, Download, GraduationCap, FileDown } from 'lucide-vue-next';
-import { confirmDialog } from '@/lib/confirm';
+import { usePagination } from '@/composables/Common/usePagination';
+import { confirmThen } from '@/lib/confirm';
+import { getDurationDays, getPlacementLocation, getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/placement';
 import { useAuthStore } from '@/stores/auth';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { PLACEMENT_STATUS_OPTIONS } from '@/types/School/Placements/placement';
-import type { Placement, PlacementFilters, PlacementStatus } from '@/types/School/Placements/placement';
+import type { Placement, PlacementFilters } from '@/types/School/Placements/placement';
 
 const router = useRouter();
-const { t, te } = useI18n();
+const { t } = useI18n();
 const authStore = useAuthStore();
 
 const canCreate = computed(() => authStore.hasPermission('placements:create'));
@@ -37,13 +39,11 @@ const canFinalize = computed(() =>
 );
 const canExport = computed(() => authStore.hasPermission('placements:export'));
 
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 const showImportModal = ref(false);
 const showExportDialog = ref(false);
 
 const filters = ref<PlacementFilters>({
-  page: 1,
-  per_page: 10,
   search: '',
   status: undefined,
   company_id: undefined,
@@ -54,13 +54,10 @@ const academicYearId = ref<number | undefined>(undefined);
 
 const debouncedSearch = useDebounce(computed(() => filters.value.search ?? ''), 400);
 
-watch(debouncedSearch, () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-});
+watch(debouncedSearch, resetPage);
 
 const queryFilters = computed(() => {
-  const f: PlacementFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+  const f: PlacementFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filters.value.status) f.status = filters.value.status;
   if (filters.value.company_id) f.company_id = filters.value.company_id;
@@ -86,86 +83,20 @@ const hasActiveFilters = computed(() => {
 });
 
 const handleResetFilters = () => {
-  filters.value = { page: 1, per_page: 10, search: '', status: undefined, company_id: undefined, internship_period_id: undefined, school_supervisor_id: undefined };
+  filters.value = { search: '', status: undefined, company_id: undefined, internship_period_id: undefined, school_supervisor_id: undefined };
   academicYearId.value = undefined;
-  pageIndex.value = 1;
-};
-
-const resetPage = () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
+  resetPagination();
 };
 
 const handleEdit = (id: number) => {
   router.push({ name: 'school.placements.edit', params: { id } });
 };
 
-const handleDelete = async (id: number) => {
-  const confirmed = await confirmDialog({
+const handleDelete = (id: number) => {
+  confirmThen({
     title: t('schoolPlacement.placements.index.deleteConfirm.title'),
     message: t('schoolPlacement.placements.index.deleteConfirm.message')
-  });
-  if (confirmed) {
-    deletePlacement(id);
-  }
-};
-
-const getStatusVariant = (status: PlacementStatus): BadgeVariants['variant'] => {
-  switch (status) {
-    case 'Active': return 'success';
-    case 'Pending': return 'warning';
-    case 'Completed': return 'teal';
-    case 'Cancelled': return 'destructive';
-    case 'Dropped': return 'outline';
-    case 'Draft':
-    default: return 'secondary';
-  }
-};
-
-const getStatusLabel = (status: PlacementStatus) => {
-  const key = `companyOps.allocations.status.${status}`;
-  return te(key) ? t(key) : status;
-};
-
-const getPlacementLocation = (placement: Placement) => {
-  switch (placement.placement_type) {
-    case 'Industry':
-      return {
-        title: placement.company?.name || '-',
-        subtitle: placement.company_branch?.name
-          ? t('schoolPlacement.placements.location.branch', { name: placement.company_branch.name })
-          : t('schoolPlacement.placements.location.industry')
-      };
-    case 'Entrepreneurship':
-      return {
-        title: t('schoolPlacement.placements.location.entrepreneurshipTitle'),
-        subtitle: t('schoolPlacement.placements.location.entrepreneurshipSubtitle')
-      };
-    case 'School':
-      return {
-        title: placement.school_name || t('schoolPlacement.placements.location.schoolTitle'),
-        subtitle: t('schoolPlacement.placements.location.schoolSubtitle')
-      };
-    default:
-      return { title: placement.company?.name || '-', subtitle: '' };
-  }
-};
-
-const getDurationDays = (start: string | null, end: string | null) => {
-  if (!start || !end) return null;
-  const diff = Math.round((new Date(end).getTime() - new Date(start).getTime()) / 86400000) + 1;
-  return diff > 0 ? diff : null;
+  }, () => deletePlacement(id));
 };
 
 const columns = computed<ColumnDef<Placement>[]>(() => [
@@ -173,7 +104,7 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolPlacement.placements.columns.no')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -216,9 +147,9 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
     accessorKey: 'status',
     header: t('schoolPlacement.placements.columns.status'),
     cell: ({ row }) => h(Badge, {
-      variant: getStatusVariant(row.original.status),
+      variant: getPlacementStatusVariant(row.original.status),
       class: row.original.status === 'Dropped' ? 'border-red-300 text-red-600' : undefined
-    }, () => getStatusLabel(row.original.status))
+    }, () => getPlacementStatusLabel(row.original.status))
   },
   {
     id: 'actions',
@@ -305,7 +236,7 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
             <SelectContent>
               <SelectItem value="all">{{ t('schoolPlacement.placements.index.allStatuses') }}</SelectItem>
               <SelectItem v-for="st in PLACEMENT_STATUS_OPTIONS" :key="st" :value="st">
-                {{ getStatusLabel(st) }}
+                {{ getPlacementStatusLabel(st) }}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -354,7 +285,7 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="filters.per_page || 10"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

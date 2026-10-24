@@ -3,7 +3,6 @@ export interface StudentPairingToken {
   short_code: string;
   expires_at: string;
   pairing_url: string;
-  qr_data: string;
 }
 
 export interface ConnectedGuardian {

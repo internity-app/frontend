@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
+import { formatClock } from '@/lib/date';
 import type { GuardianDashboardData } from '@/types/Dashboard/Dashboard';
 import { Users, Building2, MapPin, Activity, CheckSquare, Clock, CalendarClock, AlertCircle, Calendar } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/auth';
@@ -31,11 +32,6 @@ const isLatestOnly = (student: GuardianStudent) => !student.placement && !!stude
 const shownDisplay = (student: GuardianStudent) => {
   const placement = shownPlacement(student);
   return placement ? placementDisplay(placement, t, te) : null;
-};
-
-const formatTime = (time: string | undefined) => {
-  if (!time) return '-';
-  return time.substring(0, 5);
 };
 </script>
 
@@ -129,11 +125,11 @@ const formatTime = (time: string | undefined) => {
                 <div class="grid grid-cols-2 gap-2">
                   <div class="bg-slate-50 p-2 rounded-lg">
                     <div class="text-xs text-slate-400 font-semibold mb-0.5">{{ t('dashboard.guardian.checkIn') }}</div>
-                    <div class="text-xs font-bold text-slate-700">{{ formatTime(student.today_attendance.work_schedule?.work_start_time) }}</div>
+                    <div class="text-xs font-bold text-slate-700">{{ formatClock(student.today_attendance.work_schedule?.work_start_time) }}</div>
                   </div>
                   <div class="bg-slate-50 p-2 rounded-lg">
                     <div class="text-xs text-slate-400 font-semibold mb-0.5">{{ t('dashboard.guardian.checkOut') }}</div>
-                    <div class="text-xs font-bold text-slate-700">{{ formatTime(student.today_attendance.work_schedule?.work_end_time) }}</div>
+                    <div class="text-xs font-bold text-slate-700">{{ formatClock(student.today_attendance.work_schedule?.work_end_time) }}</div>
                   </div>
                 </div>
               </div>

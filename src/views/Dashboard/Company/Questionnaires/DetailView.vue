@@ -4,8 +4,9 @@ import { useDebounce } from '@vueuse/core';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime as formatDateTimeLocale } from '@/lib/date';
-import { intlLocale } from '@/lib/locale';
+import { usePagination } from '@/composables/Common/usePagination';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import QuestionDistribution from '@/components/ui/question/QuestionDistribution.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
@@ -20,7 +21,6 @@ import {
 import { ClipboardList, Eye, Loader2 } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type {
-  QuestionnaireReportQuestion,
   QuestionnaireRespondent,
   QuestionnaireRespondentFilters,
   QuestionnaireRespondentStatus,
@@ -40,11 +40,10 @@ const { data: reportData, isLoading: isLoadingReport, isError: isReportError } =
 const questionnaire = computed(() => questionnaireData.value?.data);
 const report = computed(() => reportData.value?.data);
 
-const pageIndex = ref(1);
-const perPage = ref(10);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
-watch(debouncedSearch, () => { pageIndex.value = 1; });
+watch(debouncedSearch, resetPage);
 const status = ref<'all' | QuestionnaireRespondentStatus>('all');
 
 const queryFilters = computed<QuestionnaireRespondentFilters>(() => {
@@ -61,12 +60,7 @@ const hasActiveFilters = computed(() => search.value.trim() !== '' || status.val
 const handleResetFilters = () => {
   search.value = '';
   status.value = 'all';
-  pageIndex.value = 1;
-};
-
-const handlePerPageChange = (value: number) => {
-  perPage.value = value;
-  pageIndex.value = 1;
+  resetPage();
 };
 
 const columns = computed<ColumnDef<QuestionnaireRespondent>[]>(() => [
@@ -111,12 +105,6 @@ const columns = computed<ColumnDef<QuestionnaireRespondent>[]>(() => [
       : null,
   },
 ]);
-
-const distributionEntries = (question: QuestionnaireReportQuestion) =>
-  Object.entries(question.summary.distribution ?? {}).sort(([a], [b]) => a.localeCompare(b, intlLocale(), { numeric: true }));
-
-const distributionPercent = (question: QuestionnaireReportQuestion, count: number) =>
-  question.total_responses > 0 ? Math.round((count / question.total_responses) * 100) : 0;
 </script>
 
 <template>
@@ -190,17 +178,7 @@ const distributionPercent = (question: QuestionnaireReportQuestion, count: numbe
             {{ t('companyAssessment.questionnaires.detail.average') }} <span class="font-bold text-teal-700">{{ item.summary.average ?? 0 }}</span> / 5
           </p>
 
-          <div v-if="item.type !== 'Essay'" class="space-y-2">
-            <div v-for="[label, count] in distributionEntries(item)" :key="label" class="space-y-1">
-              <div class="flex justify-between text-xs text-slate-600">
-                <span>{{ label }}</span>
-                <span>{{ count }} ({{ distributionPercent(item, count) }}%)</span>
-              </div>
-              <div class="w-full rounded-full bg-slate-100 h-2">
-                <div class="rounded-full bg-teal-internity h-2" :style="{ width: `${distributionPercent(item, count)}%` }"></div>
-              </div>
-            </div>
-          </div>
+          <QuestionDistribution v-if="item.type !== 'Essay'" :distribution="item.summary.distribution" :total="item.total_responses" />
 
           <p v-else class="text-xs text-slate-500">{{ t('companyAssessment.questionnaires.detail.essayHint') }}</p>
         </div>
@@ -212,11 +190,11 @@ const distributionPercent = (question: QuestionnaireReportQuestion, count: numbe
 
       <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
         <div class="flex flex-col sm:flex-row gap-4">
-          <Input v-model="search" :placeholder="t('companyAssessment.questionnaires.detail.searchPlaceholder')" class="flex-1" @update:model-value="pageIndex = 1" />
+          <Input v-model="search" :placeholder="t('companyAssessment.questionnaires.detail.searchPlaceholder')" class="flex-1" @update:model-value="resetPage" />
           <div class="w-full sm:w-64">
             <Select
               :model-value="status"
-              @update:model-value="(v) => { status = String(v) as 'all' | QuestionnaireRespondentStatus; pageIndex = 1; }"
+              @update:model-value="(v) => { status = String(v) as 'all' | QuestionnaireRespondentStatus; resetPage(); }"
             >
               <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyAssessment.questionnaires.index.statusPlaceholder')" /></SelectTrigger>
               <SelectContent>
@@ -239,7 +217,7 @@ const distributionPercent = (question: QuestionnaireReportQuestion, count: numbe
         :per-page="perPage"
         :can-previous-page="pageIndex > 1"
         :can-next-page="pageIndex < (respondentsData?.data?.meta?.last_page || 1)"
-        @update:page-index="(val: number) => pageIndex = val"
+        @update:page-index="handlePageChange"
         @update:per-page="handlePerPageChange"
       />
     </div>

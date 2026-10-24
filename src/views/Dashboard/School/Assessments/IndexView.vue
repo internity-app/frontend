@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
+import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -28,20 +29,18 @@ const authStore = useAuthStore();
  */
 const canCreate = computed(() => authStore.hasPermission('sidang-assessments:create') && authStore.isSchoolSupervisor);
 const canUpdate = computed(() => canCreate.value && authStore.hasPermission('sidang-assessments:update'));
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const filters = ref<AssessmentFilters>({
-  page: 1,
-  per_page: 10,
   search: '',
   internship_period_id: undefined
 });
 const debouncedSearch = useDebounce(computed(() => filters.value.search ?? ''), 400);
-watch(debouncedSearch, () => resetPage());
+watch(debouncedSearch, resetPage);
 const academicYearId = ref<number | undefined>(undefined);
 
 const queryFilters = computed(() => {
-  const f: AssessmentFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+  const f: AssessmentFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filters.value.internship_period_id) f.internship_period_id = filters.value.internship_period_id;
   return f;
@@ -57,25 +56,9 @@ const hasActiveFilters = computed(() => {
 });
 
 const handleResetFilters = () => {
-  filters.value = { page: 1, per_page: 10, search: '', internship_period_id: undefined };
+  filters.value = { search: '', internship_period_id: undefined };
   academicYearId.value = undefined;
-  pageIndex.value = 1;
-};
-
-const resetPage = () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
+  resetPagination();
 };
 
 const handleEdit = (id: number) => {
@@ -87,7 +70,7 @@ const columns = computed<ColumnDef<Assessment>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolReports.shared.no')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -185,7 +168,7 @@ const columns = computed<ColumnDef<Assessment>[]>(() => [
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="filters.per_page || 10"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

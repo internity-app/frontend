@@ -6,7 +6,7 @@ import { formatDate } from '@/lib/date';
 import { Building2, UserX } from 'lucide-vue-next';
 
 import { useAuthStore } from '@/stores/auth';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { useCompanyDetailQuery } from '@/hooks/School/Companies/company.queries';
 import { useSeverCompanyAdminMutation } from '@/hooks/School/Companies/company.mutations';
@@ -26,13 +26,13 @@ const company = computed(() => data.value?.data);
 
 const canSeverAdmin = computed(() => authStore.hasPermission('companies:update') && !!company.value?.admin_supervisor_id);
 
-const handleSeverAdmin = async () => {
-  if (!company.value) return;
-  const confirmed = await confirmDialog({
+const handleSeverAdmin = () => {
+  const current = company.value;
+  if (!current) return;
+  confirmThen({
     title: t('schoolPlacement.companies.detail.severConfirm.title'),
-    message: t('schoolPlacement.companies.detail.severConfirm.message', { name: company.value.name })
-  });
-  if (confirmed) severAdmin(company.value.id);
+    message: t('schoolPlacement.companies.detail.severConfirm.message', { name: current.name })
+  }, () => severAdmin(current.id));
 };
 
 const partnershipBadge = computed(() => {

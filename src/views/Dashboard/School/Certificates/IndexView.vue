@@ -9,7 +9,7 @@ import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useCertificatesQuery } from '@/hooks/School/Certificates/certificate.queries';
@@ -17,11 +17,12 @@ import { useSignCertificateMutation, useDeleteCertificateMutation } from '@/hook
 import GenerateCertificateDialog from './_components/GenerateCertificateDialog.vue';
 import { useRouter } from 'vue-router';
 import { Award, Plus, Trash2, PenLine, Download, Eye } from 'lucide-vue-next';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import { resolveStorageUrl } from '@/lib/chat';
 import { useAuthStore } from '@/stores/auth';
+import { usePagination } from '@/composables/Common/usePagination';
 import type { ColumnDef } from '@tanstack/vue-table';
-import { CERTIFICATE_STATUS_OPTIONS } from '@/types/School/Certificates/certificate';
+import { CERTIFICATE_STATUS_OPTIONS, CERTIFICATE_STATUS_VARIANTS } from '@/types/School/Certificates/certificate';
 import type { Certificate, CertificateFilters, CertificateStatus } from '@/types/School/Certificates/certificate';
 
 const { t, te } = useI18n();
@@ -32,12 +33,10 @@ const canCreate = computed(() => authStore.hasPermission('certificates:create'))
 const canSign = computed(() => authStore.hasPermission('certificates:approve'));
 const canDelete = computed(() => authStore.hasPermission('certificates:delete'));
 
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 const isGenerateOpen = ref(false);
 
 const filters = ref<CertificateFilters>({
-  page: 1,
-  per_page: 10,
   search: '',
   status: undefined,
   internship_period_id: undefined
@@ -47,7 +46,7 @@ const academicYearId = ref<number | undefined>(undefined);
 const debouncedSearch = useDebounce(computed(() => filters.value.search ?? ''), 400);
 
 const queryFilters = computed(() => {
-  const f: CertificateFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+  const f: CertificateFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value) f.search = debouncedSearch.value;
   if (filters.value.status) f.status = filters.value.status;
   if (filters.value.internship_period_id) f.internship_period_id = filters.value.internship_period_id;
@@ -68,61 +67,34 @@ const hasActiveFilters = computed(() => {
   );
 });
 
-const resetPage = () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
-
 watch(debouncedSearch, resetPage);
 
 const handleResetFilters = () => {
-  filters.value = { page: 1, per_page: 10, search: '', status: undefined, internship_period_id: undefined };
+  filters.value = { search: '', status: undefined, internship_period_id: undefined };
   academicYearId.value = undefined;
-  pageIndex.value = 1;
+  resetPagination();
 };
 
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
-
-const handleSign = async (certificate: Certificate) => {
-  const confirmed = await confirmDialog({
+const handleSign = (certificate: Certificate) => {
+  confirmThen({
     title: t('schoolPlacement.certificates.index.signConfirm.title'),
     message: t('schoolPlacement.certificates.index.signConfirm.message', {
       name: certificate.student_name ?? t('schoolPlacement.certificates.index.studentFallback')
     })
-  });
-  if (confirmed) signCertificate(certificate.id);
+  }, () => signCertificate(certificate.id));
 };
 
-const handleDelete = async (certificate: Certificate) => {
-  const confirmed = await confirmDialog({
+const handleDelete = (certificate: Certificate) => {
+  confirmThen({
     title: t('schoolPlacement.certificates.index.deleteConfirm.title'),
     message: t('schoolPlacement.certificates.index.deleteConfirm.message', {
       name: certificate.student_name ?? t('schoolPlacement.certificates.index.studentFallback')
     })
-  });
-  if (confirmed) deleteCertificate(certificate.id);
+  }, () => deleteCertificate(certificate.id));
 };
 
 const handleOpenFile = (certificate: Certificate) => {
   if (certificate.file?.file_path) window.open(resolveStorageUrl(certificate.file.file_path), '_blank', 'noopener');
-};
-
-const getStatusVariant = (status: CertificateStatus): BadgeVariants['variant'] => {
-  switch (status) {
-    case 'Active': return 'success';
-    case 'Draft': return 'warning';
-    case 'Revoked': return 'destructive';
-    default: return 'secondary';
-  }
 };
 
 const getStatusLabel = (status: CertificateStatus) => {
@@ -135,7 +107,7 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolPlacement.certificates.index.columns.no')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -182,7 +154,7 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
     accessorKey: 'status',
     header: t('schoolPlacement.certificates.index.columns.status'),
     cell: ({ row }) => h(Badge, {
-      variant: getStatusVariant(row.original.status)
+      variant: CERTIFICATE_STATUS_VARIANTS[row.original.status] ?? 'secondary'
     }, () => getStatusLabel(row.original.status))
   },
   {
@@ -281,7 +253,7 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="filters.per_page || 10"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

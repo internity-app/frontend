@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
+import { toStr } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import MapPicker from '@/components/ui/MapPicker.vue';
@@ -63,8 +64,8 @@ const { handleSubmit, setFieldValue, values } = useForm<GeofenceFormValues>({
   initialValues: {
     company_branch_id: g?.company_branch_id ?? (Number.isFinite(presetBranch) && presetBranch > 0 ? presetBranch : 0),
     name: g?.name ?? null,
-    latitude: g ? Number(g.latitude) : (undefined as unknown as number),
-    longitude: g ? Number(g.longitude) : (undefined as unknown as number),
+    latitude: g ? Number(g.latitude) : undefined,
+    longitude: g ? Number(g.longitude) : undefined,
     radius_meter: g?.radius_meter ?? 100,
     is_active: g?.is_active ?? true,
   },
@@ -85,8 +86,6 @@ const onSubmit = handleSubmit((formValues) => {
     is_active: formValues.is_active,
   });
 });
-
-const toStr = (value: number | null | undefined) => (value ? String(value) : undefined);
 </script>
 
 <template>

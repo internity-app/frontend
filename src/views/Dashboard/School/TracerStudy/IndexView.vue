@@ -7,18 +7,19 @@ import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useTracerStudiesQuery, useTracerStudySummaryQuery } from '@/hooks/School/TracerStudy/tracerStudy.queries';
 import { useExportTracerStudyMutation } from '@/hooks/School/TracerStudy/tracerStudy.mutations';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
+import { usePagination } from '@/composables/Common/usePagination';
 import { useAuthStore } from '@/stores/auth';
 import ArchiveDownloadDialog from './_components/ArchiveDownloadDialog.vue';
 import TracerSummaryPanel from './_components/TracerSummaryPanel.vue';
 import { GraduationCap, Download, Archive, Loader2 } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
-import { CAREER_STATUS_OPTIONS } from '@/types/School/TracerStudy/tracerStudy';
+import { ALUMNI_CAREER_STATUS_VARIANTS, CAREER_STATUS_OPTIONS } from '@/types/School/TracerStudy/tracerStudy';
 import type {
   AlumniCareerStatus,
   TracerStudy,
@@ -42,12 +43,10 @@ const canDownloadArchive = computed(() =>
 );
 
 const activeTab = ref<TabKey>('data');
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 const showArchiveDialog = ref(false);
 
 const filters = ref<TracerStudyFilters>({
-  page: 1,
-  per_page: 10,
   search: '',
   academic_year_id: undefined,
   major_id: undefined,
@@ -56,7 +55,7 @@ const filters = ref<TracerStudyFilters>({
 });
 
 const queryFilters = computed(() => {
-  const f: TracerStudyFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+  const f: TracerStudyFilters = { page: pageIndex.value, per_page: perPage.value };
   if (filters.value.search) f.search = filters.value.search;
   if (filters.value.academic_year_id) f.academic_year_id = filters.value.academic_year_id;
   if (filters.value.major_id) f.major_id = filters.value.major_id;
@@ -94,53 +93,26 @@ const hasActiveFilters = computed(() =>
 
 const handleResetFilters = () => {
   filters.value = {
-    page: 1,
-    per_page: 10,
     search: '',
     academic_year_id: undefined,
     major_id: undefined,
     career_status: undefined,
     is_major_aligned: undefined,
   };
-  pageIndex.value = 1;
-};
-
-const resetPage = () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
+  resetPagination();
 };
 
 const handleExport = () => {
   exportTracer(exportFilters.value);
 };
 
-const getCareerVariant = (status: AlumniCareerStatus | null): BadgeVariants['variant'] => {
-  switch (status) {
-    case 'Employed': return 'success';
-    case 'HigherEducation': return 'teal';
-    case 'Entrepreneur': return 'navy';
-    case 'Other':
-    default: return 'secondary';
-  }
-};
 
 const columns = computed<ColumnDef<TracerStudy>[]>(() => [
   {
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolPeople.shared.no')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -169,7 +141,7 @@ const columns = computed<ColumnDef<TracerStudy>[]>(() => [
     accessorKey: 'career_status',
     header: t('schoolPeople.tracerStudy.index.columns.careerStatus'),
     cell: ({ row }) => h(Badge, {
-      variant: getCareerVariant(row.original.career_status)
+      variant: ALUMNI_CAREER_STATUS_VARIANTS[row.original.career_status ?? 'Other']
     }, () => row.original.career_status ? careerLabel(row.original.career_status) : '-')
   },
   {
@@ -303,7 +275,7 @@ const columns = computed<ColumnDef<TracerStudy>[]>(() => [
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="filters.per_page || 10"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

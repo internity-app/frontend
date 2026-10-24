@@ -1,4 +1,13 @@
+import type { BadgeVariants } from '@/components/ui/badge';
+
 export type AlumniCareerStatus = 'Employed' | 'HigherEducation' | 'Entrepreneur' | 'Other';
+
+export const ALUMNI_CAREER_STATUS_VARIANTS: Record<AlumniCareerStatus, BadgeVariants['variant']> = {
+  Employed: 'success',
+  HigherEducation: 'teal',
+  Entrepreneur: 'navy',
+  Other: 'secondary',
+};
 
 export const CAREER_STATUS_OPTIONS: AlumniCareerStatus[] = ['Employed', 'HigherEducation', 'Entrepreneur', 'Other'];
 

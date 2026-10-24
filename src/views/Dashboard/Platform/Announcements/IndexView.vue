@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
+import { usePagination } from '@/composables/Common/usePagination';
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -9,7 +10,7 @@ import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
-import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { 
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue 
 } from '@/components/ui/select';
@@ -21,6 +22,7 @@ import {
 } from '@/hooks/Platform/Announcements/platformAnnouncement.mutations';
 import { Megaphone, Plus, Trash2, Edit, CheckCircle, Ban } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
+import { PLATFORM_ANNOUNCEMENT_SEVERITY_VARIANTS } from '@/types/Platform/Announcements/platformAnnouncement';
 import type { PlatformAnnouncement } from '@/types/Platform/Announcements/platformAnnouncement';
 
 const router = useRouter();
@@ -31,13 +33,13 @@ const canCreate = computed(() => authStore.hasPermission('platform-announcements
 const canUpdate = computed(() => authStore.hasPermission('platform-announcements:update'));
 const canDelete = computed(() => authStore.hasPermission('platform-announcements:delete'));
 
-const pageIndex = ref(1);
-const filters = ref<{ page: number; per_page: number; type?: string; severity?: string; is_active?: string; is_blocking?: string }>({ 
-  page: 1, per_page: 10, type: 'all', severity: 'all', is_active: 'all', is_blocking: 'all' 
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
+const filters = ref<{ type?: string; severity?: string; is_active?: string; is_blocking?: string }>({
+  type: 'all', severity: 'all', is_active: 'all', is_blocking: 'all'
 });
 
 const queryFilters = computed(() => {
-  const f: Record<string, string | number> = { page: filters.value.page, per_page: filters.value.per_page };
+  const f: Record<string, string | number> = { page: pageIndex.value, per_page: perPage.value };
   if (filters.value.type && filters.value.type !== 'all') f.type = filters.value.type;
   if (filters.value.severity && filters.value.severity !== 'all') f.severity = filters.value.severity;
   if (filters.value.is_active && filters.value.is_active !== 'all') f.is_active = filters.value.is_active;
@@ -57,40 +59,22 @@ const hasActiveFilters = computed(() => {
          (filters.value.is_blocking !== undefined && filters.value.is_blocking !== 'all');
 });
 
-watch(() => [filters.value.type, filters.value.severity, filters.value.is_active, filters.value.is_blocking], () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-});
+watch(() => [filters.value.type, filters.value.severity, filters.value.is_active, filters.value.is_blocking], resetPage);
 
 const handleResetFilters = () => {
-  filters.value = { page: 1, per_page: 10, type: 'all', severity: 'all', is_active: 'all', is_blocking: 'all' };
-  pageIndex.value = 1;
+  filters.value = { type: 'all', severity: 'all', is_active: 'all', is_blocking: 'all' };
+  resetPagination();
 };
 
-const handleDelete = async (id: number) => {
-  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('platform.announcements.index.confirmDelete') })) {
-    deleteAnnouncement(id);
-  }
+const handleDelete = (id: number) => {
+  confirmThen({ title: t('ui.confirm.title'), message: t('platform.announcements.index.confirmDelete') }, () => deleteAnnouncement(id));
 };
 
-const handleToggleActive = async (row: PlatformAnnouncement) => {
+const handleToggleActive = (row: PlatformAnnouncement) => {
   if (row.is_active) {
-    if (await confirmDialog({ title: t('ui.confirm.title'), message: t('platform.announcements.index.confirmDeactivate') })) {
-      deactivateAnnouncement(row.id);
-    }
+    confirmThen({ title: t('ui.confirm.title'), message: t('platform.announcements.index.confirmDeactivate') }, () => deactivateAnnouncement(row.id));
   } else {
-    if (await confirmDialog({ title: t('ui.confirm.title'), message: t('platform.announcements.index.confirmActivate') })) {
-      activateAnnouncement(row.id);
-    }
-  }
-};
-
-const getSeverityVariant = (severity: string): BadgeVariants['variant'] => {
-  switch (severity) {
-    case 'info': return 'outline';
-    case 'warning': return 'warning';
-    case 'critical': return 'destructive';
-    default: return 'outline';
+    confirmThen({ title: t('ui.confirm.title'), message: t('platform.announcements.index.confirmActivate') }, () => activateAnnouncement(row.id));
   }
 };
 
@@ -102,7 +86,7 @@ const columns = computed<ColumnDef<PlatformAnnouncement>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('platform.announcements.index.columns.number')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * filters.value.per_page + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -118,7 +102,7 @@ const columns = computed<ColumnDef<PlatformAnnouncement>[]>(() => [
   {
     accessorKey: 'severity',
     header: t('platform.announcements.index.columns.severity'),
-    cell: ({ row }) => h(Badge, { variant: getSeverityVariant(row.original.severity) }, () => severityLabel(row.original.severity)),
+    cell: ({ row }) => h(Badge, { variant: PLATFORM_ANNOUNCEMENT_SEVERITY_VARIANTS[row.original.severity] ?? 'outline' }, () => severityLabel(row.original.severity)),
   },
   {
     accessorKey: 'is_active',
@@ -172,17 +156,6 @@ const columns = computed<ColumnDef<PlatformAnnouncement>[]>(() => [
     }
   }
 ]);
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
 </script>
 
 <template>
@@ -262,7 +235,7 @@ const handlePerPageChange = (newPerPage: number) => {
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="filters.per_page"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

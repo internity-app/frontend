@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { formatDateLong, formatDateTime } from '@/lib/date';
+import { formatClock, formatDateLong, formatDateTime } from '@/lib/date';
 import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -13,7 +13,6 @@ import { useStudentDailyReportDetailQuery } from '@/hooks/Student/DailyReports/d
 import VerifyDailyReportDialog from './_components/VerifyDailyReportDialog.vue';
 import {
   getDailyReportStatusVariant,
-  formatReportTime,
 } from '@/views/Dashboard/School/Reports/DailyReports/_components/dailyReportHelpers';
 import { BookOpen, Loader2, ShieldCheck } from 'lucide-vue-next';
 import type { DailyReport } from '@/types/Student/DailyReports/dailyReport';
@@ -105,7 +104,7 @@ const placementLabel = (item: DailyReport): string => {
         </div>
         <div>
           <p class="text-xs text-slate-500">{{ t('studentJournal.dailyReports.detail.workHours') }}</p>
-          <p class="font-semibold text-slate-700">{{ formatReportTime(report.start_time) }} - {{ formatReportTime(report.end_time) }}</p>
+          <p class="font-semibold text-slate-700">{{ formatClock(report.start_time) }} - {{ formatClock(report.end_time) }}</p>
         </div>
         <div>
           <p class="text-xs text-slate-500">{{ t('studentJournal.dailyReports.detail.status') }}</p>

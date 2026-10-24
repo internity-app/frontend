@@ -15,3 +15,17 @@ export const formatTime = (value: string | null | undefined): string =>
 
 export const formatDateLong = (value: string | null | undefined): string =>
   value ? toDate(value).toLocaleDateString(intlLocale(), { day: '2-digit', month: 'long', year: 'numeric' }) : EMPTY_LABEL;
+
+export const formatDateTimeShort = (value: string | null | undefined): string =>
+  value
+    ? toDate(value).toLocaleString(intlLocale(), { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    : EMPTY_LABEL;
+
+export const formatDateWithWeekday = (value: string | null | undefined, weekday: 'short' | 'long' = 'short'): string =>
+  value
+    ? toDate(value).toLocaleDateString(intlLocale(), { weekday, day: '2-digit', month: weekday === 'long' ? 'long' : 'short', year: 'numeric' })
+    : EMPTY_LABEL;
+
+// Jam dari kolom TIME ("HH:mm:ss"), bukan datetime, jadi cukup dipotong tanpa konversi zona waktu
+export const formatClock = (value: string | null | undefined, fallback: string = EMPTY_LABEL): string =>
+  value ? value.slice(0, 5) : fallback;

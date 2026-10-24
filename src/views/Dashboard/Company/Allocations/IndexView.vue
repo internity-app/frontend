@@ -5,19 +5,21 @@ import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
+import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
+import { getDurationDays, getPlacementStatusVariant } from '@/lib/placement';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAllocationsQuery, useAllocationFilterOptionsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { usePlacementsQuery, usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { UserCheck, Edit } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
-import type { Placement, PlacementStatus } from '@/types/School/Placements/placement';
+import type { Placement } from '@/types/School/Placements/placement';
 import { ALLOCATION_STATUS_OPTIONS, type AllocationFilters, type AllocationFilterOptionsParams } from '@/types/Company/Allocations/allocation';
 
 const router = useRouter();
@@ -38,11 +40,10 @@ const canUpdate = computed(() =>
   authStore.hasPermission('mentor-allocations:update') && authStore.isCompanyUser
 );
 
-const pageIndex = ref(1);
-const perPage = ref(10);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
-watch(debouncedSearch, () => { pageIndex.value = 1; });
+watch(debouncedSearch, resetPage);
 const status = ref<string | undefined>(undefined);
 const periodId = ref<number | undefined>(undefined);
 const academicYearId = ref<number | undefined>(undefined);
@@ -93,40 +94,13 @@ const hasActiveFilters = computed(() =>
   companyId.value !== undefined
 );
 
-const resetPage = () => {
-  pageIndex.value = 1;
-};
-
 const handleResetFilters = () => {
   search.value = '';
   status.value = undefined;
   periodId.value = undefined;
   academicYearId.value = undefined;
   companyId.value = undefined;
-  pageIndex.value = 1;
-};
-
-const handlePerPageChange = (value: number) => {
-  perPage.value = value;
-  pageIndex.value = 1;
-};
-
-const getStatusVariant = (value: PlacementStatus): BadgeVariants['variant'] => {
-  switch (value) {
-    case 'Active': return 'success';
-    case 'Pending': return 'warning';
-    case 'Completed': return 'teal';
-    case 'Cancelled': return 'destructive';
-    case 'Dropped': return 'outline';
-    case 'Draft':
-    default: return 'secondary';
-  }
-};
-
-const getDurationDays = (start: string | null, end: string | null) => {
-  if (!start || !end) return null;
-  const diff = Math.round((new Date(end).getTime() - new Date(start).getTime()) / 86400000) + 1;
-  return diff > 0 ? diff : null;
+  resetPage();
 };
 
 const columns = computed<ColumnDef<Placement>[]>(() => [
@@ -184,7 +158,7 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
     accessorKey: 'status',
     header: t('companyOps.shared.status'),
     cell: ({ row }) => h(Badge, {
-      variant: getStatusVariant(row.original.status),
+      variant: getPlacementStatusVariant(row.original.status),
       class: row.original.status === 'Dropped' ? 'border-red-300 text-red-600' : undefined
     }, () => statusLabel(row.original.status))
   },
@@ -271,7 +245,7 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
       :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < lastPage"
-      @update:page-index="(p: number) => (pageIndex = p)"
+      @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
   </div>

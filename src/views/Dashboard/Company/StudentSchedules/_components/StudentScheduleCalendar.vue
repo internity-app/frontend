@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { formatClock } from '@/lib/date';
 import { intlLocale } from '@/lib/locale';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -65,10 +66,8 @@ const getState = (day: StudentScheduleDay): DayState => {
 
 const isClickable = (day: StudentScheduleDay) => props.canOverride && !day.leave_info?.is_full_day;
 
-const formatTime = (value: string | null | undefined) => (value ? value.slice(0, 5) : '');
-
 const timeRange = (day: StudentScheduleDay) =>
-  day.work_schedule ? `${formatTime(day.work_schedule.work_start_time)} - ${formatTime(day.work_schedule.work_end_time)}` : '';
+  day.work_schedule ? `${formatClock(day.work_schedule.work_start_time, '')} - ${formatClock(day.work_schedule.work_end_time, '')}` : '';
 
 const leaveLabel = (day: StudentScheduleDay) => {
   const type = day.leave_info?.leave_type ?? '';

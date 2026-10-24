@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import { h, ref, computed, toRef, watch, watchEffect } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
 import { useAuthStore } from '@/stores/auth';
+import { usePagination } from '@/composables/Common/usePagination';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -33,20 +34,16 @@ import type { InternshipPeriod, CreateInternshipPeriodPayload } from '@/types/Sc
 
 const { t } = useI18n();
 const authStore = useAuthStore();
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange } = usePagination();
 
 const canCreate = computed(() => authStore.hasPermission('academic-years:create'));
 const canUpdate = computed(() => authStore.hasPermission('academic-years:update'));
 const canDelete = computed(() => authStore.hasPermission('academic-years:delete'));
-const filters = ref<{ page: number; search: string; academic_year_id: string }>({ page: 1, search: '', academic_year_id: 'all' });
-const PER_PAGE = 10;
+const filters = ref<{ search: string; academic_year_id: string }>({ search: '', academic_year_id: 'all' });
 const debouncedSearch = useDebounce(toRef(() => filters.value.search), 400);
-watch([debouncedSearch, () => filters.value.academic_year_id], () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-});
+watch([debouncedSearch, () => filters.value.academic_year_id], resetPage);
 const queryFilters = computed(() => {
-  const f: Record<string, string | number> = { page: filters.value.page, per_page: PER_PAGE };
+  const f: Record<string, string | number> = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filters.value.academic_year_id !== 'all') f.academic_year_id = Number(filters.value.academic_year_id);
   return f;
@@ -54,8 +51,8 @@ const queryFilters = computed(() => {
 
 const hasActiveFilters = computed(() => !!filters.value.search || filters.value.academic_year_id !== 'all');
 const handleResetFilters = () => {
-  filters.value = { page: 1, search: '', academic_year_id: 'all' };
-  pageIndex.value = 1;
+  filters.value = { search: '', academic_year_id: 'all' };
+  resetPage();
 };
 
 const { data, isLoading } = useInternshipPeriodsQuery(queryFilters);
@@ -137,10 +134,8 @@ const handleSubmit = submitForm((formValues) => {
   }
 });
 
-const handleDelete = async (id: number) => {
-  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('schoolAcademic.academic.periods.confirmDelete') })) {
-    deletePeriod(id);
-  }
+const handleDelete = (id: number) => {
+  confirmThen({ title: t('ui.confirm.title'), message: t('schoolAcademic.academic.periods.confirmDelete') }, () => deletePeriod(id));
 };
 
 const columns = computed<ColumnDef<InternshipPeriod>[]>(() => [
@@ -148,7 +143,7 @@ const columns = computed<ColumnDef<InternshipPeriod>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolAcademic.academic.periods.columns.no')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * 10 + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -201,11 +196,6 @@ const columns = computed<ColumnDef<InternshipPeriod>[]>(() => [
     }
   }
 ]);
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
 </script>
 
 <template>
@@ -240,7 +230,7 @@ const handlePageChange = (newPage: number) => {
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="10"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

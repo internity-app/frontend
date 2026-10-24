@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import { h, ref, computed, toRef, watch, watchEffect } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
+import { usePagination } from '@/composables/Common/usePagination';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -33,21 +34,17 @@ import type { SchoolClass } from '@/types/School/Classes/schoolClass';
 
 const { t } = useI18n();
 const authStore = useAuthStore();
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange } = usePagination();
 
 const canCreate = computed(() => authStore.hasPermission('classes:create'));
 const canUpdate = computed(() => authStore.hasPermission('classes:update'));
 const canDelete = computed(() => authStore.hasPermission('classes:delete'));
-const filters = ref<{ page: number; search: string; major_id: string; level: string }>({ page: 1, search: '', major_id: 'all', level: 'all' });
-const PER_PAGE = 10;
+const filters = ref<{ search: string; major_id: string; level: string }>({ search: '', major_id: 'all', level: 'all' });
 const LEVEL_OPTIONS = ['10', '11', '12', '13'];
 const debouncedSearch = useDebounce(toRef(() => filters.value.search), 400);
-watch([debouncedSearch, () => filters.value.major_id, () => filters.value.level], () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-});
+watch([debouncedSearch, () => filters.value.major_id, () => filters.value.level], resetPage);
 const queryFilters = computed(() => {
-  const f: Record<string, string | number> = { page: filters.value.page, per_page: PER_PAGE };
+  const f: Record<string, string | number> = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filters.value.major_id !== 'all') f.major_id = Number(filters.value.major_id);
   if (filters.value.level !== 'all') f.level = Number(filters.value.level);
@@ -56,8 +53,8 @@ const queryFilters = computed(() => {
 
 const hasActiveFilters = computed(() => !!filters.value.search || filters.value.major_id !== 'all' || filters.value.level !== 'all');
 const handleResetFilters = () => {
-  filters.value = { page: 1, search: '', major_id: 'all', level: 'all' };
-  pageIndex.value = 1;
+  filters.value = { search: '', major_id: 'all', level: 'all' };
+  resetPage();
 };
 
 const { data, isLoading } = useSchoolClassesQuery(queryFilters);
@@ -138,10 +135,8 @@ const handleSubmit = submitForm((formValues) => {
   }
 });
 
-const handleDelete = async (id: number) => {
-  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('schoolAcademic.classesConfig.classes.confirmDelete') })) {
-    deleteClass(id);
-  }
+const handleDelete = (id: number) => {
+  confirmThen({ title: t('ui.confirm.title'), message: t('schoolAcademic.classesConfig.classes.confirmDelete') }, () => deleteClass(id));
 };
 
 const columns = computed<ColumnDef<SchoolClass>[]>(() => [
@@ -149,7 +144,7 @@ const columns = computed<ColumnDef<SchoolClass>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolAcademic.classesConfig.classes.columns.no')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * 10 + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -198,11 +193,6 @@ const columns = computed<ColumnDef<SchoolClass>[]>(() => [
     }
   }
 ]);
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
 </script>
 
 <template>
@@ -246,7 +236,7 @@ const handlePageChange = (newPage: number) => {
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="10"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

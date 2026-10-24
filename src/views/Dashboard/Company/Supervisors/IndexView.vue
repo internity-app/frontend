@@ -4,7 +4,8 @@ import { useRouter } from 'vue-router';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
-import { confirmDialog } from '@/lib/confirm';
+import { usePagination } from '@/composables/Common/usePagination';
+import { confirmThen } from '@/lib/confirm';
 import { getRoleTypeVariant } from '@/lib/role';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -33,8 +34,7 @@ const canListCompanies = computed(() => showCompanyFilter.value && authStore.has
 const { data: companiesData } = useCompanyOptionsQuery(canListCompanies);
 const companyOptions = computed(() => companiesData.value?.data?.data ?? []);
 
-const pageIndex = ref(1);
-const perPage = ref(10);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
 const companyId = ref<number | undefined>(undefined);
@@ -52,27 +52,17 @@ const { mutate: deleteSupervisor, isPending: isDeleting } = useDeleteSupervisorM
 
 const hasActiveFilters = computed(() => search.value.trim() !== '' || companyId.value !== undefined);
 
-const resetPage = () => {
-  pageIndex.value = 1;
-};
-
 const handleResetFilters = () => {
   search.value = '';
   companyId.value = undefined;
-  pageIndex.value = 1;
+  resetPage();
 };
 
-const handlePerPageChange = (value: number) => {
-  perPage.value = value;
-  pageIndex.value = 1;
-};
-
-const handleDelete = async (supervisor: Supervisor) => {
-  const confirmed = await confirmDialog({
+const handleDelete = (supervisor: Supervisor) => {
+  confirmThen({
     title: t('companyAdmin.supervisors.index.deleteTitle'),
     message: t('companyAdmin.supervisors.index.deleteMessage', { name: supervisor.full_name ?? t('companyAdmin.supervisors.index.fallbackName') })
-  });
-  if (confirmed) deleteSupervisor(supervisor.id);
+  }, () => deleteSupervisor(supervisor.id));
 };
 
 const columns = computed<ColumnDef<Supervisor>[]>(() => [
@@ -186,7 +176,7 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
       :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="(val: number) => pageIndex = val"
+      @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
   </div>

@@ -4,6 +4,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
+import { formatClock } from '@/lib/date';
+import { toStr } from '@/lib/utils';
 import { useI18n } from 'vue-i18n';
 import { intlLocale } from '@/lib/locale';
 import { useAuthStore } from '@/stores/auth';
@@ -106,7 +108,7 @@ watch(currentDay, (day) => {
 }, { immediate: true });
 
 const timeRange = (start: string | null | undefined, end: string | null | undefined) =>
-  `${start ? start.slice(0, 5) : '-'} - ${end ? end.slice(0, 5) : '-'}`;
+  `${formatClock(start)} - ${formatClock(end)}`;
 
 const formatDate = (value: string) => {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -139,8 +141,6 @@ const onSubmit = handleSubmit((formValues) => {
     onSuccess: () => goBack()
   });
 });
-
-const toStr = (value: number | null | undefined) => (value ? String(value) : undefined);
 </script>
 
 <template>

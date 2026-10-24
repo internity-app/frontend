@@ -3,7 +3,7 @@ import { h, ref, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
@@ -44,16 +44,15 @@ const STATUS_BADGE_VARIANTS: Record<StudentStatus, BadgeVariants['variant']> = {
   Inactive: 'destructive'
 };
 
-const handleRevoke = async (guardian: Guardian) => {
-  const confirmed = await confirmDialog({
+const handleRevoke = (guardian: Guardian) => {
+  confirmThen({
     title: t('schoolPeople.students.detail.revokeConfirm.title'),
     message: t('schoolPeople.students.detail.revokeConfirm.message', {
       name: guardian.full_name ?? t('schoolPeople.students.detail.revokeConfirm.fallbackName')
     }),
     confirmText: t('schoolPeople.students.detail.revokeConfirm.confirm'),
     variant: 'destructive'
-  });
-  if (confirmed) revokeGuardian({ studentId: studentId.value, guardianId: guardian.id });
+  }, () => revokeGuardian({ studentId: studentId.value, guardianId: guardian.id }));
 };
 
 const columns = computed<ColumnDef<Guardian>[]>(() => [

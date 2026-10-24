@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import { h, ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
+import { usePagination } from '@/composables/Common/usePagination';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -19,7 +20,7 @@ import type { TrashedFile, FileTrashFilters } from '@/types/System/FileTrash/fil
 
 const { t } = useI18n();
 const authStore = useAuthStore();
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const canRestore = computed(() => authStore.hasPermission('file-trash:update'));
 const canForceDelete = computed(() => authStore.hasPermission('file-trash:delete'));
@@ -28,11 +29,11 @@ const CATEGORY_OPTIONS = ['Certificate', 'Report', 'Documentation', 'Letter', 'S
 const DOCUMENT_TYPE_OPTIONS = ['Photo', 'Video', 'PDF', 'Word', 'Excel'];
 
 const filters = ref<FileTrashFilters>({
-  page: 1, per_page: 10, search: '', category: 'all', document_type: 'all'
+  search: '', category: 'all', document_type: 'all'
 });
 
 const queryFilters = computed<FileTrashFilters>(() => {
-  const f: FileTrashFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+  const f: FileTrashFilters = { page: pageIndex.value, per_page: perPage.value };
   if (filters.value.search) f.search = filters.value.search;
   if (filters.value.category && filters.value.category !== 'all') f.category = filters.value.category;
   if (filters.value.document_type && filters.value.document_type !== 'all') f.document_type = filters.value.document_type;
@@ -49,26 +50,19 @@ const hasActiveFilters = computed(() => {
          (filters.value.document_type !== undefined && filters.value.document_type !== 'all');
 });
 
-watch(() => [filters.value.search, filters.value.category, filters.value.document_type], () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-});
+watch(() => [filters.value.search, filters.value.category, filters.value.document_type], resetPage);
 
 const handleResetFilters = () => {
-  filters.value = { page: 1, per_page: 10, search: '', category: 'all', document_type: 'all' };
-  pageIndex.value = 1;
+  filters.value = { search: '', category: 'all', document_type: 'all' };
+  resetPagination();
 };
 
-const handleRestore = async (id: number) => {
-  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('system.fileTrash.confirmRestore') })) {
-    restoreFile(id);
-  }
+const handleRestore = (id: number) => {
+  confirmThen({ title: t('ui.confirm.title'), message: t('system.fileTrash.confirmRestore') }, () => restoreFile(id));
 };
 
-const handleForceDelete = async (id: number) => {
-  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('system.fileTrash.confirmForceDelete') })) {
-    forceDeleteFile(id);
-  }
+const handleForceDelete = (id: number) => {
+  confirmThen({ title: t('ui.confirm.title'), message: t('system.fileTrash.confirmForceDelete') }, () => forceDeleteFile(id));
 };
 
 function formatBytes(bytes: number, decimals = 2) {
@@ -85,7 +79,7 @@ const columns = computed<ColumnDef<TrashedFile>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('system.common.no')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -139,17 +133,6 @@ const columns = computed<ColumnDef<TrashedFile>[]>(() => [
     }
   }
 ]);
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
 </script>
 
 <template>
@@ -209,7 +192,7 @@ const handlePerPageChange = (newPerPage: number) => {
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="filters.per_page || 10"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

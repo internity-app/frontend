@@ -2,11 +2,12 @@
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
-import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
@@ -15,18 +16,19 @@ import { useUserAppFeedbacksQuery } from '@/hooks/AppFeedbacks/appFeedback.queri
 import { formatDate } from '@/lib/date';
 import { MessageSquare, Plus, Eye } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
+import { APP_FEEDBACK_STATUS_VARIANTS } from '@/types/AppFeedbacks/appFeedback';
 import type { AppFeedback, AppFeedbackFilters } from '@/types/AppFeedbacks/appFeedback';
 
 const router = useRouter();
 const { t, te } = useI18n();
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const filters = ref<AppFeedbackFilters>({
-  page: 1, per_page: 10, search: '', status: 'all', category: 'all', client_type: 'all'
+  search: '', status: 'all', category: 'all', client_type: 'all'
 });
 
 const queryFilters = computed<AppFeedbackFilters>(() => {
-  const f: AppFeedbackFilters = { page: filters.value.page, per_page: filters.value.per_page };
+  const f: AppFeedbackFilters = { page: pageIndex.value, per_page: perPage.value };
   if (filters.value.search) f.search = filters.value.search;
   if (filters.value.status && filters.value.status !== 'all') f.status = filters.value.status;
   if (filters.value.category && filters.value.category !== 'all') f.category = filters.value.category;
@@ -43,24 +45,11 @@ const hasActiveFilters = computed(() => {
          (filters.value.client_type !== undefined && filters.value.client_type !== 'all');
 });
 
-watch(() => [filters.value.search, filters.value.status, filters.value.category, filters.value.client_type], () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-});
+watch(() => [filters.value.search, filters.value.status, filters.value.category, filters.value.client_type], resetPage);
 
 const handleResetFilters = () => {
-  filters.value = { page: 1, per_page: 10, search: '', status: 'all', category: 'all', client_type: 'all' };
-  pageIndex.value = 1;
-};
-
-const getStatusVariant = (s: string): BadgeVariants['variant'] => {
-  switch (s) {
-    case 'pending': return 'warning';
-    case 'in_investigation': return 'teal';
-    case 'resolved': return 'success';
-    case 'rejected': return 'destructive';
-    default: return 'outline';
-  }
+  filters.value = { search: '', status: 'all', category: 'all', client_type: 'all' };
+  resetPagination();
 };
 
 const getStatusLabel = (status: string): string => (te(`feedback.status.${status}`) ? t(`feedback.status.${status}`) : status);
@@ -71,7 +60,7 @@ const columns = computed<ColumnDef<AppFeedback>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('feedback.index.columns.number')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * (filters.value.per_page ?? 10) + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -87,7 +76,7 @@ const columns = computed<ColumnDef<AppFeedback>[]>(() => [
   {
     accessorKey: 'status',
     header: t('feedback.index.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: getStatusVariant(row.original.status) }, () => getStatusLabel(row.original.status)),
+    cell: ({ row }) => h(Badge, { variant: APP_FEEDBACK_STATUS_VARIANTS[row.original.status] ?? 'outline' }, () => getStatusLabel(row.original.status)),
   },
   {
     accessorKey: 'created_at',
@@ -110,16 +99,6 @@ const columns = computed<ColumnDef<AppFeedback>[]>(() => [
   }
 ]);
 
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
 </script>
 
 <template>
@@ -195,7 +174,7 @@ const handlePerPageChange = (newPerPage: number) => {
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="filters.per_page"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

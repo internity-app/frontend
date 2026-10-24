@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { confirmDialog } from '@/lib/confirm';
+import { confirmDialog, confirmThen } from '@/lib/confirm';
 import { getRoleTypeVariant } from '@/lib/role';
 import { resolveStorageUrl } from '@/lib/chat';
 import { ref, computed } from 'vue';
@@ -36,10 +36,8 @@ const handleGoogleCallback = (response: CallbackTypes.CredentialPopupResponse) =
   if (response.credential) linkGoogle({ id_token: response.credential });
 };
 
-const handleUnlinkGoogle = async () => {
-  if (await confirmDialog({ title: t('settings.google.confirmTitle'), message: t('settings.google.confirmUnlink') })) {
-    unlinkGoogle();
-  }
+const handleUnlinkGoogle = () => {
+  confirmThen({ title: t('settings.google.confirmTitle'), message: t('settings.google.confirmUnlink') }, () => unlinkGoogle());
 };
 
 const signatureBlob = ref<Blob | null>(null);

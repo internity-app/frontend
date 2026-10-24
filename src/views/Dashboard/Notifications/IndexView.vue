@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime } from '@/lib/date';
 import { useNotificationsQuery } from '@/hooks/Notifications/notification.queries';
 import { useBatchReadMutation, useBatchDeleteMutation, useDeleteNotificationMutation, useMarkAsReadMutation } from '@/hooks/Notifications/notification.mutations';
 import { useNotificationNavigation } from '@/composables/Notifications/useNotificationNavigation';
+import { usePagination } from '@/composables/Common/usePagination';
 import { Bell, Trash2, CheckCheck, Loader2, ChevronRight } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -14,8 +15,7 @@ import PageHeader from '@/components/ui/PageHeader.vue';
 const { t } = useI18n();
 const { handleNotificationClick: navigateToTarget } = useNotificationNavigation();
 const activeTab = ref<'all' | 'unread'>('all');
-const currentPage = ref(1);
-const perPage = ref(10);
+const { pageIndex: currentPage, perPage, resetPage, handlePageChange: setPage } = usePagination();
 
 const filters = computed(() => ({
   page: currentPage.value,
@@ -59,10 +59,8 @@ const handleMarkAsRead = (id: number) => {
   markAsRead(id);
 };
 
-const handleDelete = async (id: number) => {
-  if (await confirmDialog({ title: t('notifications.confirmTitle'), message: t('notifications.confirmDelete') })) {
-    deleteNotification(id);
-  }
+const handleDelete = (id: number) => {
+  confirmThen({ title: t('notifications.confirmTitle'), message: t('notifications.confirmDelete') }, () => deleteNotification(id));
 };
 
 const handleBatchRead = () => {
@@ -71,16 +69,16 @@ const handleBatchRead = () => {
   selectedIds.value = [];
 };
 
-const handleBatchDelete = async () => {
+const handleBatchDelete = () => {
   if (selectedIds.value.length === 0) return;
-  if (await confirmDialog({ title: t('notifications.confirmTitle'), message: t('notifications.confirmBatchDelete', { count: selectedIds.value.length }) })) {
+  confirmThen({ title: t('notifications.confirmTitle'), message: t('notifications.confirmBatchDelete', { count: selectedIds.value.length }) }, () => {
     batchDelete({ notification_ids: selectedIds.value });
     selectedIds.value = [];
-  }
+  });
 };
 
 const handlePageChange = (newPage: number) => {
-  currentPage.value = newPage;
+  setPage(newPage);
   selectedIds.value = [];
 };
 
@@ -103,7 +101,7 @@ const formatDate = (dateStr: string | null) => {
       <div class="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b border-slate-200 bg-slate-50 gap-4">
         <div class="flex items-center space-x-1 bg-white p-1 rounded-md border border-slate-200 self-start">
           <button
-            @click="activeTab = 'all'; currentPage = 1; selectedIds = []"
+            @click="activeTab = 'all'; resetPage(); selectedIds = []"
             :class="[
               'px-4 py-1.5 text-sm font-semibold rounded-sm transition-colors cursor-pointer',
               activeTab === 'all' ? 'bg-slate-100 text-navy-internity shadow-sm' : 'text-slate-500 hover:text-navy-internity hover:bg-slate-50'
@@ -112,7 +110,7 @@ const formatDate = (dateStr: string | null) => {
             {{ t('notifications.tabs.all') }}
           </button>
           <button
-            @click="activeTab = 'unread'; currentPage = 1; selectedIds = []"
+            @click="activeTab = 'unread'; resetPage(); selectedIds = []"
             :class="[
               'px-4 py-1.5 text-sm font-semibold rounded-sm transition-colors cursor-pointer',
               activeTab === 'unread' ? 'bg-slate-100 text-navy-internity shadow-sm' : 'text-slate-500 hover:text-navy-internity hover:bg-slate-50'

@@ -2,6 +2,7 @@
 import { h, ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime } from '@/lib/date';
+import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -13,18 +14,19 @@ import {
 import { useImportBatchesQuery } from '@/hooks/School/Imports/importBatch.queries';
 import { UploadCloud, Eye, CheckCircle2 } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
+import { IMPORT_BATCH_STATUS_VARIANTS } from '@/types/School/Imports/importBatch';
 import type { ImportBatch, ImportBatchFilters } from '@/types/School/Imports/importBatch';
 import ErrorLogModal from './_components/ErrorLogModal.vue';
 
 const { t } = useI18n();
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const filters = ref<ImportBatchFilters>({
-  page: 1, per_page: 10, type: 'all', status: 'all'
+  type: 'all', status: 'all'
 });
 
 const queryFilters = computed<ImportBatchFilters>(() => {
-  const f: ImportBatchFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+  const f: ImportBatchFilters = { page: pageIndex.value, per_page: perPage.value };
   if (filters.value.type && filters.value.type !== 'all') f.type = filters.value.type;
   if (filters.value.status && filters.value.status !== 'all') f.status = filters.value.status;
   return f;
@@ -37,14 +39,11 @@ const hasActiveFilters = computed(() => {
          (filters.value.status !== undefined && filters.value.status !== 'all');
 });
 
-watch(() => [filters.value.type, filters.value.status], () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-});
+watch(() => [filters.value.type, filters.value.status], resetPage);
 
 const handleResetFilters = () => {
-  filters.value = { page: 1, per_page: 10, type: 'all', status: 'all' };
-  pageIndex.value = 1;
+  filters.value = { type: 'all', status: 'all' };
+  resetPagination();
 };
 
 const isErrorModalOpen = ref(false);
@@ -55,21 +54,12 @@ const openErrorLog = (id: number) => {
   isErrorModalOpen.value = true;
 };
 
-const getStatusVariant = (status: string) => {
-  switch (status) {
-    case 'completed': return 'success';
-    case 'failed': return 'destructive';
-    case 'processing': return 'teal';
-    default: return 'warning';
-  }
-};
-
 const columns = computed<ColumnDef<ImportBatch>[]>(() => [
   {
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolAcademic.imports.index.columns.no')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -81,7 +71,7 @@ const columns = computed<ColumnDef<ImportBatch>[]>(() => [
   {
     accessorKey: 'status',
     header: t('schoolAcademic.imports.index.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: getStatusVariant(row.original.status), class: 'uppercase tracking-wider' }, () => row.original.status)
+    cell: ({ row }) => h(Badge, { variant: IMPORT_BATCH_STATUS_VARIANTS[row.original.status] ?? 'warning', class: 'uppercase tracking-wider' }, () => row.original.status)
   },
   {
     id: 'progress',
@@ -123,17 +113,6 @@ const columns = computed<ColumnDef<ImportBatch>[]>(() => [
     }
   }
 ]);
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
 </script>
 
 <template>
@@ -183,7 +162,7 @@ const handlePerPageChange = (newPerPage: number) => {
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="filters.per_page || 10"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

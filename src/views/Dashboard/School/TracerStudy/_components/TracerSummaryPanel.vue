@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import ProgressBar from '@/components/ui/ProgressBar.vue';
 import type { TracerStudySummary, TracerStudySummaryCounts } from '@/types/School/TracerStudy/tracerStudy';
 
 const { t } = useI18n();
@@ -76,9 +77,7 @@ const formatPercent = (value: number | undefined) => `${value ?? 0}%`;
             {{ t('schoolPeople.tracerStudy.summary.alumniCount', { count: summary.counts[row.key], percent: formatPercent(summary.percentages[row.key]) }) }}
           </span>
         </div>
-        <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-          <div class="h-2 rounded-full bg-teal-internity" :style="{ width: formatPercent(summary.percentages[row.key]) }" />
-        </div>
+        <ProgressBar :value="summary.percentages[row.key] ?? 0" />
       </div>
     </div>
 

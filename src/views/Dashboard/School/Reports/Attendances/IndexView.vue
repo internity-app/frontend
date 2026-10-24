@@ -16,6 +16,7 @@ import { useAttendanceReportsQuery, useAttendanceReportFilterOptionsQuery } from
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import ExportDialog from './_components/ExportDialog.vue';
 import { CalendarCheck, Download } from 'lucide-vue-next';
+import { usePagination } from '@/composables/Common/usePagination';
 import { useAuthStore } from '@/stores/auth';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type {
@@ -35,8 +36,7 @@ const canExport = computed(() => authStore.hasPermission('rekap-attendances:expo
  */
 const canReadFilterOptions = computed(() => authStore.hasPermission('attendances:read'));
 
-const pageIndex = ref(1);
-const perPage = ref(10);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const showExportDialog = ref(false);
 
 const search = ref('');
@@ -114,10 +114,6 @@ const hasActiveFilters = computed(() =>
   endDate.value !== ''
 );
 
-const resetPage = () => {
-  pageIndex.value = 1;
-};
-
 const handleResetFilters = () => {
   search.value = '';
   academicYearId.value = undefined;
@@ -128,18 +124,13 @@ const handleResetFilters = () => {
   supervisorId.value = undefined;
   startDate.value = '';
   endDate.value = '';
-  pageIndex.value = 1;
+  resetPage();
 };
 
 const handleMajorChange = (value: unknown) => {
   majorId.value = value === 'all' ? undefined : Number(value);
   classId.value = undefined;
   resetPage();
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  perPage.value = newPerPage;
-  pageIndex.value = 1;
 };
 
 const getPlacementLabel = (row: AttendanceReport) => {
@@ -314,7 +305,7 @@ const columns = computed<ColumnDef<AttendanceReport>[]>(() => [
       :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="(p: number) => (pageIndex = p)"
+      @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
 

@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useJobStatusPolling } from '@/hooks/System/BackgroundJobs/job.queries';
 import { FileUp, FileDown, CheckCircle, XCircle, Loader2, X, Download, TriangleAlert } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
+import ProgressBar from '@/components/ui/ProgressBar.vue';
 import { JobTrackingService } from '@/services/System/BackgroundJobs/job.service';
 import { saveDownloadedFile } from '@/lib/download';
 import { toast } from '@/lib/toast';
@@ -17,8 +18,6 @@ const { jobStore } = useJobStatusPolling();
 
 const errorLogBatchId = ref<number | null>(null);
 const isErrorLogOpen = ref(false);
-
-const getProgressWidth = (percent: number) => `${Math.min(100, Math.max(0, percent))}%`;
 
 const asImport = (job: TrackedJob): ImportBatch | null =>
   job.type === 'import' && job.details ? (job.details as ImportBatch) : null;
@@ -76,9 +75,7 @@ const handleDownload = async (id: number) => {
             <span class="flex items-center gap-1"><Loader2 class="w-3 h-3 animate-spin md:w-4 md:h-4" /> {{ t('layout.jobs.processing') }}</span>
             <span>{{ job.progress }}%</span>
           </div>
-          <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 md:h-2">
-            <div class="h-full rounded-full bg-teal-internity transition-all duration-500" :style="{ width: getProgressWidth(job.progress) }"></div>
-          </div>
+          <ProgressBar :value="job.progress" size="sm" />
         </div>
 
         <div v-else-if="job.status === 'completed'" class="mt-3 space-y-2">

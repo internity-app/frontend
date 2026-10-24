@@ -3,9 +3,10 @@ import { h, ref, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime as formatDateTimeLocale } from '@/lib/date';
-import { intlLocale } from '@/lib/locale';
+import { usePagination } from '@/composables/Common/usePagination';
 import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import QuestionDistribution from '@/components/ui/question/QuestionDistribution.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -28,7 +29,6 @@ import type {
   FeedbackResponse,
   FeedbackResponseFilters,
   FeedbackExportFormat,
-  FeedbackReportQuestion,
 } from '@/types/School/Feedbacks/feedback';
 
 const { t, te } = useI18n();
@@ -51,10 +51,8 @@ const { data: reportData, isLoading: isLoadingReport, isError: isReportError } =
 const feedback = computed(() => feedbackData.value?.data);
 const report = computed(() => reportData.value?.data);
 
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 const filters = ref<FeedbackResponseFilters>({
-  page: 1,
-  per_page: 10,
   search: '',
   class_id: undefined,
   major_id: undefined,
@@ -73,8 +71,8 @@ const baseFilters = computed(() => {
 
 const queryFilters = computed<FeedbackResponseFilters>(() => ({
   ...baseFilters.value,
-  page: filters.value.page || 1,
-  per_page: filters.value.per_page || 10,
+  page: pageIndex.value,
+  per_page: perPage.value,
 }));
 
 const { data: responsesData, isLoading: isLoadingResponses } = useFeedbackResponsesQuery(queryFilters);
@@ -95,25 +93,9 @@ const hasActiveFilters = computed(() => (
 ));
 
 const handleResetFilters = () => {
-  filters.value = { page: 1, per_page: 10, search: '', class_id: undefined, major_id: undefined, internship_period_id: undefined };
+  filters.value = { search: '', class_id: undefined, major_id: undefined, internship_period_id: undefined };
   academicYearId.value = undefined;
-  pageIndex.value = 1;
-};
-
-const resetPage = () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
+  resetPagination();
 };
 
 const handleExport = (format: FeedbackExportFormat) => {
@@ -127,7 +109,7 @@ const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolFeedback.common.number')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -165,12 +147,6 @@ const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
     ]),
   },
 ]);
-
-const distributionEntries = (question: FeedbackReportQuestion) =>
-  Object.entries(question.summary.distribution ?? {}).sort(([a], [b]) => a.localeCompare(b, intlLocale(), { numeric: true }));
-
-const distributionPercent = (question: FeedbackReportQuestion, count: number) =>
-  question.total_responses > 0 ? Math.round((count / question.total_responses) * 100) : 0;
 </script>
 
 <template>
@@ -259,17 +235,7 @@ const distributionPercent = (question: FeedbackReportQuestion, count: number) =>
             <p class="text-sm">{{ t('schoolFeedback.feedbacks.detail.average') }} <span class="font-bold text-teal-700">{{ item.summary.average ?? 0 }}</span> / 5</p>
           </template>
 
-          <div v-if="item.type !== 'Essay'" class="space-y-2">
-            <div v-for="[label, count] in distributionEntries(item)" :key="label" class="space-y-1">
-              <div class="flex justify-between text-xs text-slate-600">
-                <span>{{ label }}</span>
-                <span>{{ count }} ({{ distributionPercent(item, count) }}%)</span>
-              </div>
-              <div class="w-full rounded-full bg-slate-100 h-2">
-                <div class="rounded-full bg-teal-internity h-2" :style="{ width: `${distributionPercent(item, count)}%` }"></div>
-              </div>
-            </div>
-          </div>
+          <QuestionDistribution v-if="item.type !== 'Essay'" :distribution="item.summary.distribution" :total="item.total_responses" />
 
           <ul v-else class="space-y-2">
             <li
@@ -349,7 +315,7 @@ const distributionPercent = (question: FeedbackReportQuestion, count: number) =>
         :page-index="pageIndex"
         :page-count="responsesData?.data?.meta?.last_page || 1"
         :total-data="responsesData?.data?.meta?.total"
-        :per-page="filters.per_page || 10"
+        :per-page="perPage"
         :can-previous-page="pageIndex > 1"
         :can-next-page="pageIndex < (responsesData?.data?.meta?.last_page || 1)"
         @update:page-index="handlePageChange"

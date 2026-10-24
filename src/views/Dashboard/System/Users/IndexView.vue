@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { confirmDialog } from '@/lib/confirm';
+import { confirmThen } from '@/lib/confirm';
 import { getRoleTypeVariant } from '@/lib/role';
+import { usePagination } from '@/composables/Common/usePagination';
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -24,22 +25,28 @@ import SuspendUserDialog from './_components/SuspendUserDialog.vue';
 const router = useRouter();
 const { t } = useI18n();
 const authStore = useAuthStore();
-const pageIndex = ref(1);
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const canCreate = computed(() => ['school-users:create', 'rbac:create', 'companies:create'].some(authStore.hasPermission));
 const canUpdate = computed(() => ['school-users:update', 'companies:update', 'rbac:create'].some(authStore.hasPermission));
 const canDelete = computed(() => ['school-users:delete', 'rbac:delete'].some(authStore.hasPermission));
 const canSuspend = computed(() => ['school-users:update', 'rbac:update'].some(authStore.hasPermission));
 
+/**
+ * Pengguna perusahaan mitra tampil di daftar sekolah tetapi tidak punya school_id, jadi backend menolak
+ * ubah dan hapus dari akun sekolah (ensureUserCanBeMutatedByActor). Suspend dan aktifkan kembali tetap boleh.
+ */
+const isMutableUser = (user: User) => authStore.user?.school_id == null || user.role_type !== 'company';
+
 const suspendTarget = ref<User | null>(null);
 const showSuspendDialog = ref(false);
 
 const filters = ref<UserFilters>({
-  page: 1, per_page: 10, search: '', role_id: 'all', role_type: 'all'
+  search: '', role_id: 'all', role_type: 'all'
 });
 
 const queryFilters = computed<UserFilters>(() => {
-  const f: UserFilters = { page: filters.value.page || 1, per_page: filters.value.per_page || 10 };
+  const f: UserFilters = { page: pageIndex.value, per_page: perPage.value };
   if (filters.value.search) f.search = filters.value.search;
   if (filters.value.role_id && filters.value.role_id !== 'all') f.role_id = filters.value.role_id;
   if (filters.value.role_type && filters.value.role_type !== 'all') f.role_type = filters.value.role_type;
@@ -57,20 +64,15 @@ const hasActiveFilters = computed(() => {
         (filters.value.role_type !== undefined && filters.value.role_type !== 'all');
 });
 
-watch(() => [filters.value.search, filters.value.role_id, filters.value.role_type], () => {
-  filters.value.page = 1;
-  pageIndex.value = 1;
-});
+watch(() => [filters.value.search, filters.value.role_id, filters.value.role_type], resetPage);
 
 const handleResetFilters = () => {
-  filters.value = { page: 1, per_page: 10, search: '', role_id: 'all', role_type: 'all' };
-  pageIndex.value = 1;
+  filters.value = { search: '', role_id: 'all', role_type: 'all' };
+  resetPagination();
 };
 
-const handleDelete = async (id: number) => {
-  if (await confirmDialog({ title: t('ui.confirm.title'), message: t('system.users.index.confirmDelete') })) {
-    deleteUser(id);
-  }
+const handleDelete = (id: number) => {
+  confirmThen({ title: t('ui.confirm.title'), message: t('system.users.index.confirmDelete') }, () => deleteUser(id));
 };
 
 const openSuspendDialog = (user: User) => {
@@ -78,10 +80,8 @@ const openSuspendDialog = (user: User) => {
   showSuspendDialog.value = true;
 };
 
-const handleUnsuspend = async (user: User) => {
-  if (await confirmDialog({ title: t('system.users.index.unsuspendTitle'), message: t('system.users.index.unsuspendMessage', { name: user.full_name }) })) {
-    unsuspendUser(user.id);
-  }
+const handleUnsuspend = (user: User) => {
+  confirmThen({ title: t('system.users.index.unsuspendTitle'), message: t('system.users.index.unsuspendMessage', { name: user.full_name }) }, () => unsuspendUser(user.id));
 };
 
 const columns = computed<ColumnDef<User>[]>(() => [
@@ -89,7 +89,7 @@ const columns = computed<ColumnDef<User>[]>(() => [
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('system.common.no')),
     cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * (filters.value.per_page || 10) + row.index + 1;
+      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
     },
   },
@@ -149,13 +149,13 @@ const columns = computed<ColumnDef<User>[]>(() => [
             title: t('system.users.actions.suspend'),
             onClick: () => openSuspendDialog(row.original)
           }, () => h(Ban, { class: 'w-4 h-4' }))),
-        canUpdate.value && h(Button, {
+        canUpdate.value && isMutableUser(row.original) && h(Button, {
           variant: 'outline',
           size: 'icon',
           title: t('system.users.actions.edit'),
           onClick: () => router.push({ name: 'system.users.edit', params: { id: row.original.id } })
         }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-        canDelete.value && h(Button, {
+        canDelete.value && isMutableUser(row.original) && h(Button, {
           variant: 'destructive',
           size: 'icon',
           title: t('system.users.actions.delete'),
@@ -166,17 +166,6 @@ const columns = computed<ColumnDef<User>[]>(() => [
     }
   }
 ]);
-
-const handlePageChange = (newPage: number) => {
-  filters.value.page = newPage;
-  pageIndex.value = newPage;
-};
-
-const handlePerPageChange = (newPerPage: number) => {
-  filters.value.per_page = newPerPage;
-  filters.value.page = 1;
-  pageIndex.value = 1;
-};
 </script>
 
 <template>
@@ -250,7 +239,7 @@ const handlePerPageChange = (newPerPage: number) => {
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"
-      :per-page="filters.per_page || 10"
+      :per-page="perPage"
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"

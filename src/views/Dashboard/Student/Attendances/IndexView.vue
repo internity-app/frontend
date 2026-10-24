@@ -122,15 +122,19 @@ const attendancePhotos = (attendance: Attendance): PreviewImage[] => {
   return photos;
 };
 
-const photoThumb = (attendance: Attendance, kind: 'in' | 'out') => {
+/** Jam absen; bila ada foto, jam menjadi tombol yang membuka dialog preview foto. */
+const photoTime = (attendance: Attendance, kind: 'in' | 'out', label: string, colorClass: string) => {
   const file: AttendanceFile | null = kind === 'in' ? attendance.check_in_file : attendance.check_out_file;
-  if (!file) return null;
-  const alt = t(kind === 'in' ? 'studentAttendance.attendances.index.checkInPhoto' : 'studentAttendance.attendances.index.checkOutPhoto');
+  if (!file) return h('span', { class: `font-mono text-sm font-bold ${colorClass}` }, label);
+  const title = t(kind === 'in' ? 'studentAttendance.attendances.index.checkInPhoto' : 'studentAttendance.attendances.index.checkOutPhoto');
   const photos = attendancePhotos(attendance);
   const index = kind === 'in' ? 0 : photos.length - 1;
-  return h('button', { type: 'button', title: alt, class: 'shrink-0 cursor-pointer', onClick: () => showPreview(photos, index) }, [
-    h('img', { src: file.file_path, alt, class: 'h-12 w-12 rounded-md border border-slate-200 object-cover' }),
-  ]);
+  return h('button', {
+    type: 'button',
+    title,
+    class: `cursor-pointer font-mono text-sm font-bold underline decoration-dotted underline-offset-4 ${colorClass}`,
+    onClick: () => showPreview(photos, index),
+  }, label);
 };
 
 const columns = computed<ColumnDef<Attendance>[]>(() => [
@@ -172,18 +176,12 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
   {
     id: 'check_in',
     header: t('studentAttendance.attendances.index.columns.checkIn'),
-    cell: ({ row }) => h('div', { class: 'flex items-center gap-2' }, [
-      photoThumb(row.original, 'in'),
-      h('span', { class: 'font-mono text-sm font-bold text-teal-internity' }, formatTime(row.original.check_in_at) || '-'),
-    ]),
+    cell: ({ row }) => photoTime(row.original, 'in', formatTime(row.original.check_in_at) || '-', 'text-teal-internity'),
   },
   {
     id: 'check_out',
     header: t('studentAttendance.attendances.index.columns.checkOut'),
-    cell: ({ row }) => h('div', { class: 'flex items-center gap-2' }, [
-      photoThumb(row.original, 'out'),
-      h('span', { class: 'font-mono text-sm font-bold text-amber-600' }, row.original.check_out_at ? formatTime(row.original.check_out_at) : t('studentAttendance.attendances.index.notYet')),
-    ]),
+    cell: ({ row }) => photoTime(row.original, 'out', row.original.check_out_at ? formatTime(row.original.check_out_at) : t('studentAttendance.attendances.index.notYet'), 'text-amber-600'),
   },
   {
     id: 'status',

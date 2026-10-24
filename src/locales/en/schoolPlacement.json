@@ -144,7 +144,9 @@
       "notes": "Additional Notes (Optional)",
       "notesPlaceholder": "Notes...",
       "cancel": "Cancel",
-      "save": "Save Data",
+      "submit": "Submit Placement",
+      "saveAsDraft": "Save As Draft",
+      "saveChanges": "Save Changes",
       "validation": {
         "typeRequired": "Placement type is required",
         "periodRequired": "There is no active internship period. Activate an internship period first",

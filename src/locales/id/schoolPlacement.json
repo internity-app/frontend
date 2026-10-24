@@ -144,7 +144,9 @@
       "notes": "Catatan Tambahan (Opsional)",
       "notesPlaceholder": "Keterangan...",
       "cancel": "Batal",
-      "save": "Simpan Data",
+      "submit": "Submit Penempatan",
+      "saveAsDraft": "Simpan sebagai Draf",
+      "saveChanges": "Simpan Perubahan",
       "validation": {
         "typeRequired": "Tipe penempatan wajib dipilih",
         "periodRequired": "Belum ada periode PKL aktif. Aktifkan periode PKL terlebih dahulu",

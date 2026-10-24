@@ -148,43 +148,47 @@ const attendancePoints = computed<MapPoint[]>(() => {
       </div>
 
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div class="space-y-2 rounded-xl border border-slate-200 p-3">
+        <div class="space-y-3 rounded-xl border border-slate-200 p-4">
           <p class="flex items-center gap-2 font-bold text-navy-internity">
             <LogIn class="w-4 h-4 text-teal-internity" /> {{ t('studentAttendance.attendances.detail.checkInLabel', { time: formatTime(attendance.check_in_at) || '-' }) }}
           </p>
-          <Button v-if="attendance.check_in_file" type="button" variant="outline" size="sm" @click="openPhoto(0)">
-            <ImageIcon class="w-4 h-4" /> {{ t('studentAttendance.attendances.detail.viewPhoto') }}
-          </Button>
-          <p v-else class="text-xs text-slate-400">{{ t('studentAttendance.attendances.detail.noPhoto') }}</p>
-          <a
-            v-if="mapsUrl(attendance.check_in_latitude, attendance.check_in_longitude)"
-            :href="mapsUrl(attendance.check_in_latitude, attendance.check_in_longitude) ?? undefined"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1 text-xs text-teal-internity hover:underline"
-          >
-            <ExternalLink class="w-3.5 h-3.5" /> {{ t('studentAttendance.attendances.detail.viewOnMap') }}
-          </a>
+          <div class="flex flex-wrap items-center gap-3">
+            <Button v-if="attendance.check_in_file" type="button" variant="outline" size="sm" @click="openPhoto(0)">
+              <ImageIcon class="w-4 h-4" /> {{ t('studentAttendance.attendances.detail.viewPhoto') }}
+            </Button>
+            <p v-else class="text-xs text-slate-400">{{ t('studentAttendance.attendances.detail.noPhoto') }}</p>
+            <a
+              v-if="mapsUrl(attendance.check_in_latitude, attendance.check_in_longitude)"
+              :href="mapsUrl(attendance.check_in_latitude, attendance.check_in_longitude) ?? undefined"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 text-xs text-teal-internity hover:underline"
+            >
+              <ExternalLink class="w-3.5 h-3.5" /> {{ t('studentAttendance.attendances.detail.viewOnMap') }}
+            </a>
+          </div>
           <p v-if="attendance.check_in_notes" class="rounded-lg bg-slate-50 p-2 text-xs text-slate-600">"{{ attendance.check_in_notes }}"</p>
         </div>
 
-        <div class="space-y-2 rounded-xl border border-slate-200 p-3">
+        <div class="space-y-3 rounded-xl border border-slate-200 p-4">
           <p class="flex items-center gap-2 font-bold text-navy-internity">
             <LogOut class="w-4 h-4 text-amber-600" /> {{ t('studentAttendance.attendances.detail.checkOutLabel', { time: attendance.check_out_at ? formatTime(attendance.check_out_at) : t('studentAttendance.attendances.detail.notYet') }) }}
           </p>
-          <Button v-if="attendance.check_out_file" type="button" variant="outline" size="sm" @click="openPhoto(attendance.check_in_file ? 1 : 0)">
-            <ImageIcon class="w-4 h-4" /> {{ t('studentAttendance.attendances.detail.viewPhoto') }}
-          </Button>
-          <p v-else class="text-xs text-slate-400">{{ t('studentAttendance.attendances.detail.noPhoto') }}</p>
-          <a
-            v-if="mapsUrl(attendance.check_out_latitude, attendance.check_out_longitude)"
-            :href="mapsUrl(attendance.check_out_latitude, attendance.check_out_longitude) ?? undefined"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1 text-xs text-teal-internity hover:underline"
-          >
-            <ExternalLink class="w-3.5 h-3.5" /> {{ t('studentAttendance.attendances.detail.viewOnMap') }}
-          </a>
+          <div class="flex flex-wrap items-center gap-3">
+            <Button v-if="attendance.check_out_file" type="button" variant="outline" size="sm" @click="openPhoto(attendance.check_in_file ? 1 : 0)">
+              <ImageIcon class="w-4 h-4" /> {{ t('studentAttendance.attendances.detail.viewPhoto') }}
+            </Button>
+            <p v-else class="text-xs text-slate-400">{{ t('studentAttendance.attendances.detail.noPhoto') }}</p>
+            <a
+              v-if="mapsUrl(attendance.check_out_latitude, attendance.check_out_longitude)"
+              :href="mapsUrl(attendance.check_out_latitude, attendance.check_out_longitude) ?? undefined"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 text-xs text-teal-internity hover:underline"
+            >
+              <ExternalLink class="w-3.5 h-3.5" /> {{ t('studentAttendance.attendances.detail.viewOnMap') }}
+            </a>
+          </div>
           <p v-if="attendance.check_out_notes" class="rounded-lg bg-slate-50 p-2 text-xs text-slate-600">"{{ attendance.check_out_notes }}"</p>
         </div>
       </div>

@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/form';
 import { usePlacementFormOptionsQuery, useRecommendedCompaniesQuery } from '@/hooks/School/Placements/placement.queries';
 import { useCompanyDetailQuery } from '@/hooks/School/Companies/company.queries';
-import { Loader2, Save, X } from 'lucide-vue-next';
+import { FileText, Loader2, Save, X } from 'lucide-vue-next';
 import {
   PLACEMENT_STATUS_OPTIONS,
   PLACEMENT_TYPE_OPTIONS,
@@ -42,17 +42,20 @@ const router = useRouter();
 const { t, te } = useI18n();
 const isEdit = computed(() => !!props.placement);
 
-const CREATE_STATUS_OPTIONS: PlacementStatus[] = ['Draft', 'Pending'];
+/**
+ * Penempatan baru dan penempatan berstatus Draft memakai dua tombol (Save As Draft dan Submit Penempatan),
+ * bukan dropdown status. Penempatan lain tetap memilih status lewat dropdown.
+ */
+const isDraftMode = computed(() => !isEdit.value || props.placement?.status === 'Draft');
 
 /**
- * Saat membuat penempatan hanya Draft atau Pending yang boleh dipilih.
- * Status Completed hanya lewat Finalisasi: backend tidak menjalankan cek sertifikat, tanggal selesai aktual,
- * dan pengarsipan alumni bila status diubah lewat edit. Tetap tampil jika penempatan memang sudah Completed.
+ * Draft hanya lewat tombol. Status Completed hanya lewat Finalisasi: backend tidak menjalankan cek sertifikat,
+ * tanggal selesai aktual, dan pengarsipan alumni bila status diubah lewat edit. Tetap tampil jika penempatan
+ * memang sudah Completed.
  */
-const statusOptions = computed(() => {
-  if (!isEdit.value) return CREATE_STATUS_OPTIONS;
-  return PLACEMENT_STATUS_OPTIONS.filter((st) => st !== 'Completed' || props.placement?.status === 'Completed');
-});
+const statusOptions = computed(() =>
+  PLACEMENT_STATUS_OPTIONS.filter((st) => st !== 'Draft' && (st !== 'Completed' || props.placement?.status === 'Completed'))
+);
 
 const getStatusLabel = (status: PlacementStatus) => {
   const key = `companyOps.allocations.status.${status}`;
@@ -116,7 +119,7 @@ const { handleSubmit, setFieldValue, values, errors } = useForm<PlacementFormVal
     company_branch_id: p?.company_branch?.id ?? null,
     company_supervisor_id: p?.company_supervisor?.id ?? null,
     default_work_schedule_id: p?.default_work_schedule_id ?? null,
-    status: p?.status ?? 'Draft',
+    status: p?.status,
     notes: p?.notes ?? null,
   },
 });
@@ -252,7 +255,8 @@ watch(() => values.company_id, (id) => {
   }
 });
 
-const onSubmit = handleSubmit((formValues) => {
+/** `status` dari tombol (Draft atau Pending) menggantikan dropdown; tanpa argumen dipakai status dari dropdown. */
+const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
   const industry = formValues.placement_type === 'Industry';
   const payload: PlacementPayload = {
     placement_type: formValues.placement_type,
@@ -268,9 +272,10 @@ const onSubmit = handleSubmit((formValues) => {
     default_work_schedule_id: industry ? null : formValues.default_work_schedule_id ?? null,
     notes: formValues.notes || null,
   };
-  if (formValues.status) payload.status = formValues.status;
+  const targetStatus = status ?? formValues.status;
+  if (targetStatus) payload.status = targetStatus;
   emit('submit', payload);
-});
+})();
 </script>
 
 <template>
@@ -278,7 +283,7 @@ const onSubmit = handleSubmit((formValues) => {
     <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
   </div>
 
-  <form v-else class="bg-white rounded-md border shadow-sm p-6 space-y-8" @submit.prevent="onSubmit">
+  <form v-else class="bg-white rounded-md border shadow-sm p-6 space-y-8" @submit.prevent="submitForm(isDraftMode ? 'Pending' : undefined)">
     <div class="space-y-4">
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('schoolPlacement.placements.form.sections.basic') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -383,7 +388,7 @@ const onSubmit = handleSubmit((formValues) => {
           </FormItem>
         </FormField>
 
-        <FormField name="status">
+        <FormField v-if="!isDraftMode" name="status">
           <FormItem>
             <FormLabel>{{ t('schoolPlacement.placements.form.status') }}</FormLabel>
             <Select
@@ -397,7 +402,7 @@ const onSubmit = handleSubmit((formValues) => {
                 <SelectItem v-for="st in statusOptions" :key="st" :value="st">{{ getStatusLabel(st) }}</SelectItem>
               </SelectContent>
             </Select>
-            <p class="text-xs text-slate-500">{{ t(isEdit ? 'schoolPlacement.placements.form.statusHint' : 'schoolPlacement.placements.form.statusHintCreate') }}</p>
+            <p class="text-xs text-slate-500">{{ t('schoolPlacement.placements.form.statusHint') }}</p>
             <FormMessage />
           </FormItem>
         </FormField>
@@ -507,15 +512,20 @@ const onSubmit = handleSubmit((formValues) => {
       </div>
     </div>
 
-    <div class="pt-6 flex justify-end gap-3 border-t border-slate-100">
+    <div class="pt-6 flex flex-col gap-3 border-t border-slate-100 md:flex-row md:items-center md:justify-end">
+      <p v-if="isDraftMode" class="text-xs text-slate-500 md:mr-auto">{{ t('schoolPlacement.placements.form.statusHintCreate') }}</p>
       <Button type="button" variant="outline" @click="router.push('/dashboard/school/placements')">
         <X class="w-4 h-4 " />
         {{ t('schoolPlacement.placements.form.cancel') }}
       </Button>
+      <Button v-if="isDraftMode" type="button" variant="outline" :disabled="isPending" @click="submitForm('Draft')">
+        <FileText class="w-4 h-4" />
+        {{ t('schoolPlacement.placements.form.saveAsDraft') }}
+      </Button>
       <Button type="submit" variant="navy" :disabled="isPending">
         <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
         <Save v-else class="w-4 h-4 " />
-        {{ t('schoolPlacement.placements.form.save') }}
+        {{ t(isDraftMode ? 'schoolPlacement.placements.form.submit' : 'schoolPlacement.placements.form.saveChanges') }}
       </Button>
     </div>
   </form>

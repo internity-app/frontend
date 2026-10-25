@@ -119,9 +119,7 @@
       "responsesTitle": "Response List",
       "searchPlaceholder": "Search respondent or student name...",
       "majorPlaceholder": "Major",
-      "allMajors": "All Majors",
       "classPlaceholder": "Class",
-      "allClasses": "All Classes",
       "columns": {
         "responder": "Respondent",
         "student": "Related Student",

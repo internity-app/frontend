@@ -60,7 +60,7 @@
       "heading": "Kelas",
       "add": "Tambah Kelas",
       "searchPlaceholder": "Cari kelas...",
-      "filters": { "major": "Jurusan", "allMajors": "Semua Jurusan", "level": "Tingkat", "allLevels": "Semua Tingkat" },
+      "filters": { "major": "Jurusan", "level": "Tingkat", "allLevels": "Semua Tingkat" },
       "levelLabel": "Kelas {level}",
       "columns": { "no": "No", "name": "Nama Kelas", "level": "Tingkat", "major": "Jurusan", "homeroomTeacher": "Wali Kelas", "actions": "Aksi" },
       "editTitle": "Edit Kelas",
@@ -74,8 +74,7 @@
         "level": "Tingkat",
         "levelPlaceholder": "Pilih Tingkat",
         "homeroomTeacher": "Wali Kelas (Opsional)",
-        "homeroomPlaceholder": "Pilih Wali Kelas",
-        "none": "Tidak Ada"
+        "homeroomPlaceholder": "Pilih Wali Kelas"
       },
       "submitAdd": "Tambah",
       "confirmDelete": "Yakin ingin menghapus kelas ini?",
@@ -102,8 +101,7 @@
         "description": "Deskripsi (Opsional)",
         "descriptionPlaceholder": "Deskripsi jurusan",
         "headOfMajor": "Kepala Program (Opsional)",
-        "headPlaceholder": "Pilih Kepala Program",
-        "none": "Tidak Ada"
+        "headPlaceholder": "Pilih Kepala Program"
       },
       "submitAdd": "Tambah",
       "confirmDelete": "Yakin ingin menghapus jurusan ini?",

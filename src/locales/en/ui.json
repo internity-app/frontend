@@ -1,4 +1,10 @@
 {
+  "asyncSelect": {
+    "searchPlaceholder": "Type to search...",
+    "empty": "No results",
+    "loading": "Loading...",
+    "clear": "Clear selection"
+  },
   "toast": {
     "success": "Success",
     "error": "Failed",

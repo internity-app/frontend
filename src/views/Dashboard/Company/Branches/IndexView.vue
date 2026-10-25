@@ -12,12 +12,13 @@ import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useBranchesQuery, useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useDeleteBranchMutation } from '@/hooks/Company/Branches/branch.mutations';
 import { Store, Plus, Edit, Trash2, MapPin, ExternalLink } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { HOLIDAY_POLICY_OPTIONS, type Branch, type BranchFilters } from '@/types/Company/Branches/branch';
+import type { CompanyFilters } from '@/types/School/Companies/company';
 
 const router = useRouter();
 const { t, te } = useI18n();
@@ -31,8 +32,10 @@ const canViewGeofences = computed(() => authStore.hasPermission('geofences:read'
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser);
 const canListCompanies = computed(() => showCompanyFilter.value && authStore.hasPermission('companies:read'));
-const { data: companiesData } = useCompanyOptionsQuery(canListCompanies);
-const companyOptions = computed(() => companiesData.value?.data?.data ?? []);
+const companySearch = ref('');
+const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
+const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, canListCompanies);
+const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
@@ -59,7 +62,7 @@ const handleResetFilters = () => {
 };
 
 const handleCompanyChange = (value: unknown) => {
-  companyId.value = value === 'all' ? undefined : Number(value);
+  companyId.value = value === null ? undefined : Number(value);
   resetPage();
 };
 
@@ -169,16 +172,16 @@ const columns = computed<ColumnDef<Branch>[]>(() => [
       <div class="flex flex-col sm:flex-row gap-4">
         <Input v-model="search" :placeholder="t('companyOps.branches.index.searchPlaceholder')" class="flex-1" @update:model-value="resetPage" />
 
-        <div v-if="showCompanyFilter && companyOptions.length > 0" class="w-full sm:w-64">
-          <Select :model-value="companyId ? String(companyId) : 'all'" @update:model-value="handleCompanyChange">
-            <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.shared.company')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('companyOps.shared.allCompanies') }}</SelectItem>
-              <SelectItem v-for="company in companyOptions" :key="company.id" :value="String(company.id)">
-                {{ company.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+        <div v-if="canListCompanies" class="w-full sm:w-64">
+          <AsyncSelect
+            v-model:search="companySearch"
+            :model-value="companyId ?? null"
+            :options="companyOptions"
+            :loading="isFetchingCompanies"
+            :placeholder="t('companyOps.shared.company')"
+            clearable
+            @update:model-value="handleCompanyChange"
+          />
         </div>
       </div>
     </FilterContainer>

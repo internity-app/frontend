@@ -17,6 +17,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useCreateStudentMutation } from '@/hooks/School/Students/student.mutations';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useGuardiansQuery } from '@/hooks/School/Guardians/guardian.queries';
@@ -26,7 +27,6 @@ import type { GuardianFilters } from '@/types/School/Guardians/guardian';
 
 const { t } = useI18n();
 const router = useRouter();
-const NO_GUARDIAN = 'none';
 
 const schema = computed(() => toTypedSchema(z.object({
   username: z.string().min(1, t('schoolPeople.shared.validation.usernameRequired')).max(100, t('schoolPeople.shared.validation.usernameMax')),
@@ -56,12 +56,19 @@ const { handleSubmit, setFieldValue } = useForm({
 });
 
 const { mutate: createStudent, isPending } = useCreateStudentMutation();
-const { data: classesData } = useSchoolClassesQuery(ref({ per_page: 100 }));
-const guardianFilters = ref<GuardianFilters>({ per_page: 100 });
-const { data: guardiansData } = useGuardiansQuery(guardianFilters);
+const classSearch = ref('');
+const classFilters = computed<Record<string, string | number>>(() => {
+  const f: Record<string, string | number> = { per_page: 20 };
+  if (classSearch.value) f.search = classSearch.value;
+  return f;
+});
+const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classFilters);
+const guardianSearch = ref('');
+const guardianFilters = computed<GuardianFilters>(() => ({ per_page: 20, search: guardianSearch.value || undefined }));
+const { data: guardiansData, isFetching: isFetchingGuardians } = useGuardiansQuery(guardianFilters);
 
-const classOptions = computed(() => classesData.value?.data?.data ?? []);
-const guardianOptions = computed(() => guardiansData.value?.data?.data ?? []);
+const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
+const guardianOptions = computed(() => (guardiansData.value?.data?.data ?? []).map((g) => ({ value: g.id, label: g.full_name })));
 
 const onSubmit = handleSubmit((formValues) => {
   const payload: StudentPayload = {
@@ -158,25 +165,16 @@ const onSubmit = handleSubmit((formValues) => {
         <FormField v-slot="{ componentField }" name="class_id">
           <FormItem>
             <FormLabel>{{ t('schoolPeople.students.form.class') }}</FormLabel>
-            <Select
-              :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
-              @update:model-value="(val) => setFieldValue('class_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue :placeholder="t('schoolPeople.students.form.classPlaceholder')" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem
-                  v-for="cls in classOptions"
-                  :key="cls.id"
-                  :value="String(cls.id)"
-                >
-                  {{ cls.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <FormControl>
+              <AsyncSelect
+                v-model:search="classSearch"
+                :model-value="componentField.modelValue || null"
+                :options="classOptions"
+                :loading="isFetchingClasses"
+                :placeholder="t('schoolPeople.students.form.classPlaceholder')"
+                @update:model-value="(val) => setFieldValue('class_id', val === null ? 0 : Number(val))"
+              />
+            </FormControl>
             <FormMessage />
           </FormItem>
         </FormField>
@@ -185,26 +183,17 @@ const onSubmit = handleSubmit((formValues) => {
           <FormItem>
             <FormLabel>{{ t('schoolPeople.students.form.guardian') }}</FormLabel>
             <p class="text-xs text-slate-500">{{ t('schoolPeople.students.form.guardianHint') }}</p>
-            <Select
-              :model-value="componentField.modelValue ? String(componentField.modelValue) : NO_GUARDIAN"
-              @update:model-value="(val) => setFieldValue('guardian_id', val === NO_GUARDIAN ? null : Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue :placeholder="t('schoolPeople.students.form.guardianPlaceholder')" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem :value="NO_GUARDIAN">{{ t('schoolPeople.students.form.noGuardian') }}</SelectItem>
-                <SelectItem
-                  v-for="guardian in guardianOptions"
-                  :key="guardian.id"
-                  :value="String(guardian.id)"
-                >
-                  {{ guardian.full_name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <FormControl>
+              <AsyncSelect
+                v-model:search="guardianSearch"
+                :model-value="componentField.modelValue ?? null"
+                :options="guardianOptions"
+                :loading="isFetchingGuardians"
+                :placeholder="t('schoolPeople.students.form.guardianPlaceholder')"
+                clearable
+                @update:model-value="(val) => setFieldValue('guardian_id', val === null ? null : Number(val))"
+              />
+            </FormControl>
             <FormMessage />
           </FormItem>
         </FormField>

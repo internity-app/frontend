@@ -192,9 +192,7 @@
     "form": {
       "infoSection": "Documentation Information",
       "placement": "Student / Internship Placement",
-      "loadingStudents": "Loading students...",
       "selectStudent": "Select a student",
-      "noCompany": "No company",
       "title": "Title",
       "titlePlaceholder": "Example: Final project presentation",
       "category": "Category",

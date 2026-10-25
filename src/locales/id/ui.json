@@ -1,4 +1,10 @@
 {
+  "asyncSelect": {
+    "searchPlaceholder": "Ketik untuk mencari...",
+    "empty": "Tidak ada hasil",
+    "loading": "Memuat...",
+    "clear": "Kosongkan pilihan"
+  },
   "toast": {
     "success": "Berhasil",
     "error": "Gagal",

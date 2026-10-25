@@ -192,9 +192,7 @@
     "form": {
       "infoSection": "Informasi Dokumentasi",
       "placement": "Siswa / Penempatan PKL",
-      "loadingStudents": "Memuat siswa...",
       "selectStudent": "Pilih siswa",
-      "noCompany": "Tanpa perusahaan",
       "title": "Judul",
       "titlePlaceholder": "Contoh: Presentasi hasil proyek akhir",
       "category": "Kategori",

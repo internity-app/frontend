@@ -4,8 +4,9 @@ import { toast } from '@/lib/toast';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import type { Ref } from 'vue';
+import type { CompanyFilters } from '@/types/School/Companies/company';
 
-export const useSchoolCompaniesQuery = (filters: Ref<Record<string, string | number>>, enabled?: Ref<boolean>) => {
+export const useSchoolCompaniesQuery = (filters: Ref<Record<string, string | number> | CompanyFilters>, enabled?: Ref<boolean>) => {
   return useQuery({
     queryKey: ['school-companies', filters],
     queryFn: () => CompanyService.getCompanies(filters.value),

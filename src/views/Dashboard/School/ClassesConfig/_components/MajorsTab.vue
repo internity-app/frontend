@@ -16,9 +16,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue
-} from '@/components/ui/select';
-import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
 import { Plus, Trash2, Edit, Loader2, Save, X } from 'lucide-vue-next';
@@ -28,7 +25,9 @@ import {
   useUpdateMajorMutation,
   useDeleteMajorMutation
 } from '@/hooks/School/Majors/major.mutations';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useSupervisorsQuery } from '@/hooks/School/Supervisors/supervisor.queries';
+import type { SupervisorFilters } from '@/types/School/Supervisors/supervisor';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Major, CreateMajorPayload } from '@/types/School/Majors/major';
 
@@ -59,12 +58,21 @@ const { data, isLoading } = useSchoolMajorsQuery(queryFilters);
  * Store/UpdateMajorRequest: kepala program wajib punya izin school-assessment-templates:create.
  */
 const canReadSupervisors = computed(() => authStore.hasPermission('school-users:read'));
-const { data: supervisorsData } = useSupervisorsQuery(ref({ per_page: 100, permission: 'school-assessment-templates:create' }), canReadSupervisors);
+const supervisorSearch = ref('');
+const supervisorFilters = computed<SupervisorFilters>(() => ({
+  per_page: 20,
+  permission: 'school-assessment-templates:create',
+  search: supervisorSearch.value || undefined
+}));
+const { data: supervisorsData, isFetching: isFetchingSupervisors } = useSupervisorsQuery(supervisorFilters, canReadSupervisors);
 const { mutate: createMajor, isPending: isCreating } = useCreateMajorMutation();
 const { mutate: updateMajor, isPending: isUpdating } = useUpdateMajorMutation();
 const { mutate: deleteMajor } = useDeleteMajorMutation();
 
-const supervisors = computed(() => supervisorsData.value?.data?.data || []);
+const supervisorOptions = computed(() => (supervisorsData.value?.data?.data ?? []).map((sv) => ({
+  value: sv.id,
+  label: `${sv.full_name ?? ''} (${sv.employee_number})`
+})));
 
 const isModalOpen = ref(false);
 const editingId = ref<number | null>(null);
@@ -108,6 +116,11 @@ watchEffect(() => {
     head_of_major_id: item.head_of_major ? String(item.head_of_major.id) : 'none',
   } });
   isPrefilled.value = true;
+});
+
+const headLabel = computed(() => {
+  const head = detailData.value?.data?.head_of_major;
+  return head ? `${head.full_name ?? ''} (${head.employee_number})` : '';
 });
 
 const handleSubmit = submitForm((formValues) => {
@@ -243,21 +256,16 @@ const columns = computed<ColumnDef<Major>[]>(() => [
 
           <div class="space-y-2">
             <Label for="mj-head">{{ t('schoolAcademic.classesConfig.majors.form.headOfMajor') }}</Label>
-            <Select :model-value="values.head_of_major_id" @update:model-value="(val) => setFieldValue('head_of_major_id', String(val ?? 'none'))">
-              <SelectTrigger>
-                <SelectValue :placeholder="t('schoolAcademic.classesConfig.majors.form.headPlaceholder')" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">{{ t('schoolAcademic.classesConfig.majors.form.none') }}</SelectItem>
-                <SelectItem
-                  v-for="sv in supervisors"
-                  :key="sv.id"
-                  :value="String(sv.id)"
-                >
-                  {{ sv.full_name }} ({{ sv.employee_number }})
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <AsyncSelect
+              v-model:search="supervisorSearch"
+              :model-value="values.head_of_major_id && values.head_of_major_id !== 'none' ? Number(values.head_of_major_id) : null"
+              :options="supervisorOptions"
+              :selected-label="headLabel"
+              :loading="isFetchingSupervisors"
+              :placeholder="t('schoolAcademic.classesConfig.majors.form.headPlaceholder')"
+              clearable
+              @update:model-value="(val) => setFieldValue('head_of_major_id', val === null ? 'none' : String(val))"
+            />
             <p v-if="errors.head_of_major_id" class="text-xs text-red-500">{{ errors.head_of_major_id }}</p>
           </div>
 

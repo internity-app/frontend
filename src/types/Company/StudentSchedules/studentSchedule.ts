@@ -72,6 +72,7 @@ export interface WorkScheduleOptionFilters {
   company_branch_id?: number;
   company_id?: number;
   per_page?: number;
+  search?: string;
 }
 
 export interface ScheduleFilterOptions {

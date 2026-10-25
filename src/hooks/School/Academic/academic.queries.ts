@@ -4,6 +4,7 @@ import { toast } from '@/lib/toast';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import type { Ref } from 'vue';
+import type { AcademicYearFilters } from '@/types/School/Academic/academic';
 
 export const useAcademicYearDetailQuery = (id: Ref<number | null>) => {
   return useQuery({
@@ -51,10 +52,11 @@ export const useInternshipPeriodsQuery = (filters: Ref<Record<string, string | n
   });
 };
 
-export const useAcademicYearsListQuery = () => {
+export const useAcademicYearsListQuery = (filters: Ref<AcademicYearFilters>) => {
   return useQuery({
-    queryKey: ['academic-years-list'],
-    queryFn: () => AcademicService.getAcademicYears({ per_page: 100 }),
+    queryKey: ['academic-years-list', filters],
+    queryFn: () => AcademicService.getAcademicYears(filters.value),
+    placeholderData: (previousData) => previousData,
     throwOnError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
       return false;

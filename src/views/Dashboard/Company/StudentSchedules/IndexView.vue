@@ -6,7 +6,7 @@ import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import StudentScheduleCalendar from './_components/StudentScheduleCalendar.vue';
 import {
   useMonthlyScheduleQuery,
@@ -16,6 +16,7 @@ import {
 } from '@/hooks/Company/StudentSchedules/studentSchedule.queries';
 import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
 import { CalendarDays, CalendarSearch, UserRound } from 'lucide-vue-next';
+import type { CompanyFilters } from '@/types/School/Companies/company';
 import type {
   MonthlyScheduleParams,
   PlacementOptionFilters,
@@ -55,18 +56,24 @@ const periodId = ref<number | undefined>(undefined);
 const companyId = ref<number | undefined>(undefined);
 
 const { data: filterOptions } = useScheduleFilterOptionsQuery(canReadFilterOptions);
-const { data: companiesData } = useCompanyOptionsQuery(canListCompanies);
-const companyOptions = computed(() => companiesData.value?.data?.data ?? []);
+const companySearch = ref('');
+const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
+const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, canListCompanies);
+const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
+const placementSearch = ref('');
 const placementFilters = computed<PlacementOptionFilters>(() => {
-  const f: PlacementOptionFilters = { page: 1, per_page: 100 };
+  const f: PlacementOptionFilters = { page: 1, per_page: 20, search: placementSearch.value || undefined };
   if (periodId.value) f.internship_period_id = periodId.value;
   if (companyId.value && showCompanyFilter.value) f.company_id = companyId.value;
   return f;
 });
 const placementOptionsEnabled = computed(() => canPickPlacement.value);
 const { data: placementOptionsData, isFetching: isFetchingPlacements } = usePlacementOptionsQuery(placementFilters, placementOptionsEnabled);
-const placementOptions = computed(() => placementOptionsData.value?.data?.data ?? []);
+const placementOptions = computed(() => (placementOptionsData.value?.data?.data ?? []).map((placement) => ({
+  value: placement.id,
+  label: `${placement.student?.full_name || '-'}${placement.student?.student_number ? ` (${placement.student.student_number})` : ''}`
+})));
 
 const { data: placementDetailData } = usePlacementDetailQuery(selectedPlacementId, canPickPlacement);
 const selectedPlacement = computed<SchedulePlacement | null>(() => placementDetailData.value?.data ?? null);
@@ -91,10 +98,10 @@ const handleResetFilters = () => {
 };
 
 const handleCompanyChange = (value: unknown) => {
-  companyId.value = value === 'all' ? undefined : Number(value);
+  companyId.value = value === null ? undefined : Number(value);
 };
 
-const handleSelectPlacement = (id: unknown) => {
+const handleSelectPlacement = (id: string | number | null) => {
   if (id) {
     selectedPlacementId.value = Number(id);
   }
@@ -151,45 +158,28 @@ const handleSelectDay = (day: StudentScheduleDay) => {
       />
 
       <div class="flex flex-col md:flex-row gap-4">
-        <div v-if="showCompanyFilter && companyOptions.length > 0" class="w-full md:w-64">
-          <Select :model-value="companyId ? String(companyId) : 'all'" @update:model-value="handleCompanyChange">
-            <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyAdmin.studentSchedules.index.companyPlaceholder')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('companyAdmin.studentSchedules.index.allCompanies') }}</SelectItem>
-              <SelectItem v-for="company in companyOptions" :key="company.id" :value="String(company.id)">
-                {{ company.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+        <div v-if="canListCompanies" class="w-full md:w-64">
+          <AsyncSelect
+            v-model:search="companySearch"
+            :model-value="companyId ?? null"
+            :options="companyOptions"
+            :loading="isFetchingCompanies"
+            :placeholder="t('companyAdmin.studentSchedules.index.companyPlaceholder')"
+            clearable
+            @update:model-value="handleCompanyChange"
+          />
         </div>
 
         <div v-if="canPickPlacement" class="flex-1">
-          <Select
-            :model-value="selectedPlacementId ? String(selectedPlacementId) : undefined"
+          <AsyncSelect
+            v-model:search="placementSearch"
+            :model-value="selectedPlacementId"
+            :options="placementOptions"
+            :selected-label="selectedPlacement?.student?.full_name"
+            :loading="isFetchingPlacements"
+            :placeholder="t('companyAdmin.studentSchedules.index.selectStudent')"
             @update:model-value="handleSelectPlacement"
-          >
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('companyAdmin.studentSchedules.index.selectStudent')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem v-if="isFetchingPlacements && placementOptions.length === 0" value="loading" disabled>
-                {{ t('companyAdmin.studentSchedules.index.loadingStudents') }}
-              </SelectItem>
-              <SelectItem v-else-if="placementOptions.length === 0" value="empty" disabled>
-                {{ t('companyAdmin.studentSchedules.index.noStudents') }}
-              </SelectItem>
-              <SelectItem
-                v-for="placement in placementOptions"
-                :key="placement.id"
-                :value="String(placement.id)"
-              >
-                {{ placement.student?.full_name || '-' }}
-                <template v-if="placement.student?.student_number">
-                  ({{ placement.student.student_number }})
-                </template>
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          />
         </div>
       </div>
     </FilterContainer>

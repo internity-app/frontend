@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useAllocationsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
@@ -27,6 +28,7 @@ import type {
   UpdateDocumentationPayload,
 } from '@/types/Student/Documentations/documentation';
 import type { AllocationFilters } from '@/types/Company/Allocations/allocation';
+import { getPlacementLocation } from '@/lib/placement';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 
 const props = defineProps<{
@@ -46,25 +48,22 @@ const authStore = useAuthStore();
 const isEdit = computed(() => !!props.documentation);
 const needsPlacement = computed(() => !isEdit.value && !authStore.hasRoleType('Student'));
 
-const allocationFilters = ref<AllocationFilters>({ page: 1, per_page: 100 });
-const placementFilters = ref<PlacementFilters>({ page: 1, per_page: 100 });
+const placementSearch = ref('');
+const allocationFilters = computed<AllocationFilters>(() => ({ page: 1, per_page: 20, search: placementSearch.value || undefined }));
+const placementFilters = computed<PlacementFilters>(() => ({ page: 1, per_page: 20, search: placementSearch.value || undefined }));
 const useAllocations = computed(() => needsPlacement.value && authStore.isCompanyUser);
 const usePlacements = computed(() => needsPlacement.value && !authStore.isCompanyUser && authStore.hasPermission('placements:read'));
-const { data: allocationsData, isLoading: isLoadingAllocations } = useAllocationsQuery(allocationFilters, useAllocations);
-const { data: placementsData, isLoading: isLoadingPlacements } = usePlacementsQuery(placementFilters, usePlacements);
+const { data: allocationsData, isFetching: isFetchingAllocations } = useAllocationsQuery(allocationFilters, useAllocations);
+const { data: placementsData, isFetching: isFetchingPlacements } = usePlacementsQuery(placementFilters, usePlacements);
 
-interface PlacementChoice {
-  id: number;
-  label: string;
-}
-const placementChoices = computed<PlacementChoice[]>(() => {
+const placementChoices = computed(() => {
   const source = authStore.isCompanyUser ? allocationsData.value?.data?.data : placementsData.value?.data?.data;
   return (source ?? []).map((pl) => ({
-    id: pl.id,
-    label: `${pl.student?.full_name || '-'} - ${pl.company?.name || pl.company_branch?.name || t('studentJournal.documentations.form.noCompany')}`,
+    value: pl.id,
+    label: `${pl.student?.full_name || '-'} - ${getPlacementLocation(pl).title}`,
   }));
 });
-const isLoadingChoices = computed(() => isLoadingAllocations.value || isLoadingPlacements.value);
+const isLoadingChoices = computed(() => isFetchingAllocations.value || isFetchingPlacements.value);
 
 const categoryLabel = (value: DocumentationCategory): string => {
   const key = `studentJournal.documentations.category.${value}`;
@@ -153,19 +152,16 @@ const onSubmit = handleSubmit((formValues) => {
         <FormField v-if="needsPlacement" name="internship_placement_id">
           <FormItem class="md:col-span-2">
             <FormLabel>{{ t('studentJournal.documentations.form.placement') }}</FormLabel>
-            <Select
-              :model-value="values.internship_placement_id ? String(values.internship_placement_id) : undefined"
-              @update:model-value="(val) => setFieldValue('internship_placement_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full">
-                  <SelectValue :placeholder="isLoadingChoices ? t('studentJournal.documentations.form.loadingStudents') : t('studentJournal.documentations.form.selectStudent')" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="choice in placementChoices" :key="choice.id" :value="String(choice.id)">{{ choice.label }}</SelectItem>
-              </SelectContent>
-            </Select>
+            <FormControl>
+              <AsyncSelect
+                v-model:search="placementSearch"
+                :model-value="values.internship_placement_id ?? null"
+                :options="placementChoices"
+                :loading="isLoadingChoices"
+                :placeholder="t('studentJournal.documentations.form.selectStudent')"
+                @update:model-value="(val) => setFieldValue('internship_placement_id', val === null ? null : Number(val))"
+              />
+            </FormControl>
             <FormMessage />
           </FormItem>
         </FormField>

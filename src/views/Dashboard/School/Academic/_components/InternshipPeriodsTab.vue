@@ -16,9 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
 import { Label } from '@/components/ui/label';
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue
-} from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
@@ -30,7 +28,7 @@ import {
   useDeleteInternshipPeriodMutation
 } from '@/hooks/School/Academic/academic.mutations';
 import type { ColumnDef } from '@tanstack/vue-table';
-import type { InternshipPeriod, CreateInternshipPeriodPayload } from '@/types/School/Academic/academic';
+import type { InternshipPeriod, CreateInternshipPeriodPayload, AcademicYearFilters } from '@/types/School/Academic/academic';
 
 const { t } = useI18n();
 const authStore = useAuthStore();
@@ -39,29 +37,31 @@ const { pageIndex, perPage, resetPage, handlePageChange } = usePagination();
 const canCreate = computed(() => authStore.hasPermission('academic-years:create'));
 const canUpdate = computed(() => authStore.hasPermission('academic-years:update'));
 const canDelete = computed(() => authStore.hasPermission('academic-years:delete'));
-const filters = ref<{ search: string; academic_year_id: string }>({ search: '', academic_year_id: 'all' });
+const filters = ref<{ search: string; academic_year_id: number | null }>({ search: '', academic_year_id: null });
 const debouncedSearch = useDebounce(toRef(() => filters.value.search), 400);
 watch([debouncedSearch, () => filters.value.academic_year_id], resetPage);
 const queryFilters = computed(() => {
   const f: Record<string, string | number> = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
-  if (filters.value.academic_year_id !== 'all') f.academic_year_id = Number(filters.value.academic_year_id);
+  if (filters.value.academic_year_id !== null) f.academic_year_id = filters.value.academic_year_id;
   return f;
 });
 
-const hasActiveFilters = computed(() => !!filters.value.search || filters.value.academic_year_id !== 'all');
+const hasActiveFilters = computed(() => !!filters.value.search || filters.value.academic_year_id !== null);
 const handleResetFilters = () => {
-  filters.value = { search: '', academic_year_id: 'all' };
+  filters.value = { search: '', academic_year_id: null };
   resetPage();
 };
 
 const { data, isLoading } = useInternshipPeriodsQuery(queryFilters);
-const { data: academicYearsData } = useAcademicYearsListQuery();
+const academicYearSearch = ref('');
+const academicYearFilters = computed<AcademicYearFilters>(() => ({ per_page: 20, search: academicYearSearch.value || undefined }));
+const { data: academicYearsData, isFetching: isFetchingAcademicYears } = useAcademicYearsListQuery(academicYearFilters);
 const { mutate: createPeriod, isPending: isCreating } = useCreateInternshipPeriodMutation();
 const { mutate: updatePeriod, isPending: isUpdating } = useUpdateInternshipPeriodMutation();
 const { mutate: deletePeriod } = useDeleteInternshipPeriodMutation();
 
-const academicYears = computed(() => academicYearsData.value?.data?.data || []);
+const academicYearOptions = computed(() => (academicYearsData.value?.data?.data || []).map((ay) => ({ value: ay.id, label: ay.name })));
 
 const isModalOpen = ref(false);
 const editingId = ref<number | null>(null);
@@ -211,15 +211,14 @@ const columns = computed<ColumnDef<InternshipPeriod>[]>(() => [
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Input v-model="filters.search" :placeholder="t('schoolAcademic.academic.periods.searchPlaceholder')" class="w-full" />
-        <Select v-model="filters.academic_year_id">
-          <SelectTrigger class="w-full">
-            <SelectValue :placeholder="t('ui.filters.academicYear')" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{{ t('ui.filters.allAcademicYears') }}</SelectItem>
-            <SelectItem v-for="year in academicYears" :key="year.id" :value="String(year.id)">{{ year.name }}</SelectItem>
-          </SelectContent>
-        </Select>
+        <AsyncSelect
+          v-model="filters.academic_year_id"
+          v-model:search="academicYearSearch"
+          :options="academicYearOptions"
+          :loading="isFetchingAcademicYears"
+          :placeholder="t('ui.filters.academicYear')"
+          clearable
+        />
       </div>
     </FilterContainer>
 
@@ -249,20 +248,15 @@ const columns = computed<ColumnDef<InternshipPeriod>[]>(() => [
         <form v-else @submit.prevent="handleSubmit" class="space-y-4">
           <div class="space-y-2">
             <Label for="ip-ay">{{ t('schoolAcademic.academic.periods.form.academicYear') }} <span class="text-red-500">*</span></Label>
-            <Select :model-value="values.academic_year_id" @update:model-value="(val) => setFieldValue('academic_year_id', String(val ?? ''))">
-              <SelectTrigger>
-                <SelectValue :placeholder="t('schoolAcademic.academic.periods.form.academicYearPlaceholder')" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem
-                  v-for="ay in academicYears"
-                  :key="ay.id"
-                  :value="String(ay.id)"
-                >
-                  {{ ay.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <AsyncSelect
+              v-model:search="academicYearSearch"
+              :model-value="values.academic_year_id ? Number(values.academic_year_id) : null"
+              :options="academicYearOptions"
+              :selected-label="detailData?.data?.academic_year?.name"
+              :loading="isFetchingAcademicYears"
+              :placeholder="t('schoolAcademic.academic.periods.form.academicYearPlaceholder')"
+              @update:model-value="(val) => setFieldValue('academic_year_id', val === null ? '' : String(val))"
+            />
             <p v-if="errors.academic_year_id" class="text-xs text-red-500">{{ errors.academic_year_id }}</p>
           </div>
 

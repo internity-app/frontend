@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
-import { toStr } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -39,11 +39,12 @@ const typeText = (value: string, field: 'label' | 'description') => {
   return te(key) ? t(key) : '';
 };
 
-const branchFilters = computed<BranchFilters>(() => ({ per_page: 100 }));
+const branchSearch = ref('');
+const branchFilters = computed<BranchFilters>(() => ({ per_page: 20, search: branchSearch.value || undefined }));
 const authStore = useAuthStore();
 const canReadBranches = computed(() => authStore.hasPermission('company-branches:read'));
-const { data: branchesData } = useBranchesQuery(branchFilters, canReadBranches);
-const branchOptions = computed(() => branchesData.value?.data?.data ?? []);
+const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters, canReadBranches);
+const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => ({ value: b.id, label: b.name })));
 
 const schema = computed(() => toTypedSchema(z.object({
   company_branch_id: z.number({ message: t('companyOps.calendarOverrides.form.validation.branchRequired') }).int().min(1, t('companyOps.calendarOverrides.form.validation.branchRequired')),
@@ -99,19 +100,17 @@ const onSubmit = handleSubmit((formValues) => {
         <FormField name="company_branch_id">
           <FormItem class="md:col-span-2">
             <FormLabel>{{ t('companyOps.shared.branch') }}</FormLabel>
-            <Select
-              :model-value="toStr(values.company_branch_id)"
-              @update:model-value="(val) => setFieldValue('company_branch_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.shared.selectBranch')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="branch in branchOptions" :key="branch.id" :value="String(branch.id)">
-                  {{ branch.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <FormControl>
+              <AsyncSelect
+                v-model:search="branchSearch"
+                :model-value="values.company_branch_id ?? null"
+                :options="branchOptions"
+                :selected-label="props.override?.branch_name"
+                :loading="isFetchingBranches"
+                :placeholder="t('companyOps.shared.selectBranch')"
+                @update:model-value="(val) => setFieldValue('company_branch_id', val === null ? null : Number(val))"
+              />
+            </FormControl>
             <FormMessage />
           </FormItem>
         </FormField>

@@ -56,6 +56,7 @@
       "allCompanies": "Semua Perusahaan",
       "supervisorPlaceholder": "Guru Pembimbing",
       "allSupervisors": "Semua Guru Pembimbing",
+      "detail": "Detail",
       "edit": "Edit",
       "downloadDocs": "Unduh Dokumentasi",
       "delete": "Hapus",
@@ -72,6 +73,23 @@
       "title": "Edit Penempatan PKL",
       "subtitle": "Perbarui data plotting siswa ke mitra magang."
     },
+    "detail": {
+      "title": "Detail Penempatan PKL",
+      "subtitle": "Informasi lengkap penempatan PKL siswa.",
+      "loading": "Memuat detail penempatan...",
+      "studentNumber": "NIS",
+      "classMajor": "Kelas / Jurusan",
+      "placementType": "Tipe Penempatan",
+      "period": "Periode",
+      "duration": "Waktu PKL",
+      "actualEndDate": "Tanggal Selesai Aktual",
+      "schoolSupervisor": "Guru Pembimbing",
+      "companySupervisor": "Pembimbing Perusahaan",
+      "assessmentTemplate": "Template Penilaian Sekolah",
+      "notes": "Catatan",
+      "notFoundTitle": "Penempatan tidak ditemukan",
+      "notFoundDescription": "Data penempatan tidak tersedia atau sudah dihapus."
+    },
     "finalize": {
       "title": "Finalisasi Penempatan",
       "subtitle": "Selesaikan penempatan PKL siswa dan arsipkan siswa sebagai alumni, satu per satu atau massal.",
@@ -86,9 +104,7 @@
       "supervisorPlaceholder": "Guru Pembimbing",
       "allSupervisors": "Semua Guru Pembimbing",
       "majorPlaceholder": "Jurusan",
-      "allMajors": "Semua Jurusan",
       "classPlaceholder": "Kelas",
-      "allClasses": "Semua Kelas",
       "studentFallback": "siswa",
       "effect": "Status penempatan akan menjadi Selesai dan tanggal berakhir aktual diisi dengan hari ini. Siswa diarsipkan sebagai alumni (kecuali masih memiliki penempatan aktif lain). Penempatan wajib memiliki sertifikat sekolah yang aktif, jika tidak akan ditolak.",
       "confirmOne": {
@@ -404,9 +420,7 @@
       "statusLabel": "Status Penempatan",
       "statusPlaceholder": "Status Penempatan",
       "field": "Siswa / Penempatan PKL",
-      "loadingPlacements": "Memuat penempatan...",
       "placementPlaceholder": "Pilih Siswa (Penempatan)",
-      "noCompany": "Tanpa perusahaan",
       "cancel": "Batal",
       "submit": "Buat Sertifikat",
       "validation": {

@@ -8,7 +8,6 @@
     "edit": "Edit",
     "saveData": "Save Data",
     "branch": "Branch",
-    "allBranches": "All Branches",
     "company": "Company",
     "allCompanies": "All Companies",
     "selectBranch": "Select Branch",
@@ -171,7 +170,6 @@
     },
     "form": {
       "info": "Geofence Information",
-      "loadingBranches": "Loading branches...",
       "areaName": "Area Name (Optional)",
       "areaNamePlaceholder": "Example: Main Building",
       "latitude": "Latitude",

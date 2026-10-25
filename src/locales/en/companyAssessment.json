@@ -31,8 +31,6 @@
     "create": {
       "title": "Enter Student Assessment",
       "subtitle": "Score the internship student according to the company assessment template.",
-      "searchStudent": "Search Student",
-      "searchPlaceholder": "Search student name or ID number...",
       "placementLabel": "Select Student / Internship Placement",
       "placementPlaceholder": "Select Student...",
       "internal": "Internal",
@@ -77,7 +75,6 @@
       "create": "Add Template",
       "searchPlaceholder": "Search template name...",
       "companyPlaceholder": "Company",
-      "allCompanies": "All Companies",
       "columns": {
         "number": "No",
         "name": "Template Name",
@@ -137,7 +134,6 @@
       "create": "Add Questionnaire",
       "searchPlaceholder": "Search questionnaire title...",
       "companyPlaceholder": "Company",
-      "allCompanies": "All Companies",
       "statusPlaceholder": "Status",
       "allStatuses": "All Statuses",
       "active": "Active",

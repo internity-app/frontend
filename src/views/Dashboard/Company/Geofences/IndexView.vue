@@ -12,13 +12,14 @@ import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useGeofencesQuery } from '@/hooks/Company/Geofences/geofence.queries';
 import { useDeleteGeofenceMutation } from '@/hooks/Company/Geofences/geofence.mutations';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
 import { MapPinned, Plus, Edit, Trash2, MapPin, ExternalLink } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Geofence, GeofenceFilters } from '@/types/Company/Geofences/geofence';
+import type { BranchFilters } from '@/types/Company/Branches/branch';
 
 const route = useRoute();
 const router = useRouter();
@@ -49,9 +50,10 @@ const { data, isLoading } = useGeofencesQuery(queryFilters);
 const { mutate: deleteGeofence, isPending: isDeleting } = useDeleteGeofenceMutation();
 
 const canListBranches = computed(() => authStore.hasPermission('company-branches:read'));
-const branchFilters = computed(() => ({ page: 1, per_page: 100 }));
-const { data: branchesData } = useBranchesQuery(branchFilters, canListBranches);
-const branchOptions = computed(() => branchesData.value?.data?.data ?? []);
+const branchSearch = ref('');
+const branchFilters = computed<BranchFilters>(() => ({ page: 1, per_page: 20, search: branchSearch.value || undefined }));
+const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters, canListBranches);
+const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => ({ value: b.id, label: b.name })));
 
 const hasActiveFilters = computed(() => search.value.trim() !== '' || branchId.value !== undefined);
 
@@ -61,8 +63,8 @@ const handleResetFilters = () => {
   resetPage();
 };
 
-const handleBranchChange = (value: unknown) => {
-  branchId.value = value === 'all' ? undefined : Number(value);
+const handleBranchChange = (value: string | number | null) => {
+  branchId.value = value === null ? undefined : Number(value);
   resetPage();
 };
 
@@ -155,16 +157,16 @@ const columns = computed<ColumnDef<Geofence>[]>(() => [
       <div class="flex flex-col sm:flex-row gap-4">
         <Input v-model="search" :placeholder="t('companyOps.geofences.index.searchPlaceholder')" class="flex-1" @update:model-value="resetPage" />
 
-        <div v-if="branchOptions.length > 0" class="w-full sm:w-64">
-          <Select :model-value="branchId ? String(branchId) : 'all'" @update:model-value="handleBranchChange">
-            <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.shared.branch')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('companyOps.shared.allBranches') }}</SelectItem>
-              <SelectItem v-for="branch in branchOptions" :key="branch.id" :value="String(branch.id)">
-                {{ branch.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+        <div v-if="canListBranches" class="w-full sm:w-64">
+          <AsyncSelect
+            v-model:search="branchSearch"
+            :model-value="branchId ?? null"
+            :options="branchOptions"
+            :loading="isFetchingBranches"
+            :placeholder="t('companyOps.shared.branch')"
+            clearable
+            @update:model-value="handleBranchChange"
+          />
         </div>
       </div>
     </FilterContainer>

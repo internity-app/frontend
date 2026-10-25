@@ -296,6 +296,12 @@ const router = createRouter({
           meta: { permission: ['alumni-archive:update', 'alumni-archive:approve', 'placements:update'], roleType: ['School', 'Admin'] }
         },
         {
+          path: 'school/placements/:id',
+          name: 'school.placements.detail',
+          component: () => import('@/views/Dashboard/School/Placements/DetailView.vue'),
+          meta: { permission: 'placements:read', roleType: ['School', 'Admin'] }
+        },
+        {
           path: 'school/placements/:id/edit',
           name: 'school.placements.edit',
           component: () => import('@/views/Dashboard/School/Placements/EditView.vue'),

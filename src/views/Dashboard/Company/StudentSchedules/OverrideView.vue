@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { formatClock } from '@/lib/date';
-import { toStr } from '@/lib/utils';
 import { useI18n } from 'vue-i18n';
 import { intlLocale } from '@/lib/locale';
 import { useAuthStore } from '@/stores/auth';
@@ -14,7 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import {
   useMonthlyScheduleQuery,
@@ -53,14 +52,17 @@ const canReadMonthly = computed(() => authStore.hasPermission('schedules-overrid
 const { data: placementData, isLoading: isLoadingPlacement } = usePlacementDetailQuery(placementId, canReadPlacement);
 const placement = computed(() => placementData.value?.data ?? null);
 
+const scheduleSearch = ref('');
 const scheduleFilters = computed<WorkScheduleOptionFilters>(() => {
-  const f: WorkScheduleOptionFilters = { per_page: 100 };
+  const f: WorkScheduleOptionFilters = { per_page: 20, search: scheduleSearch.value || undefined };
   if (placement.value?.company_branch?.id) f.company_branch_id = placement.value.company_branch.id;
   return f;
 });
 const scheduleOptionsEnabled = computed(() => canReadWorkSchedules.value && !isLoadingPlacement.value);
-const { data: scheduleOptionsData, isLoading: isLoadingSchedules } = useWorkScheduleOptionsQuery(scheduleFilters, scheduleOptionsEnabled);
-const scheduleOptions = computed(() => (scheduleOptionsData.value?.data?.data ?? []).filter(s => s.is_active));
+const { data: scheduleOptionsData, isFetching: isFetchingSchedules } = useWorkScheduleOptionsQuery(scheduleFilters, scheduleOptionsEnabled);
+const scheduleOptions = computed(() => (scheduleOptionsData.value?.data?.data ?? [])
+  .filter(s => s.is_active)
+  .map(s => ({ value: s.id, label: `${s.name} (${formatClock(s.work_start_time)} - ${formatClock(s.work_end_time)})` })));
 
 const { mutate: overrideSchedule, isPending } = useOverrideScheduleMutation();
 
@@ -106,6 +108,10 @@ watch(currentDay, (day) => {
     setFieldValue('notes', day.notes);
   }
 }, { immediate: true });
+
+const selectedScheduleLabel = computed(() =>
+  currentDay.value?.work_schedule?.id === values.work_schedule_id ? currentDay.value.work_schedule.name : ''
+);
 
 const timeRange = (start: string | null | undefined, end: string | null | undefined) =>
   `${formatClock(start)} - ${formatClock(end)}`;
@@ -208,22 +214,18 @@ const onSubmit = handleSubmit((formValues) => {
           <FormField name="work_schedule_id">
             <FormItem>
               <FormLabel>{{ t('companyAdmin.studentSchedules.override.workSchedule') }}</FormLabel>
-              <Select
-                :model-value="toStr(values.work_schedule_id)"
-                :disabled="isLoadingSchedules || !canReadWorkSchedules"
-                @update:model-value="(val) => setFieldValue('work_schedule_id', Number(val))"
-              >
-                <FormControl>
-                  <SelectTrigger class="w-full">
-                    <SelectValue :placeholder="isLoadingSchedules ? t('companyAdmin.studentSchedules.override.loadingSchedules') : t('companyAdmin.studentSchedules.override.selectSchedule')" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem v-for="schedule in scheduleOptions" :key="schedule.id" :value="String(schedule.id)">
-                    {{ schedule.name }} ({{ timeRange(schedule.work_start_time, schedule.work_end_time) }})
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+              <FormControl>
+                <AsyncSelect
+                  v-model:search="scheduleSearch"
+                  :model-value="values.work_schedule_id || null"
+                  :options="scheduleOptions"
+                  :selected-label="selectedScheduleLabel"
+                  :loading="isFetchingSchedules"
+                  :disabled="!canReadWorkSchedules"
+                  :placeholder="t('companyAdmin.studentSchedules.override.selectSchedule')"
+                  @update:model-value="(val) => setFieldValue('work_schedule_id', val === null ? 0 : Number(val))"
+                />
+              </FormControl>
               <FormMessage />
             </FormItem>
           </FormField>

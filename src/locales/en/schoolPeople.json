@@ -53,8 +53,6 @@
       "import": "Import Excel",
       "add": "Add Student",
       "searchPlaceholder": "Search by name or student ID...",
-      "allMajors": "All Majors",
-      "allClasses": "All Classes",
       "allStatuses": "All Statuses",
       "columns": {
         "name": "Student Name"
@@ -84,7 +82,6 @@
       "guardian": "Primary Guardian (Optional)",
       "guardianHint": "Other guardians can be linked from the Guardians page (max. 5 guardians per student).",
       "guardianPlaceholder": "Select Guardian",
-      "noGuardian": "No Guardian",
       "statusOptional": "Status (Optional)",
       "statusPlaceholder": "Select Status",
       "validation": {
@@ -350,7 +347,6 @@
       "major": "Major",
       "allMajors": "All Majors",
       "class": "Class",
-      "allClasses": "All Classes",
       "certificates": "Internship Certificates",
       "reports": "Internship Reports",
       "minOne": "Select at least one document type to download",

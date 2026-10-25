@@ -119,9 +119,7 @@
       "responsesTitle": "Daftar Respon",
       "searchPlaceholder": "Cari nama responden atau siswa...",
       "majorPlaceholder": "Jurusan",
-      "allMajors": "Semua Jurusan",
       "classPlaceholder": "Kelas",
-      "allClasses": "Semua Kelas",
       "columns": {
         "responder": "Responden",
         "student": "Siswa Terkait",

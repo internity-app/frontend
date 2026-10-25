@@ -8,7 +8,6 @@
     "edit": "Edit",
     "saveData": "Simpan Data",
     "branch": "Cabang",
-    "allBranches": "Semua Cabang",
     "company": "Perusahaan",
     "allCompanies": "Semua Perusahaan",
     "selectBranch": "Pilih Cabang",
@@ -171,7 +170,6 @@
     },
     "form": {
       "info": "Informasi Geofence",
-      "loadingBranches": "Memuat cabang...",
       "areaName": "Nama Area (Opsional)",
       "areaNamePlaceholder": "Contoh: Gedung Utama",
       "latitude": "Latitude",

@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import QuestionOptionsAnswer from '@/components/ui/question/QuestionOptionsAnswer.vue';
 import QuestionScaleAnswer from '@/components/ui/question/QuestionScaleAnswer.vue';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useFillableFeedbackDetailQuery } from '@/hooks/School/Feedbacks/feedback.queries';
 import { useSubmitFeedbackResponseMutation } from '@/hooks/School/Feedbacks/feedback.mutations';
@@ -19,6 +19,7 @@ import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries'
 import { useAuthStore } from '@/stores/auth';
 import { PenLine, Loader2, Save, X, CheckCircle2 } from 'lucide-vue-next';
 import type { FeedbackQuestion } from '@/types/School/Feedbacks/feedback';
+import { getPlacementLocation } from '@/lib/placement';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 
 const { t, te } = useI18n();
@@ -30,8 +31,9 @@ const feedbackId = computed(() => Number(route.params.id));
 const questionTypeLabel = (type: string) => (te(`schoolFeedback.feedbacks.questionType.${type}`) ? t(`schoolFeedback.feedbacks.questionType.${type}`) : type);
 const scaleLabel = (value: string | undefined) => (value !== undefined && te(`schoolFeedback.feedbacks.scale.${value}`) ? t(`schoolFeedback.feedbacks.scale.${value}`) : value);
 
-const placementFilters = ref<PlacementFilters>({ status: 'Active', per_page: 100 });
-const { data: placementsData, isLoading: isLoadingPlacements } = usePlacementsQuery(placementFilters);
+const placementSearch = ref('');
+const placementFilters = computed<PlacementFilters>(() => ({ status: 'Active', per_page: 20, search: placementSearch.value || undefined }));
+const { data: placementsData, isLoading: isLoadingPlacements, isFetching: isFetchingPlacements } = usePlacementsQuery(placementFilters);
 /**
  * Backend (FeedbackResponseService) hanya menerima penempatan yang dibimbing responden.
  * Pencocokan lewat NIP karena auth tidak membawa id pembimbing.
@@ -41,6 +43,10 @@ const placementOptions = computed(() => {
   const nip = authStore.user?.profile?.nip;
   return nip ? all.filter((pl) => pl.school_supervisor?.employee_number === nip) : all;
 });
+const placementSelectOptions = computed(() => placementOptions.value.map((pl) => ({
+  value: pl.id,
+  label: `${pl.student?.full_name || '-'} - ${getPlacementLocation(pl).title}`
+})));
 
 const selectedPlacementId = ref<number | undefined>(undefined);
 const { data: feedbackData, isLoading: isLoadingFeedback } = useFillableFeedbackDetailQuery(feedbackId, selectedPlacementId);
@@ -94,8 +100,8 @@ const onSubmit = handleSubmit((values) => {
   );
 });
 
-const handlePlacementChange = (val: unknown) => {
-  const id = Number(val);
+const handlePlacementChange = (val: string | number | null) => {
+  const id = val === null ? undefined : Number(val);
   selectedPlacementId.value = id;
   setFieldValue('internship_placement_id', id);
 };
@@ -123,24 +129,21 @@ const setAnswer = (questionId: number, val: unknown) => {
         <FormField v-slot="{ componentField }" name="internship_placement_id">
           <FormItem>
             <FormLabel>{{ t('schoolFeedback.common.placementLabel') }}</FormLabel>
-            <Select
-              :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
-              @update:model-value="handlePlacementChange"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.feedbacks.fill.form.studentPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="pl in placementOptions" :key="pl.id" :value="String(pl.id)">
-                  {{ pl.student?.full_name || '-' }} - {{ pl.company?.name || '-' }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <FormControl>
+              <AsyncSelect
+                v-model:search="placementSearch"
+                :model-value="componentField.modelValue ?? null"
+                :options="placementSelectOptions"
+                :loading="isFetchingPlacements"
+                :placeholder="t('schoolFeedback.feedbacks.fill.form.studentPlaceholder')"
+                @update:model-value="handlePlacementChange"
+              />
+            </FormControl>
             <FormMessage />
           </FormItem>
         </FormField>
         <p v-if="isLoadingPlacements" class="text-xs text-slate-500">{{ t('schoolFeedback.feedbacks.fill.form.loadingStudents') }}</p>
-        <p v-else-if="placementOptions.length === 0" class="text-xs text-slate-500">{{ t('schoolFeedback.feedbacks.fill.form.noStudents') }}</p>
+        <p v-else-if="placementOptions.length === 0 && !placementSearch" class="text-xs text-slate-500">{{ t('schoolFeedback.feedbacks.fill.form.noStudents') }}</p>
       </div>
 
       <div v-if="!selectedPlacementId" class="bg-white rounded-md border shadow-sm p-6 text-sm text-slate-500">

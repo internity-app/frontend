@@ -28,7 +28,10 @@ import {
   useDeleteSchoolClassMutation
 } from '@/hooks/School/Classes/schoolClass.mutations';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useSupervisorsQuery } from '@/hooks/School/Supervisors/supervisor.queries';
+import type { SupervisorFilters } from '@/types/School/Supervisors/supervisor';
+import type { MajorFilters } from '@/types/School/Majors/major';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { SchoolClass } from '@/types/School/Classes/schoolClass';
 
@@ -39,37 +42,48 @@ const { pageIndex, perPage, resetPage, handlePageChange } = usePagination();
 const canCreate = computed(() => authStore.hasPermission('classes:create'));
 const canUpdate = computed(() => authStore.hasPermission('classes:update'));
 const canDelete = computed(() => authStore.hasPermission('classes:delete'));
-const filters = ref<{ search: string; major_id: string; level: string }>({ search: '', major_id: 'all', level: 'all' });
+const filters = ref<{ search: string; major_id: number | null; level: string }>({ search: '', major_id: null, level: 'all' });
 const LEVEL_OPTIONS = ['10', '11', '12', '13'];
 const debouncedSearch = useDebounce(toRef(() => filters.value.search), 400);
 watch([debouncedSearch, () => filters.value.major_id, () => filters.value.level], resetPage);
 const queryFilters = computed(() => {
   const f: Record<string, string | number> = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
-  if (filters.value.major_id !== 'all') f.major_id = Number(filters.value.major_id);
+  if (filters.value.major_id !== null) f.major_id = filters.value.major_id;
   if (filters.value.level !== 'all') f.level = Number(filters.value.level);
   return f;
 });
 
-const hasActiveFilters = computed(() => !!filters.value.search || filters.value.major_id !== 'all' || filters.value.level !== 'all');
+const hasActiveFilters = computed(() => !!filters.value.search || filters.value.major_id !== null || filters.value.level !== 'all');
 const handleResetFilters = () => {
-  filters.value = { search: '', major_id: 'all', level: 'all' };
+  filters.value = { search: '', major_id: null, level: 'all' };
   resetPage();
 };
 
 const { data, isLoading } = useSchoolClassesQuery(queryFilters);
-const { data: majorsData } = useSchoolMajorsListQuery();
+const majorSearch = ref('');
+const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
+const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(undefined, majorFilters);
 /**
  * Store/UpdateClassRequest: wali kelas wajib punya izin classes:read.
  */
 const canReadSupervisors = computed(() => authStore.hasPermission('school-users:read'));
-const { data: supervisorsData } = useSupervisorsQuery(ref({ per_page: 100, permission: 'classes:read' }), canReadSupervisors);
+const supervisorSearch = ref('');
+const supervisorFilters = computed<SupervisorFilters>(() => ({
+  per_page: 20,
+  permission: 'classes:read',
+  search: supervisorSearch.value || undefined
+}));
+const { data: supervisorsData, isFetching: isFetchingSupervisors } = useSupervisorsQuery(supervisorFilters, canReadSupervisors);
 const { mutate: createClass, isPending: isCreating } = useCreateSchoolClassMutation();
 const { mutate: updateClass, isPending: isUpdating } = useUpdateSchoolClassMutation();
 const { mutate: deleteClass } = useDeleteSchoolClassMutation();
 
-const majors = computed(() => majorsData.value?.data?.data || []);
-const supervisors = computed(() => supervisorsData.value?.data?.data || []);
+const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((mj) => ({ value: mj.id, label: `${mj.name} (${mj.code})` })));
+const supervisorOptions = computed(() => (supervisorsData.value?.data?.data ?? []).map((sv) => ({
+  value: sv.id,
+  label: `${sv.full_name ?? ''} (${sv.employee_number})`
+})));
 
 const isModalOpen = ref(false);
 const editingId = ref<number | null>(null);
@@ -113,6 +127,11 @@ watchEffect(() => {
     homeroom_teacher_id: item.homeroom_teacher ? String(item.homeroom_teacher.id) : 'none',
   } });
   isPrefilled.value = true;
+});
+
+const homeroomLabel = computed(() => {
+  const teacher = detailData.value?.data?.homeroom_teacher;
+  return teacher ? `${teacher.full_name ?? ''} (${teacher.employee_number})` : '';
 });
 
 const handleSubmit = submitForm((formValues) => {
@@ -208,15 +227,14 @@ const columns = computed<ColumnDef<SchoolClass>[]>(() => [
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Input v-model="filters.search" :placeholder="t('schoolAcademic.classesConfig.classes.searchPlaceholder')" class="w-full" />
-        <Select v-model="filters.major_id">
-          <SelectTrigger class="w-full">
-            <SelectValue :placeholder="t('schoolAcademic.classesConfig.classes.filters.major')" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{{ t('schoolAcademic.classesConfig.classes.filters.allMajors') }}</SelectItem>
-            <SelectItem v-for="mj in majors" :key="mj.id" :value="String(mj.id)">{{ mj.name }} ({{ mj.code }})</SelectItem>
-          </SelectContent>
-        </Select>
+        <AsyncSelect
+          v-model="filters.major_id"
+          v-model:search="majorSearch"
+          :options="majorOptions"
+          :loading="isFetchingMajors"
+          :placeholder="t('schoolAcademic.classesConfig.classes.filters.major')"
+          clearable
+        />
         <Select v-model="filters.level">
           <SelectTrigger class="w-full">
             <SelectValue :placeholder="t('schoolAcademic.classesConfig.classes.filters.level')" />
@@ -255,20 +273,15 @@ const columns = computed<ColumnDef<SchoolClass>[]>(() => [
         <form v-else @submit.prevent="handleSubmit" class="space-y-4">
           <div class="space-y-2">
             <Label for="cl-major">{{ t('schoolAcademic.classesConfig.classes.form.major') }} <span class="text-red-500">*</span></Label>
-            <Select :model-value="values.major_id" @update:model-value="(val) => setFieldValue('major_id', String(val ?? ''))">
-              <SelectTrigger>
-                <SelectValue :placeholder="t('schoolAcademic.classesConfig.classes.form.majorPlaceholder')" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem
-                  v-for="mj in majors"
-                  :key="mj.id"
-                  :value="String(mj.id)"
-                >
-                  {{ mj.name }} ({{ mj.code }})
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <AsyncSelect
+              v-model:search="majorSearch"
+              :model-value="values.major_id ? Number(values.major_id) : null"
+              :options="majorOptions"
+              :selected-label="detailData?.data?.major?.name"
+              :loading="isFetchingMajors"
+              :placeholder="t('schoolAcademic.classesConfig.classes.form.majorPlaceholder')"
+              @update:model-value="(val) => setFieldValue('major_id', val === null ? '' : String(val))"
+            />
             <p v-if="errors.major_id" class="text-xs text-red-500">{{ errors.major_id }}</p>
           </div>
 
@@ -294,21 +307,16 @@ const columns = computed<ColumnDef<SchoolClass>[]>(() => [
 
           <div class="space-y-2">
             <Label for="cl-teacher">{{ t('schoolAcademic.classesConfig.classes.form.homeroomTeacher') }}</Label>
-            <Select :model-value="values.homeroom_teacher_id" @update:model-value="(val) => setFieldValue('homeroom_teacher_id', String(val ?? 'none'))">
-              <SelectTrigger>
-                <SelectValue :placeholder="t('schoolAcademic.classesConfig.classes.form.homeroomPlaceholder')" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">{{ t('schoolAcademic.classesConfig.classes.form.none') }}</SelectItem>
-                <SelectItem
-                  v-for="sv in supervisors"
-                  :key="sv.id"
-                  :value="String(sv.id)"
-                >
-                  {{ sv.full_name }} ({{ sv.employee_number }})
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <AsyncSelect
+              v-model:search="supervisorSearch"
+              :model-value="values.homeroom_teacher_id && values.homeroom_teacher_id !== 'none' ? Number(values.homeroom_teacher_id) : null"
+              :options="supervisorOptions"
+              :selected-label="homeroomLabel"
+              :loading="isFetchingSupervisors"
+              :placeholder="t('schoolAcademic.classesConfig.classes.form.homeroomPlaceholder')"
+              clearable
+              @update:model-value="(val) => setFieldValue('homeroom_teacher_id', val === null ? 'none' : String(val))"
+            />
             <p v-if="errors.homeroom_teacher_id" class="text-xs text-red-500">{{ errors.homeroom_teacher_id }}</p>
           </div>
 

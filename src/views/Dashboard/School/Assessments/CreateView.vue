@@ -9,7 +9,7 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import {
   FormControl,
   FormField,
@@ -21,7 +21,7 @@ import { useSubmitAssessmentMutation } from '@/hooks/School/Assessments/assessme
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useAssessmentTemplateDetailQuery } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.queries';
 import { ClipboardCheck, Loader2, Save, X } from 'lucide-vue-next';
-import { useDebounce } from '@vueuse/core';
+import { getPlacementLocation } from '@/lib/placement';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 
 const router = useRouter();
@@ -51,19 +51,30 @@ const { handleSubmit, setFieldValue, values, errors } = useForm({
 const { fields, replace } = useFieldArray('scores');
 
 const placementSearch = ref('');
-const debouncedPlacementSearch = useDebounce(placementSearch, 400);
-const placementFilters = computed<PlacementFilters>(() => ({
-  per_page: 100,
-  ...(debouncedPlacementSearch.value.trim() ? { search: debouncedPlacementSearch.value.trim() } : {}),
-}));
-const { data: placementsData } = usePlacementsQuery(placementFilters);
+const placementFilters = computed<PlacementFilters>(() => ({ per_page: 20, search: placementSearch.value.trim() || undefined }));
+const { data: placementsData, isFetching: isFetchingPlacements } = usePlacementsQuery(placementFilters);
 
 const assessablePlacements = computed(() =>
   (placementsData.value?.data?.data || []).filter((p) => p.status !== 'Cancelled' && p.status !== 'Dropped')
 );
+const placementSelectOptions = computed(() => assessablePlacements.value.map((pl) => ({
+  value: pl.id,
+  label: `${pl.student?.full_name || '-'} - ${getPlacementLocation(pl).title}`
+})));
+
+type PlacementItem = (typeof assessablePlacements.value)[number];
+const pickedPlacement = ref<PlacementItem | null>(null);
 
 const selectedPlacementId = computed(() => values.internship_placement_id || null);
-const selectedPlacement = computed(() => assessablePlacements.value.find((p) => p.id === selectedPlacementId.value) || null);
+const selectedPlacement = computed(() =>
+  assessablePlacements.value.find((p) => p.id === selectedPlacementId.value)
+  || (pickedPlacement.value?.id === selectedPlacementId.value ? pickedPlacement.value : null)
+);
+
+const handleSelectPlacement = (val: string | number | null) => {
+  pickedPlacement.value = assessablePlacements.value.find((p) => p.id === val) ?? null;
+  setFieldValue('internship_placement_id', val === null ? undefined : Number(val));
+};
 
 const templateId = computed(() => selectedPlacement.value?.school_assessment_template?.id || null);
 const { data: templateDetail, isFetching: isFetchingTemplate } = useAssessmentTemplateDetailQuery(templateId);
@@ -101,29 +112,16 @@ const onSubmit = handleSubmit((formValues) => {
         <FormField v-slot="{ componentField }" name="internship_placement_id">
           <FormItem class="md:col-span-2">
             <FormLabel>{{ t('schoolReports.assessments.createView.selectLabel') }}</FormLabel>
-            <Input v-model="placementSearch" :placeholder="t('schoolReports.assessments.createView.searchPlaceholder')" />
-            <Select 
-              :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
-              @update:model-value="(val) => setFieldValue('internship_placement_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue :placeholder="t('schoolReports.assessments.createView.selectPlaceholder')" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem 
-                  v-for="pl in assessablePlacements"
-                  :key="pl.id"
-                  :value="String(pl.id)"
-                >
-                  {{ pl.student?.full_name || '-' }} - {{ pl.company?.name || pl.school_name || '-' }}
-                </SelectItem>
-                <div v-if="assessablePlacements.length === 0" class="px-2 py-1.5 text-sm text-slate-500">
-                  {{ t('schoolReports.assessments.createView.noPlacement') }}
-                </div>
-              </SelectContent>
-            </Select>
+            <FormControl>
+              <AsyncSelect
+                v-model:search="placementSearch"
+                :model-value="componentField.modelValue ?? null"
+                :options="placementSelectOptions"
+                :loading="isFetchingPlacements"
+                :placeholder="t('schoolReports.assessments.createView.selectPlaceholder')"
+                @update:model-value="handleSelectPlacement"
+              />
+            </FormControl>
             <FormMessage />
           </FormItem>
         </FormField>

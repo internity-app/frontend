@@ -13,13 +13,14 @@ import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useCompanyAssessmentTemplatesQuery } from '@/hooks/Company/AssessmentTemplates/assessmentTemplate.queries';
 import { useDeleteCompanyAssessmentTemplateMutation } from '@/hooks/Company/AssessmentTemplates/assessmentTemplate.mutations';
 import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
 import { ClipboardList, Plus, Edit, Trash2 } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { CompanyAssessmentTemplate, CompanyAssessmentTemplateFilters } from '@/types/Company/AssessmentTemplates/assessmentTemplate';
+import type { CompanyFilters } from '@/types/School/Companies/company';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -31,8 +32,10 @@ const canDelete = computed(() => authStore.hasPermission('company-assessment-tem
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser);
 const canListCompanies = computed(() => showCompanyFilter.value && authStore.hasPermission('companies:read'));
-const { data: companiesData } = useCompanyOptionsQuery(canListCompanies);
-const companyOptions = computed(() => companiesData.value?.data?.data ?? []);
+const companySearch = ref('');
+const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
+const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, canListCompanies);
+const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
@@ -59,7 +62,7 @@ const handleResetFilters = () => {
 };
 
 const handleCompanyChange = (value: unknown) => {
-  companyId.value = value === 'all' ? undefined : Number(value);
+  companyId.value = value === null ? undefined : Number(value);
   resetPage();
 };
 
@@ -147,16 +150,16 @@ const columns = computed<ColumnDef<CompanyAssessmentTemplate>[]>(() => [
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
         <Input v-model="search" :placeholder="t('companyAssessment.assessmentTemplates.index.searchPlaceholder')" class="w-full" @update:model-value="resetPage" />
 
-        <div v-if="showCompanyFilter && companyOptions.length > 0" class="w-full">
-          <Select :model-value="companyId ? String(companyId) : 'all'" @update:model-value="handleCompanyChange">
-            <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyAssessment.assessmentTemplates.index.companyPlaceholder')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('companyAssessment.assessmentTemplates.index.allCompanies') }}</SelectItem>
-              <SelectItem v-for="company in companyOptions" :key="company.id" :value="String(company.id)">
-                {{ company.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+        <div v-if="canListCompanies" class="w-full">
+          <AsyncSelect
+            v-model:search="companySearch"
+            :model-value="companyId ?? null"
+            :options="companyOptions"
+            :loading="isFetchingCompanies"
+            :placeholder="t('companyAssessment.assessmentTemplates.index.companyPlaceholder')"
+            clearable
+            @update:model-value="handleCompanyChange"
+          />
         </div>
       </div>
     </FilterContainer>

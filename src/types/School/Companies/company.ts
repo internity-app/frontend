@@ -28,6 +28,11 @@ export interface Company {
   created_at: string;
 }
 
+export type CompanyFilters = {
+  per_page?: number;
+  search?: string;
+};
+
 export interface CompanyBranch {
   id: number;
   company_id: number;

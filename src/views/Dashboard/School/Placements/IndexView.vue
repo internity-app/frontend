@@ -13,10 +13,10 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { usePlacementsQuery, usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
-import { useDeletePlacementMutation, useExportPlacementDocumentationsMutation } from '@/hooks/School/Placements/placement.mutations';
+import { useDeletePlacementMutation } from '@/hooks/School/Placements/placement.mutations';
 import ImportPlacementModal from './_components/ImportPlacementModal.vue';
 import ExportPlacementDialog from './_components/ExportPlacementDialog.vue';
-import { MapPin, Plus, Edit, Trash2, Download, GraduationCap, FileDown } from 'lucide-vue-next';
+import { MapPin, Plus, Eye, Edit, Trash2, Download, GraduationCap, FileDown } from 'lucide-vue-next';
 import { usePagination } from '@/composables/Common/usePagination';
 import { confirmThen } from '@/lib/confirm';
 import { getDurationDays, getPlacementLocation, getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/placement';
@@ -69,7 +69,6 @@ const queryFilters = computed(() => {
 const { data, isLoading } = usePlacementsQuery(queryFilters);
 const { data: filterOptions } = usePlacementFilterOptionsQuery();
 const { mutate: deletePlacement, isPending: isDeleting } = useDeletePlacementMutation();
-const { mutate: exportDocumentations, isPending: isExportingDocs } = useExportPlacementDocumentationsMutation();
 
 const hasActiveFilters = computed(() => {
   return (
@@ -86,6 +85,10 @@ const handleResetFilters = () => {
   filters.value = { search: '', status: undefined, company_id: undefined, internship_period_id: undefined, school_supervisor_id: undefined };
   academicYearId.value = undefined;
   resetPagination();
+};
+
+const handleDetail = (id: number) => {
+  router.push({ name: 'school.placements.detail', params: { id } });
 };
 
 const handleEdit = (id: number) => {
@@ -156,13 +159,12 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
     header: t('schoolPlacement.placements.columns.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
-        canExport.value && h(Button, {
+        h(Button, {
           variant: 'outline',
           size: 'icon',
-          title: t('schoolPlacement.placements.index.downloadDocs'),
-          disabled: isExportingDocs.value,
-          onClick: () => exportDocumentations({ internship_placement_id: row.original.id })
-        }, () => h(Download, { class: 'w-4 h-4 text-slate-600' })),
+          title: t('schoolPlacement.placements.index.detail'),
+          onClick: () => handleDetail(row.original.id)
+        }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',

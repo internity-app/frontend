@@ -60,7 +60,7 @@
       "heading": "Classes",
       "add": "Add Class",
       "searchPlaceholder": "Search classes...",
-      "filters": { "major": "Major", "allMajors": "All Majors", "level": "Grade Level", "allLevels": "All Grade Levels" },
+      "filters": { "major": "Major", "level": "Grade Level", "allLevels": "All Grade Levels" },
       "levelLabel": "Grade {level}",
       "columns": { "no": "No", "name": "Class Name", "level": "Grade Level", "major": "Major", "homeroomTeacher": "Homeroom Teacher", "actions": "Actions" },
       "editTitle": "Edit Class",
@@ -74,8 +74,7 @@
         "level": "Grade Level",
         "levelPlaceholder": "Select Grade Level",
         "homeroomTeacher": "Homeroom Teacher (Optional)",
-        "homeroomPlaceholder": "Select Homeroom Teacher",
-        "none": "None"
+        "homeroomPlaceholder": "Select Homeroom Teacher"
       },
       "submitAdd": "Add",
       "confirmDelete": "Are you sure you want to delete this class?",
@@ -102,8 +101,7 @@
         "description": "Description (Optional)",
         "descriptionPlaceholder": "Major description",
         "headOfMajor": "Head of Program (Optional)",
-        "headPlaceholder": "Select Head of Program",
-        "none": "None"
+        "headPlaceholder": "Select Head of Program"
       },
       "submitAdd": "Add",
       "confirmDelete": "Are you sure you want to delete this major?",

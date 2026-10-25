@@ -34,8 +34,8 @@ const statusLabel = computed(() => translateOrRaw(`studentServices.certificates.
 </script>
 
 <template>
-  <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-    <div class="space-y-6 lg:col-span-2">
+  <div class="space-y-6">
+    <div class="space-y-6">
       <section class="space-y-5 rounded-md border bg-white p-6 text-sm shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0">
@@ -97,7 +97,7 @@ const statusLabel = computed(() => translateOrRaw(`studentServices.certificates.
         </div>
       </section>
 
-      <section class="space-y-4 rounded-md border bg-white p-6 text-sm shadow-sm">
+      <section v-if="isSchool" class="space-y-4 rounded-md border bg-white p-6 text-sm shadow-sm">
         <h3 class="flex items-center gap-2 text-base font-bold text-navy-internity">
           <ShieldCheck class="w-5 h-5 text-teal-internity" /> {{ t('ui.certificate.signatures') }}
         </h3>

@@ -1,20 +1,20 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
-import { toStr } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import MapPicker from '@/components/ui/MapPicker.vue';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useAuthStore } from '@/stores/auth';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
 import { Loader2, Save, X } from 'lucide-vue-next';
 import type { Geofence, GeofenceFormPayload } from '@/types/Company/Geofences/geofence';
+import type { BranchFilters } from '@/types/Company/Branches/branch';
 import type { MapCoordinate } from '@/types/map';
 
 const props = defineProps<{
@@ -32,11 +32,12 @@ const { t } = useI18n();
 
 const isEdit = computed(() => !!props.geofence);
 
-const branchFilters = computed(() => ({ page: 1, per_page: 100 }));
+const branchSearch = ref('');
+const branchFilters = computed<BranchFilters>(() => ({ page: 1, per_page: 20, search: branchSearch.value || undefined }));
 const authStore = useAuthStore();
 const canReadBranches = computed(() => authStore.hasPermission('company-branches:read'));
-const { data: branchesData, isLoading: isLoadingBranches } = useBranchesQuery(branchFilters, canReadBranches);
-const branchOptions = computed(() => branchesData.value?.data?.data ?? []);
+const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters, canReadBranches);
+const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => ({ value: b.id, label: b.name })));
 
 const schema = computed(() => toTypedSchema(z.object({
   company_branch_id: z.number({ message: t('companyOps.geofences.form.validation.branchRequired') }).min(1, t('companyOps.geofences.form.validation.branchRequired')),
@@ -96,20 +97,17 @@ const onSubmit = handleSubmit((formValues) => {
         <FormField name="company_branch_id">
           <FormItem>
             <FormLabel>{{ t('companyOps.shared.branch') }}</FormLabel>
-            <Select
-              :model-value="toStr(values.company_branch_id)"
-              :disabled="isLoadingBranches"
-              @update:model-value="(val) => setFieldValue('company_branch_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="isLoadingBranches ? t('companyOps.geofences.form.loadingBranches') : t('companyOps.shared.selectBranch')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="branch in branchOptions" :key="branch.id" :value="String(branch.id)">
-                  {{ branch.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <FormControl>
+              <AsyncSelect
+                v-model:search="branchSearch"
+                :model-value="values.company_branch_id || null"
+                :options="branchOptions"
+                :selected-label="props.geofence?.company_branch?.name"
+                :loading="isFetchingBranches"
+                :placeholder="t('companyOps.shared.selectBranch')"
+                @update:model-value="(val) => setFieldValue('company_branch_id', val === null ? 0 : Number(val))"
+              />
+            </FormControl>
             <FormMessage />
           </FormItem>
         </FormField>

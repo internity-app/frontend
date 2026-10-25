@@ -13,6 +13,11 @@ export interface Major {
   created_at: string;
 }
 
+export type MajorFilters = {
+  per_page?: number;
+  search?: string;
+};
+
 export interface CreateMajorPayload {
   code: string;
   name: string;

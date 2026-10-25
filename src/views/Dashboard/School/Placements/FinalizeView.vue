@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { usePlacementsQuery, usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useFinalizePlacementMutation, useBatchFinalizePlacementMutation } from '@/hooks/School/Placements/placement.mutations';
@@ -22,6 +23,7 @@ import { confirmDialog } from '@/lib/confirm';
 import { getDurationDays, getPlacementLocation, getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/placement';
 import { useAuthStore } from '@/stores/auth';
 import type { ColumnDef } from '@tanstack/vue-table';
+import type { MajorFilters } from '@/types/School/Majors/major';
 import { FINALIZABLE_STATUS_OPTIONS } from '@/types/School/Placements/placement';
 import type { Placement, PlacementFilters, PlacementStatus, BatchFinalizePlacementResult } from '@/types/School/Placements/placement';
 
@@ -63,9 +65,11 @@ const queryFilters = computed(() => {
   return f;
 });
 
+const classSearch = ref('');
 const classQueryFilters = computed<Record<string, string | number>>(() => {
-  const f: Record<string, string | number> = { per_page: 100 };
+  const f: Record<string, string | number> = { per_page: 20 };
   if (filters.value.major_id) f.major_id = filters.value.major_id;
+  if (classSearch.value) f.search = classSearch.value;
   return f;
 });
 
@@ -78,8 +82,12 @@ const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
 
 const { data, isLoading } = usePlacementsQuery(queryFilters, canReadPlacements);
 const { data: filterOptions } = usePlacementFilterOptionsQuery(canReadPlacements);
-const { data: majorsData } = useSchoolMajorsListQuery(canReadClasses);
-const { data: classesData } = useSchoolClassesQuery(classQueryFilters, canReadClasses);
+const majorSearch = ref('');
+const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
+const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(canReadClasses, majorFilters);
+const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
+const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classQueryFilters, canReadClasses);
+const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 const { mutate: finalizePlacement, isPending: isFinalizing } = useFinalizePlacementMutation();
 const { mutate: batchFinalize, isPending: isBatchFinalizing } = useBatchFinalizePlacementMutation();
 
@@ -147,8 +155,8 @@ const handleResetFilters = () => {
   resetPage();
 };
 
-const handleMajorChange = (value: unknown) => {
-  filters.value.major_id = value === 'all' ? undefined : Number(value);
+const handleMajorChange = (value: string | number | null) => {
+  filters.value.major_id = value === null ? undefined : Number(value);
   filters.value.class_id = undefined;
   resetPage();
 };
@@ -374,37 +382,27 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
         </div>
 
         <div class="w-full sm:w-56">
-          <Select
-            :model-value="filters.major_id ? String(filters.major_id) : 'all'"
+          <AsyncSelect
+            v-model:search="majorSearch"
+            :model-value="filters.major_id ?? null"
+            :options="majorOptions"
+            :loading="isFetchingMajors"
+            :placeholder="t('schoolPlacement.placements.finalize.majorPlaceholder')"
+            clearable
             @update:model-value="handleMajorChange"
-          >
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('schoolPlacement.placements.finalize.majorPlaceholder')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolPlacement.placements.finalize.allMajors') }}</SelectItem>
-              <SelectItem v-for="mj in majorsData?.data?.data || []" :key="mj.id" :value="String(mj.id)">
-                {{ mj.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          />
         </div>
 
         <div class="w-full sm:w-56">
-          <Select
-            :model-value="filters.class_id ? String(filters.class_id) : 'all'"
-            @update:model-value="(v) => { filters.class_id = v === 'all' ? undefined : Number(v); resetPage(); }"
-          >
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('schoolPlacement.placements.finalize.classPlaceholder')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolPlacement.placements.finalize.allClasses') }}</SelectItem>
-              <SelectItem v-for="cls in classesData?.data?.data || []" :key="cls.id" :value="String(cls.id)">
-                {{ cls.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          <AsyncSelect
+            v-model:search="classSearch"
+            :model-value="filters.class_id ?? null"
+            :options="classOptions"
+            :loading="isFetchingClasses"
+            :placeholder="t('schoolPlacement.placements.finalize.classPlaceholder')"
+            clearable
+            @update:model-value="(v) => { filters.class_id = v === null ? undefined : Number(v); resetPage(); }"
+          />
         </div>
       </div>
     </FilterContainer>

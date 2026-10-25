@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useStudentsQuery } from '@/hooks/School/Students/student.queries';
 import { useDeleteStudentMutation } from '@/hooks/School/Students/student.mutations';
 import { confirmThen } from '@/lib/confirm';
@@ -21,6 +22,7 @@ import { Users, Plus, Edit, FileUp, Eye, Trash2 } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { STUDENT_STATUS_OPTIONS } from '@/types/School/Students/student';
 import type { Student, StudentFilters, StudentStatus } from '@/types/School/Students/student';
+import type { MajorFilters } from '@/types/School/Majors/major';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -47,13 +49,19 @@ const queryFilters = computed<StudentFilters>(() => {
 
 const { data, isLoading } = useStudentsQuery(queryFilters);
 
-const { data: majorsData } = useSchoolMajorsListQuery();
+const majorSearch = ref('');
+const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
+const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(undefined, majorFilters);
+const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
+const classSearch = ref('');
 const classFilters = computed<Record<string, string | number>>(() => {
-  const f: Record<string, string | number> = { per_page: 100 };
+  const f: Record<string, string | number> = { per_page: 20 };
   if (filters.value.major_id) f.major_id = filters.value.major_id;
+  if (classSearch.value) f.search = classSearch.value;
   return f;
 });
-const { data: classesData } = useSchoolClassesQuery(classFilters);
+const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classFilters);
+const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const hasActiveFilters = computed(() => {
   return (
@@ -69,14 +77,14 @@ const handleResetFilters = () => {
   resetPagination();
 };
 
-const handleMajorChange = (value: unknown) => {
-  filters.value.major_id = value === 'all' ? undefined : Number(value);
+const handleMajorChange = (value: string | number | null) => {
+  filters.value.major_id = value === null ? undefined : Number(value);
   filters.value.class_id = undefined;
   resetPage();
 };
 
-const handleClassChange = (value: unknown) => {
-  filters.value.class_id = value === 'all' ? undefined : Number(value);
+const handleClassChange = (value: string | number | null) => {
+  filters.value.class_id = value === null ? undefined : Number(value);
   resetPage();
 };
 
@@ -212,37 +220,27 @@ const columns = computed<ColumnDef<Student>[]>(() => [
         </div>
 
         <div class="w-full sm:w-56">
-          <Select
-            :model-value="filters.major_id ? String(filters.major_id) : 'all'"
+          <AsyncSelect
+            v-model:search="majorSearch"
+            :model-value="filters.major_id ?? null"
+            :options="majorOptions"
+            :loading="isFetchingMajors"
+            :placeholder="t('schoolPeople.shared.major')"
+            clearable
             @update:model-value="handleMajorChange"
-          >
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('schoolPeople.shared.major')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolPeople.students.index.allMajors') }}</SelectItem>
-              <SelectItem v-for="mj in majorsData?.data?.data || []" :key="mj.id" :value="String(mj.id)">
-                {{ mj.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          />
         </div>
 
         <div class="w-full sm:w-48">
-          <Select
-            :model-value="filters.class_id ? String(filters.class_id) : 'all'"
+          <AsyncSelect
+            v-model:search="classSearch"
+            :model-value="filters.class_id ?? null"
+            :options="classOptions"
+            :loading="isFetchingClasses"
+            :placeholder="t('schoolPeople.shared.class')"
+            clearable
             @update:model-value="handleClassChange"
-          >
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('schoolPeople.shared.class')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolPeople.students.index.allClasses') }}</SelectItem>
-              <SelectItem v-for="cls in classesData?.data?.data || []" :key="cls.id" :value="String(cls.id)">
-                {{ cls.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          />
         </div>
 
         <div class="w-full sm:w-48">

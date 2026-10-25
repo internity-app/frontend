@@ -11,7 +11,7 @@ import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useAssessmentTemplatesQuery } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.queries';
 import { useDeleteAssessmentTemplateMutation } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.mutations';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
@@ -19,6 +19,7 @@ import { ClipboardList, Plus, Edit, Trash2 } from 'lucide-vue-next';
 import { confirmThen } from '@/lib/confirm';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { AssessmentTemplate, AssessmentTemplateFilters } from '@/types/School/AssessmentTemplates/assessmentTemplate';
+import type { MajorFilters } from '@/types/School/Majors/major';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -46,13 +47,16 @@ const queryFilters = computed<AssessmentTemplateFilters>(() => {
 
 const { data, isLoading } = useAssessmentTemplatesQuery(queryFilters);
 const canReadMajors = computed(() => authStore.hasPermission('classes:read'));
-const { data: majorsData } = useSchoolMajorsListQuery(canReadMajors);
+const majorSearch = ref('');
+const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
+const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(canReadMajors, majorFilters);
+const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
 const { mutate: deleteTemplate, isPending: isDeleting } = useDeleteAssessmentTemplateMutation();
 
-const majorFilterValue = computed({
-  get: () => (filters.value.major_id ? String(filters.value.major_id) : 'all'),
-  set: (val: string) => {
-    filters.value.major_id = val === 'all' ? undefined : Number(val);
+const majorFilterValue = computed<number | null>({
+  get: () => filters.value.major_id ?? null,
+  set: (val) => {
+    filters.value.major_id = val === null ? undefined : Number(val);
     resetPage();
   }
 });
@@ -149,21 +153,15 @@ const columns = computed<ColumnDef<AssessmentTemplate>[]>(() => [
           :placeholder="t('schoolFeedback.assessmentTemplates.index.searchPlaceholder')"
           class="w-full"
         />
-        <Select v-if="canReadMajors" v-model="majorFilterValue">
-          <SelectTrigger class="w-full">
-            <SelectValue :placeholder="t('schoolFeedback.assessmentTemplates.index.allMajors')" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{{ t('schoolFeedback.assessmentTemplates.index.allMajors') }}</SelectItem>
-            <SelectItem
-              v-for="major in majorsData?.data?.data || []"
-              :key="major.id"
-              :value="String(major.id)"
-            >
-              {{ major.name }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
+        <AsyncSelect
+          v-if="canReadMajors"
+          v-model="majorFilterValue"
+          v-model:search="majorSearch"
+          :options="majorOptions"
+          :loading="isFetchingMajors"
+          :placeholder="t('schoolFeedback.assessmentTemplates.index.allMajors')"
+          clearable
+        />
       </div>
     </FilterContainer>
 

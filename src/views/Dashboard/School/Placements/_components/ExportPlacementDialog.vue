@@ -5,10 +5,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useExportPlacementsMutation, useExportPlacementDocumentationsMutation } from '@/hooks/School/Placements/placement.mutations';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { FileDown, FileArchive, Loader2, X } from 'lucide-vue-next';
+import type { MajorFilters } from '@/types/School/Majors/major';
 import {
   PLACEMENT_GROUP_OPTIONS,
   PLACEMENT_EXPORT_FORMAT_OPTIONS,
@@ -38,12 +40,20 @@ const format = ref<PlacementExportFormat>('excel');
 const classId = ref<number | undefined>(undefined);
 const majorId = ref<number | undefined>(undefined);
 
-const classFilters = ref<Record<string, string | number>>({ per_page: 100 });
-const { data: classesData } = useSchoolClassesQuery(classFilters);
-const { data: majorsData } = useSchoolMajorsListQuery();
+const classSearch = ref('');
+const classLabel = ref('');
+const classFilters = computed<Record<string, string | number>>(() => {
+  const f: Record<string, string | number> = { per_page: 20 };
+  if (classSearch.value) f.search = classSearch.value;
+  return f;
+});
+const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classFilters);
+const majorSearch = ref('');
+const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
+const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(undefined, majorFilters);
 
-const classes = computed(() => classesData.value?.data?.data ?? []);
-const majors = computed(() => majorsData.value?.data?.data ?? []);
+const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
+const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
 
 const { mutate: exportPlacements, isPending: isExporting } = useExportPlacementsMutation();
 const { mutate: exportDocumentations, isPending: isExportingZip } = useExportPlacementDocumentationsMutation();
@@ -57,12 +67,17 @@ watch(() => props.open, (isOpen) => {
     groupBy.value = 'student';
     format.value = 'excel';
     classId.value = undefined;
+    classLabel.value = '';
+    classSearch.value = '';
     majorId.value = undefined;
+    majorSearch.value = '';
   }
 });
 
-const toModel = (id: number | undefined) => (id ? String(id) : 'all');
-const fromModel = (val: unknown) => (val === 'all' ? undefined : Number(val));
+const onClassChange = (val: string | number | null) => {
+  classId.value = val === null ? undefined : Number(val);
+  classLabel.value = classOptions.value.find((o) => o.value === val)?.label ?? '';
+};
 
 const close = () => emit('update:open', false);
 
@@ -135,24 +150,29 @@ const handleSubmit = () => {
 
           <div class="space-y-2">
             <Label>{{ t('schoolPlacement.placements.export.majorOptional') }}</Label>
-            <Select :model-value="toModel(majorId)" @update:model-value="(v) => { majorId = fromModel(v); }">
-              <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.export.allMajors')" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{{ t('schoolPlacement.placements.export.allMajors') }}</SelectItem>
-                <SelectItem v-for="m in majors" :key="m.id" :value="String(m.id)">{{ m.name }}</SelectItem>
-              </SelectContent>
-            </Select>
+            <AsyncSelect
+              v-model:search="majorSearch"
+              :model-value="majorId ?? null"
+              :options="majorOptions"
+              :loading="isFetchingMajors"
+              :placeholder="t('schoolPlacement.placements.export.allMajors')"
+              clearable
+              @update:model-value="(v) => { majorId = v === null ? undefined : Number(v); }"
+            />
           </div>
 
           <div class="space-y-2">
             <Label>{{ t('schoolPlacement.placements.export.classOptional') }}</Label>
-            <Select :model-value="toModel(classId)" @update:model-value="(v) => { classId = fromModel(v); }">
-              <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.export.allClasses')" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{{ t('schoolPlacement.placements.export.allClasses') }}</SelectItem>
-                <SelectItem v-for="c in classes" :key="c.id" :value="String(c.id)">{{ c.name }}</SelectItem>
-              </SelectContent>
-            </Select>
+            <AsyncSelect
+              v-model:search="classSearch"
+              :model-value="classId ?? null"
+              :options="classOptions"
+              :selected-label="classLabel"
+              :loading="isFetchingClasses"
+              :placeholder="t('schoolPlacement.placements.export.allClasses')"
+              clearable
+              @update:model-value="onClassChange"
+            />
           </div>
 
           <p class="text-xs text-slate-500">
@@ -163,12 +183,16 @@ const handleSubmit = () => {
         <template v-else>
           <div class="space-y-2">
             <Label>{{ t('schoolPlacement.placements.export.class') }}</Label>
-            <Select :model-value="toModel(classId)" @update:model-value="(v) => { classId = fromModel(v); }">
-              <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.export.classPlaceholder')" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem v-for="c in classes" :key="c.id" :value="String(c.id)">{{ c.name }}</SelectItem>
-              </SelectContent>
-            </Select>
+            <AsyncSelect
+              v-model:search="classSearch"
+              :model-value="classId ?? null"
+              :options="classOptions"
+              :selected-label="classLabel"
+              :loading="isFetchingClasses"
+              :placeholder="t('schoolPlacement.placements.export.classPlaceholder')"
+              clearable
+              @update:model-value="onClassChange"
+            />
           </div>
           <p class="text-xs text-slate-500">
             {{ t('schoolPlacement.placements.export.zipHint') }}

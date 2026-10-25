@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import ShareLinkDialog from './_components/ShareLinkDialog.vue';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useClassPairingStatusesQuery } from '@/hooks/School/Guardians/guardian.queries';
@@ -35,11 +36,20 @@ const linkFilter = ref<LinkFilter>('all');
 const shareOpen = ref(false);
 const shareStudent = ref<{ id: number; name: string } | null>(null);
 
-const { data: classesData } = useSchoolClassesQuery(ref({ per_page: 100 }));
+const classSearch = ref('');
+const classFilters = computed<Record<string, string | number>>(() => {
+  const f: Record<string, string | number> = { per_page: 20 };
+  if (classSearch.value) f.search = classSearch.value;
+  return f;
+});
+const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classFilters);
 const { data: statusesData, isLoading } = useClassPairingStatusesQuery(classId);
 const { mutate: revokeGuardian, isPending: isRevoking } = useRevokeStudentGuardianMutation();
 
-const classOptions = computed(() => classesData.value?.data?.data ?? []);
+const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({
+  value: c.id,
+  label: `${c.name}${c.major ? ` - ${c.major.name}` : ''}`
+})));
 
 const rows = computed<ClassPairingStatus[]>(() => {
   const keyword = search.value.trim().toLowerCase();
@@ -147,17 +157,15 @@ const columns = computed<ColumnDef<ClassPairingStatus>[]>(() => [
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-        <Select
-          :model-value="classId ? String(classId) : undefined"
-          @update:model-value="(v) => { classId = Number(v); handleResetFilters(); }"
-        >
-          <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPeople.guardians.pairing.classPlaceholder')" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem v-for="cls in classOptions" :key="cls.id" :value="String(cls.id)">
-              {{ cls.name }}{{ cls.major ? ` - ${cls.major.name}` : '' }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
+        <AsyncSelect
+          v-model:search="classSearch"
+          :model-value="classId"
+          :options="classOptions"
+          :loading="isFetchingClasses"
+          :placeholder="t('schoolPeople.guardians.pairing.classPlaceholder')"
+          clearable
+          @update:model-value="(v) => { classId = v === null ? null : Number(v); handleResetFilters(); }"
+        />
 
         <Select v-model="linkFilter">
           <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPeople.guardians.pairing.statusPlaceholder')" /></SelectTrigger>

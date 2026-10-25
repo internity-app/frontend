@@ -15,7 +15,7 @@ import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
@@ -30,6 +30,8 @@ import {
 } from '@/hooks/School/Categories/category.mutations';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Category } from '@/types/School/Categories/category';
+import type { MajorFilters } from '@/types/School/Majors/major';
+import type { CompanyFilters } from '@/types/School/Companies/company';
 
 const { t } = useI18n();
 const authStore = useAuthStore();
@@ -42,8 +44,8 @@ const editingId = ref<number | null>(null);
 
 const { pageIndex, perPage, resetPage, handlePageChange } = usePagination();
 const search = ref('');
-const selectedMajor = ref<string | undefined>(undefined);
-const selectedCompany = ref<string | undefined>(undefined);
+const selectedMajor = ref<number | null>(null);
+const selectedCompany = ref<number | null>(null);
 const debouncedSearch = useDebounce(search, 400);
 
 const queryFilters = computed(() => {
@@ -52,8 +54,8 @@ const queryFilters = computed(() => {
     per_page: perPage.value,
     search: debouncedSearch.value.trim(),
   };
-  if (selectedMajor.value) f.major_id = Number(selectedMajor.value);
-  if (selectedCompany.value) f.company_id = Number(selectedCompany.value);
+  if (selectedMajor.value) f.major_id = selectedMajor.value;
+  if (selectedCompany.value) f.company_id = selectedCompany.value;
   return f;
 });
 
@@ -61,16 +63,22 @@ watch([debouncedSearch, selectedMajor, selectedCompany], resetPage);
 
 const resetFilters = () => {
   search.value = '';
-  selectedMajor.value = undefined;
-  selectedCompany.value = undefined;
+  selectedMajor.value = null;
+  selectedCompany.value = null;
   resetPage();
 };
 
 const { data, isLoading } = useSchoolCategoriesQuery(queryFilters);
 const canReadMajors = computed(() => authStore.hasPermission('classes:read'));
 const canReadCompanies = computed(() => authStore.hasPermission('companies:read'));
-const { data: majorsData } = useSchoolMajorsListQuery(canReadMajors);
-const { data: companiesData } = useSchoolCompaniesQuery(ref({ per_page: 100 }), canReadCompanies);
+const majorSearch = ref('');
+const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
+const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(canReadMajors, majorFilters);
+const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
+const companySearch = ref('');
+const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
+const { data: companiesData, isFetching: isFetchingCompanies } = useSchoolCompaniesQuery(companyFilters, canReadCompanies);
+const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 const createMutation = useCreateCategoryMutation();
 const updateMutation = useUpdateCategoryMutation();
 const deleteMutation = useDeleteCategoryMutation();
@@ -207,20 +215,24 @@ const columns = computed<ColumnDef<Category>[]>(() => [
           <Input v-model="search" :placeholder="t('schoolAcademic.categories.index.searchPlaceholder')" class="w-full" />
         </div>
         <div class="w-full sm:w-48">
-          <Select v-model="selectedMajor">
-            <SelectTrigger><SelectValue :placeholder="t('schoolAcademic.categories.index.allMajors')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="m in majorsData?.data?.data || []" :key="m.id" :value="String(m.id)">{{ m.name }}</SelectItem>
-            </SelectContent>
-          </Select>
+          <AsyncSelect
+            v-model="selectedMajor"
+            v-model:search="majorSearch"
+            :options="majorOptions"
+            :loading="isFetchingMajors"
+            :placeholder="t('schoolAcademic.categories.index.allMajors')"
+            clearable
+          />
         </div>
         <div class="w-full sm:w-48">
-          <Select v-model="selectedCompany">
-            <SelectTrigger><SelectValue :placeholder="t('schoolAcademic.categories.index.allCompanies')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="c in companiesData?.data?.data || []" :key="c.id" :value="String(c.id)">{{ c.name }}</SelectItem>
-            </SelectContent>
-          </Select>
+          <AsyncSelect
+            v-model="selectedCompany"
+            v-model:search="companySearch"
+            :options="companyOptions"
+            :loading="isFetchingCompanies"
+            :placeholder="t('schoolAcademic.categories.index.allCompanies')"
+            clearable
+          />
         </div>
       </div>
     </FilterContainer>

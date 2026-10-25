@@ -31,8 +31,6 @@
     "create": {
       "title": "Input Penilaian Siswa",
       "subtitle": "Berikan nilai siswa PKL sesuai template penilaian perusahaan.",
-      "searchStudent": "Cari Siswa",
-      "searchPlaceholder": "Cari nama atau NIS siswa...",
       "placementLabel": "Pilih Siswa / Penempatan PKL",
       "placementPlaceholder": "Pilih Siswa...",
       "internal": "Internal",
@@ -77,7 +75,6 @@
       "create": "Tambah Template",
       "searchPlaceholder": "Cari nama template...",
       "companyPlaceholder": "Perusahaan",
-      "allCompanies": "Semua Perusahaan",
       "columns": {
         "number": "No",
         "name": "Nama Template",
@@ -137,7 +134,6 @@
       "create": "Tambah Kuesioner",
       "searchPlaceholder": "Cari judul kuesioner...",
       "companyPlaceholder": "Perusahaan",
-      "allCompanies": "Semua Perusahaan",
       "statusPlaceholder": "Status",
       "allStatuses": "Semua Status",
       "active": "Aktif",

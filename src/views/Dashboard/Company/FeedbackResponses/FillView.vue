@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import QuestionOptionsAnswer from '@/components/ui/question/QuestionOptionsAnswer.vue';
 import QuestionScaleAnswer from '@/components/ui/question/QuestionScaleAnswer.vue';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useCompanyFeedbackDetailQuery } from '@/hooks/Company/FeedbackResponses/feedbackResponse.queries';
 import { useSubmitCompanyFeedbackResponseMutation } from '@/hooks/Company/FeedbackResponses/feedbackResponse.mutations';
@@ -25,8 +25,13 @@ const route = useRoute();
 const router = useRouter();
 const feedbackId = computed(() => Number(route.params.id));
 
-const allocationFilters = ref<AllocationFilters>({ status: 'Active', per_page: 100 });
-const { data: allocationsData, isLoading: isLoadingAllocations } = useAllocationsQuery(allocationFilters);
+const allocationSearch = ref('');
+const allocationFilters = computed<AllocationFilters>(() => ({ status: 'Active', per_page: 20, search: allocationSearch.value || undefined }));
+const { data: allocationsData, isLoading: isLoadingAllocations, isFetching: isFetchingAllocations } = useAllocationsQuery(allocationFilters);
+const allocationOptions = computed(() => (allocationsData.value?.data?.data ?? []).map((pl) => ({
+  value: pl.id,
+  label: `${pl.student?.full_name || '-'} - ${pl.company_branch?.name || t('companyAssessment.feedbackResponses.fill.mainBranch')}`
+})));
 
 const selectedPlacementId = ref<number | undefined>(undefined);
 const { data: feedbackData, isLoading: isLoadingFeedback } = useCompanyFeedbackDetailQuery(feedbackId, selectedPlacementId);
@@ -82,8 +87,8 @@ const onSubmit = handleSubmit((values) => {
   );
 });
 
-const handlePlacementChange = (val: unknown) => {
-  const id = Number(val);
+const handlePlacementChange = (val: string | number | null) => {
+  const id = val === null ? undefined : Number(val);
   selectedPlacementId.value = id;
   setFieldValue('internship_placement_id', id);
 };
@@ -121,19 +126,16 @@ const setAnswer = (questionId: number, val: unknown) => {
         <FormField v-slot="{ componentField }" name="internship_placement_id">
           <FormItem>
             <FormLabel>{{ t('companyAssessment.feedbackResponses.fill.studentLabel') }}</FormLabel>
-            <Select
-              :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
-              @update:model-value="handlePlacementChange"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyAssessment.feedbackResponses.fill.studentPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="pl in allocationsData?.data?.data || []" :key="pl.id" :value="String(pl.id)">
-                  {{ pl.student?.full_name || '-' }} - {{ pl.company_branch?.name || t('companyAssessment.feedbackResponses.fill.mainBranch') }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <FormControl>
+              <AsyncSelect
+                v-model:search="allocationSearch"
+                :model-value="componentField.modelValue ?? null"
+                :options="allocationOptions"
+                :loading="isFetchingAllocations"
+                :placeholder="t('companyAssessment.feedbackResponses.fill.studentPlaceholder')"
+                @update:model-value="handlePlacementChange"
+              />
+            </FormControl>
             <FormMessage />
           </FormItem>
         </FormField>

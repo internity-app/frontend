@@ -9,13 +9,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from '@/components/ui/button';
 import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useAllocationsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useManualAttendanceMutation } from '@/hooks/Student/Attendances/attendance.mutations';
 import { Loader2, Save, X } from 'lucide-vue-next';
 import type { AllocationFilters } from '@/types/Company/Allocations/allocation';
+import { getPlacementLocation } from '@/lib/placement';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 
 const props = defineProps<{
@@ -29,20 +30,21 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const authStore = useAuthStore();
 
-const allocationFilters = ref<AllocationFilters>({ page: 1, per_page: 100, status: 'Active' });
-const placementFilters = ref<PlacementFilters>({ page: 1, per_page: 100, status: 'Active' });
+const studentSearch = ref('');
+const allocationFilters = computed<AllocationFilters>(() => ({ page: 1, per_page: 20, status: 'Active', search: studentSearch.value || undefined }));
+const placementFilters = computed<PlacementFilters>(() => ({ page: 1, per_page: 20, status: 'Active', search: studentSearch.value || undefined }));
 const useAllocations = computed(() => props.open && authStore.isCompanyUser);
 const usePlacements = computed(() => props.open && !authStore.isCompanyUser && authStore.hasPermission('placements:read'));
-const { data: allocationsData, isLoading: isLoadingAllocations } = useAllocationsQuery(allocationFilters, useAllocations);
-const { data: placementsData, isLoading: isLoadingPlacements } = usePlacementsQuery(placementFilters, usePlacements);
+const { data: allocationsData, isFetching: isFetchingAllocations } = useAllocationsQuery(allocationFilters, useAllocations);
+const { data: placementsData, isFetching: isFetchingPlacements } = usePlacementsQuery(placementFilters, usePlacements);
 
 const studentChoices = computed(() => {
   const source = authStore.isCompanyUser ? allocationsData.value?.data?.data : placementsData.value?.data?.data;
   return (source ?? []).flatMap((pl) =>
-    pl.student ? [{ id: pl.student.id, label: `${pl.student.full_name || '-'} (${pl.student.student_number || '-'}) - ${pl.company?.name || t('studentAttendance.attendances.manualDialog.noCompany')}` }] : []
+    pl.student ? [{ value: pl.student.id, label: `${pl.student.full_name || '-'} (${pl.student.student_number || '-'}) - ${getPlacementLocation(pl).title}` }] : []
   );
 });
-const isLoadingChoices = computed(() => isLoadingAllocations.value || isLoadingPlacements.value);
+const isLoadingChoices = computed(() => isFetchingAllocations.value || isFetchingPlacements.value);
 
 const toLocalDate = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -97,19 +99,16 @@ const onSubmit = handleSubmit((formValues) => {
         <FormField name="student_id">
           <FormItem>
             <FormLabel>{{ t('studentAttendance.attendances.manualDialog.student') }}</FormLabel>
-            <Select
-              :model-value="values.student_id ? String(values.student_id) : undefined"
-              @update:model-value="(val) => setFieldValue('student_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full">
-                  <SelectValue :placeholder="isLoadingChoices ? t('studentAttendance.attendances.manualDialog.loadingStudents') : t('studentAttendance.attendances.manualDialog.selectStudent')" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="choice in studentChoices" :key="choice.id" :value="String(choice.id)">{{ choice.label }}</SelectItem>
-              </SelectContent>
-            </Select>
+            <FormControl>
+              <AsyncSelect
+                v-model:search="studentSearch"
+                :model-value="values.student_id ?? null"
+                :options="studentChoices"
+                :loading="isLoadingChoices"
+                :placeholder="t('studentAttendance.attendances.manualDialog.selectStudent')"
+                @update:model-value="(val) => setFieldValue('student_id', val === null ? undefined : Number(val))"
+              />
+            </FormControl>
             <FormMessage />
           </FormItem>
         </FormField>

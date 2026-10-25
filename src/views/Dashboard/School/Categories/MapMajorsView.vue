@@ -11,13 +11,13 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 
 import { useSchoolCategoriesListQuery, useCategoriesByMajorQuery } from '@/hooks/School/Categories/category.queries';
 import { useMapMajorCategoriesMutation } from '@/hooks/School/Categories/category.mutations';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import type { Category } from '@/types/School/Categories/category';
-import type { Major } from '@/types/School/Majors/major';
+import type { Major, MajorFilters } from '@/types/School/Majors/major';
 import { useAuthStore } from '@/stores/auth';
 
 const { t } = useI18n();
@@ -26,7 +26,9 @@ const authStore = useAuthStore();
 const canReadMajors = computed(() => authStore.hasPermission('classes:read'));
 
 const { data: categoriesData, isLoading: isLoadingCategories } = useSchoolCategoriesListQuery();
-const { data: majorsData, isLoading: isLoadingMajors } = useSchoolMajorsListQuery(canReadMajors);
+const majorSearch = ref('');
+const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
+const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(canReadMajors, majorFilters);
 
 const allCategories = computed(() => {
   const data = categoriesData.value?.data;
@@ -37,7 +39,7 @@ const majorOptions = computed(() => {
   const arr = Array.isArray(data) ? data : (data?.data || []);
   return arr.map((major: Major) => ({
     label: `${major.code} - ${major.name}`,
-    value: String(major.id),
+    value: major.id,
   }));
 });
 
@@ -142,16 +144,15 @@ const onSubmit = handleSubmit(async (formValues) => {
             <BookOpen :size="16" class="text-teal-internity" />
             {{ t('schoolAcademic.categories.mapMajors.selectLabel') }}
           </label>
-          <Select :model-value="values.major_id" :disabled="isLoadingMajors || mapMajorMutation.isPending.value" @update:model-value="(val) => setFieldValue('major_id', val as string)">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('schoolAcademic.categories.mapMajors.selectPlaceholder')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="opt in majorOptions" :key="opt.value" :value="opt.value">
-                {{ opt.label }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          <AsyncSelect
+            v-model:search="majorSearch"
+            :model-value="values.major_id ? Number(values.major_id) : null"
+            :options="majorOptions"
+            :loading="isFetchingMajors"
+            :disabled="mapMajorMutation.isPending.value"
+            :placeholder="t('schoolAcademic.categories.mapMajors.selectPlaceholder')"
+            @update:model-value="(val) => setFieldValue('major_id', val === null ? '' : String(val))"
+          />
           <p v-if="errors.major_id" class="text-xs text-red-600 font-medium mt-1">{{ errors.major_id }}</p>
         </div>
 

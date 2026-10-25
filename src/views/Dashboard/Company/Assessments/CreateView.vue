@@ -2,7 +2,6 @@
 import { watch, computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useDebounce } from '@vueuse/core';
 import { confirmDialog } from '@/lib/confirm';
 import { useForm, useFieldArray } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
@@ -10,8 +9,7 @@ import * as z from 'zod';
 import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import ScoreFields, { type ScoreFieldMeta } from './_components/ScoreFields.vue';
@@ -60,12 +58,7 @@ const { handleSubmit, setFieldValue, resetField, values, errors } = useForm({
 const { fields, replace } = useFieldArray('scores');
 
 const placementSearch = ref('');
-const debouncedPlacementSearch = useDebounce(placementSearch, 400);
-const placementFilters = computed<PlacementOptionFilters>(() => {
-  const f: PlacementOptionFilters = { page: 1, per_page: 100 };
-  if (debouncedPlacementSearch.value.trim() !== '') f.search = debouncedPlacementSearch.value.trim();
-  return f;
-});
+const placementFilters = computed<PlacementOptionFilters>(() => ({ page: 1, per_page: 20, search: placementSearch.value.trim() || undefined }));
 
 /**
  * Backend (updateOrCreate per penempatan) menimpa penilaian yang sudah ada,
@@ -77,8 +70,14 @@ const assessedPlacementIds = computed(() =>
 );
 const { data: placementsData, isFetching: isFetchingPlacements } = usePlacementOptionsQuery(placementFilters, canPickPlacement);
 const placementOptions = computed(() => placementsData.value?.data?.data ?? []);
+const placementSelectOptions = computed(() => placementOptions.value.map((pl) => ({
+  value: pl.id,
+  label: `${pl.student?.full_name || '-'} - ${pl.company?.name || t('companyAssessment.assessments.create.internal')}${assessedPlacementIds.value.has(pl.id) ? ` ${t('companyAssessment.assessments.create.assessed')}` : ''}`
+})));
 
-const selectedPlacement = computed(() => placementOptions.value.find((p) => p.id === values.internship_placement_id) ?? null);
+type PlacementOptionItem = (typeof placementOptions.value)[number];
+const pickedPlacement = ref<PlacementOptionItem | null>(null);
+const selectedPlacement = computed(() => placementOptions.value.find((p) => p.id === values.internship_placement_id) ?? (pickedPlacement.value?.id === values.internship_placement_id ? pickedPlacement.value : null));
 
 const { data: filterOptions } = useCompanyAssessmentFilterOptionsQuery(canReadOptions);
 const templateOptions = computed(() => {
@@ -126,8 +125,9 @@ const totalPreview = computed(() => {
   }, 0);
 });
 
-const handleSelectPlacement = (val: unknown) => {
-  setFieldValue('internship_placement_id', Number(val));
+const handleSelectPlacement = (val: string | number | null) => {
+  pickedPlacement.value = placementOptions.value.find((p) => p.id === val) ?? null;
+  setFieldValue('internship_placement_id', val === null ? undefined : Number(val));
   resetField('company_assessment_template_id');
   replace([]);
 };
@@ -167,30 +167,19 @@ const onSubmit = handleSubmit(async (formValues) => {
 
     <form @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-8">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b border-slate-100">
-        <div class="space-y-2">
-          <Label>{{ t('companyAssessment.assessments.create.searchStudent') }}</Label>
-          <Input v-model="placementSearch" :placeholder="t('companyAssessment.assessments.create.searchPlaceholder')" />
-        </div>
-
         <FormField v-slot="{ componentField }" name="internship_placement_id">
-          <FormItem>
+          <FormItem class="md:col-span-2">
             <FormLabel>{{ t('companyAssessment.assessments.create.placementLabel') }}</FormLabel>
-            <Select
-              :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
-              @update:model-value="handleSelectPlacement"
-            >
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue :placeholder="isFetchingPlacements ? t('common.state.loading') : t('companyAssessment.assessments.create.placementPlaceholder')" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="pl in placementOptions" :key="pl.id" :value="String(pl.id)">
-                  {{ pl.student?.full_name || '-' }} - {{ pl.company?.name || t('companyAssessment.assessments.create.internal') }}
-                  <span v-if="assessedPlacementIds.has(pl.id)" class="text-xs text-amber-600">{{ t('companyAssessment.assessments.create.assessed') }}</span>
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <FormControl>
+              <AsyncSelect
+                v-model:search="placementSearch"
+                :model-value="componentField.modelValue ?? null"
+                :options="placementSelectOptions"
+                :loading="isFetchingPlacements"
+                :placeholder="t('companyAssessment.assessments.create.placementPlaceholder')"
+                @update:model-value="handleSelectPlacement"
+              />
+            </FormControl>
             <FormMessage />
           </FormItem>
         </FormField>

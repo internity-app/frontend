@@ -11,12 +11,12 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 
 import { useSchoolCategoriesListQuery, useCategoriesByCompanyQuery } from '@/hooks/School/Categories/category.queries';
 import { useMapCompanyCategoriesMutation } from '@/hooks/School/Categories/category.mutations';
 import { useSchoolCompaniesQuery } from '@/hooks/School/Companies/company.queries';
-import type { Company } from '@/types/School/Companies/company';
+import type { Company, CompanyFilters } from '@/types/School/Companies/company';
 import type { Category } from '@/types/School/Categories/category';
 import { useAuthStore } from '@/stores/auth';
 
@@ -26,10 +26,9 @@ const authStore = useAuthStore();
 const canReadCompanies = computed(() => authStore.hasPermission('companies:read'));
 
 const { data: categoriesData, isLoading: isLoadingCategories } = useSchoolCategoriesListQuery();
-/**
- * Dropdown hanya memuat 100 perusahaan pertama.
- */
-const { data: companiesData, isLoading: isLoadingCompanies } = useSchoolCompaniesQuery(ref({ per_page: 100 }), canReadCompanies);
+const companySearch = ref('');
+const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
+const { data: companiesData, isFetching: isFetchingCompanies } = useSchoolCompaniesQuery(companyFilters, canReadCompanies);
 
 const allCategories = computed(() => {
   const data = categoriesData.value?.data;
@@ -40,7 +39,7 @@ const companyOptions = computed(() => {
   const arr = Array.isArray(data) ? data : (data?.data || []);
   return arr.map((company: Company) => ({
     label: company.name,
-    value: String(company.id),
+    value: company.id,
   }));
 });
 
@@ -144,16 +143,15 @@ const onSubmit = handleSubmit(async (formValues) => {
             <Building2 :size="16" class="text-teal-internity" />
             {{ t('schoolAcademic.categories.mapCompanies.selectLabel') }}
           </label>
-          <Select :model-value="values.company_id" :disabled="isLoadingCompanies || mapCompanyMutation.isPending.value" @update:model-value="(val) => setFieldValue('company_id', val as string)">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('schoolAcademic.categories.mapCompanies.selectPlaceholder')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="opt in companyOptions" :key="opt.value" :value="opt.value">
-                {{ opt.label }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          <AsyncSelect
+            v-model:search="companySearch"
+            :model-value="values.company_id ? Number(values.company_id) : null"
+            :options="companyOptions"
+            :loading="isFetchingCompanies"
+            :disabled="mapCompanyMutation.isPending.value"
+            :placeholder="t('schoolAcademic.categories.mapCompanies.selectPlaceholder')"
+            @update:model-value="(val) => setFieldValue('company_id', val === null ? '' : String(val))"
+          />
           <p v-if="errors.company_id" class="text-xs text-red-600 font-medium mt-1">{{ errors.company_id }}</p>
         </div>
 

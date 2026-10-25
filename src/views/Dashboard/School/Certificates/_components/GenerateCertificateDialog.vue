@@ -10,10 +10,12 @@ import {
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useGenerateCertificateMutation } from '@/hooks/School/Certificates/certificate.mutations';
 import { Loader2, FilePlus2, X } from 'lucide-vue-next';
+import { getPlacementLocation } from '@/lib/placement';
 import { PLACEMENT_STATUS_OPTIONS } from '@/types/School/Placements/placement';
 import type { PlacementFilters, PlacementStatus } from '@/types/School/Placements/placement';
 
@@ -51,25 +53,28 @@ const { handleSubmit, setFieldValue, resetForm } = useForm({
   validationSchema: schema
 });
 
-const MAX_PLACEMENT_OPTIONS = 1000;
-
-const placementStatus = ref('Completed');
+const placementStatus = ref('Active');
+const placementSearch = ref('');
 
 const placementFilters = computed<PlacementFilters>(() => {
-  const f: PlacementFilters = { page: 1, per_page: MAX_PLACEMENT_OPTIONS };
+  const f: PlacementFilters = { page: 1, per_page: 20, search: placementSearch.value || undefined };
   if (placementStatus.value !== ALL_STATUSES) f.status = placementStatus.value;
   return f;
 });
 
-const { data: placementsData, isLoading: isLoadingPlacements } = usePlacementsQuery(placementFilters, computed(() => props.open));
+const { data: placementsData, isFetching: isFetchingPlacements } = usePlacementsQuery(placementFilters, computed(() => props.open));
 const { mutate: generateCertificate, isPending } = useGenerateCertificateMutation();
 
-const placements = computed(() => placementsData.value?.data?.data ?? []);
+const placementOptions = computed(() => (placementsData.value?.data?.data ?? []).map((pl) => ({
+  value: pl.id,
+  label: `${pl.student?.full_name || '-'} (${pl.student?.student_number || '-'}) - ${getPlacementLocation(pl).title}`
+})));
 
 watch(() => props.open, (isOpen) => {
   if (isOpen) {
     resetForm();
-    placementStatus.value = 'Completed';
+    placementStatus.value = 'Active';
+    placementSearch.value = '';
   }
 });
 
@@ -111,21 +116,16 @@ const onSubmit = handleSubmit((values) => {
         <FormField v-slot="{ componentField }" name="internship_placement_id">
           <FormItem>
             <FormLabel>{{ t('schoolPlacement.certificates.generate.field') }}</FormLabel>
-            <Select
-              :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
-              @update:model-value="(val) => setFieldValue('internship_placement_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full">
-                  <SelectValue :placeholder="isLoadingPlacements ? t('schoolPlacement.certificates.generate.loadingPlacements') : t('schoolPlacement.certificates.generate.placementPlaceholder')" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="pl in placements" :key="pl.id" :value="String(pl.id)">
-                  {{ pl.student?.full_name || '-' }} ({{ pl.student?.student_number || '-' }}) - {{ pl.company?.name || t('schoolPlacement.certificates.generate.noCompany') }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <FormControl>
+              <AsyncSelect
+                v-model:search="placementSearch"
+                :model-value="componentField.modelValue ?? null"
+                :options="placementOptions"
+                :loading="isFetchingPlacements"
+                :placeholder="t('schoolPlacement.certificates.generate.placementPlaceholder')"
+                @update:model-value="(val) => setFieldValue('internship_placement_id', val === null ? undefined : Number(val))"
+              />
+            </FormControl>
             <FormMessage />
           </FormItem>
         </FormField>

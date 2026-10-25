@@ -8,6 +8,7 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import {
   FormControl,
   FormField,
@@ -20,6 +21,7 @@ import { useFollowUpFilterOptionsQuery } from '@/hooks/School/FollowUps/followUp
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { MessageSquareText, Loader2, Save, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import { getPlacementLocation } from '@/lib/placement';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 import { FOLLOW_UP_CATEGORIES, FOLLOW_UP_STATUSES, type FollowUpCategory, type FollowUpStatus } from '@/types/School/FollowUps/followUp';
 
@@ -47,8 +49,13 @@ const { handleSubmit, setFieldValue } = useForm({
 
 const { mutate: createFollowUp, isPending } = useCreateFollowUpMutation();
 const { data: formOptions, isLoading: isLoadingOptions } = useFollowUpFilterOptionsQuery();
-const placementFilters = ref<PlacementFilters>({ per_page: 100, status: 'Active' });
-const { data: placementsData, isLoading: isLoadingPlacements } = usePlacementsQuery(placementFilters);
+const placementSearch = ref('');
+const placementFilters = computed<PlacementFilters>(() => ({ per_page: 20, status: 'Active', search: placementSearch.value || undefined }));
+const { data: placementsData, isFetching: isFetchingPlacements } = usePlacementsQuery(placementFilters);
+const placementOptions = computed(() => (placementsData.value?.data?.data ?? []).map((pl) => ({
+  value: pl.id,
+  label: `${pl.student?.full_name || '-'} - ${getPlacementLocation(pl).title}`
+})));
 
 const onSubmit = handleSubmit((formValues) => {
   createFollowUp(formValues, {
@@ -73,23 +80,16 @@ const onSubmit = handleSubmit((formValues) => {
         <FormField v-slot="{ componentField }" name="internship_placement_id">
           <FormItem class="md:col-span-2">
             <FormLabel>{{ t('schoolFeedback.common.placementLabel') }}</FormLabel>
-            <Select 
-              :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
-              @update:model-value="(val) => setFieldValue('internship_placement_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger><SelectValue :placeholder="t('schoolFeedback.common.placementPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem 
-                  v-for="pl in placementsData?.data?.data || []"
-                  :key="pl.id"
-                  :value="String(pl.id)"
-                >
-                  {{ pl.student?.full_name || '-' }} - {{ pl.company?.name || '-' }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <FormControl>
+              <AsyncSelect
+                v-model:search="placementSearch"
+                :model-value="componentField.modelValue ?? null"
+                :options="placementOptions"
+                :loading="isFetchingPlacements"
+                :placeholder="t('schoolFeedback.common.placementPlaceholder')"
+                @update:model-value="(val) => setFieldValue('internship_placement_id', val === null ? undefined : Number(val))"
+              />
+            </FormControl>
             <FormMessage />
           </FormItem>
         </FormField>
@@ -154,8 +154,8 @@ const onSubmit = handleSubmit((formValues) => {
           <X class="w-4 h-4 " />
           {{ t('schoolFeedback.common.cancel') }}
         </Button>
-        <Button type="submit" variant="navy" :disabled="isPending || isLoadingOptions || isLoadingPlacements">
-          <Loader2 v-if="isPending || isLoadingOptions || isLoadingPlacements" class="w-4 h-4 mr-2 animate-spin" />
+        <Button type="submit" variant="navy" :disabled="isPending || isLoadingOptions">
+          <Loader2 v-if="isPending || isLoadingOptions"class="w-4 h-4 mr-2 animate-spin" />
           <Save v-else class="w-4 h-4 " />
           {{ t('schoolFeedback.followUps.create.submit') }}
         </Button>

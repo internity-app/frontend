@@ -2,7 +2,6 @@
 import { computed, ref, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
-import { useDebounce } from '@vueuse/core';
 import * as z from 'zod';
 import { useI18n } from 'vue-i18n';
 import {
@@ -10,7 +9,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useAuthStore } from '@/stores/auth';
 import { useAllocationsQuery } from '@/hooks/Company/Allocations/allocation.queries';
@@ -45,21 +44,21 @@ const { handleSubmit, setFieldValue, resetForm } = useForm({
 });
 
 const search = ref('');
-const debouncedSearch = useDebounce(search, 400);
 
-const placementFilters = computed<AllocationFilters>(() => {
-  const f: AllocationFilters = { page: 1, per_page: 100 };
-  if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
-  return f;
-});
+const placementFilters = computed<AllocationFilters>(() => ({ page: 1, per_page: 20, search: search.value.trim() || undefined }));
 
 const authStore = useAuthStore();
 const canLoadPlacements = computed(() => props.open && authStore.hasPermission('mentor-allocations:read'));
-const { data: allocationsData, isLoading: isLoadingPlacements } = useAllocationsQuery(placementFilters, canLoadPlacements);
+const { data: allocationsData, isFetching: isFetchingPlacements } = useAllocationsQuery(placementFilters, canLoadPlacements);
 const { mutate: uploadCertificate, isPending } = useUploadCompanyCertificateMutation();
 
-const placements = computed(() =>
-  (allocationsData.value?.data?.data ?? []).filter((pl) => pl.status !== 'Cancelled' && pl.status !== 'Dropped')
+const placementOptions = computed(() =>
+  (allocationsData.value?.data?.data ?? [])
+    .filter((pl) => pl.status !== 'Cancelled' && pl.status !== 'Dropped')
+    .map((pl) => ({
+      value: pl.id,
+      label: `${pl.student?.full_name || '-'} - ${pl.company_branch?.name || t('companyAdmin.certificates.upload.mainBranch')}`
+    }))
 );
 
 watch(() => props.open, (isOpen) => {
@@ -93,26 +92,19 @@ const onSubmit = handleSubmit((values) => {
       </DialogHeader>
 
       <form id="upload-company-certificate-form" class="space-y-4" @submit.prevent="onSubmit">
-        <Input v-model="search" :placeholder="t('companyAdmin.certificates.upload.searchPlaceholder')" class="w-full" />
-
         <FormField v-slot="{ componentField }" name="internship_placement_id">
           <FormItem>
             <FormLabel>{{ t('companyAdmin.certificates.upload.placementLabel') }}</FormLabel>
-            <Select
-              :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
-              @update:model-value="(val) => setFieldValue('internship_placement_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full">
-                  <SelectValue :placeholder="isLoadingPlacements ? t('companyAdmin.certificates.upload.loadingStudents') : t('companyAdmin.certificates.upload.selectStudent')" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="pl in placements" :key="pl.id" :value="String(pl.id)">
-                  {{ pl.student?.full_name || '-' }} - {{ pl.company_branch?.name || t('companyAdmin.certificates.upload.mainBranch') }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <FormControl>
+              <AsyncSelect
+                v-model:search="search"
+                :model-value="componentField.modelValue ?? null"
+                :options="placementOptions"
+                :loading="isFetchingPlacements"
+                :placeholder="t('companyAdmin.certificates.upload.selectStudent')"
+                @update:model-value="(val) => setFieldValue('internship_placement_id', val === null ? undefined : Number(val))"
+              />
+            </FormControl>
             <FormMessage />
           </FormItem>
         </FormField>

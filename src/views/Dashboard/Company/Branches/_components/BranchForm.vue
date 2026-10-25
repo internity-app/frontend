@@ -1,22 +1,23 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
-import { toStr } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import MapPicker from '@/components/ui/MapPicker.vue';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
 import { Loader2, Save, X } from 'lucide-vue-next';
 import { HOLIDAY_POLICY_OPTIONS, type Branch, type BranchFormPayload, type HolidayPolicy } from '@/types/Company/Branches/branch';
 import type { MapCoordinate } from '@/types/map';
+import type { CompanyFilters } from '@/types/School/Companies/company';
 
 const props = defineProps<{
   branch?: Branch | null;
@@ -40,8 +41,10 @@ const isEdit = computed(() => !!props.branch);
 const needsCompanyField = computed(() => !isEdit.value && !authStore.isCompanyUser);
 
 const canListCompanies = computed(() => needsCompanyField.value && authStore.hasPermission('companies:read'));
-const { data: companiesData } = useCompanyOptionsQuery(canListCompanies);
-const companyOptions = computed(() => companiesData.value?.data?.data ?? []);
+const companySearch = ref('');
+const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
+const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, canListCompanies);
+const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const optionalNumber = (schema: z.ZodNumber) =>
   z.preprocess(
@@ -121,20 +124,17 @@ const onSubmit = handleSubmit((formValues) => {
         <FormField v-if="needsCompanyField" name="company_id">
           <FormItem class="md:col-span-2">
             <FormLabel>{{ t('companyOps.shared.company') }}</FormLabel>
-            <Select
-              v-if="companyOptions.length > 0"
-              :model-value="toStr(values.company_id)"
-              @update:model-value="(val) => setFieldValue('company_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.branches.form.companyPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="company in companyOptions" :key="company.id" :value="String(company.id)">
-                  {{ company.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <FormControl v-if="canListCompanies">
+              <AsyncSelect
+                v-model:search="companySearch"
+                :model-value="values.company_id ?? null"
+                :options="companyOptions"
+                :loading="isFetchingCompanies"
+                :placeholder="t('companyOps.branches.form.companyPlaceholder')"
+                clearable
+                @update:model-value="(val) => setFieldValue('company_id', val === null ? null : Number(val))"
+              />
+            </FormControl>
             <FormControl v-else>
               <Input
                 type="number"

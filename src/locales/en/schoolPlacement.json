@@ -56,6 +56,7 @@
       "allCompanies": "All Companies",
       "supervisorPlaceholder": "Supervising Teacher",
       "allSupervisors": "All Supervising Teachers",
+      "detail": "Detail",
       "edit": "Edit",
       "downloadDocs": "Download Documentation",
       "delete": "Delete",
@@ -72,6 +73,23 @@
       "title": "Edit Internship Placement",
       "subtitle": "Update the student's placement data at the internship partner."
     },
+    "detail": {
+      "title": "Internship Placement Detail",
+      "subtitle": "Complete information about the student's internship placement.",
+      "loading": "Loading placement details...",
+      "studentNumber": "Student ID",
+      "classMajor": "Class / Major",
+      "placementType": "Placement Type",
+      "period": "Period",
+      "duration": "Internship Period",
+      "actualEndDate": "Actual End Date",
+      "schoolSupervisor": "School Supervisor",
+      "companySupervisor": "Company Supervisor",
+      "assessmentTemplate": "School Assessment Template",
+      "notes": "Notes",
+      "notFoundTitle": "Placement not found",
+      "notFoundDescription": "The placement data is unavailable or has been deleted."
+    },
     "finalize": {
       "title": "Finalize Placements",
       "subtitle": "Complete students' internship placements and archive students as alumni, one by one or in bulk.",
@@ -86,9 +104,7 @@
       "supervisorPlaceholder": "Supervising Teacher",
       "allSupervisors": "All Supervising Teachers",
       "majorPlaceholder": "Major",
-      "allMajors": "All Majors",
       "classPlaceholder": "Class",
-      "allClasses": "All Classes",
       "studentFallback": "the student",
       "effect": "The placement status will become Completed and the actual end date will be set to today. The student is archived as an alumnus (unless they still have another active placement). The placement must have an active school certificate, otherwise it will be rejected.",
       "confirmOne": {
@@ -404,9 +420,7 @@
       "statusLabel": "Placement Status",
       "statusPlaceholder": "Placement Status",
       "field": "Student / Internship Placement",
-      "loadingPlacements": "Loading placements...",
       "placementPlaceholder": "Select Student (Placement)",
-      "noCompany": "No company",
       "cancel": "Cancel",
       "submit": "Create Certificate",
       "validation": {

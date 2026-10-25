@@ -5,6 +5,11 @@ export interface AcademicYear {
   created_at: string;
 }
 
+export type AcademicYearFilters = {
+  per_page?: number;
+  search?: string;
+};
+
 export interface CreateAcademicYearPayload {
   name: string;
   is_active?: boolean;

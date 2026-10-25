@@ -53,8 +53,6 @@
       "import": "Impor Excel",
       "add": "Tambah Siswa",
       "searchPlaceholder": "Cari nama atau NIS...",
-      "allMajors": "Semua Jurusan",
-      "allClasses": "Semua Kelas",
       "allStatuses": "Semua Status",
       "columns": {
         "name": "Nama Siswa"
@@ -84,7 +82,6 @@
       "guardian": "Wali Murid Utama (Opsional)",
       "guardianHint": "Wali lain dapat ditautkan dari halaman Wali Murid (maks. 5 wali per siswa).",
       "guardianPlaceholder": "Pilih Wali Murid",
-      "noGuardian": "Tanpa Wali Murid",
       "statusOptional": "Status (Opsional)",
       "statusPlaceholder": "Pilih Status",
       "validation": {
@@ -350,7 +347,6 @@
       "major": "Jurusan",
       "allMajors": "Semua Jurusan",
       "class": "Kelas",
-      "allClasses": "Semua Kelas",
       "certificates": "Sertifikat PKL",
       "reports": "Laporan PKL",
       "minOne": "Pilih minimal satu jenis dokumen untuk diunduh",

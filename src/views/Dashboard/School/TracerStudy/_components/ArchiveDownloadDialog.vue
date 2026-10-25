@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useExportAlumniArchiveMutation } from '@/hooks/School/TracerStudy/tracerStudy.mutations';
@@ -56,13 +57,15 @@ const { handleSubmit, setFieldValue, values, errors, resetForm } = useForm({
   }
 });
 
+const classSearch = ref('');
 const classFilters = computed<Record<string, string | number>>(() => {
-  const f: Record<string, string | number> = { per_page: 100 };
+  const f: Record<string, string | number> = { per_page: 20 };
   if (values.major_id) f.major_id = values.major_id;
+  if (classSearch.value) f.search = classSearch.value;
   return f;
 });
-const { data: classesData } = useSchoolClassesQuery(classFilters);
-const classOptions = computed(() => classesData.value?.data?.data || []);
+const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classFilters);
+const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const toModel = (id: number | undefined) => (id ? String(id) : 'all');
 
@@ -71,8 +74,8 @@ const onMajorChange = (val: unknown) => {
   setFieldValue('class_id', undefined);
 };
 
-const onClassChange = (val: unknown) => {
-  setFieldValue('class_id', val === 'all' ? undefined : Number(val));
+const onClassChange = (val: string | number | null) => {
+  setFieldValue('class_id', val === null ? undefined : Number(val));
 };
 
 const { mutate: exportArchive, isPending } = useExportAlumniArchiveMutation();
@@ -129,13 +132,15 @@ watch(() => props.open, (isOpen) => {
             </SelectContent>
           </Select>
 
-          <Select :model-value="toModel(values.class_id)" @update:model-value="onClassChange">
-            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPeople.tracerStudy.archive.class')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolPeople.tracerStudy.archive.allClasses') }}</SelectItem>
-              <SelectItem v-for="c in classOptions" :key="c.id" :value="String(c.id)">{{ c.name }}</SelectItem>
-            </SelectContent>
-          </Select>
+          <AsyncSelect
+            v-model:search="classSearch"
+            :model-value="values.class_id ?? null"
+            :options="classOptions"
+            :loading="isFetchingClasses"
+            :placeholder="t('schoolPeople.tracerStudy.archive.class')"
+            clearable
+            @update:model-value="onClassChange"
+          />
         </div>
 
         <div class="space-y-3 rounded-md border border-slate-200 p-4">

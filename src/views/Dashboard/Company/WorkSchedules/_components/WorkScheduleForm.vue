@@ -6,11 +6,10 @@ import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { formatClock } from '@/lib/date';
-import { toStr } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
 import { Loader2, Save, X } from 'lucide-vue-next';
@@ -36,21 +35,14 @@ const { t } = useI18n();
 const authStore = useAuthStore();
 
 const canListBranches = computed(() => authStore.hasPermission('company-branches:read'));
-const branchFilters = ref<BranchFilters>({ per_page: 100 });
-const { data: branchesData } = useBranchesQuery(branchFilters, canListBranches);
+const branchSearch = ref('');
+const branchFilters = computed<BranchFilters>(() => ({ per_page: 20, search: branchSearch.value || undefined }));
+const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters, canListBranches);
 
-const branchOptions = computed(() => {
-  const list = (branchesData.value?.data?.data ?? []).map((branch) => ({
-    id: branch.id,
-    name: branch.name,
-    companyName: authStore.isCompanyUser ? null : branch.company?.name ?? null,
-  }));
-  const current = props.schedule?.company_branch;
-  if (current && !list.some((item) => item.id === current.id)) {
-    list.unshift({ id: current.id, name: current.name, companyName: null });
-  }
-  return list;
-});
+const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((branch) => {
+  const companyName = authStore.isCompanyUser ? null : branch.company?.name ?? null;
+  return { value: branch.id, label: companyName ? `${branch.name} - ${companyName}` : branch.name };
+}));
 
 const timeField = (requiredMessage: string) =>
   z.string({ message: requiredMessage }).min(1, requiredMessage).regex(/^\d{2}:\d{2}$/, t('companyOps.workSchedules.form.validation.timeFormat'));
@@ -143,20 +135,17 @@ const onSubmit = handleSubmit((formValues) => {
         <FormField name="company_branch_id">
           <FormItem>
             <FormLabel>{{ t('companyOps.shared.branch') }}</FormLabel>
-            <Select
-              v-if="branchOptions.length > 0"
-              :model-value="toStr(values.company_branch_id)"
-              @update:model-value="(val) => setFieldValue('company_branch_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.shared.selectBranch')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="branch in branchOptions" :key="branch.id" :value="String(branch.id)">
-                  {{ branch.companyName ? `${branch.name} - ${branch.companyName}` : branch.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <FormControl v-if="canListBranches">
+              <AsyncSelect
+                v-model:search="branchSearch"
+                :model-value="values.company_branch_id ?? null"
+                :options="branchOptions"
+                :selected-label="props.schedule?.company_branch?.name"
+                :loading="isFetchingBranches"
+                :placeholder="t('companyOps.shared.selectBranch')"
+                @update:model-value="(val) => setFieldValue('company_branch_id', val === null ? null : Number(val))"
+              />
+            </FormControl>
             <FormControl v-else>
               <Input
                 type="number"

@@ -270,13 +270,7 @@
     "index": {
       "title": "Isi Survei",
       "subtitle": "Survei aktif yang perlu Anda isi sebagai Pembimbing Industri.",
-      "columns": {
-        "number": "No",
-        "title": "Judul Survei",
-        "target": "Target Responden",
-        "questions": "Pertanyaan",
-        "actions": "Aksi"
-      },
+      "empty": "Belum ada survei aktif yang perlu diisi.",
       "questionsCount": "{count} pertanyaan",
       "fill": "Isi Survei"
     },

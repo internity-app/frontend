@@ -264,8 +264,7 @@ const columns = computed<ColumnDef<LegalDocument>[]>(() => [
         <DialogFooter class="border-t pt-4 flex sm:justify-between items-center gap-2">
           <Button
             v-if="canPublish && selectedDocument && !selectedDocument.is_published"
-            variant="outline"
-            class="text-teal-600 hover:text-teal-700 hover:bg-teal-50"
+            variant="tealOutline"
             @click="handlePublishFromModal"
           >
             <UploadCloud class="w-4 h-4" />

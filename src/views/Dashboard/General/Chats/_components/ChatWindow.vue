@@ -9,6 +9,7 @@ import { useChatStore } from '@/stores/chat';
 import { confirmThen } from '@/lib/confirm';
 import { flattenChatMessages, resetChatRoomUnread } from '@/lib/chatCache';
 import { formatChatDayLabel, formatChatLastSeen, getMessagePreview } from '@/lib/chat';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useChatMessageSearchQuery, useChatMessagesInfiniteQuery, useChatRoomDetailQuery } from '@/hooks/Chat/chat.queries';
@@ -224,9 +225,9 @@ const closeSearch = () => {
 <template>
   <div class="flex h-full min-h-0 flex-col bg-slate-50">
     <header class="flex items-center gap-3 border-b border-slate-200 bg-white px-3 py-3">
-      <button type="button" class="rounded-full p-1.5 text-slate-500 hover:bg-slate-100 md:hidden" @click="emit('back')">
-        <ArrowLeft class="w-5 h-5" />
-      </button>
+      <Button type="button" variant="ghost" size="icon-sm" class="md:hidden" @click="emit('back')">
+        <ArrowLeft class="size-5" />
+      </Button>
 
       <template v-if="room">
         <ChatAvatar
@@ -244,23 +245,23 @@ const closeSearch = () => {
         <Loader2 class="w-5 h-5 animate-spin text-teal-internity" />
       </div>
 
-      <button type="button" :title="t('chats.window.selectMessages')" class="rounded-full p-2 text-slate-500 hover:bg-slate-100" @click="startSelection">
-        <CheckSquare class="w-5 h-5" />
-      </button>
-      <button type="button" :title="t('chats.window.searchMessages')" class="rounded-full p-2 text-slate-500 hover:bg-slate-100" @click="isSearchOpen = !isSearchOpen">
-        <Search class="w-5 h-5" />
-      </button>
-      <button type="button" :title="t('chats.window.roomInfo')" class="rounded-full p-2 text-slate-500 hover:bg-slate-100" @click="emit('open-info')">
-        <Info class="w-5 h-5" />
-      </button>
+      <Button type="button" variant="ghost" size="icon-sm" :title="t('chats.window.selectMessages')" @click="startSelection">
+        <CheckSquare class="size-5" />
+      </Button>
+      <Button type="button" variant="ghost" size="icon-sm" :title="t('chats.window.searchMessages')" @click="isSearchOpen = !isSearchOpen">
+        <Search class="size-5" />
+      </Button>
+      <Button type="button" variant="ghost" size="icon-sm" :title="t('chats.window.roomInfo')" @click="emit('open-info')">
+        <Info class="size-5" />
+      </Button>
     </header>
 
     <div v-if="isSearchOpen" class="border-b border-slate-200 bg-white p-3">
       <div class="flex items-center gap-2">
         <Input v-model="searchInput" :placeholder="t('chats.window.searchPlaceholder', { min: CHAT_MIN_SEARCH_LENGTH })" class="flex-1" />
-        <button type="button" class="rounded-full p-2 text-slate-400 hover:bg-slate-100" @click="closeSearch">
-          <X class="w-4 h-4" />
-        </button>
+        <Button type="button" variant="ghost" size="icon-sm" @click="closeSearch">
+          <X class="size-4" />
+        </Button>
       </div>
       <div v-if="isSearchEnabled" class="mt-2 max-h-48 space-y-1 overflow-y-auto">
         <p v-if="isSearching" class="py-2 text-center text-xs text-slate-500">{{ t('chats.window.searching') }}</p>
@@ -289,7 +290,7 @@ const closeSearch = () => {
 
         <template v-for="group in messageGroups" :key="group.label">
           <div class="flex justify-center">
-            <span class="rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-500 shadow-sm">{{ group.label }}</span>
+            <Badge variant="secondary" class="px-3 py-1">{{ group.label }}</Badge>
           </div>
           <ChatMessageBubble
             v-for="message in group.items"

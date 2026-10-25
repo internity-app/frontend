@@ -65,9 +65,9 @@ const handleDownload = async (id: number) => {
             <FileUp v-else class="w-4 h-4 shrink-0 text-navy-internity md:w-5 md:h-5" />
             <h4 class="line-clamp-1 text-sm font-bold text-slate-800 md:text-base" :title="job.title">{{ job.title }}</h4>
           </div>
-          <button type="button" class="shrink-0 text-slate-400 transition-colors hover:text-slate-600" @click="jobStore.removeJob(job.id, job.type)">
-            <X class="w-4 h-4 md:w-5 md:h-5" />
-          </button>
+          <Button type="button" variant="ghost" size="icon-xs" class="shrink-0" @click="jobStore.removeJob(job.id, job.type)">
+            <X class="size-4 md:size-5" />
+          </Button>
         </div>
 
         <div v-if="job.status === 'processing'">
@@ -87,8 +87,7 @@ const handleDownload = async (id: number) => {
             <Button
               v-if="job.type === 'export' && (job.details as { download_stream_url?: string })?.download_stream_url"
               size="sm"
-              variant="outline"
-              class="border-emerald-200 text-xs text-emerald-700 hover:bg-emerald-50 md:text-sm"
+              variant="tealOutline"
               @click="handleDownload(job.id)"
             >
               <Download class="w-3 h-3 mr-1 md:w-4 md:h-4" /> {{ t('layout.jobs.download') }}
@@ -103,7 +102,7 @@ const handleDownload = async (id: number) => {
               <TriangleAlert class="mt-0.5 w-4 h-4 shrink-0" />
               <span>{{ failureReason(job) ?? t('layout.jobs.partialFailure') }}</span>
             </span>
-            <button type="button" class="shrink-0 font-semibold underline" @click="openErrorLog(job)">{{ t('layout.jobs.viewDetail') }}</button>
+            <Button type="button" variant="link" size="xs" class="shrink-0" @click="openErrorLog(job)">{{ t('layout.jobs.viewDetail') }}</Button>
           </div>
         </div>
 
@@ -114,7 +113,7 @@ const handleDownload = async (id: number) => {
           </div>
           <div v-if="failureReason(job) || canShowErrorLog(job)" class="flex items-start justify-between gap-2 rounded-md bg-red-50 px-3 py-2 text-xs text-red-700 md:text-sm">
             <span class="wrap-break-word">{{ failureReason(job) }}</span>
-            <button v-if="canShowErrorLog(job)" type="button" class="shrink-0 font-semibold underline" @click="openErrorLog(job)">{{ t('layout.jobs.viewDetail') }}</button>
+            <Button v-if="canShowErrorLog(job)" type="button" variant="link" size="xs" class="shrink-0" @click="openErrorLog(job)">{{ t('layout.jobs.viewDetail') }}</Button>
           </div>
         </div>
       </div>

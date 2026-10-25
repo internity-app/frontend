@@ -80,7 +80,7 @@ const getStatusLabel = (status: string): string => translateOrRaw(`feedback.stat
 
         <div v-if="feedbackData.data.screenshot">
           <span class="text-muted-foreground block mb-2 text-sm">{{ t('platform.appFeedbacks.detail.attachment') }}</span>
-          <button type="button" class="inline-block cursor-pointer" @click="openScreenshot">
+          <button type="button" class="inline-block cursor-pointer" :aria-label="feedbackData.data.screenshot.original_name" @click="openScreenshot">
             <img
               :src="feedbackData.data.screenshot.url"
               :alt="feedbackData.data.screenshot.original_name"

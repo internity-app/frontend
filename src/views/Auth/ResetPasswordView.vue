@@ -180,9 +180,9 @@ const onSubmit = form.handleSubmit(async (values) => {
             <span v-else>{{ t('auth.reset.verify') }}</span>
           </Button>
 
-          <button type="button" class="w-full text-sm text-slate-500 hover:text-navy-internity font-medium disabled:opacity-50" :disabled="isResending" @click="resendCode({ email })">
+          <Button type="button" variant="link" class="w-full" :disabled="isResending" @click="resendCode({ email })">
             {{ isResending ? t('auth.reset.resending') : t('auth.reset.resend') }}
-          </button>
+          </Button>
         </form>
 
         <form v-else @submit="onSubmit" class="w-full max-w-sm space-y-4">

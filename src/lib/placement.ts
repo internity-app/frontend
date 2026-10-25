@@ -10,7 +10,7 @@ export const getPlacementStatusVariant = (status: PlacementStatus): BadgeVariant
     case 'Pending': return 'warning';
     case 'Completed': return 'teal';
     case 'Cancelled': return 'destructive';
-    case 'Dropped': return 'outline';
+    case 'Dropped': return 'destructive';
     case 'Draft':
     default: return 'secondary';
   }

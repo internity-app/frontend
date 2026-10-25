@@ -217,8 +217,8 @@ const onSubmit = handleSubmit((formValues) => {
         <div class="md:col-span-1 flex items-end justify-center pb-2">
           <Button
             type="button"
-            variant="ghost"
-            class="text-red-500 hover:text-red-700 hover:bg-red-50"
+            variant="destructive"
+            size="icon"
             @click="remove(index)"
           >
             <Trash2 class="w-4 h-4" />

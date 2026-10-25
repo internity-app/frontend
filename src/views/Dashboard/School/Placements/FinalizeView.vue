@@ -266,10 +266,7 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
   {
     accessorKey: 'status',
     header: t('schoolPlacement.placements.columns.status'),
-    cell: ({ row }) => h(Badge, {
-      variant: getPlacementStatusVariant(row.original.status),
-      class: row.original.status === 'Dropped' ? 'border-red-300 text-red-600' : undefined
-    }, () => getPlacementStatusLabel(row.original.status))
+    cell: ({ row }) => h(Badge, { variant: getPlacementStatusVariant(row.original.status) }, () => getPlacementStatusLabel(row.original.status))
   },
   {
     id: 'actions',

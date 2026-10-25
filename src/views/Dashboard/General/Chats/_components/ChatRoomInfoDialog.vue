@@ -352,24 +352,22 @@ watch(
                 <Search class="absolute left-3 top-1/2 w-4 h-4 -translate-y-1/2 text-slate-400" />
                 <Input v-model="addSearch" :placeholder="t('chats.roomInfo.searchContacts')" class="pl-9" />
               </div>
-              <button type="button" class="rounded-full p-2 text-slate-400 hover:bg-slate-100" @click="closeAdd"><X class="w-4 h-4" /></button>
+              <Button type="button" variant="ghost" size="icon-sm" @click="closeAdd"><X class="size-4" /></Button>
             </div>
             <div class="max-h-40 space-y-1 overflow-y-auto">
               <p v-if="isFetchingContacts && addCandidates.length === 0" class="py-3 text-center text-xs text-slate-500">{{ t('chats.roomInfo.loading') }}</p>
               <p v-else-if="addCandidates.length === 0" class="py-3 text-center text-xs text-slate-500">{{ t('chats.roomInfo.noCandidates') }}</p>
-              <button
+              <Button
                 v-for="contact in addCandidates"
                 :key="contact.id"
                 type="button"
-                :class="[
-                  'flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-sm hover:bg-slate-50',
-                  selectedNewMembers.some((item) => item.id === contact.id) ? 'bg-teal-internity/10' : '',
-                ]"
+                :variant="selectedNewMembers.some((item) => item.id === contact.id) ? 'secondary' : 'ghost'"
+                class="h-auto w-full justify-between px-2 py-1.5 font-normal"
                 @click="toggleNewMember(contact)"
               >
                 <span class="truncate">{{ contact.full_name }}</span>
                 <span class="text-xs text-slate-400">@{{ contact.username }}</span>
-              </button>
+              </Button>
             </div>
             <Button type="button" variant="navy" size="sm" class="w-full" :disabled="selectedNewMembers.length === 0 || isAddingMembers" @click="handleAddMembers">
               <Loader2 v-if="isAddingMembers" class="w-4 h-4 animate-spin" />
@@ -391,34 +389,37 @@ watch(
               </p>
             </div>
             <div v-if="isGroup" class="flex shrink-0 gap-1">
-              <button
+              <Button
                 v-if="permissions?.can_change_roles && canManageMember(member)"
                 type="button"
+                variant="ghost"
+                size="icon-xs"
                 :title="member.is_admin ? t('chats.roomInfo.revokeAdmin') : t('chats.roomInfo.makeAdmin')"
-                class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-teal-internity"
                 @click="handleRole(member)"
               >
-                <ShieldOff v-if="member.is_admin" class="w-4 h-4" />
-                <Shield v-else class="w-4 h-4" />
-              </button>
-              <button
+                <ShieldOff v-if="member.is_admin" />
+                <Shield v-else />
+              </Button>
+              <Button
                 v-if="permissions?.can_transfer_ownership && member.id !== currentUserId"
                 type="button"
+                variant="ghost"
+                size="icon-xs"
                 :title="t('chats.roomInfo.makeOwner')"
-                class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-amber-500"
                 @click="handleTransfer(member)"
               >
-                <Crown class="w-4 h-4" />
-              </button>
-              <button
+                <Crown />
+              </Button>
+              <Button
                 v-if="canKick(member)"
                 type="button"
+                variant="destructive"
+                size="icon-xs"
                 :title="t('chats.roomInfo.kick')"
-                class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-red-500"
                 @click="handleKick(member)"
               >
-                <UserMinus class="w-4 h-4" />
-              </button>
+                <UserMinus />
+              </Button>
             </div>
           </div>
         </div>
@@ -426,18 +427,17 @@ watch(
         <div class="space-y-2">
           <p class="text-sm font-semibold text-navy-internity">{{ t('chats.roomInfo.media') }}</p>
           <div class="flex flex-wrap gap-1.5">
-            <button
+            <Button
               v-for="option in CHAT_MEDIA_TYPE_OPTIONS"
               :key="option.value"
               type="button"
-              :class="[
-                'rounded-full px-3 py-1 text-xs font-medium',
-                mediaType === option.value ? 'bg-teal-internity text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
-              ]"
+              :variant="mediaType === option.value ? 'teal' : 'secondary'"
+              size="xs"
+              class="rounded-full"
               @click="mediaType = option.value"
             >
               {{ t(`chats.roomInfo.mediaTypes.${option.value}`) }}
-            </button>
+            </Button>
           </div>
           <div v-if="isLoadingMedia" class="flex justify-center py-4"><Loader2 class="w-5 h-5 animate-spin text-teal-internity" /></div>
           <p v-else-if="mediaItems.length === 0" class="py-4 text-center text-xs text-slate-500">{{ t('chats.roomInfo.noMedia') }}</p>
@@ -447,6 +447,7 @@ watch(
                 v-if="item.message_type === 'image'"
                 type="button"
                 class="flex aspect-square cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 text-slate-400 hover:border-teal-internity"
+                :aria-label="item.attachment?.file_name ?? t('chats.roomInfo.imageAlt')"
                 @click="openMediaImage(item.id)"
               >
                 <img :src="resolveStorageUrl(item.attachment?.file_path)" :alt="item.attachment?.file_name ?? t('chats.roomInfo.imageAlt')" class="h-full w-full object-cover" />

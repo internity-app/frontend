@@ -6,6 +6,7 @@ import { useAuthStore } from '@/stores/auth';
 import { confirmThen } from '@/lib/confirm';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
+import PageTabs from '@/components/ui/PageTabs.vue';
 import { Button } from '@/components/ui/button';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { useStudentDetailQuery } from '@/hooks/School/Students/student.queries';
@@ -35,6 +36,13 @@ const { mutate: revokeGuardian, isPending: isRevoking } = useRevokeStudentGuardi
 
 const student = computed(() => studentData.value?.data);
 const guardians = computed(() => guardiansData.value?.data ?? []);
+
+const tabs = computed(() => [
+  { key: 'profile' as const, label: t('schoolPeople.students.detail.tabProfile') },
+  ...(canReadGuardians.value
+    ? [{ key: 'guardians' as const, label: t('schoolPeople.students.detail.tabGuardians', { count: guardians.value.length }) }]
+    : []),
+]);
 
 const statusLabel = (status: StudentStatus) => t(`schoolPeople.students.status.${status}`);
 
@@ -111,21 +119,7 @@ const columns = computed<ColumnDef<Guardian>[]>(() => [
       </template>
     </SubpageHeader>
 
-    <div class="flex border-b border-slate-200">
-      <button
-        @click="activeTab = 'profile'"
-        :class="['px-4 py-2 text-sm font-bold border-b-2 transition-colors', activeTab === 'profile' ? 'border-teal-internity text-teal-internity' : 'border-transparent text-slate-500 hover:text-slate-700']"
-      >
-        {{ t('schoolPeople.students.detail.tabProfile') }}
-      </button>
-      <button
-        v-if="canReadGuardians"
-        @click="activeTab = 'guardians'"
-        :class="['px-4 py-2 text-sm font-bold border-b-2 transition-colors', activeTab === 'guardians' ? 'border-teal-internity text-teal-internity' : 'border-transparent text-slate-500 hover:text-slate-700']"
-      >
-        {{ t('schoolPeople.students.detail.tabGuardians', { count: guardians.length }) }}
-      </button>
-    </div>
+    <PageTabs v-model="activeTab" :tabs="tabs" />
 
     <template v-if="activeTab === 'profile'">
       <div v-if="isLoadingStudent" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">

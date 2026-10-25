@@ -7,6 +7,7 @@ import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { Check, ImagePlus, Loader2, Search, Users, X } from 'lucide-vue-next';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -115,20 +116,12 @@ const handleCreateGroup = form.handleSubmit((values) => {
       </DialogHeader>
 
       <div class="flex gap-1 rounded-lg bg-slate-100 p-1">
-        <button
-          type="button"
-          :class="['flex-1 rounded-md px-3 py-1.5 text-sm font-medium', tab === 'private' ? 'bg-white text-navy-internity shadow-sm' : 'text-slate-500']"
-          @click="tab = 'private'"
-        >
+        <Button type="button" :variant="tab === 'private' ? 'outline' : 'ghost'" size="sm" class="flex-1" @click="tab = 'private'">
           {{ t('chats.newChat.tabPrivate') }}
-        </button>
-        <button
-          type="button"
-          :class="['flex-1 rounded-md px-3 py-1.5 text-sm font-medium', tab === 'group' ? 'bg-white text-navy-internity shadow-sm' : 'text-slate-500']"
-          @click="tab = 'group'"
-        >
+        </Button>
+        <Button type="button" :variant="tab === 'group' ? 'outline' : 'ghost'" size="sm" class="flex-1" @click="tab = 'group'">
           {{ t('chats.newChat.tabGroup') }}
-        </button>
+        </Button>
       </div>
 
       <form v-if="tab === 'group'" id="new-group-form" class="space-y-4" @submit="handleCreateGroup">
@@ -151,10 +144,10 @@ const handleCreateGroup = form.handleSubmit((values) => {
         <p v-if="form.errors.value.avatar" class="text-xs text-red-500">{{ form.errors.value.avatar }}</p>
 
         <div v-if="selectedContacts.length > 0" class="flex flex-wrap gap-1.5">
-          <span v-for="contact in selectedContacts" :key="contact.id" class="flex items-center gap-1 rounded-full bg-teal-internity/10 px-2.5 py-1 text-xs text-teal-internity">
+          <Badge v-for="contact in selectedContacts" :key="contact.id" variant="tealOutline" class="px-2.5 py-1">
             {{ contact.full_name }}
-            <button type="button" @click="toggleContact(contact)"><X class="w-3 h-3" /></button>
-          </span>
+            <Button type="button" variant="ghost" size="icon-xs" class="size-4" @click="toggleContact(contact)"><X class="size-3" /></Button>
+          </Badge>
         </div>
         <p v-if="form.errors.value.member_ids" class="text-xs text-red-500">{{ form.errors.value.member_ids }}</p>
       </form>
@@ -170,12 +163,13 @@ const handleCreateGroup = form.handleSubmit((values) => {
         </div>
         <p v-else-if="contacts.length === 0" class="py-6 text-center text-sm text-slate-500">{{ t('chats.newChat.contactNotFound') }}</p>
 
-        <button
+        <Button
           v-for="contact in contacts"
           :key="contact.id"
           type="button"
+          variant="ghost"
           :disabled="tab === 'private' && isCreatingPrivate"
-          class="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-slate-50 disabled:opacity-60"
+          class="h-auto w-full justify-start gap-3 px-2 py-2 font-normal"
           @click="tab === 'private' ? handlePrivate(contact) : toggleContact(contact)"
         >
           <ChatAvatar :name="contact.full_name" :src="contact.avatar ?? contact.avatar_url" size="sm" />
@@ -183,8 +177,8 @@ const handleCreateGroup = form.handleSubmit((values) => {
             <p class="truncate text-sm font-medium text-navy-internity">{{ contact.full_name }}</p>
             <p class="truncate text-xs text-slate-500">@{{ contact.username }}<template v-if="contact.role_type"> · {{ getRoleTypeLabel(contact.role_type) }}</template></p>
           </div>
-          <Check v-if="tab === 'group' && isSelected(contact)" class="w-4 h-4 text-teal-internity" />
-        </button>
+          <Check v-if="tab === 'group' && isSelected(contact)" class="size-4 text-teal-internity" />
+        </Button>
       </div>
 
       <DialogFooter v-if="tab === 'group'">

@@ -157,10 +157,7 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
   {
     accessorKey: 'status',
     header: t('companyOps.shared.status'),
-    cell: ({ row }) => h(Badge, {
-      variant: getPlacementStatusVariant(row.original.status),
-      class: row.original.status === 'Dropped' ? 'border-red-300 text-red-600' : undefined
-    }, () => statusLabel(row.original.status))
+    cell: ({ row }) => h(Badge, { variant: getPlacementStatusVariant(row.original.status) }, () => statusLabel(row.original.status))
   },
   {
     id: 'actions',

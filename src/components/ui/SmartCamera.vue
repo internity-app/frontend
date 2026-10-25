@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { FaceLandmarker, FilesetResolver, type FaceLandmarkerResult } from '@mediapipe/tasks-vision';
 import { AlertCircle, Camera, CheckCircle2, Circle, Loader2, MapPin, ScanFace, Smartphone } from 'lucide-vue-next';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { isMobileDevice } from '@/lib/device';
 
@@ -368,22 +369,22 @@ const reload = () => window.location.reload();
 
       <!-- Status -->
       <div v-if="modelState === 'ready'" class="absolute inset-x-0 top-3 z-20 flex flex-col items-center gap-2 px-3 text-center">
-        <span v-if="cameraError" class="flex items-center gap-1.5 rounded-full bg-red-600/90 px-3 py-1.5 text-xs font-medium text-white">
+        <Badge v-if="cameraError" variant="destructive" class="px-3 py-1.5">
           <AlertCircle class="w-3.5 h-3.5" /> {{ t(cameraError) }}
-        </span>
-        <span v-else-if="locationError" class="flex items-center gap-1.5 rounded-full bg-red-600/90 px-3 py-1.5 text-xs font-medium text-white">
+        </Badge>
+        <Badge v-else-if="locationError" variant="destructive" class="px-3 py-1.5">
           <MapPin class="w-3.5 h-3.5" /> {{ t(locationError) }}
-        </span>
-        <span
+        </Badge>
+        <Badge
           v-if="!cameraError"
-          class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-white"
-          :class="step === 'ready' ? 'bg-emerald-600/90' : faceCount > 1 ? 'bg-red-600/90' : 'bg-black/60'"
+          :variant="step === 'ready' ? 'teal' : faceCount > 1 ? 'destructive' : 'navy'"
+          class="px-3 py-1.5 text-sm font-semibold"
         >
           <Loader2 v-if="isCountingDown" class="w-4 h-4 animate-spin" />
           <CheckCircle2 v-else-if="step === 'ready'" class="w-4 h-4" />
           <ScanFace v-else class="w-4 h-4" />
           {{ instruction }}
-        </span>
+        </Badge>
       </div>
     </div>
 

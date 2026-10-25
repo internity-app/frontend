@@ -5,10 +5,12 @@ import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { Loader2, Search } from 'lucide-vue-next';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuthStore } from '@/stores/auth';
 import { useGlobalSearchQuery } from '@/hooks/Search/search.queries';
-import { GLOBAL_SEARCH_CATEGORY_OPTIONS, GLOBAL_SEARCH_MIN_LENGTH } from '@/types/Search/search';
+import { useGlobalSearchAccess } from '@/composables/Search/useGlobalSearchAccess';
+import { GLOBAL_SEARCH_MIN_LENGTH } from '@/types/Search/search';
 import type { GlobalSearchCategory, GlobalSearchParams } from '@/types/Search/search';
 
 interface SearchEntry {
@@ -30,6 +32,7 @@ const emit = defineEmits<{
 const router = useRouter();
 const { t } = useI18n();
 const authStore = useAuthStore();
+const { availableCategories } = useGlobalSearchAccess();
 
 const searchInput = ref('');
 const category = ref<GlobalSearchCategory>('all');
@@ -133,18 +136,17 @@ const openEntry = (entry: SearchEntry) => {
       <Input v-model="searchInput" :placeholder="t('layout.search.placeholder', { min: GLOBAL_SEARCH_MIN_LENGTH })" autofocus />
 
       <div class="flex flex-wrap gap-1.5">
-        <button
-          v-for="option in GLOBAL_SEARCH_CATEGORY_OPTIONS"
+        <Button
+          v-for="option in availableCategories"
           :key="option"
           type="button"
-          :class="[
-            'rounded-full px-3 py-1 text-xs font-medium transition-colors',
-            category === option ? 'bg-teal-internity text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
-          ]"
+          :variant="category === option ? 'teal' : 'secondary'"
+          size="xs"
+          class="rounded-full"
           @click="category = option"
         >
           {{ t(`layout.search.categories.${option}`) }}
-        </button>
+        </Button>
       </div>
 
       <div class="max-h-96 overflow-y-auto">
@@ -157,16 +159,17 @@ const openEntry = (entry: SearchEntry) => {
         <div v-else class="space-y-4">
           <section v-for="[group, items] in groupedEntries" :key="group">
             <h4 class="mb-1 text-xs font-bold uppercase text-slate-500">{{ group }}</h4>
-            <button
+            <Button
               v-for="entry in items"
               :key="entry.key"
               type="button"
-              class="flex w-full flex-col rounded-lg px-3 py-2 text-left transition-colors hover:bg-slate-50"
+              variant="ghost"
+              class="h-auto w-full flex-col items-start gap-0 px-3 py-2 font-normal"
               @click="openEntry(entry)"
             >
               <span class="truncate text-sm font-semibold text-navy-internity">{{ entry.title }}</span>
               <span v-if="entry.subtitle" class="truncate text-xs text-slate-500">{{ entry.subtitle }}</span>
-            </button>
+            </Button>
           </section>
         </div>
       </div>

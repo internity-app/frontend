@@ -142,6 +142,7 @@
       "index": {
         "title": "Isi Survei",
         "subtitle": "Survei aktif yang perlu Anda isi sebagai Guru Pembimbing.",
+        "empty": "Belum ada survei aktif yang perlu diisi.",
         "fill": "Isi Survei"
       },
       "form": {

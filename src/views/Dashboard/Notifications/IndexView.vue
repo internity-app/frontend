@@ -28,6 +28,12 @@ const notifications = computed(() => notificationsData.value?.data?.data || []);
 const meta = computed(() => notificationsData.value?.data?.meta);
 
 const selectedIds = ref<number[]>([]);
+
+const selectTab = (tab: 'all' | 'unread') => {
+  activeTab.value = tab;
+  resetPage();
+  selectedIds.value = [];
+};
 const isAllSelected = computed(() => {
   if (notifications.value.length === 0) return false;
   return selectedIds.value.length === notifications.value.length;
@@ -100,29 +106,17 @@ const formatDate = (dateStr: string | null) => {
     <div class="rounded-lg border border-slate-200 bg-white overflow-hidden shadow-sm">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b border-slate-200 bg-slate-50 gap-4">
         <div class="flex items-center space-x-1 bg-white p-1 rounded-md border border-slate-200 self-start">
-          <button
-            @click="activeTab = 'all'; resetPage(); selectedIds = []"
-            :class="[
-              'px-4 py-1.5 text-sm font-semibold rounded-sm transition-colors cursor-pointer',
-              activeTab === 'all' ? 'bg-slate-100 text-navy-internity shadow-sm' : 'text-slate-500 hover:text-navy-internity hover:bg-slate-50'
-            ]"
-          >
+          <Button :variant="activeTab === 'all' ? 'secondary' : 'ghost'" size="sm" @click="selectTab('all')">
             {{ t('notifications.tabs.all') }}
-          </button>
-          <button
-            @click="activeTab = 'unread'; resetPage(); selectedIds = []"
-            :class="[
-              'px-4 py-1.5 text-sm font-semibold rounded-sm transition-colors cursor-pointer',
-              activeTab === 'unread' ? 'bg-slate-100 text-navy-internity shadow-sm' : 'text-slate-500 hover:text-navy-internity hover:bg-slate-50'
-            ]"
-          >
+          </Button>
+          <Button :variant="activeTab === 'unread' ? 'secondary' : 'ghost'" size="sm" @click="selectTab('unread')">
             {{ t('notifications.tabs.unread') }}
-          </button>
+          </Button>
         </div>
 
         <div class="flex items-center gap-2" v-if="selectedIds.length > 0">
           <span class="text-sm font-semibold text-slate-500">{{ t('notifications.selected', { count: selectedIds.length }) }}</span>
-          <Button variant="outline" size="sm" @click="handleBatchRead" :disabled="isBatchReading" class="gap-1.5 border-teal-internity text-teal-internity hover:bg-teal-50">
+          <Button variant="tealOutline" size="sm" @click="handleBatchRead" :disabled="isBatchReading" class="gap-1.5">
             <CheckCheck :size="14" />
             {{ t('notifications.markRead') }}
           </Button>
@@ -184,7 +178,7 @@ const formatDate = (dateStr: string | null) => {
                 <h4 :class="['text-sm sm:text-base font-bold line-clamp-1 group-hover:text-teal-internity transition-colors', notif.is_read ? 'text-slate-700' : 'text-navy-internity']">
                   {{ notif.title }}
                 </h4>
-                <Badge variant="outline" class="whitespace-nowrap self-start text-slate-500">
+                <Badge variant="outline" class="whitespace-nowrap self-start">
                   {{ formatDate(notif.created_at) }}
                 </Badge>
               </div>
@@ -196,18 +190,16 @@ const formatDate = (dateStr: string | null) => {
                 <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity" @click.stop>
                   <Button 
                     v-if="!notif.is_read" 
-                    variant="ghost" 
-                    size="sm" 
+                    variant="tealOutline"
+                    size="xs"
                     @click="handleMarkAsRead(Number(notif.id))"
-                    class="h-7 text-xs font-semibold text-teal-internity hover:bg-teal-50 px-2"
                   >
                     {{ t('notifications.markRead') }}
                   </Button>
                   <Button 
-                    variant="ghost" 
-                    size="sm" 
+                    variant="destructive"
+                    size="xs"
                     @click="handleDelete(Number(notif.id))"
-                    class="h-7 text-xs font-semibold text-red-500 hover:bg-red-50 hover:text-red-600 px-2"
                   >
                     {{ t('notifications.delete') }}
                   </Button>

@@ -99,33 +99,31 @@ const showOwnTicks = (room: ChatRoom): boolean =>
       </div>
 
       <div class="flex flex-wrap items-center gap-1.5">
-        <button
+        <Button
           v-for="option in CHAT_ROOM_TAB_OPTIONS"
           :key="option.value"
           type="button"
-          :class="[
-            'rounded-full px-3 py-1 text-xs font-medium transition-colors',
-            tab === option.value && !filterId ? 'bg-teal-internity text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
-          ]"
+          :variant="tab === option.value && !filterId ? 'teal' : 'secondary'"
+          size="xs"
+          class="rounded-full"
           @click="selectTab(option.value)"
         >
           {{ t(`chats.list.tabs.${option.value}`) }}
-        </button>
-        <button
+        </Button>
+        <Button
           v-for="filter in customFilters"
           :key="filter.id"
           type="button"
-          :class="[
-            'rounded-full px-3 py-1 text-xs font-medium transition-colors',
-            filterId === filter.id ? 'bg-navy-internity text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
-          ]"
+          :variant="filterId === filter.id ? 'navy' : 'secondary'"
+          size="xs"
+          class="rounded-full"
           @click="selectFilter(filter.id)"
         >
           {{ filter.name }}
-        </button>
-        <button type="button" :title="t('chats.list.manageFilters')" class="rounded-full p-1.5 text-slate-500 hover:bg-slate-100" @click="emit('manage-filters')">
-          <SlidersHorizontal class="w-4 h-4" />
-        </button>
+        </Button>
+        <Button type="button" variant="ghost" size="icon-sm" :title="t('chats.list.manageFilters')" @click="emit('manage-filters')">
+          <SlidersHorizontal class="size-4" />
+        </Button>
       </div>
     </div>
 
@@ -138,14 +136,12 @@ const showOwnTicks = (room: ChatRoom): boolean =>
         {{ t('chats.list.empty') }}
       </p>
 
-      <button
+      <Button
         v-for="room in rooms"
         :key="room.id"
         type="button"
-        :class="[
-          'flex w-full items-center gap-3 border-b border-slate-100 px-3 py-3 text-left transition-colors hover:bg-slate-50',
-          activeRoomId === room.id ? 'bg-teal-internity/5' : '',
-        ]"
+        :variant="activeRoomId === room.id ? 'secondary' : 'ghost'"
+        class="h-auto w-full justify-start gap-3 rounded-none border-b border-slate-100 px-3 py-3 font-normal"
         @click="emit('select', room.id)"
       >
         <ChatAvatar
@@ -165,14 +161,14 @@ const showOwnTicks = (room: ChatRoom): boolean =>
           <div class="flex items-center justify-between gap-2">
             <p class="flex min-w-0 items-center gap-1 text-xs text-slate-500">
               <template v-if="showOwnTicks(room)">
-                <Check v-if="room.last_message?.status === 'sent'" class="w-3.5 h-3.5 shrink-0" />
-                <CheckCheck v-else :class="['w-3.5 h-3.5 shrink-0', room.last_message?.status === 'read' ? 'text-sky-500' : '']" />
+                <Check v-if="room.last_message?.status === 'sent'" class="size-3.5 shrink-0" />
+                <CheckCheck v-else :class="['size-3.5 shrink-0', room.last_message?.status === 'read' ? 'text-sky-500' : '']" />
               </template>
               <span class="truncate">{{ previewText(room) }}</span>
             </p>
             <div class="flex shrink-0 items-center gap-1">
-              <BellOff v-if="room.is_muted" class="w-3.5 h-3.5 text-slate-400" />
-              <Pin v-if="room.is_pinned" class="w-3.5 h-3.5 text-slate-400" />
+              <BellOff v-if="room.is_muted" class="size-3.5 text-slate-400" />
+              <Pin v-if="room.is_pinned" class="size-3.5 text-slate-400" />
               <span
                 v-if="room.unread_count > 0"
                 :class="['rounded-full px-2 py-0.5 text-xs font-bold text-white', room.is_muted ? 'bg-slate-400' : 'bg-teal-internity']"
@@ -182,7 +178,7 @@ const showOwnTicks = (room: ChatRoom): boolean =>
             </div>
           </div>
         </div>
-      </button>
+      </Button>
 
       <div v-if="isFetchingNextPage" class="flex justify-center py-3">
         <Loader2 class="w-4 h-4 animate-spin text-slate-400" />

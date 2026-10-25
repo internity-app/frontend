@@ -10,6 +10,7 @@ import { useRegisterDeviceTokenMutation } from '@/hooks/Notifications/notificati
 import { messaging, getToken, onMessage, rememberFcmToken, FCM_VAPID_KEY } from '@/lib/firebase'
 import { useQueryClient } from '@tanstack/vue-query'
 import { toast } from '@/lib/toast'
+import { CHAT_QUERY_KEYS } from '@/constants/chatQueryKeys'
 
 const authStore = useAuthStore()
 const route = useRoute()
@@ -46,6 +47,13 @@ onMounted(() => {
     onMessage(messaging, (payload) => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] })
       queryClient.invalidateQueries({ queryKey: ['unreadCount'] })
+
+      // Ruang baru belum dilanggani channel realtime-nya, jadi push chat dipakai untuk memuat ulang daftar ruang.
+      if (payload.data?.type === 'chat') {
+        queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.rooms })
+        const roomId = Number(payload.data.room_id)
+        if (roomId) queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.messages(roomId) })
+      }
 
       const title = payload.notification?.title || payload.data?.title
       const body = payload.notification?.body || payload.data?.body || payload.data?.content

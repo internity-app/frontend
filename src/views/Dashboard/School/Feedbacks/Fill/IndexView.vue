@@ -1,16 +1,13 @@
 <script setup lang="ts">
-import { h, computed } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useFillableFeedbacksQuery } from '@/hooks/School/Feedbacks/feedback.queries';
-import { PenLine } from 'lucide-vue-next';
-import type { ColumnDef } from '@tanstack/vue-table';
-import type { Feedback } from '@/types/School/Feedbacks/feedback';
+import { Loader2, PenLine } from 'lucide-vue-next';
 
 const { t, te } = useI18n();
 const router = useRouter();
@@ -26,41 +23,6 @@ const canFill = computed(() => authStore.hasPermission('feedbacks:read') && auth
 
 const { data, isLoading } = useFillableFeedbacksQuery();
 const rows = computed(() => data.value?.data ?? []);
-
-const columns = computed<ColumnDef<Feedback>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolFeedback.common.number')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, row.index + 1),
-  },
-  {
-    accessorKey: 'title',
-    header: t('schoolFeedback.feedbacks.index.columns.title'),
-    cell: ({ row }) => h('span', { class: 'font-bold text-navy-internity' }, row.original.title),
-  },
-  {
-    accessorKey: 'target_role',
-    header: t('schoolFeedback.feedbacks.index.columns.target'),
-    cell: ({ row }) => h(Badge, { variant: 'outline' }, () => targetRoleLabel(row.original.target_role)),
-  },
-  {
-    id: 'questions',
-    header: t('schoolFeedback.feedbacks.index.columns.questions'),
-    cell: ({ row }) => h('span', { class: 'text-sm' }, t('schoolFeedback.feedbacks.index.questionsCount', { count: row.original.questions?.length ?? 0 })),
-  },
-  {
-    id: 'actions',
-    header: t('schoolFeedback.common.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      canFill.value && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('schoolFeedback.feedbacks.fill.index.fill'),
-        onClick: () => router.push({ name: 'school.feedbacks.fill.form', params: { id: row.original.id } }),
-      }, () => h(PenLine, { class: 'w-4 h-4 text-teal-600' })),
-    ]),
-  },
-]);
 </script>
 
 <template>
@@ -71,10 +33,41 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
       :icon="PenLine"
     />
 
-    <BaseTable
-      :columns="columns"
-      :data="rows"
-      :is-loading="isLoading"
-    />
+    <div v-if="isLoading" class="flex justify-center rounded-md border bg-white p-12 shadow-sm">
+      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    </div>
+
+    <div v-else-if="rows.length === 0" class="flex flex-col items-center justify-center gap-2 rounded-md border border-dashed border-slate-300 bg-white p-10 text-center">
+      <PenLine class="w-10 h-10 text-slate-300" />
+      <p class="text-sm text-slate-500">{{ t('schoolFeedback.feedbacks.fill.index.empty') }}</p>
+    </div>
+
+    <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div
+        v-for="feedback in rows"
+        :key="feedback.id"
+        class="flex flex-col justify-between gap-4 rounded-md border border-slate-200 bg-white p-5 shadow-sm"
+      >
+        <div class="space-y-2">
+          <div class="flex items-start justify-between gap-3">
+            <h3 class="font-bold text-navy-internity">{{ feedback.title }}</h3>
+            <Badge variant="outline" class="shrink-0">{{ targetRoleLabel(feedback.target_role) }}</Badge>
+          </div>
+          <p class="text-sm text-slate-500">
+            {{ t('schoolFeedback.feedbacks.index.questionsCount', { count: feedback.questions?.length ?? 0 }) }}
+          </p>
+        </div>
+
+        <Button
+          v-if="canFill"
+          variant="navy"
+          class="w-full"
+          @click="router.push({ name: 'school.feedbacks.fill.form', params: { id: feedback.id } })"
+        >
+          <PenLine class="w-4 h-4" />
+          {{ t('schoolFeedback.feedbacks.fill.index.fill') }}
+        </Button>
+      </div>
+    </div>
   </div>
 </template>

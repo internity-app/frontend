@@ -104,7 +104,7 @@ const openAttachment = () => {
       <div>
         <p class="text-xs text-slate-500 mb-2">{{ t('studentServices.leaves.detail.attachment') }}</p>
         <template v-if="leave.attachment">
-          <button v-if="isImageAttachment" type="button" class="inline-block cursor-pointer" @click="openAttachment">
+          <button v-if="isImageAttachment" type="button" class="inline-block cursor-pointer" :aria-label="leave.attachment.file_name || t('studentServices.leaves.detail.attachmentAlt')" @click="openAttachment">
             <img
               :src="leave.attachment.file_path"
               :alt="leave.attachment.file_name || t('studentServices.leaves.detail.attachmentAlt')"
@@ -141,7 +141,7 @@ const openAttachment = () => {
             </Badge>
             <p v-if="leave.company_verified_at" class="text-xs text-slate-500">{{ formatDateTimeShort(leave.company_verified_at) }}</p>
           </template>
-          <Badge v-else variant="outline" class="px-2.5 py-1 text-slate-500">{{ t('studentServices.leaves.notRequired') }}</Badge>
+          <Badge v-else variant="outline" class="px-2.5 py-1">{{ t('studentServices.leaves.notRequired') }}</Badge>
         </div>
       </div>
     </div>

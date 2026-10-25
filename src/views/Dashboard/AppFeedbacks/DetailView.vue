@@ -67,7 +67,7 @@ const getClientLabel = (client: string): string => (te(`feedback.client.${client
 
             <div v-if="feedbackData.data.screenshot">
               <h3 class="text-sm font-semibold text-slate-700 mb-2">{{ t('feedback.detail.attachment') }}</h3>
-              <button type="button" class="inline-block cursor-pointer" @click="openScreenshot">
+              <button type="button" class="inline-block cursor-pointer" :aria-label="feedbackData.data.screenshot.original_name" @click="openScreenshot">
                 <img
                   :src="feedbackData.data.screenshot.url"
                   :alt="feedbackData.data.screenshot.original_name"

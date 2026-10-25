@@ -68,12 +68,12 @@ export interface GlobalSearchData {
 
 export const GLOBAL_SEARCH_MIN_LENGTH = 2;
 
-export const GLOBAL_SEARCH_CATEGORY_OPTIONS: GlobalSearchCategory[] = [
-  'all',
-  'students',
-  'companies',
-  'classes',
-  'majors',
-  'announcements',
-  'supervisors',
-];
+/** Izin yang dicek backend per kategori (GlobalSearchService); backend tidak punya izin khusus untuk pencarian global. */
+export const GLOBAL_SEARCH_CATEGORY_PERMISSIONS: Record<Exclude<GlobalSearchCategory, 'all'>, string> = {
+  students: 'students:read',
+  companies: 'companies:read',
+  classes: 'classes:read',
+  majors: 'classes:read',
+  announcements: 'announcements:read',
+  supervisors: 'school-users:read',
+};

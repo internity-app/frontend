@@ -181,7 +181,7 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
     header: t('studentServices.leaves.index.columns.company'),
     cell: ({ row }) => needsCompanyApproval(row.original)
       ? renderStatusBadge(row.original.company_approval_status)
-      : h(Badge, { variant: 'outline', class: 'px-2.5 py-1 text-slate-500' }, () => t('studentServices.leaves.notRequired')),
+      : h(Badge, { variant: 'outline', class: 'px-2.5 py-1' }, () => t('studentServices.leaves.notRequired')),
   },
   {
     id: 'actions',

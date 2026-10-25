@@ -89,10 +89,7 @@ const fields = computed(() => {
           <p class="text-sm font-semibold text-navy-internity">{{ location.title }}</p>
           <p class="text-sm text-slate-500">{{ location.subtitle }}</p>
         </div>
-        <Badge
-          :variant="getPlacementStatusVariant(placement.status)"
-          :class="placement.status === 'Dropped' ? 'border-red-300 text-red-600' : undefined"
-        >
+        <Badge :variant="getPlacementStatusVariant(placement.status)">
           {{ getPlacementStatusLabel(placement.status) }}
         </Badge>
       </div>

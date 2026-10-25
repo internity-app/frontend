@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { Menu, User as UserIcon, Bell, LogOut, Megaphone, MessageSquare, Settings, ChevronDown, ArrowRight, CheckCheck, Search } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { useLogoutMutation } from '@/hooks/Authentication/auth.mutations'
 import { useNotificationsQuery, useUnreadCountQuery } from '@/hooks/Notifications/notification.queries'
 import { useSchoolAnnouncementsQuery } from '@/hooks/School/Announcements/announcement.queries'
@@ -16,6 +17,10 @@ import { flattenChatRooms } from '@/lib/chatCache'
 import { formatChatListTime, getMessagePreview } from '@/lib/chat'
 import ChatAvatar from '@/views/Dashboard/General/Chats/_components/ChatAvatar.vue'
 import { resolveStorageUrl } from '@/lib/chat'
+import { useSyncLocaleMutation } from '@/hooks/Authentication/settings.mutations'
+import { currentLocale, setAppLocale, SUPPORTED_LOCALES } from '@/lib/locale'
+import type { AppLocale } from '@/types/Authentication/Auth'
+import { useGlobalSearchAccess } from '@/composables/Search/useGlobalSearchAccess'
 import GlobalSearchDialog from './GlobalSearchDialog.vue'
 import LocaleSwitcher from './LocaleSwitcher.vue'
 
@@ -25,6 +30,15 @@ const route = useRoute()
 const { t } = useI18n()
 const authStore = useAuthStore()
 const { mutate: logout } = useLogoutMutation()
+const { mutate: syncLocale } = useSyncLocaleMutation()
+const { canSearch } = useGlobalSearchAccess()
+
+// Di layar kecil pilihan bahasa pindah ke menu profil supaya header tidak penuh.
+const selectLocale = (locale: AppLocale) => {
+  if (locale === currentLocale.value) return
+  setAppLocale(locale)
+  syncLocale(locale)
+}
 
 import type { AppNotification } from '@/types/Notifications/notification'
 
@@ -129,12 +143,9 @@ const failedAvatarUrl = ref<string | null>(null)
 <template>
   <header class="relative z-30 flex h-20 items-center justify-between border-b border-slate-200 bg-white px-4 md:px-6 shadow-sm">
     <div class="flex items-center gap-2.5 md:gap-4 overflow-hidden pr-2">
-      <button
-        @click="$emit('toggle-sidebar')"
-        class="rounded-sm p-1.5 text-slate-500 hover:bg-slate-50 md:hidden shrink-0 cursor-pointer transition-colors"
-      >
-        <Menu :size="20" />
-      </button>
+      <Button variant="ghost" size="icon" class="shrink-0 md:hidden" @click="$emit('toggle-sidebar')">
+        <Menu class="size-5" />
+      </Button>
 
       <div class="hidden md:flex items-center gap-6 pl-2">
         <div class="animate-in slide-in-from-left-4 fade-in duration-300">
@@ -151,34 +162,38 @@ const failedAvatarUrl = ref<string | null>(null)
     </div>
 
     <div ref="headerActionsRef" class="relative ml-auto flex items-center gap-2 sm:gap-3 shrink-0">
-      <LocaleSwitcher variant="compact" />
+      <div class="hidden sm:block">
+        <LocaleSwitcher variant="compact" />
+      </div>
 
-      <button
+      <Button
+        v-if="canSearch"
         type="button"
-        class="flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-500 hover:border-slate-200 hover:bg-slate-50 transition-all duration-200 cursor-pointer"
+        variant="outline"
+        size="icon"
+        class="rounded-full md:size-10"
         :title="t('layout.topbar.search')"
         @click="searchOpen = true"
       >
-        <Search :size="18" />
-      </button>
+        <Search class="size-4.5" />
+      </Button>
 
       <div v-if="canAccessChat" class="relative">
-        <button
-          @click="chatOpen = !chatOpen; announcementsOpen = false; notificationsOpen = false; dropdownOpen = false"
-          :class="[
-            'relative flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border transition-all duration-200 cursor-pointer',
-            chatOpen ? 'border-teal-internity bg-slate-50 text-teal-internity shadow-sm' : 'border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-50 hover:border-slate-200'
-          ]"
+        <Button
+          :variant="chatOpen ? 'tealOutline' : 'outline'"
+          size="icon"
+          class="relative rounded-full md:size-10"
           :title="t('layout.topbar.chat')"
+          @click="chatOpen = !chatOpen; announcementsOpen = false; notificationsOpen = false; dropdownOpen = false"
         >
-          <MessageSquare :size="18" />
+          <MessageSquare class="size-4.5" />
           <span
             v-if="chatUnreadCount > 0"
             class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-teal-internity px-1 text-xs font-bold text-white"
           >
             {{ chatUnreadCount > 99 ? '99+' : chatUnreadCount }}
           </span>
-        </button>
+        </Button>
 
         <transition
           enter-active-class="transition ease-out duration-200"
@@ -203,11 +218,12 @@ const failedAvatarUrl = ref<string | null>(null)
                 {{ t('layout.topbar.chatEmpty') }}
               </div>
               <div v-else class="max-h-72 divide-y divide-slate-100 overflow-y-auto">
-                <button
+                <Button
                   v-for="room in recentChatRooms"
                   :key="room.id"
                   type="button"
-                  class="flex w-full items-center gap-3 px-1 py-2.5 text-left hover:bg-slate-50"
+                  variant="ghost"
+                  class="h-auto w-full justify-start gap-3 rounded-none px-1 py-2.5 font-normal"
                   @click="chatOpen = false; $router.push({ name: 'general.chats', params: { roomId: room.id } })"
                 >
                   <ChatAvatar :name="room.name" :src="room.avatar" :is-group="room.type === 'group'" size="sm" />
@@ -221,32 +237,28 @@ const failedAvatarUrl = ref<string | null>(null)
                       <span v-if="room.unread_count > 0" class="shrink-0 rounded-full bg-teal-internity px-1.5 text-xs font-bold text-white">{{ room.unread_count }}</span>
                     </div>
                   </div>
-                </button>
+                </Button>
               </div>
               <div class="pt-2 border-t border-slate-200">
-                <button
-                  @click="chatOpen = false; $router.push('/dashboard/general/chats')"
-                  class="flex w-full items-center justify-center gap-2 rounded-lg bg-navy-internity px-4 py-2.5 text-xs font-bold text-white hover:bg-navy-internity/90 transition cursor-pointer"
-                >
+                <Button variant="navy" class="w-full" @click="chatOpen = false; $router.push('/dashboard/general/chats')">
                   {{ t('layout.topbar.chatOpenPage') }}
-                  <ArrowRight :size="14" />
-                </button>
+                  <ArrowRight class="size-3.5" />
+                </Button>
               </div>
             </div>
           </transition>
         </div>
 
         <div v-if="canReadAnnouncements" class="relative">
-          <button
-            @click="announcementsOpen = !announcementsOpen; chatOpen = false; notificationsOpen = false; dropdownOpen = false"
-            :class="[
-              'relative flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border transition-all duration-200 cursor-pointer',
-              announcementsOpen ? 'border-amber-500 bg-slate-50 text-amber-500 shadow-sm' : 'border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-50 hover:border-slate-200'
-            ]"
+          <Button
+            :variant="announcementsOpen ? 'tealOutline' : 'outline'"
+            size="icon"
+            class="relative rounded-full md:size-10"
             :title="t('layout.topbar.announcements')"
+            @click="announcementsOpen = !announcementsOpen; chatOpen = false; notificationsOpen = false; dropdownOpen = false"
           >
-            <Megaphone :size="18" />
-          </button>
+            <Megaphone class="size-4.5" />
+          </Button>
   
           <transition
             enter-active-class="transition ease-out duration-200"
@@ -292,32 +304,28 @@ const failedAvatarUrl = ref<string | null>(null)
                 </div>
               </div>
               <div class="pt-2 border-t border-slate-200">
-                <button
-                  @click="announcementsOpen = false; $router.push('/dashboard/announcements')"
-                  class="flex w-full items-center justify-center gap-2 rounded-lg bg-navy-internity px-4 py-2.5 text-xs font-bold text-white hover:bg-navy-internity/90 transition cursor-pointer"
-                >
+                <Button variant="navy" class="w-full" @click="announcementsOpen = false; $router.push('/dashboard/announcements')">
                   {{ t('layout.topbar.announcementsAll') }}
-                  <ArrowRight :size="14" />
-                </button>
+                  <ArrowRight class="size-3.5" />
+                </Button>
               </div>
             </div>
           </transition>
         </div>
 
       <div class="relative">
-        <button
-          @click="notificationsOpen = !notificationsOpen; chatOpen = false; announcementsOpen = false; dropdownOpen = false"
-          :class="[
-            'relative flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border transition-all duration-200 cursor-pointer',
-            notificationsOpen ? 'border-teal-internity bg-slate-50 text-teal-internity shadow-sm' : 'border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-50 hover:border-slate-200'
-          ]"
+        <Button
+          :variant="notificationsOpen ? 'tealOutline' : 'outline'"
+          size="icon"
+          class="relative rounded-full md:size-10"
           :title="t('layout.topbar.notifications')"
+          @click="notificationsOpen = !notificationsOpen; chatOpen = false; announcementsOpen = false; dropdownOpen = false"
         >
-          <Bell :size="18" />
+          <Bell class="size-4.5" />
           <Badge v-if="unreadCount > 0" variant="destructive" class="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-xs font-bold scale-75">
             {{ unreadCount > 99 ? '99+' : unreadCount }}
           </Badge>
-        </button>
+        </Button>
 
         <transition
           enter-active-class="transition ease-out duration-200"
@@ -340,15 +348,16 @@ const failedAvatarUrl = ref<string | null>(null)
                   </p>
                 </div>
               </div>
-              <button 
+              <Button
                 v-if="unreadCount > 0"
-                @click="handleMarkAllRead"
+                variant="link"
+                size="xs"
                 :disabled="isMarkingAllRead"
-                class="text-xs font-semibold text-teal-internity hover:text-teal-700 transition cursor-pointer flex items-center gap-1"
+                @click="handleMarkAllRead"
               >
-                <CheckCheck :size="14" />
+                <CheckCheck class="size-3.5" />
                 {{ t('layout.topbar.markRead') }}
-              </button>
+              </Button>
             </div>
             
             <div class="py-2 max-h-80 overflow-y-auto">
@@ -375,13 +384,10 @@ const failedAvatarUrl = ref<string | null>(null)
             </div>
 
             <div class="pt-3 border-t border-slate-200">
-              <button
-                @click="notificationsOpen = false; $router.push('/dashboard/system/notifications')"
-                class="flex w-full items-center justify-center gap-2 rounded-lg bg-navy-internity px-4 py-2.5 text-xs font-bold text-white hover:bg-navy-internity/90 transition cursor-pointer"
-              >
+              <Button variant="navy" class="w-full" @click="notificationsOpen = false; $router.push('/dashboard/system/notifications')">
                 {{ t('layout.topbar.notificationsAll') }}
-                <ArrowRight :size="14" />
-              </button>
+                <ArrowRight class="size-3.5" />
+              </Button>
             </div>
           </div>
         </transition>
@@ -390,9 +396,10 @@ const failedAvatarUrl = ref<string | null>(null)
       <div class="hidden sm:block h-8 w-px bg-slate-200 mx-1"></div>
 
       <div class="relative">
-        <button
+        <Button
+          variant="ghost"
+          class="relative z-30 h-auto gap-2 p-1.5 font-normal sm:gap-3 sm:p-2"
           @click="dropdownOpen = !dropdownOpen; chatOpen = false; announcementsOpen = false; notificationsOpen = false"
-          class="relative z-30 flex items-center gap-2 sm:gap-3 rounded-lg p-1.5 sm:p-2 hover:bg-slate-50 transition border border-transparent hover:border-slate-200 cursor-pointer"
         >
           <div class="flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-500 shrink-0 overflow-hidden">
             <img
@@ -402,7 +409,7 @@ const failedAvatarUrl = ref<string | null>(null)
               class="h-full w-full object-cover"
               @error="failedAvatarUrl = userAvatarUrl"
             />
-            <UserIcon v-else :size="22" class="md:h-6 md:w-6" />
+            <UserIcon v-else class="size-5.5 md:size-6" />
           </div>
   
           <div class="hidden text-left md:block">
@@ -415,10 +422,9 @@ const failedAvatarUrl = ref<string | null>(null)
           </div>
 
           <ChevronDown
-            :size="14"
-            :class="['text-slate-500 hidden md:block transition-transform duration-200', dropdownOpen ? 'rotate-180' : 'rotate-0']"
+            :class="['size-3.5 text-slate-500 hidden md:block transition-transform duration-200', dropdownOpen ? 'rotate-180' : 'rotate-0']"
           />
-        </button>
+        </Button>
 
         <transition
           enter-active-class="transition ease-out duration-200"
@@ -439,22 +445,39 @@ const failedAvatarUrl = ref<string | null>(null)
             </div>
   
             <div class="space-y-0.5">
-              <button @click="$router.push('/dashboard/system/notifications'); dropdownOpen = false" class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-xs md:text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-navy-internity transition cursor-pointer">
-                <Bell :size="14" class="text-slate-500" />
+              <Button variant="ghost" class="w-full justify-start" @click="$router.push('/dashboard/system/notifications'); dropdownOpen = false">
+                <Bell class="size-3.5" />
                 {{ t('layout.topbar.notifications') }}
-              </button>
-  
-              <button @click="$router.push('/dashboard/system/settings'); dropdownOpen = false" class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-xs md:text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-navy-internity transition cursor-pointer">
-                <Settings :size="14" class="text-slate-500" />
+              </Button>
+
+              <Button variant="ghost" class="w-full justify-start" @click="$router.push('/dashboard/system/settings'); dropdownOpen = false">
+                <Settings class="size-3.5" />
                 {{ t('layout.topbar.profileSettings') }}
-              </button>
+              </Button>
   
+              <div class="flex items-center justify-between gap-2 px-3 py-2 sm:hidden">
+                <span class="text-xs font-medium text-slate-500">{{ t('common.language.label') }}</span>
+                <div class="flex rounded-md border border-slate-200 p-0.5">
+                  <Button
+                    v-for="locale in SUPPORTED_LOCALES"
+                    :key="locale"
+                    type="button"
+                    :variant="currentLocale === locale ? 'navy' : 'ghost'"
+                    size="xs"
+                    class="uppercase"
+                    @click="selectLocale(locale)"
+                  >
+                    {{ locale }}
+                  </Button>
+                </div>
+              </div>
+
               <div class="h-px bg-slate-200 my-1"></div>
-  
-              <button @click="handleLogout" class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-xs md:text-sm font-semibold text-red-600 hover:bg-slate-50 transition text-left cursor-pointer">
-                <LogOut :size="14" />
+
+              <Button variant="destructive" class="w-full justify-start" @click="handleLogout">
+                <LogOut class="size-3.5" />
                 {{ t('layout.topbar.logout') }}
-              </button>
+              </Button>
             </div>
           </div>
         </transition>

@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import { h, computed } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/ui/PageHeader.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { useMyStudentsQuery } from '@/hooks/Guardian/myStudent.queries';
-import { Users } from 'lucide-vue-next';
-import type { ColumnDef } from '@tanstack/vue-table';
-import type { MyStudent } from '@/types/Guardian/myStudent';
+import { GraduationCap, Loader2, Mail, Phone, Users } from 'lucide-vue-next';
 import type { StudentStatus } from '@/types/School/Students/student';
 
 const { t } = useI18n();
@@ -19,47 +16,6 @@ const STATUS_BADGE_VARIANTS: Record<StudentStatus, BadgeVariants['variant']> = {
   Alumni: 'secondary',
   Inactive: 'destructive'
 };
-
-const columns = computed<ColumnDef<MyStudent>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('guardian.columns.number')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, row.index + 1),
-  },
-  {
-    id: 'student',
-    header: t('guardian.columns.student'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.full_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.student_number)
-    ])
-  },
-  {
-    id: 'class',
-    header: t('guardian.columns.class'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'text-sm' }, row.original.class?.name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.class?.major?.name || '')
-    ])
-  },
-  {
-    id: 'contact',
-    header: t('guardian.columns.contact'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'text-sm' }, row.original.email || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.phone_number || '')
-    ])
-  },
-  {
-    accessorKey: 'status',
-    header: t('guardian.columns.status'),
-    cell: ({ row }) => {
-      const status = row.original.status;
-      if (!status) return h('span', { class: 'text-sm' }, '-');
-      return h(Badge, { variant: STATUS_BADGE_VARIANTS[status] }, () => t(`guardian.status.${status}`));
-    }
-  }
-]);
 </script>
 
 <template>
@@ -70,10 +26,48 @@ const columns = computed<ColumnDef<MyStudent>[]>(() => [
       :icon="Users"
     />
 
-    <BaseTable
-      :columns="columns"
-      :data="students"
-      :is-loading="isLoading"
-    />
+    <div v-if="isLoading" class="flex justify-center rounded-md border bg-white p-12 shadow-sm">
+      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    </div>
+
+    <div v-else-if="students.length === 0" class="flex flex-col items-center justify-center gap-2 rounded-md border border-dashed border-slate-300 bg-white p-10 text-center">
+      <Users class="w-10 h-10 text-slate-300" />
+      <p class="text-sm text-slate-500">{{ t('guardian.empty') }}</p>
+    </div>
+
+    <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div
+        v-for="student in students"
+        :key="student.id"
+        class="space-y-4 rounded-md border border-slate-200 bg-white p-5 shadow-sm"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="font-bold text-navy-internity">{{ student.full_name || '-' }}</h3>
+            <p class="text-xs text-slate-500">{{ student.student_number }}</p>
+          </div>
+          <Badge v-if="student.status" :variant="STATUS_BADGE_VARIANTS[student.status]" class="shrink-0">
+            {{ t(`guardian.status.${student.status}`) }}
+          </Badge>
+        </div>
+
+        <div class="space-y-2 border-t border-slate-100 pt-3 text-sm text-slate-600">
+          <p class="flex items-center gap-2">
+            <GraduationCap class="w-4 h-4 shrink-0 text-slate-400" />
+            <span class="min-w-0 truncate">
+              {{ student.class?.name || '-' }}<template v-if="student.class?.major?.name"> · {{ student.class.major.name }}</template>
+            </span>
+          </p>
+          <p class="flex items-center gap-2">
+            <Mail class="w-4 h-4 shrink-0 text-slate-400" />
+            <span class="min-w-0 truncate">{{ student.email || '-' }}</span>
+          </p>
+          <p class="flex items-center gap-2">
+            <Phone class="w-4 h-4 shrink-0 text-slate-400" />
+            <span class="min-w-0 truncate">{{ student.phone_number || '-' }}</span>
+          </p>
+        </div>
+      </div>
+    </div>
   </div>
 </template>

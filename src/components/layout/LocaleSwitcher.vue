@@ -34,7 +34,7 @@ const select = (locale: AppLocale) => {
       <Button
         variant="outline"
         size="sm"
-        :class="variant === 'compact' ? 'h-9 gap-1.5 rounded-full px-3 text-xs font-semibold md:h-10' : 'h-9 gap-1.5 rounded-full bg-white px-3 text-xs font-semibold'"
+        :class="variant === 'compact' ? 'h-9 gap-1.5 rounded-full px-3 text-xs font-semibold md:h-10' : 'h-9 gap-1.5 rounded-full px-3 text-xs font-semibold'"
         :aria-label="t('common.language.label')"
       >
         <Globe class="w-3.5 h-3.5 text-slate-500" />

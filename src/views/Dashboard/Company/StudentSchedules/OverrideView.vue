@@ -181,7 +181,7 @@ const onSubmit = handleSubmit((formValues) => {
       <div v-if="currentDay" class="flex flex-col md:items-end gap-1">
         <span class="text-xs text-slate-500">{{ t('companyAdmin.studentSchedules.override.currentSchedule', { date: formatDate(currentDay.date) }) }}</span>
         <div class="flex items-center gap-2">
-          <Badge v-if="!currentDay.is_working_day" variant="outline" class="border-transparent bg-red-100 text-red-700">{{ t('companyAdmin.studentSchedules.override.holiday') }}</Badge>
+          <Badge v-if="!currentDay.is_working_day" variant="destructive">{{ t('companyAdmin.studentSchedules.override.holiday') }}</Badge>
           <template v-else>
             <span class="text-sm font-bold text-navy-internity">{{ currentDay.work_schedule?.name || t('companyAdmin.studentSchedules.override.regularSchedule') }}</span>
             <span v-if="currentDay.work_schedule" class="flex items-center gap-1 text-xs font-mono text-slate-600">

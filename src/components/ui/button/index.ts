@@ -18,6 +18,7 @@ export const buttonVariants = cva(
         navyOutline: "border-2 border-navy-internity text-navy-internity bg-transparent hover:bg-navy-internity hover:text-white",
         teal: "bg-teal-internity text-white hover:bg-teal-hover-internity focus-visible:ring-teal-internity/50",
         tealOutline: "border-2 border-teal-internity text-teal-internity bg-transparent hover:bg-teal-internity hover:text-white",
+        ghostInverse: "text-white/60 hover:bg-white/10 hover:text-white",
       },
       size: {
         "default": "h-9 px-4 py-2 has-[>svg]:px-3",

@@ -270,13 +270,7 @@
     "index": {
       "title": "Fill Survey",
       "subtitle": "Active surveys you need to fill in as an Industry Supervisor.",
-      "columns": {
-        "number": "No",
-        "title": "Survey Title",
-        "target": "Target Respondent",
-        "questions": "Questions",
-        "actions": "Actions"
-      },
+      "empty": "There are no active surveys to fill in yet.",
       "questionsCount": "{count} questions",
       "fill": "Fill Survey"
     },

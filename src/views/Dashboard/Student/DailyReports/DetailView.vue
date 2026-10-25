@@ -128,6 +128,7 @@ const placementLabel = (item: DailyReport): string => {
               :key="attachment.id"
               type="button"
               class="block cursor-pointer text-left"
+              :aria-label="attachment.file_name || t('studentJournal.dailyReports.detail.attachmentAlt')"
               @click="openAttachment(index)"
             >
               <img

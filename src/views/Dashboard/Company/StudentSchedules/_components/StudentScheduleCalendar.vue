@@ -218,8 +218,8 @@ const handleSelect = (day: StudentScheduleDay) => {
             <Clock class="w-3 h-3 text-teal-internity" /> {{ timeRange(day) }}
           </span>
 
-          <Badge v-if="getState(day) === 'leave'" variant="outline" class="border-transparent bg-blue-100 text-blue-700">{{ leaveLabel(day) }}</Badge>
-          <Badge v-else-if="getState(day) === 'off'" variant="outline" class="border-transparent bg-red-100 text-red-700">{{ t('companyAdmin.studentSchedules.calendar.holiday') }}</Badge>
+          <Badge v-if="getState(day) === 'leave'" variant="navyOutline">{{ leaveLabel(day) }}</Badge>
+          <Badge v-else-if="getState(day) === 'off'" variant="destructive">{{ t('companyAdmin.studentSchedules.calendar.holiday') }}</Badge>
           <Badge v-else-if="getState(day) === 'override'" variant="warning">
             {{ day.override_source === 'student' ? t('companyAdmin.studentSchedules.calendar.overrideStudent') : t('companyAdmin.studentSchedules.calendar.overrideBranch') }}
           </Badge>
@@ -259,7 +259,7 @@ const handleSelect = (day: StudentScheduleDay) => {
               <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold font-mono" :class="numberClass(day)">
                 {{ dayNumber(day) }}
               </span>
-              <Badge v-if="getState(day) === 'leave'" variant="outline" class="border-transparent bg-blue-100 text-blue-700">{{ leaveLabel(day) }}</Badge>
+              <Badge v-if="getState(day) === 'leave'" variant="navyOutline">{{ leaveLabel(day) }}</Badge>
               <Badge v-else-if="getState(day) === 'override'" variant="warning">{{ t('companyAdmin.studentSchedules.calendar.overrideShort') }}</Badge>
             </div>
 

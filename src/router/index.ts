@@ -365,7 +365,7 @@ const router = createRouter({
           path: 'school/feedbacks',
           name: 'school.feedbacks',
           component: () => import('@/views/Dashboard/School/Feedbacks/IndexView.vue'),
-          meta: { permission: 'feedbacks:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'feedbacks:create', roleType: ['School', 'Admin'] }
         },
         {
           path: 'school/feedbacks/create',
@@ -389,7 +389,7 @@ const router = createRouter({
           path: 'school/feedbacks/:id',
           name: 'school.feedbacks.detail',
           component: () => import('@/views/Dashboard/School/Feedbacks/DetailView.vue'),
-          meta: { permission: 'feedbacks:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'feedbacks:create', roleType: ['School', 'Admin'] }
         },
         {
           path: 'school/feedbacks/:id/edit',
@@ -719,8 +719,7 @@ const router = createRouter({
         {
           path: 'student/questionnaires',
           name: 'student.questionnaires',
-          component: () => import('@/views/Dashboard/Student/Questionnaires/IndexView.vue'),
-          meta: { permission: 'company-questionnaires:read', roleType: ['Student'] }
+          redirect: { name: 'student.feedbacks', query: { tab: 'questionnaires' } }
         },
         {
           path: 'student/questionnaires/:id/fill',

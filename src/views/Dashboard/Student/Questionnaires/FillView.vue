@@ -31,7 +31,7 @@ const submittedAnswers = computed<Record<number, string> | null>(() => {
 
 const { mutate: submitQuestionnaire, isPending } = useSubmitStudentQuestionnaireMutation();
 
-const goBack = () => router.push({ name: 'student.questionnaires' });
+const goBack = () => router.push({ name: 'student.feedbacks', query: { tab: 'questionnaires' } });
 
 const handleSubmit = (answers: AnswerPayload[]) => {
   if (!placementId.value) return;
@@ -47,7 +47,7 @@ const handleSubmit = (answers: AnswerPayload[]) => {
     <SubpageHeader
       :title="questionnaire?.title || t('studentServices.questionnaires.fill.fallbackTitle')"
       :subtitle="t('studentServices.questionnaires.fill.subtitle')"
-      backUrl="/dashboard/student/questionnaires"
+      backUrl="/dashboard/student/feedbacks?tab=questionnaires"
       :icon="ClipboardList"
     />
 

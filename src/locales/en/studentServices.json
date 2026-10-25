@@ -231,13 +231,13 @@
       "subtitle": "Fill in surveys from the school to help improve the quality of the internship program.",
       "noPlacement": "There is no active internship placement yet, so surveys cannot be filled in.",
       "selectStudent": "Select student",
-      "columns": {
-        "number": "No",
-        "title": "Survey Title",
-        "questions": "Questions",
-        "status": "Status",
-        "actions": "Actions"
+      "hubTitle": "Surveys & Questionnaires",
+      "hubSubtitle": "Fill in surveys from the school and questionnaires from the company where you do your internship.",
+      "tabs": {
+        "feedbacks": "School Surveys",
+        "questionnaires": "Internship Questionnaires"
       },
+      "empty": "No surveys are available yet.",
       "questionsCount": "{count} questions",
       "submitted": "Completed",
       "notSubmitted": "Not Completed",
@@ -253,16 +253,8 @@
   },
   "questionnaires": {
     "index": {
-      "title": "Internship Questionnaires",
-      "subtitle": "Fill in questionnaires from the company where you do your internship.",
       "noPlacement": "There is no active internship placement yet, so company questionnaires are not available.",
-      "columns": {
-        "number": "No",
-        "title": "Questionnaire Title",
-        "questions": "Questions",
-        "status": "Status",
-        "actions": "Actions"
-      },
+      "empty": "No questionnaires are available yet.",
       "questionsCount": "{count} questions",
       "submitted": "Completed",
       "notSubmitted": "Not Completed",

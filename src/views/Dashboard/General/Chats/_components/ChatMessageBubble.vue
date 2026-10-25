@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { AlertCircle, Check, CheckCheck, Clock, FileText, Mic, Pencil, RotateCcw, Trash2, X } from 'lucide-vue-next';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { formatChatTime, formatDuration, formatFileSize, resolveStorageUrl } from '@/lib/chat';
 import type { ChatMessage } from '@/types/Chat/chat';
 import ChatAttachmentDialog from './ChatAttachmentDialog.vue';
@@ -40,7 +42,7 @@ const isVoiceNote = computed(() => !!props.message.metadata?.is_voice_note);
 
 <template>
   <div v-if="message.message_type === 'system'" class="flex justify-center py-1">
-    <span class="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-500">{{ message.message }}</span>
+    <Badge variant="secondary" class="px-3 py-1 whitespace-normal text-center">{{ message.message }}</Badge>
   </div>
 
   <div
@@ -62,7 +64,7 @@ const isVoiceNote = computed(() => !!props.message.metadata?.is_voice_note);
       <Check v-if="selected" class="w-3 h-3" />
     </span>
 
-    <div :class="['flex max-w-4/5 flex-col gap-1 sm:max-w-xs md:max-w-md', isOwn ? 'items-end' : 'items-start', selecting ? 'pointer-events-none' : '']">
+    <div :class="['relative flex max-w-4/5 flex-col gap-1 sm:max-w-xs md:max-w-md', isOwn ? 'items-end' : 'items-start', selecting ? 'pointer-events-none' : '']">
       <span v-if="showSender && !isOwn" class="px-1 text-xs font-semibold text-teal-internity">{{ message.sender?.full_name }}</span>
 
       <div
@@ -77,7 +79,7 @@ const isVoiceNote = computed(() => !!props.message.metadata?.is_voice_note);
 
         <template v-else>
           <template v-if="message.attachment">
-            <button v-if="message.message_type === 'image'" type="button" class="block w-full" @click="isPreviewOpen = true">
+            <button v-if="message.message_type === 'image'" type="button" class="block w-full" :aria-label="message.attachment.file_name ?? t('chats.bubble.image')" @click="isPreviewOpen = true">
               <img :src="attachmentUrl" :alt="message.attachment.file_name ?? t('chats.bubble.image')" class="mb-1 max-h-64 w-full rounded-lg object-cover" />
             </button>
             <video v-else-if="message.message_type === 'video'" :src="attachmentUrl" controls class="mb-1 max-h-64 w-full rounded-lg"></video>
@@ -125,22 +127,22 @@ const isVoiceNote = computed(() => !!props.message.metadata?.is_voice_note);
 
       <div v-if="message.isFailed" class="flex items-center gap-2 px-1 text-xs text-red-500">
         <span>{{ t('chats.bubble.sendFailed') }}</span>
-        <button type="button" class="flex items-center gap-1 font-semibold hover:underline" @click="emit('retry', message)">
-          <RotateCcw class="w-3 h-3" /> {{ t('chats.bubble.retry') }}
-        </button>
-        <button type="button" class="flex items-center gap-1 text-slate-500 hover:underline" @click="emit('discard', message)">
-          <X class="w-3 h-3" /> {{ t('chats.bubble.discard') }}
-        </button>
+        <Button type="button" variant="link" size="xs" @click="emit('retry', message)">
+          <RotateCcw class="size-3" /> {{ t('chats.bubble.retry') }}
+        </Button>
+        <Button type="button" variant="link" size="xs" @click="emit('discard', message)">
+          <X class="size-3" /> {{ t('chats.bubble.discard') }}
+        </Button>
       </div>
-    </div>
 
-    <div v-if="canManage && !selecting" class="flex flex-col justify-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-      <button v-if="canEdit" type="button" :title="t('chats.bubble.editMessage')" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-teal-internity" @click="emit('edit', message)">
-        <Pencil class="w-3.5 h-3.5" />
-      </button>
-      <button type="button" :title="t('chats.bubble.deleteMessage')" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-red-500" @click="emit('delete', message)">
-        <Trash2 class="w-3.5 h-3.5" />
-      </button>
+      <div v-if="canManage && !selecting" class="absolute right-full top-1/2 mr-1 hidden -translate-y-1/2 flex-col gap-1 opacity-0 transition-opacity group-hover:opacity-100 sm:flex">
+        <Button v-if="canEdit" type="button" variant="ghost" size="icon-xs" :title="t('chats.bubble.editMessage')" @click="emit('edit', message)">
+          <Pencil class="size-3.5" />
+        </Button>
+        <Button type="button" variant="destructive" size="icon-xs" :title="t('chats.bubble.deleteMessage')" @click="emit('delete', message)">
+          <Trash2 class="size-3.5" />
+        </Button>
+      </div>
     </div>
   </div>
 </template>

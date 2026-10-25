@@ -15,6 +15,7 @@ import PasswordForm from './_components/PasswordForm.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/components/ui/PageHeader.vue';
+import PageTabs from '@/components/ui/PageTabs.vue';
 import SignaturePad from '@/components/ui/SignaturePad.vue';
 
 const { t } = useI18n();
@@ -22,6 +23,12 @@ const authStore = useAuthStore();
 const avatarUrl = computed(() => resolveStorageUrl(authStore.user?.avatar));
 const mustChangePassword = computed(() => !!authStore.user?.must_change_password);
 const activeTab = ref<'profile' | 'password' | 'signature' | 'google'>(mustChangePassword.value ? 'password' : 'profile');
+const tabs = computed(() => [
+  { key: 'profile' as const, label: t('settings.tabs.profile') },
+  { key: 'password' as const, label: t('settings.tabs.password') },
+  { key: 'signature' as const, label: t('settings.tabs.signature') },
+  { key: 'google' as const, label: t('settings.tabs.google') },
+]);
 const { isLoading: isLoadingProfile } = useProfileQuery();
 
 const { mutateAsync: uploadSignature, isPending: isUploadingSignature } = useUploadSignatureMutation();
@@ -148,32 +155,7 @@ const roleName = computed(() => {
       </div>
 
       <div class="lg:col-span-8 space-y-6">
-        <div class="flex items-center gap-2 border-b border-slate-200 bg-white px-4 pt-4 rounded-t-lg shadow-sm">
-          <button 
-            @click="activeTab = 'profile'"
-            :class="['px-4 py-2 text-sm font-bold border-b-2 transition-colors', activeTab === 'profile' ? 'border-teal-internity text-teal-internity' : 'border-transparent text-slate-500 hover:text-slate-700']"
-          >
-            {{ t('settings.tabs.profile') }}
-          </button>
-          <button 
-            @click="activeTab = 'password'"
-            :class="['px-4 py-2 text-sm font-bold border-b-2 transition-colors', activeTab === 'password' ? 'border-teal-internity text-teal-internity' : 'border-transparent text-slate-500 hover:text-slate-700']"
-          >
-            {{ t('settings.tabs.password') }}
-          </button>
-          <button 
-            @click="activeTab = 'signature'"
-            :class="['px-4 py-2 text-sm font-bold border-b-2 transition-colors', activeTab === 'signature' ? 'border-teal-internity text-teal-internity' : 'border-transparent text-slate-500 hover:text-slate-700']"
-          >
-            {{ t('settings.tabs.signature') }}
-          </button>
-          <button
-            @click="activeTab = 'google'"
-            :class="['px-4 py-2 text-sm font-bold border-b-2 transition-colors', activeTab === 'google' ? 'border-teal-internity text-teal-internity' : 'border-transparent text-slate-500 hover:text-slate-700']"
-          >
-            {{ t('settings.tabs.google') }}
-          </button>
-        </div>
+        <PageTabs v-model="activeTab" :tabs="tabs" class="rounded-t-lg bg-white px-4 pt-4 shadow-sm" />
 
         <div class="rounded-b-lg border border-slate-200 bg-white p-6 shadow-sm border-t-0">
           <div v-if="activeTab === 'profile'" class="space-y-6 animate-in fade-in zoom-in-95 duration-300">
@@ -242,7 +224,7 @@ const roleName = computed(() => {
                 <SignaturePad @save="blob => signatureBlob = blob" />
               </div>
               <div v-if="signatureBlob" class="mt-4 flex flex-col items-center gap-3">
-                <Button variant="default" @click="handleUploadSignatureFile" :disabled="isUploadingSignature" class="cursor-pointer shadow-sm bg-teal-600 hover:bg-teal-700">
+                <Button variant="teal" @click="handleUploadSignatureFile" :disabled="isUploadingSignature" class="cursor-pointer shadow-sm">
                   <Save :size="14" />
                   {{ t('settings.signature.save') }}
                 </Button>

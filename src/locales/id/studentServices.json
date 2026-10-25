@@ -231,13 +231,13 @@
       "subtitle": "Isi survei dari sekolah untuk membantu meningkatkan kualitas pelaksanaan PKL.",
       "noPlacement": "Belum ada penempatan PKL aktif, sehingga survei belum dapat diisi.",
       "selectStudent": "Pilih siswa",
-      "columns": {
-        "number": "No",
-        "title": "Judul Survei",
-        "questions": "Pertanyaan",
-        "status": "Status",
-        "actions": "Aksi"
+      "hubTitle": "Survei & Kuesioner",
+      "hubSubtitle": "Isi survei dari sekolah dan kuesioner dari perusahaan tempat Anda menjalani PKL.",
+      "tabs": {
+        "feedbacks": "Survei Sekolah",
+        "questionnaires": "Kuesioner PKL"
       },
+      "empty": "Belum ada survei yang tersedia.",
       "questionsCount": "{count} pertanyaan",
       "submitted": "Sudah Diisi",
       "notSubmitted": "Belum Diisi",
@@ -253,16 +253,8 @@
   },
   "questionnaires": {
     "index": {
-      "title": "Kuesioner PKL",
-      "subtitle": "Isi kuesioner dari perusahaan tempat Anda menjalani PKL.",
       "noPlacement": "Belum ada penempatan PKL aktif, sehingga kuesioner perusahaan belum tersedia.",
-      "columns": {
-        "number": "No",
-        "title": "Judul Kuesioner",
-        "questions": "Pertanyaan",
-        "status": "Status",
-        "actions": "Aksi"
-      },
+      "empty": "Belum ada kuesioner yang tersedia.",
       "questionsCount": "{count} pertanyaan",
       "submitted": "Sudah Diisi",
       "notSubmitted": "Belum Diisi",

@@ -279,7 +279,7 @@ onBeforeUnmount(() => {
         type="button"
         variant="outline"
         size="sm"
-        class="absolute right-3 top-3 z-10 bg-white"
+        class="absolute right-3 top-3 z-10"
         @click="locateMe"
       >
         <LocateFixed class="w-4 h-4" />

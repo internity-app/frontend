@@ -140,16 +140,17 @@ const handleDelete = (filter: ChatFilter) => {
           <p class="text-sm font-medium">{{ t('chats.filters.roomsLabel') }}</p>
           <div class="max-h-56 space-y-1 overflow-y-auto rounded-lg border border-slate-200 p-1">
             <p v-if="rooms.length === 0" class="py-4 text-center text-xs text-slate-500">{{ t('chats.filters.noRooms') }}</p>
-            <button
+            <Button
               v-for="room in rooms"
               :key="room.id"
               type="button"
-              class="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-sm hover:bg-slate-50"
+              variant="ghost"
+              class="h-auto w-full justify-between px-2 py-1.5 font-normal"
               @click="toggleRoom(room.id)"
             >
               <span class="truncate">{{ room.name }}</span>
-              <Check v-if="form.values.room_ids?.includes(room.id)" class="w-4 h-4 text-teal-internity" />
-            </button>
+              <Check v-if="form.values.room_ids?.includes(room.id)" class="size-4 text-teal-internity" />
+            </Button>
           </div>
         </div>
 

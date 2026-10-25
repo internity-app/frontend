@@ -32,7 +32,9 @@ import type {
   RoomUpdatedEvent,
 } from '@/types/Chat/chat';
 
-const ROOMS_REFRESH_INTERVAL_MS = 30000;
+const ROOMS_REFRESH_INTERVAL_MS = 15000;
+/** Status online/offline tidak punya event realtime yang bisa dipakai, jadi ruang yang sedang dibuka diperiksa lebih sering. */
+const ACTIVE_ROOM_REFRESH_INTERVAL_MS = 10000;
 const MAX_INITIAL_DELIVERY_SYNC = 20;
 
 export const useChatRealtime = () => {
@@ -56,6 +58,7 @@ export const useChatRealtime = () => {
   const deliverySynced = new Set<number>();
   let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
   let refreshTimer: ReturnType<typeof setInterval> | null = null;
+  let activeRoomTimer: ReturnType<typeof setInterval> | null = null;
   let wasDisconnected = false;
   let started = false;
 
@@ -200,11 +203,13 @@ export const useChatRealtime = () => {
     refreshTimer = setInterval(() => {
       if (document.visibilityState === 'visible') {
         queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.rooms });
-        if (chatStore.activeRoomId) {
-          queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.roomDetail(chatStore.activeRoomId) });
-        }
       }
     }, ROOMS_REFRESH_INTERVAL_MS);
+    activeRoomTimer = setInterval(() => {
+      if (document.visibilityState === 'visible' && chatStore.activeRoomId) {
+        queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.roomDetail(chatStore.activeRoomId) });
+      }
+    }, ACTIVE_ROOM_REFRESH_INTERVAL_MS);
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     syncSubscriptions(roomIds.value);
@@ -216,8 +221,10 @@ export const useChatRealtime = () => {
 
     if (heartbeatTimer) clearInterval(heartbeatTimer);
     if (refreshTimer) clearInterval(refreshTimer);
+    if (activeRoomTimer) clearInterval(activeRoomTimer);
     heartbeatTimer = null;
     refreshTimer = null;
+    activeRoomTimer = null;
     document.removeEventListener('visibilitychange', handleVisibilityChange);
 
     subscribedRoomIds.clear();

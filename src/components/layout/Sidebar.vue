@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Pin, PinOff, X, ChevronDown, ChevronUp, Settings, LogOut } from 'lucide-vue-next'
 import { MENU_CONFIG, type MenuItem, type SubMenuItem } from '@/constants/menuConfig'
+import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth'
 import { useLogoutMutation } from '@/hooks/Authentication/auth.mutations'
 
@@ -137,21 +138,25 @@ const textSpanClasses = computed(() => {
         Internity
       </span>
 
-      <button 
-        @click="toggleCollapse"
-        :class="['hidden md:flex absolute top-4 right-4 rounded-full p-2 text-white/60 hover:text-white hover:bg-white/10 cursor-pointer transition-opacity duration-300', isCollapsed && !isHovered ? 'opacity-0 group-hover/sidebar:opacity-100' : 'opacity-100']"
+      <Button
+        variant="ghostInverse"
+        size="icon-sm"
+        :class="['hidden md:flex absolute top-4 right-4 rounded-full transition-opacity duration-300', isCollapsed && !isHovered ? 'opacity-0 group-hover/sidebar:opacity-100' : 'opacity-100']"
         :title="isCollapsed ? t('menu.sidebar.pin') : t('menu.sidebar.collapse')"
+        @click="toggleCollapse"
       >
-        <PinOff v-if="isCollapsed" :size="16" />
-        <Pin v-else :size="16" />
-      </button>
+        <PinOff v-if="isCollapsed" />
+        <Pin v-else />
+      </Button>
 
-      <button 
+      <Button
+        variant="ghostInverse"
+        size="icon-sm"
+        class="absolute top-4 right-4 rounded-full md:hidden"
         @click="$emit('close')"
-        class="absolute top-4 right-4 rounded-full p-2 text-white/60 hover:text-white hover:bg-white/10 md:hidden"
       >
-        <X :size="18" />
-      </button>
+        <X class="size-4.5" />
+      </Button>
     </div>
 
     <nav class="relative z-10 flex-1 px-4 py-6 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col gap-2">

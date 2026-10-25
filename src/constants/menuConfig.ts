@@ -300,6 +300,11 @@ export const COMMON_MENUS: MenuItem[] = [
       {
         name: "menu.items.schoolFeedbacks",
         href: "/dashboard/school/feedbacks",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('feedbacks:create') && checkRoleType?.('School') === true
+      },
+      {
+        name: "menu.items.feedbackResponses",
+        href: "/dashboard/school/feedbacks/fill",
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('feedbacks:read') && checkRoleType?.('School') === true
       },
       {
@@ -310,12 +315,12 @@ export const COMMON_MENUS: MenuItem[] = [
       {
         name: "menu.items.studentFeedbacks",
         href: "/dashboard/student/feedbacks",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('feedbacks:read') && (checkRoleType?.('Student') === true || checkRoleType?.('Guardian') === true)
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('feedbacks:read') && checkRoleType?.('Guardian') === true && checkRoleType?.('Student') !== true
       },
       {
-        name: "menu.items.studentQuestionnaires",
-        href: "/dashboard/student/questionnaires",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('company-questionnaires:read') && checkRoleType?.('Student') === true
+        name: "menu.items.studentSurveys",
+        href: "/dashboard/student/feedbacks",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('feedbacks:read') && checkRoleType?.('Student') === true
       },
       {
         name: "menu.items.studentCertificates",

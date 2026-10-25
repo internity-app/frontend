@@ -176,9 +176,9 @@ onBeforeUnmount(() => {
   <div class="border-t border-slate-200 bg-white p-3">
     <div v-if="isEditing" class="mb-2 flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
       <span>{{ t('chats.composer.editing') }}</span>
-      <button type="button" class="text-slate-400 hover:text-slate-600" @click="emit('cancel-edit')">
-        <X class="w-4 h-4" />
-      </button>
+      <Button type="button" variant="ghost" size="icon-xs" @click="emit('cancel-edit')">
+        <X class="size-4" />
+      </Button>
     </div>
 
     <div v-if="attachments.length > 0" class="mb-2 flex flex-wrap gap-2">
@@ -186,9 +186,9 @@ onBeforeUnmount(() => {
         <FileText class="w-4 h-4 text-teal-internity" />
         <span class="max-w-32 truncate">{{ file.name }}</span>
         <span class="text-slate-400">{{ formatFileSize(file.size) }}</span>
-        <button type="button" class="text-slate-400 hover:text-red-500" @click="removeAttachment(index)">
-          <X class="w-3.5 h-3.5" />
-        </button>
+        <Button type="button" variant="destructive" size="icon-xs" @click="removeAttachment(index)">
+          <X class="size-3.5" />
+        </Button>
       </div>
     </div>
 

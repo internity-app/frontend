@@ -21,7 +21,6 @@ export const SINGLE_DAY_LEAVE_TYPES: LeaveType[] = ['HalfDay', 'LateArrival', 'E
  * Tipe yang memakai isian jam. Jam mana yang wajib mengikuti backend: Setengah Hari keduanya,
  * Datang Terlambat hanya jam mulai, Pulang Lebih Awal hanya jam selesai.
  */
-export const TIMED_LEAVE_TYPES: LeaveType[] = ['HalfDay', 'LateArrival', 'EarlyLeave'];
 export const START_TIME_REQUIRED_LEAVE_TYPES: LeaveType[] = ['HalfDay', 'LateArrival'];
 export const END_TIME_REQUIRED_LEAVE_TYPES: LeaveType[] = ['HalfDay', 'EarlyLeave'];
 

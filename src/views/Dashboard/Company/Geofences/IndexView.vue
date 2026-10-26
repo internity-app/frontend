@@ -86,12 +86,18 @@ const columns = computed<ColumnDef<Geofence>[]>(() => [
   {
     id: 'name',
     header: t('companyOps.geofences.columns.area'),
-    cell: ({ row }) => h('span', { class: 'font-bold text-navy-internity' }, row.original.name || t('companyOps.geofences.index.unnamed'))
+    cell: ({ row }) => h('span', {
+      class: 'min-w-40 max-w-xs whitespace-normal break-words font-bold text-navy-internity line-clamp-2',
+      title: row.original.name || undefined
+    }, row.original.name || t('companyOps.geofences.index.unnamed'))
   },
   {
     id: 'branch',
     header: t('companyOps.shared.branch'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, row.original.company_branch?.name || '-')
+    cell: ({ row }) => h('span', {
+      class: 'min-w-40 max-w-xs whitespace-normal break-words text-sm text-slate-700 line-clamp-2',
+      title: row.original.company_branch?.name || undefined
+    }, row.original.company_branch?.name || '-')
   },
   {
     id: 'location',

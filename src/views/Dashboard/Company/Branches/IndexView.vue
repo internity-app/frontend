@@ -84,17 +84,20 @@ const columns = computed<ColumnDef<Branch>[]>(() => [
   {
     id: 'name',
     header: t('companyOps.shared.branch'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.name),
+    cell: ({ row }) => h('div', { class: 'flex flex-col min-w-40 max-w-xs whitespace-normal break-words', title: row.original.name }, [
+      h('span', { class: 'font-bold text-navy-internity line-clamp-2' }, row.original.name),
       showCompanyFilter.value && row.original.company
-        ? h('span', { class: 'text-xs text-slate-500' }, row.original.company.name)
+        ? h('span', { class: 'text-xs text-slate-500 line-clamp-1' }, row.original.company.name)
         : null
     ])
   },
   {
     id: 'address',
     header: t('companyOps.branches.columns.address'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600 line-clamp-2' }, row.original.address || '-')
+    cell: ({ row }) => h('span', {
+      class: 'min-w-56 max-w-sm whitespace-normal break-words text-sm text-slate-600 line-clamp-2',
+      title: row.original.address || undefined
+    }, row.original.address || '-')
   },
   {
     id: 'location',

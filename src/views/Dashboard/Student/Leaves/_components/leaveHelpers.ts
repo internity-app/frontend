@@ -31,7 +31,11 @@ export const getLeaveStatusVariant = (status: LeaveApprovalStatus | null): Badge
 export const formatLeavePeriod = (leave: Leave): string => {
   const sameDay = leave.start_date === leave.end_date;
   const dates = sameDay ? formatDate(leave.start_date) : `${formatDate(leave.start_date)} - ${formatDate(leave.end_date)}`;
-  const times = leave.start_time && leave.end_time ? ` (${formatClock(leave.start_time)} - ${formatClock(leave.end_time)})` : '';
+  const times = leave.start_time && leave.end_time
+    ? ` (${formatClock(leave.start_time)} - ${formatClock(leave.end_time)})`
+    : leave.start_time || leave.end_time
+      ? ` (${formatClock(leave.start_time || leave.end_time)})`
+      : '';
   return `${dates}${times}`;
 };
 

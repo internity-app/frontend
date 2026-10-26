@@ -20,7 +20,6 @@ import {
   LEAVE_MAX_ATTACHMENT_SIZE,
   LEAVE_TYPE_OPTIONS,
   SINGLE_DAY_LEAVE_TYPES,
-  TIMED_LEAVE_TYPES,
   START_TIME_REQUIRED_LEAVE_TYPES,
   END_TIME_REQUIRED_LEAVE_TYPES,
 } from '@/types/Student/Leaves/leave';
@@ -97,7 +96,7 @@ const schema = computed(() => {
         ctx.addIssue({ code: 'custom', path: ['target_work_date'], message: t('studentServices.leaves.form.validation.compensationDatesDifferent') });
       }
     }
-    if (data.start_time && data.end_time && data.end_time <= data.start_time) {
+    if (data.leave_type === 'HalfDay' && data.start_time && data.end_time && data.end_time <= data.start_time) {
       ctx.addIssue({ code: 'custom', path: ['end_time'], message: t('studentServices.leaves.form.validation.endTimeAfterStart') });
     }
   }));
@@ -136,9 +135,10 @@ const { handleSubmit, setFieldValue, values } = useForm<LeaveFormValues>({
 
 const isSingleDay = computed(() => !!values.leave_type && SINGLE_DAY_LEAVE_TYPES.includes(values.leave_type));
 const isCompensation = computed(() => values.leave_type === 'Compensation');
-const showTimes = computed(() => !!values.leave_type && TIMED_LEAVE_TYPES.includes(values.leave_type));
-const startTimeRequired = computed(() => !!values.leave_type && START_TIME_REQUIRED_LEAVE_TYPES.includes(values.leave_type));
-const endTimeRequired = computed(() => !!values.leave_type && END_TIME_REQUIRED_LEAVE_TYPES.includes(values.leave_type));
+const showStartTime = computed(() => !!values.leave_type && START_TIME_REQUIRED_LEAVE_TYPES.includes(values.leave_type));
+const showEndTime = computed(() => !!values.leave_type && END_TIME_REQUIRED_LEAVE_TYPES.includes(values.leave_type));
+const startTimeLabel = computed(() => t(values.leave_type === 'LateArrival' ? 'studentServices.leaves.form.startTimeArrival' : 'studentServices.leaves.form.startTime'));
+const endTimeLabel = computed(() => t(values.leave_type === 'EarlyLeave' ? 'studentServices.leaves.form.endTimeDeparture' : 'studentServices.leaves.form.endTime'));
 
 watch(
   placementOptions,
@@ -183,8 +183,8 @@ const onSubmit = handleSubmit((formValues) => {
     start_date: formValues.start_date,
     end_date: formValues.end_date,
     reason: formValues.reason.trim(),
-    start_time: showTimes.value ? formValues.start_time || null : null,
-    end_time: showTimes.value ? formValues.end_time || null : null,
+    start_time: showStartTime.value ? formValues.start_time || null : null,
+    end_time: showEndTime.value ? formValues.end_time || null : null,
   };
   if (isCompensation.value) {
     payload.target_work_date = formValues.target_work_date || null;
@@ -291,27 +291,25 @@ const onSubmit = handleSubmit((formValues) => {
           </FormField>
         </template>
 
-        <template v-if="showTimes">
-          <FormField v-slot="{ componentField }" name="start_time">
-            <FormItem>
-              <FormLabel>{{ startTimeRequired ? t('studentServices.leaves.form.startTime') : t('studentServices.leaves.form.startTimeOptional') }}</FormLabel>
-              <FormControl>
-                <Input v-bind="componentField" type="time" class="w-full" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+        <FormField v-if="showStartTime" v-slot="{ componentField }" name="start_time">
+          <FormItem>
+            <FormLabel>{{ startTimeLabel }}</FormLabel>
+            <FormControl>
+              <Input v-bind="componentField" type="time" class="w-full" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
 
-          <FormField v-slot="{ componentField }" name="end_time">
-            <FormItem>
-              <FormLabel>{{ endTimeRequired ? t('studentServices.leaves.form.endTime') : t('studentServices.leaves.form.endTimeOptional') }}</FormLabel>
-              <FormControl>
-                <Input v-bind="componentField" type="time" class="w-full" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
-        </template>
+        <FormField v-if="showEndTime" v-slot="{ componentField }" name="end_time">
+          <FormItem>
+            <FormLabel>{{ endTimeLabel }}</FormLabel>
+            <FormControl>
+              <Input v-bind="componentField" type="time" class="w-full" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
       </div>
 
       <FormField v-slot="{ componentField }" name="reason">

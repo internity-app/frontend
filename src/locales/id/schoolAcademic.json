@@ -224,7 +224,7 @@
   },
   "profile": {
     "title": "Profil & Geofence Sekolah",
-    "subtitle": "Kelola informasi dasar sekolah dan konfigurasi radius geofence untuk absensi siswa.",
+    "subtitle": "Kelola informasi dasar sekolah dan konfigurasi radius geofence untuk presensi siswa.",
     "schoolInfo": "Informasi Sekolah",
     "geoSection": "Geo-Location & Geofence",
     "form": {
@@ -237,7 +237,7 @@
       "latitude": "Latitude (Opsional)",
       "longitude": "Longitude (Opsional)",
       "radius": "Radius Geofence (meter)",
-      "radiusHint": "Radius batas aman absensi siswa (10 - 1000 meter)."
+      "radiusHint": "Radius batas aman presensi siswa (10 - 1000 meter)."
     },
     "submit": "Simpan Pembaruan",
     "validation": {

@@ -3,12 +3,10 @@
     "type": {
       "Sick": "Sick",
       "Permission": "Permission",
-      "Emergency": "Urgent Matter",
       "HalfDay": "Half Day",
       "LateArrival": "Late Arrival",
       "EarlyLeave": "Early Leave",
-      "Compensation": "Compensation",
-      "Dispensation": "Dispensation"
+      "Compensation": "Make-up Workday"
     },
     "status": {
       "Pending": "Pending",

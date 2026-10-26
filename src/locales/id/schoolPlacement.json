@@ -10,7 +10,7 @@
       "actions": "Aksi"
     },
     "location": {
-      "branch": "Cabang {name}",
+      "branch": "Lokasi {name}",
       "industry": "Industri (DUDI)",
       "entrepreneurshipTitle": "Wirausaha",
       "entrepreneurshipSubtitle": "Usaha mandiri siswa",
@@ -84,7 +84,7 @@
       "duration": "Waktu PKL",
       "actualEndDate": "Tanggal Selesai Aktual",
       "schoolSupervisor": "Guru Pembimbing",
-      "companySupervisor": "Pembimbing Perusahaan",
+      "companySupervisor": "Pembimbing Industri PKL",
       "assessmentTemplate": "Template Penilaian Sekolah",
       "notes": "Catatan",
       "notFoundTitle": "Penempatan tidak ditemukan",
@@ -150,8 +150,8 @@
       "companyPlaceholder": "Pilih Mitra",
       "companyStudentFirst": "Pilih siswa terlebih dahulu",
       "companyEmpty": "Tidak ada mitra untuk jurusan siswa",
-      "branch": "Cabang (Opsional)",
-      "branchPlaceholder": "Pilih Cabang",
+      "branch": "Lokasi (Opsional)",
+      "branchPlaceholder": "Pilih Lokasi",
       "companySupervisor": "Supervisor Mitra (Opsional)",
       "companySupervisorPlaceholder": "Pilih Supervisor",
       "supervisorFallback": "Supervisor #{id}",
@@ -396,7 +396,7 @@
         "status": "Status",
         "actions": "Aksi"
       },
-      "branch": "Cabang {name}",
+      "branch": "Lokasi {name}",
       "actionDetail": "Detail Sertifikat",
       "actionFile": "Lihat / Unduh Sertifikat",
       "actionSign": "Tanda Tangan",

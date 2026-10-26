@@ -78,7 +78,6 @@ export interface AttendanceSummary {
   compensation: number;
   sick: number;
   permission: number;
-  dispensation: number;
   alfa: number;
 }
 
@@ -96,7 +95,7 @@ export interface StudentDashboardData extends BaseDashboardResponse {
   student_name: string | null;
   placement: StudentPlacement | null;
   /**
-   * Penempatan aktif bila ada, jika tidak penempatan terakhir (asal ringkasan absensi dan jurnal).
+   * Penempatan aktif bila ada, jika tidak penempatan terakhir (asal ringkasan presensi dan jurnal).
    */
   latest_placement: StudentPlacement | null;
   active_placements: StudentPlacement[];

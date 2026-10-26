@@ -35,7 +35,7 @@ export interface AttendanceFile {
 }
 
 /**
- * Area absen yang dipakai saat verifikasi lokasi. Untuk penempatan sekolah backend membentuknya dari
+ * Area presensi yang dipakai saat verifikasi lokasi. Untuk penempatan sekolah backend membentuknya dari
  * profil sekolah sehingga `id` kosong; wirausaha dan presensi tanpa pengecekan lokasi tidak memilikinya.
  */
 export interface AttendanceArea {

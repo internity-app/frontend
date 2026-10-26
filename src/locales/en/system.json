@@ -196,11 +196,11 @@
       "company": "Company (Industry Partner)",
       "companyPlaceholder": "Select Company",
       "position": "Position (Optional)",
-      "positionPlaceholder": "E.g.: HR, Industry Supervisor",
-      "branches": "Placement Branches",
-      "selectCompanyFirst": "Select a company first to show its branches.",
-      "loadingBranches": "Loading branches...",
-      "noBranches": "This company has no branches yet."
+      "positionPlaceholder": "E.g.: HR, Industry Internship Supervisor",
+      "branches": "Internship Placement Locations",
+      "selectCompanyFirst": "Select a company first to show its locations.",
+      "loadingBranches": "Loading locations...",
+      "noBranches": "This company has no locations yet."
     },
     "create": {
       "title": "Add User",

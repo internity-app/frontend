@@ -8,7 +8,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useUploadSignatureMutation, useDeleteSignatureMutation, useLinkGoogleMutation, useUnlinkGoogleMutation } from '@/hooks/Authentication/settings.mutations';
 import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
 import { useProfileQuery } from '@/hooks/Authentication/auth.queries';
-import { Settings, Lock, Shield, Save, Phone, Mail, UserCheck, Trash2, PenTool, RefreshCw, Link2, Ban, Loader2 } from 'lucide-vue-next';
+import { Settings, Lock, Shield, Save, Phone, Mail, UserCheck, Trash2, PenTool, RefreshCw, Link2, Ban, Loader2, Upload } from 'lucide-vue-next';
 import type { CallbackTypes } from 'vue3-google-login';
 import ProfileForm from './_components/ProfileForm.vue';
 import PasswordForm from './_components/PasswordForm.vue';
@@ -17,6 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import PageTabs from '@/components/ui/PageTabs.vue';
 import SignaturePad from '@/components/ui/SignaturePad.vue';
+import ImageAttachmentPicker from '@/components/ui/ImageAttachmentPicker.vue';
 
 const { t } = useI18n();
 const authStore = useAuthStore();
@@ -47,15 +48,52 @@ const handleUnlinkGoogle = () => {
   confirmThen({ title: t('settings.google.confirmTitle'), message: t('settings.google.confirmUnlink') }, () => unlinkGoogle());
 };
 
+const SIGNATURE_MAX_BYTES = 5 * 1024 * 1024;
+const SIGNATURE_TYPES = ['image/jpeg', 'image/png'];
+
+const signatureMode = ref<'draw' | 'upload'>('draw');
 const signatureBlob = ref<Blob | null>(null);
+const signatureFiles = ref<File[]>([]);
+const signatureError = ref('');
+
+const setSignatureMode = (mode: 'draw' | 'upload') => {
+  signatureMode.value = mode;
+  signatureBlob.value = null;
+  signatureFiles.value = [];
+  signatureError.value = '';
+};
+
+/** Hanya satu berkas yang dipakai; pilihan terbaru menggantikan yang lama. */
+const handlePickSignatureFile = (picked: File[]) => {
+  const file = picked[picked.length - 1];
+  signatureFiles.value = [];
+  signatureError.value = '';
+  if (!file) return;
+  if (!SIGNATURE_TYPES.includes(file.type)) {
+    signatureError.value = t('settings.signature.invalidType');
+    return;
+  }
+  if (file.size > SIGNATURE_MAX_BYTES) {
+    signatureError.value = t('settings.signature.tooLarge');
+    return;
+  }
+  signatureFiles.value = [file];
+};
+
+const pendingSignature = computed<{ file: Blob; name: string } | null>(() => {
+  if (signatureMode.value === 'draw') return signatureBlob.value ? { file: signatureBlob.value, name: 'signature.png' } : null;
+  const file = signatureFiles.value[0];
+  return file ? { file, name: file.name } : null;
+});
 
 const handleUploadSignatureFile = async () => {
-  if (!signatureBlob.value) return;
+  if (!pendingSignature.value) return;
   try {
     const formData = new FormData();
-    formData.append('signature_file', signatureBlob.value, 'signature.png');
+    formData.append('signature_file', pendingSignature.value.file, pendingSignature.value.name);
     await uploadSignature(formData);
     signatureBlob.value = null;
+    signatureFiles.value = [];
   } catch (e) {
   }
 };
@@ -217,13 +255,27 @@ const roleName = computed(() => {
             </div>
 
             <div v-else class="space-y-4">
+              <div class="flex gap-2">
+                <Button type="button" :variant="signatureMode === 'draw' ? 'navy' : 'navyOutline'" @click="setSignatureMode('draw')">
+                  <PenTool class="size-4" />
+                  {{ t('settings.signature.modeDraw') }}
+                </Button>
+                <Button type="button" :variant="signatureMode === 'upload' ? 'navy' : 'navyOutline'" @click="setSignatureMode('upload')">
+                  <Upload class="size-4" />
+                  {{ t('settings.signature.modeUpload') }}
+                </Button>
+              </div>
               <p class="text-sm text-slate-500">
-                {{ t('settings.signature.drawHint') }}
+                {{ signatureMode === 'draw' ? t('settings.signature.drawHint') : t('settings.signature.uploadHint') }}
               </p>
-              <div class="flex justify-center">
+              <div v-if="signatureMode === 'draw'" class="flex justify-center">
                 <SignaturePad @save="blob => signatureBlob = blob" />
               </div>
-              <div v-if="signatureBlob" class="mt-4 flex flex-col items-center gap-3">
+              <div v-else class="space-y-2">
+                <ImageAttachmentPicker :model-value="signatureFiles" :hint="t('settings.signature.uploadFileHint')" @update:model-value="handlePickSignatureFile" />
+                <p v-if="signatureError" class="text-xs text-red-600">{{ signatureError }}</p>
+              </div>
+              <div v-if="pendingSignature" class="mt-4 flex flex-col items-center gap-3">
                 <Button variant="teal" @click="handleUploadSignatureFile" :disabled="isUploadingSignature" class="cursor-pointer shadow-sm">
                   <Save :size="14" />
                   {{ t('settings.signature.save') }}

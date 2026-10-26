@@ -18,7 +18,7 @@
       "columns": {
         "no": "No",
         "student": "Siswa",
-        "branch": "Cabang",
+        "branch": "Lokasi",
         "numberDate": "Nomor & Tanggal",
         "status": "Status",
         "actions": "Aksi"
@@ -38,7 +38,7 @@
       "description": "Pilih siswa PKL lalu unggah sertifikat dari perusahaan dalam format PDF. Satu siswa hanya dapat memiliki satu sertifikat industri.",
       "placementLabel": "Siswa / Penempatan PKL",
       "selectStudent": "Pilih Siswa",
-      "mainBranch": "Cabang Utama",
+      "mainBranch": "Lokasi Utama",
       "fileLabel": "Berkas Sertifikat (PDF)",
       "fileHint": "Format PDF, ukuran maksimal 5 MB.",
       "submit": "Unggah Sertifikat",
@@ -71,9 +71,9 @@
       "dateRangeError": "Tanggal akhir tidak boleh lebih awal dari tanggal mulai"
     },
     "attendances": {
-      "title": "Rekap Absensi Siswa",
+      "title": "Rekap Presensi Siswa",
       "subtitle": "Ringkasan kehadiran siswa PKL yang berada di perusahaan Anda.",
-      "searchPlaceholder": "Cari nama siswa, NIS, perusahaan, atau cabang...",
+      "searchPlaceholder": "Cari nama siswa, NIS, perusahaan, atau lokasi...",
       "placement": {
         "Entrepreneurship": "Wirausaha",
         "School": "Sekolah"
@@ -81,10 +81,9 @@
       "summary": {
         "present": "Hadir",
         "late": "Terlambat",
-        "compensation": "Kompensasi",
+        "compensation": "Ganti Hari Kerja",
         "sick": "Sakit",
         "permission": "Izin",
-        "dispensation": "Dispensasi",
         "alfa": "Alfa"
       }
     },
@@ -106,12 +105,10 @@
     "leaveTypes": {
       "Sick": "Sakit",
       "Permission": "Izin",
-      "Emergency": "Keperluan Mendesak",
       "HalfDay": "Setengah Hari",
       "LateArrival": "Datang Terlambat",
       "EarlyLeave": "Pulang Lebih Awal",
-      "Compensation": "Kompensasi",
-      "Dispensation": "Dispensasi"
+      "Compensation": "Ganti Hari Kerja"
     },
     "index": {
       "title": "Jadwal Siswa PKL",
@@ -132,7 +129,7 @@
       "holiday": "Libur",
       "regularSchedule": "Jadwal Reguler",
       "overrideStudent": "Override Siswa",
-      "overrideBranch": "Override Cabang",
+      "overrideBranch": "Override Lokasi",
       "notes": "Catatan: {notes}",
       "detailTitle": "Detail Override",
       "date": "Tanggal",
@@ -168,7 +165,7 @@
       "notes": "Catatan: {notes}",
       "holiday": "Libur",
       "overrideStudent": "Override Siswa",
-      "overrideBranch": "Override Cabang",
+      "overrideBranch": "Override Lokasi",
       "regularBadge": "Reguler",
       "regularShort": "Reguler",
       "overrideShort": "Ovr",
@@ -176,7 +173,7 @@
       "leavePartialShort": "Izin sebagian",
       "legend": {
         "regular": "Hari kerja reguler",
-        "override": "Override (siswa / cabang)",
+        "override": "Override (siswa / lokasi)",
         "leave": "Izin / Sakit",
         "holiday": "Libur"
       },
@@ -185,35 +182,35 @@
   },
   "supervisors": {
     "index": {
-      "title": "Staf Perusahaan",
-      "subtitle": "Kelola akun pembimbing industri beserta cabang yang dibimbingnya.",
-      "add": "Tambah Staf",
+      "title": "Pembimbing Industri PKL",
+      "subtitle": "Kelola akun pembimbing industri PKL beserta lokasi penempatan yang dibimbingnya.",
+      "add": "Tambah Pembimbing",
       "searchPlaceholder": "Cari nama, username, atau email...",
       "companyPlaceholder": "Pilih Perusahaan",
-      "selectCompanyFirst": "Pilih perusahaan terlebih dahulu untuk menampilkan staf.",
-      "deleteTitle": "Hapus Staf Perusahaan",
-      "deleteMessage": "Hapus staf {name} dari daftar staf perusahaan?",
+      "selectCompanyFirst": "Pilih perusahaan terlebih dahulu untuk menampilkan pembimbing industri PKL.",
+      "deleteTitle": "Hapus Pembimbing Industri PKL",
+      "deleteMessage": "Hapus pembimbing {name} dari daftar pembimbing industri PKL?",
       "fallbackName": "ini",
       "edit": "Edit",
       "active": "Aktif",
       "inactive": "Nonaktif",
       "columns": {
         "no": "No",
-        "staff": "Staf",
+        "staff": "Pembimbing",
         "contact": "Kontak",
-        "branches": "Cabang",
+        "branches": "Lokasi",
         "role": "Peran",
         "status": "Status",
         "actions": "Aksi"
       }
     },
     "create": {
-      "title": "Tambah Staf Perusahaan",
-      "subtitle": "Buat akun pembimbing industri dan tentukan cabang yang dibimbingnya."
+      "title": "Tambah Pembimbing Industri PKL",
+      "subtitle": "Buat akun pembimbing industri PKL dan tentukan lokasi penempatan yang dibimbingnya."
     },
     "edit": {
-      "title": "Edit Staf Perusahaan",
-      "subtitle": "Perbarui data akun dan cabang yang dibimbing."
+      "title": "Edit Pembimbing Industri PKL",
+      "subtitle": "Perbarui data akun dan lokasi penempatan yang dibimbing."
     },
     "form": {
       "accountInfo": "Informasi Akun",
@@ -231,14 +228,14 @@
       "passwordEditHint": "Kosongkan jika tidak ingin mengubah password.",
       "position": "Jabatan (Opsional)",
       "positionPlaceholder": "Contoh: Supervisor Produksi",
-      "branchesTitle": "Cabang yang Dibimbing",
-      "noBranchAccess": "Anda tidak memiliki akses melihat cabang, sehingga pilihan cabang tidak dapat dimuat.",
-      "selectCompanyFirst": "Pilih perusahaan terlebih dahulu untuk menampilkan cabang.",
-      "loadingBranches": "Memuat cabang...",
-      "noBranches": "Belum ada cabang pada perusahaan ini.",
-      "branchesHint": "Pilih minimal satu cabang tempat staf ini bertugas.",
+      "branchesTitle": "Lokasi yang Dibimbing",
+      "noBranchAccess": "Anda tidak memiliki akses melihat lokasi, sehingga pilihan lokasi tidak dapat dimuat.",
+      "selectCompanyFirst": "Pilih perusahaan terlebih dahulu untuk menampilkan lokasi.",
+      "loadingBranches": "Memuat lokasi...",
+      "noBranches": "Belum ada lokasi pada perusahaan ini.",
+      "branchesHint": "Pilih minimal satu lokasi tempat pembimbing ini bertugas.",
       "submitEdit": "Simpan Perubahan",
-      "submitCreate": "Simpan Staf",
+      "submitCreate": "Simpan Pembimbing",
       "validation": {
         "fullNameRequired": "Nama lengkap wajib diisi",
         "fullNameMax": "Nama lengkap maksimal 100 karakter",
@@ -250,7 +247,7 @@
         "passwordTooLong": "Password terlalu panjang",
         "positionMax": "Jabatan maksimal 100 karakter",
         "phoneMax": "Nomor telepon maksimal 30 karakter",
-        "branchMin": "Pilih minimal 1 cabang",
+        "branchMin": "Pilih minimal 1 lokasi",
         "companyRequired": "Perusahaan wajib dipilih",
         "passwordRequired": "Password wajib diisi",
         "passwordMin": "Password minimal 8 karakter"

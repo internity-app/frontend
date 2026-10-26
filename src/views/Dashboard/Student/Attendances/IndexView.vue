@@ -122,7 +122,7 @@ const attendancePhotos = (attendance: Attendance): PreviewImage[] => {
   return photos;
 };
 
-/** Jam absen; bila ada foto, jam menjadi tombol yang membuka dialog preview foto. */
+/** Jam presensi; bila ada foto, jam menjadi tombol yang membuka dialog preview foto. */
 const photoTime = (attendance: Attendance, kind: 'in' | 'out', label: string, colorClass: string) => {
   const file: AttendanceFile | null = kind === 'in' ? attendance.check_in_file : attendance.check_out_file;
   if (!file) return h('span', { class: `font-mono text-sm font-bold ${colorClass}` }, label);

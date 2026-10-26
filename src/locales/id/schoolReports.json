@@ -21,7 +21,7 @@
   },
   "reports": {
     "attendances": {
-      "title": "Rekap Absensi",
+      "title": "Rekap Presensi",
       "subtitle": "Ringkasan kehadiran siswa PKL berdasarkan penempatan, kelas, dan periode.",
       "startDate": "Tanggal Mulai",
       "endDate": "Tanggal Akhir",
@@ -34,14 +34,13 @@
       "summaryLabels": {
         "present": "Hadir",
         "late": "Terlambat",
-        "compensation": "Kompensasi",
+        "compensation": "Ganti Hari Kerja",
         "sick": "Sakit",
         "permission": "Izin",
-        "dispensation": "Dispensasi",
         "alfa": "Alfa"
       },
       "export": {
-        "title": "Ekspor Rekap Absensi",
+        "title": "Ekspor Rekap Presensi",
         "description": "Ekspor memakai filter yang sedang aktif. Berkas diproses di latar belakang dan dapat diunduh setelah selesai.",
         "fileFormat": "Format Berkas",
         "formatRequired": "Format wajib dipilih"
@@ -63,7 +62,7 @@
       "companyScore": "Nilai Perusahaan",
       "finalScore": "Nilai Akhir",
       "entrepreneurshipSchool": "Wirausaha / Sekolah",
-      "branch": "Cabang {name}",
+      "branch": "Lokasi {name}",
       "industry": "Industri (DUDI)",
       "noPartner": "Tanpa mitra industri",
       "detailTitle": "Detail Penilaian",

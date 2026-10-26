@@ -49,20 +49,18 @@ const attendanceChartData = computed(() => {
       t('dashboard.student.attendanceLabels.sick'),
       t('dashboard.student.attendanceLabels.permission'),
       t('dashboard.student.attendanceLabels.alfa'),
-      t('dashboard.student.attendanceLabels.dispensation'),
       t('dashboard.student.attendanceLabels.compensation'),
     ],
     datasets: [
       {
         label: t('dashboard.attendance'),
-        backgroundColor: ['#0F8389', '#F59E0B', '#3B82F6', '#6366F1', '#EF4444', '#8B5CF6', '#10B981'],
+        backgroundColor: ['#0F8389', '#F59E0B', '#3B82F6', '#6366F1', '#EF4444', '#10B981'],
         data: [
           summary?.present || 0,
           summary?.late || 0,
           summary?.sick || 0,
           summary?.permission || 0,
           summary?.alfa || 0,
-          summary?.dispensation || 0,
           summary?.compensation || 0,
         ]
       }

@@ -192,7 +192,7 @@
         "title": "Konten Rilis"
       },
       "titleLabel": "Judul Rilis",
-      "titlePlaceholder": "Contoh: Absensi lebih cepat dan perbaikan bug",
+      "titlePlaceholder": "Contoh: Presensi lebih cepat dan perbaikan bug",
       "changelogLabel": "Catatan Rilis",
       "changelogPlaceholder": "Contoh: Perbaikan tampilan jurnal harian",
       "changelogAdd": "Tambah Catatan",

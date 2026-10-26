@@ -34,10 +34,9 @@
       "summaryLabels": {
         "present": "Present",
         "late": "Late",
-        "compensation": "Compensation",
+        "compensation": "Make-up Workday",
         "sick": "Sick",
         "permission": "Permission",
-        "dispensation": "Dispensation",
         "alfa": "Absent"
       },
       "export": {
@@ -63,7 +62,7 @@
       "companyScore": "Company Score",
       "finalScore": "Final Score",
       "entrepreneurshipSchool": "Entrepreneurship / School",
-      "branch": "{name} Branch",
+      "branch": "{name} Location",
       "industry": "Industry Partner",
       "noPartner": "No industry partner",
       "detailTitle": "Assessment Details",

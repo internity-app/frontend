@@ -10,7 +10,7 @@
       "actions": "Actions"
     },
     "location": {
-      "branch": "{name} Branch",
+      "branch": "{name} Location",
       "industry": "Industry (DUDI)",
       "entrepreneurshipTitle": "Entrepreneurship",
       "entrepreneurshipSubtitle": "Student's own business",
@@ -84,7 +84,7 @@
       "duration": "Internship Period",
       "actualEndDate": "Actual End Date",
       "schoolSupervisor": "School Supervisor",
-      "companySupervisor": "Company Supervisor",
+      "companySupervisor": "Industry Internship Supervisor",
       "assessmentTemplate": "School Assessment Template",
       "notes": "Notes",
       "notFoundTitle": "Placement not found",
@@ -150,8 +150,8 @@
       "companyPlaceholder": "Select Partner",
       "companyStudentFirst": "Select a student first",
       "companyEmpty": "No partners for the student's major",
-      "branch": "Branch (Optional)",
-      "branchPlaceholder": "Select Branch",
+      "branch": "Location (Optional)",
+      "branchPlaceholder": "Select Location",
       "companySupervisor": "Partner Supervisor (Optional)",
       "companySupervisorPlaceholder": "Select Supervisor",
       "supervisorFallback": "Supervisor #{id}",
@@ -396,7 +396,7 @@
         "status": "Status",
         "actions": "Actions"
       },
-      "branch": "{name} Branch",
+      "branch": "{name} Location",
       "actionDetail": "Certificate Details",
       "actionFile": "View / Download Certificate",
       "actionSign": "Sign",

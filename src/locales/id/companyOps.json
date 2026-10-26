@@ -7,18 +7,18 @@
     "inactive": "Nonaktif",
     "edit": "Edit",
     "saveData": "Simpan Data",
-    "branch": "Cabang",
+    "branch": "Lokasi",
     "company": "Perusahaan",
     "allCompanies": "Semua Perusahaan",
-    "selectBranch": "Pilih Cabang",
+    "selectBranch": "Pilih Lokasi",
     "locationRadius": "Lokasi & Radius",
     "daysCount": "{count} hari"
   },
   "allocations": {
     "index": {
       "title": "Alokasi Pembimbing",
-      "subtitle": "Tetapkan pembimbing perusahaan, cabang, dan jadwal kerja untuk siswa PKL.",
-      "searchPlaceholder": "Cari nama siswa, NIS, perusahaan, atau cabang...",
+      "subtitle": "Tetapkan pembimbing industri PKL, lokasi penempatan, dan jadwal kerja untuk siswa PKL.",
+      "searchPlaceholder": "Cari nama siswa, NIS, perusahaan, atau lokasi...",
       "statusPlaceholder": "Status",
       "allStatuses": "Semua Status",
       "notAllocated": "Belum Dialokasikan",
@@ -30,7 +30,7 @@
       "placement": "Penempatan",
       "period": "Periode",
       "duration": "Waktu PKL",
-      "companySupervisor": "Pembimbing Perusahaan",
+      "companySupervisor": "Pembimbing Industri PKL",
       "schoolSupervisor": "Pembimbing Sekolah"
     },
     "status": {
@@ -43,7 +43,7 @@
     },
     "update": {
       "title": "Alokasi Pembimbing",
-      "subtitle": "Tetapkan pembimbing perusahaan, cabang, dan jadwal kerja siswa."
+      "subtitle": "Tetapkan pembimbing industri PKL, lokasi penempatan, dan jadwal kerja siswa."
     },
     "form": {
       "studentInfo": "Informasi Siswa",
@@ -55,9 +55,9 @@
       "dateRange": "{start} s.d. {end}",
       "currentStatus": "Status Saat Ini",
       "allocation": "Alokasi",
-      "branch": "Cabang",
-      "branchPlaceholder": "Pilih Cabang",
-      "companySupervisor": "Pembimbing Perusahaan",
+      "branch": "Lokasi",
+      "branchPlaceholder": "Pilih Lokasi",
+      "companySupervisor": "Pembimbing Industri PKL",
       "supervisorPlaceholder": "Pilih Pembimbing",
       "workSchedule": "Jadwal Kerja",
       "schedulePlaceholder": "Pilih Jadwal Kerja",
@@ -69,8 +69,8 @@
       "reasonPlaceholder": "Contoh: Penyesuaian penempatan",
       "save": "Simpan Alokasi",
       "validation": {
-        "branchRequired": "Cabang wajib dipilih",
-        "supervisorRequired": "Pembimbing perusahaan wajib dipilih",
+        "branchRequired": "Lokasi wajib dipilih",
+        "supervisorRequired": "Pembimbing industri PKL wajib dipilih",
         "scheduleRequired": "Jadwal kerja wajib dipilih",
         "reasonMax": "Alasan maksimal 255 karakter"
       }
@@ -78,14 +78,14 @@
   },
   "branches": {
     "index": {
-      "title": "Cabang Perusahaan",
-      "subtitle": "Kelola cabang perusahaan, lokasi, radius geofence, dan kebijakan hari libur.",
-      "add": "Tambah Cabang",
-      "searchPlaceholder": "Cari nama cabang, alamat, atau perusahaan...",
+      "title": "Lokasi Penempatan PKL",
+      "subtitle": "Kelola lokasi penempatan PKL, koordinat, radius geofence, dan kebijakan hari libur.",
+      "add": "Tambah Lokasi",
+      "searchPlaceholder": "Cari nama lokasi, alamat, atau perusahaan...",
       "notSet": "Belum diatur",
-      "viewGeofences": "Lihat Geofence Cabang",
-      "deleteTitle": "Hapus Cabang",
-      "deleteMessage": "Hapus cabang {name}? Cabang yang masih memiliki geofence, jadwal kerja, atau penempatan tidak dapat dihapus."
+      "viewGeofences": "Lihat Geofence Lokasi",
+      "deleteTitle": "Hapus Lokasi",
+      "deleteMessage": "Hapus lokasi {name}? Lokasi yang masih memiliki geofence, jadwal kerja, atau penempatan tidak dapat dihapus."
     },
     "columns": {
       "address": "Alamat",
@@ -96,7 +96,7 @@
     "holidayPolicy": {
       "AllHolidays": {
         "label": "Semua Hari Libur",
-        "description": "Libur nasional dan hari libur khusus cabang."
+        "description": "Libur nasional dan hari libur khusus lokasi."
       },
       "NationalHolidaysOnly": {
         "label": "Libur Nasional Saja",
@@ -108,21 +108,21 @@
       }
     },
     "create": {
-      "title": "Tambah Cabang Perusahaan",
-      "subtitle": "Daftarkan cabang beserta lokasi dan radius geofence untuk absensi siswa."
+      "title": "Tambah Lokasi Penempatan PKL",
+      "subtitle": "Daftarkan lokasi beserta koordinat dan radius geofence untuk presensi siswa."
     },
     "edit": {
-      "title": "Edit Cabang Perusahaan",
-      "subtitle": "Perbarui informasi cabang, lokasi, dan radius geofence."
+      "title": "Edit Lokasi Penempatan PKL",
+      "subtitle": "Perbarui informasi lokasi, koordinat, dan radius geofence."
     },
     "form": {
-      "info": "Informasi Cabang",
+      "info": "Informasi Lokasi",
       "companyPlaceholder": "Pilih Perusahaan",
       "companyIdPlaceholder": "ID perusahaan",
-      "name": "Nama Cabang",
+      "name": "Nama Lokasi",
       "namePlaceholder": "Contoh: Kantor Pusat Jakarta",
       "address": "Alamat (Opsional)",
-      "addressPlaceholder": "Alamat lengkap cabang...",
+      "addressPlaceholder": "Alamat lengkap lokasi...",
       "holidayPolicy": "Kebijakan Libur (Opsional)",
       "holidayPolicyPlaceholder": "Pilih kebijakan libur",
       "holidayPolicyNone": "Tidak diatur",
@@ -130,8 +130,8 @@
       "longitude": "Longitude (Opsional)",
       "radius": "Radius Geofence, meter (Opsional)",
       "validation": {
-        "nameRequired": "Nama cabang wajib diisi",
-        "nameMax": "Nama cabang maksimal 150 karakter",
+        "nameRequired": "Nama lokasi wajib diisi",
+        "nameMax": "Nama lokasi maksimal 150 karakter",
         "latitudeNumber": "Latitude harus berupa angka",
         "latitudeMin": "Latitude minimal -90",
         "latitudeMax": "Latitude maksimal 90",
@@ -147,8 +147,8 @@
   },
   "geofences": {
     "index": {
-      "title": "Geofence Absensi",
-      "subtitle": "Kelola area lokasi absensi siswa per cabang perusahaan.",
+      "title": "Geofence Presensi",
+      "subtitle": "Kelola area lokasi presensi siswa per lokasi penempatan PKL.",
       "add": "Tambah Geofence",
       "searchPlaceholder": "Cari nama area...",
       "deleteTitle": "Hapus Geofence",
@@ -162,11 +162,11 @@
     },
     "create": {
       "title": "Tambah Geofence",
-      "subtitle": "Tentukan titik lokasi dan radius area absensi untuk sebuah cabang."
+      "subtitle": "Tentukan titik lokasi dan radius area presensi untuk sebuah lokasi."
     },
     "edit": {
       "title": "Edit Geofence",
-      "subtitle": "Perbarui lokasi dan radius area absensi."
+      "subtitle": "Perbarui lokasi dan radius area presensi."
     },
     "form": {
       "info": "Informasi Geofence",
@@ -178,7 +178,7 @@
       "activeLabel": "Geofence aktif (Opsional)",
       "saveChanges": "Simpan Perubahan",
       "validation": {
-        "branchRequired": "Cabang wajib dipilih",
+        "branchRequired": "Lokasi wajib dipilih",
         "nameMax": "Nama maksimal 100 karakter",
         "latitudeRequired": "Latitude wajib diisi",
         "latitudeMin": "Latitude minimal -90",
@@ -195,7 +195,7 @@
   "workSchedules": {
     "index": {
       "title": "Jadwal Kerja",
-      "subtitle": "Kelola jam kerja, batas terlambat, dan hari kerja per cabang perusahaan.",
+      "subtitle": "Kelola jam kerja, batas terlambat, dan hari kerja per lokasi penempatan PKL.",
       "add": "Tambah Jadwal",
       "searchPlaceholder": "Cari nama jadwal...",
       "deleteTitle": "Hapus Jadwal Kerja",
@@ -218,7 +218,7 @@
     },
     "create": {
       "title": "Tambah Jadwal Kerja",
-      "subtitle": "Atur jam kerja, batas terlambat, dan hari kerja untuk sebuah cabang."
+      "subtitle": "Atur jam kerja, batas terlambat, dan hari kerja untuk sebuah lokasi."
     },
     "edit": {
       "title": "Edit Jadwal Kerja",
@@ -226,20 +226,20 @@
     },
     "form": {
       "info": "Informasi Jadwal",
-      "branchIdPlaceholder": "ID cabang",
+      "branchIdPlaceholder": "ID lokasi",
       "name": "Nama Jadwal",
       "namePlaceholder": "Contoh: Shift Pagi",
       "workHours": "Jam Kerja",
       "startTime": "Jam Masuk",
       "endTime": "Jam Pulang",
       "lateAfter": "Batas Terlambat",
-      "lateAfterHint": "Absen masuk setelah jam ini dihitung terlambat.",
+      "lateAfterHint": "Presensi masuk setelah jam ini dihitung terlambat.",
       "workDays": "Hari Kerja",
       "noWorkDayWarning": "Belum ada hari kerja yang dipilih. Disarankan memilih minimal satu hari.",
       "statusSection": "Status",
       "activeLabel": "Jadwal aktif",
       "validation": {
-        "branchRequired": "Cabang wajib dipilih",
+        "branchRequired": "Lokasi wajib dipilih",
         "nameRequired": "Nama jadwal wajib diisi",
         "nameMax": "Nama jadwal maksimal 100 karakter",
         "startRequired": "Jam masuk wajib diisi",
@@ -251,13 +251,13 @@
   },
   "calendarOverrides": {
     "index": {
-      "title": "Libur & Pengecualian Cabang",
-      "subtitle": "Atur hari libur khusus dan hari kerja pengganti untuk setiap cabang perusahaan.",
+      "title": "Libur & Pengecualian Lokasi",
+      "subtitle": "Atur hari libur khusus dan hari kerja pengganti untuk setiap lokasi penempatan PKL.",
       "add": "Tambah Pengecualian",
       "typePlaceholder": "Tipe",
       "allTypes": "Semua Tipe",
       "deleteTitle": "Hapus Pengecualian Kalender",
-      "deleteMessage": "Hapus pengecualian kalender cabang {branch} untuk periode {range}?"
+      "deleteMessage": "Hapus pengecualian kalender lokasi {branch} untuk periode {range}?"
     },
     "columns": {
       "dateRange": "Rentang Tanggal",
@@ -267,20 +267,20 @@
     "types": {
       "Holiday": {
         "label": "Hari Libur",
-        "description": "Cabang libur pada rentang tanggal ini."
+        "description": "Lokasi libur pada rentang tanggal ini."
       },
       "Workday": {
         "label": "Hari Kerja Pengganti",
-        "description": "Cabang tetap masuk pada rentang tanggal ini, meski bertepatan dengan hari libur."
+        "description": "Lokasi tetap masuk pada rentang tanggal ini, meski bertepatan dengan hari libur."
       }
     },
     "create": {
       "title": "Tambah Pengecualian Kalender",
-      "subtitle": "Tetapkan hari libur khusus atau hari kerja pengganti untuk sebuah cabang."
+      "subtitle": "Tetapkan hari libur khusus atau hari kerja pengganti untuk sebuah lokasi."
     },
     "edit": {
       "title": "Edit Pengecualian Kalender",
-      "subtitle": "Perbarui cabang, rentang tanggal, atau tipe pengecualian."
+      "subtitle": "Perbarui lokasi, rentang tanggal, atau tipe pengecualian."
     },
     "form": {
       "info": "Informasi Pengecualian",
@@ -291,7 +291,7 @@
       "notes": "Catatan (Opsional)",
       "notesPlaceholder": "Contoh: Cuti bersama Idul Fitri",
       "validation": {
-        "branchRequired": "Cabang wajib dipilih",
+        "branchRequired": "Lokasi wajib dipilih",
         "startRequired": "Tanggal mulai wajib diisi",
         "endRequired": "Tanggal selesai wajib diisi",
         "typeRequired": "Tipe wajib dipilih",

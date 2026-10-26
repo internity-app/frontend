@@ -196,11 +196,11 @@
       "company": "Perusahaan (DUDI)",
       "companyPlaceholder": "Pilih Perusahaan",
       "position": "Jabatan (Opsional)",
-      "positionPlaceholder": "Contoh: HRD, Pembimbing Industri",
-      "branches": "Cabang Penempatan",
-      "selectCompanyFirst": "Pilih perusahaan terlebih dahulu untuk menampilkan cabang.",
-      "loadingBranches": "Memuat cabang...",
-      "noBranches": "Belum ada cabang pada perusahaan ini."
+      "positionPlaceholder": "Contoh: HRD, Pembimbing Industri PKL",
+      "branches": "Lokasi Penempatan PKL",
+      "selectCompanyFirst": "Pilih perusahaan terlebih dahulu untuk menampilkan lokasi.",
+      "loadingBranches": "Memuat lokasi...",
+      "noBranches": "Belum ada lokasi pada perusahaan ini."
     },
     "create": {
       "title": "Tambah Pengguna",

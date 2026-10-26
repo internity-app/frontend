@@ -5,7 +5,7 @@
       "Late": "Late",
       "Absent": "Absent",
       "Leave": "Leave / Sick",
-      "Compensation": "Compensation"
+      "Compensation": "Make-up Workday"
     },
     "verification": {
       "Pending": "Pending",
@@ -15,7 +15,7 @@
     "location": {
       "Office": "Office",
       "Field": "Field",
-      "Remote": "Remote / WFH"
+      "Remote": "WFH (Work From Home)"
     },
     "locationDescription": {
       "Office": "Check in at the placement location (geofence radius is checked).",

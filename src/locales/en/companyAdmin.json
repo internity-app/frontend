@@ -18,7 +18,7 @@
       "columns": {
         "no": "No",
         "student": "Student",
-        "branch": "Branch",
+        "branch": "Location",
         "numberDate": "Number & Date",
         "status": "Status",
         "actions": "Actions"
@@ -38,7 +38,7 @@
       "description": "Select an internship student, then upload the company's certificate in PDF format. Each student can only have one industry certificate.",
       "placementLabel": "Student / Internship Placement",
       "selectStudent": "Select Student",
-      "mainBranch": "Main Branch",
+      "mainBranch": "Main Location",
       "fileLabel": "Certificate File (PDF)",
       "fileHint": "PDF format, maximum size 5 MB.",
       "submit": "Upload Certificate",
@@ -73,7 +73,7 @@
     "attendances": {
       "title": "Student Attendance Summary",
       "subtitle": "Attendance summary of internship students placed at your company.",
-      "searchPlaceholder": "Search student name, student ID, company, or branch...",
+      "searchPlaceholder": "Search student name, student ID, company, or location...",
       "placement": {
         "Entrepreneurship": "Entrepreneurship",
         "School": "School"
@@ -81,10 +81,9 @@
       "summary": {
         "present": "Present",
         "late": "Late",
-        "compensation": "Compensation",
+        "compensation": "Make-up Workday",
         "sick": "Sick",
         "permission": "Permission",
-        "dispensation": "Dispensation",
         "alfa": "Absent"
       }
     },
@@ -106,12 +105,10 @@
     "leaveTypes": {
       "Sick": "Sick",
       "Permission": "Permission",
-      "Emergency": "Urgent Matter",
       "HalfDay": "Half Day",
       "LateArrival": "Late Arrival",
       "EarlyLeave": "Early Leave",
-      "Compensation": "Compensation",
-      "Dispensation": "Dispensation"
+      "Compensation": "Make-up Workday"
     },
     "index": {
       "title": "Internship Student Schedules",
@@ -132,7 +129,7 @@
       "holiday": "Day Off",
       "regularSchedule": "Regular Schedule",
       "overrideStudent": "Student Override",
-      "overrideBranch": "Branch Override",
+      "overrideBranch": "Location Override",
       "notes": "Notes: {notes}",
       "detailTitle": "Override Details",
       "date": "Date",
@@ -168,7 +165,7 @@
       "notes": "Notes: {notes}",
       "holiday": "Day Off",
       "overrideStudent": "Student Override",
-      "overrideBranch": "Branch Override",
+      "overrideBranch": "Location Override",
       "regularBadge": "Regular",
       "regularShort": "Regular",
       "overrideShort": "Ovr",
@@ -176,7 +173,7 @@
       "leavePartialShort": "Partial leave",
       "legend": {
         "regular": "Regular working day",
-        "override": "Override (student / branch)",
+        "override": "Override (student / location)",
         "leave": "Leave / Sick",
         "holiday": "Day off"
       },
@@ -185,35 +182,35 @@
   },
   "supervisors": {
     "index": {
-      "title": "Company Staff",
-      "subtitle": "Manage industry supervisor accounts and the branches they supervise.",
-      "add": "Add Staff",
+      "title": "Industry Internship Supervisors",
+      "subtitle": "Manage industry internship supervisor accounts and the locations they supervise.",
+      "add": "Add Supervisor",
       "searchPlaceholder": "Search name, username, or email...",
       "companyPlaceholder": "Select Company",
-      "selectCompanyFirst": "Select a company first to display staff.",
-      "deleteTitle": "Delete Company Staff",
-      "deleteMessage": "Remove staff {name} from the company staff list?",
+      "selectCompanyFirst": "Select a company first to display industry internship supervisors.",
+      "deleteTitle": "Delete Industry Internship Supervisor",
+      "deleteMessage": "Remove supervisor {name} from the industry internship supervisor list?",
       "fallbackName": "this member",
       "edit": "Edit",
       "active": "Active",
       "inactive": "Inactive",
       "columns": {
         "no": "No",
-        "staff": "Staff",
+        "staff": "Supervisor",
         "contact": "Contact",
-        "branches": "Branches",
+        "branches": "Locations",
         "role": "Role",
         "status": "Status",
         "actions": "Actions"
       }
     },
     "create": {
-      "title": "Add Company Staff",
-      "subtitle": "Create an industry supervisor account and set the branches they supervise."
+      "title": "Add Industry Internship Supervisor",
+      "subtitle": "Create an industry internship supervisor account and set the locations they supervise."
     },
     "edit": {
-      "title": "Edit Company Staff",
-      "subtitle": "Update account data and supervised branches."
+      "title": "Edit Industry Internship Supervisor",
+      "subtitle": "Update account data and supervised locations."
     },
     "form": {
       "accountInfo": "Account Information",
@@ -231,14 +228,14 @@
       "passwordEditHint": "Leave blank if you do not want to change the password.",
       "position": "Position (Optional)",
       "positionPlaceholder": "Example: Production Supervisor",
-      "branchesTitle": "Supervised Branches",
-      "noBranchAccess": "You do not have access to view branches, so the branch options cannot be loaded.",
-      "selectCompanyFirst": "Select a company first to display branches.",
-      "loadingBranches": "Loading branches...",
-      "noBranches": "This company has no branches yet.",
-      "branchesHint": "Select at least one branch where this staff member works.",
+      "branchesTitle": "Supervised Locations",
+      "noBranchAccess": "You do not have access to view locations, so the location options cannot be loaded.",
+      "selectCompanyFirst": "Select a company first to display locations.",
+      "loadingBranches": "Loading locations...",
+      "noBranches": "This company has no locations yet.",
+      "branchesHint": "Select at least one location where this supervisor works.",
       "submitEdit": "Save Changes",
-      "submitCreate": "Save Staff",
+      "submitCreate": "Save Supervisor",
       "validation": {
         "fullNameRequired": "Full name is required",
         "fullNameMax": "Full name must be at most 100 characters",
@@ -250,7 +247,7 @@
         "passwordTooLong": "Password is too long",
         "positionMax": "Position must be at most 100 characters",
         "phoneMax": "Phone number must be at most 30 characters",
-        "branchMin": "Select at least 1 branch",
+        "branchMin": "Select at least 1 location",
         "companyRequired": "Company is required",
         "passwordRequired": "Password is required",
         "passwordMin": "Password must be at least 8 characters"

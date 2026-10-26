@@ -58,7 +58,6 @@ const SUMMARY_BADGES = computed<Array<{ key: keyof AttendanceReportSummary; labe
   { key: 'compensation', label: t('companyAdmin.reports.attendances.summary.compensation'), variant: 'secondary' },
   { key: 'sick', label: t('companyAdmin.reports.attendances.summary.sick'), variant: 'teal' },
   { key: 'permission', label: t('companyAdmin.reports.attendances.summary.permission'), variant: 'teal' },
-  { key: 'dispensation', label: t('companyAdmin.reports.attendances.summary.dispensation'), variant: 'outline' },
   { key: 'alfa', label: t('companyAdmin.reports.attendances.summary.alfa'), variant: 'destructive' },
 ]);
 

@@ -253,7 +253,7 @@
       "Student": "Siswa",
       "Parent": "Orang Tua / Wali",
       "SchoolSupervisor": "Guru Pembimbing",
-      "CompanySupervisor": "Pembimbing Industri"
+      "CompanySupervisor": "Pembimbing Industri PKL"
     },
     "questionType": {
       "Essay": "Esai",
@@ -269,7 +269,7 @@
     },
     "index": {
       "title": "Isi Survei",
-      "subtitle": "Survei aktif yang perlu Anda isi sebagai Pembimbing Industri.",
+      "subtitle": "Survei aktif yang perlu Anda isi sebagai Pembimbing Industri PKL.",
       "empty": "Belum ada survei aktif yang perlu diisi.",
       "questionsCount": "{count} pertanyaan",
       "fill": "Isi Survei"
@@ -279,7 +279,7 @@
       "subtitle": "Pilih siswa PKL binaan Anda lalu isi pertanyaan evaluasi berikut.",
       "studentLabel": "Siswa Binaan",
       "studentPlaceholder": "Pilih Siswa",
-      "mainBranch": "Cabang Utama",
+      "mainBranch": "Lokasi Utama",
       "loadingStudents": "Memuat daftar siswa...",
       "studentHint": "Survei hanya dapat dikirim untuk siswa yang Anda bimbing; siswa lain akan ditolak oleh sistem.",
       "submittedNotice": "Anda sudah mengisi survei ini untuk siswa yang dipilih. Jawaban ditampilkan hanya-baca.",

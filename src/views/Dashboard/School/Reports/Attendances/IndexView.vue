@@ -148,7 +148,6 @@ const SUMMARY_BADGES: Array<{ key: keyof AttendanceReportSummary; variant: Badge
   { key: 'compensation', variant: 'secondary' },
   { key: 'sick', variant: 'teal' },
   { key: 'permission', variant: 'teal' },
-  { key: 'dispensation', variant: 'outline' },
   { key: 'alfa', variant: 'destructive' },
 ];
 

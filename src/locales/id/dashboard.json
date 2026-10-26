@@ -6,7 +6,7 @@
   "late": "Terlambat",
   "absent": "Tidak Hadir",
   "attendance": "Kehadiran",
-  "notCheckedIn": "BELUM ABSEN",
+  "notCheckedIn": "BELUM PRESENSI",
   "days": {
     "Mon": "Sen",
     "Tue": "Sel",
@@ -37,7 +37,7 @@
   "activities": {
     "types": {
       "journal": "Jurnal",
-      "attendance": "Absensi",
+      "attendance": "Presensi",
       "leave": "Izin"
     },
     "number": "No",
@@ -84,8 +84,7 @@
       "sick": "Sakit",
       "permission": "Izin",
       "alfa": "Alfa",
-      "dispensation": "Dispensasi",
-      "compensation": "Kompensasi"
+      "compensation": "Ganti Hari Kerja"
     },
     "journalLabels": {
       "total": "Total",
@@ -96,7 +95,7 @@
     },
     "journalDataset": "Jurnal",
     "otherPlacements": "Penempatan aktif lainnya",
-    "latestPlacementNote": "Penempatan terakhir. Ringkasan absensi dan jurnal berasal dari penempatan ini."
+    "latestPlacementNote": "Penempatan terakhir. Ringkasan presensi dan jurnal berasal dari penempatan ini."
   },
   "guardian": {
     "defaultName": "Wali Murid",
@@ -123,7 +122,7 @@
     "subtitle": "Pantau aktivitas siswa PKL dan verifikasi dokumen",
     "activeStudents": "Siswa PKL Aktif",
     "journalVerification": "Verifikasi Jurnal",
-    "attendanceVerification": "Verifikasi Absen",
+    "attendanceVerification": "Verifikasi Presensi",
     "leaveRequests": "Pengajuan Izin",
     "trend": "Tren Kehadiran (7 Hari Terakhir)",
     "pendingTitle": "Menunggu Verifikasi",

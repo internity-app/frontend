@@ -32,18 +32,7 @@ export const useNotificationNavigation = () => {
       return;
     }
 
-    // 3. Weekly Approval
-    const approvalId = data.approval_id ?? data.weekly_approval_id;
-    if (type === 'weeklyapproval' || approvalId) {
-      if (approvalId) {
-        router.push({ name: 'student.weekly-approvals.detail', params: { id: String(approvalId) } });
-      } else {
-        router.push({ name: 'student.weekly-approvals' });
-      }
-      return;
-    }
-
-    // 4. Daily Report
+    // 3. Daily Report
     const reportId = data.report_id ?? data.daily_report_id;
     if (type === 'dailyreport' || type === 'dailyreportreminder' || reportId) {
       if (authStore.hasRoleType('School') && authStore.hasPermission('rekap-daily-reports:read')) {
@@ -58,7 +47,7 @@ export const useNotificationNavigation = () => {
       return;
     }
 
-    // 5. Leave / Izin
+    // 4. Leave / Izin
     if (type === 'leave' || data.leave_id) {
       if (data.leave_id) {
         router.push({ name: 'student.leaves.detail', params: { id: String(data.leave_id) } });
@@ -68,7 +57,7 @@ export const useNotificationNavigation = () => {
       return;
     }
 
-    // 6. Attendance / Presensi
+    // 5. Attendance / Presensi
     if (type === 'attendance' || type === 'attendancereminder' || data.attendance_id) {
       if (authStore.hasRoleType('School') && authStore.hasPermission('rekap-attendances:read')) {
         router.push({ name: 'school.reports.attendances' });

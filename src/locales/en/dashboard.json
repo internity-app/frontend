@@ -84,8 +84,7 @@
       "sick": "Sick",
       "permission": "Leave",
       "alfa": "Absent",
-      "dispensation": "Dispensation",
-      "compensation": "Compensation"
+      "compensation": "Make-up Workday"
     },
     "journalLabels": {
       "total": "Total",

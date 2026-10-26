@@ -3,15 +3,13 @@ import type { Placement } from '@/types/School/Placements/placement';
 export type LeaveType =
   | 'Sick'
   | 'Permission'
-  | 'Emergency'
   | 'HalfDay'
   | 'LateArrival'
   | 'EarlyLeave'
-  | 'Compensation'
-  | 'Dispensation';
+  | 'Compensation';
 
 export const LEAVE_TYPE_OPTIONS: LeaveType[] = [
-  'Sick', 'Permission', 'Emergency', 'HalfDay', 'LateArrival', 'EarlyLeave', 'Compensation', 'Dispensation',
+  'Sick', 'Permission', 'HalfDay', 'LateArrival', 'EarlyLeave', 'Compensation',
 ];
 
 /**

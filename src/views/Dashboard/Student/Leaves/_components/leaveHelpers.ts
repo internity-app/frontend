@@ -1,4 +1,4 @@
-import { AlarmClock, BadgeCheck, CircleCheck, CircleX, ClipboardList, Clock, HeartPulse, LogOut, Repeat, Siren, SunMedium } from 'lucide-vue-next';
+import { AlarmClock, CircleCheck, CircleX, ClipboardList, Clock, HeartPulse, LogOut, Repeat, SunMedium } from 'lucide-vue-next';
 import type { Component } from 'vue';
 import { formatClock, formatDate } from '@/lib/date';
 import type { BadgeVariants } from '@/components/ui/badge';
@@ -7,12 +7,10 @@ import type { Leave, LeaveApprovalStatus, LeaveType } from '@/types/Student/Leav
 export const LEAVE_TYPE_BADGE: Record<LeaveType, { variant: BadgeVariants['variant']; icon: Component }> = {
   Sick: { variant: 'destructive', icon: HeartPulse },
   Permission: { variant: 'navy', icon: ClipboardList },
-  Emergency: { variant: 'warning', icon: Siren },
   HalfDay: { variant: 'teal', icon: SunMedium },
   LateArrival: { variant: 'tealOutline', icon: AlarmClock },
   EarlyLeave: { variant: 'navyOutline', icon: LogOut },
   Compensation: { variant: 'success', icon: Repeat },
-  Dispensation: { variant: 'secondary', icon: BadgeCheck },
 };
 
 export const LEAVE_STATUS_ICON: Record<LeaveApprovalStatus, Component> = {

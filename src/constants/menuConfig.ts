@@ -192,7 +192,7 @@ export const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.activities",
     icon: BookOpen,
-    show: (_checkRole, checkPerm, checkRoleType) => checkPerm('attendances:read') || checkPerm('daily-reports:read') || checkPerm('leaves:read') || checkPerm('weekly-approvals:read') || checkPerm('documentations:read') || checkRoleType?.('Student') === true,
+    show: (_checkRole, checkPerm, checkRoleType) => checkPerm('attendances:read') || checkPerm('daily-reports:read') || checkPerm('leaves:read') || checkRoleType?.('Student') === true,
     subItems: [
       {
         name: "menu.items.attendanceToday",
@@ -222,16 +222,6 @@ export const COMMON_MENUS: MenuItem[] = [
         name: "menu.items.leaves",
         href: "/dashboard/student/leaves",
         show: (_checkRole, checkPerm) => checkPerm('leaves:read')
-      },
-      {
-        name: "menu.items.weeklyApprovals",
-        href: "/dashboard/student/weekly-approvals",
-        show: (_checkRole, checkPerm) => checkPerm('weekly-approvals:read')
-      },
-      {
-        name: "menu.items.documentations",
-        href: "/dashboard/student/documentations",
-        show: (_checkRole, checkPerm) => checkPerm('documentations:read')
       },
       {
         name: "menu.items.pairing",

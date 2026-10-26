@@ -57,6 +57,12 @@
     "alt": "Signature",
     "delete": "Delete Signature",
     "drawHint": "Draw your signature in the box below.",
+    "uploadHint": "Upload a photo of your signature. Use a white or transparent background for a clear result.",
+    "uploadFileHint": "JPG or PNG format, maximum size 5 MB.",
+    "modeDraw": "Draw",
+    "modeUpload": "Upload photo",
+    "invalidType": "File format must be JPG or PNG.",
+    "tooLarge": "File size must be at most 5 MB.",
     "save": "Save Signature",
     "confirmTitle": "Confirmation",
     "confirmDelete": "Are you sure you want to delete your master signature?"

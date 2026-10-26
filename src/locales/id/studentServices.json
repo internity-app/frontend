@@ -3,12 +3,10 @@
     "type": {
       "Sick": "Sakit",
       "Permission": "Izin",
-      "Emergency": "Keperluan Mendesak",
       "HalfDay": "Setengah Hari",
       "LateArrival": "Datang Terlambat",
       "EarlyLeave": "Pulang Lebih Awal",
-      "Compensation": "Kompensasi",
-      "Dispensation": "Dispensasi"
+      "Compensation": "Ganti Hari Kerja"
     },
     "status": {
       "Pending": "Menunggu",
@@ -66,7 +64,7 @@
     },
     "create": {
       "title": "Ajukan Izin / Cuti",
-      "subtitle": "Pengajuan akan diteruskan ke guru pembimbing dan pembimbing perusahaan untuk disetujui."
+      "subtitle": "Pengajuan akan diteruskan ke guru pembimbing dan pembimbing industri PKL untuk disetujui."
     },
     "edit": {
       "title": "Edit Pengajuan Izin",
@@ -118,7 +116,7 @@
       "approveDescription": "Izin disetujui. Jika kedua pembimbing sudah menyetujui, jadwal siswa diperbarui otomatis.",
       "reject": "Tolak",
       "rejectDescription": "Pengajuan izin ditolak.",
-      "note": "Keputusan Anda dicatat sebagai persetujuan guru pembimbing atau pembimbing perusahaan, sesuai peran akun Anda.",
+      "note": "Keputusan Anda dicatat sebagai persetujuan guru pembimbing atau pembimbing industri PKL, sesuai peran akun Anda.",
       "submit": "Simpan Keputusan",
       "decisionRequired": "Pilih keputusan terlebih dahulu"
     }

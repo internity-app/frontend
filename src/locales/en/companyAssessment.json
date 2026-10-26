@@ -253,7 +253,7 @@
       "Student": "Student",
       "Parent": "Parent / Guardian",
       "SchoolSupervisor": "School Supervisor",
-      "CompanySupervisor": "Industry Supervisor"
+      "CompanySupervisor": "Industry Internship Supervisor"
     },
     "questionType": {
       "Essay": "Essay",
@@ -269,7 +269,7 @@
     },
     "index": {
       "title": "Fill Survey",
-      "subtitle": "Active surveys you need to fill in as an Industry Supervisor.",
+      "subtitle": "Active surveys you need to fill in as an Industry Internship Supervisor.",
       "empty": "There are no active surveys to fill in yet.",
       "questionsCount": "{count} questions",
       "fill": "Fill Survey"
@@ -279,7 +279,7 @@
       "subtitle": "Select the internship student you supervise, then answer the following evaluation questions.",
       "studentLabel": "Supervised Student",
       "studentPlaceholder": "Select Student",
-      "mainBranch": "Main Branch",
+      "mainBranch": "Main Location",
       "loadingStudents": "Loading student list...",
       "studentHint": "The survey can only be submitted for students you supervise; other students will be rejected by the system.",
       "submittedNotice": "You have already filled in this survey for the selected student. Answers are shown read-only.",

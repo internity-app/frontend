@@ -13,7 +13,6 @@ export interface AttendanceReportSummary {
   compensation: number;
   sick: number;
   permission: number;
-  dispensation: number;
   alfa: number;
 }
 

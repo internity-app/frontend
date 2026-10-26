@@ -674,37 +674,6 @@ const router = createRouter({
           meta: { permission: 'leaves:update' }
         },
         {
-          path: 'student/weekly-approvals',
-          name: 'student.weekly-approvals',
-          component: () => import('@/views/Dashboard/Student/WeeklyApprovals/IndexView.vue'),
-          meta: { permission: 'weekly-approvals:read' }
-        },
-        {
-          path: 'student/weekly-approvals/:id',
-          name: 'student.weekly-approvals.detail',
-          component: () => import('@/views/Dashboard/Student/WeeklyApprovals/DetailView.vue'),
-          meta: { permission: 'weekly-approvals:read' }
-        },
-
-        {
-          path: 'student/documentations',
-          name: 'student.documentations',
-          component: () => import('@/views/Dashboard/Student/Documentations/IndexView.vue'),
-          meta: { permission: 'documentations:read' }
-        },
-        {
-          path: 'student/documentations/create',
-          name: 'student.documentations.create',
-          component: () => import('@/views/Dashboard/Student/Documentations/CreateView.vue'),
-          meta: { permission: 'documentations:create' }
-        },
-        {
-          path: 'student/documentations/:id/edit',
-          name: 'student.documentations.edit',
-          component: () => import('@/views/Dashboard/Student/Documentations/EditView.vue'),
-          meta: { permission: 'documentations:update' }
-        },
-        {
           path: 'student/feedbacks',
           name: 'student.feedbacks',
           component: () => import('@/views/Dashboard/Student/Feedbacks/IndexView.vue'),

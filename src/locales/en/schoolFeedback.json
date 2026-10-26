@@ -18,7 +18,7 @@
       "Student": "Student",
       "Parent": "Parent / Guardian",
       "SchoolSupervisor": "School Supervisor",
-      "CompanySupervisor": "Company Supervisor"
+      "CompanySupervisor": "Industry Internship Supervisor"
     },
     "questionType": {
       "Essay": "Essay",

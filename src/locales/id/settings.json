@@ -57,6 +57,12 @@
     "alt": "Tanda tangan",
     "delete": "Hapus Tanda Tangan",
     "drawHint": "Gambarkan tanda tangan Anda di kotak berikut.",
+    "uploadHint": "Unggah foto tanda tangan Anda. Gunakan latar putih atau transparan agar hasilnya jelas.",
+    "uploadFileHint": "Format JPG atau PNG, ukuran maksimal 5 MB.",
+    "modeDraw": "Gambar langsung",
+    "modeUpload": "Unggah foto",
+    "invalidType": "Format berkas harus JPG atau PNG.",
+    "tooLarge": "Ukuran berkas maksimal 5 MB.",
     "save": "Simpan Tanda Tangan",
     "confirmTitle": "Konfirmasi",
     "confirmDelete": "Apakah Anda yakin ingin menghapus tanda tangan master Anda?"

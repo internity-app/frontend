@@ -68,7 +68,7 @@ watch(() => props.open, (isOpen) => {
   resetForm({
     values: {
       verification_status: undefined,
-      is_overtime: props.attendance?.is_overtime ? 'yes' : 'no',
+      is_overtime: props.attendance?.is_overtime || props.attendance?.is_overtime_candidate ? 'yes' : 'no',
       check_out_time: '',
       notes: props.attendance?.notes ?? '',
     },

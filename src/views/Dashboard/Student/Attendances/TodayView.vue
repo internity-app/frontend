@@ -53,7 +53,7 @@ const isPreparing = ref(false);
 /**
  * Izin sensor gerak iOS harus diminta dari klik pengguna, jadi dilakukan sebelum membuka kamera.
  */
-const startAttendance = async () => {
+const startAttendance = async (extraQuery: Record<string, string> = {}) => {
   motionError.value = '';
   isPreparing.value = true;
   const permission = await requestMotionPermission();
@@ -62,7 +62,7 @@ const startAttendance = async () => {
     motionError.value = t('studentAttendance.attendances.today.motionDenied');
     return;
   }
-  router.push({ name: 'student.attendances.camera', query: { location: currentLocation.value, internship_placement_id: placementId.value } });
+  router.push({ name: 'student.attendances.camera', query: { location: currentLocation.value, internship_placement_id: placementId.value, ...extraQuery } });
 };
 </script>
 
@@ -200,11 +200,26 @@ const startAttendance = async () => {
 
         <p v-if="motionError" class="text-sm text-red-600">{{ motionError }}</p>
 
-        <Button variant="navy" size="lg" class="w-full" :disabled="isPreparing" @click="startAttendance">
+        <Button variant="navy" size="lg" class="w-full" :disabled="isPreparing" @click="startAttendance()">
           <Loader2 v-if="isPreparing" class="w-5 h-5 animate-spin" />
           <Camera v-else class="w-5 h-5" />
           {{ isCheckedIn ? t('studentAttendance.attendances.today.checkOutNow') : t('studentAttendance.attendances.today.checkInNow') }}
         </Button>
+      </section>
+
+      <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="space-y-1">
+          <h2 class="text-lg font-bold text-navy-internity">{{ t('studentAttendance.attendances.today.overtimeTitle') }}</h2>
+          <p class="text-sm text-slate-500">{{ t('studentAttendance.attendances.today.overtimeDescription') }}</p>
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Button variant="outline" size="lg" :disabled="isPreparing" @click="startAttendance({ session_type: 'Overtime', step: 'in' })">
+            <LogIn class="w-5 h-5" /> {{ t('studentAttendance.attendances.today.overtimeCheckIn') }}
+          </Button>
+          <Button variant="outline" size="lg" :disabled="isPreparing" @click="startAttendance({ session_type: 'Overtime', step: 'out' })">
+            <LogOut class="w-5 h-5" /> {{ t('studentAttendance.attendances.today.overtimeCheckOut') }}
+          </Button>
+        </div>
       </section>
     </template>
   </div>

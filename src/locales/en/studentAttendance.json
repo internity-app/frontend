@@ -25,6 +25,8 @@
     "insideRadius": "Inside radius",
     "outsideRadius": "Outside radius",
     "overtime": "Overtime",
+    "overtimeCandidate": "Overtime Candidate",
+    "sessionOvertime": "Overtime Session",
     "fakeGps": "Fake GPS",
     "studentFallback": "Student",
     "mobileOnly": {
@@ -83,6 +85,10 @@
       "motionDenied": "Motion sensor permission was denied. Allow the motion sensor so attendance can be verified.",
       "checkOutNow": "Check Out Now",
       "checkInNow": "Check In Now",
+      "overtimeTitle": "Overtime Session",
+      "overtimeDescription": "An extra session outside the regular schedule, including on holidays. Awaits supervisor verification.",
+      "overtimeCheckIn": "Overtime Check In",
+      "overtimeCheckOut": "Overtime Check Out",
       "placementLabel": "Internship placement",
       "placementPlaceholder": "Select placement"
     },
@@ -111,6 +117,8 @@
     "camera": {
       "checkOutTitle": "Check Out",
       "checkInTitle": "Check In",
+      "overtimeCheckInTitle": "Overtime Check In",
+      "overtimeCheckOutTitle": "Overtime Check Out",
       "subtitle": "Face verification · Location {location}",
       "photoAlt": "Attendance photo",
       "gpsAccuracy": "GPS accuracy ±{meters} m",
@@ -121,6 +129,10 @@
       "notesLabelOptional": "Notes (Optional)",
       "notesPlaceholder": "Write a note about your attendance...",
       "charCount": "{count}/1000 characters",
+      "overtimeDeclare": "I worked overtime",
+      "overtimeHint": "Overtime is recorded when you check out more than 30 minutes after work ends and your supervisor approves it.",
+      "overtimeNotesLabel": "Overtime Notes (Optional)",
+      "overtimeNotesPlaceholder": "Example: Finishing the project report...",
       "retake": "Retake",
       "submit": "Submit",
       "reasonMock": "Location appears to be spoofed (mock location).",
@@ -129,6 +141,7 @@
       "reasonEarlyCheckout": "Checking out before the end time.",
       "validation": {
         "notesMax": "Notes must be at most 1000 characters",
+        "overtimeNotesMax": "Overtime notes must be at most 500 characters",
         "notesRequired": "Notes are required for the conditions above"
       }
     },

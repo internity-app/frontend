@@ -203,6 +203,8 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
         ? h(Badge, { variant: ATTENDANCE_VERIFICATION_VARIANTS[row.original.verification_status] }, () => labelOf('verification', row.original.verification_status as string))
         : h('span', { class: 'text-sm text-slate-400' }, '-'),
       row.original.is_overtime ? h(Badge, { variant: 'teal' }, () => t('studentAttendance.attendances.overtime')) : null,
+      row.original.session_type === 'Overtime' ? h(Badge, { variant: 'secondary' }, () => t('studentAttendance.attendances.sessionOvertime')) : null,
+      row.original.is_overtime_candidate ? h(Badge, { variant: 'warning' }, () => t('studentAttendance.attendances.overtimeCandidate')) : null,
     ]),
   },
   {

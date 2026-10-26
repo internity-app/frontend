@@ -50,6 +50,7 @@ export interface CreateCompanyPayload {
   mou_starts_at?: string | null;
   mou_ends_at?: string | null;
   notes?: string | null;
+  send_invitation?: boolean;
 }
 
 export interface UpdateCompanyPayload {

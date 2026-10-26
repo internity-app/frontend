@@ -30,7 +30,12 @@ import type {
 const { t } = useI18n();
 const authStore = useAuthStore();
 
-const canExport = computed(() => authStore.hasPermission('rekap-attendances:export'));
+/**
+ * Sama dengan ExportAttendanceReportRequest di backend: izin ekspor atau salah satu izin baca.
+ */
+const canExport = computed(() => authStore.hasPermission('rekap-attendances:export')
+  || authStore.hasPermission('attendances:read')
+  || authStore.hasPermission('rekap-attendances:read'));
 /**
  * Endpoint filter-options butuh `attendances:read` (berbeda dari `rekap-attendances:read`).
  */

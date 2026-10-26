@@ -193,6 +193,108 @@
       "submit": "Proses Impor"
     }
   },
+  "proposals": {
+    "status": {
+      "Submitted": "Diajukan",
+      "Processed": "Diproses",
+      "Cancelled": "Dibatalkan"
+    },
+    "noNumber": "Tanpa nomor",
+    "columns": {
+      "no": "No",
+      "proposal": "Pengajuan",
+      "company": "Perusahaan",
+      "period": "Periode",
+      "students": "Siswa",
+      "status": "Status",
+      "actions": "Aksi"
+    },
+    "studentsTotal": "{count} siswa",
+    "studentsSummary": "{pending} menunggu, {accepted} diterima, {rejected} ditolak",
+    "index": {
+      "title": "Pengajuan PKL",
+      "subtitle": "Ajukan siswa ke perusahaan mitra, lalu catat siswa yang diterima atau ditolak.",
+      "create": "Buat Pengajuan",
+      "detail": "Detail pengajuan",
+      "searchPlaceholder": "Cari nomor pengajuan atau catatan...",
+      "statusPlaceholder": "Semua status",
+      "allStatuses": "Semua Status",
+      "companyPlaceholder": "Semua perusahaan",
+      "allCompanies": "Semua Perusahaan"
+    },
+    "create": {
+      "title": "Buat Pengajuan PKL",
+      "subtitle": "Pilih perusahaan mitra dan siswa yang diajukan.",
+      "submit": "Kirim Pengajuan"
+    },
+    "form": {
+      "period": "Periode PKL",
+      "periodPlaceholder": "Pilih periode",
+      "company": "Perusahaan",
+      "companyPlaceholder": "Pilih perusahaan",
+      "number": "Nomor Pengajuan (Opsional)",
+      "numberPlaceholder": "Nomor surat pengajuan",
+      "students": "Siswa yang Diajukan",
+      "studentSearch": "Cari siswa...",
+      "studentsEmpty": "Tidak ada siswa yang cocok.",
+      "studentsSelected": "{count} siswa dipilih",
+      "notes": "Catatan (Opsional)",
+      "notesPlaceholder": "Catatan untuk pengajuan ini",
+      "validation": {
+        "periodRequired": "Periode PKL wajib dipilih.",
+        "companyRequired": "Perusahaan wajib dipilih.",
+        "studentsRequired": "Pilih minimal satu siswa.",
+        "numberMax": "Nomor pengajuan maksimal 100 karakter."
+      }
+    },
+    "detail": {
+      "title": "Detail Pengajuan",
+      "subtitle": "Surat pengantar dan status penerimaan tiap siswa.",
+      "period": "Periode PKL",
+      "createdAt": "Tanggal Diajukan",
+      "branch": "Cabang",
+      "notes": "Catatan",
+      "noLetter": "Surat pengantar belum diunggah",
+      "uploadLetter": "Unggah Surat Pengantar",
+      "replaceLetter": "Ganti Surat Pengantar",
+      "letterInvalidFormat": "Surat harus berformat PDF, JPG, atau PNG.",
+      "letterTooLarge": "Ukuran surat maksimal 10 MB.",
+      "studentsTitle": "Siswa yang Diajukan",
+      "accept": "Terima",
+      "reject": "Tolak",
+      "viewPlacement": "Lihat Penempatan",
+      "columns": {
+        "student": "Siswa",
+        "class": "Kelas",
+        "disposition": "Status Penerimaan"
+      }
+    },
+    "disposition": {
+      "status": {
+        "Pending": "Menunggu Respons Industri",
+        "Accepted": "Diterima Industri",
+        "Rejected": "Ditolak Industri"
+      },
+      "acceptTitle": "Terima Siswa",
+      "rejectTitle": "Tolak Siswa",
+      "supervisor": "Pembimbing Sekolah",
+      "supervisorAuto": "Otomatis (wali kelas siswa)",
+      "template": "Template Penilaian",
+      "templateNone": "Tanpa template",
+      "startDate": "Tanggal Mulai",
+      "endDate": "Tanggal Selesai",
+      "autoHint": "Tanggal yang dikosongkan mengikuti tanggal periode PKL. Penerimaan langsung membuat penempatan aktif.",
+      "notes": "Catatan (Opsional)",
+      "notesPlaceholder": "Catatan penerimaan siswa",
+      "rejectHint": "Keputusan yang sudah dicatat tidak dapat diubah lagi.",
+      "acceptSubmit": "Terima Siswa",
+      "rejectSubmit": "Tolak Siswa",
+      "validation": {
+        "notesMax": "Catatan maksimal 2000 karakter.",
+        "endBeforeStart": "Tanggal selesai tidak boleh sebelum tanggal mulai."
+      }
+    }
+  },
   "companies": {
     "partnershipStatus": {
       "Active": "Aktif",
@@ -280,6 +382,8 @@
       "mouEnd": "Selesai MoU (Opsional)",
       "notes": "Catatan (Opsional)",
       "notesPlaceholder": "Catatan internal...",
+      "sendInvitation": "Kirim undangan aktivasi ke email perusahaan",
+      "sendInvitationHint": "Aktif jika email diisi. Perusahaan menerima tautan untuk mengaktifkan akunnya.",
       "cancel": "Batal",
       "save": "Simpan Data",
       "validation": {

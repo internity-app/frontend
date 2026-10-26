@@ -9,6 +9,7 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import SmartCamera, { type SmartCameraCapture } from '@/components/ui/SmartCamera.vue';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import MobileOnlyNotice from './_components/MobileOnlyNotice.vue';
 import { useTodayAttendanceQuery } from '@/hooks/Student/Attendances/attendance.queries';
@@ -39,12 +40,19 @@ const requestedPlacementId = computed<number | undefined>(() => {
   return value ? Number(value) : undefined;
 });
 
+/**
+ * Sesi lembur berdiri sendiri: endpoint "today" hanya mengembalikan satu presensi,
+ * jadi langkah masuk/pulang ditentukan dari query halaman ini, bukan dari data hari ini.
+ */
+const isOvertimeSession = computed(() => route.query.session_type === 'Overtime');
+const isOvertimeCheckOut = computed(() => route.query.step === 'out');
+
 const { data, isLoading } = useTodayAttendanceQuery(requestedPlacementId);
 const today = computed(() => data.value?.data ?? null);
 const attendance = computed(() => today.value?.attendance ?? null);
-const isCheckedIn = computed(() => !!attendance.value?.check_in_at);
-const isCheckedOut = computed(() => !!attendance.value?.check_out_at);
-const locationType = computed<AttendanceLocation>(() => attendance.value?.attendance_location ?? requestedLocation.value);
+const isCheckedIn = computed(() => (isOvertimeSession.value ? isOvertimeCheckOut.value : !!attendance.value?.check_in_at));
+const isCheckedOut = computed(() => !isOvertimeSession.value && !!attendance.value?.check_out_at);
+const locationType = computed<AttendanceLocation>(() => (isOvertimeSession.value ? requestedLocation.value : attendance.value?.attendance_location ?? requestedLocation.value));
 
 watch([isLoading, isCheckedOut, today], () => {
   if (!isLoading.value && (isCheckedOut.value || !today.value)) router.replace({ name: 'student.attendances.today', query: { internship_placement_id: requestedPlacementId.value } });
@@ -69,6 +77,13 @@ const handleRetake = () => {
   setPreview(null);
 };
 
+const pageTitle = computed(() => {
+  if (isOvertimeSession.value) {
+    return isCheckedIn.value ? t('studentAttendance.attendances.camera.overtimeCheckOutTitle') : t('studentAttendance.attendances.camera.overtimeCheckInTitle');
+  }
+  return isCheckedIn.value ? t('studentAttendance.attendances.camera.checkOutTitle') : t('studentAttendance.attendances.camera.checkInTitle');
+});
+
 const nearest = computed(() => {
   if (!captured.value || !today.value || locationType.value !== 'Office') return null;
   const usesGeofence = today.value.placement_type === 'Industry' || today.value.placement_type === 'School';
@@ -79,7 +94,7 @@ const nearest = computed(() => {
 const isEarlyCheckout = computed(() => {
   const end = today.value?.work_schedule?.work_end_time?.slice(0, 5);
   const start = today.value?.work_schedule?.work_start_time?.slice(0, 5);
-  if (!isCheckedIn.value || !end) return false;
+  if (isOvertimeSession.value || !isCheckedIn.value || !end) return false;
   const now = new Date();
   const current = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   /**
@@ -108,15 +123,17 @@ const notesRequired = computed(() => noteReasons.value.length > 0);
 
 const schema = computed(() => toTypedSchema(z.object({
   notes: z.string().max(1000, t('studentAttendance.attendances.camera.validation.notesMax')),
+  is_overtime_declared: z.boolean(),
+  overtime_notes: z.string().max(500, t('studentAttendance.attendances.camera.validation.overtimeNotesMax')),
 }).superRefine((data, ctx) => {
   if (notesRequired.value && !data.notes.trim()) {
     ctx.addIssue({ code: 'custom', path: ['notes'], message: t('studentAttendance.attendances.camera.validation.notesRequired') });
   }
 })));
 
-const { handleSubmit, values } = useForm({
+const { handleSubmit, setFieldValue, values } = useForm({
   validationSchema: schema,
-  initialValues: { notes: '' },
+  initialValues: { notes: '', is_overtime_declared: false, overtime_notes: '' },
 });
 
 const { mutate: checkIn, isPending: isCheckingIn } = useCheckInMutation();
@@ -131,6 +148,7 @@ const onSubmit = handleSubmit((formValues) => {
 
   const base = {
     internship_placement_id: requestedPlacementId.value,
+    ...(isOvertimeSession.value ? { session_type: 'Overtime' as const } : {}),
     latitude: shot.latitude,
     longitude: shot.longitude,
     is_mock_location: shot.isMockLocation,
@@ -139,7 +157,11 @@ const onSubmit = handleSubmit((formValues) => {
   };
 
   if (isCheckedIn.value) {
-    checkOut(base, { onSuccess: goToday });
+    checkOut({
+      ...base,
+      is_overtime_declared: formValues.is_overtime_declared,
+      overtime_notes: formValues.is_overtime_declared ? formValues.overtime_notes.trim() || null : null,
+    }, { onSuccess: goToday });
   } else {
     checkIn({ ...base, attendance_location: locationType.value }, { onSuccess: goToday });
   }
@@ -149,7 +171,7 @@ const onSubmit = handleSubmit((formValues) => {
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      :title="isCheckedIn ? t('studentAttendance.attendances.camera.checkOutTitle') : t('studentAttendance.attendances.camera.checkInTitle')"
+      :title="pageTitle"
       :subtitle="t('studentAttendance.attendances.camera.subtitle', { location: locationLabel(locationType) })"
       backUrl="/dashboard/student/attendances/today"
       :icon="Camera"
@@ -198,6 +220,33 @@ const onSubmit = handleSubmit((formValues) => {
           <FormMessage />
         </FormItem>
       </FormField>
+
+      <div v-if="isCheckedIn && !isOvertimeSession" class="space-y-3 rounded-xl border border-slate-200 p-3">
+        <div class="flex items-start gap-2">
+          <input
+            id="is_overtime_declared"
+            type="checkbox"
+            class="mt-1 size-4 accent-teal-600"
+            :checked="values.is_overtime_declared"
+            :disabled="isSubmitting"
+            @change="setFieldValue('is_overtime_declared', ($event.target as HTMLInputElement).checked)"
+          />
+          <div class="space-y-1">
+            <Label for="is_overtime_declared">{{ t('studentAttendance.attendances.camera.overtimeDeclare') }}</Label>
+            <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.camera.overtimeHint') }}</p>
+          </div>
+        </div>
+
+        <FormField v-if="values.is_overtime_declared" v-slot="{ componentField }" name="overtime_notes">
+          <FormItem>
+            <FormLabel>{{ t('studentAttendance.attendances.camera.overtimeNotesLabel') }}</FormLabel>
+            <FormControl>
+              <Textarea v-bind="componentField" rows="2" :disabled="isSubmitting" :placeholder="t('studentAttendance.attendances.camera.overtimeNotesPlaceholder')" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+      </div>
 
       <div class="grid grid-cols-2 gap-3">
         <Button type="button" variant="outline" size="lg" :disabled="isSubmitting" @click="handleRetake">

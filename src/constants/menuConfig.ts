@@ -128,6 +128,11 @@ export const COMMON_MENUS: MenuItem[] = [
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('companies:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
+        name: "menu.items.placementProposals",
+        href: "/dashboard/school/placement-proposals",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('placements:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
+      },
+      {
         name: "menu.items.placements",
         href: "/dashboard/school/placements",
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('placements:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)

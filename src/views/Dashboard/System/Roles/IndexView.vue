@@ -59,26 +59,21 @@ const columns = computed<ColumnDef<Role>[]>(() => [
   {
     id: 'actions',
     header: t('system.common.action'),
-    cell: ({ row }) => {
-      const isSuperAdmin = row.original.role_type === 'admin';
-
-      return h('div', { class: 'flex gap-2' }, [
-        canUpdate.value && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('system.roles.managePermissions'),
-          onClick: () => router.push({ name: 'system.roles.permissions', params: { id: row.original.id } }),
-          disabled: isSuperAdmin
-        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-        canDelete.value && h(Button, {
-          variant: 'destructive',
-          size: 'icon',
-          title: t('system.roles.delete'),
-          onClick: () => handleDelete(row.original.id),
-          disabled: isSuperAdmin || isDeleting.value
-        }, () => h(Trash2, { class: 'w-4 h-4' }))
-      ]);
-    }
+    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
+      canUpdate.value && h(Button, {
+        variant: 'outline',
+        size: 'icon',
+        title: t('system.roles.managePermissions'),
+        onClick: () => router.push({ name: 'system.roles.permissions', params: { id: row.original.id } })
+      }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
+      canDelete.value && h(Button, {
+        variant: 'destructive',
+        size: 'icon',
+        title: t('system.roles.delete'),
+        onClick: () => handleDelete(row.original.id),
+        disabled: isDeleting.value
+      }, () => h(Trash2, { class: 'w-4 h-4' }))
+    ])
   }
 ]);
 </script>

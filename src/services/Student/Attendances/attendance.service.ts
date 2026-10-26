@@ -24,6 +24,11 @@ const toFormData = (payload: CheckInPayload | CheckOutPayload) => {
   formData.append('selfie_image', payload.selfie_image);
   if (payload.notes) formData.append('notes', payload.notes);
   if ('attendance_location' in payload) formData.append('attendance_location', payload.attendance_location);
+  if (payload.session_type) formData.append('session_type', payload.session_type);
+  if ('is_overtime_declared' in payload && payload.is_overtime_declared) {
+    formData.append('is_overtime_declared', '1');
+    if (payload.overtime_notes) formData.append('overtime_notes', payload.overtime_notes);
+  }
   return formData;
 };
 

@@ -31,10 +31,11 @@ export const usePlacementDetailQuery = (id: Ref<number | null>) => {
   });
 };
 
-export const usePlacementFormOptionsQuery = () => {
+export const usePlacementFormOptionsQuery = (enabled?: Ref<boolean>) => {
   return useQuery({
     queryKey: ['school-placements', 'form-options'],
     queryFn: () => PlacementService.getFormOptions(),
+    enabled: () => (enabled ? enabled.value : true),
     throwOnError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
       return false;

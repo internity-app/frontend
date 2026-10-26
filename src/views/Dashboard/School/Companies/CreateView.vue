@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import {
   FormControl,
   FormField,
@@ -43,18 +44,22 @@ const schema = computed(() => toTypedSchema(
     mou_starts_at: z.string().nullable().optional(),
     mou_ends_at: z.string().nullable().optional(),
     notes: z.string().max(1000, t('schoolPlacement.companies.form.validation.notesMax')).nullable().optional(),
+    send_invitation: z.boolean().optional(),
   }).refine(
     (val) => !val.mou_starts_at || !val.mou_ends_at || val.mou_ends_at >= val.mou_starts_at,
     { message: t('schoolPlacement.companies.form.validation.mouEndBeforeStart'), path: ['mou_ends_at'] },
   )
 ));
 
-const { handleSubmit } = useForm({
+const { handleSubmit, values, setFieldValue } = useForm({
   validationSchema: schema,
   initialValues: {
     partnership_status: 'Pending',
+    send_invitation: false,
   }
 });
+
+const hasEmail = computed(() => !!values.email?.trim());
 
 const { mutate: createCompany, isPending } = useCreateCompanyMutation();
 
@@ -69,6 +74,7 @@ const onSubmit = handleSubmit((values) => {
     mou_starts_at: values.mou_starts_at || null,
     mou_ends_at: values.mou_ends_at || null,
     notes: values.notes?.trim() || null,
+    send_invitation: !!values.send_invitation && !!values.email?.trim(),
   };
 
   createCompany(payload, {
@@ -189,6 +195,21 @@ const onSubmit = handleSubmit((values) => {
             <FormMessage />
           </FormItem>
         </FormField>
+
+        <div class="md:col-span-2 flex items-start gap-2">
+          <input
+            id="send_invitation"
+            type="checkbox"
+            class="mt-1 size-4 accent-teal-600"
+            :checked="values.send_invitation"
+            :disabled="!hasEmail || isPending"
+            @change="setFieldValue('send_invitation', ($event.target as HTMLInputElement).checked)"
+          />
+          <div class="space-y-1">
+            <Label for="send_invitation">{{ t('schoolPlacement.companies.form.sendInvitation') }}</Label>
+            <p class="text-xs text-slate-500">{{ t('schoolPlacement.companies.form.sendInvitationHint') }}</p>
+          </div>
+        </div>
       </div>
 
       <div class="flex justify-end gap-3 pt-4 border-t">

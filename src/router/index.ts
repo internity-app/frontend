@@ -278,6 +278,24 @@ const router = createRouter({
           meta: { permission: 'school-assessment-templates:update', roleType: ['School', 'Admin'] }
         },
         {
+          path: 'school/placement-proposals',
+          name: 'school.placement-proposals',
+          component: () => import('@/views/Dashboard/School/PlacementProposals/IndexView.vue'),
+          meta: { permission: 'placements:read', roleType: ['School', 'Admin'] }
+        },
+        {
+          path: 'school/placement-proposals/create',
+          name: 'school.placement-proposals.create',
+          component: () => import('@/views/Dashboard/School/PlacementProposals/CreateView.vue'),
+          meta: { permission: 'placements:create', roleType: ['School', 'Admin'] }
+        },
+        {
+          path: 'school/placement-proposals/:id',
+          name: 'school.placement-proposals.detail',
+          component: () => import('@/views/Dashboard/School/PlacementProposals/DetailView.vue'),
+          meta: { permission: 'placements:read', roleType: ['School', 'Admin'] }
+        },
+        {
           path: 'school/placements',
           name: 'school.placements',
           component: () => import('@/views/Dashboard/School/Placements/IndexView.vue'),

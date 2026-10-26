@@ -130,6 +130,8 @@ const attendancePoints = computed<MapPoint[]>(() => {
           {{ attendance.is_inside_geofence ? t('studentAttendance.attendances.insideRadius') : t('studentAttendance.attendances.outsideRadius') }}{{ attendance.distance_meter !== null ? ` (${attendance.distance_meter} m)` : '' }}
         </Badge>
         <Badge v-if="attendance.is_overtime" variant="teal">{{ t('studentAttendance.attendances.overtime') }}</Badge>
+        <Badge v-if="attendance.session_type === 'Overtime'" variant="secondary">{{ t('studentAttendance.attendances.sessionOvertime') }}</Badge>
+        <Badge v-if="attendance.is_overtime_candidate" variant="warning">{{ t('studentAttendance.attendances.overtimeCandidate') }}</Badge>
         <Badge v-if="attendance.is_mock_location" variant="destructive">
           <TriangleAlert class="w-3 h-3" /> {{ t('studentAttendance.attendances.detail.fakeGpsIndication') }}
         </Badge>

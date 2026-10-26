@@ -32,7 +32,12 @@ import { usePagination } from '@/composables/Common/usePagination';
 
 const { t, te } = useI18n();
 const authStore = useAuthStore();
-const canExport = computed(() => authStore.hasPermission('rekap-daily-reports:export'));
+/**
+ * Sama dengan ExportDailyReportRequest di backend: izin ekspor atau salah satu izin baca.
+ */
+const canExport = computed(() => authStore.hasPermission('rekap-daily-reports:export')
+  || authStore.hasPermission('daily-reports:read')
+  || authStore.hasPermission('rekap-daily-reports:read'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const showExportDialog = ref(false);

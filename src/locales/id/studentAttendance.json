@@ -25,6 +25,8 @@
     "insideRadius": "Dalam radius",
     "outsideRadius": "Luar radius",
     "overtime": "Lembur",
+    "overtimeCandidate": "Kandidat Lembur",
+    "sessionOvertime": "Sesi Lembur",
     "fakeGps": "Fake GPS",
     "studentFallback": "Siswa",
     "mobileOnly": {
@@ -83,6 +85,10 @@
       "motionDenied": "Izin sensor gerak ditolak. Izinkan sensor gerak agar presensi dapat diverifikasi.",
       "checkOutNow": "Presensi Pulang Sekarang",
       "checkInNow": "Presensi Masuk Sekarang",
+      "overtimeTitle": "Sesi Lembur",
+      "overtimeDescription": "Sesi tambahan di luar jadwal reguler, termasuk di hari libur. Menunggu verifikasi pembimbing.",
+      "overtimeCheckIn": "Masuk Lembur",
+      "overtimeCheckOut": "Pulang Lembur",
       "placementLabel": "Penempatan PKL",
       "placementPlaceholder": "Pilih penempatan"
     },
@@ -111,6 +117,8 @@
     "camera": {
       "checkOutTitle": "Presensi Pulang",
       "checkInTitle": "Presensi Masuk",
+      "overtimeCheckInTitle": "Presensi Masuk Lembur",
+      "overtimeCheckOutTitle": "Presensi Pulang Lembur",
       "subtitle": "Verifikasi wajah · Lokasi {location}",
       "photoAlt": "Foto presensi",
       "gpsAccuracy": "Akurasi GPS ±{meters} m",
@@ -121,6 +129,10 @@
       "notesLabelOptional": "Catatan (Opsional)",
       "notesPlaceholder": "Tuliskan keterangan kehadiran Anda...",
       "charCount": "{count}/1000 karakter",
+      "overtimeDeclare": "Saya lembur",
+      "overtimeHint": "Lembur tercatat bila Anda pulang lebih dari 30 menit setelah jam kerja berakhir dan pembimbing menyetujuinya.",
+      "overtimeNotesLabel": "Catatan Lembur (Opsional)",
+      "overtimeNotesPlaceholder": "Contoh: Menyelesaikan laporan proyek...",
       "retake": "Ulangi",
       "submit": "Kirim",
       "reasonMock": "Lokasi terindikasi tiruan (mock location).",
@@ -129,6 +141,7 @@
       "reasonEarlyCheckout": "Presensi pulang sebelum jam pulang.",
       "validation": {
         "notesMax": "Catatan maksimal 1000 karakter",
+        "overtimeNotesMax": "Catatan lembur maksimal 500 karakter",
         "notesRequired": "Catatan wajib diisi untuk kondisi di atas"
       }
     },

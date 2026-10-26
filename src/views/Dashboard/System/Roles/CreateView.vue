@@ -13,6 +13,7 @@ import {
   FormControl, FormField, FormItem, FormLabel, FormMessage
 } from '@/components/ui/form';
 import { useCreateRoleMutation } from '@/hooks/System/Roles/role.mutations';
+import { useAuthStore } from '@/stores/auth';
 import { Shield, Loader2, Save, X } from 'lucide-vue-next';
 import type { StoreRolePayload, RoleType } from '@/types/System/Roles/role';
 import { useForm } from 'vee-validate';
@@ -21,6 +22,7 @@ import * as z from 'zod';
 
 const router = useRouter();
 const { t } = useI18n();
+const authStore = useAuthStore();
 
 const formSchema = computed(() => toTypedSchema(z.object({
   name: z.string().trim().min(1, t('system.roles.validation.nameRequired')).max(100, t('system.roles.validation.nameMax')),
@@ -87,10 +89,10 @@ const onSubmit = form.handleSubmit((values) => {
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
-                <SelectItem value="student">{{ t('system.roles.typeOptions.student') }}</SelectItem>
+                <SelectItem v-if="authStore.isSuperAdmin" value="student">{{ t('system.roles.typeOptions.student') }}</SelectItem>
                 <SelectItem value="school">{{ t('system.roles.typeOptions.school') }}</SelectItem>
-                <SelectItem value="company">{{ t('system.roles.typeOptions.company') }}</SelectItem>
-                <SelectItem value="guardian">{{ t('system.roles.typeOptions.guardian') }}</SelectItem>
+                <SelectItem v-if="authStore.isSuperAdmin" value="company">{{ t('system.roles.typeOptions.company') }}</SelectItem>
+                <SelectItem v-if="authStore.isSuperAdmin" value="guardian">{{ t('system.roles.typeOptions.guardian') }}</SelectItem>
               </SelectContent>
             </Select>
             <FormMessage />

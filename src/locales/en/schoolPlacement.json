@@ -193,6 +193,108 @@
       "submit": "Start Import"
     }
   },
+  "proposals": {
+    "status": {
+      "Submitted": "Submitted",
+      "Processed": "Processed",
+      "Cancelled": "Cancelled"
+    },
+    "noNumber": "No number",
+    "columns": {
+      "no": "No",
+      "proposal": "Proposal",
+      "company": "Company",
+      "period": "Period",
+      "students": "Students",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "studentsTotal": "{count} students",
+    "studentsSummary": "{pending} pending, {accepted} accepted, {rejected} rejected",
+    "index": {
+      "title": "Placement Proposals",
+      "subtitle": "Propose students to partner companies, then record which students are accepted or rejected.",
+      "create": "Create Proposal",
+      "detail": "Proposal details",
+      "searchPlaceholder": "Search proposal number or notes...",
+      "statusPlaceholder": "All statuses",
+      "allStatuses": "All Statuses",
+      "companyPlaceholder": "All companies",
+      "allCompanies": "All Companies"
+    },
+    "create": {
+      "title": "Create Placement Proposal",
+      "subtitle": "Choose the partner company and the students to propose.",
+      "submit": "Submit Proposal"
+    },
+    "form": {
+      "period": "Internship Period",
+      "periodPlaceholder": "Select a period",
+      "company": "Company",
+      "companyPlaceholder": "Select a company",
+      "number": "Proposal Number (Optional)",
+      "numberPlaceholder": "Proposal letter number",
+      "students": "Proposed Students",
+      "studentSearch": "Search students...",
+      "studentsEmpty": "No matching students.",
+      "studentsSelected": "{count} students selected",
+      "notes": "Notes (Optional)",
+      "notesPlaceholder": "Notes for this proposal",
+      "validation": {
+        "periodRequired": "Internship period is required.",
+        "companyRequired": "Company is required.",
+        "studentsRequired": "Select at least one student.",
+        "numberMax": "Proposal number must be at most 100 characters."
+      }
+    },
+    "detail": {
+      "title": "Proposal Details",
+      "subtitle": "Transmittal letter and the acceptance status of each student.",
+      "period": "Internship Period",
+      "createdAt": "Submitted On",
+      "branch": "Branch",
+      "notes": "Notes",
+      "noLetter": "Transmittal letter not uploaded yet",
+      "uploadLetter": "Upload Transmittal Letter",
+      "replaceLetter": "Replace Transmittal Letter",
+      "letterInvalidFormat": "The letter must be a PDF, JPG, or PNG file.",
+      "letterTooLarge": "The letter must be at most 10 MB.",
+      "studentsTitle": "Proposed Students",
+      "accept": "Accept",
+      "reject": "Reject",
+      "viewPlacement": "View Placement",
+      "columns": {
+        "student": "Student",
+        "class": "Class",
+        "disposition": "Acceptance Status"
+      }
+    },
+    "disposition": {
+      "status": {
+        "Pending": "Awaiting Company Response",
+        "Accepted": "Accepted by Company",
+        "Rejected": "Rejected by Company"
+      },
+      "acceptTitle": "Accept Student",
+      "rejectTitle": "Reject Student",
+      "supervisor": "School Supervisor",
+      "supervisorAuto": "Automatic (student's homeroom teacher)",
+      "template": "Assessment Template",
+      "templateNone": "No template",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "autoHint": "Empty dates follow the internship period dates. Accepting a student creates an active placement right away.",
+      "notes": "Notes (Optional)",
+      "notesPlaceholder": "Notes on the student's acceptance",
+      "rejectHint": "A recorded decision can no longer be changed.",
+      "acceptSubmit": "Accept Student",
+      "rejectSubmit": "Reject Student",
+      "validation": {
+        "notesMax": "Notes must be at most 2000 characters.",
+        "endBeforeStart": "End date cannot be before start date."
+      }
+    }
+  },
   "companies": {
     "partnershipStatus": {
       "Active": "Active",
@@ -280,6 +382,8 @@
       "mouEnd": "MoU End (Optional)",
       "notes": "Notes (Optional)",
       "notesPlaceholder": "Internal notes...",
+      "sendInvitation": "Send an activation invitation to the company email",
+      "sendInvitationHint": "Available when an email is entered. The company receives a link to activate its account.",
       "cancel": "Cancel",
       "save": "Save Data",
       "validation": {

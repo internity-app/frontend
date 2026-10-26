@@ -4,6 +4,7 @@ export interface Role {
   id: number;
   name: string;
   role_type: RoleType | 'admin';
+  school_id: number | null;
   description: string | null;
   created_at: string;
   updated_at: string;

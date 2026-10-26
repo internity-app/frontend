@@ -19,6 +19,8 @@ export const ATTENDANCE_LOCATION_OPTIONS: Array<{ value: AttendanceLocation }> =
   { value: 'Remote' },
 ];
 
+export type AttendanceSessionType = 'Regular' | 'Overtime';
+
 export type AttendanceVerificationStatus = 'Pending' | 'Approved' | 'Rejected';
 
 export const ATTENDANCE_VERIFICATION_VARIANTS: Record<AttendanceVerificationStatus, BadgeVariants['variant']> = {
@@ -72,6 +74,8 @@ export interface Attendance {
   distance_meter: number | string | null;
   is_inside_geofence: boolean;
   is_overtime: boolean;
+  is_overtime_candidate: boolean;
+  session_type: AttendanceSessionType;
   check_in_notes: string | null;
   check_out_notes: string | null;
   notes: string | null;
@@ -148,6 +152,7 @@ export interface CheckInPayload {
   longitude: number;
   is_mock_location: boolean;
   attendance_location: AttendanceLocation;
+  session_type?: AttendanceSessionType;
   notes?: string | null;
   selfie_image: File;
 }
@@ -157,7 +162,10 @@ export interface CheckOutPayload {
   latitude: number;
   longitude: number;
   is_mock_location: boolean;
+  session_type?: AttendanceSessionType;
   notes?: string | null;
+  is_overtime_declared?: boolean;
+  overtime_notes?: string | null;
   selfie_image: File;
 }
 

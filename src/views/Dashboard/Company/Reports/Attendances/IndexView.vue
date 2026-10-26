@@ -45,7 +45,6 @@ const { data, isLoading } = useCompanyAttendanceReportsQuery(queryFilters);
 
 const getPlacementLabel = (row: AttendanceReport) => {
   switch (row.placement_type) {
-    case 'Entrepreneurship': return t('companyAdmin.reports.attendances.placement.Entrepreneurship');
     case 'School': return t('companyAdmin.reports.attendances.placement.School');
     case 'Industry':
     default: return row.company_name || '-';

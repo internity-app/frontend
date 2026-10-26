@@ -2,12 +2,11 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { Download, Edit, MapPin } from 'lucide-vue-next';
+import { Edit, MapPin } from 'lucide-vue-next';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { usePlacementDetailQuery } from '@/hooks/School/Placements/placement.queries';
-import { useExportPlacementDocumentationsMutation } from '@/hooks/School/Placements/placement.mutations';
 import { formatDate } from '@/lib/date';
 import { getDurationDays, getPlacementLocation, getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/placement';
 import { useAuthStore } from '@/stores/auth';
@@ -19,10 +18,8 @@ const authStore = useAuthStore();
 const placementId = computed(() => Number(route.params.id));
 
 const canUpdate = computed(() => authStore.hasPermission('placements:update'));
-const canExport = computed(() => authStore.hasPermission('placements:export'));
 
 const { data, isLoading } = usePlacementDetailQuery(placementId);
-const { mutate: exportDocumentations, isPending: isExportingDocs } = useExportPlacementDocumentationsMutation();
 
 const placement = computed(() => data.value?.data);
 const location = computed(() => (placement.value ? getPlacementLocation(placement.value) : null));
@@ -68,9 +65,6 @@ const fields = computed(() => {
     >
       <template v-if="placement" #action>
         <div class="flex gap-2">
-          <Button v-if="canExport" variant="outline" :disabled="isExportingDocs" @click="exportDocumentations({ internship_placement_id: placement.id })">
-            <Download class="w-4 h-4" /> {{ t('schoolPlacement.placements.index.downloadDocs') }}
-          </Button>
           <Button v-if="canUpdate" variant="navy" @click="router.push({ name: 'school.placements.edit', params: { id: placement.id } })">
             <Edit class="w-4 h-4" /> {{ t('schoolPlacement.placements.index.edit') }}
           </Button>

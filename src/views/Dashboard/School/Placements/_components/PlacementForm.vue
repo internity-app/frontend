@@ -63,7 +63,7 @@ const getStatusLabel = (status: PlacementStatus) => {
 };
 
 const schema = computed(() => toTypedSchema(z.object({
-  placement_type: z.enum(['Industry', 'Entrepreneurship', 'School'], { message: t('schoolPlacement.placements.form.validation.typeRequired') }),
+  placement_type: z.enum(['Industry', 'School'], { message: t('schoolPlacement.placements.form.validation.typeRequired') }),
   internship_period_id: z.number({ message: t('schoolPlacement.placements.form.validation.periodRequired') }).min(1, t('schoolPlacement.placements.form.validation.periodRequired')),
   student_id: z.number({ message: t('schoolPlacement.placements.form.validation.studentRequired') }).min(1, t('schoolPlacement.placements.form.validation.studentRequired')),
   school_supervisor_id: z.number({ message: t('schoolPlacement.placements.form.validation.supervisorRequired') }).min(1, t('schoolPlacement.placements.form.validation.supervisorRequired')),

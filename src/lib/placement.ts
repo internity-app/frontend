@@ -32,11 +32,6 @@ export const getPlacementLocation = (placement: Placement): { title: string; sub
           ? t('schoolPlacement.placements.location.branch', { name: placement.company_branch.name })
           : t('schoolPlacement.placements.location.industry')
       };
-    case 'Entrepreneurship':
-      return {
-        title: t('schoolPlacement.placements.location.entrepreneurshipTitle'),
-        subtitle: t('schoolPlacement.placements.location.entrepreneurshipSubtitle')
-      };
     case 'School':
       return {
         title: placement.school_name || t('schoolPlacement.placements.location.schoolTitle'),

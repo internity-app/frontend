@@ -12,8 +12,6 @@
     "location": {
       "branch": "{name} Location",
       "industry": "Industry (DUDI)",
-      "entrepreneurshipTitle": "Entrepreneurship",
-      "entrepreneurshipSubtitle": "Student's own business",
       "schoolTitle": "School",
       "schoolSubtitle": "Internship within the school"
     },
@@ -22,10 +20,6 @@
       "Industry": {
         "label": "Industry (DUDI)",
         "description": "The student is placed at a partner company. A company must be selected."
-      },
-      "Entrepreneurship": {
-        "label": "Entrepreneurship",
-        "description": "The student runs their own business. No partner company is required."
       },
       "School": {
         "label": "School",
@@ -58,7 +52,6 @@
       "allSupervisors": "All Supervising Teachers",
       "detail": "Detail",
       "edit": "Edit",
-      "downloadDocs": "Download Documentation",
       "delete": "Delete",
       "deleteConfirm": {
         "title": "Cancel Placement",
@@ -141,11 +134,11 @@
       "templatePlaceholder": "Select Template",
       "workSchedule": "Work Schedule",
       "workSchedulePlaceholder": "Select Work Schedule",
-      "workScheduleHint": "School-owned work schedule for School and Entrepreneurship placements.",
+      "workScheduleHint": "School-owned work schedule for School placements.",
       "status": "Status (Optional)",
       "statusPlaceholder": "Select Status",
       "statusHint": "To complete a placement, use the Finalize Placements menu.",
-      "statusHintCreate": "Draft is not running yet, Pending is waiting to be activated. School and Entrepreneurship placements set to Pending automatically become Active.",
+      "statusHintCreate": "Draft is not running yet, Pending is waiting to be activated. School placements set to Pending automatically become Active.",
       "company": "Company / Partner",
       "companyPlaceholder": "Select Partner",
       "companyStudentFirst": "Select a student first",
@@ -179,9 +172,6 @@
     "export": {
       "title": "Export Placements",
       "description": "The file is processed in the background and can be downloaded once finished.",
-      "mode": "Export Type",
-      "modeReport": "Placement Report",
-      "modeZip": "Class Documentation (ZIP)",
       "groupBy": "Group By",
       "format": "Format",
       "majorOptional": "Major (Optional)",
@@ -189,9 +179,6 @@
       "classOptional": "Class (Optional)",
       "allClasses": "All Classes",
       "reportHint": "The company, academic year, and search keyword filters on the table are applied. Period and status filters are not supported by this export.",
-      "class": "Class",
-      "classPlaceholder": "Select Class",
-      "zipHint": "All student documentation files in the selected class will be packaged into a single ZIP file.",
       "cancel": "Cancel",
       "submit": "Start Export"
     },
@@ -366,13 +353,13 @@
   "workSchedules": {
     "index": {
       "title": "School Work Schedules",
-      "subtitle": "Manage work hours for School and Entrepreneurship placements.",
+      "subtitle": "Manage work hours for School placements.",
       "deleteTitle": "Delete Work Schedule",
       "deleteMessage": "Delete schedule {name}? Schedules still used by student placements cannot be deleted."
     },
     "create": {
       "title": "Add School Work Schedule",
-      "subtitle": "Set the work hours, late threshold, and work days for School and Entrepreneurship placements."
+      "subtitle": "Set the work hours, late threshold, and work days for School placements."
     },
     "edit": {
       "title": "Edit School Work Schedule",

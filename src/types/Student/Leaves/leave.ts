@@ -15,8 +15,15 @@ export const LEAVE_TYPE_OPTIONS: LeaveType[] = [
 /**
  * Tipe berikut hanya berlaku pada satu hari (end_date harus sama dengan start_date).
  */
-export const SINGLE_DAY_LEAVE_TYPES: LeaveType[] = ['HalfDay', 'LateArrival', 'EarlyLeave'];
-export const TIMED_LEAVE_TYPES: LeaveType[] = ['LateArrival', 'EarlyLeave'];
+export const SINGLE_DAY_LEAVE_TYPES: LeaveType[] = ['HalfDay', 'LateArrival', 'EarlyLeave', 'Compensation'];
+
+/**
+ * Tipe yang memakai isian jam. Jam mana yang wajib mengikuti backend: Setengah Hari keduanya,
+ * Datang Terlambat hanya jam mulai, Pulang Lebih Awal hanya jam selesai.
+ */
+export const TIMED_LEAVE_TYPES: LeaveType[] = ['HalfDay', 'LateArrival', 'EarlyLeave'];
+export const START_TIME_REQUIRED_LEAVE_TYPES: LeaveType[] = ['HalfDay', 'LateArrival'];
+export const END_TIME_REQUIRED_LEAVE_TYPES: LeaveType[] = ['HalfDay', 'EarlyLeave'];
 
 export type LeaveApprovalStatus = 'Pending' | 'Approved' | 'Rejected';
 
@@ -42,6 +49,8 @@ export interface Leave {
   end_date: string | null;
   start_time: string | null;
   end_time: string | null;
+  target_work_date: string | null;
+  exchange_holiday_date: string | null;
   reason: string | null;
   attachment: LeaveAttachment | null;
   school_approval_status: LeaveApprovalStatus;
@@ -77,6 +86,8 @@ export interface LeavePayload {
   end_date: string;
   start_time?: string | null;
   end_time?: string | null;
+  target_work_date?: string | null;
+  exchange_holiday_date?: string | null;
   reason: string;
   attachment_file?: File | null;
 }

@@ -18,7 +18,6 @@
   },
   "placementTypes": {
     "Industry": "Industry",
-    "Entrepreneurship": "Entrepreneurship",
     "School": "School"
   },
   "roles": {

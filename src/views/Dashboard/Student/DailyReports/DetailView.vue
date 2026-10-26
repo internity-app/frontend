@@ -54,7 +54,6 @@ const textSections = computed(() => {
 
 const placementLabel = (item: DailyReport): string => {
   switch (item.placement_type) {
-    case 'Entrepreneurship': return t('studentJournal.dailyReports.placementType.Entrepreneurship');
     case 'School': return t('studentJournal.dailyReports.placementType.School');
     case 'Industry':
     default: return item.company_name || '-';

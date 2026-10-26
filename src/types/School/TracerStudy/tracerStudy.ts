@@ -77,8 +77,6 @@ export interface AlumniArchiveExportPayload {
   internship_period_id?: number;
   major_id?: number;
   class_id?: number;
-  include_certificates: boolean;
-  include_reports: boolean;
 }
 
 export type { DownloadedFile } from '@/types/api';

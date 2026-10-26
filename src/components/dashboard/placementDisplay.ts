@@ -16,8 +16,6 @@ export const placementDisplay = (placement: StudentPlacement, t: Translate, te: 
   switch (placement.placement_type) {
     case 'School':
       return { name: placement.school_name ?? '-', location: placementTypeLabel(placement.placement_type, t, te) };
-    case 'Entrepreneurship':
-      return { name: placementTypeLabel(placement.placement_type, t, te), location: '-' };
     default:
       return { name: placement.company_name ?? '-', location: placement.branch_name ?? '-' };
   }

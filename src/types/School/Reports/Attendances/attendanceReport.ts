@@ -1,4 +1,4 @@
-export type AttendanceReportPlacementType = 'Industry' | 'Entrepreneurship' | 'School';
+export type AttendanceReportPlacementType = 'Industry' | 'School';
 
 export type AttendanceReportExportFormat = 'excel' | 'pdf';
 

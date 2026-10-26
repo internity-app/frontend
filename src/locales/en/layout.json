@@ -51,7 +51,6 @@
     "titles": {
       "feedbackResponsesExport": "Export Survey Responses",
       "placementsExport": "Export Placements",
-      "documentationZip": "Download Documentation (ZIP)",
       "assessmentReportExport": "Export Assessment Report",
       "studentSummaryPdf": "Student Summary (PDF)",
       "attendanceReportExport": "Export Attendance Recap",

@@ -75,7 +75,6 @@
       "subtitle": "Attendance summary of internship students placed at your company.",
       "searchPlaceholder": "Search student name, student ID, company, or location...",
       "placement": {
-        "Entrepreneurship": "Entrepreneurship",
         "School": "School"
       },
       "summary": {

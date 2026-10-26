@@ -48,7 +48,7 @@ const openPhoto = (index: number) => {
   showPreview(photos, index);
 };
 
-/** Area presensi dikirim backend bersama detail presensi; kosong untuk wirausaha atau presensi tanpa pengecekan lokasi. */
+/** Area presensi dikirim backend bersama detail presensi; kosong untuk presensi tanpa pengecekan lokasi. */
 const area = computed(() => {
   const item = attendance.value?.geofence;
   if (!item) return null;

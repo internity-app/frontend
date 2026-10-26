@@ -12,8 +12,6 @@
     "location": {
       "branch": "Lokasi {name}",
       "industry": "Industri (DUDI)",
-      "entrepreneurshipTitle": "Wirausaha",
-      "entrepreneurshipSubtitle": "Usaha mandiri siswa",
       "schoolTitle": "Sekolah",
       "schoolSubtitle": "PKL di lingkungan sekolah"
     },
@@ -22,10 +20,6 @@
       "Industry": {
         "label": "Industri (DUDI)",
         "description": "Siswa ditempatkan di perusahaan mitra. Perusahaan wajib dipilih."
-      },
-      "Entrepreneurship": {
-        "label": "Wirausaha",
-        "description": "Siswa menjalankan usaha sendiri. Tidak memerlukan perusahaan mitra."
       },
       "School": {
         "label": "Sekolah",
@@ -58,7 +52,6 @@
       "allSupervisors": "Semua Guru Pembimbing",
       "detail": "Detail",
       "edit": "Edit",
-      "downloadDocs": "Unduh Dokumentasi",
       "delete": "Hapus",
       "deleteConfirm": {
         "title": "Batalkan Penempatan",
@@ -141,11 +134,11 @@
       "templatePlaceholder": "Pilih Template",
       "workSchedule": "Jadwal Kerja",
       "workSchedulePlaceholder": "Pilih Jadwal Kerja",
-      "workScheduleHint": "Jadwal kerja milik sekolah untuk penempatan Sekolah dan Wirausaha.",
+      "workScheduleHint": "Jadwal kerja milik sekolah untuk penempatan Sekolah.",
       "status": "Status (Opsional)",
       "statusPlaceholder": "Pilih Status",
       "statusHint": "Untuk menyelesaikan penempatan, gunakan menu Finalisasi Penempatan.",
-      "statusHintCreate": "Draft belum berjalan, Pending menunggu diaktifkan. Penempatan tipe Sekolah dan Wirausaha dengan status Pending otomatis menjadi Aktif.",
+      "statusHintCreate": "Draft belum berjalan, Pending menunggu diaktifkan. Penempatan tipe Sekolah dengan status Pending otomatis menjadi Aktif.",
       "company": "Perusahaan / Mitra",
       "companyPlaceholder": "Pilih Mitra",
       "companyStudentFirst": "Pilih siswa terlebih dahulu",
@@ -179,9 +172,6 @@
     "export": {
       "title": "Ekspor Penempatan",
       "description": "Berkas diproses di latar belakang dan dapat diunduh setelah selesai.",
-      "mode": "Jenis Ekspor",
-      "modeReport": "Laporan Penempatan",
-      "modeZip": "Dokumentasi Kelas (ZIP)",
       "groupBy": "Kelompokkan Berdasarkan",
       "format": "Format",
       "majorOptional": "Jurusan (Opsional)",
@@ -189,9 +179,6 @@
       "classOptional": "Kelas (Opsional)",
       "allClasses": "Semua Kelas",
       "reportHint": "Filter perusahaan, tahun ajaran, dan kata kunci pencarian pada tabel ikut diterapkan. Filter periode dan status tidak didukung oleh ekspor ini.",
-      "class": "Kelas",
-      "classPlaceholder": "Pilih Kelas",
-      "zipHint": "Seluruh berkas dokumentasi siswa pada kelas terpilih akan dikemas dalam satu berkas ZIP.",
       "cancel": "Batal",
       "submit": "Proses Ekspor"
     },
@@ -366,13 +353,13 @@
   "workSchedules": {
     "index": {
       "title": "Jadwal Kerja Sekolah",
-      "subtitle": "Kelola jam kerja untuk penempatan PKL di Sekolah dan Wirausaha.",
+      "subtitle": "Kelola jam kerja untuk penempatan PKL di Sekolah.",
       "deleteTitle": "Hapus Jadwal Kerja",
       "deleteMessage": "Hapus jadwal {name}? Jadwal yang masih dipakai penempatan siswa tidak dapat dihapus."
     },
     "create": {
       "title": "Tambah Jadwal Kerja Sekolah",
-      "subtitle": "Atur jam kerja, batas terlambat, dan hari kerja untuk penempatan Sekolah dan Wirausaha."
+      "subtitle": "Atur jam kerja, batas terlambat, dan hari kerja untuk penempatan Sekolah."
     },
     "edit": {
       "title": "Edit Jadwal Kerja Sekolah",

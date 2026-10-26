@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { PlacementService } from '@/services/School/Placements/placement.service';
 import { saveDownloadedFile } from '@/lib/download';
-import type { PlacementPayload, PlacementExportParams, PlacementDocumentationExportParams } from '@/types/School/Placements/placement';
+import type { PlacementPayload, PlacementExportParams } from '@/types/School/Placements/placement';
 import { useJobTrackerStore } from '@/stores/jobTracker';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
@@ -95,23 +95,6 @@ export const useExportPlacementsMutation = () => {
       toast.success(res.message);
       if (res.data?.id) {
         jobStore.addJob(res.data.id, 'export', i18n.global.t('layout.jobs.titles.placementsExport'));
-      }
-    },
-    onError: (error: AxiosError<ApiErrorResponse>) => {
-      toast.error(error.response?.data?.message as string);
-    }
-  });
-};
-
-export const useExportPlacementDocumentationsMutation = () => {
-  const jobStore = useJobTrackerStore();
-
-  return useMutation({
-    mutationFn: (params: PlacementDocumentationExportParams) => PlacementService.exportDocumentations(params),
-    onSuccess: (res) => {
-      toast.success(res.message);
-      if (res.data?.id) {
-        jobStore.addJob(res.data.id, 'export', i18n.global.t('layout.jobs.titles.documentationZip'));
       }
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {

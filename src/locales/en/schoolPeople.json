@@ -300,7 +300,7 @@
     },
     "index": {
       "title": "Alumni Tracer Study",
-      "subtitle": "Monitor alumni outcomes (employed, studying, entrepreneurship) and download internship document archives.",
+      "subtitle": "Monitor alumni outcomes (employed, studying, entrepreneurship) and download internship certificate archives.",
       "downloadArchive": "Download Archive",
       "export": "Export",
       "tabData": "Alumni Data",
@@ -343,13 +343,10 @@
     },
     "archive": {
       "title": "Download Alumni Archive",
-      "description": "Download alumni internship certificates and reports in a single ZIP file. Leave the filters empty to download all alumni.",
+      "description": "Download alumni internship certificates in a single ZIP file. Leave the filters empty to download all alumni.",
       "major": "Major",
       "allMajors": "All Majors",
       "class": "Class",
-      "certificates": "Internship Certificates",
-      "reports": "Internship Reports",
-      "minOne": "Select at least one document type to download",
       "submit": "Download ZIP"
     }
   }

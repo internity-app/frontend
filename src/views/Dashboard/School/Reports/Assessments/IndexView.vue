@@ -227,7 +227,7 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
     cell: ({ row }) => {
       const company = row.original.company;
       return h('div', { class: 'flex flex-col' }, [
-        h('span', { class: 'text-sm font-semibold text-navy-internity' }, company?.name || t('schoolReports.reports.assessments.entrepreneurshipSchool')),
+        h('span', { class: 'text-sm font-semibold text-navy-internity' }, company?.name || t('schoolReports.reports.assessments.schoolPlacement')),
         h(
           'span',
           { class: 'text-xs text-slate-500' },

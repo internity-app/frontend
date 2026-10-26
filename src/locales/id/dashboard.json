@@ -18,7 +18,6 @@
   },
   "placementTypes": {
     "Industry": "Industri (DUDI)",
-    "Entrepreneurship": "Wirausaha",
     "School": "Sekolah"
   },
   "roles": {

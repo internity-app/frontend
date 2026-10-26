@@ -15,7 +15,6 @@ export const getDailyReportStatusVariant = (status: DailyReportStatus | null): B
 
 export const getDailyReportPlacementLabel = (report: DailyReport): string => {
   switch (report.placement_type) {
-    case 'Entrepreneurship': return i18n.global.t('schoolReports.dailyReports.placement.entrepreneurship');
     case 'School': return i18n.global.t('schoolReports.dailyReports.placement.school');
     case 'Industry':
     default: return report.company_name || '-';

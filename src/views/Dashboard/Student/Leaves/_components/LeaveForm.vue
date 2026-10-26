@@ -21,6 +21,8 @@ import {
   LEAVE_TYPE_OPTIONS,
   SINGLE_DAY_LEAVE_TYPES,
   TIMED_LEAVE_TYPES,
+  START_TIME_REQUIRED_LEAVE_TYPES,
+  END_TIME_REQUIRED_LEAVE_TYPES,
 } from '@/types/Student/Leaves/leave';
 import type { Leave, LeavePayload, LeaveType, UpdateLeavePayload } from '@/types/Student/Leaves/leave';
 
@@ -59,6 +61,8 @@ const schema = computed(() => {
     end_date: z.string({ required_error: t('studentServices.leaves.form.validation.endDateRequired') }).min(1, t('studentServices.leaves.form.validation.endDateRequired')),
     start_time: timeField,
     end_time: timeField,
+    target_work_date: z.string().optional(),
+    exchange_holiday_date: z.string().optional(),
     reason: z.string({ required_error: t('studentServices.leaves.form.validation.reasonRequired') }).trim().min(1, t('studentServices.leaves.form.validation.reasonRequired')).max(2000, t('studentServices.leaves.form.validation.reasonMax')),
     attachment_file: z
       .instanceof(File)
@@ -76,11 +80,22 @@ const schema = computed(() => {
     if (SINGLE_DAY_LEAVE_TYPES.includes(data.leave_type) && data.end_date !== data.start_date) {
       ctx.addIssue({ code: 'custom', path: ['end_date'], message: t('studentServices.leaves.form.validation.singleDayOnly') });
     }
-    if (TIMED_LEAVE_TYPES.includes(data.leave_type) && !data.start_time) {
+    if (START_TIME_REQUIRED_LEAVE_TYPES.includes(data.leave_type) && !data.start_time) {
       ctx.addIssue({ code: 'custom', path: ['start_time'], message: t('studentServices.leaves.form.validation.startTimeRequired') });
     }
-    if (data.start_time && !data.end_time) {
+    if (END_TIME_REQUIRED_LEAVE_TYPES.includes(data.leave_type) && !data.end_time) {
       ctx.addIssue({ code: 'custom', path: ['end_time'], message: t('studentServices.leaves.form.validation.endTimeRequired') });
+    }
+    if (data.leave_type === 'Compensation') {
+      if (!data.exchange_holiday_date) {
+        ctx.addIssue({ code: 'custom', path: ['exchange_holiday_date'], message: t('studentServices.leaves.form.validation.exchangeHolidayDateRequired') });
+      }
+      if (!data.target_work_date) {
+        ctx.addIssue({ code: 'custom', path: ['target_work_date'], message: t('studentServices.leaves.form.validation.targetWorkDateRequired') });
+      }
+      if (data.exchange_holiday_date && data.exchange_holiday_date === data.target_work_date) {
+        ctx.addIssue({ code: 'custom', path: ['target_work_date'], message: t('studentServices.leaves.form.validation.compensationDatesDifferent') });
+      }
     }
     if (data.start_time && data.end_time && data.end_time <= data.start_time) {
       ctx.addIssue({ code: 'custom', path: ['end_time'], message: t('studentServices.leaves.form.validation.endTimeAfterStart') });
@@ -95,6 +110,8 @@ interface LeaveFormValues {
   end_date: string;
   start_time: string;
   end_time: string;
+  target_work_date: string;
+  exchange_holiday_date: string;
   reason: string;
   attachment_file: File | null;
 }
@@ -110,14 +127,18 @@ const { handleSubmit, setFieldValue, values } = useForm<LeaveFormValues>({
     end_date: l?.end_date ?? '',
     start_time: formatClock(l?.start_time, ''),
     end_time: formatClock(l?.end_time, ''),
+    target_work_date: l?.target_work_date ?? '',
+    exchange_holiday_date: l?.exchange_holiday_date ?? '',
     reason: l?.reason ?? '',
     attachment_file: null,
   },
 });
 
 const isSingleDay = computed(() => !!values.leave_type && SINGLE_DAY_LEAVE_TYPES.includes(values.leave_type));
-const showTimes = computed(() => !!values.leave_type && (SINGLE_DAY_LEAVE_TYPES.includes(values.leave_type)));
-const timesRequired = computed(() => !!values.leave_type && TIMED_LEAVE_TYPES.includes(values.leave_type));
+const isCompensation = computed(() => values.leave_type === 'Compensation');
+const showTimes = computed(() => !!values.leave_type && TIMED_LEAVE_TYPES.includes(values.leave_type));
+const startTimeRequired = computed(() => !!values.leave_type && START_TIME_REQUIRED_LEAVE_TYPES.includes(values.leave_type));
+const endTimeRequired = computed(() => !!values.leave_type && END_TIME_REQUIRED_LEAVE_TYPES.includes(values.leave_type));
 
 watch(
   placementOptions,
@@ -138,6 +159,17 @@ watch(
   },
 );
 
+/** Ganti Hari Kerja tidak punya rentang tanggal sendiri; backend memakai tanggal hari libur yang ditukar. */
+watch(
+  [isCompensation, () => values.exchange_holiday_date],
+  () => {
+    if (isCompensation.value && values.exchange_holiday_date) {
+      setFieldValue('start_date', values.exchange_holiday_date);
+      setFieldValue('end_date', values.exchange_holiday_date);
+    }
+  },
+);
+
 const onFileChange = (event: Event) => {
   const input = event.target as HTMLInputElement;
   setFieldValue('attachment_file', input.files?.[0] ?? null);
@@ -154,6 +186,10 @@ const onSubmit = handleSubmit((formValues) => {
     start_time: showTimes.value ? formValues.start_time || null : null,
     end_time: showTimes.value ? formValues.end_time || null : null,
   };
+  if (isCompensation.value) {
+    payload.target_work_date = formValues.target_work_date || null;
+    payload.exchange_holiday_date = formValues.exchange_holiday_date || null;
+  }
   if (formValues.attachment_file) payload.attachment_file = formValues.attachment_file;
   if (needsChildPicker && formValues.internship_placement_id) payload.internship_placement_id = formValues.internship_placement_id;
 
@@ -205,35 +241,60 @@ const onSubmit = handleSubmit((formValues) => {
                 <SelectItem v-for="type in LEAVE_TYPE_OPTIONS" :key="type" :value="type">{{ typeLabel(type) }}</SelectItem>
               </SelectContent>
             </Select>
-            <FormDescription v-if="isSingleDay">{{ t('studentServices.leaves.form.singleDayHint') }}</FormDescription>
+            <FormDescription v-if="isCompensation">{{ t('studentServices.leaves.form.compensationHint') }}</FormDescription>
+            <FormDescription v-else-if="isSingleDay">{{ t('studentServices.leaves.form.singleDayHint') }}</FormDescription>
             <FormMessage />
           </FormItem>
         </FormField>
 
-        <FormField v-slot="{ componentField }" name="start_date">
-          <FormItem>
-            <FormLabel>{{ t('studentServices.leaves.form.startDate') }}</FormLabel>
-            <FormControl>
-              <DateInput v-bind="componentField" class="w-full" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <template v-if="isCompensation">
+          <FormField v-slot="{ componentField }" name="exchange_holiday_date">
+            <FormItem>
+              <FormLabel>{{ t('studentServices.leaves.form.exchangeHolidayDate') }}</FormLabel>
+              <FormControl>
+                <DateInput v-bind="componentField" class="w-full" />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          </FormField>
 
-        <FormField v-slot="{ componentField }" name="end_date">
-          <FormItem>
-            <FormLabel>{{ t('studentServices.leaves.form.endDate') }}</FormLabel>
-            <FormControl>
-              <DateInput v-bind="componentField" :min="values.start_date || undefined" :disabled="isSingleDay" class="w-full" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+          <FormField v-slot="{ componentField }" name="target_work_date">
+            <FormItem>
+              <FormLabel>{{ t('studentServices.leaves.form.targetWorkDate') }}</FormLabel>
+              <FormControl>
+                <DateInput v-bind="componentField" class="w-full" />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          </FormField>
+        </template>
+
+        <template v-else>
+          <FormField v-slot="{ componentField }" name="start_date">
+            <FormItem>
+              <FormLabel>{{ t('studentServices.leaves.form.startDate') }}</FormLabel>
+              <FormControl>
+                <DateInput v-bind="componentField" class="w-full" />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          </FormField>
+
+          <FormField v-slot="{ componentField }" name="end_date">
+            <FormItem>
+              <FormLabel>{{ t('studentServices.leaves.form.endDate') }}</FormLabel>
+              <FormControl>
+                <DateInput v-bind="componentField" :min="values.start_date || undefined" :disabled="isSingleDay" class="w-full" />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          </FormField>
+        </template>
 
         <template v-if="showTimes">
           <FormField v-slot="{ componentField }" name="start_time">
             <FormItem>
-              <FormLabel>{{ timesRequired ? t('studentServices.leaves.form.startTime') : t('studentServices.leaves.form.startTimeOptional') }}</FormLabel>
+              <FormLabel>{{ startTimeRequired ? t('studentServices.leaves.form.startTime') : t('studentServices.leaves.form.startTimeOptional') }}</FormLabel>
               <FormControl>
                 <Input v-bind="componentField" type="time" class="w-full" />
               </FormControl>
@@ -243,7 +304,7 @@ const onSubmit = handleSubmit((formValues) => {
 
           <FormField v-slot="{ componentField }" name="end_time">
             <FormItem>
-              <FormLabel>{{ timesRequired ? t('studentServices.leaves.form.endTime') : t('studentServices.leaves.form.endTimeOptional') }}</FormLabel>
+              <FormLabel>{{ endTimeRequired ? t('studentServices.leaves.form.endTime') : t('studentServices.leaves.form.endTimeOptional') }}</FormLabel>
               <FormControl>
                 <Input v-bind="componentField" type="time" class="w-full" />
               </FormControl>

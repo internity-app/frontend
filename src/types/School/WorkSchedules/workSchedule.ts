@@ -4,7 +4,7 @@ export { WORK_SCHEDULE_DAYS } from '@/types/Company/WorkSchedules/workSchedule';
 export type { WorkScheduleDayKey };
 
 /**
- * Jadwal kerja milik sekolah (dipakai penempatan Sekolah & Wirausaha). Jam berformat "HH:mm".
+ * Jadwal kerja milik sekolah (dipakai penempatan Sekolah). Jam berformat "HH:mm".
  */
 export interface SchoolWorkSchedule {
   id: number;

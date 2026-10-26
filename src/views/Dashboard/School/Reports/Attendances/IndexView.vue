@@ -135,7 +135,6 @@ const handleMajorChange = (value: unknown) => {
 
 const getPlacementLabel = (row: AttendanceReport) => {
   switch (row.placement_type) {
-    case 'Entrepreneurship': return t('schoolReports.reports.attendances.placement.entrepreneurship');
     case 'School': return t('schoolReports.reports.attendances.placement.school');
     case 'Industry':
     default: return row.company_name || '-';

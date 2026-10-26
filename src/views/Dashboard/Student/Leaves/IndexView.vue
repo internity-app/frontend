@@ -19,7 +19,7 @@ import { useStudentLeavesQuery } from '@/hooks/Student/Leaves/leave.queries';
 import { useDeleteStudentLeaveMutation } from '@/hooks/Student/Leaves/leave.mutations';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import VerifyLeaveDialog from './_components/VerifyLeaveDialog.vue';
-import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getLeaveStatusVariant, isLeaveAwaitingVerification, isLeaveEditable, needsCompanyApproval } from './_components/leaveHelpers';
+import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getLeaveStatusVariant, isLeaveAwaitingVerification, isLeaveEditable, isLeaveFullyApproved, needsCompanyApproval } from './_components/leaveHelpers';
 import { CalendarOff, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { LEAVE_APPROVAL_STATUS_OPTIONS } from '@/types/Student/Leaves/leave';
@@ -128,7 +128,10 @@ const openVerify = (leave: Leave) => {
 const handleDelete = (leave: Leave) => {
   confirmThen({
     title: t('studentServices.leaves.index.cancelTitle'),
-    message: t('studentServices.leaves.index.cancelMessage', { type: typeLabel(leave.leave_type), period: formatLeavePeriod(leave) }),
+    message: t(
+      isLeaveFullyApproved(leave) ? 'studentServices.leaves.index.cancelApprovedMessage' : 'studentServices.leaves.index.cancelMessage',
+      { type: typeLabel(leave.leave_type), period: formatLeavePeriod(leave) },
+    ),
   }, () => deleteLeave(leave.id));
 };
 
@@ -195,7 +198,7 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
         variant: 'outline', size: 'icon', title: t('studentServices.leaves.index.actions.edit'),
         onClick: () => router.push({ name: 'student.leaves.edit', params: { id: row.original.id } })
       }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-      canDelete.value && isLeaveEditable(row.original) && h(Button, {
+      canDelete.value && h(Button, {
         variant: 'destructive', size: 'icon', title: t('studentServices.leaves.index.actions.cancel'), disabled: isDeleting.value,
         onClick: () => handleDelete(row.original)
       }, () => h(Trash2, { class: 'w-4 h-4' })),

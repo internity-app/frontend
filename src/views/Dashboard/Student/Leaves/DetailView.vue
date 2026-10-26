@@ -10,7 +10,7 @@ import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { useStudentLeaveDetailQuery } from '@/hooks/Student/Leaves/leave.queries';
 import VerifyLeaveDialog from './_components/VerifyLeaveDialog.vue';
-import { formatDateTimeShort } from '@/lib/date';
+import { formatDate, formatDateTimeShort } from '@/lib/date';
 import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getLeaveStatusVariant, isLeaveAwaitingVerification, needsCompanyApproval } from './_components/leaveHelpers';
 import { CalendarOff, Loader2, Paperclip, ShieldCheck } from 'lucide-vue-next';
 import type { LeaveApprovalStatus, LeaveType } from '@/types/Student/Leaves/leave';
@@ -94,6 +94,16 @@ const openAttachment = () => {
           <p class="text-xs text-slate-500">{{ t('studentServices.leaves.detail.period') }}</p>
           <p class="font-semibold text-slate-700">{{ formatLeavePeriod(leave) }}</p>
         </div>
+        <template v-if="leave.leave_type === 'Compensation'">
+          <div>
+            <p class="text-xs text-slate-500">{{ t('studentServices.leaves.detail.exchangeHolidayDate') }}</p>
+            <p class="font-semibold text-slate-700">{{ leave.exchange_holiday_date ? formatDate(leave.exchange_holiday_date) : '-' }}</p>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500">{{ t('studentServices.leaves.detail.targetWorkDate') }}</p>
+            <p class="font-semibold text-slate-700">{{ leave.target_work_date ? formatDate(leave.target_work_date) : '-' }}</p>
+          </div>
+        </template>
       </div>
 
       <div>

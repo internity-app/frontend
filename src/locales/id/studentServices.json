@@ -30,6 +30,7 @@
       "dateRangeError": "Tanggal akhir tidak boleh lebih awal dari tanggal mulai",
       "cancelTitle": "Batalkan Pengajuan Izin",
       "cancelMessage": "Batalkan pengajuan {type} ({period})? Tindakan ini tidak dapat dibatalkan.",
+      "cancelApprovedMessage": "Batalkan pengajuan {type} ({period}) yang sudah disetujui? Presensi yang sudah disinkronkan dari izin ini akan dikembalikan. Tindakan ini tidak dapat dibatalkan.",
       "columns": {
         "number": "No",
         "student": "Siswa",
@@ -49,6 +50,8 @@
     "detail": {
       "title": "Detail Pengajuan Izin",
       "loading": "Memuat data pengajuan...",
+      "exchangeHolidayDate": "Hari Libur yang Ditukar",
+      "targetWorkDate": "Hari Kerja Pengganti",
       "verify": "Verifikasi",
       "student": "Siswa",
       "placement": "Penempatan",
@@ -77,6 +80,9 @@
       "leaveType": "Jenis Izin",
       "leaveTypePlaceholder": "Pilih jenis izin",
       "singleDayHint": "Jenis ini hanya berlaku pada satu hari.",
+      "compensationHint": "Berlaku satu hari: tentukan hari libur yang ditukar dan hari kerja penggantinya.",
+      "exchangeHolidayDate": "Hari Libur yang Ditukar",
+      "targetWorkDate": "Hari Kerja Pengganti",
       "startDate": "Tanggal Mulai",
       "endDate": "Tanggal Selesai",
       "startTime": "Jam Mulai",
@@ -105,7 +111,10 @@
         "endBeforeStart": "Tanggal selesai tidak boleh sebelum tanggal mulai",
         "singleDayOnly": "Jenis izin ini hanya berlaku pada satu hari",
         "startTimeRequired": "Jam mulai wajib diisi untuk jenis izin ini",
-        "endTimeRequired": "Jam selesai wajib diisi bila jam mulai diisi",
+        "endTimeRequired": "Jam selesai wajib diisi untuk jenis izin ini",
+        "exchangeHolidayDateRequired": "Hari libur yang ditukar wajib diisi",
+        "targetWorkDateRequired": "Hari kerja pengganti wajib diisi",
+        "compensationDatesDifferent": "Hari kerja pengganti harus berbeda dari hari libur yang ditukar",
         "endTimeAfterStart": "Jam selesai harus setelah jam mulai"
       }
     },

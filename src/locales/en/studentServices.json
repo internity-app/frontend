@@ -30,6 +30,7 @@
       "dateRangeError": "The end date cannot be earlier than the start date",
       "cancelTitle": "Cancel Leave Request",
       "cancelMessage": "Cancel the {type} request ({period})? This action cannot be undone.",
+      "cancelApprovedMessage": "Cancel the approved {type} request ({period})? Attendance records synced from this leave will be restored. This action cannot be undone.",
       "columns": {
         "number": "No",
         "student": "Student",
@@ -49,6 +50,8 @@
     "detail": {
       "title": "Leave Request Details",
       "loading": "Loading request data...",
+      "exchangeHolidayDate": "Swapped Holiday",
+      "targetWorkDate": "Replacement Workday",
       "verify": "Verify",
       "student": "Student",
       "placement": "Placement",
@@ -76,7 +79,10 @@
       "studentPlaceholder": "Select student",
       "leaveType": "Leave Type",
       "leaveTypePlaceholder": "Select leave type",
-      "singleDayHint": "This type only applies to a single day.",
+      "compensationHint": "Applies to one day: set the holiday being swapped and the replacement workday.",
+      "exchangeHolidayDate": "Swapped Holiday",
+      "targetWorkDate": "Replacement Workday",
+      "singleDayHint":"This type only applies to a single day.",
       "startDate": "Start Date",
       "endDate": "End Date",
       "startTime": "Start Time",
@@ -105,7 +111,10 @@
         "endBeforeStart": "End date cannot be before the start date",
         "singleDayOnly": "This leave type only applies to a single day",
         "startTimeRequired": "Start time is required for this leave type",
-        "endTimeRequired": "End time is required when a start time is set",
+        "endTimeRequired": "End time is required for this leave type",
+        "exchangeHolidayDateRequired": "The swapped holiday is required",
+        "targetWorkDateRequired": "The replacement workday is required",
+        "compensationDatesDifferent": "The replacement workday must differ from the swapped holiday",
         "endTimeAfterStart": "End time must be after the start time"
       }
     },

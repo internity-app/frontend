@@ -28,7 +28,6 @@
       "dateRangeError": "Tanggal akhir tidak boleh lebih awal dari tanggal mulai",
       "summary": "Rekap Kehadiran",
       "placement": {
-        "entrepreneurship": "Wirausaha",
         "school": "Sekolah"
       },
       "summaryLabels": {
@@ -61,7 +60,7 @@
       "schoolScore": "Nilai Sekolah",
       "companyScore": "Nilai Perusahaan",
       "finalScore": "Nilai Akhir",
-      "entrepreneurshipSchool": "Wirausaha / Sekolah",
+      "schoolPlacement": "Sekolah",
       "branch": "Lokasi {name}",
       "industry": "Industri (DUDI)",
       "noPartner": "Tanpa mitra industri",
@@ -179,7 +178,6 @@
     "verified": "Terverifikasi",
     "notYet": "Belum",
     "placement": {
-      "entrepreneurship": "Wirausaha",
       "school": "Sekolah"
     },
     "statusLabels": {

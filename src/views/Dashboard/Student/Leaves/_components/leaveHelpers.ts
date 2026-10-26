@@ -42,5 +42,8 @@ export const isLeaveAwaitingVerification = (leave: Leave, isCompanyReviewer: boo
     ? needsCompanyApproval(leave) && leave.company_approval_status === 'Pending'
     : leave.school_approval_status === 'Pending';
 
+export const isLeaveFullyApproved = (leave: Leave): boolean =>
+  leave.school_approval_status === 'Approved' && (!needsCompanyApproval(leave) || leave.company_approval_status === 'Approved');
+
 export const isLeaveEditable = (leave: Leave): boolean =>
   leave.school_approval_status === 'Pending' && (!needsCompanyApproval(leave) || leave.company_approval_status === 'Pending');

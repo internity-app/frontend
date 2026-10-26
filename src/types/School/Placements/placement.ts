@@ -1,12 +1,11 @@
 import type { Company } from '@/types/School/Companies/company';
 
-export type PlacementType ='Industry' | 'Entrepreneurship' | 'School';
+export type PlacementType = 'Industry' | 'School';
 
 export type PlacementStatus = 'Draft' | 'Pending' | 'Active' | 'Completed' | 'Cancelled' | 'Dropped';
 
 export const PLACEMENT_TYPE_OPTIONS: Array<{ value: PlacementType }> = [
   { value: 'Industry' },
-  { value: 'Entrepreneurship' },
   { value: 'School' }
 ];
 
@@ -129,14 +128,6 @@ export interface PlacementExportParams {
   company_id?: number;
   academic_year_id?: number;
   search?: string;
-}
-
-/**
- * Wajib salah satu dari internship_placement_id / class_id.
- */
-export interface PlacementDocumentationExportParams {
-  internship_placement_id?: number;
-  class_id?: number;
 }
 
 export type RecommendedCompany = Company;

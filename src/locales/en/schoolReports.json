@@ -28,7 +28,6 @@
       "dateRangeError": "End date cannot be earlier than the start date",
       "summary": "Attendance Summary",
       "placement": {
-        "entrepreneurship": "Entrepreneurship",
         "school": "School"
       },
       "summaryLabels": {
@@ -61,7 +60,7 @@
       "schoolScore": "School Score",
       "companyScore": "Company Score",
       "finalScore": "Final Score",
-      "entrepreneurshipSchool": "Entrepreneurship / School",
+      "schoolPlacement": "School",
       "branch": "{name} Location",
       "industry": "Industry Partner",
       "noPartner": "No industry partner",
@@ -179,7 +178,6 @@
     "verified": "Verified",
     "notYet": "Not yet",
     "placement": {
-      "entrepreneurship": "Entrepreneurship",
       "school": "School"
     },
     "statusLabels": {

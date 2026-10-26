@@ -6,7 +6,6 @@ import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
@@ -38,22 +37,15 @@ const schema = computed(() => toTypedSchema(z.object({
   internship_period_id: z.number().optional(),
   major_id: z.number().optional(),
   class_id: z.number().optional(),
-  include_certificates: z.boolean(),
-  include_reports: z.boolean(),
-}).refine((v) => v.include_certificates || v.include_reports, {
-  message: t('schoolPeople.tracerStudy.archive.minOne'),
-  path: ['include_certificates'],
 })));
 
-const { handleSubmit, setFieldValue, values, errors, resetForm } = useForm({
+const { handleSubmit, setFieldValue, values, resetForm } = useForm({
   validationSchema: schema,
   initialValues: {
     academic_year_id: undefined,
     internship_period_id: undefined,
     major_id: undefined,
     class_id: undefined,
-    include_certificates: true,
-    include_reports: true,
   }
 });
 
@@ -81,10 +73,7 @@ const onClassChange = (val: string | number | null) => {
 const { mutate: exportArchive, isPending } = useExportAlumniArchiveMutation();
 
 const onSubmit = handleSubmit((formValues) => {
-  const payload: AlumniArchiveExportPayload = {
-    include_certificates: formValues.include_certificates,
-    include_reports: formValues.include_reports,
-  };
+  const payload: AlumniArchiveExportPayload = {};
   if (formValues.academic_year_id) payload.academic_year_id = formValues.academic_year_id;
   if (formValues.internship_period_id) payload.internship_period_id = formValues.internship_period_id;
   if (formValues.major_id) payload.major_id = formValues.major_id;
@@ -141,30 +130,6 @@ watch(() => props.open, (isOpen) => {
             clearable
             @update:model-value="onClassChange"
           />
-        </div>
-
-        <div class="space-y-3 rounded-md border border-slate-200 p-4">
-          <div class="flex items-center gap-2">
-            <input
-              id="include_certificates"
-              type="checkbox"
-              class="size-4 accent-teal-600"
-              :checked="values.include_certificates"
-              @change="setFieldValue('include_certificates', ($event.target as HTMLInputElement).checked)"
-            />
-            <Label for="include_certificates">{{ t('schoolPeople.tracerStudy.archive.certificates') }}</Label>
-          </div>
-          <div class="flex items-center gap-2">
-            <input
-              id="include_reports"
-              type="checkbox"
-              class="size-4 accent-teal-600"
-              :checked="values.include_reports"
-              @change="setFieldValue('include_reports', ($event.target as HTMLInputElement).checked)"
-            />
-            <Label for="include_reports">{{ t('schoolPeople.tracerStudy.archive.reports') }}</Label>
-          </div>
-          <p v-if="errors.include_certificates" class="text-sm text-red-600">{{ errors.include_certificates }}</p>
         </div>
 
         <DialogFooter class="gap-2">

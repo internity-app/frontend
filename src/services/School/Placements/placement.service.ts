@@ -2,7 +2,7 @@ import api from '@/plugins/axios';
 import { toDownloadedFile, unwrapBlobError } from '@/lib/download';
 import type { ApiResponse, ApiPaginationResponse, DownloadedFile } from '@/types/api';
 import type { ExportBatch } from '@/types/System/BackgroundJobs/job';
-import type { Placement, PlacementFilters, PlacementPayload, FormOptions, FilterOptions, PlacementImportResult, BatchFinalizePlacementResult, PlacementExportParams, PlacementDocumentationExportParams, RecommendedCompany } from '@/types/School/Placements/placement';
+import type { Placement, PlacementFilters, PlacementPayload, FormOptions, FilterOptions, PlacementImportResult, BatchFinalizePlacementResult, PlacementExportParams, RecommendedCompany } from '@/types/School/Placements/placement';
 
 export const PlacementService = {
   getPlacements: async (params?: PlacementFilters) => {
@@ -64,11 +64,6 @@ export const PlacementService = {
 
   exportPlacements: async (params: PlacementExportParams) => {
     const response = await api.get<ApiResponse<ExportBatch>>('v1/school/reports/placements/export', { params });
-    return response.data;
-  },
-
-  exportDocumentations: async (params: PlacementDocumentationExportParams) => {
-    const response = await api.get<ApiResponse<ExportBatch>>('v1/school/reports/documentations/export', { params });
     return response.data;
   },
 

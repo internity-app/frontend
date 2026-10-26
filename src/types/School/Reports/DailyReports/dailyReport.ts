@@ -1,6 +1,6 @@
 export type DailyReportStatus = 'Draft' | 'Submitted' | 'Approved' | 'Revision' | 'Rejected';
 
-export type DailyReportPlacementType = 'Industry' | 'Entrepreneurship' | 'School';
+export type DailyReportPlacementType = 'Industry' | 'School';
 
 export type DailyReportExportFormat = 'excel' | 'pdf';
 

@@ -80,7 +80,7 @@
     "detail": "Details"
   },
   "sidebar": {
-    "pin": "Pin Sidebar",
+    "expand": "Expand Sidebar",
     "collapse": "Collapse Sidebar",
     "logoAlt": "Internity Logo",
     "backgroundAlt": "Sidebar Background"

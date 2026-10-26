@@ -69,8 +69,7 @@ const hasActiveFilters = computed(() => {
   return (
     (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
     filters.value.category !== undefined ||
-    filters.value.status !== undefined ||
-    filters.value.internship_period_id !== undefined
+    filters.value.status !== undefined
   );
 });
 

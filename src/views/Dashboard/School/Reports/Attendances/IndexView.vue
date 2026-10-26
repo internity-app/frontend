@@ -109,8 +109,6 @@ const classes = computed(() => reportOptions.value?.data?.classes ?? []);
 
 const hasActiveFilters = computed(() =>
   search.value.trim() !== '' ||
-  academicYearId.value !== undefined ||
-  periodId.value !== undefined ||
   majorId.value !== undefined ||
   classId.value !== undefined ||
   companyId.value !== undefined ||
@@ -207,7 +205,7 @@ const columns = computed<ColumnDef<AttendanceReport>[]>(() => [
       :icon="CalendarCheck"
     >
       <template #action>
-        <Button v-if="canExport" variant="outline" @click="showExportDialog = true">
+        <Button v-if="canExport" variant="teal" @click="showExportDialog = true">
           <Download class="w-4 h-4 " /> {{ t('schoolReports.shared.export') }}
         </Button>
       </template>

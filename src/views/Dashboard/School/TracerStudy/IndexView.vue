@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { formatDate } from '@/lib/date';
-import { h, ref, computed } from 'vue';
+import { h, ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -83,9 +83,17 @@ const { mutate: exportTracer, isPending: isExporting } = useExportTracerStudyMut
 
 const majorOptions = computed(() => majorsData.value?.data?.data || []);
 
+/**
+ * Tanpa pilihan "Semua": tahun ajaran langsung memakai tahun ajaran aktif, termasuk setelah reset.
+ */
+const activeYearId = computed(() => (filterOptions.value?.data?.academic_years ?? []).find((y) => y.is_active)?.id);
+watch(activeYearId, (id) => {
+  if (id !== undefined && filters.value.academic_year_id === undefined) filters.value.academic_year_id = id;
+}, { immediate: true });
+
 const hasActiveFilters = computed(() =>
   (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
-  filters.value.academic_year_id !== undefined ||
+  filters.value.academic_year_id !== activeYearId.value ||
   filters.value.major_id !== undefined ||
   filters.value.career_status !== undefined ||
   filters.value.is_major_aligned !== undefined
@@ -94,7 +102,7 @@ const hasActiveFilters = computed(() =>
 const handleResetFilters = () => {
   filters.value = {
     search: '',
-    academic_year_id: undefined,
+    academic_year_id: activeYearId.value,
     major_id: undefined,
     career_status: undefined,
     is_major_aligned: undefined,
@@ -185,7 +193,7 @@ const columns = computed<ColumnDef<TracerStudy>[]>(() => [
           <Button v-if="canDownloadArchive" variant="outline" @click="showArchiveDialog = true">
             <Archive class="w-4 h-4 " /> {{ t('schoolPeople.tracerStudy.index.downloadArchive') }}
           </Button>
-          <Button v-if="canExport" variant="navy" :disabled="isExporting" @click="handleExport">
+          <Button v-if="canExport" variant="teal" :disabled="isExporting" @click="handleExport">
             <Loader2 v-if="isExporting" class="w-4 h-4 mr-2 animate-spin" />
             <Download v-else class="w-4 h-4 " />
             {{ t('schoolPeople.tracerStudy.index.export') }}
@@ -202,12 +210,11 @@ const columns = computed<ColumnDef<TracerStudy>[]>(() => [
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
         <Select
-          :model-value="filters.academic_year_id ? String(filters.academic_year_id) : 'all'"
-          @update:model-value="(v) => { filters.academic_year_id = v === 'all' ? undefined : Number(v); resetPage(); }"
+          :model-value="filters.academic_year_id ? String(filters.academic_year_id) : undefined"
+          @update:model-value="(v) => { filters.academic_year_id = Number(v); resetPage(); }"
         >
           <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPeople.tracerStudy.index.academicYear')" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">{{ t('schoolPeople.tracerStudy.index.allAcademicYears') }}</SelectItem>
             <SelectItem v-for="ay in filterOptions?.data?.academic_years || []" :key="ay.id" :value="String(ay.id)">
               {{ ay.name }}{{ ay.is_active ? ` ${t('schoolPeople.tracerStudy.index.activeSuffix')}` : '' }}
             </SelectItem>

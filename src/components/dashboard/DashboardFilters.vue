@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
@@ -45,7 +45,18 @@ const hasPeriodOptions = computed(() => hasAcademicYears.value || periods.value.
 
 const hasVisibleFilters = computed(() => (showPeriodFilter.value && hasPeriodOptions.value) || showRoleFilter.value);
 
-const hasActiveFilters = computed(() => periodId.value !== undefined || academicYearId.value !== undefined || requestedRole.value !== undefined);
+const defaultPeriodId = computed(() => (periods.value.find((p) => p.is_active) ?? periods.value[0])?.id);
+const hasActiveFilters = computed(() =>
+  requestedRole.value !== undefined || (!hasAcademicYears.value && periodId.value !== undefined && periodId.value !== defaultPeriodId.value)
+);
+
+/**
+ * Tanpa tahun ajaran, pilihan periode dipasang langsung di sini (komponen filter tidak dipakai), jadi periode aktif dipilih di sini juga.
+ */
+watch([periods, periodId, hasAcademicYears], () => {
+  if (hasAcademicYears.value || periodId.value !== undefined || !periods.value.length) return;
+  periodId.value = (periods.value.find((p) => p.is_active) ?? periods.value[0]).id;
+}, { immediate: true });
 
 const roleFallbackNotice = computed(() => {
   if (!requestedRole.value || props.isFetching) return '';
@@ -82,12 +93,11 @@ const handleResetFilters = () => {
 
       <div v-else-if="periods.length" class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
         <Select
-          :model-value="periodId ? String(periodId) : 'all'"
-          @update:model-value="(v) => { periodId = v === 'all' ? undefined : Number(v); }"
+          :model-value="periodId ? String(periodId) : undefined"
+          @update:model-value="(v) => { periodId = Number(v); }"
         >
           <SelectTrigger class="w-full"><SelectValue :placeholder="t('ui.filters.period')" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">{{ t('ui.filters.allPeriods') }}</SelectItem>
             <SelectItem v-for="p in periods" :key="p.id" :value="String(p.id)">
               {{ p.name }}{{ p.is_active ? ` ${t('ui.filters.active')}` : '' }}
             </SelectItem>

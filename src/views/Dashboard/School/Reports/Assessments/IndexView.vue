@@ -150,8 +150,7 @@ const predicateOptions = computed(() => {
 
 const hasActiveFilters = computed(
   () =>
-    Object.keys(activeFilters.value).some((k) => k !== 'sort_by') ||
-    academicYearId.value !== undefined ||
+    Object.keys(activeFilters.value).some((k) => k !== 'sort_by' && k !== 'internship_period_id') ||
     minScoreInput.value !== '' ||
     maxScoreInput.value !== '' ||
     filters.value.sort_by !== 'latest',
@@ -300,7 +299,7 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
       :icon="ClipboardCheck"
     >
       <template #action>
-        <Button v-if="canExport" variant="navy" :disabled="!!scoreError" @click="showExportDialog = true">
+        <Button v-if="canExport" variant="teal" :disabled="!!scoreError" @click="showExportDialog = true">
           <Download class="w-4 h-4 " /> {{ t('schoolReports.shared.export') }}
         </Button>
       </template>

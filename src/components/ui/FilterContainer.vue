@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { provide, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RotateCcw } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
@@ -19,6 +20,12 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<{
   (e: 'reset'): void
 }>()
+
+const childFilterActive = ref(false)
+// Filter di dalam container (misalnya periode PKL non-aktif) memanggil ini agar tombol reset muncul.
+provide('filter-active', (active: boolean) => {
+  childFilterActive.value = active
+})
 </script>
 
 <template>
@@ -27,7 +34,7 @@ const emit = defineEmits<{
       <slot />
     </div>
 
-    <div v-if="hasActiveFilters" :class="cn('w-full pt-1 animate-in fade-in duration-200', props.footerClass)">
+    <div v-if="hasActiveFilters || childFilterActive" :class="cn('w-full pt-1 animate-in fade-in duration-200', props.footerClass)">
       <Button
         variant="outline"
         type="button"

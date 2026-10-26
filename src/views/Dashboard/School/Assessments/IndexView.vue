@@ -50,9 +50,7 @@ const { data, isLoading } = useAssessmentsQuery(queryFilters);
 const { data: filterOptions } = usePlacementFilterOptionsQuery();
 
 const hasActiveFilters = computed(() => {
-  return (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
-    filters.value.internship_period_id !== undefined ||
-    academicYearId.value !== undefined;
+  return filters.value.search !== undefined && filters.value.search.trim() !== '';
 });
 
 const handleResetFilters = () => {

@@ -61,7 +61,7 @@ const periods = computed(() => filterOptions.value?.data?.internship_periods ?? 
 const statuses = computed(() => filterOptions.value?.data?.statuses ?? []);
 
 const hasActiveFilters = computed(() =>
-  search.value.trim() !== '' || status.value !== undefined || periodId.value !== undefined || academicYearId.value !== undefined
+  search.value.trim() !== '' || status.value !== undefined
 );
 
 watch(debouncedSearch, resetPage);

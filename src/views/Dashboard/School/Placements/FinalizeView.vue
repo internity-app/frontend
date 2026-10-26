@@ -133,11 +133,9 @@ const hasActiveFilters = computed(() => {
     (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
     filters.value.status !== DEFAULT_STATUS ||
     filters.value.company_id !== undefined ||
-    filters.value.internship_period_id !== undefined ||
     filters.value.school_supervisor_id !== undefined ||
     filters.value.major_id !== undefined ||
-    filters.value.class_id !== undefined ||
-    academicYearId.value !== undefined
+    filters.value.class_id !== undefined
   );
 });
 

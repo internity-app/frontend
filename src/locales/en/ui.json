@@ -27,9 +27,7 @@
   },
   "filters": {
     "academicYear": "Academic Year",
-    "allAcademicYears": "All Academic Years",
     "period": "Internship Period",
-    "allPeriods": "All Internship Periods",
     "placement": "Internship Placement",
     "allPlacements": "All Internship Placements",
     "active": "(Active)",
@@ -131,6 +129,17 @@
       "3": "Fair",
       "4": "Good",
       "5": "Very Good"
+    },
+    "chart": {
+      "count": "Respondents",
+      "percent": "Percentage",
+      "answer": "Answer",
+      "tooltip": "{count} respondents ({percent}%)",
+      "optionTitle": "Option {letter}: {text}",
+      "viewTable": "View as table",
+      "viewChart": "View as chart",
+      "ariaLabel": "Chart of respondents for each answer",
+      "empty": "No answers yet."
     },
     "required": "This question is required",
     "answered": "{answered} of {total} questions answered",

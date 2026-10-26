@@ -89,8 +89,6 @@ const statusOptions = computed(() =>
 const hasActiveFilters = computed(() =>
   search.value.trim() !== '' ||
   status.value !== undefined ||
-  periodId.value !== undefined ||
-  academicYearId.value !== undefined ||
   companyId.value !== undefined
 );
 

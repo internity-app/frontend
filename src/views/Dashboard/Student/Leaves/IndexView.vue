@@ -92,8 +92,6 @@ const periods = computed(() => placementOptions.value?.data?.internship_periods 
 
 const hasActiveFilters = computed(() =>
   search.value.trim() !== '' ||
-  academicYearId.value !== undefined ||
-  periodId.value !== undefined ||
   schoolStatus.value !== undefined ||
   companyStatus.value !== undefined ||
   startDate.value !== '' ||

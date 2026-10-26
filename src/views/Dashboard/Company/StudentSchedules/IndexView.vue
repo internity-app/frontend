@@ -85,11 +85,7 @@ const { data: scheduleData, isLoading: isLoadingSchedule } = useMonthlyScheduleQ
 const scheduleDays = computed(() => scheduleData.value?.data?.days ?? []);
 const totalWorkingDays = computed(() => scheduleData.value?.data?.total_working_days ?? 0);
 
-const hasActiveFilters = computed(() =>
-  academicYearId.value !== undefined ||
-  periodId.value !== undefined ||
-  companyId.value !== undefined
-);
+const hasActiveFilters = computed(() => companyId.value !== undefined);
 
 const handleResetFilters = () => {
   academicYearId.value = undefined;

@@ -27,9 +27,7 @@
   },
   "filters": {
     "academicYear": "Tahun Ajaran",
-    "allAcademicYears": "Semua Tahun Ajaran",
     "period": "Periode PKL",
-    "allPeriods": "Semua Periode PKL",
     "placement": "Penempatan PKL",
     "allPlacements": "Semua Penempatan PKL",
     "active": "(Aktif)",
@@ -131,6 +129,17 @@
       "3": "Cukup",
       "4": "Baik",
       "5": "Sangat Baik"
+    },
+    "chart": {
+      "count": "Jumlah responden",
+      "percent": "Persentase",
+      "answer": "Jawaban",
+      "tooltip": "{count} responden ({percent}%)",
+      "optionTitle": "Opsi {letter}: {text}",
+      "viewTable": "Lihat sebagai tabel",
+      "viewChart": "Lihat sebagai grafik",
+      "ariaLabel": "Grafik jumlah responden untuk tiap jawaban",
+      "empty": "Belum ada jawaban."
     },
     "required": "Pertanyaan ini wajib diisi",
     "answered": "Terisi {answered} dari {total} pertanyaan",

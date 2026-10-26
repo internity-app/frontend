@@ -81,8 +81,6 @@ const showPlacementFilter = computed(() => isStudent.value && placementOptions.v
 
 const hasActiveFilters = computed(() =>
   search.value.trim() !== '' ||
-  academicYearId.value !== undefined ||
-  periodId.value !== undefined ||
   placementId.value !== undefined ||
   startDate.value !== '' ||
   endDate.value !== ''

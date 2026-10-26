@@ -59,8 +59,6 @@ const dateRangeError = computed(() => {
 
 const hasActiveFilters = computed(() =>
   search.value.trim() !== '' ||
-  academicYearId.value !== undefined ||
-  periodId.value !== undefined ||
   reportStatus.value !== undefined ||
   startDate.value !== '' ||
   endDate.value !== ''

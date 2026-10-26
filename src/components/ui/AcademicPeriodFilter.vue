@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, inject, onBeforeUnmount, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -14,6 +14,7 @@ interface PeriodOption {
   academic_year_id: number;
   name: string;
   is_active?: boolean;
+  start_date?: string;
 }
 
 const { t } = useI18n();
@@ -23,6 +24,7 @@ const props = defineProps<{
   periods: PeriodOption[];
   academicYearId?: number;
   periodId?: number;
+  disabled?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -30,50 +32,88 @@ const emit = defineEmits<{
   (e: 'update:periodId', value: number | undefined): void;
 }>();
 
+/**
+ * Periode aktif; bila tidak ada, periode dengan tanggal mulai terbaru.
+ */
+const pickDefault = (list: PeriodOption[]): PeriodOption | undefined =>
+  list.find((p) => p.is_active) ?? [...list].sort((a, b) => (b.start_date ?? '').localeCompare(a.start_date ?? ''))[0];
+
+/**
+ * Tahun ajaran mengikuti periode yang dipilih.
+ */
+const selectedPeriod = computed(() => props.periods.find((p) => p.id === props.periodId));
+const yearValue = computed(() => selectedPeriod.value?.academic_year_id ?? props.academicYearId);
+
+const visibleYears = computed(() => {
+  const withPeriods = props.academicYears.filter((y) => props.periods.some((p) => p.academic_year_id === y.id));
+  return withPeriods.length ? withPeriods : props.academicYears;
+});
 const visiblePeriods = computed(() =>
-  props.academicYearId ? props.periods.filter(p => p.academic_year_id === props.academicYearId) : props.periods
+  yearValue.value ? props.periods.filter((p) => p.academic_year_id === yearValue.value) : props.periods
 );
 
-const toModel = (id: number | undefined) => (id ? String(id) : 'all');
+const toModel = (id: number | undefined) => (id ? String(id) : undefined);
+
+const select = (period: PeriodOption | undefined) => {
+  if (!period) return;
+  emit('update:academicYearId', period.academic_year_id);
+  emit('update:periodId', period.id);
+};
 
 const onYearChange = (val: unknown) => {
-  const id = val === 'all' ? undefined : Number(val);
+  const id = Number(val);
   emit('update:academicYearId', id);
-  const currentPeriod = props.periods.find(p => p.id === props.periodId);
-  if (id && currentPeriod && currentPeriod.academic_year_id !== id) {
-    emit('update:periodId', undefined);
-  }
+  select(pickDefault(props.periods.filter((p) => p.academic_year_id === id)));
 };
 
 const onPeriodChange = (val: unknown) => {
-  emit('update:periodId', val === 'all' ? undefined : Number(val));
+  select(props.periods.find((p) => p.id === Number(val)));
 };
+
+/**
+ * Periode selain yang aktif dihitung sebagai filter aktif, jadi tombol reset (kembali ke periode aktif) baru muncul saat itu.
+ */
+const setFilterActive = inject<((active: boolean) => void) | null>('filter-active', null);
+const isNonDefault = computed(
+  () => !props.disabled && props.periodId !== undefined && pickDefault(props.periods)?.id !== props.periodId
+);
+watch(isNonDefault, (active) => setFilterActive?.(active), { immediate: true });
+onBeforeUnmount(() => setFilterActive?.(false));
+
+/**
+ * Tanpa pilihan "Semua": saat belum ada periode terpilih (halaman baru dibuka atau filter di-reset), langsung pakai periode aktif.
+ */
+watch(
+  () => [props.periods, props.periodId, props.disabled] as const,
+  () => {
+    if (!props.disabled && props.periodId === undefined) select(pickDefault(props.periods));
+  },
+  { immediate: true }
+);
 </script>
 
 <template>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-  <div class="w-full">
-    <Select :model-value="toModel(academicYearId)" @update:model-value="onYearChange">
-      <SelectTrigger class="w-full"><SelectValue :placeholder="t('ui.filters.academicYear')" /></SelectTrigger>
-      <SelectContent>
-        <SelectItem value="all">{{ t('ui.filters.allAcademicYears') }}</SelectItem>
-        <SelectItem v-for="ay in academicYears" :key="ay.id" :value="String(ay.id)">
-          {{ ay.name }}{{ ay.is_active ? ` ${t('ui.filters.active')}` : '' }}
-        </SelectItem>
-      </SelectContent>
-    </Select>
-  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+    <div class="w-full">
+      <Select :model-value="toModel(yearValue)" :disabled="disabled" @update:model-value="onYearChange">
+        <SelectTrigger class="w-full"><SelectValue :placeholder="t('ui.filters.academicYear')" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem v-for="ay in visibleYears" :key="ay.id" :value="String(ay.id)">
+            {{ ay.name }}{{ ay.is_active ? ` ${t('ui.filters.active')}` : '' }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
 
-  <div class="w-full">
-    <Select :model-value="toModel(periodId)" @update:model-value="onPeriodChange">
-      <SelectTrigger class="w-full"><SelectValue :placeholder="t('ui.filters.period')" /></SelectTrigger>
-      <SelectContent>
-        <SelectItem value="all">{{ t('ui.filters.allPeriods') }}</SelectItem>
-        <SelectItem v-for="p in visiblePeriods" :key="p.id" :value="String(p.id)">
-          {{ p.name }}{{ p.is_active ? ` ${t('ui.filters.active')}` : '' }}
-        </SelectItem>
-      </SelectContent>
-    </Select>
-  </div>
+    <div class="w-full">
+      <Select :model-value="toModel(periodId)" :disabled="disabled" @update:model-value="onPeriodChange">
+        <SelectTrigger class="w-full"><SelectValue :placeholder="t('ui.filters.period')" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem v-for="p in visiblePeriods" :key="p.id" :value="String(p.id)">
+            {{ p.name }}{{ p.is_active ? ` ${t('ui.filters.active')}` : '' }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
   </div>
 </template>

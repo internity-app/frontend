@@ -11,6 +11,8 @@ import QuestionTypePicker from '@/components/ui/question/QuestionTypePicker.vue'
 import QuestionOptionsEditor from '@/components/ui/question/QuestionOptionsEditor.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
+import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
+import { toStr } from '@/lib/utils';
 import { Loader2, Save, X, Plus, Trash2 } from 'lucide-vue-next';
 import { FEEDBACK_QUESTION_TYPE_OPTIONS, FEEDBACK_TARGET_ROLE_OPTIONS } from '@/types/School/Feedbacks/feedback';
 import type {
@@ -64,6 +66,7 @@ const schema = computed(() => {
 
   return toTypedSchema(
     z.object({
+      internship_period_id: z.number({ required_error: t('schoolFeedback.feedbacks.validation.periodRequired'), invalid_type_error: t('schoolFeedback.feedbacks.validation.periodRequired') }).min(1, t('schoolFeedback.feedbacks.validation.periodRequired')),
       title: z.string({ required_error: t('schoolFeedback.feedbacks.validation.titleRequired') }).trim().min(1, t('schoolFeedback.feedbacks.validation.titleRequired')).max(200, t('schoolFeedback.feedbacks.validation.titleMax')),
       target_role: z.enum(['Student', 'Parent', 'SchoolSupervisor', 'CompanySupervisor'], {
         required_error: t('schoolFeedback.feedbacks.validation.targetRequired'),
@@ -89,14 +92,24 @@ const emptyQuestion = (): QuestionFormValue => ({
   is_required: true,
 });
 
-const { handleSubmit, setFieldValue, resetForm } = useForm({
+const { handleSubmit, setFieldValue, resetForm, values } = useForm({
   validationSchema: schema,
   initialValues: {
+    internship_period_id: 0,
     title: '',
     is_active: true,
     questions: [emptyQuestion()],
   },
 });
+
+const { data: filterOptions } = usePlacementFilterOptionsQuery();
+const periodOptions = computed(() => filterOptions.value?.data?.internship_periods ?? []);
+
+watch(periodOptions, (periods) => {
+  if (props.initial || values.internship_period_id) return;
+  const activePeriod = periods.find((period) => period.is_active);
+  if (activePeriod) setFieldValue('internship_period_id', activePeriod.id);
+}, { immediate: true });
 
 const { fields, push, remove, update } = useFieldArray<QuestionFormValue>('questions');
 
@@ -122,6 +135,7 @@ watch(
     const questions = toFormQuestions(feedback);
     resetForm({
       values: {
+        internship_period_id: feedback.internship_period_id,
         title: feedback.title,
         target_role: feedback.target_role,
         is_active: feedback.is_active,
@@ -135,6 +149,7 @@ watch(
 const onSubmit = handleSubmit((values) => {
   const questions = values.questions.map(toQuestionPayload);
   const payload: FeedbackPayload = {
+    internship_period_id: values.internship_period_id,
     title: values.title.trim(),
     target_role: values.target_role,
     is_active: values.is_active,
@@ -174,6 +189,25 @@ const handleRequiredChange = (index: number, value: unknown) => {
             <FormControl>
               <Input v-bind="componentField" :placeholder="t('schoolFeedback.feedbacks.form.titlePlaceholder')" />
             </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+
+        <FormField name="internship_period_id">
+          <FormItem>
+            <FormLabel>{{ t('schoolFeedback.feedbacks.form.periodLabel') }}</FormLabel>
+            <Select
+              :model-value="toStr(values.internship_period_id)"
+              @update:model-value="(val) => setFieldValue('internship_period_id', Number(val))"
+            >
+              <FormControl>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.feedbacks.form.periodPlaceholder')" /></SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                <SelectItem v-for="period in periodOptions" :key="period.id" :value="String(period.id)">{{ period.name }}</SelectItem>
+              </SelectContent>
+            </Select>
+            <FormDescription>{{ t('schoolFeedback.feedbacks.form.periodHint') }}</FormDescription>
             <FormMessage />
           </FormItem>
         </FormField>

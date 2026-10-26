@@ -29,6 +29,8 @@ export interface FeedbackSubmittedResponse {
 
 export interface Feedback {
   id: number;
+  internship_period_id: number;
+  internship_period: { id: number; name: string } | null;
   title: string;
   target_role: FeedbackTargetRole;
   is_active: boolean;
@@ -44,6 +46,7 @@ export interface FeedbackFilters {
   search?: string;
   target_role?: FeedbackTargetRole;
   is_active?: 0 | 1;
+  internship_period_id?: number;
 }
 
 export interface FeedbackQuestionPayload {
@@ -54,6 +57,7 @@ export interface FeedbackQuestionPayload {
 }
 
 export interface FeedbackPayload {
+  internship_period_id: number;
   title: string;
   target_role: FeedbackTargetRole;
   is_active: boolean;

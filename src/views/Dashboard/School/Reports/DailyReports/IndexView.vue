@@ -120,8 +120,6 @@ const hasActiveFilters = computed(() => {
   const f = filters.value;
   return (
     !!f.search?.trim() ||
-    f.academic_year_id !== undefined ||
-    f.internship_period_id !== undefined ||
     f.major_id !== undefined ||
     f.class_id !== undefined ||
     f.company_id !== undefined ||
@@ -252,7 +250,7 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
       :icon="BookOpen"
     >
       <template #action>
-        <Button v-if="canExport" variant="navy" @click="showExportDialog = true">
+        <Button v-if="canExport" variant="teal" @click="showExportDialog = true">
           <Download class="w-4 h-4 " /> {{ t('schoolReports.shared.export') }}
         </Button>
       </template>

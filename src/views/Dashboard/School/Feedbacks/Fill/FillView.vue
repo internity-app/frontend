@@ -31,8 +31,20 @@ const feedbackId = computed(() => Number(route.params.id));
 const questionTypeLabel = (type: string) => (te(`schoolFeedback.feedbacks.questionType.${type}`) ? t(`schoolFeedback.feedbacks.questionType.${type}`) : type);
 const scaleLabel = (value: string | undefined) => (value !== undefined && te(`schoolFeedback.feedbacks.scale.${value}`) ? t(`schoolFeedback.feedbacks.scale.${value}`) : value);
 
+const selectedPlacementId = ref<number | undefined>(undefined);
+const { data: feedbackData, isLoading: isLoadingFeedback } = useFillableFeedbackDetailQuery(feedbackId, selectedPlacementId);
+const feedback = computed(() => feedbackData.value?.data);
+
+/**
+ * Backend menolak pengisian bila periode survei berbeda dari periode penempatan, jadi pilihan dibatasi ke periode survei.
+ */
 const placementSearch = ref('');
-const placementFilters = computed<PlacementFilters>(() => ({ status: 'Active', per_page: 20, search: placementSearch.value || undefined }));
+const placementFilters = computed<PlacementFilters>(() => ({
+  status: 'Active',
+  per_page: 20,
+  search: placementSearch.value || undefined,
+  internship_period_id: feedback.value?.internship_period_id,
+}));
 const { data: placementsData, isLoading: isLoadingPlacements, isFetching: isFetchingPlacements } = usePlacementsQuery(placementFilters);
 /**
  * Backend (FeedbackResponseService) hanya menerima penempatan yang dibimbing responden.
@@ -48,9 +60,6 @@ const placementSelectOptions = computed(() => placementOptions.value.map((pl) =>
   label: `${pl.student?.full_name || '-'} - ${getPlacementLocation(pl).title}`
 })));
 
-const selectedPlacementId = ref<number | undefined>(undefined);
-const { data: feedbackData, isLoading: isLoadingFeedback } = useFillableFeedbackDetailQuery(feedbackId, selectedPlacementId);
-const feedback = computed(() => feedbackData.value?.data);
 const questions = computed<FeedbackQuestion[]>(() => feedback.value?.questions ?? []);
 const isSubmitted = computed(() => !!selectedPlacementId.value && !!feedback.value?.is_submitted);
 

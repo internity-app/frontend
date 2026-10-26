@@ -61,9 +61,7 @@ const { mutate: deleteCertificate, isPending: isDeleting } = useDeleteCertificat
 const hasActiveFilters = computed(() => {
   return (
     (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
-    filters.value.status !== undefined ||
-    filters.value.internship_period_id !== undefined ||
-    academicYearId.value !== undefined
+    filters.value.status !== undefined
   );
 });
 

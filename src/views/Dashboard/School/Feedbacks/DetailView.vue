@@ -6,7 +6,7 @@ import { formatDateTime as formatDateTimeLocale } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
-import QuestionDistribution from '@/components/ui/question/QuestionDistribution.vue';
+import QuestionDistributionChart from '@/components/ui/question/QuestionDistributionChart.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -23,10 +23,12 @@ import { useExportFeedbackResponsesMutation } from '@/hooks/School/Feedbacks/fee
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
-import { ClipboardList, Edit, Eye, Loader2, FileSpreadsheet, FileText } from 'lucide-vue-next';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { ClipboardList, Edit, Eye, Loader2, Download, MessageSquareText } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { MajorFilters } from '@/types/School/Majors/major';
 import type {
+  FeedbackReportQuestion,
   FeedbackResponse,
   FeedbackResponseFilters,
   FeedbackExportFormat,
@@ -51,22 +53,20 @@ const { data: feedbackData, isLoading: isLoadingFeedback, isError: isFeedbackErr
 const { data: reportData, isLoading: isLoadingReport, isError: isReportError } = useFeedbackReportQuery(feedbackId);
 const feedback = computed(() => feedbackData.value?.data);
 const report = computed(() => reportData.value?.data);
+const essayItem = ref<FeedbackReportQuestion | null>(null);
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 const filters = ref<FeedbackResponseFilters>({
   search: '',
   class_id: undefined,
   major_id: undefined,
-  internship_period_id: undefined,
 });
-const academicYearId = ref<number | undefined>(undefined);
 
 const baseFilters = computed(() => {
   const f: FeedbackResponseFilters = { school_feedback_id: feedbackId.value };
   if (filters.value.search) f.search = filters.value.search;
   if (filters.value.class_id) f.class_id = filters.value.class_id;
   if (filters.value.major_id) f.major_id = filters.value.major_id;
-  if (filters.value.internship_period_id) f.internship_period_id = filters.value.internship_period_id;
   return f;
 });
 
@@ -81,6 +81,17 @@ const canReadPlacements = computed(() => authStore.hasPermission('placements:rea
 const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
 
 const { data: filterOptions } = usePlacementFilterOptionsQuery(canReadPlacements);
+
+/**
+ * Semua respons milik satu periode (periode survei), jadi tahun ajaran dan periode hanya ditampilkan, tidak bisa dipilih.
+ */
+const periodOptions = computed(() => {
+  const periods = filterOptions.value?.data?.internship_periods ?? [];
+  const current = feedback.value?.internship_period;
+  if (periods.length || !current) return periods;
+  return [{ id: current.id, academic_year_id: 0, name: current.name, start_date: '', end_date: '', is_active: false }];
+});
+const lockedAcademicYearId = computed(() => periodOptions.value.find((period) => period.id === feedback.value?.internship_period_id)?.academic_year_id || undefined);
 const classSearch = ref('');
 const classFilters = computed<Record<string, string | number>>(() => {
   const f: Record<string, string | number> = { per_page: 20 };
@@ -98,13 +109,11 @@ const { mutate: exportResponses, isPending: isExporting } = useExportFeedbackRes
 const hasActiveFilters = computed(() => (
   (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
   filters.value.class_id !== undefined ||
-  filters.value.major_id !== undefined ||
-  filters.value.internship_period_id !== undefined
+  filters.value.major_id !== undefined
 ));
 
 const handleResetFilters = () => {
-  filters.value = { search: '', class_id: undefined, major_id: undefined, internship_period_id: undefined };
-  academicYearId.value = undefined;
+  filters.value = { search: '', class_id: undefined, major_id: undefined };
   resetPagination();
 };
 
@@ -169,12 +178,12 @@ const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
     >
       <template #action>
         <div class="flex gap-2">
-          <Button v-if="canExport" variant="outline" :disabled="isExporting" @click="handleExport('excel')">
-            <FileSpreadsheet class="w-4 h-4" />
+          <Button v-if="canExport" variant="teal" :disabled="isExporting" @click="handleExport('excel')">
+            <Download class="w-4 h-4" />
             {{ t('schoolFeedback.feedbacks.detail.exportExcel') }}
           </Button>
-          <Button v-if="canExport" variant="outline" :disabled="isExporting" @click="handleExport('pdf')">
-            <FileText class="w-4 h-4" />
+          <Button v-if="canExport" variant="teal" :disabled="isExporting" @click="handleExport('pdf')">
+            <Download class="w-4 h-4" />
             {{ t('schoolFeedback.feedbacks.detail.exportPdf') }}
           </Button>
           <Button v-if="canManage" variant="navy" @click="router.push({ name: 'school.feedbacks.edit', params: { id: feedbackId } })">
@@ -198,7 +207,11 @@ const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
         <h3 class="text-lg font-bold text-navy-internity">{{ feedback.title }}</h3>
         <Badge :variant="feedback.is_active ? 'success' : 'secondary'">{{ feedback.is_active ? t('schoolFeedback.common.active') : t('schoolFeedback.common.inactive') }}</Badge>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-4 border-t">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolFeedback.feedbacks.detail.periodLabel') }}</p>
+          <p class="text-sm">{{ feedback.internship_period?.name || '-' }}</p>
+        </div>
         <div>
           <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolFeedback.feedbacks.detail.targetLabel') }}</p>
           <Badge variant="outline">{{ targetRoleLabel(feedback.target_role) }}</Badge>
@@ -245,20 +258,39 @@ const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
             <p class="text-sm">{{ t('schoolFeedback.feedbacks.detail.average') }} <span class="font-bold text-teal-700">{{ item.summary.average ?? 0 }}</span> / 5</p>
           </template>
 
-          <QuestionDistribution v-if="item.type !== 'Essay'" :distribution="item.summary.distribution" :total="item.total_responses" />
+          <QuestionDistributionChart
+            v-if="item.type !== 'Essay'"
+            :type="item.type"
+            :distribution="item.summary.distribution"
+            :total="item.total_responses"
+            :options="feedback?.questions.find((q) => q.id === item.question_id)?.options"
+          />
 
-          <ul v-else class="space-y-2">
-            <li
-              v-for="(answer, answerIdx) in item.summary.answers ?? []"
-              :key="answerIdx"
-              class="text-sm text-slate-700 rounded-md bg-slate-50 border border-slate-200 px-3 py-2"
-            >
-              {{ answer }}
-            </li>
-          </ul>
+          <Button v-else variant="outline" size="sm" :disabled="!(item.summary.answers ?? []).length" @click="essayItem = item">
+            <MessageSquareText class="w-4 h-4" />
+            {{ t('schoolFeedback.feedbacks.detail.viewAnswers') }}
+          </Button>
         </div>
       </div>
     </div>
+
+    <Dialog :open="!!essayItem" @update:open="(open) => { if (!open) essayItem = null }">
+      <DialogContent class="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{{ essayItem?.question_text }}</DialogTitle>
+          <DialogDescription>{{ t('schoolFeedback.feedbacks.detail.answersCount', { count: essayItem?.total_responses ?? 0 }) }}</DialogDescription>
+        </DialogHeader>
+        <ul class="max-h-96 space-y-2 overflow-y-auto">
+          <li
+            v-for="(answer, answerIdx) in essayItem?.summary.answers ?? []"
+            :key="answerIdx"
+            class="text-sm text-slate-700 rounded-md bg-slate-50 border border-slate-200 px-3 py-2"
+          >
+            {{ answer }}
+          </li>
+        </ul>
+      </DialogContent>
+    </Dialog>
 
     <div class="space-y-3">
       <h3 class="text-lg font-bold text-slate-800">{{ t('schoolFeedback.feedbacks.detail.responsesTitle') }}</h3>
@@ -266,10 +298,10 @@ const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
       <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
         <AcademicPeriodFilter
           :academic-years="filterOptions?.data?.academic_years || []"
-          :periods="filterOptions?.data?.internship_periods || []"
-          v-model:academic-year-id="academicYearId"
-          v-model:period-id="filters.internship_period_id"
-          @update:period-id="resetPage"
+          :periods="periodOptions"
+          :academic-year-id="lockedAcademicYearId"
+          :period-id="feedback?.internship_period_id"
+          disabled
         />
 
         <div class="flex flex-col sm:flex-row gap-4 flex-wrap">

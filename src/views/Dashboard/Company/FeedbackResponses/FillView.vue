@@ -25,17 +25,26 @@ const route = useRoute();
 const router = useRouter();
 const feedbackId = computed(() => Number(route.params.id));
 
+const selectedPlacementId = ref<number | undefined>(undefined);
+const { data: feedbackData, isLoading: isLoadingFeedback } = useCompanyFeedbackDetailQuery(feedbackId, selectedPlacementId);
+const feedback = computed(() => feedbackData.value?.data);
+
+/**
+ * Backend menolak pengisian bila periode survei berbeda dari periode penempatan, jadi pilihan dibatasi ke periode survei.
+ */
 const allocationSearch = ref('');
-const allocationFilters = computed<AllocationFilters>(() => ({ status: 'Active', per_page: 20, search: allocationSearch.value || undefined }));
+const allocationFilters = computed<AllocationFilters>(() => ({
+  status: 'Active',
+  per_page: 20,
+  search: allocationSearch.value || undefined,
+  internship_period_id: feedback.value?.internship_period_id,
+}));
 const { data: allocationsData, isLoading: isLoadingAllocations, isFetching: isFetchingAllocations } = useAllocationsQuery(allocationFilters);
 const allocationOptions = computed(() => (allocationsData.value?.data?.data ?? []).map((pl) => ({
   value: pl.id,
   label: `${pl.student?.full_name || '-'} - ${pl.company_branch?.name || t('companyAssessment.feedbackResponses.fill.mainBranch')}`
 })));
 
-const selectedPlacementId = ref<number | undefined>(undefined);
-const { data: feedbackData, isLoading: isLoadingFeedback } = useCompanyFeedbackDetailQuery(feedbackId, selectedPlacementId);
-const feedback = computed(() => feedbackData.value?.data);
 const questions = computed<FeedbackQuestion[]>(() => feedback.value?.questions ?? []);
 /**
  * Sebelum siswa dipilih, backend menghitung status terkirim dari respons mana pun milik user

@@ -7,6 +7,7 @@ import { usePagination } from '@/composables/Common/usePagination';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { confirmThen } from '@/lib/confirm';
 import { useFeedbacksQuery } from '@/hooks/School/Feedbacks/feedback.queries';
 import { useDeleteFeedbackMutation } from '@/hooks/School/Feedbacks/feedback.mutations';
+import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { ClipboardList, Plus, Edit, Eye, Trash2, PenLine } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { FEEDBACK_TARGET_ROLE_OPTIONS } from '@/types/School/Feedbacks/feedback';
@@ -39,17 +41,22 @@ const filters = ref<FeedbackFilters>({
   search: '',
   target_role: undefined,
   is_active: undefined,
+  internship_period_id: undefined,
 });
+const academicYearId = ref<number | undefined>(undefined);
 
 const queryFilters = computed(() => {
   const f: FeedbackFilters = { page: pageIndex.value, per_page: perPage.value };
   if (filters.value.search) f.search = filters.value.search;
   if (filters.value.target_role) f.target_role = filters.value.target_role;
   if (filters.value.is_active !== undefined) f.is_active = filters.value.is_active;
+  if (filters.value.internship_period_id) f.internship_period_id = filters.value.internship_period_id;
   return f;
 });
 
 const { data, isLoading } = useFeedbacksQuery(queryFilters);
+const canReadPlacements = computed(() => authStore.hasPermission('placements:read'));
+const { data: filterOptions } = usePlacementFilterOptionsQuery(canReadPlacements);
 const { mutate: deleteFeedback, isPending: isDeleting } = useDeleteFeedbackMutation();
 
 const hasActiveFilters = computed(() => {
@@ -61,7 +68,8 @@ const hasActiveFilters = computed(() => {
 });
 
 const handleResetFilters = () => {
-  filters.value = { search: '', target_role: undefined, is_active: undefined };
+  filters.value = { search: '', target_role: undefined, is_active: undefined, internship_period_id: undefined };
+  academicYearId.value = undefined;
   resetPagination();
 };
 
@@ -85,6 +93,11 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
     accessorKey: 'title',
     header: t('schoolFeedback.feedbacks.index.columns.title'),
     cell: ({ row }) => h('span', { class: 'font-bold text-navy-internity' }, row.original.title),
+  },
+  {
+    id: 'period',
+    header: t('schoolFeedback.feedbacks.index.columns.period'),
+    cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, row.original.internship_period?.name || '-'),
   },
   {
     accessorKey: 'target_role',
@@ -156,6 +169,15 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+      <AcademicPeriodFilter
+        v-if="canReadPlacements"
+        :academic-years="filterOptions?.data?.academic_years || []"
+        :periods="filterOptions?.data?.internship_periods || []"
+        v-model:academic-year-id="academicYearId"
+        v-model:period-id="filters.internship_period_id"
+        @update:period-id="resetPage"
+      />
+
       <div class="flex flex-col sm:flex-row gap-4 flex-wrap">
         <div class="flex-1 min-w-64">
           <Input

@@ -46,9 +46,7 @@ const { data, isLoading } = useCompanyAssessmentsQuery(queryFilters, canRead);
 const { data: filterOptions } = useCompanyAssessmentFilterOptionsQuery(canRead);
 
 const hasActiveFilters = computed(() => {
-  return (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
-    filters.value.internship_period_id !== undefined ||
-    academicYearId.value !== undefined;
+  return filters.value.search !== undefined && filters.value.search.trim() !== '';
 });
 
 const handleResetFilters = () => {

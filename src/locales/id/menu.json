@@ -80,7 +80,7 @@
     "detail": "Detail"
   },
   "sidebar": {
-    "pin": "Sematkan Sidebar",
+    "expand": "Perluas Sidebar",
     "collapse": "Ciutkan Sidebar",
     "logoAlt": "Logo Internity",
     "backgroundAlt": "Latar Sidebar"

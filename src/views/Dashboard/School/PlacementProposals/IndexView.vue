@@ -55,9 +55,7 @@ const { data: filterOptions } = usePlacementFilterOptionsQuery();
 const hasActiveFilters = computed(() => (
   (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
   filters.value.status !== undefined ||
-  filters.value.company_id !== undefined ||
-  filters.value.internship_period_id !== undefined ||
-  academicYearId.value !== undefined
+  filters.value.company_id !== undefined
 ));
 
 const handleResetFilters = () => {

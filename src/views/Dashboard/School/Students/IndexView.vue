@@ -49,9 +49,10 @@ const queryFilters = computed<StudentFilters>(() => {
 
 const { data, isLoading } = useStudentsQuery(queryFilters);
 
+const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
 const majorSearch = ref('');
 const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
-const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(undefined, majorFilters);
+const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(canReadClasses, majorFilters);
 const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
 const classSearch = ref('');
 const classFilters = computed<Record<string, string | number>>(() => {
@@ -60,7 +61,7 @@ const classFilters = computed<Record<string, string | number>>(() => {
   if (classSearch.value) f.search = classSearch.value;
   return f;
 });
-const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classFilters);
+const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classFilters, canReadClasses);
 const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const hasActiveFilters = computed(() => {

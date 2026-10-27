@@ -24,8 +24,8 @@ const router = useRouter();
 const { t, te } = useI18n();
 const authStore = useAuthStore();
 
-const canCreate = computed(() => authStore.hasPermission('company-branches:create'));
 const canManageOwned = computed(() => authStore.isCompanyUser || authStore.isSuperAdmin);
+const canCreate = computed(() => canManageOwned.value && authStore.hasPermission('company-branches:create'));
 const canUpdate = computed(() => canManageOwned.value && authStore.hasPermission('company-branches:update'));
 const canDelete = computed(() => canManageOwned.value && authStore.hasPermission('company-branches:delete'));
 const canViewGeofences = computed(() => authStore.hasPermission('geofences:read'));

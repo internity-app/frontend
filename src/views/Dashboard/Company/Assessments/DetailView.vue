@@ -17,7 +17,7 @@ const router = useRouter();
 const authStore = useAuthStore();
 
 const assessmentId = computed(() => Number(route.params.id));
-const canCreate = computed(() => authStore.hasPermission('industry-assessments:create'));
+const canCreate = computed(() => authStore.hasPermission('industry-assessments:create') && (authStore.isCompanyUser || authStore.isSchoolSupervisor));
 
 const { data, isLoading } = useCompanyAssessmentDetailQuery(assessmentId);
 const detail = computed(() => data.value?.data ?? null);

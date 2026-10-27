@@ -6,10 +6,11 @@ import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
 
-export const useGuardiansQuery = (filters: Ref<GuardianFilters>) => {
+export const useGuardiansQuery = (filters: Ref<GuardianFilters>, enabled?: Ref<boolean>) => {
   return useQuery({
     queryKey: ['school-guardians', filters],
     queryFn: () => GuardianService.getGuardians(filters.value),
+    enabled: () => (enabled ? enabled.value : true),
     placeholderData: (previousData) => previousData,
     throwOnError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);

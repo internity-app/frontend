@@ -21,12 +21,14 @@ import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useCreateStudentMutation } from '@/hooks/School/Students/student.mutations';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useGuardiansQuery } from '@/hooks/School/Guardians/guardian.queries';
+import { useAuthStore } from '@/stores/auth';
 import { Users, Loader2, Save, X } from 'lucide-vue-next';
 import type { StudentPayload, StudentStatus } from '@/types/School/Students/student';
 import type { GuardianFilters } from '@/types/School/Guardians/guardian';
 
 const { t } = useI18n();
 const router = useRouter();
+const authStore = useAuthStore();
 
 const schema = computed(() => toTypedSchema(z.object({
   username: z.string().min(1, t('schoolPeople.shared.validation.usernameRequired')).max(100, t('schoolPeople.shared.validation.usernameMax')),
@@ -56,16 +58,18 @@ const { handleSubmit, setFieldValue } = useForm({
 });
 
 const { mutate: createStudent, isPending } = useCreateStudentMutation();
+const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
+const canReadGuardians = computed(() => authStore.hasPermission('guardians:read'));
 const classSearch = ref('');
 const classFilters = computed<Record<string, string | number>>(() => {
   const f: Record<string, string | number> = { per_page: 20 };
   if (classSearch.value) f.search = classSearch.value;
   return f;
 });
-const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classFilters);
+const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classFilters, canReadClasses);
 const guardianSearch = ref('');
 const guardianFilters = computed<GuardianFilters>(() => ({ per_page: 20, search: guardianSearch.value || undefined }));
-const { data: guardiansData, isFetching: isFetchingGuardians } = useGuardiansQuery(guardianFilters);
+const { data: guardiansData, isFetching: isFetchingGuardians } = useGuardiansQuery(guardianFilters, canReadGuardians);
 
 const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 const guardianOptions = computed(() => (guardiansData.value?.data?.data ?? []).map((g) => ({ value: g.id, label: g.full_name })));

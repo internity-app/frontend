@@ -26,9 +26,10 @@ const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
-const canCreate = computed(() => authStore.hasPermission('company-assessment-templates:create'));
-const canUpdate = computed(() => authStore.hasPermission('company-assessment-templates:update'));
-const canDelete = computed(() => authStore.hasPermission('company-assessment-templates:delete'));
+const canManageOwned = computed(() => authStore.isCompanyUser || authStore.isSuperAdmin);
+const canCreate = computed(() => canManageOwned.value && authStore.hasPermission('company-assessment-templates:create'));
+const canUpdate = computed(() => canManageOwned.value && authStore.hasPermission('company-assessment-templates:update'));
+const canDelete = computed(() => canManageOwned.value && authStore.hasPermission('company-assessment-templates:delete'));
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser);
 const canListCompanies = computed(() => showCompanyFilter.value && authStore.hasPermission('companies:read'));

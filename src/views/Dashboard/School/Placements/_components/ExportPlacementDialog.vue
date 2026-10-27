@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useAuthStore } from '@/stores/auth';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -31,6 +32,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const authStore = useAuthStore();
 
 const groupBy = ref<PlacementGroupType>('student');
 const format = ref<PlacementExportFormat>('excel');
@@ -44,10 +46,11 @@ const classFilters = computed<Record<string, string | number>>(() => {
   if (classSearch.value) f.search = classSearch.value;
   return f;
 });
-const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classFilters);
+const canReadClasses = computed(() => props.open && authStore.hasPermission('classes:read'));
+const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classFilters, canReadClasses);
 const majorSearch = ref('');
 const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
-const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(undefined, majorFilters);
+const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(canReadClasses, majorFilters);
 
 const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));

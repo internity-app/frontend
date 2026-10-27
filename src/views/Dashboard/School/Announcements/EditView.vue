@@ -24,11 +24,13 @@ import {
 import { useUpdateAnnouncementMutation } from '@/hooks/School/Announcements/announcement.mutations';
 import { useSchoolAnnouncementDetailQuery } from '@/hooks/School/Announcements/announcement.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
+import { useAuthStore } from '@/stores/auth';
 import { Megaphone, Loader2, Upload, Save, X } from 'lucide-vue-next';
 
 const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
+const authStore = useAuthStore();
 const id = route.params.id as string;
 
 const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'];
@@ -61,7 +63,8 @@ const { handleSubmit, setFieldValue, resetForm, values, errors } = useForm({
 
 const fileInput = ref<HTMLInputElement | null>(null);
 
-const { data: majorsData, isLoading: isLoadingMajors } = useSchoolMajorsListQuery();
+const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
+const { data: majorsData, isLoading: isLoadingMajors } = useSchoolMajorsListQuery(canReadClasses);
 const { data: detailData, isLoading: isLoadingDetail } = useSchoolAnnouncementDetailQuery(id);
 const { mutate: updateAnnouncement, isPending } = useUpdateAnnouncementMutation();
 

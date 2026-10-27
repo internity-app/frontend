@@ -142,7 +142,7 @@ export const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.companySettings",
     icon: Factory,
-    show: (_checkRole, checkPerm, checkRoleType) => checkPerm('company-branches:read') || checkPerm('geofences:read') || checkPerm('work-schedules:read') || checkPerm('schedules-override:read') || checkPerm('mentor-allocations:read') || checkPerm('company-assessment-templates:read') || checkPerm('company-questionnaires:read') || (checkPerm('company-staffs:read') && checkRoleType?.('Company') === true),
+    show: (_checkRole, checkPerm, checkRoleType) => checkPerm('company-branches:read') || checkPerm('geofences:read') || checkPerm('work-schedules:read') || checkPerm('schedules-override:read') || checkPerm('mentor-allocations:read') || checkPerm('company-assessment-templates:read') || checkPerm('company-questionnaires:read') || (checkPerm('company-staffs:read') && (checkRoleType?.('Company') === true || checkRoleType?.('Admin') === true)),
     subItems: [
       {
         name: "menu.items.companyStaff",
@@ -150,7 +150,7 @@ export const COMMON_MENUS: MenuItem[] = [
         /**
          * Backend (resolveCompanyId) hanya melayani akun perusahaan atau super admin platform.
          */
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('company-staffs:read') && checkRoleType?.('Company') === true
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('company-staffs:read') && (checkRoleType?.('Company') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "menu.items.companyBranches",
@@ -185,7 +185,7 @@ export const COMMON_MENUS: MenuItem[] = [
       {
         name: "menu.items.companyAssessmentTemplates",
         href: "/dashboard/company/assessment-templates",
-        show: (_checkRole, checkPerm, checkRoleType) => (checkPerm('company-assessment-templates:read') || checkPerm('company-questionnaires:read')) && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('company-assessment-templates:read') && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "menu.items.companyQuestionnaires",
@@ -270,7 +270,7 @@ export const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.evaluation",
     icon: ClipboardCheck,
-    show: (_checkRole, checkPerm, checkRoleType) => checkPerm('coaching-monitoring:read') || checkPerm('sidang-assessments:read') || checkPerm('feedbacks:read') || checkPerm('certificates:read') || checkPerm('tracer-study:read') || (checkPerm('placements:read') && (checkPerm('alumni-archive:update') || checkPerm('alumni-archive:approve') || checkPerm('placements:update'))) || checkPerm('industry-assessments:read') || (checkPerm('industry-certificates:read') && checkRoleType?.('Company') === true),
+    show: (_checkRole, checkPerm, checkRoleType) => checkPerm('coaching-monitoring:read') || checkPerm('sidang-assessments:read') || checkPerm('feedbacks:read') || checkPerm('certificates:read') || checkPerm('tracer-study:read') || (checkPerm('placements:read') && (checkPerm('alumni-archive:update') || checkPerm('alumni-archive:approve') || checkPerm('placements:update'))) || checkPerm('industry-assessments:read') || (checkPerm('industry-certificates:read') && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)),
     subItems: [
       {
         name: "menu.items.coachingMonitoring",
@@ -295,12 +295,12 @@ export const COMMON_MENUS: MenuItem[] = [
       {
         name: "menu.items.schoolFeedbacks",
         href: "/dashboard/school/feedbacks",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('feedbacks:create') && checkRoleType?.('School') === true
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('feedbacks:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "menu.items.feedbackResponses",
         href: "/dashboard/school/feedbacks/fill",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('feedbacks:read') && checkRoleType?.('School') === true
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('feedbacks:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "menu.items.feedbackResponses",
@@ -347,12 +347,12 @@ export const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.users",
     icon: Users,
-    show: (_checkRole, checkPerm) => checkPerm('school-users:read') || checkPerm('rbac:read') || checkPerm('students:read') || checkPerm('guardians:read'),
+    show: (_checkRole, checkPerm) => checkPerm('school-users:read') || checkPerm('rbac:read') || checkPerm('companies:read') || checkPerm('students:read') || checkPerm('guardians:read'),
     subItems: [
       {
         name: "menu.items.systemUsers",
         href: "/dashboard/system/users",
-        show: (_checkRole, checkPerm) => checkPerm('school-users:read') || checkPerm('rbac:read')
+        show: (_checkRole, checkPerm) => checkPerm('school-users:read') || checkPerm('rbac:read') || checkPerm('companies:read')
       },
       {
         name: "menu.items.students",

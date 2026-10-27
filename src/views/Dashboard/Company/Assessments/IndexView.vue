@@ -24,7 +24,7 @@ const router = useRouter();
 const authStore = useAuthStore();
 
 const canRead = computed(() => authStore.hasPermission('industry-assessments:read'));
-const canCreate = computed(() => authStore.hasPermission('industry-assessments:create'));
+const canCreate = computed(() => authStore.hasPermission('industry-assessments:create') && (authStore.isCompanyUser || authStore.isSchoolSupervisor));
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const filters = ref<CompanyAssessmentFilters>({

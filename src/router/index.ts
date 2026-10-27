@@ -383,7 +383,7 @@ const router = createRouter({
           path: 'school/feedbacks',
           name: 'school.feedbacks',
           component: () => import('@/views/Dashboard/School/Feedbacks/IndexView.vue'),
-          meta: { permission: 'feedbacks:create', roleType: ['School', 'Admin'] }
+          meta: { permission: 'feedbacks:read', roleType: ['School', 'Admin'] }
         },
         {
           path: 'school/feedbacks/create',
@@ -407,7 +407,7 @@ const router = createRouter({
           path: 'school/feedbacks/:id',
           name: 'school.feedbacks.detail',
           component: () => import('@/views/Dashboard/School/Feedbacks/DetailView.vue'),
-          meta: { permission: 'feedbacks:create', roleType: ['School', 'Admin'] }
+          meta: { permission: 'feedbacks:read', roleType: ['School', 'Admin'] }
         },
         {
           path: 'school/feedbacks/:id/edit',

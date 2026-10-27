@@ -23,10 +23,12 @@ import {
 } from '@/components/ui/form';
 import { useCreateAnnouncementMutation } from '@/hooks/School/Announcements/announcement.mutations';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
+import { useAuthStore } from '@/stores/auth';
 import { Megaphone, Loader2, Upload, Save, X } from 'lucide-vue-next';
 
 const { t } = useI18n();
 const router = useRouter();
+const authStore = useAuthStore();
 
 const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'];
 const MAX_FILE_SIZE = 10240 * 1024;
@@ -68,7 +70,8 @@ const { handleSubmit, setFieldValue, values, errors } = useForm({
 
 const fileInput = ref<HTMLInputElement | null>(null);
 
-const { data: majorsData, isLoading: isLoadingMajors } = useSchoolMajorsListQuery();
+const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
+const { data: majorsData, isLoading: isLoadingMajors } = useSchoolMajorsListQuery(canReadClasses);
 const { mutate: createAnnouncement, isPending } = useCreateAnnouncementMutation();
 
 const handleFileChange = (e: Event) => {

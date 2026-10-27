@@ -9,10 +9,11 @@ import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
  */
 export const useTemplateMajors = () => {
   const authStore = useAuthStore();
-  const { data: majorsData, isLoading: isLoadingMajors } = useSchoolMajorsListQuery();
+  const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
+  const { data: majorsData, isLoading: isLoadingMajors } = useSchoolMajorsListQuery(canReadClasses);
 
   const canManageAllMajors = computed(
-    () => authStore.hasRoleType('admin') || authStore.hasPermission('school-assessment-templates:scope-school')
+    () => authStore.isSuperAdmin || authStore.hasPermission('school-assessment-templates:scope-school')
   );
 
   const majors = computed(() => {

@@ -20,11 +20,13 @@ import {
 import { useSubmitAssessmentMutation } from '@/hooks/School/Assessments/assessment.mutations';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useAssessmentTemplateDetailQuery } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.queries';
+import { useAuthStore } from '@/stores/auth';
 import { ClipboardCheck, Loader2, Save, X } from 'lucide-vue-next';
 import { getPlacementLocation } from '@/lib/placement';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 
 const router = useRouter();
+const authStore = useAuthStore();
 
 const { t } = useI18n();
 
@@ -50,9 +52,11 @@ const { handleSubmit, setFieldValue, values, errors } = useForm({
 
 const { fields, replace } = useFieldArray('scores');
 
+const canReadPlacements = computed(() => authStore.hasPermission('placements:read'));
+const canReadTemplates = computed(() => authStore.hasPermission('school-assessment-templates:read'));
 const placementSearch = ref('');
 const placementFilters = computed<PlacementFilters>(() => ({ per_page: 20, search: placementSearch.value.trim() || undefined }));
-const { data: placementsData, isFetching: isFetchingPlacements } = usePlacementsQuery(placementFilters);
+const { data: placementsData, isFetching: isFetchingPlacements } = usePlacementsQuery(placementFilters, canReadPlacements);
 
 const assessablePlacements = computed(() =>
   (placementsData.value?.data?.data || []).filter((p) => p.status !== 'Cancelled' && p.status !== 'Dropped')
@@ -76,7 +80,7 @@ const handleSelectPlacement = (val: string | number | null) => {
   setFieldValue('internship_placement_id', val === null ? undefined : Number(val));
 };
 
-const templateId = computed(() => selectedPlacement.value?.school_assessment_template?.id || null);
+const templateId = computed(() => (canReadTemplates.value ? selectedPlacement.value?.school_assessment_template?.id || null : null));
 const { data: templateDetail, isFetching: isFetchingTemplate } = useAssessmentTemplateDetailQuery(templateId);
 
 const isGeneratingForm = computed(() => isFetchingTemplate.value);

@@ -75,10 +75,12 @@ const summaryFilters = computed<TracerStudySummaryFilters>(() => {
   return f;
 });
 
+const canReadPlacements = computed(() => authStore.hasPermission('placements:read'));
+const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
 const { data, isLoading } = useTracerStudiesQuery(queryFilters);
 const { data: summaryData, isLoading: isSummaryLoading } = useTracerStudySummaryQuery(summaryFilters);
-const { data: filterOptions } = usePlacementFilterOptionsQuery();
-const { data: majorsData } = useSchoolMajorsListQuery();
+const { data: filterOptions } = usePlacementFilterOptionsQuery(canReadPlacements);
+const { data: majorsData } = useSchoolMajorsListQuery(canReadClasses);
 const { mutate: exportTracer, isPending: isExporting } = useExportTracerStudyMutation();
 
 const majorOptions = computed(() => majorsData.value?.data?.data || []);

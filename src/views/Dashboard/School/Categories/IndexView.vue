@@ -70,13 +70,13 @@ const resetFilters = () => {
 
 const { data, isLoading } = useSchoolCategoriesQuery(queryFilters);
 const canReadMajors = computed(() => authStore.hasPermission('classes:read'));
-const canReadCompanies = computed(() => authStore.hasPermission('companies:read'));
 const majorSearch = ref('');
 const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
 const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(canReadMajors, majorFilters);
 const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
 const companySearch = ref('');
 const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
+const canReadCompanies = computed(() => authStore.hasPermission('companies:read'));
 const { data: companiesData, isFetching: isFetchingCompanies } = useSchoolCompaniesQuery(companyFilters, canReadCompanies);
 const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 const createMutation = useCreateCategoryMutation();
@@ -198,7 +198,7 @@ const columns = computed<ColumnDef<Category>[]>(() => [
             <GitFork class="w-4 h-4" />
             {{ t('schoolAcademic.categories.index.mapMajors') }}
           </Button>
-          <Button v-if="canUpdate" variant="outline" @click="$router.push({ name: 'school.categories.map-companies' })">
+          <Button v-if="canUpdate && canReadCompanies" variant="outline" @click="$router.push({ name: 'school.categories.map-companies' })">
             <Building2 class="w-4 h-4" />
             {{ t('schoolAcademic.categories.index.mapCompanies') }}
           </Button>
@@ -214,7 +214,7 @@ const columns = computed<ColumnDef<Category>[]>(() => [
         <div class="flex-1 min-w-48">
           <Input v-model="search" :placeholder="t('schoolAcademic.categories.index.searchPlaceholder')" class="w-full" />
         </div>
-        <div class="w-full sm:w-48">
+        <div v-if="canReadMajors" class="w-full sm:w-48">
           <AsyncSelect
             v-model="selectedMajor"
             v-model:search="majorSearch"
@@ -224,7 +224,7 @@ const columns = computed<ColumnDef<Category>[]>(() => [
             clearable
           />
         </div>
-        <div class="w-full sm:w-48">
+        <div v-if="canReadCompanies" class="w-full sm:w-48">
           <AsyncSelect
             v-model="selectedCompany"
             v-model:search="companySearch"

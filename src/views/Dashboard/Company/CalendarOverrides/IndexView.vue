@@ -36,16 +36,16 @@ const typeLabel = (value: string) => {
   return te(key) ? t(key) : value;
 };
 
-const canWrite = computed(() => authStore.isCompanyUser || authStore.isSuperAdmin);
+const canWrite = computed(() => authStore.isCompanyUser);
 const canCreate = computed(() => canWrite.value && authStore.hasPermission('schedules-override:create'));
 const canUpdate = computed(() => canWrite.value && authStore.hasPermission('schedules-override:update'));
 const canDelete = computed(() => canWrite.value && authStore.hasPermission('schedules-override:delete'));
 
-const showCompanyFilter = computed(() => !authStore.isCompanyUser);
-const canListCompanies = computed(() => showCompanyFilter.value && authStore.hasPermission('companies:read'));
+const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.hasPermission('companies:read'));
+const showBranchFilter = computed(() => authStore.hasPermission('company-branches:read'));
 const companySearch = ref('');
 const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, canListCompanies);
+const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, showCompanyFilter);
 const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
@@ -59,8 +59,7 @@ const branchFilters = computed<BranchFilters>(() => {
   if (companyId.value) f.company_id = companyId.value;
   return f;
 });
-const canReadBranches = computed(() => authStore.hasPermission('company-branches:read'));
-const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters, canReadBranches);
+const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters, showBranchFilter);
 const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => ({ value: b.id, label: b.name })));
 
 const queryFilters = computed<CalendarOverrideFilters>(() => {
@@ -196,7 +195,7 @@ const columns = computed<ColumnDef<CalendarOverride>[]>(() => [
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <div class="flex flex-col sm:flex-row gap-4">
-        <div v-if="canListCompanies" class="w-full sm:w-64">
+        <div v-if="showCompanyFilter" class="w-full sm:w-64">
           <AsyncSelect
             v-model:search="companySearch"
             :model-value="companyId ?? null"
@@ -208,7 +207,7 @@ const columns = computed<ColumnDef<CalendarOverride>[]>(() => [
           />
         </div>
 
-        <div class="w-full">
+        <div v-if="showBranchFilter" class="w-full">
           <AsyncSelect
             v-model:search="branchSearch"
             :model-value="branchId ?? null"

@@ -2,6 +2,7 @@
 import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { useAuthStore } from '@/stores/auth';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -124,7 +125,8 @@ const { handleSubmit, setFieldValue, values, errors } = useForm<PlacementFormVal
   },
 });
 
-const { data: formOptions, isLoading: isLoadingOptions } = usePlacementFormOptionsQuery();
+const canReadFormOptions = computed(() => useAuthStore().hasPermission('placements:create'));
+const { data: formOptions, isLoading: isLoadingOptions } = usePlacementFormOptionsQuery(canReadFormOptions);
 
 const isIndustry = computed(() => values.placement_type === 'Industry');
 const selectedType = computed(() => PLACEMENT_TYPE_OPTIONS.find(o => o.value === values.placement_type));

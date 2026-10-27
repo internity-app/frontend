@@ -6,7 +6,6 @@ import { confirmDialog } from '@/lib/confirm';
 import { useForm, useFieldArray } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
-import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
@@ -25,14 +24,6 @@ import type { PlacementOptionFilters } from '@/types/Company/StudentSchedules/st
 
 const { t } = useI18n();
 const router = useRouter();
-const authStore = useAuthStore();
-
-const canPickPlacement = computed(() =>
-  authStore.isCompanyUser
-    ? authStore.hasPermission('mentor-allocations:read')
-    : authStore.hasPermission('placements:read')
-);
-const canReadOptions = computed(() => authStore.hasPermission('industry-assessments:read'));
 
 const optionalText = (max: number, message: string) => z.string().max(max, message).nullable().optional()
   .transform((v) => (v && v.trim() !== '' ? v.trim() : null));
@@ -64,11 +55,11 @@ const placementFilters = computed<PlacementOptionFilters>(() => ({ page: 1, per_
  * Backend (updateOrCreate per penempatan) menimpa penilaian yang sudah ada,
  * sehingga penempatan yang sudah dinilai ditandai dan penimpaan dikonfirmasi.
  */
-const { data: existingAssessmentsData } = useCompanyAssessmentsQuery(ref({ page: 1, per_page: 100 }), canReadOptions);
+const { data: existingAssessmentsData } = useCompanyAssessmentsQuery(ref({ page: 1, per_page: 100 }));
 const assessedPlacementIds = computed(() =>
   new Set((existingAssessmentsData.value?.data?.data ?? []).map((a) => a.internship_placement_id))
 );
-const { data: placementsData, isFetching: isFetchingPlacements } = usePlacementOptionsQuery(placementFilters, canPickPlacement);
+const { data: placementsData, isFetching: isFetchingPlacements } = usePlacementOptionsQuery(placementFilters);
 const placementOptions = computed(() => placementsData.value?.data?.data ?? []);
 const placementSelectOptions = computed(() => placementOptions.value.map((pl) => ({
   value: pl.id,
@@ -79,7 +70,7 @@ type PlacementOptionItem = (typeof placementOptions.value)[number];
 const pickedPlacement = ref<PlacementOptionItem | null>(null);
 const selectedPlacement = computed(() => placementOptions.value.find((p) => p.id === values.internship_placement_id) ?? (pickedPlacement.value?.id === values.internship_placement_id ? pickedPlacement.value : null));
 
-const { data: filterOptions } = useCompanyAssessmentFilterOptionsQuery(canReadOptions);
+const { data: filterOptions } = useCompanyAssessmentFilterOptionsQuery();
 const templateOptions = computed(() => {
   const all = filterOptions.value?.data?.assessment_templates ?? [];
   const companyId = selectedPlacement.value?.company?.id;
@@ -88,8 +79,7 @@ const templateOptions = computed(() => {
   return matched.length > 0 ? matched : all;
 });
 
-const canReadTemplates = computed(() => authStore.hasPermission('company-assessment-templates:read'));
-const templateId = computed(() => (canReadTemplates.value ? values.company_assessment_template_id ?? null : null));
+const templateId = computed(() => values.company_assessment_template_id ?? null);
 const { data: templateDetail, isFetching: isFetchingTemplate } = useCompanyAssessmentTemplateQuery(templateId);
 
 const items = computed(() => templateDetail.value?.data?.items ?? []);
@@ -203,9 +193,6 @@ const onSubmit = handleSubmit(async (formValues) => {
                 </SelectItem>
               </SelectContent>
             </Select>
-            <p v-if="!canReadTemplates" class="text-xs text-amber-600">
-              {{ t('companyAssessment.assessments.create.noTemplateAccess') }}
-            </p>
             <FormMessage />
           </FormItem>
         </FormField>

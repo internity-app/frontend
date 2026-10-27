@@ -25,12 +25,12 @@ export const useAttendanceReportsQuery = (filters: Ref<AttendanceReportFilters>)
 
 export const useAttendanceReportFilterOptionsQuery = (
   params: Ref<AttendanceReportFilterOptionsParams>,
-  enabled: Ref<boolean>
+  enabled?: Ref<boolean>
 ) => {
   return useQuery({
     queryKey: ['school-reports', 'attendances', 'filter-options', params],
     queryFn: () => AttendanceReportService.getFilterOptions(params.value),
-    enabled,
+    enabled: () => (enabled ? enabled.value : true),
     placeholderData: (previousData) => previousData,
     throwOnError: onQueryError,
   });

@@ -26,16 +26,15 @@ const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
-const canManageOwned = computed(() => authStore.isCompanyUser || authStore.isSuperAdmin);
+const canManageOwned = computed(() => authStore.isCompanyUser);
 const canCreate = computed(() => canManageOwned.value && authStore.hasPermission('company-assessment-templates:create'));
 const canUpdate = computed(() => canManageOwned.value && authStore.hasPermission('company-assessment-templates:update'));
 const canDelete = computed(() => canManageOwned.value && authStore.hasPermission('company-assessment-templates:delete'));
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser);
-const canListCompanies = computed(() => showCompanyFilter.value && authStore.hasPermission('companies:read'));
 const companySearch = ref('');
 const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, canListCompanies);
+const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, showCompanyFilter);
 const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
@@ -151,7 +150,7 @@ const columns = computed<ColumnDef<CompanyAssessmentTemplate>[]>(() => [
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
         <Input v-model="search" :placeholder="t('companyAssessment.assessmentTemplates.index.searchPlaceholder')" class="w-full" @update:model-value="resetPage" />
 
-        <div v-if="canListCompanies" class="w-full">
+        <div v-if="showCompanyFilter" class="w-full">
           <AsyncSelect
             v-model:search="companySearch"
             :model-value="companyId ?? null"

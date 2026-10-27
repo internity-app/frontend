@@ -1,7 +1,8 @@
 {
   "index": {
     "connectionWarning": "Koneksi realtime belum tersambung. Pesan baru mungkin tertunda sampai tersambung kembali.",
-    "selectPrompt": "Pilih percakapan atau mulai percakapan baru."
+    "selectPrompt": "Pilih percakapan atau mulai percakapan baru.",
+    "loadMore": "Muat lebih banyak"
   },
   "list": {
     "searchPlaceholder": "Cari percakapan...",

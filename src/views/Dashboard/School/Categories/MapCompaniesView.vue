@@ -18,17 +18,14 @@ import { useMapCompanyCategoriesMutation } from '@/hooks/School/Categories/categ
 import { useSchoolCompaniesQuery } from '@/hooks/School/Companies/company.queries';
 import type { Company, CompanyFilters } from '@/types/School/Companies/company';
 import type { Category } from '@/types/School/Categories/category';
-import { useAuthStore } from '@/stores/auth';
 
 const { t } = useI18n();
 const router = useRouter();
-const authStore = useAuthStore();
-const canReadCompanies = computed(() => authStore.hasPermission('companies:read'));
 
 const { data: categoriesData, isLoading: isLoadingCategories } = useSchoolCategoriesListQuery();
 const companySearch = ref('');
 const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = useSchoolCompaniesQuery(companyFilters, canReadCompanies);
+const { data: companiesData, isFetching: isFetchingCompanies } = useSchoolCompaniesQuery(companyFilters);
 
 const allCategories = computed(() => {
   const data = categoriesData.value?.data;
@@ -132,11 +129,7 @@ const onSubmit = handleSubmit(async (formValues) => {
       </div>
     </div>
 
-    <div v-if="!canReadCompanies" class="bg-white border border-slate-200 rounded-lg p-4 text-sm text-slate-600">
-      {{ t('schoolAcademic.categories.mapCompanies.noPermission') }}
-    </div>
-
-    <div v-else class="bg-white border border-slate-200 rounded-lg p-6 shadow-sm space-y-6">
+    <div class="bg-white border border-slate-200 rounded-lg p-6 shadow-sm space-y-6">
       <form novalidate @submit.prevent="onSubmit" class="space-y-6">
         <div class="space-y-2 w-full max-w-xl">
           <label class="text-xs font-bold uppercase tracking-wider text-navy-internity flex items-center gap-2">

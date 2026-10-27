@@ -24,17 +24,16 @@ const router = useRouter();
 const { t, te } = useI18n();
 const authStore = useAuthStore();
 
-const canManageOwned = computed(() => authStore.isCompanyUser || authStore.isSuperAdmin);
+const canManageOwned = computed(() => authStore.isCompanyUser);
 const canCreate = computed(() => canManageOwned.value && authStore.hasPermission('company-branches:create'));
 const canUpdate = computed(() => canManageOwned.value && authStore.hasPermission('company-branches:update'));
 const canDelete = computed(() => canManageOwned.value && authStore.hasPermission('company-branches:delete'));
 const canViewGeofences = computed(() => authStore.hasPermission('geofences:read'));
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser);
-const canListCompanies = computed(() => showCompanyFilter.value && authStore.hasPermission('companies:read'));
 const companySearch = ref('');
 const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, canListCompanies);
+const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, showCompanyFilter);
 const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
@@ -175,7 +174,7 @@ const columns = computed<ColumnDef<Branch>[]>(() => [
       <div class="flex flex-col sm:flex-row gap-4">
         <Input v-model="search" :placeholder="t('companyOps.branches.index.searchPlaceholder')" class="flex-1" @update:model-value="resetPage" />
 
-        <div v-if="canListCompanies" class="w-full sm:w-64">
+        <div v-if="showCompanyFilter" class="w-full sm:w-64">
           <AsyncSelect
             v-model:search="companySearch"
             :model-value="companyId ?? null"

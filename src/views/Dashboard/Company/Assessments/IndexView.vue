@@ -42,8 +42,8 @@ const queryFilters = computed(() => {
   return f;
 });
 
-const { data, isLoading } = useCompanyAssessmentsQuery(queryFilters, canRead);
-const { data: filterOptions } = useCompanyAssessmentFilterOptionsQuery(canRead);
+const { data, isLoading } = useCompanyAssessmentsQuery(queryFilters);
+const { data: filterOptions } = useCompanyAssessmentFilterOptionsQuery();
 
 const hasActiveFilters = computed(() => {
   return filters.value.search !== undefined && filters.value.search.trim() !== '';

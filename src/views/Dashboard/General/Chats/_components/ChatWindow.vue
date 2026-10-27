@@ -103,8 +103,8 @@ const isSearchOpen = ref(false);
 const searchInput = ref('');
 const debouncedSearch = useDebounce(searchInput, 400);
 const isSearchEnabled = computed(() => isSearchOpen.value && debouncedSearch.value.trim().length >= CHAT_MIN_SEARCH_LENGTH);
-const { data: searchData, isFetching: isSearching } = useChatMessageSearchQuery(roomIdRef, debouncedSearch, isSearchEnabled);
-const searchResults = computed(() => searchData.value?.data.items ?? []);
+const { data: searchData, isFetching: isSearching, hasNextPage: hasMoreResults, isFetchingNextPage: isFetchingMoreResults, fetchNextPage: fetchMoreResults } = useChatMessageSearchQuery(roomIdRef, debouncedSearch, isSearchEnabled);
+const searchResults = computed(() => searchData.value?.pages.flatMap((page) => page.data.items) ?? []);
 
 const messageGroups = computed(() => {
   const groups: Array<{ label: string; items: ChatMessage[] }> = [];
@@ -270,6 +270,9 @@ const closeSearch = () => {
           <p class="font-semibold text-slate-700">{{ result.sender?.full_name }} · {{ formatChatDayLabel(result.created_at) }}</p>
           <p class="line-clamp-2 text-slate-600">{{ getMessagePreview(result) }}</p>
         </div>
+        <Button v-if="hasMoreResults" type="button" variant="outline" size="sm" class="w-full" :disabled="isFetchingMoreResults" @click="fetchMoreResults()">
+          {{ t('chats.index.loadMore') }}
+        </Button>
       </div>
     </div>
 
@@ -323,7 +326,7 @@ const closeSearch = () => {
         </Button>
       </div>
     </div>
-    <div v-else-if="isLeft" class="border-t border-slate-200 bg-white p-4 text-center text-sm text-slate-500">
+    <div v-else-if="isLeft && !editingMessage" class="border-t border-slate-200 bg-white p-4 text-center text-sm text-slate-500">
       {{ t('chats.window.left') }}
     </div>
     <ChatComposer

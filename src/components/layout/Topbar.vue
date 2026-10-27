@@ -47,7 +47,7 @@ const { data: notificationsData, isLoading: isLoadingNotifications } = useNotifi
 const { data: unreadCountData } = useUnreadCountQuery()
 
 const announcementFilters = ref({ page: 1 })
-const { data: announcementsData, isLoading: isLoadingAnnouncements } = useSchoolAnnouncementsQuery(announcementFilters, { enabled: computed(() => authStore.hasPermission('announcements:read')) })
+const { data: announcementsData, isLoading: isLoadingAnnouncements } = useSchoolAnnouncementsQuery(announcementFilters)
 const announcements = computed(() => (announcementsData.value?.data?.data || []).slice(0, 3))
 
 const { mutate: markAllAsRead, isPending: isMarkingAllRead } = useBatchReadMutation()

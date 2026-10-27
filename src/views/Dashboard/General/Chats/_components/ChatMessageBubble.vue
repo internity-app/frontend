@@ -36,13 +36,37 @@ const isSelectable = computed(() => canManage.value);
 const handleRowClick = () => {
   if (props.selecting && isSelectable.value) emit('toggle-select', props.message);
 };
-const canEdit = computed(() => canManage.value && props.message.message_type === 'text');
+const canEdit = computed(() => canManage.value);
 const isVoiceNote = computed(() => !!props.message.metadata?.is_voice_note);
 </script>
 
 <template>
-  <div v-if="message.message_type === 'system'" class="flex justify-center py-1">
-    <Badge variant="secondary" class="px-3 py-1 whitespace-normal text-center">{{ message.message }}</Badge>
+  <div
+    v-if="message.message_type === 'system'"
+    :class="['group flex items-center justify-center gap-2 py-1', selecting && isSelectable ? 'cursor-pointer' : '']"
+    @click="handleRowClick"
+  >
+    <span
+      v-if="selecting && isSelectable"
+      :class="[
+        'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2',
+        selected ? 'border-teal-internity bg-teal-internity text-white' : 'border-slate-300 bg-white',
+      ]"
+    >
+      <Check v-if="selected" class="w-3 h-3" />
+    </span>
+    <Badge variant="secondary" :class="['px-3 py-1 whitespace-normal text-center', selecting ? 'pointer-events-none' : '']">{{ message.message }}</Badge>
+    <Button
+      v-if="canManage && !selecting"
+      type="button"
+      variant="destructive"
+      size="icon-xs"
+      class="opacity-0 transition-opacity group-hover:opacity-100"
+      :title="t('chats.bubble.deleteMessage')"
+      @click="emit('delete', message)"
+    >
+      <Trash2 class="size-3.5" />
+    </Button>
   </div>
 
   <div

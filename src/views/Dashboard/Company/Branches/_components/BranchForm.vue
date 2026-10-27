@@ -40,10 +40,9 @@ const policyText = (value: string, field: 'label' | 'description') => {
 const isEdit = computed(() => !!props.branch);
 const needsCompanyField = computed(() => !isEdit.value && !authStore.isCompanyUser);
 
-const canListCompanies = computed(() => needsCompanyField.value && authStore.hasPermission('companies:read'));
 const companySearch = ref('');
 const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, canListCompanies);
+const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, needsCompanyField);
 const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const optionalNumber = (schema: z.ZodNumber) =>
@@ -124,7 +123,7 @@ const onSubmit = handleSubmit((formValues) => {
         <FormField v-if="needsCompanyField" name="company_id">
           <FormItem class="md:col-span-2">
             <FormLabel>{{ t('companyOps.shared.company') }}</FormLabel>
-            <FormControl v-if="canListCompanies">
+            <FormControl>
               <AsyncSelect
                 v-model:search="companySearch"
                 :model-value="values.company_id ?? null"
@@ -133,16 +132,6 @@ const onSubmit = handleSubmit((formValues) => {
                 :placeholder="t('companyOps.branches.form.companyPlaceholder')"
                 clearable
                 @update:model-value="(val) => setFieldValue('company_id', val === null ? null : Number(val))"
-              />
-            </FormControl>
-            <FormControl v-else>
-              <Input
-                type="number"
-                min="1"
-                :placeholder="t('companyOps.branches.form.companyIdPlaceholder')"
-                class="w-full"
-                :model-value="values.company_id ?? ''"
-                @update:model-value="(val) => setFieldValue('company_id', val === '' ? null : Number(val))"
               />
             </FormControl>
             <FormMessage />

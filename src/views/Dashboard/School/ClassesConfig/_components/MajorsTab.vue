@@ -57,14 +57,13 @@ const { data, isLoading } = useSchoolMajorsQuery(queryFilters);
 /**
  * Store/UpdateMajorRequest: kepala program wajib punya izin school-assessment-templates:create.
  */
-const canReadSupervisors = computed(() => authStore.hasPermission('school-users:read'));
 const supervisorSearch = ref('');
 const supervisorFilters = computed<SupervisorFilters>(() => ({
   per_page: 20,
   permission: 'school-assessment-templates:create',
   search: supervisorSearch.value || undefined
 }));
-const { data: supervisorsData, isFetching: isFetchingSupervisors } = useSupervisorsQuery(supervisorFilters, canReadSupervisors);
+const { data: supervisorsData, isFetching: isFetchingSupervisors } = useSupervisorsQuery(supervisorFilters, computed(() => authStore.hasPermission('school-users:read')));
 const { mutate: createMajor, isPending: isCreating } = useCreateMajorMutation();
 const { mutate: updateMajor, isPending: isUpdating } = useUpdateMajorMutation();
 const { mutate: deleteMajor } = useDeleteMajorMutation();

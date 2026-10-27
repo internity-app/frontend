@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue';
 import * as z from 'zod';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
 import { useCompanyCertificateFilterOptionsQuery } from '@/hooks/Company/Certificates/certificate.queries';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
@@ -29,7 +28,6 @@ const startDate = defineModel<string>('startDate', { default: '' });
 const endDate = defineModel<string>('endDate', { default: '' });
 const reportStatus = defineModel<DailyReportStatus | undefined>('reportStatus');
 
-const authStore = useAuthStore();
 const { t, te } = useI18n();
 
 const statusLabel = (value: string) =>
@@ -39,9 +37,8 @@ const statusLabel = (value: string) =>
  * Laporan perusahaan tidak punya endpoint opsi filter sendiri,
  * sehingga tahun ajaran dan periode diambil dari opsi sertifikat industri.
  */
-const canReadOptions = computed(() => authStore.hasPermission('industry-certificates:read'));
 const optionParams = ref<CompanyCertificateFilterOptionsParams>({});
-const { data: filterOptions } = useCompanyCertificateFilterOptionsQuery(optionParams, canReadOptions);
+const { data: filterOptions } = useCompanyCertificateFilterOptionsQuery(optionParams);
 const academicYears = computed(() => filterOptions.value?.data?.academic_years ?? []);
 const periods = computed(() => filterOptions.value?.data?.internship_periods ?? []);
 

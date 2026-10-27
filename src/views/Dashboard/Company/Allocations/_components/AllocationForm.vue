@@ -6,7 +6,6 @@ import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { toStr } from '@/lib/utils';
-import { useAuthStore } from '@/stores/auth';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
@@ -28,7 +27,6 @@ const emit = defineEmits<{
 
 const router = useRouter();
 const { t, te } = useI18n();
-const authStore = useAuthStore();
 
 const a = props.allocation;
 
@@ -91,7 +89,6 @@ const onSubmit = handleSubmit((formValues) => {
     status: formValues.status,
   };
   if (formValues.status_reason.trim()) payload.status_reason = formValues.status_reason.trim();
-  if (!authStore.isCompanyUser && a.company?.id) payload.company_id = a.company.id;
 
   emit('submit', payload);
 });

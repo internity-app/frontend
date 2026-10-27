@@ -214,7 +214,6 @@
     "edit": {
       "title": "Edit User",
       "subtitle": "Update the user's data and role specifications.",
-      "adminRoleLocked": "This user has an admin-type role that cannot be changed through this form, so role data cannot be saved.",
       "roleTypeChanged": "Changing the role type will delete the user's old profile and create a new profile matching the selected role type.",
       "submit": "Save Changes"
     },
@@ -236,7 +235,6 @@
       "nisRequiredStudent": "NIS is required for students",
       "classRequiredStudent": "Class is required for students",
       "nipRequiredSchool": "NIP is required for school roles",
-      "classRequiredHomeroom": "Class is required for homeroom teachers",
       "majorRequiredHead": "Major is required for heads of program",
       "companyRequired": "Company is required for company roles"
     },

@@ -367,7 +367,6 @@
       "editSubtitle": "Update the partner company data.",
       "name": "Company Name",
       "namePlaceholder": "E.g.: PT Teknologi Maju",
-      "globalHint": "General company data is shared with other schools and can only be changed by the platform administrator.",
       "email": "Email (Optional)",
       "emailPlaceholder": "email{'@'}company.com",
       "website": "Website (Optional)",

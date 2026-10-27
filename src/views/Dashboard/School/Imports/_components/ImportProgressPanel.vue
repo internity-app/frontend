@@ -8,6 +8,7 @@ import ProgressBar from '@/components/ui/ProgressBar.vue';
 import { useImportBatchDetailQuery } from '@/hooks/School/Imports/importBatch.queries';
 import { useRefreshImportedData } from '@/hooks/System/BackgroundJobs/job.queries';
 import { useJobTrackerStore } from '@/stores/jobTracker';
+import { useAuthStore } from '@/stores/auth';
 import type { ImportBatchStatus } from '@/types/School/Imports/importBatch';
 
 const POLL_INTERVAL_MS = 2000;
@@ -28,7 +29,9 @@ const jobStore = useJobTrackerStore();
 const refreshImportedData = useRefreshImportedData();
 
 const batchIdRef = computed(() => props.batchId);
-const { data, isError, refetch } = useImportBatchDetailQuery(batchIdRef);
+const authStore = useAuthStore();
+const canTrack = computed(() => authStore.hasPermission('students:read') || authStore.hasPermission('companies:read'));
+const { data, isError, refetch } = useImportBatchDetailQuery(batchIdRef, canTrack);
 
 const batch = computed(() => data.value?.data ?? null);
 const status = computed<ImportBatchStatus>(() => batch.value?.status ?? 'pending');
@@ -43,7 +46,7 @@ const statusLabels = computed<Record<ImportBatchStatus, string>>(() => ({
   failed: t('schoolAcademic.imports.progress.status.failed'),
 }));
 
-const { pause } = useIntervalFn(() => refetch(), POLL_INTERVAL_MS);
+const { pause } = useIntervalFn(() => { if (canTrack.value) refetch(); }, POLL_INTERVAL_MS);
 
 watch(isError, (failed) => {
   if (failed) pause();

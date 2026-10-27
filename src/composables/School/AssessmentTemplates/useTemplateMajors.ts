@@ -9,8 +9,7 @@ import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
  */
 export const useTemplateMajors = () => {
   const authStore = useAuthStore();
-  const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
-  const { data: majorsData, isLoading: isLoadingMajors } = useSchoolMajorsListQuery(canReadClasses);
+  const { data: majorsData, isLoading: isLoadingMajors } = useSchoolMajorsListQuery();
 
   const canManageAllMajors = computed(
     () => authStore.isSuperAdmin || authStore.hasPermission('school-assessment-templates:scope-school')

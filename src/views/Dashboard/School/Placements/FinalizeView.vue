@@ -32,8 +32,7 @@ const authStore = useAuthStore();
 
 const canFinalize = computed(() =>
   authStore.hasPermission('alumni-archive:update') ||
-  authStore.hasPermission('alumni-archive:approve') ||
-  authStore.hasPermission('placements:update')
+  authStore.hasPermission('alumni-archive:approve')
 );
 
 const DEFAULT_STATUS: PlacementStatus = 'Active';
@@ -77,16 +76,13 @@ const classQueryFilters = computed<Record<string, string | number>>(() => {
  * Route Finalize juga terbuka untuk alumni-archive:*, jadi tiap query hanya dijalankan bila izinnya ada
  * (placements:read untuk placement, classes:read untuk jurusan dan kelas).
  */
-const canReadPlacements = computed(() => authStore.hasPermission('placements:read'));
-const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
-
-const { data, isLoading } = usePlacementsQuery(queryFilters, canReadPlacements);
-const { data: filterOptions } = usePlacementFilterOptionsQuery(canReadPlacements);
+const { data, isLoading } = usePlacementsQuery(queryFilters);
+const { data: filterOptions } = usePlacementFilterOptionsQuery();
 const majorSearch = ref('');
 const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
-const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(canReadClasses, majorFilters);
+const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(undefined, majorFilters);
 const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
-const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classQueryFilters, canReadClasses);
+const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classQueryFilters);
 const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 const { mutate: finalizePlacement, isPending: isFinalizing } = useFinalizePlacementMutation();
 const { mutate: batchFinalize, isPending: isBatchFinalizing } = useBatchFinalizePlacementMutation();

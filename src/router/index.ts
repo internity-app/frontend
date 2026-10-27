@@ -82,500 +82,500 @@ const router = createRouter({
           path: 'school/imports',
           name: 'school.imports',
           component: () => import('@/views/Dashboard/School/Imports/IndexView.vue'),
-          meta: { permission: ['students:read', 'companies:read'], roleType: ['School', 'Admin'] }
+          meta: { permission: ['students:read', 'companies:read'], roleType: ['School'] }
         },
         {
           path: 'school/profile',
           name: 'school.profile',
           component: () => import('@/views/Dashboard/School/Profile/IndexView.vue'),
-          meta: { permission: 'school-profile:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'school-profile:read', roleType: ['School'] }
         },
         {
           path: 'school/academic-config',
           name: 'school.academic-config',
           component: () => import('@/views/Dashboard/School/Academic/IndexView.vue'),
-          meta: { permission: 'academic-years:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'academic-years:read', roleType: ['School'] }
         },
         {
           path: 'school/classes-config',
           name: 'school.classes-config',
           component: () => import('@/views/Dashboard/School/ClassesConfig/IndexView.vue'),
-          meta: { permission: 'classes:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'classes:read', roleType: ['School'] }
         },
         {
           path: 'school/categories',
           name: 'school.categories',
           component: () => import('@/views/Dashboard/School/Categories/IndexView.vue'),
-          meta: { permission: 'categories:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'categories:read', roleType: ['School'] }
         },
         {
           path: 'school/categories/map-majors',
           name: 'school.categories.map-majors',
           component: () => import('@/views/Dashboard/School/Categories/MapMajorsView.vue'),
-          meta: { permission: 'categories:update', roleType: ['School', 'Admin'] }
+          meta: { permission: 'categories:update', roleType: ['School'] }
         },
         {
           path: 'school/categories/map-companies',
           name: 'school.categories.map-companies',
           component: () => import('@/views/Dashboard/School/Categories/MapCompaniesView.vue'),
-          meta: { permission: 'categories:update', roleType: ['School', 'Admin'] }
+          meta: { permission: 'categories:update', roleType: ['School'] }
         },
         {
           path: 'school/companies',
           name: 'school.companies',
           component: () => import('@/views/Dashboard/School/Companies/IndexView.vue'),
-          meta: { permission: 'companies:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'companies:read', roleType: ['School'] }
         },
         {
           path: 'school/companies/create',
           name: 'school.companies.create',
           component: () => import('@/views/Dashboard/School/Companies/CreateView.vue'),
-          meta: { permission: 'companies:create', roleType: ['School', 'Admin'] }
+          meta: { permission: 'companies:create', roleType: ['School'] }
         },
         {
           path: 'school/companies/:id/edit',
           name: 'school.companies.edit',
           component: () => import('@/views/Dashboard/School/Companies/EditView.vue'),
-          meta: { permission: 'companies:update', roleType: ['School', 'Admin'] }
+          meta: { permission: 'companies:update', roleType: ['School'] }
         },
 
         {
           path: 'school/companies/connect',
           name: 'school.companies.connect',
           component: () => import('@/views/Dashboard/School/Companies/ConnectPartnerView.vue'),
-          meta: { permission: ['companies:create', 'companies:update'], roleType: ['School', 'Admin'] }
+          meta: { permission: ['companies:create', 'companies:update'], roleType: ['School'] }
         },
         {
           path: 'school/companies/invitations',
           name: 'school.companies.invitations',
           component: () => import('@/views/Dashboard/School/CompanyInvitations/IndexView.vue'),
-          meta: { permission: 'companies:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'companies:read', roleType: ['School'] }
         },
         {
           path: 'school/companies/:id',
           name: 'school.companies.detail',
           component: () => import('@/views/Dashboard/School/Companies/DetailView.vue'),
-          meta: { permission: 'companies:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'companies:read', roleType: ['School'] }
         },
         {
           path: 'school/announcements',
           name: 'school.announcements',
           component: () => import('@/views/Dashboard/School/Announcements/IndexView.vue'),
-          meta: { permission: ['announcements:create', 'announcements:update', 'announcements:delete'], roleType: ['School', 'Admin'] }
+          meta: { permission: 'announcements:read', roleType: ['School'] }
         },
         {
           path: 'school/announcements/create',
           name: 'school.announcements.create',
           component: () => import('@/views/Dashboard/School/Announcements/CreateView.vue'),
-          meta: { permission: 'announcements:create', roleType: ['School', 'Admin'] }
+          meta: { permission: 'announcements:create', roleType: ['School'] }
         },
                 {
           path: 'school/students',
           name: 'school.students',
           component: () => import('@/views/Dashboard/School/Students/IndexView.vue'),
-          meta: { permission: 'students:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'students:read', roleType: ['School'] }
         },
         {
           path: 'school/students/create',
           name: 'school.students.create',
           component: () => import('@/views/Dashboard/School/Students/CreateView.vue'),
-          meta: { permission: 'students:create', roleType: ['School', 'Admin'] }
+          meta: { permission: 'students:create', roleType: ['School'] }
         },
         {
           path: 'school/students/:id/edit',
           name: 'school.students.edit',
           component: () => import('@/views/Dashboard/School/Students/EditView.vue'),
-          meta: { permission: 'students:update', roleType: ['School', 'Admin'] }
+          meta: { permission: 'students:update', roleType: ['School'] }
         },
         {
           path: 'school/students/:id',
           name: 'school.students.detail',
           component: () => import('@/views/Dashboard/School/Students/DetailView.vue'),
-          meta: { permission: 'students:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'students:read', roleType: ['School'] }
         },
         {
           path: 'school/guardians',
           name: 'school.guardians',
           component: () => import('@/views/Dashboard/School/Guardians/IndexView.vue'),
-          meta: { permission: 'guardians:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'guardians:read', roleType: ['School'] }
         },
         {
           path: 'school/guardians/create',
           name: 'school.guardians.create',
           component: () => import('@/views/Dashboard/School/Guardians/CreateView.vue'),
-          meta: { permission: 'guardians:create', roleType: ['School', 'Admin'] }
+          meta: { permission: 'guardians:create', roleType: ['School'] }
         },
         {
           path: 'school/guardians/pairing',
           name: 'school.guardians.pairing',
           component: () => import('@/views/Dashboard/School/Guardians/PairingStatusView.vue'),
-          meta: { permission: 'guardians:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'guardians:read', roleType: ['School'] }
         },
         {
           path: 'school/guardians/:id',
           name: 'school.guardians.detail',
           component: () => import('@/views/Dashboard/School/Guardians/DetailView.vue'),
-          meta: { permission: 'guardians:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'guardians:read', roleType: ['School'] }
         },
         {
           path: 'school/guardians/:id/edit',
           name: 'school.guardians.edit',
           component: () => import('@/views/Dashboard/School/Guardians/EditView.vue'),
-          meta: { permission: 'guardians:update', roleType: ['School', 'Admin'] }
+          meta: { permission: 'guardians:update', roleType: ['School'] }
         },
         {
           path: 'school/work-schedules',
           name: 'school.work-schedules',
           component: () => import('@/views/Dashboard/School/WorkSchedules/IndexView.vue'),
-          meta: { permission: 'school-work-schedules:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'school-work-schedules:read', roleType: ['School'] }
         },
         {
           path: 'school/work-schedules/create',
           name: 'school.work-schedules.create',
           component: () => import('@/views/Dashboard/School/WorkSchedules/CreateView.vue'),
-          meta: { permission: 'school-work-schedules:create', roleType: ['School', 'Admin'] }
+          meta: { permission: 'school-work-schedules:create', roleType: ['School'] }
         },
         {
           path: 'school/work-schedules/:id/edit',
           name: 'school.work-schedules.edit',
           component: () => import('@/views/Dashboard/School/WorkSchedules/EditView.vue'),
-          meta: { permission: 'school-work-schedules:update', roleType: ['School', 'Admin'] }
+          meta: { permission: 'school-work-schedules:update', roleType: ['School'] }
         },
         {
           path: 'school/grade-rules',
           name: 'school.grade-rules',
           component: () => import('@/views/Dashboard/School/GradeRules/IndexView.vue'),
-          meta: { permission: 'grade-rules:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'grade-rules:read', roleType: ['School'] }
         },
         {
           path: 'school/grade-rules/create',
           name: 'school.grade-rules.create',
           component: () => import('@/views/Dashboard/School/GradeRules/CreateView.vue'),
-          meta: { permission: 'grade-rules:create', roleType: ['School', 'Admin'] }
+          meta: { permission: 'grade-rules:create', roleType: ['School'] }
         },
         {
           path: 'school/grade-rules/:id/edit',
           name: 'school.grade-rules.edit',
           component: () => import('@/views/Dashboard/School/GradeRules/EditView.vue'),
-          meta: { permission: 'grade-rules:update', roleType: ['School', 'Admin'] }
+          meta: { permission: 'grade-rules:update', roleType: ['School'] }
         },
         {
           path: 'school/assessment-templates',
           name: 'school.assessment-templates',
           component: () => import('@/views/Dashboard/School/AssessmentTemplates/IndexView.vue'),
-          meta: { permission: 'school-assessment-templates:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'school-assessment-templates:read', roleType: ['School'] }
         },
         {
           path: 'school/assessment-templates/create',
           name: 'school.assessment-templates.create',
           component: () => import('@/views/Dashboard/School/AssessmentTemplates/CreateView.vue'),
-          meta: { permission: 'school-assessment-templates:create', roleType: ['School', 'Admin'] }
+          meta: { permission: 'school-assessment-templates:create', roleType: ['School'] }
         },
         {
           path: 'school/assessment-templates/:id/edit',
           name: 'school.assessment-templates.edit',
           component: () => import('@/views/Dashboard/School/AssessmentTemplates/EditView.vue'),
-          meta: { permission: 'school-assessment-templates:update', roleType: ['School', 'Admin'] }
+          meta: { permission: 'school-assessment-templates:update', roleType: ['School'] }
         },
         {
           path: 'school/placement-proposals',
           name: 'school.placement-proposals',
           component: () => import('@/views/Dashboard/School/PlacementProposals/IndexView.vue'),
-          meta: { permission: 'placements:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'placements:read', roleType: ['School'] }
         },
         {
           path: 'school/placement-proposals/create',
           name: 'school.placement-proposals.create',
           component: () => import('@/views/Dashboard/School/PlacementProposals/CreateView.vue'),
-          meta: { permission: 'placements:create', roleType: ['School', 'Admin'] }
+          meta: { permission: 'placements:create', roleType: ['School'] }
         },
         {
           path: 'school/placement-proposals/:id',
           name: 'school.placement-proposals.detail',
           component: () => import('@/views/Dashboard/School/PlacementProposals/DetailView.vue'),
-          meta: { permission: 'placements:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'placements:read', roleType: ['School'] }
         },
         {
           path: 'school/placements',
           name: 'school.placements',
           component: () => import('@/views/Dashboard/School/Placements/IndexView.vue'),
-          meta: { permission: 'placements:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'placements:read', roleType: ['School'] }
         },
         {
           path: 'school/placements/create',
           name: 'school.placements.create',
           component: () => import('@/views/Dashboard/School/Placements/CreateView.vue'),
-          meta: { permission: 'placements:create', roleType: ['School', 'Admin'] }
+          meta: { permission: 'placements:create', roleType: ['School'] }
         },
         {
           path: 'school/placements/finalize',
           name: 'school.placements.finalize',
           component: () => import('@/views/Dashboard/School/Placements/FinalizeView.vue'),
-          meta: { permission: ['alumni-archive:update', 'alumni-archive:approve', 'placements:update'], roleType: ['School', 'Admin'] }
+          meta: { permission: ['alumni-archive:update', 'alumni-archive:approve'], roleType: ['School'] }
         },
         {
           path: 'school/placements/:id',
           name: 'school.placements.detail',
           component: () => import('@/views/Dashboard/School/Placements/DetailView.vue'),
-          meta: { permission: 'placements:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'placements:read', roleType: ['School'] }
         },
         {
           path: 'school/placements/:id/edit',
           name: 'school.placements.edit',
           component: () => import('@/views/Dashboard/School/Placements/EditView.vue'),
-          meta: { permission: 'placements:update', roleType: ['School', 'Admin'] }
+          meta: { permission: 'placements:update', roleType: ['School'] }
         },
         {
           path: 'school/supervisors',
           name: 'school.supervisors',
           component: () => import('@/views/Dashboard/School/Supervisors/IndexView.vue'),
-          meta: { permission: 'school-users:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'school-users:read', roleType: ['School'] }
         },
         {
           path: 'school/supervisors/create',
           name: 'school.supervisors.create',
           component: () => import('@/views/Dashboard/School/Supervisors/CreateView.vue'),
-          meta: { permission: 'school-users:create', roleType: ['School', 'Admin'] }
+          meta: { permission: 'school-users:create', roleType: ['School'] }
         },
         {
           path: 'school/supervisors/:id/edit',
           name: 'school.supervisors.edit',
           component: () => import('@/views/Dashboard/School/Supervisors/EditView.vue'),
-          meta: { permission: 'school-users:update', roleType: ['School', 'Admin'] }
+          meta: { permission: 'school-users:update', roleType: ['School'] }
         },
         {
           path: 'school/coaching-monitoring',
           name: 'school.coaching-monitoring',
           component: () => import('@/views/Dashboard/School/CoachingMonitoring/IndexView.vue'),
-          meta: { permission: 'coaching-monitoring:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'coaching-monitoring:read', roleType: ['School'] }
         },
         {
           path: 'school/coaching-monitoring/create',
           name: 'school.coaching-monitoring.create',
           component: () => import('@/views/Dashboard/School/CoachingMonitoring/CreateView.vue'),
-          meta: { permission: 'coaching-monitoring:create', roleType: ['School', 'Admin'] }
+          meta: { permission: 'coaching-monitoring:create', roleType: ['School'] }
         },
         {
           path: 'school/coaching-monitoring/:id/edit',
           name: 'school.coaching-monitoring.edit',
           component: () => import('@/views/Dashboard/School/CoachingMonitoring/EditView.vue'),
-          meta: { permission: 'coaching-monitoring:update', roleType: ['School', 'Admin'] }
+          meta: { permission: 'coaching-monitoring:update', roleType: ['School'] }
         },
         {
           path: 'school/assessments',
           name: 'school.assessments',
           component: () => import('@/views/Dashboard/School/Assessments/IndexView.vue'),
-          meta: { permission: 'sidang-assessments:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'sidang-assessments:read', roleType: ['School'] }
         },
         {
           path: 'school/assessments/create',
           name: 'school.assessments.create',
           component: () => import('@/views/Dashboard/School/Assessments/CreateView.vue'),
-          meta: { permission: 'sidang-assessments:create', roleType: ['School', 'Admin'] }
+          meta: { permission: 'sidang-assessments:create', roleType: ['School'], schoolSupervisor: true }
         },
         {
           path: 'school/assessments/:id/edit',
           name: 'school.assessments.edit',
           component: () => import('@/views/Dashboard/School/Assessments/EditView.vue'),
-          meta: { permission: 'sidang-assessments:update', roleType: ['School', 'Admin'] }
+          meta: { permission: 'sidang-assessments:update', roleType: ['School'], schoolSupervisor: true }
         },
         {
           path: 'school/feedbacks',
           name: 'school.feedbacks',
           component: () => import('@/views/Dashboard/School/Feedbacks/IndexView.vue'),
-          meta: { permission: 'feedbacks:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'feedbacks:read', roleType: ['School'] }
         },
         {
           path: 'school/feedbacks/create',
           name: 'school.feedbacks.create',
           component: () => import('@/views/Dashboard/School/Feedbacks/CreateView.vue'),
-          meta: { permission: 'feedbacks:create', roleType: ['School', 'Admin'] }
+          meta: { permission: 'feedbacks:create', roleType: ['School'] }
         },
         {
           path: 'school/feedbacks/fill',
           name: 'school.feedbacks.fill',
           component: () => import('@/views/Dashboard/School/Feedbacks/Fill/IndexView.vue'),
-          meta: { permission: 'feedbacks:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'feedbacks:read', roleType: ['School'], schoolSupervisor: true }
         },
         {
           path: 'school/feedbacks/fill/:id',
           name: 'school.feedbacks.fill.form',
           component: () => import('@/views/Dashboard/School/Feedbacks/Fill/FillView.vue'),
-          meta: { permission: 'feedbacks:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'feedbacks:read', roleType: ['School'], schoolSupervisor: true }
         },
         {
           path: 'school/feedbacks/:id',
           name: 'school.feedbacks.detail',
           component: () => import('@/views/Dashboard/School/Feedbacks/DetailView.vue'),
-          meta: { permission: 'feedbacks:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'feedbacks:read', roleType: ['School'] }
         },
         {
           path: 'school/feedbacks/:id/edit',
           name: 'school.feedbacks.edit',
           component: () => import('@/views/Dashboard/School/Feedbacks/EditView.vue'),
-          meta: { permission: 'feedbacks:create', roleType: ['School', 'Admin'] }
+          meta: { permission: 'feedbacks:create', roleType: ['School'] }
         },
         {
           path: 'school/feedbacks/:id/responses/:responseId',
           name: 'school.feedbacks.responses.detail',
           component: () => import('@/views/Dashboard/School/Feedbacks/ResponseDetailView.vue'),
-          meta: { permission: 'feedbacks:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'feedbacks:read', roleType: ['School'] }
         },
         {
           path: 'school/certificates',
           name: 'school.certificates',
           component: () => import('@/views/Dashboard/School/Certificates/IndexView.vue'),
-          meta: { permission: 'certificates:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'certificates:read', roleType: ['School'] }
         },
         {
           path: 'school/certificates/:id(\\d+)',
           name: 'school.certificates.detail',
           component: () => import('@/views/Dashboard/School/Certificates/DetailView.vue'),
-          meta: { permission: 'certificates:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'certificates:read', roleType: ['School'] }
         },
         {
           path: 'school/reports/attendances',
           name: 'school.reports.attendances',
           component: () => import('@/views/Dashboard/School/Reports/Attendances/IndexView.vue'),
-          meta: { permission: 'rekap-attendances:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'rekap-attendances:read', roleType: ['School'] }
         },
         {
           path: 'school/reports/daily-reports',
           name: 'school.reports.daily-reports',
           component: () => import('@/views/Dashboard/School/Reports/DailyReports/IndexView.vue'),
-          meta: { permission: 'rekap-daily-reports:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'rekap-daily-reports:read', roleType: ['School'] }
         },
         {
           path: 'school/reports/assessments',
           name: 'school.reports.assessments',
           component: () => import('@/views/Dashboard/School/Reports/Assessments/IndexView.vue'),
-          meta: { permission: 'sidang-assessments:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'sidang-assessments:read', roleType: ['School'] }
         },
         {
           path: 'company/branches',
           name: 'company.branches',
           component: () => import('@/views/Dashboard/Company/Branches/IndexView.vue'),
-          meta: { permission: 'company-branches:read', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'company-branches:read', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/branches/create',
           name: 'company.branches.create',
           component: () => import('@/views/Dashboard/Company/Branches/CreateView.vue'),
-          meta: { permission: 'company-branches:create', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'company-branches:create', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/branches/:id/edit',
           name: 'company.branches.edit',
           component: () => import('@/views/Dashboard/Company/Branches/EditView.vue'),
-          meta: { permission: 'company-branches:update', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'company-branches:update', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/geofences',
           name: 'company.geofences',
           component: () => import('@/views/Dashboard/Company/Geofences/IndexView.vue'),
-          meta: { permission: 'geofences:read', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'geofences:read', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/geofences/create',
           name: 'company.geofences.create',
           component: () => import('@/views/Dashboard/Company/Geofences/CreateView.vue'),
-          meta: { permission: 'geofences:create', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'geofences:create', roleType: ['Company'] }
         },
         {
           path: 'company/geofences/:id/edit',
           name: 'company.geofences.edit',
           component: () => import('@/views/Dashboard/Company/Geofences/EditView.vue'),
-          meta: { permission: 'geofences:update', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'geofences:update', roleType: ['Company'] }
         },
         {
           path: 'company/work-schedules',
           name: 'company.work-schedules',
           component: () => import('@/views/Dashboard/Company/WorkSchedules/IndexView.vue'),
-          meta: { permission: 'work-schedules:read', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'work-schedules:read', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/work-schedules/create',
           name: 'company.work-schedules.create',
           component: () => import('@/views/Dashboard/Company/WorkSchedules/CreateView.vue'),
-          meta: { permission: 'work-schedules:create', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'work-schedules:create', roleType: ['Company'] }
         },
         {
           path: 'company/work-schedules/:id/edit',
           name: 'company.work-schedules.edit',
           component: () => import('@/views/Dashboard/Company/WorkSchedules/EditView.vue'),
-          meta: { permission: 'work-schedules:update', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'work-schedules:update', roleType: ['Company'] }
         },
         {
           path: 'company/calendar-overrides',
           name: 'company.calendar-overrides',
           component: () => import('@/views/Dashboard/Company/CalendarOverrides/IndexView.vue'),
-          meta: { permission: 'schedules-override:read', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'schedules-override:read', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/calendar-overrides/create',
           name: 'company.calendar-overrides.create',
           component: () => import('@/views/Dashboard/Company/CalendarOverrides/CreateView.vue'),
-          meta: { permission: 'schedules-override:create', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'schedules-override:create', roleType: ['Company'] }
         },
         {
           path: 'company/calendar-overrides/:id/edit',
           name: 'company.calendar-overrides.edit',
           component: () => import('@/views/Dashboard/Company/CalendarOverrides/EditView.vue'),
-          meta: { permission: 'schedules-override:update', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'schedules-override:update', roleType: ['Company'] }
         },
         {
           path: 'company/student-schedules',
           name: 'company.student-schedules',
           component: () => import('@/views/Dashboard/Company/StudentSchedules/IndexView.vue'),
-          meta: { permission: 'schedules-override:read', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'schedules-override:read', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/student-schedules/:placementId/override',
           name: 'company.student-schedules.override',
           component: () => import('@/views/Dashboard/Company/StudentSchedules/OverrideView.vue'),
-          meta: { permission: 'schedules-override:create', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'schedules-override:create', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/allocations',
           name: 'company.allocations',
           component: () => import('@/views/Dashboard/Company/Allocations/IndexView.vue'),
-          meta: { permission: 'mentor-allocations:read', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'mentor-allocations:read', roleType: ['Company'] }
         },
         {
           path: 'company/allocations/:id/edit',
           name: 'company.allocations.edit',
           component: () => import('@/views/Dashboard/Company/Allocations/UpdateView.vue'),
-          meta: { permission: 'mentor-allocations:update', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'mentor-allocations:update', roleType: ['Company'] }
         },
         {
           path: 'company/assessment-templates',
           name: 'company.assessment-templates',
           component: () => import('@/views/Dashboard/Company/AssessmentTemplates/IndexView.vue'),
-          meta: { permission: 'company-assessment-templates:read', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'company-assessment-templates:read', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/assessment-templates/create',
           name: 'company.assessment-templates.create',
           component: () => import('@/views/Dashboard/Company/AssessmentTemplates/CreateView.vue'),
-          meta: { permission: 'company-assessment-templates:create', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'company-assessment-templates:create', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/assessment-templates/:id/edit',
           name: 'company.assessment-templates.edit',
           component: () => import('@/views/Dashboard/Company/AssessmentTemplates/EditView.vue'),
-          meta: { permission: 'company-assessment-templates:update', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'company-assessment-templates:update', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/assessments',
           name: 'company.assessments',
           component: () => import('@/views/Dashboard/Company/Assessments/IndexView.vue'),
-          meta: { permission: 'industry-assessments:read', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'industry-assessments:read', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/assessments/create',
           name: 'company.assessments.create',
           component: () => import('@/views/Dashboard/Company/Assessments/CreateView.vue'),
-          meta: { permission: 'industry-assessments:create', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'industry-assessments:create', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/assessments/:id/edit',
@@ -584,44 +584,44 @@ const router = createRouter({
           /**
            * Tidak ada route update di backend: store adalah updateOrCreate per penempatan.
            */
-          meta: { permission: 'industry-assessments:create', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'industry-assessments:create', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/assessments/:id',
           name: 'company.assessments.detail',
           component: () => import('@/views/Dashboard/Company/Assessments/DetailView.vue'),
-          meta: { permission: 'industry-assessments:read', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'industry-assessments:read', roleType: ['Company', 'School'] }
         },
 
         {
           path: 'company/questionnaires',
           name: 'company.questionnaires',
           component: () => import('@/views/Dashboard/Company/Questionnaires/IndexView.vue'),
-          meta: { permission: 'company-questionnaires:read', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'company-questionnaires:read', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/questionnaires/create',
           name: 'company.questionnaires.create',
           component: () => import('@/views/Dashboard/Company/Questionnaires/CreateView.vue'),
-          meta: { permission: 'company-questionnaires:create', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'company-questionnaires:create', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/questionnaires/:id',
           name: 'company.questionnaires.detail',
           component: () => import('@/views/Dashboard/Company/Questionnaires/DetailView.vue'),
-          meta: { permission: 'company-questionnaires:read', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'company-questionnaires:read', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/questionnaires/:id/responses/:responseId',
           name: 'company.questionnaires.responses.detail',
           component: () => import('@/views/Dashboard/Company/Questionnaires/ResponseDetailView.vue'),
-          meta: { permission: 'company-questionnaires:read', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'company-questionnaires:read', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/questionnaires/:id/edit',
           name: 'company.questionnaires.edit',
           component: () => import('@/views/Dashboard/Company/Questionnaires/EditView.vue'),
-          meta: { permission: 'company-questionnaires:update', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'company-questionnaires:update', roleType: ['Company'] }
         },
 
         {
@@ -777,32 +777,32 @@ const router = createRouter({
           path: 'company/supervisors',
           name: 'company.supervisors',
           component: () => import('@/views/Dashboard/Company/Supervisors/IndexView.vue'),
-          meta: { permission: 'company-staffs:read', roleType: ['Company', 'Admin'] }
+          meta: { permission: 'company-staffs:read', roleType: ['Company'] }
         },
         {
           path: 'company/supervisors/create',
           name: 'company.supervisors.create',
           component: () => import('@/views/Dashboard/Company/Supervisors/CreateView.vue'),
-          meta: { permission: 'company-staffs:create', roleType: ['Company', 'Admin'] }
+          meta: { permission: 'company-staffs:create', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/supervisors/:id/edit',
           name: 'company.supervisors.edit',
           component: () => import('@/views/Dashboard/Company/Supervisors/EditView.vue'),
-          meta: { permission: 'company-staffs:update', roleType: ['Company', 'Admin'] }
+          meta: { permission: 'company-staffs:update', roleType: ['Company'] }
         },
 
         {
           path: 'company/certificates',
           name: 'company.certificates',
           component: () => import('@/views/Dashboard/Company/Certificates/IndexView.vue'),
-          meta: { permission: 'industry-certificates:read', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'industry-certificates:read', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/certificates/:id(\\d+)',
           name: 'company.certificates.detail',
           component: () => import('@/views/Dashboard/Company/Certificates/DetailView.vue'),
-          meta: { permission: 'industry-certificates:read', roleType: ['Company', 'School', 'Admin'] }
+          meta: { permission: 'industry-certificates:read', roleType: ['Company', 'School'] }
         },
 
         {
@@ -822,13 +822,13 @@ const router = createRouter({
           path: 'school/tracer-study',
           name: 'school.tracer-study',
           component: () => import('@/views/Dashboard/School/TracerStudy/IndexView.vue'),
-          meta: { permission: 'tracer-study:read', roleType: ['School', 'Admin'] }
+          meta: { permission: 'tracer-study:read', roleType: ['School'] }
         },
         {
           path: 'school/announcements/:id/edit',
           name: 'school.announcements.edit',
           component: () => import('@/views/Dashboard/School/Announcements/EditView.vue'),
-          meta: { permission: 'announcements:update', roleType: ['School', 'Admin'] }
+          meta: { permission: 'announcements:update', roleType: ['School'] }
         },
         {
           path: 'system/file-trash',
@@ -876,7 +876,7 @@ const router = createRouter({
           path: 'system/roles/:id/permissions',
           name: 'system.roles.permissions',
           component: () => import('@/views/Dashboard/System/Roles/SyncPermissionsView.vue'),
-          meta: { permission: ['rbac:read', 'rbac:update'] }
+          meta: { permission: 'rbac:read' }
         },
         {
           path: 'system/settings',
@@ -1032,6 +1032,10 @@ router.beforeEach(async (to) => {
     if (!hasAllowedRoleType) {
       return { name: 'dashboard' }
     }
+  }
+
+  if (isAuthenticated && to.meta.schoolSupervisor === true && !authStore.isSchoolSupervisor) {
+    return { name: 'dashboard' }
   }
 
   if (to.meta.permission) {

@@ -55,7 +55,7 @@ const visibleMenuItems = computed<MenuItem[]>(() => {
 
     if (group.subItems) {
       const visibleSubs = group.subItems.filter((sub: SubMenuItem) =>
-        !sub.show || sub.show(hasRole, hasPermission, hasRoleType)
+        !sub.show || sub.show(hasRole, hasPermission, hasRoleType, authStore.isSchoolSupervisor)
       )
 
       if (visibleSubs.length > 1) {

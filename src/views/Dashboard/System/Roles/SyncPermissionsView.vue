@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
@@ -7,10 +7,13 @@ import { Button } from '@/components/ui/button';
 import { Key, Loader2, Save, X, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-vue-next';
 import { usePermissionsCatalogQuery, useRolePermissionsQuery } from '@/hooks/System/Roles/role.queries';
 import { useSyncRolePermissionsMutation } from '@/hooks/System/Roles/role.mutations';
+import { useAuthStore } from '@/stores/auth';
 
 const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
+const authStore = useAuthStore();
+const canUpdate = computed(() => authStore.hasPermission('rbac:update'));
 const roleId = route.params.id as string;
 
 const { data: catalogData, isLoading: isLoadingCatalog } = usePermissionsCatalogQuery();
@@ -91,7 +94,7 @@ const handleSync = () => {
             <X class="w-4 h-4" />
             {{ t('common.actions.cancel') }}
           </Button>
-          <Button variant="navy" @click="handleSync" :disabled="isSyncing">
+          <Button v-if="canUpdate" variant="navy" @click="handleSync" :disabled="isSyncing">
             <Loader2 v-if="isSyncing" class="w-4 h-4 animate-spin" />
             <Save v-else class="w-4 h-4" />
             {{ t('system.roles.permissions.submit') }}

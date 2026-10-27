@@ -67,14 +67,13 @@ const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQu
 /**
  * Store/UpdateClassRequest: wali kelas wajib punya izin classes:read.
  */
-const canReadSupervisors = computed(() => authStore.hasPermission('school-users:read'));
 const supervisorSearch = ref('');
 const supervisorFilters = computed<SupervisorFilters>(() => ({
   per_page: 20,
   permission: 'classes:read',
   search: supervisorSearch.value || undefined
 }));
-const { data: supervisorsData, isFetching: isFetchingSupervisors } = useSupervisorsQuery(supervisorFilters, canReadSupervisors);
+const { data: supervisorsData, isFetching: isFetchingSupervisors } = useSupervisorsQuery(supervisorFilters, computed(() => authStore.hasPermission('school-users:read')));
 const { mutate: createClass, isPending: isCreating } = useCreateSchoolClassMutation();
 const { mutate: updateClass, isPending: isUpdating } = useUpdateSchoolClassMutation();
 const { mutate: deleteClass } = useDeleteSchoolClassMutation();

@@ -214,7 +214,6 @@
     "edit": {
       "title": "Edit Pengguna",
       "subtitle": "Perbarui data dan spesifikasi peran pengguna.",
-      "adminRoleLocked": "Pengguna ini memiliki peran bertipe admin yang tidak dapat diubah melalui formulir ini, sehingga data peran tidak dapat disimpan.",
       "roleTypeChanged": "Mengubah tipe peran akan menghapus profil lama pengguna dan membuat profil baru sesuai tipe peran yang dipilih.",
       "submit": "Simpan Perubahan"
     },
@@ -236,7 +235,6 @@
       "nisRequiredStudent": "NIS wajib diisi untuk siswa",
       "classRequiredStudent": "Kelas wajib dipilih untuk siswa",
       "nipRequiredSchool": "NIP wajib diisi untuk peran sekolah",
-      "classRequiredHomeroom": "Kelas wajib dipilih untuk wali kelas",
       "majorRequiredHead": "Jurusan wajib dipilih untuk kepala program",
       "companyRequired": "Perusahaan wajib dipilih untuk peran perusahaan"
     },

@@ -34,10 +34,9 @@ const router = useRouter();
 const { t } = useI18n();
 const authStore = useAuthStore();
 
-const canListBranches = computed(() => authStore.hasPermission('company-branches:read'));
 const branchSearch = ref('');
 const branchFilters = computed<BranchFilters>(() => ({ per_page: 20, search: branchSearch.value || undefined }));
-const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters, canListBranches);
+const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters);
 
 const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((branch) => {
   const companyName = authStore.isCompanyUser ? null : branch.company?.name ?? null;
@@ -135,7 +134,7 @@ const onSubmit = handleSubmit((formValues) => {
         <FormField name="company_branch_id">
           <FormItem>
             <FormLabel>{{ t('companyOps.shared.branch') }}</FormLabel>
-            <FormControl v-if="canListBranches">
+            <FormControl>
               <AsyncSelect
                 v-model:search="branchSearch"
                 :model-value="values.company_branch_id ?? null"
@@ -144,16 +143,6 @@ const onSubmit = handleSubmit((formValues) => {
                 :loading="isFetchingBranches"
                 :placeholder="t('companyOps.shared.selectBranch')"
                 @update:model-value="(val) => setFieldValue('company_branch_id', val === null ? null : Number(val))"
-              />
-            </FormControl>
-            <FormControl v-else>
-              <Input
-                type="number"
-                min="1"
-                :placeholder="t('companyOps.workSchedules.form.branchIdPlaceholder')"
-                class="w-full"
-                :model-value="values.company_branch_id ?? ''"
-                @update:model-value="(val) => setFieldValue('company_branch_id', val === '' ? null : Number(val))"
               />
             </FormControl>
             <FormMessage />

@@ -15,7 +15,6 @@ import {
 import { useUserFormOptionsQuery } from '@/hooks/System/Users/user.queries';
 import { useCreateUserMutation } from '@/hooks/System/Users/user.mutations';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
-import { useAuthStore } from '@/stores/auth';
 import { Users, Loader2, Save, X, Check } from 'lucide-vue-next';
 import type { StoreUserPayload } from '@/types/System/Users/user';
 import type { BranchFilters } from '@/types/Company/Branches/branch';
@@ -35,14 +34,10 @@ const roleTypeOf = (roleId: number | undefined | null) =>
 const roleNameOf = (roleId: number | undefined | null) =>
   formOptions.value?.data?.roles?.find(r => r.id === roleId)?.name.toLowerCase() ?? '';
 
-const isHomeroomRole = (roleId: number | undefined | null) =>
-  roleTypeOf(roleId) === 'school' && roleNameOf(roleId).includes('wali kelas');
 const isHeadOfMajorRole = (roleId: number | undefined | null) => {
   const name = roleNameOf(roleId);
   return roleTypeOf(roleId) === 'school' && (name.includes('kaprog') || name.includes('kaprodi') || name.includes('ketua jurusan'));
 };
-const isCompanyAdminRole = (roleId: number | undefined | null) =>
-  roleTypeOf(roleId) === 'company' && roleNameOf(roleId).includes('admin');
 
 const formSchema = computed(() => toTypedSchema(z.object({
   username: z.string().trim().min(1, t('system.users.validation.usernameRequired')).max(50, t('system.users.validation.usernameMax')),
@@ -66,7 +61,6 @@ const formSchema = computed(() => toTypedSchema(z.object({
     if (!data.class_id) ctx.addIssue({ code: 'custom', path: ['class_id'], message: t('system.users.validation.classRequiredStudent') });
   } else if (type === 'school') {
     if (!data.nip?.trim()) ctx.addIssue({ code: 'custom', path: ['nip'], message: t('system.users.validation.nipRequiredSchool') });
-    if (isHomeroomRole(data.role_id) && !data.class_id) ctx.addIssue({ code: 'custom', path: ['class_id'], message: t('system.users.validation.classRequiredHomeroom') });
     if (isHeadOfMajorRole(data.role_id) && !data.major_id) ctx.addIssue({ code: 'custom', path: ['major_id'], message: t('system.users.validation.majorRequiredHead') });
   } else if (type === 'company') {
     if (!data.company_id) ctx.addIssue({ code: 'custom', path: ['company_id'], message: t('system.users.validation.companyRequired') });
@@ -88,9 +82,7 @@ const selectedRoleType = computed(() => roleTypeOf(form.values.role_id));
 const isStudent = computed(() => selectedRoleType.value === 'student');
 const isSchool = computed(() => selectedRoleType.value === 'school');
 const isCompany = computed(() => selectedRoleType.value === 'company');
-const isHomeroom = computed(() => isHomeroomRole(form.values.role_id));
 const isHeadOfMajor = computed(() => isHeadOfMajorRole(form.values.role_id));
-const isCompanyAdmin = computed(() => isCompanyAdminRole(form.values.role_id));
 
 const classMajorName = computed(() => {
   const cls = formOptions.value?.data?.classes?.find(c => c.id === form.values.class_id);
@@ -98,9 +90,7 @@ const classMajorName = computed(() => {
 });
 
 const branchFilters = computed<BranchFilters>(() => ({ per_page: 100, company_id: form.values.company_id ?? undefined }));
-const authStore = useAuthStore();
-const canReadBranches = computed(() => authStore.hasPermission('company-branches:read'));
-const canLoadBranches = computed(() => canReadBranches.value && isCompany.value && !isCompanyAdmin.value && !!form.values.company_id);
+const canLoadBranches = computed(() => isCompany.value && !!form.values.company_id);
 const { data: branchesData, isLoading: isLoadingBranches } = useBranchesQuery(branchFilters, canLoadBranches);
 const branchOptions = computed(() => branchesData.value?.data?.data ?? []);
 
@@ -134,12 +124,12 @@ const onSubmit = form.handleSubmit((values) => {
     payload.class_id = values.class_id || undefined;
   } else if (isSchool.value) {
     payload.nip = values.nip?.trim() || undefined;
-    if (isHomeroom.value) payload.class_id = values.class_id || undefined;
+    payload.class_id = values.class_id || undefined;
     if (isHeadOfMajor.value) payload.major_id = values.major_id || undefined;
   } else if (isCompany.value) {
     payload.company_id = values.company_id || undefined;
     payload.position = values.position?.trim() || undefined;
-    if (!isCompanyAdmin.value && canReadBranches.value) payload.company_branch_ids = values.company_branch_ids ?? [];
+    payload.company_branch_ids = values.company_branch_ids ?? [];
   }
 
   createUser(payload, {
@@ -241,7 +231,7 @@ const onSubmit = form.handleSubmit((values) => {
                   </FormControl>
                   <SelectContent>
                     <SelectItem 
-                      v-for="role in formOptions?.data?.roles || []" 
+                      v-for="role in (formOptions?.data?.roles || []).filter((r) => r.role_type !== 'guardian')"
                       :key="role.id" 
                       :value="role.id.toString()"
                     >
@@ -288,9 +278,9 @@ const onSubmit = form.handleSubmit((values) => {
                 </FormItem>
               </FormField>
 
-              <FormField v-if="isHomeroom" name="class_id">
+              <FormField v-if="isSchool" name="class_id">
                 <FormItem class="space-y-2">
-                  <FormLabel>{{ t('system.users.form.homeroomClass') }} <span class="text-red-500">*</span></FormLabel>
+                  <FormLabel>{{ t('system.users.form.homeroomClass') }}</FormLabel>
                   <Select :model-value="form.values.class_id?.toString()" @update:model-value="form.setFieldValue('class_id', parseInt($event as string))">
                     <FormControl><SelectTrigger><SelectValue :placeholder="t('system.users.form.classPlaceholder')" /></SelectTrigger></FormControl>
                     <SelectContent>
@@ -344,7 +334,7 @@ const onSubmit = form.handleSubmit((values) => {
                 </FormItem>
               </FormField>
 
-              <FormField v-if="!isCompanyAdmin && canReadBranches" name="company_branch_ids">
+              <FormField name="company_branch_ids">
                 <FormItem class="space-y-2 md:col-span-2">
                   <FormLabel>{{ t('system.users.form.branches') }}</FormLabel>
                   <p v-if="!canLoadBranches" class="text-sm text-slate-500">{{ t('system.users.form.selectCompanyFirst') }}</p>

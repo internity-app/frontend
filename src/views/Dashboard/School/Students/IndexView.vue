@@ -49,9 +49,9 @@ const queryFilters = computed<StudentFilters>(() => {
 
 const { data, isLoading } = useStudentsQuery(queryFilters);
 
-const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
 const majorSearch = ref('');
 const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
+const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
 const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(canReadClasses, majorFilters);
 const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
 const classSearch = ref('');
@@ -220,7 +220,7 @@ const columns = computed<ColumnDef<Student>[]>(() => [
           />
         </div>
 
-        <div class="w-full sm:w-56">
+        <div v-if="canReadClasses" class="w-full sm:w-56">
           <AsyncSelect
             v-model:search="majorSearch"
             :model-value="filters.major_id ?? null"
@@ -232,7 +232,7 @@ const columns = computed<ColumnDef<Student>[]>(() => [
           />
         </div>
 
-        <div class="w-full sm:w-48">
+        <div v-if="canReadClasses" class="w-full sm:w-48">
           <AsyncSelect
             v-model:search="classSearch"
             :model-value="filters.class_id ?? null"

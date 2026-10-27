@@ -23,8 +23,6 @@ import {
 const props = defineProps<{
   open: boolean;
   companyId?: number;
-  search?: string;
-  academicYearId?: number;
 }>();
 
 const emit = defineEmits<{
@@ -32,7 +30,6 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const authStore = useAuthStore();
 
 const groupBy = ref<PlacementGroupType>('student');
 const format = ref<PlacementExportFormat>('excel');
@@ -46,11 +43,12 @@ const classFilters = computed<Record<string, string | number>>(() => {
   if (classSearch.value) f.search = classSearch.value;
   return f;
 });
-const canReadClasses = computed(() => props.open && authStore.hasPermission('classes:read'));
-const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classFilters, canReadClasses);
+const authStore = useAuthStore();
+const isOpen = computed(() => props.open && authStore.hasPermission('classes:read'));
+const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classFilters, isOpen);
 const majorSearch = ref('');
 const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
-const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(canReadClasses, majorFilters);
+const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(isOpen, majorFilters);
 
 const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
@@ -81,8 +79,6 @@ const handleSubmit = () => {
   if (classId.value) params.class_id = classId.value;
   if (majorId.value) params.major_id = majorId.value;
   if (props.companyId) params.company_id = props.companyId;
-  if (props.academicYearId) params.academic_year_id = props.academicYearId;
-  if (props.search && props.search.trim() !== '') params.search = props.search.trim();
   exportPlacements(params, { onSuccess: close });
 };
 </script>
@@ -125,7 +121,7 @@ const handleSubmit = () => {
           </Select>
         </div>
 
-        <div class="space-y-2">
+        <div v-if="authStore.hasPermission('classes:read')" class="space-y-2">
           <Label>{{ t('schoolPlacement.placements.export.majorOptional') }}</Label>
           <AsyncSelect
             v-model:search="majorSearch"
@@ -138,7 +134,7 @@ const handleSubmit = () => {
           />
         </div>
 
-        <div class="space-y-2">
+        <div v-if="authStore.hasPermission('classes:read')" class="space-y-2">
           <Label>{{ t('schoolPlacement.placements.export.classOptional') }}</Label>
           <AsyncSelect
             v-model:search="classSearch"

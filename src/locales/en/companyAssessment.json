@@ -37,7 +37,6 @@
       "assessed": "(already assessed)",
       "templateLabel": "Assessment Template",
       "templatePlaceholder": "Select Template...",
-      "noTemplateAccess": "You do not have access to view assessment templates, so score components cannot be loaded.",
       "loadingTemplate": "Loading assessment template components...",
       "submit": "Submit Assessment",
       "overwriteTitle": "Overwrite Assessment",
@@ -101,7 +100,6 @@
     "form": {
       "company": "Company",
       "companyPlaceholder": "Select Company",
-      "companyIdPlaceholder": "Company ID",
       "name": "Template Name",
       "namePlaceholder": "Example: General Assessment Template",
       "itemsTitle": "Assessment Components",
@@ -212,7 +210,6 @@
       "info": "Questionnaire Information",
       "company": "Company",
       "companyPlaceholder": "Select Company",
-      "companyIdPlaceholder": "Company ID",
       "titleLabel": "Questionnaire Title",
       "titlePlaceholder": "Example: Internship Student Satisfaction Questionnaire",
       "status": "Status",

@@ -15,7 +15,6 @@ import {
 import { useUserFormOptionsQuery, useUserDetailQuery } from '@/hooks/System/Users/user.queries';
 import { useUpdateUserMutation } from '@/hooks/System/Users/user.mutations';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
-import { useAuthStore } from '@/stores/auth';
 import { Users, Loader2, Save, X, AlertTriangle, Check } from 'lucide-vue-next';
 import type { UpdateUserPayload } from '@/types/System/Users/user';
 import type { BranchFilters } from '@/types/Company/Branches/branch';
@@ -38,14 +37,10 @@ const roleTypeOf = (roleId: number | undefined | null) =>
 const roleNameOf = (roleId: number | undefined | null) =>
   formOptions.value?.data?.roles?.find(r => r.id === roleId)?.name.toLowerCase() ?? '';
 
-const isHomeroomRole = (roleId: number | undefined | null) =>
-  roleTypeOf(roleId) === 'school' && roleNameOf(roleId).includes('wali kelas');
 const isHeadOfMajorRole = (roleId: number | undefined | null) => {
   const name = roleNameOf(roleId);
   return roleTypeOf(roleId) === 'school' && (name.includes('kaprog') || name.includes('kaprodi') || name.includes('ketua jurusan'));
 };
-const isCompanyAdminRole = (roleId: number | undefined | null) =>
-  roleTypeOf(roleId) === 'company' && roleNameOf(roleId).includes('admin');
 
 const formSchema = computed(() => toTypedSchema(z.object({
   username: z.string().trim().min(1, t('system.users.validation.usernameRequired')).max(50, t('system.users.validation.usernameMax')),
@@ -69,7 +64,6 @@ const formSchema = computed(() => toTypedSchema(z.object({
     if (!data.class_id) ctx.addIssue({ code: 'custom', path: ['class_id'], message: t('system.users.validation.classRequiredStudent') });
   } else if (type === 'school') {
     if (!data.nip?.trim()) ctx.addIssue({ code: 'custom', path: ['nip'], message: t('system.users.validation.nipRequiredSchool') });
-    if (isHomeroomRole(data.role_id) && !data.class_id) ctx.addIssue({ code: 'custom', path: ['class_id'], message: t('system.users.validation.classRequiredHomeroom') });
     if (isHeadOfMajorRole(data.role_id) && !data.major_id) ctx.addIssue({ code: 'custom', path: ['major_id'], message: t('system.users.validation.majorRequiredHead') });
   } else if (type === 'company') {
     if (!data.company_id) ctx.addIssue({ code: 'custom', path: ['company_id'], message: t('system.users.validation.companyRequired') });
@@ -84,9 +78,7 @@ const selectedRoleType = computed(() => roleTypeOf(form.values.role_id));
 const isStudent = computed(() => selectedRoleType.value === 'student');
 const isSchool = computed(() => selectedRoleType.value === 'school');
 const isCompany = computed(() => selectedRoleType.value === 'company');
-const isHomeroom = computed(() => isHomeroomRole(form.values.role_id));
 const isHeadOfMajor = computed(() => isHeadOfMajorRole(form.values.role_id));
-const isCompanyAdmin = computed(() => isCompanyAdminRole(form.values.role_id));
 
 const initial = computed(() => {
   const user = userDetail.value?.data;
@@ -103,9 +95,7 @@ const initial = computed(() => {
 });
 
 const branchFilters = computed<BranchFilters>(() => ({ per_page: 100, company_id: form.values.company_id ?? undefined }));
-const authStore = useAuthStore();
-const canReadBranches = computed(() => authStore.hasPermission('company-branches:read'));
-const canLoadBranches = computed(() => canReadBranches.value && isCompany.value && !isCompanyAdmin.value && !!form.values.company_id);
+const canLoadBranches = computed(() => isCompany.value && !!form.values.company_id);
 const { data: branchesData, isLoading: isLoadingBranches } = useBranchesQuery(branchFilters, canLoadBranches);
 const branchOptions = computed(() => branchesData.value?.data?.data ?? []);
 
@@ -113,11 +103,6 @@ const toggleBranch = (id: number) => {
   const current = form.values.company_branch_ids ?? [];
   form.setFieldValue('company_branch_ids', current.includes(id) ? current.filter((b) => b !== id) : [...current, id]);
 };
-
-const isRoleEditable = computed(() => {
-  const roleId = initial.value.roleId;
-  return roleId === null || roleTypeOf(roleId) !== null;
-});
 
 const isRoleTypeChanged = computed(() =>
   initial.value.roleType !== null && selectedRoleType.value !== null && initial.value.roleType !== selectedRoleType.value
@@ -186,19 +171,16 @@ watch(() => form.values.role_id, (newVal, oldVal) => {
 
 const onSubmit = form.handleSubmit((values) => {
   const roleChanged = values.role_id !== initial.value.roleId;
-  const currentRoleIds = userDetail.value?.data?.role_ids;
 
   const payload: UpdateUserPayload = {
     username: values.username,
     full_name: values.full_name,
     email: values.email,
     phone_number: values.phone_number || null,
-    /**
-     * Peran yang tidak diubah dikirim apa adanya karena backend melakukan sync,
-     * sehingga peran lain milik pengguna tidak ikut terhapus.
-     */
-    role_ids: roleChanged || !currentRoleIds?.length ? [values.role_id] : currentRoleIds,
   };
+
+  // Backend hanya memvalidasi peran bila role_ids dikirim, jadi pengguna dengan peran di luar daftar tetap bisa diedit.
+  if (roleChanged) payload.role_ids = [values.role_id];
 
   if (values.password) {
     payload.password = values.password;
@@ -213,7 +195,7 @@ const onSubmit = form.handleSubmit((values) => {
      * Di backend class_id berarti menjadi wali kelas dan major_id berarti menjadi kepala program
      * (bukan jurusan wali kelas), jadi masing-masing hanya dikirim untuk perannya dan hanya jika berubah.
      */
-    if (isHomeroom.value && (roleChanged || (values.class_id ?? null) !== initial.value.class_id)) {
+    if (roleChanged || (values.class_id ?? null) !== initial.value.class_id) {
       payload.class_id = values.class_id || null;
     }
     if (isHeadOfMajor.value && (roleChanged || (values.major_id ?? null) !== initial.value.major_id)) {
@@ -227,14 +209,10 @@ const onSubmit = form.handleSubmit((values) => {
     const companyChanged = roleChanged || companyId !== initial.value.company_id;
     const branchesChanged = branchIds.join(',') !== initialBranchIds.join(',');
 
-    if (companyChanged || position !== initial.value.position || (!isCompanyAdmin.value && branchesChanged)) {
+    if (companyChanged || position !== initial.value.position || branchesChanged) {
       payload.company_id = companyId;
       payload.position = position;
-      if (isCompanyAdmin.value) {
-        if (companyChanged) payload.company_branch_ids = [];
-      } else if (canReadBranches.value || companyChanged) {
-        payload.company_branch_ids = branchIds;
-      }
+      payload.company_branch_ids = branchIds;
     }
   }
 
@@ -321,11 +299,6 @@ const onSubmit = form.handleSubmit((values) => {
           <div class="space-y-4 pt-4">
             <h3 class="text-sm font-bold text-navy-internity uppercase tracking-wider border-b pb-2">{{ t('system.users.form.roleAssignment') }}</h3>
 
-            <div v-if="!isRoleEditable" class="flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-              <AlertTriangle class="w-5 h-5 shrink-0 text-amber-500" />
-              <p>{{ t('system.users.edit.adminRoleLocked') }}</p>
-            </div>
-
             <FormField name="role_id">
               <FormItem class="space-y-2">
                 <FormLabel>{{ t('system.users.form.mainRole') }} <span class="text-red-500">*</span></FormLabel>
@@ -337,7 +310,7 @@ const onSubmit = form.handleSubmit((values) => {
                   </FormControl>
                   <SelectContent>
                     <SelectItem 
-                      v-for="role in formOptions?.data?.roles || []" 
+                      v-for="role in (formOptions?.data?.roles || []).filter((r) => r.role_type !== 'guardian')"
                       :key="role.id" 
                       :value="role.id.toString()"
                     >
@@ -389,9 +362,9 @@ const onSubmit = form.handleSubmit((values) => {
                 </FormItem>
               </FormField>
 
-              <FormField v-if="isHomeroom" name="class_id">
+              <FormField v-if="isSchool" name="class_id">
                 <FormItem class="space-y-2">
-                  <FormLabel>{{ t('system.users.form.homeroomClass') }} <span class="text-red-500">*</span></FormLabel>
+                  <FormLabel>{{ t('system.users.form.homeroomClass') }}</FormLabel>
                   <Select :model-value="form.values.class_id?.toString()" @update:model-value="form.setFieldValue('class_id', parseInt($event as string))">
                     <FormControl><SelectTrigger><SelectValue :placeholder="t('system.users.form.classPlaceholder')" /></SelectTrigger></FormControl>
                     <SelectContent>
@@ -445,7 +418,7 @@ const onSubmit = form.handleSubmit((values) => {
                 </FormItem>
               </FormField>
 
-              <FormField v-if="!isCompanyAdmin && canReadBranches" name="company_branch_ids">
+              <FormField name="company_branch_ids">
                 <FormItem class="space-y-2 md:col-span-2">
                   <FormLabel>{{ t('system.users.form.branches') }}</FormLabel>
                   <p v-if="!canLoadBranches" class="text-sm text-slate-500">{{ t('system.users.form.selectCompanyFirst') }}</p>
@@ -474,7 +447,7 @@ const onSubmit = form.handleSubmit((values) => {
             <Button type="button" variant="outline" @click="router.push('/dashboard/system/users')">
               <X class="w-4 h-4" /> {{ t('common.actions.cancel') }}
             </Button>
-            <Button variant="navy" type="submit" :disabled="isPending || !isRoleEditable">
+            <Button variant="navy" type="submit" :disabled="isPending">
               <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
               <Save v-else class="w-4 h-4" /> {{ t('system.users.edit.submit') }}
             </Button>

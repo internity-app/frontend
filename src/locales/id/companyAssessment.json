@@ -37,7 +37,6 @@
       "assessed": "(sudah dinilai)",
       "templateLabel": "Template Penilaian",
       "templatePlaceholder": "Pilih Template...",
-      "noTemplateAccess": "Anda tidak memiliki akses melihat template penilaian, sehingga komponen nilai tidak dapat dimuat.",
       "loadingTemplate": "Memuat komponen template penilaian...",
       "submit": "Submit Penilaian",
       "overwriteTitle": "Timpa Penilaian",
@@ -101,7 +100,6 @@
     "form": {
       "company": "Perusahaan",
       "companyPlaceholder": "Pilih Perusahaan",
-      "companyIdPlaceholder": "ID perusahaan",
       "name": "Nama Template",
       "namePlaceholder": "Contoh: Template Penilaian Umum",
       "itemsTitle": "Komponen Penilaian",
@@ -212,7 +210,6 @@
       "info": "Informasi Kuesioner",
       "company": "Perusahaan",
       "companyPlaceholder": "Pilih Perusahaan",
-      "companyIdPlaceholder": "ID perusahaan",
       "titleLabel": "Judul Kuesioner",
       "titlePlaceholder": "Contoh: Kuesioner Kepuasan Siswa PKL",
       "status": "Status",

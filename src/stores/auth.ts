@@ -81,6 +81,8 @@ export const useAuthStore = defineStore('auth', () => {
    */
   const hasRoleType = (roleType: string) => {
     const target = roleType.toLowerCase();
+    // Backend mengenali wali dari profil wali (GuardianPairingController), bukan dari role pertama akun.
+    if (target === 'guardian' && user.value?.profile?.type === 'guardian') return true;
     if (user.value?.role_type) return user.value.role_type.toLowerCase() === target;
     if (!user.value?.roles) return false;
     return user.value.roles.some((r: Role | string) => {

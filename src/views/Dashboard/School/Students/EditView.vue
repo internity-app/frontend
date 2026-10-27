@@ -18,11 +18,11 @@ import {
 } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import { useAuthStore } from '@/stores/auth';
 import { useStudentDetailQuery } from '@/hooks/School/Students/student.queries';
 import { useUpdateStudentMutation } from '@/hooks/School/Students/student.mutations';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useGuardiansQuery } from '@/hooks/School/Guardians/guardian.queries';
-import { useAuthStore } from '@/stores/auth';
 import { Users, Loader2, Save, X } from 'lucide-vue-next';
 import type { UpdateStudentPayload, StudentStatus } from '@/types/School/Students/student';
 import type { GuardianFilters } from '@/types/School/Guardians/guardian';
@@ -31,6 +31,8 @@ const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
 const authStore = useAuthStore();
+const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
+const canReadGuardians = computed(() => authStore.hasPermission('guardians:read'));
 const studentId = computed(() => Number(route.params.id));
 
 const schema = computed(() => toTypedSchema(z.object({
@@ -50,8 +52,6 @@ const { handleSubmit, setFieldValue, resetForm } = useForm({
 });
 
 const { data: studentDetail, isLoading: isLoadingDetail } = useStudentDetailQuery(studentId);
-const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
-const canReadGuardians = computed(() => authStore.hasPermission('guardians:read'));
 const classSearch = ref('');
 const classFilters = computed<Record<string, string | number>>(() => {
   const f: Record<string, string | number> = { per_page: 20 };
@@ -182,7 +182,7 @@ const onSubmit = handleSubmit((formValues) => {
           </FormItem>
         </FormField>
 
-        <FormField v-slot="{ componentField }" name="class_id">
+        <FormField v-if="canReadClasses" v-slot="{ componentField }" name="class_id">
           <FormItem>
             <FormLabel>{{ t('schoolPeople.students.form.classOptional') }}</FormLabel>
             <FormControl>
@@ -200,7 +200,7 @@ const onSubmit = handleSubmit((formValues) => {
           </FormItem>
         </FormField>
 
-        <FormField v-slot="{ componentField }" name="guardian_id">
+        <FormField v-if="canReadGuardians" v-slot="{ componentField }" name="guardian_id">
           <FormItem>
             <FormLabel>{{ t('schoolPeople.students.form.guardian') }}</FormLabel>
             <p class="text-xs text-slate-500">{{ t('schoolPeople.students.form.guardianHint') }}</p>

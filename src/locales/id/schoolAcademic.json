@@ -146,7 +146,6 @@
       "subtitle": "Pilih perusahaan mitra, kemudian tentukan kelompok kategori sektor bidang keahlian yang tersedia.",
       "guideLabel": "Panduan Pemetaan Industri:",
       "guideText": "Tentukan sektor bidang keahlian yang dibuka oleh perusahaan ini. Sistem akan merekomendasikan siswa jurusan yang relevan untuk ditempatkan pada perusahaan ini saat periode PKL.",
-      "noPermission": "Anda tidak memiliki izin melihat daftar perusahaan, sehingga pemetaan tidak dapat dilakukan.",
       "selectLabel": "Pilih Perusahaan *",
       "selectPlaceholder": "Pilih Perusahaan...",
       "linkedLabel": "Kategori Keahlian Sektor Terhubung ({count} terpilih)",

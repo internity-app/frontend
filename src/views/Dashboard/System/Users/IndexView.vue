@@ -36,7 +36,7 @@ const canSuspend = computed(() => ['school-users:update', 'rbac:update'].some(au
  * Pengguna perusahaan mitra tampil di daftar sekolah tetapi tidak punya school_id, jadi backend menolak
  * ubah dan hapus dari akun sekolah (ensureUserCanBeMutatedByActor). Suspend dan aktifkan kembali tetap boleh.
  */
-const isMutableUser = (user: User) => authStore.user?.school_id == null || user.role_type !== 'company';
+const isMutableUser = (user: User) => authStore.user?.role_type === 'admin' || user.role_type !== 'company';
 
 const suspendTarget = ref<User | null>(null);
 const showSuspendDialog = ref(false);
@@ -155,7 +155,7 @@ const columns = computed<ColumnDef<User>[]>(() => [
           title: t('system.users.actions.edit'),
           onClick: () => router.push({ name: 'system.users.edit', params: { id: row.original.id } })
         }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-        canDelete.value && isMutableUser(row.original) && h(Button, {
+        canDelete.value && row.original.id !== authStore.user?.id && isMutableUser(row.original) && h(Button, {
           variant: 'destructive',
           size: 'icon',
           title: t('system.users.actions.delete'),

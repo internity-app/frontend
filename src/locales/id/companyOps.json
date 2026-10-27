@@ -118,7 +118,6 @@
     "form": {
       "info": "Informasi Lokasi",
       "companyPlaceholder": "Pilih Perusahaan",
-      "companyIdPlaceholder": "ID perusahaan",
       "name": "Nama Lokasi",
       "namePlaceholder": "Contoh: Kantor Pusat Jakarta",
       "address": "Alamat (Opsional)",
@@ -226,7 +225,6 @@
     },
     "form": {
       "info": "Informasi Jadwal",
-      "branchIdPlaceholder": "ID lokasi",
       "name": "Nama Jadwal",
       "namePlaceholder": "Contoh: Shift Pagi",
       "workHours": "Jam Kerja",

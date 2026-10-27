@@ -18,10 +18,10 @@ import {
 } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import { useAuthStore } from '@/stores/auth';
 import { useCreateStudentMutation } from '@/hooks/School/Students/student.mutations';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useGuardiansQuery } from '@/hooks/School/Guardians/guardian.queries';
-import { useAuthStore } from '@/stores/auth';
 import { Users, Loader2, Save, X } from 'lucide-vue-next';
 import type { StudentPayload, StudentStatus } from '@/types/School/Students/student';
 import type { GuardianFilters } from '@/types/School/Guardians/guardian';
@@ -29,6 +29,8 @@ import type { GuardianFilters } from '@/types/School/Guardians/guardian';
 const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
+const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
+const canReadGuardians = computed(() => authStore.hasPermission('guardians:read'));
 
 const schema = computed(() => toTypedSchema(z.object({
   username: z.string().min(1, t('schoolPeople.shared.validation.usernameRequired')).max(100, t('schoolPeople.shared.validation.usernameMax')),
@@ -37,7 +39,7 @@ const schema = computed(() => toTypedSchema(z.object({
   phone_number: z.string().max(30, t('schoolPeople.shared.validation.phoneMax')).nullable().optional(),
   password: z.string().min(1, t('schoolPeople.shared.validation.passwordRequired')).min(8, t('schoolPeople.shared.validation.passwordMin')),
   student_number: z.string().min(1, t('schoolPeople.students.form.validation.nisRequired')).max(50, t('schoolPeople.students.form.validation.nisMax')),
-  class_id: z.number().min(1, t('schoolPeople.students.form.validation.classRequired')),
+  class_id: canReadClasses.value ? z.number().min(1, t('schoolPeople.students.form.validation.classRequired')) : z.number().optional(),
   guardian_id: z.number().nullable().optional(),
   status: z.enum(['Active', 'Alumni', 'Inactive']).nullable().optional(),
 })));
@@ -58,8 +60,6 @@ const { handleSubmit, setFieldValue } = useForm({
 });
 
 const { mutate: createStudent, isPending } = useCreateStudentMutation();
-const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
-const canReadGuardians = computed(() => authStore.hasPermission('guardians:read'));
 const classSearch = ref('');
 const classFilters = computed<Record<string, string | number>>(() => {
   const f: Record<string, string | number> = { per_page: 20 };
@@ -81,7 +81,7 @@ const onSubmit = handleSubmit((formValues) => {
     email: formValues.email.trim(),
     password: formValues.password,
     student_number: formValues.student_number.trim(),
-    class_id: formValues.class_id,
+    class_id: formValues.class_id ?? 0,
     phone_number: formValues.phone_number?.trim() || null,
     guardian_id: formValues.guardian_id ?? null,
     status: formValues.status ?? null,
@@ -166,7 +166,7 @@ const onSubmit = handleSubmit((formValues) => {
           </FormItem>
         </FormField>
 
-        <FormField v-slot="{ componentField }" name="class_id">
+        <FormField v-if="canReadClasses" v-slot="{ componentField }" name="class_id">
           <FormItem>
             <FormLabel>{{ t('schoolPeople.students.form.class') }}</FormLabel>
             <FormControl>
@@ -183,7 +183,7 @@ const onSubmit = handleSubmit((formValues) => {
           </FormItem>
         </FormField>
 
-        <FormField v-slot="{ componentField }" name="guardian_id">
+        <FormField v-if="canReadGuardians" v-slot="{ componentField }" name="guardian_id">
           <FormItem>
             <FormLabel>{{ t('schoolPeople.students.form.guardian') }}</FormLabel>
             <p class="text-xs text-slate-500">{{ t('schoolPeople.students.form.guardianHint') }}</p>

@@ -1,7 +1,8 @@
 {
   "index": {
     "connectionWarning": "Realtime connection is not established. New messages may be delayed until it reconnects.",
-    "selectPrompt": "Select a conversation or start a new one."
+    "selectPrompt": "Select a conversation or start a new one.",
+    "loadMore": "Load more"
   },
   "list": {
     "searchPlaceholder": "Search conversations...",

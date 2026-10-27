@@ -48,7 +48,6 @@ const authStore = useAuthStore();
 const canRead = computed(() => authStore.hasPermission('sidang-assessments:read'));
 const canExport = computed(() => authStore.hasPermission('sidang-assessments:export'));
 const canReadGradeRules = computed(() => authStore.hasPermission('grade-rules:read'));
-const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const showExportDialog = ref(false);
@@ -133,6 +132,7 @@ const classQueryParams = computed<Record<string, string | number>>(() => {
   if (classSearch.value) f.search = classSearch.value;
   return f;
 });
+const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
 const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classQueryParams, canReadClasses);
 const majorSearch = ref('');
 const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
@@ -324,7 +324,7 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
           />
         </div>
 
-        <div class="w-full">
+        <div v-if="canReadClasses" class="w-full">
           <AsyncSelect
             v-model:search="majorSearch"
             :model-value="filters.major_id ?? null"
@@ -336,7 +336,7 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
           />
         </div>
 
-        <div class="w-full">
+        <div v-if="canReadClasses" class="w-full">
           <AsyncSelect
             v-model:search="classSearch"
             :model-value="filters.class_id ?? null"

@@ -11,7 +11,6 @@ import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { useAuthStore } from '@/stores/auth';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
 import { Loader2, Save, X } from 'lucide-vue-next';
 import type { BranchFilters } from '@/types/Company/Branches/branch';
@@ -41,9 +40,7 @@ const typeText = (value: string, field: 'label' | 'description') => {
 
 const branchSearch = ref('');
 const branchFilters = computed<BranchFilters>(() => ({ per_page: 20, search: branchSearch.value || undefined }));
-const authStore = useAuthStore();
-const canReadBranches = computed(() => authStore.hasPermission('company-branches:read'));
-const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters, canReadBranches);
+const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters);
 const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => ({ value: b.id, label: b.name })));
 
 const schema = computed(() => toTypedSchema(z.object({

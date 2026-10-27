@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { useAuthStore } from '@/stores/auth';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
@@ -21,6 +22,7 @@ import type { Company, PartnershipStatus } from '@/types/School/Companies/compan
 import { useDebounce } from '@vueuse/core';
 
 const router = useRouter();
+const authStore = useAuthStore();
 const { t, te } = useI18n();
 
 const getPartnershipLabel = (status: PartnershipStatus) => {
@@ -190,7 +192,7 @@ const onSubmit = handleSubmit(async (formValues) => {
           </div>
           <div class="flex flex-wrap justify-center gap-2">
             <Button type="button" variant="outline" @click="selectedCompany = null">{{ t('schoolPlacement.companies.connect.pickOther') }}</Button>
-            <Button type="button" variant="navy" @click="router.push({ name: 'school.companies.edit', params: { id: selectedCompany.id } })">
+            <Button v-if="authStore.hasPermission('companies:update')" type="button" variant="navy" @click="router.push({ name: 'school.companies.edit', params: { id: selectedCompany.id } })">
               {{ t('schoolPlacement.companies.connect.editPartnership') }}
             </Button>
           </div>

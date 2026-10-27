@@ -69,10 +69,9 @@ const queryFilters = computed<AttendanceFilters>(() => {
 });
 
 const optionParams = computed<AttendanceFilterOptionsParams>(() => (academicYearId.value ? { academic_year_id: academicYearId.value } : {}));
-const canReadOptions = computed(() => authStore.hasPermission('attendances:read'));
 
 const { data, isLoading } = useAttendancesQuery(queryFilters);
-const { data: filterOptions } = useAttendanceFilterOptionsQuery(optionParams, canReadOptions);
+const { data: filterOptions } = useAttendanceFilterOptionsQuery(optionParams);
 const academicYears = computed(() => filterOptions.value?.data?.academic_years ?? []);
 const periods = computed(() => filterOptions.value?.data?.internship_periods ?? []);
 

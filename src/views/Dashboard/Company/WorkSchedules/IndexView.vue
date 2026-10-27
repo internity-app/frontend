@@ -27,16 +27,15 @@ const router = useRouter();
 const { t } = useI18n();
 const authStore = useAuthStore();
 
-const canWrite = computed(() => authStore.isCompanyUser || authStore.isSuperAdmin);
+const canWrite = computed(() => authStore.isCompanyUser);
 const canCreate = computed(() => canWrite.value && authStore.hasPermission('work-schedules:create'));
 const canUpdate = computed(() => canWrite.value && authStore.hasPermission('work-schedules:update'));
 const canDelete = computed(() => canWrite.value && authStore.hasPermission('work-schedules:delete'));
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser);
-const canListCompanies = computed(() => showCompanyFilter.value && authStore.hasPermission('companies:read'));
 const companySearch = ref('');
 const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, canListCompanies);
+const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, showCompanyFilter);
 const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
@@ -46,14 +45,13 @@ watch(debouncedSearch, resetPage);
 const companyId = ref<number | undefined>(undefined);
 const branchId = ref<number | undefined>(undefined);
 
-const canListBranches = computed(() => authStore.hasPermission('company-branches:read'));
 const branchSearch = ref('');
 const branchFilters = computed<BranchFilters>(() => {
   const f: BranchFilters = { per_page: 20, search: branchSearch.value || undefined };
   if (companyId.value) f.company_id = companyId.value;
   return f;
 });
-const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters, canListBranches);
+const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters);
 const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => ({ value: b.id, label: b.name })));
 
 const queryFilters = computed<WorkScheduleFilters>(() => {
@@ -175,7 +173,7 @@ const columns = computed<ColumnDef<WorkSchedule>[]>(() => [
       <div class="flex flex-col sm:flex-row gap-4">
         <Input v-model="search" :placeholder="t('companyOps.workSchedules.index.searchPlaceholder')" class="flex-1" @update:model-value="resetPage" />
 
-        <div v-if="canListCompanies" class="w-full sm:w-64">
+        <div v-if="showCompanyFilter" class="w-full sm:w-64">
           <AsyncSelect
             v-model:search="companySearch"
             :model-value="companyId ?? null"
@@ -187,7 +185,7 @@ const columns = computed<ColumnDef<WorkSchedule>[]>(() => [
           />
         </div>
 
-        <div v-if="canListBranches" class="w-full sm:w-64">
+        <div class="w-full sm:w-64">
           <AsyncSelect
             v-model:search="branchSearch"
             :model-value="branchId ?? null"

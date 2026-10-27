@@ -13,14 +13,11 @@ import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useSupervisorsQuery } from '@/hooks/Company/Supervisors/supervisor.queries';
 import { useDeleteSupervisorMutation } from '@/hooks/Company/Supervisors/supervisor.mutations';
-import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
 import { UserCog, Plus, Edit, Trash2 } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Supervisor, SupervisorFilters } from '@/types/Company/Supervisors/supervisor';
-import type { CompanyFilters } from '@/types/School/Companies/company';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -30,34 +27,23 @@ const canCreate = computed(() => authStore.hasPermission('company-staffs:create'
 const canUpdate = computed(() => authStore.hasPermission('company-staffs:update'));
 const canDelete = computed(() => authStore.hasPermission('company-staffs:delete'));
 
-const showCompanyFilter = computed(() => !authStore.isCompanyUser);
-const canListCompanies = computed(() => showCompanyFilter.value && authStore.hasPermission('companies:read'));
-const companySearch = ref('');
-const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, canListCompanies);
-const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
-
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
-const companyId = ref<number | undefined>(undefined);
 
 const queryFilters = computed<SupervisorFilters>(() => {
   const f: SupervisorFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
-  if (companyId.value) f.company_id = companyId.value;
   return f;
 });
 
-const canQuery = computed(() => authStore.isCompanyUser || companyId.value !== undefined);
-const { data, isLoading } = useSupervisorsQuery(queryFilters, canQuery);
+const { data, isLoading } = useSupervisorsQuery(queryFilters);
 const { mutate: deleteSupervisor, isPending: isDeleting } = useDeleteSupervisorMutation();
 
-const hasActiveFilters = computed(() => search.value.trim() !== '' || companyId.value !== undefined);
+const hasActiveFilters = computed(() => search.value.trim() !== '');
 
 const handleResetFilters = () => {
   search.value = '';
-  companyId.value = undefined;
   resetPage();
 };
 
@@ -149,28 +135,13 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-        <Input v-model="search" :placeholder="t('companyAdmin.supervisors.index.searchPlaceholder')" class="w-full" @update:model-value="resetPage" />
-
-        <div v-if="canListCompanies" class="w-full">
-          <AsyncSelect
-            v-model:search="companySearch"
-            :model-value="companyId ?? null"
-            :options="companyOptions"
-            :loading="isFetchingCompanies"
-            :placeholder="t('companyAdmin.supervisors.index.companyPlaceholder')"
-            clearable
-            @update:model-value="(v) => { companyId = v === null ? undefined : Number(v); resetPage(); }"
-          />
-        </div>
-      </div>
-      <p v-if="!canQuery" class="text-xs text-slate-500">{{ t('companyAdmin.supervisors.index.selectCompanyFirst') }}</p>
+      <Input v-model="search" :placeholder="t('companyAdmin.supervisors.index.searchPlaceholder')" class="w-full" @update:model-value="resetPage" />
     </FilterContainer>
 
     <BaseTable
       :columns="columns"
       :data="data?.data?.data || []"
-      :is-loading="isLoading && canQuery"
+      :is-loading="isLoading"
       :page-index="pageIndex"
       :page-count="data?.data?.meta?.last_page || 1"
       :total-data="data?.data?.meta?.total"

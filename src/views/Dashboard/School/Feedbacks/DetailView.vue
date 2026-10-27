@@ -77,10 +77,7 @@ const queryFilters = computed<FeedbackResponseFilters>(() => ({
 }));
 
 const { data: responsesData, isLoading: isLoadingResponses } = useFeedbackResponsesQuery(queryFilters);
-const canReadPlacements = computed(() => authStore.hasPermission('placements:read'));
-const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
-
-const { data: filterOptions } = usePlacementFilterOptionsQuery(canReadPlacements);
+const { data: filterOptions } = usePlacementFilterOptionsQuery();
 
 /**
  * Semua respons milik satu periode (periode survei), jadi tahun ajaran dan periode hanya ditampilkan, tidak bisa dipilih.
@@ -98,6 +95,7 @@ const classFilters = computed<Record<string, string | number>>(() => {
   if (classSearch.value) f.search = classSearch.value;
   return f;
 });
+const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
 const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classFilters, canReadClasses);
 const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 const majorSearch = ref('');
@@ -314,7 +312,7 @@ const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
             />
           </div>
 
-          <div class="w-full sm:w-56">
+          <div v-if="canReadClasses" class="w-full sm:w-56">
             <AsyncSelect
               v-model:search="majorSearch"
               :model-value="filters.major_id ?? null"
@@ -326,7 +324,7 @@ const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
             />
           </div>
 
-          <div class="w-full sm:w-56">
+          <div v-if="canReadClasses" class="w-full sm:w-56">
             <AsyncSelect
               v-model:search="classSearch"
               :model-value="filters.class_id ?? null"

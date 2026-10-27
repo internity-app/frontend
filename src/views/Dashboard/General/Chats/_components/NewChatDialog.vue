@@ -36,8 +36,8 @@ const searchInput = ref('');
 const debouncedSearch = useDebounce(searchInput, 400);
 const isOpen = computed(() => props.open);
 
-const { data: contactsData, isFetching } = useChatContactsQuery(debouncedSearch, isOpen);
-const contacts = computed(() => contactsData.value?.data.data ?? []);
+const { data: contactsData, isFetching, hasNextPage, isFetchingNextPage, fetchNextPage } = useChatContactsQuery(debouncedSearch, isOpen);
+const contacts = computed(() => contactsData.value?.pages.flatMap((page) => page.data.data) ?? []);
 
 const { mutate: createPrivateRoom, isPending: isCreatingPrivate } = useCreatePrivateRoomMutation();
 const { mutate: createGroup, isPending: isCreatingGroup } = useCreateGroupMutation();
@@ -178,6 +178,11 @@ const handleCreateGroup = form.handleSubmit((values) => {
             <p class="truncate text-xs text-slate-500">@{{ contact.username }}<template v-if="contact.role_type"> · {{ getRoleTypeLabel(contact.role_type) }}</template></p>
           </div>
           <Check v-if="tab === 'group' && isSelected(contact)" class="size-4 text-teal-internity" />
+        </Button>
+
+        <Button v-if="hasNextPage" type="button" variant="outline" size="sm" class="w-full" :disabled="isFetchingNextPage" @click="fetchNextPage()">
+          <Loader2 v-if="isFetchingNextPage" class="w-4 h-4 animate-spin" />
+          {{ t('chats.index.loadMore') }}
         </Button>
       </div>
 

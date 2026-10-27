@@ -7,7 +7,6 @@ import * as z from 'zod';
 import { formatClock } from '@/lib/date';
 import { useI18n } from 'vue-i18n';
 import { intlLocale } from '@/lib/locale';
-import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -30,7 +29,6 @@ import type {
 
 const route = useRoute();
 const router = useRouter();
-const authStore = useAuthStore();
 const { t } = useI18n();
 
 const parsePositiveInt = (value: unknown) => {
@@ -41,15 +39,7 @@ const parsePositiveInt = (value: unknown) => {
 const placementId = computed(() => parsePositiveInt(route.params.placementId));
 const initialDate = typeof route.query.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(route.query.date) ? route.query.date : '';
 
-const canReadPlacement = computed(() =>
-  authStore.isCompanyUser
-    ? authStore.hasPermission('mentor-allocations:read')
-    : authStore.hasPermission('placements:read')
-);
-const canReadWorkSchedules = computed(() => authStore.hasPermission('work-schedules:read'));
-const canReadMonthly = computed(() => authStore.hasPermission('schedules-override:read'));
-
-const { data: placementData, isLoading: isLoadingPlacement } = usePlacementDetailQuery(placementId, canReadPlacement);
+const { data: placementData, isLoading: isLoadingPlacement } = usePlacementDetailQuery(placementId);
 const placement = computed(() => placementData.value?.data ?? null);
 
 const scheduleSearch = ref('');
@@ -58,7 +48,7 @@ const scheduleFilters = computed<WorkScheduleOptionFilters>(() => {
   if (placement.value?.company_branch?.id) f.company_branch_id = placement.value.company_branch.id;
   return f;
 });
-const scheduleOptionsEnabled = computed(() => canReadWorkSchedules.value && !isLoadingPlacement.value);
+const scheduleOptionsEnabled = computed(() => !isLoadingPlacement.value);
 const { data: scheduleOptionsData, isFetching: isFetchingSchedules } = useWorkScheduleOptionsQuery(scheduleFilters, scheduleOptionsEnabled);
 const scheduleOptions = computed(() => (scheduleOptionsData.value?.data?.data ?? [])
   .filter(s => s.is_active)
@@ -92,7 +82,7 @@ const dateParts = computed(() => {
   return match ? { year: Number(match[1]), month: Number(match[2]) } : null;
 });
 const monthlyParams = computed<MonthlyScheduleParams | null>(() =>
-  placementId.value && dateParts.value && canReadMonthly.value
+  placementId.value && dateParts.value
     ? { placement_id: placementId.value, year: dateParts.value.year, month: dateParts.value.month }
     : null
 );
@@ -221,7 +211,6 @@ const onSubmit = handleSubmit((formValues) => {
                   :options="scheduleOptions"
                   :selected-label="selectedScheduleLabel"
                   :loading="isFetchingSchedules"
-                  :disabled="!canReadWorkSchedules"
                   :placeholder="t('companyAdmin.studentSchedules.override.selectSchedule')"
                   @update:model-value="(val) => setFieldValue('work_schedule_id', val === null ? 0 : Number(val))"
                 />

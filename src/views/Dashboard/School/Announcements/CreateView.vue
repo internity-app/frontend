@@ -28,7 +28,6 @@ import { Megaphone, Loader2, Upload, Save, X } from 'lucide-vue-next';
 
 const { t } = useI18n();
 const router = useRouter();
-const authStore = useAuthStore();
 
 const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'];
 const MAX_FILE_SIZE = 10240 * 1024;
@@ -70,7 +69,7 @@ const { handleSubmit, setFieldValue, values, errors } = useForm({
 
 const fileInput = ref<HTMLInputElement | null>(null);
 
-const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
+const canReadClasses = computed(() => useAuthStore().hasPermission('classes:read'));
 const { data: majorsData, isLoading: isLoadingMajors } = useSchoolMajorsListQuery(canReadClasses);
 const { mutate: createAnnouncement, isPending } = useCreateAnnouncementMutation();
 
@@ -178,7 +177,7 @@ const onSubmit = handleSubmit((formValues) => {
         </FormField>
       </div>
 
-      <div v-if="values.target_type === 'specific_majors'" class="space-y-3 p-4 border rounded-md bg-slate-50">
+      <div v-if="values.target_type === 'specific_majors' && canReadClasses" class="space-y-3 p-4 border rounded-md bg-slate-50">
         <Label>{{ t('schoolFeedback.announcements.form.selectMajors') }}</Label>
         <div v-if="isLoadingMajors" class="text-sm text-slate-500 flex items-center">
           <Loader2 class="w-4 h-4 animate-spin" /> {{ t('schoolFeedback.announcements.form.loadingMajors') }}

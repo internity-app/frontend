@@ -75,10 +75,10 @@ const summaryFilters = computed<TracerStudySummaryFilters>(() => {
   return f;
 });
 
-const canReadPlacements = computed(() => authStore.hasPermission('placements:read'));
-const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
 const { data, isLoading } = useTracerStudiesQuery(queryFilters);
 const { data: summaryData, isLoading: isSummaryLoading } = useTracerStudySummaryQuery(summaryFilters);
+const canReadPlacements = computed(() => authStore.hasPermission('placements:read'));
+const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
 const { data: filterOptions } = usePlacementFilterOptionsQuery(canReadPlacements);
 const { data: majorsData } = useSchoolMajorsListQuery(canReadClasses);
 const { mutate: exportTracer, isPending: isExporting } = useExportTracerStudyMutation();
@@ -210,7 +210,7 @@ const columns = computed<ColumnDef<TracerStudy>[]>(() => [
     </div>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+      <div v-if="canReadPlacements" class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
         <Select
           :model-value="filters.academic_year_id ? String(filters.academic_year_id) : undefined"
           @update:model-value="(v) => { filters.academic_year_id = Number(v); resetPage(); }"
@@ -234,7 +234,7 @@ const columns = computed<ColumnDef<TracerStudy>[]>(() => [
           />
         </div>
 
-        <div class="w-full sm:w-56">
+        <div v-if="canReadClasses" class="w-full sm:w-56">
           <Select
             :model-value="filters.major_id ? String(filters.major_id) : 'all'"
             @update:model-value="(v) => { filters.major_id = v === 'all' ? undefined : Number(v); resetPage(); }"

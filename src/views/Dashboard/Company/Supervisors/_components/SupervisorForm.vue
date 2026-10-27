@@ -7,9 +7,9 @@ import * as z from 'zod';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { Button } from '@/components/ui/button';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useBranchesQuery, useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
 import { Loader2, Save, X, Check } from 'lucide-vue-next';
@@ -32,10 +32,9 @@ const { t } = useI18n();
 
 const isEdit = computed(() => !!props.supervisor);
 const needsCompanyField = computed(() => !isEdit.value && !authStore.isCompanyUser);
-const canListCompanies = computed(() => needsCompanyField.value && authStore.hasPermission('companies:read'));
 const companySearch = ref('');
 const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, canListCompanies);
+const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, needsCompanyField);
 const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const schema = computed(() => toTypedSchema(z.object({
@@ -75,7 +74,7 @@ const s = props.supervisor;
 const { handleSubmit, setFieldValue, values } = useForm<SupervisorFormValues>({
   validationSchema: schema,
   initialValues: {
-    company_id: s?.company_id ?? null,
+    company_id: null,
     full_name: s?.full_name ?? '',
     username: s?.username ?? '',
     email: s?.email ?? '',
@@ -86,14 +85,8 @@ const { handleSubmit, setFieldValue, values } = useForm<SupervisorFormValues>({
   },
 });
 
-const branchCompanyId = computed(() => (authStore.isCompanyUser ? authStore.companyId : (s?.company_id ?? values.company_id)) ?? undefined);
-const branchFilters = computed<BranchFilters>(() => {
-  const f: BranchFilters = { per_page: 100 };
-  if (!authStore.isCompanyUser && branchCompanyId.value) f.company_id = branchCompanyId.value;
-  return f;
-});
-const canReadBranches = computed(() => authStore.hasPermission('company-branches:read'));
-const canLoadBranches = computed(() => canReadBranches.value && (authStore.isCompanyUser || !!branchCompanyId.value));
+const branchFilters = computed<BranchFilters>(() => ({ per_page: 100, company_id: values.company_id ?? undefined }));
+const canLoadBranches = computed(() => !needsCompanyField.value || !!values.company_id);
 const { data: branchesData, isLoading: isLoadingBranches } = useBranchesQuery(branchFilters, canLoadBranches);
 const branchOptions = computed(() => branchesData.value?.data?.data ?? []);
 
@@ -126,7 +119,7 @@ const onSubmit = handleSubmit((formValues) => {
         <FormField v-if="needsCompanyField" name="company_id">
           <FormItem class="md:col-span-2">
             <FormLabel>{{ t('companyAdmin.supervisors.form.company') }}</FormLabel>
-            <FormControl v-if="canListCompanies">
+            <FormControl>
               <AsyncSelect
                 v-model:search="companySearch"
                 :model-value="values.company_id ?? null"
@@ -135,16 +128,6 @@ const onSubmit = handleSubmit((formValues) => {
                 :placeholder="t('companyAdmin.supervisors.form.companyPlaceholder')"
                 clearable
                 @update:model-value="(val) => { setFieldValue('company_id', val === null ? null : Number(val)); setFieldValue('company_branch_ids', []); }"
-              />
-            </FormControl>
-            <FormControl v-else>
-              <Input
-                type="number"
-                min="1"
-                :placeholder="t('companyAdmin.supervisors.form.companyIdPlaceholder')"
-                class="w-full"
-                :model-value="values.company_id ?? ''"
-                @update:model-value="(val) => setFieldValue('company_id', val === '' ? null : Number(val))"
               />
             </FormControl>
             <FormMessage />
@@ -208,9 +191,7 @@ const onSubmit = handleSubmit((formValues) => {
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('companyAdmin.supervisors.form.branchesTitle') }}</h3>
       <FormField name="company_branch_ids">
         <FormItem>
-          <p v-if="!canReadBranches" class="text-sm text-amber-600">{{ t('companyAdmin.supervisors.form.noBranchAccess') }}</p>
-          <p v-else-if="!canLoadBranches" class="text-sm text-slate-500">{{ t('companyAdmin.supervisors.form.selectCompanyFirst') }}</p>
-          <p v-else-if="isLoadingBranches" class="text-sm text-slate-500">{{ t('companyAdmin.supervisors.form.loadingBranches') }}</p>
+          <p v-if="isLoadingBranches" class="text-sm text-slate-500">{{ t('companyAdmin.supervisors.form.loadingBranches') }}</p>
           <p v-else-if="branchOptions.length === 0" class="text-sm text-slate-500">{{ t('companyAdmin.supervisors.form.noBranches') }}</p>
           <div v-else class="flex flex-wrap gap-2">
             <Button

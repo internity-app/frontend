@@ -94,7 +94,7 @@ const columns = computed<ColumnDef<GuardianStudent>[]>(() => [
             <Edit class="w-4 h-4" />
             {{ t('schoolPeople.shared.edit') }}
           </Button>
-          <Button v-if="canUpdate" variant="navy" @click="isAttachOpen = true">
+          <Button v-if="canUpdate && authStore.hasPermission('students:read')" variant="navy" @click="isAttachOpen = true">
             <Link2 class="w-4 h-4" />
             {{ t('schoolPeople.guardians.detail.attach') }}
           </Button>

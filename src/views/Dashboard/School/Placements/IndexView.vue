@@ -293,8 +293,6 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
       v-if="canExport"
       v-model:open="showExportDialog"
       :company-id="filters.company_id"
-      :search="filters.search"
-      :academic-year-id="academicYearId"
     />
 
     <ImportPlacementModal

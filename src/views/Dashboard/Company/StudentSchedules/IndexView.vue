@@ -30,14 +30,8 @@ const authStore = useAuthStore();
 const { t } = useI18n();
 
 const canOverride = computed(() => authStore.hasPermission('schedules-override:create'));
-const canPickPlacement = computed(() =>
-  authStore.isCompanyUser
-    ? authStore.hasPermission('mentor-allocations:read')
-    : authStore.hasPermission('placements:read')
-);
+const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.hasPermission('companies:read'));
 const canReadFilterOptions = computed(() => authStore.hasPermission('work-schedules:read'));
-const showCompanyFilter = computed(() => !authStore.isCompanyUser);
-const canListCompanies = computed(() => showCompanyFilter.value && authStore.hasPermission('companies:read'));
 
 const parsePositiveInt = (value: unknown) => {
   const parsed = Number(Array.isArray(value) ? value[0] : value);
@@ -58,7 +52,7 @@ const companyId = ref<number | undefined>(undefined);
 const { data: filterOptions } = useScheduleFilterOptionsQuery(canReadFilterOptions);
 const companySearch = ref('');
 const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, canListCompanies);
+const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, showCompanyFilter);
 const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const placementSearch = ref('');
@@ -68,14 +62,13 @@ const placementFilters = computed<PlacementOptionFilters>(() => {
   if (companyId.value && showCompanyFilter.value) f.company_id = companyId.value;
   return f;
 });
-const placementOptionsEnabled = computed(() => canPickPlacement.value);
-const { data: placementOptionsData, isFetching: isFetchingPlacements } = usePlacementOptionsQuery(placementFilters, placementOptionsEnabled);
+const { data: placementOptionsData, isFetching: isFetchingPlacements } = usePlacementOptionsQuery(placementFilters);
 const placementOptions = computed(() => (placementOptionsData.value?.data?.data ?? []).map((placement) => ({
   value: placement.id,
   label: `${placement.student?.full_name || '-'}${placement.student?.student_number ? ` (${placement.student.student_number})` : ''}`
 })));
 
-const { data: placementDetailData } = usePlacementDetailQuery(selectedPlacementId, canPickPlacement);
+const { data: placementDetailData } = usePlacementDetailQuery(selectedPlacementId);
 const selectedPlacement = computed<SchedulePlacement | null>(() => placementDetailData.value?.data ?? null);
 
 const monthlyParams = computed<MonthlyScheduleParams | null>(() =>
@@ -147,6 +140,7 @@ const handleSelectDay = (day: StudentScheduleDay) => {
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <AcademicPeriodFilter
+        v-if="canReadFilterOptions"
         :academic-years="filterOptions?.data?.academic_years || []"
         :periods="filterOptions?.data?.internship_periods || []"
         v-model:academic-year-id="academicYearId"
@@ -154,7 +148,7 @@ const handleSelectDay = (day: StudentScheduleDay) => {
       />
 
       <div class="flex flex-col md:flex-row gap-4">
-        <div v-if="canListCompanies" class="w-full md:w-64">
+        <div v-if="showCompanyFilter" class="w-full md:w-64">
           <AsyncSelect
             v-model:search="companySearch"
             :model-value="companyId ?? null"
@@ -166,7 +160,7 @@ const handleSelectDay = (day: StudentScheduleDay) => {
           />
         </div>
 
-        <div v-if="canPickPlacement" class="flex-1">
+        <div class="flex-1">
           <AsyncSelect
             v-model:search="placementSearch"
             :model-value="selectedPlacementId"

@@ -118,7 +118,6 @@
     "form": {
       "info": "Location Information",
       "companyPlaceholder": "Select Company",
-      "companyIdPlaceholder": "Company ID",
       "name": "Location Name",
       "namePlaceholder": "Example: Jakarta Head Office",
       "address": "Address (Optional)",
@@ -226,7 +225,6 @@
     },
     "form": {
       "info": "Schedule Information",
-      "branchIdPlaceholder": "Location ID",
       "name": "Schedule Name",
       "namePlaceholder": "Example: Morning Shift",
       "workHours": "Work Hours",

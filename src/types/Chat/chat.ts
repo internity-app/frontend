@@ -215,6 +215,7 @@ export interface ChatMessageFilters {
 export interface ChatContactFilters {
   search?: string;
   per_page?: number;
+  page?: number;
 }
 
 export interface ChatMediaFilters {

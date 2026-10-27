@@ -55,8 +55,7 @@ const queryFilters = computed(() => {
 });
 
 const { data, isLoading } = useFeedbacksQuery(queryFilters);
-const canReadPlacements = computed(() => authStore.hasPermission('placements:read'));
-const { data: filterOptions } = usePlacementFilterOptionsQuery(canReadPlacements);
+const { data: filterOptions } = usePlacementFilterOptionsQuery();
 const { mutate: deleteFeedback, isPending: isDeleting } = useDeleteFeedbackMutation();
 
 const hasActiveFilters = computed(() => {
@@ -170,7 +169,6 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <AcademicPeriodFilter
-        v-if="canReadPlacements"
         :academic-years="filterOptions?.data?.academic_years || []"
         :periods="filterOptions?.data?.internship_periods || []"
         v-model:academic-year-id="academicYearId"

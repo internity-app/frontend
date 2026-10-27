@@ -114,7 +114,7 @@ const onSubmit = handleSubmit((formValues) => {
             <FormItem>
               <FormLabel>{{ t('schoolAcademic.profile.form.npsn') }}</FormLabel>
               <FormControl>
-                <Input :placeholder="t('schoolAcademic.profile.form.npsnPlaceholder')" v-bind="componentField" />
+                <Input :placeholder="t('schoolAcademic.profile.form.npsnPlaceholder')" :disabled="!canUpdate" v-bind="componentField" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -123,7 +123,7 @@ const onSubmit = handleSubmit((formValues) => {
             <FormItem>
               <FormLabel>{{ t('schoolAcademic.profile.form.name') }}</FormLabel>
               <FormControl>
-                <Input :placeholder="t('schoolAcademic.profile.form.namePlaceholder')" v-bind="componentField" />
+                <Input :placeholder="t('schoolAcademic.profile.form.namePlaceholder')" :disabled="!canUpdate" v-bind="componentField" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -134,7 +134,7 @@ const onSubmit = handleSubmit((formValues) => {
           <FormItem>
             <FormLabel>{{ t('schoolAcademic.profile.form.address') }}</FormLabel>
             <FormControl>
-              <Input :placeholder="t('schoolAcademic.profile.form.addressPlaceholder')" v-bind="componentField" />
+              <Input :placeholder="t('schoolAcademic.profile.form.addressPlaceholder')" :disabled="!canUpdate" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>

@@ -86,8 +86,8 @@ const isGroup = computed(() => room.value?.type === 'group');
 const permissions = computed(() => room.value?.permissions ?? null);
 
 const mediaType = ref<ChatMediaType>('all');
-const { data: mediaData, isLoading: isLoadingMedia } = useChatMediaQuery(roomIdRef, mediaType, isOpen);
-const mediaItems = computed(() => mediaData.value?.data.data ?? []);
+const { data: mediaData, isLoading: isLoadingMedia, hasNextPage: hasMoreMedia, isFetchingNextPage: isFetchingMoreMedia, fetchNextPage: fetchMoreMedia } = useChatMediaQuery(roomIdRef, mediaType, isOpen);
+const mediaItems = computed(() => mediaData.value?.pages.flatMap((page) => page.data.data) ?? []);
 
 const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
 
@@ -198,9 +198,9 @@ const isAddOpen = ref(false);
 const addSearch = ref('');
 const debouncedAddSearch = useDebounce(addSearch, 400);
 const addEnabled = computed(() => isAddOpen.value && props.open);
-const { data: contactsData, isFetching: isFetchingContacts } = useChatContactsQuery(debouncedAddSearch, addEnabled);
+const { data: contactsData, isFetching: isFetchingContacts, hasNextPage: hasMoreContacts, isFetchingNextPage: isFetchingMoreContacts, fetchNextPage: fetchMoreContacts } = useChatContactsQuery(debouncedAddSearch, addEnabled);
 const memberIds = computed(() => new Set(room.value?.members.map((member) => member.id) ?? []));
-const addCandidates = computed(() => (contactsData.value?.data.data ?? []).filter((contact) => !memberIds.value.has(contact.id)));
+const addCandidates = computed(() => (contactsData.value?.pages.flatMap((page) => page.data.data) ?? []).filter((contact) => !memberIds.value.has(contact.id)));
 const selectedNewMembers = ref<ChatContact[]>([]);
 
 const toggleNewMember = (contact: ChatContact) => {
@@ -368,6 +368,10 @@ watch(
                 <span class="truncate">{{ contact.full_name }}</span>
                 <span class="text-xs text-slate-400">@{{ contact.username }}</span>
               </Button>
+              <Button v-if="hasMoreContacts" type="button" variant="outline" size="sm" class="w-full" :disabled="isFetchingMoreContacts" @click="fetchMoreContacts()">
+                <Loader2 v-if="isFetchingMoreContacts" class="w-4 h-4 animate-spin" />
+                {{ t('chats.index.loadMore') }}
+              </Button>
             </div>
             <Button type="button" variant="navy" size="sm" class="w-full" :disabled="selectedNewMembers.length === 0 || isAddingMembers" @click="handleAddMembers">
               <Loader2 v-if="isAddingMembers" class="w-4 h-4 animate-spin" />
@@ -466,6 +470,10 @@ watch(
               </a>
             </template>
           </div>
+          <Button v-if="hasMoreMedia" type="button" variant="outline" size="sm" class="w-full" :disabled="isFetchingMoreMedia" @click="fetchMoreMedia()">
+            <Loader2 v-if="isFetchingMoreMedia" class="w-4 h-4 animate-spin" />
+            {{ t('chats.index.loadMore') }}
+          </Button>
         </div>
 
         <div v-if="isGroup" class="space-y-2 border-t border-slate-200 pt-3">

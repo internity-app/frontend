@@ -146,7 +146,6 @@
       "subtitle": "Select a partner company, then choose the skill field categories it offers.",
       "guideLabel": "Industry Mapping Guide:",
       "guideText": "Specify the skill fields offered by this company. The system will recommend students from relevant majors to be placed at this company during the internship period.",
-      "noPermission": "You do not have permission to view the company list, so mapping cannot be done.",
       "selectLabel": "Select Company *",
       "selectPlaceholder": "Select Company...",
       "linkedLabel": "Linked Sector Skill Categories ({count} selected)",

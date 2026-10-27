@@ -16,7 +16,6 @@ import { Badge } from '@/components/ui/badge';
 import { getDurationDays, getPlacementStatusVariant } from '@/lib/placement';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAllocationsQuery, useAllocationFilterOptionsQuery } from '@/hooks/Company/Allocations/allocation.queries';
-import { usePlacementsQuery, usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { UserCheck, Edit } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Placement } from '@/types/School/Placements/placement';
@@ -29,16 +28,7 @@ const authStore = useAuthStore();
 const statusLabel = (value: string, fallback?: string) =>
   te(`companyOps.allocations.status.${value}`) ? t(`companyOps.allocations.status.${value}`) : (fallback ?? value);
 
-/**
- * Backend (resolveCompanyId) menolak 400 "Company ID not found" untuk akun non-perusahaan,
- * sehingga akun tersebut membaca daftar dari v1/school/placements.
- */
-const isCompany = computed(() => authStore.isCompanyUser);
-const isNotCompany = computed(() => !authStore.isCompanyUser);
-const canReadPlacements = computed(() => isNotCompany.value && authStore.hasPermission('placements:read'));
-const canUpdate = computed(() =>
-  authStore.hasPermission('mentor-allocations:update') && authStore.isCompanyUser
-);
+const canUpdate = computed(() => authStore.hasPermission('mentor-allocations:update'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
@@ -47,49 +37,37 @@ watch(debouncedSearch, resetPage);
 const status = ref<string | undefined>(undefined);
 const periodId = ref<number | undefined>(undefined);
 const academicYearId = ref<number | undefined>(undefined);
-const companyId = ref<number | undefined>(undefined);
 
 const queryFilters = computed<AllocationFilters>(() => {
   const f: AllocationFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (status.value) f.status = status.value;
   if (periodId.value) f.internship_period_id = periodId.value;
-  if (companyId.value) f.company_id = companyId.value;
   return f;
 });
 
 const optionsParams = computed<AllocationFilterOptionsParams>(() => ({}));
 
-const { data: allocationData, isLoading: isLoadingAllocations } = useAllocationsQuery(queryFilters, isCompany);
-const { data: placementData, isLoading: isLoadingPlacements } = usePlacementsQuery(queryFilters, canReadPlacements);
-const { data: allocationOptions } = useAllocationFilterOptionsQuery(optionsParams, isCompany);
-const { data: placementOptions } = usePlacementFilterOptionsQuery(canReadPlacements);
+const { data: allocationData, isLoading } = useAllocationsQuery(queryFilters);
+const { data: allocationOptions } = useAllocationFilterOptionsQuery(optionsParams);
 
-const pageData = computed(() => (isCompany.value ? allocationData.value?.data : placementData.value?.data));
+const pageData = computed(() => allocationData.value?.data);
 const rows = computed<Placement[]>(() => pageData.value?.data ?? []);
 const lastPage = computed(() => pageData.value?.meta?.last_page || 1);
-const isLoading = computed(() => (isCompany.value ? isLoadingAllocations.value : isLoadingPlacements.value));
 
-const academicYearOptions = computed(() => (isCompany.value ? [] : placementOptions.value?.data?.academic_years ?? []));
-const periodOptions = computed(() =>
-  (isCompany.value ? allocationOptions.value?.data?.internship_periods : placementOptions.value?.data?.internship_periods) ?? []
-);
-const companyOptions = computed(() => placementOptions.value?.data?.companies ?? []);
+const periodOptions = computed(() => allocationOptions.value?.data?.internship_periods ?? []);
 const statusOptions = computed(() =>
-  isCompany.value
-    ? (allocationOptions.value?.data?.statuses ?? [])
-        .filter((item) => ALLOCATION_STATUS_OPTIONS.includes(item.value))
-        .map((item) => ({
-          value: item.value,
-          label: statusLabel(item.value, item.label),
-        }))
-    : ALLOCATION_STATUS_OPTIONS.map((value) => ({ value, label: statusLabel(value) }))
+  (allocationOptions.value?.data?.statuses ?? [])
+    .filter((item) => ALLOCATION_STATUS_OPTIONS.includes(item.value))
+    .map((item) => ({
+      value: item.value,
+      label: statusLabel(item.value, item.label),
+    }))
 );
 
 const hasActiveFilters = computed(() =>
   search.value.trim() !== '' ||
-  status.value !== undefined ||
-  companyId.value !== undefined
+  status.value !== undefined
 );
 
 const handleResetFilters = () => {
@@ -97,7 +75,6 @@ const handleResetFilters = () => {
   status.value = undefined;
   periodId.value = undefined;
   academicYearId.value = undefined;
-  companyId.value = undefined;
   resetPage();
 };
 
@@ -182,14 +159,14 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <AcademicPeriodFilter
-        :academic-years="academicYearOptions"
+        :academic-years="[]"
         :periods="periodOptions"
         v-model:academic-year-id="academicYearId"
         v-model:period-id="periodId"
         @update:period-id="resetPage"
       />
 
-      <div class="grid grid-cols-1 gap-4" :class="isNotCompany ? 'sm:grid-cols-3' : 'sm:grid-cols-2'">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Input
           v-model="search"
           :placeholder="t('companyOps.allocations.index.searchPlaceholder')"
@@ -208,22 +185,6 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
             <SelectItem value="all">{{ t('companyOps.allocations.index.allStatuses') }}</SelectItem>
             <SelectItem v-for="st in statusOptions" :key="st.value" :value="st.value">
               {{ st.label }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-
-        <Select
-          v-if="isNotCompany"
-          :model-value="companyId ? String(companyId) : 'all'"
-          @update:model-value="(v) => { companyId = v === 'all' ? undefined : Number(v); resetPage(); }"
-        >
-          <SelectTrigger class="w-full">
-            <SelectValue :placeholder="t('companyOps.shared.company')" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{{ t('companyOps.shared.allCompanies') }}</SelectItem>
-            <SelectItem v-for="cmp in companyOptions" :key="cmp.id" :value="String(cmp.id)">
-              {{ cmp.name }}
             </SelectItem>
           </SelectContent>
         </Select>

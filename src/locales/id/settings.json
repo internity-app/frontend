@@ -55,6 +55,7 @@
     "sectionTitle": "Tanda Tangan Digital",
     "registered": "Tanda tangan Anda telah didaftarkan di sistem. Tanda tangan ini akan ditempelkan pada dokumen persetujuan secara otomatis.",
     "alt": "Tanda tangan",
+    "notRegistered": "Anda belum memiliki tanda tangan terdaftar.",
     "delete": "Hapus Tanda Tangan",
     "drawHint": "Gambarkan tanda tangan Anda di kotak berikut.",
     "uploadHint": "Unggah foto tanda tangan Anda. Gunakan latar putih atau transparan agar hasilnya jelas.",

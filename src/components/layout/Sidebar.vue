@@ -250,6 +250,7 @@ const textSpanClasses = computed(() => {
 
     <div class="relative z-10 mx-3 mb-8 md:mb-6 mt-2 p-2 pb-4 flex flex-col gap-1 rounded-3xl bg-white/5 backdrop-blur-md border border-white/10 shadow-2xl shrink-0 transition-all duration-300">
       <RouterLink
+        v-if="authStore.hasPermission('auth:read') || authStore.user?.must_change_password"
         to="/dashboard/system/settings"
         :title="isCollapsed ? t('menu.settings') : undefined"
         @click="$emit('close')"

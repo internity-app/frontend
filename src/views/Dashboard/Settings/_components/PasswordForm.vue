@@ -5,6 +5,7 @@ import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { useChangePasswordMutation } from '@/hooks/Authentication/settings.mutations';
+import { useAuthStore } from '@/stores/auth';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Button } from '@/components/ui/button';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -12,6 +13,8 @@ import { Loader2, Save } from 'lucide-vue-next';
 import type { ChangePasswordPayload } from '@/types/Authentication/Auth';
 
 const { t } = useI18n();
+const authStore = useAuthStore();
+const canSubmit = computed(() => authStore.hasPermission('auth:update') || !!authStore.user?.must_change_password);
 
 const formSchema = computed(() => toTypedSchema(z.object({
   current_password: z.string({ required_error: t('settings.password.validation.currentRequired') }).min(1, t('settings.password.validation.currentRequired')),
@@ -74,7 +77,7 @@ const onSubmit = form.handleSubmit((values) => {
     </div>
 
     <div class="flex justify-end pt-3 border-t border-slate-200">
-      <Button type="submit" variant="navy" :disabled="isPending">
+      <Button type="submit" variant="navy" :disabled="isPending || !canSubmit">
         <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
         <Save v-else class="w-4 h-4" />
         {{ t('settings.password.submit') }}

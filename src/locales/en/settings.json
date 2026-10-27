@@ -55,6 +55,7 @@
     "sectionTitle": "Digital Signature",
     "registered": "Your signature has been registered in the system. It will be attached to approval documents automatically.",
     "alt": "Signature",
+    "notRegistered": "You don't have a registered signature yet.",
     "delete": "Delete Signature",
     "drawHint": "Draw your signature in the box below.",
     "uploadHint": "Upload a photo of your signature. Use a white or transparent background for a clear result.",

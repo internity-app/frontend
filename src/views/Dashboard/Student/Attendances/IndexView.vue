@@ -43,6 +43,10 @@ const authStore = useAuthStore();
 const isStudent = computed(() => authStore.hasRoleType('Student'));
 const canCheckIn = computed(() => isStudent.value && authStore.hasPermission('attendances:create'));
 const canValidate = computed(() => authStore.hasPermission('validate-attendances:approve'));
+/** Daftar siswa pada dialog absen manual: alokasi untuk akun perusahaan, penempatan untuk akun lain. */
+const canManualInput = computed(() =>
+  canValidate.value && authStore.hasPermission(authStore.isCompanyUser ? 'mentor-allocations:read' : 'placements:read')
+);
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
@@ -230,7 +234,7 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
           <Button v-if="canCheckIn" variant="navy" @click="router.push({ name: 'student.attendances.today' })">
             <Camera class="w-4 h-4" /> {{ t('studentAttendance.attendances.index.checkInToday') }}
           </Button>
-          <Button v-if="canValidate" variant="navy" @click="showManualDialog = true">
+          <Button v-if="canManualInput" variant="navy" @click="showManualDialog = true">
             <Plus class="w-4 h-4" /> {{ t('studentAttendance.attendances.index.manualInput') }}
           </Button>
         </div>
@@ -285,7 +289,7 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
     />
 
     <VerifyAttendanceDialog v-if="canValidate" v-model:open="showVerifyDialog" :attendance="selectedAttendance" />
-    <ManualAttendanceDialog v-if="canValidate" v-model:open="showManualDialog" />
+    <ManualAttendanceDialog v-if="canManualInput" v-model:open="showManualDialog" />
     <ImagePreviewDialog v-model:open="previewOpen" :images="previewImages" :start-index="previewStart" />
   </div>
 </template>

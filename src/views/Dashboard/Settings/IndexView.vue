@@ -23,10 +23,12 @@ const { t } = useI18n();
 const authStore = useAuthStore();
 const avatarUrl = computed(() => resolveStorageUrl(authStore.user?.avatar));
 const mustChangePassword = computed(() => !!authStore.user?.must_change_password);
+const canUpdate = computed(() => authStore.hasPermission('auth:update'));
+const canChangePassword = computed(() => canUpdate.value || mustChangePassword.value);
 const activeTab = ref<'profile' | 'password' | 'signature' | 'google'>(mustChangePassword.value ? 'password' : 'profile');
 const tabs = computed(() => [
   { key: 'profile' as const, label: t('settings.tabs.profile') },
-  { key: 'password' as const, label: t('settings.tabs.password') },
+  ...(canChangePassword.value ? [{ key: 'password' as const, label: t('settings.tabs.password') }] : []),
   { key: 'signature' as const, label: t('settings.tabs.signature') },
   { key: 'google' as const, label: t('settings.tabs.google') },
 ]);
@@ -246,12 +248,16 @@ const roleName = computed(() => {
               <div class="flex flex-col items-center justify-center p-6 border border-slate-200 rounded-lg bg-slate-50 space-y-3">
                 <img :src="getStorageUrl(signatureUrl)" :alt="t('settings.signature.alt')" class="max-w-75 h-auto border border-slate-200 rounded-lg bg-white p-2" />
               </div>
-              <div class="flex justify-end pt-3 border-t border-slate-200">
+              <div v-if="canUpdate" class="flex justify-end pt-3 border-t border-slate-200">
                 <Button type="button" variant="destructive" @click="handleDeleteSignature" :disabled="isDeletingSignature" class="flex items-center gap-1.5 cursor-pointer">
                   <Trash2 :size="14" />
                   {{ t('settings.signature.delete') }}
                 </Button>
               </div>
+            </div>
+
+            <div v-else-if="!canUpdate" class="text-sm text-slate-500">
+              {{ t('settings.signature.notRegistered') }}
             </div>
 
             <div v-else class="space-y-4">

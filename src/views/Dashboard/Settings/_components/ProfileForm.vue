@@ -21,6 +21,7 @@ const LOCALE_OPTIONS: AppLocale[] = ['id', 'en'];
 
 const { t } = useI18n();
 const authStore = useAuthStore();
+const canUpdate = computed(() => authStore.hasPermission('auth:update'));
 
 const fullName = computed(() => authStore.user?.full_name || '');
 const email = computed(() => authStore.user?.email || '');
@@ -88,7 +89,7 @@ const onSubmit = form.handleSubmit((values) => {
         <span class="absolute inset-x-0 bottom-0 flex justify-center bg-black/40 py-1 text-white">
           <ImagePlus class="w-4 h-4" />
         </span>
-        <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="handleAvatarChange" />
+        <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" :disabled="!canUpdate" @change="handleAvatarChange" />
       </label>
       <div class="space-y-1">
         <p class="text-sm font-medium leading-none">{{ t('settings.profile.photo') }}</p>
@@ -107,7 +108,7 @@ const onSubmit = form.handleSubmit((values) => {
         <FormItem class="space-y-2">
           <FormLabel>{{ t('settings.profile.phone') }}</FormLabel>
           <FormControl>
-            <Input v-bind="componentField" type="tel" :placeholder="t('settings.profile.phonePlaceholder')" />
+            <Input v-bind="componentField" type="tel" :disabled="!canUpdate" :placeholder="t('settings.profile.phonePlaceholder')" />
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -121,7 +122,7 @@ const onSubmit = form.handleSubmit((values) => {
       <FormField name="locale">
         <FormItem class="space-y-2">
           <FormLabel>{{ t('settings.profile.language') }}</FormLabel>
-          <Select :model-value="form.values.locale" @update:model-value="(value) => form.setFieldValue('locale', value as AppLocale)">
+          <Select :model-value="form.values.locale" :disabled="!canUpdate" @update:model-value="(value) => form.setFieldValue('locale', value as AppLocale)">
             <FormControl>
               <SelectTrigger class="w-full">
                 <SelectValue :placeholder="t('settings.profile.languagePlaceholder')" />
@@ -137,7 +138,7 @@ const onSubmit = form.handleSubmit((values) => {
     </div>
 
     <div class="flex justify-end pt-3 border-t border-slate-200">
-      <Button type="submit" variant="navy" :disabled="isPending">
+      <Button type="submit" variant="navy" :disabled="isPending || !canUpdate">
         <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
         <Save v-else class="w-4 h-4" />
         {{ t('settings.profile.save') }}

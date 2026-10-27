@@ -33,8 +33,8 @@ const authStore = useAuthStore();
 const studentSearch = ref('');
 const allocationFilters = computed<AllocationFilters>(() => ({ page: 1, per_page: 20, status: 'Active', search: studentSearch.value || undefined }));
 const placementFilters = computed<PlacementFilters>(() => ({ page: 1, per_page: 20, status: 'Active', search: studentSearch.value || undefined }));
-const useAllocations = computed(() => props.open && authStore.isCompanyUser && authStore.hasPermission('mentor-allocations:read'));
-const usePlacements = computed(() => props.open && !authStore.isCompanyUser && authStore.hasPermission('placements:read'));
+const useAllocations = computed(() => props.open && authStore.isCompanyUser);
+const usePlacements = computed(() => props.open && !authStore.isCompanyUser);
 const { data: allocationsData, isFetching: isFetchingAllocations } = useAllocationsQuery(allocationFilters, useAllocations);
 const { data: placementsData, isFetching: isFetchingPlacements } = usePlacementsQuery(placementFilters, usePlacements);
 

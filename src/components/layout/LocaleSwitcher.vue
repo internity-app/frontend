@@ -24,7 +24,7 @@ const { mutate: syncLocale } = useSyncLocaleMutation();
 const select = (locale: AppLocale) => {
   if (locale === currentLocale.value) return;
   setAppLocale(locale);
-  if (authStore.isAuthenticated) syncLocale(locale);
+  if (authStore.isAuthenticated && authStore.hasPermission('auth:update')) syncLocale(locale);
 };
 </script>
 

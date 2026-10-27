@@ -881,7 +881,8 @@ const router = createRouter({
         {
           path: 'system/settings',
           name: 'settings',
-          component: () => import('@/views/Dashboard/Settings/IndexView.vue')
+          component: () => import('@/views/Dashboard/Settings/IndexView.vue'),
+          meta: { permission: 'auth:read' }
         },
         {
           path: 'app-feedbacks',
@@ -979,7 +980,8 @@ const router = createRouter({
         {
           path: 'system/notifications',
           name: 'notifications',
-          component: () => import('@/views/Dashboard/Notifications/IndexView.vue')
+          component: () => import('@/views/Dashboard/Notifications/IndexView.vue'),
+          meta: { permission: 'auth:read' }
         },
         {
           path: 'general/chats/:roomId?',
@@ -1041,7 +1043,8 @@ router.beforeEach(async (to) => {
   if (to.meta.permission) {
     const requiredPerms = Array.isArray(to.meta.permission) ? to.meta.permission : [to.meta.permission];
     const hasAccess = requiredPerms.some(p => authStore.hasPermission(p as string));
-    if (!hasAccess) {
+    const isForcedPasswordChange = to.name === 'settings' && !!authStore.user?.must_change_password
+    if (!hasAccess && !isForcedPasswordChange) {
       return { name: 'dashboard' }
     }
   }

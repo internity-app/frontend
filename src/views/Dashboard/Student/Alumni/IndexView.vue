@@ -27,7 +27,7 @@ const careerStatusLabel = (status: AlumniCareerStatus) => {
 const { data: profileData, isLoading: isLoadingProfile } = useAlumniProfileQuery();
 const { data: tracerData, isLoading: isLoadingTracer } = useLatestTracerQuery();
 const canReadCertificates = computed(() => authStore.hasPermission('certificates:read'));
-const { data: certificatesData, isLoading: isLoadingCertificates } = useAlumniCertificatesQuery(canReadCertificates);
+const { data: certificatesData, isLoading: isLoadingCertificates } = useAlumniCertificatesQuery();
 const { mutate: submitTracer, isPending } = useSubmitAlumniTracerMutation();
 
 const profile = computed(() => profileData.value?.data ?? null);

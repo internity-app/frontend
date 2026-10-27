@@ -2,15 +2,12 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Menu, User as UserIcon, Bell, LogOut, Megaphone, MessageSquare, Settings, ChevronDown, ArrowRight, CheckCheck, Search } from 'lucide-vue-next'
+import { Menu, User as UserIcon, Bell, LogOut, Megaphone, MessageSquare, Settings, ChevronDown, ArrowRight, Search } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useLogoutMutation } from '@/hooks/Authentication/auth.mutations'
-import { useNotificationsQuery, useUnreadCountQuery } from '@/hooks/Notifications/notification.queries'
 import { useSchoolAnnouncementsQuery } from '@/hooks/School/Announcements/announcement.queries'
-import { useBatchReadMutation } from '@/hooks/Notifications/notification.mutations'
-import { useNotificationNavigation } from '@/composables/Notifications/useNotificationNavigation'
 import { MENU_CONFIG } from '@/constants/menuConfig'
 import { useChatRoomsInfiniteQuery } from '@/hooks/Chat/chat.queries'
 import { flattenChatRooms } from '@/lib/chatCache'
@@ -23,6 +20,7 @@ import type { AppLocale } from '@/types/Authentication/Auth'
 import { useGlobalSearchAccess } from '@/composables/Search/useGlobalSearchAccess'
 import GlobalSearchDialog from './GlobalSearchDialog.vue'
 import LocaleSwitcher from './LocaleSwitcher.vue'
+import NotificationBell from './NotificationBell.vue'
 
 defineEmits(['toggle-sidebar'])
 
@@ -37,35 +35,12 @@ const { canSearch } = useGlobalSearchAccess()
 const selectLocale = (locale: AppLocale) => {
   if (locale === currentLocale.value) return
   setAppLocale(locale)
-  syncLocale(locale)
+  if (authStore.hasPermission('auth:update')) syncLocale(locale)
 }
-
-import type { AppNotification } from '@/types/Notifications/notification'
-
-const notificationFilters = ref({ page: 1, per_page: 5 })
-const { data: notificationsData, isLoading: isLoadingNotifications } = useNotificationsQuery(notificationFilters)
-const { data: unreadCountData } = useUnreadCountQuery()
 
 const announcementFilters = ref({ page: 1 })
 const { data: announcementsData, isLoading: isLoadingAnnouncements } = useSchoolAnnouncementsQuery(announcementFilters)
 const announcements = computed(() => (announcementsData.value?.data?.data || []).slice(0, 3))
-
-const { mutate: markAllAsRead, isPending: isMarkingAllRead } = useBatchReadMutation()
-
-const unreadCount = computed(() => unreadCountData.value?.data?.unread_count || 0)
-const notifications = computed(() => notificationsData.value?.data?.data || [])
-const { handleNotificationClick: navigateToNotificationTarget } = useNotificationNavigation()
-
-const handleNotificationClick = (notification: AppNotification) => {
-  notificationsOpen.value = false
-  navigateToNotificationTarget(notification)
-}
-
-const handleMarkAllRead = () => {
-  if (unreadCount.value > 0) {
-    markAllAsRead({ all: true })
-  }
-}
 
 const dropdownOpen = ref(false)
 const announcementsOpen = ref(false)
@@ -313,85 +288,11 @@ const failedAvatarUrl = ref<string | null>(null)
           </transition>
         </div>
 
-      <div class="relative">
-        <Button
-          :variant="notificationsOpen ? 'tealOutline' : 'outline'"
-          size="icon"
-          class="relative rounded-full md:size-10"
-          :title="t('layout.topbar.notifications')"
-          @click="notificationsOpen = !notificationsOpen; chatOpen = false; announcementsOpen = false; dropdownOpen = false"
-        >
-          <Bell class="size-4.5" />
-          <Badge v-if="unreadCount > 0" variant="destructive" class="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-xs font-bold scale-75">
-            {{ unreadCount > 99 ? '99+' : unreadCount }}
-          </Badge>
-        </Button>
-
-        <transition
-          enter-active-class="transition ease-out duration-200"
-          enter-from-class="transform opacity-0 scale-95 -translate-y-2"
-          enter-to-class="transform opacity-100 scale-100 translate-y-0"
-          leave-active-class="transition ease-in duration-150"
-          leave-from-class="transform opacity-100 scale-100 translate-y-0"
-          leave-to-class="transform opacity-0 scale-95 -translate-y-2"
-        >
-          <div v-if="notificationsOpen" class="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-20 sm:top-full mt-2 sm:w-80 md:w-96 origin-top-right rounded-xl border border-slate-200 bg-white p-4 shadow-xl z-50">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-              <div class="flex items-center gap-2">
-                <div class="p-1.5 rounded-lg bg-slate-50 text-teal-internity">
-                  <Bell :size="16" />
-                </div>
-                <div>
-                  <h4 class="font-bold text-navy-internity text-sm">{{ t('layout.topbar.notifications') }}</h4>
-                  <p class="text-xs text-slate-500">
-                    {{ unreadCount > 0 ? t('layout.topbar.unread', { count: unreadCount }) : t('layout.topbar.allRead') }}
-                  </p>
-                </div>
-              </div>
-              <Button
-                v-if="unreadCount > 0"
-                variant="link"
-                size="xs"
-                :disabled="isMarkingAllRead"
-                @click="handleMarkAllRead"
-              >
-                <CheckCheck class="size-3.5" />
-                {{ t('layout.topbar.markRead') }}
-              </Button>
-            </div>
-            
-            <div class="py-2 max-h-80 overflow-y-auto">
-              <div v-if="isLoadingNotifications" class="py-4 text-center text-xs text-slate-500">
-                {{ t('layout.topbar.notificationsLoading') }}
-              </div>
-              <div v-else-if="notifications.length === 0" class="py-6 text-center text-xs text-slate-500 italic">
-                {{ t('layout.topbar.notificationsEmpty') }}
-              </div>
-              <div v-else class="space-y-1">
-                <div 
-                  v-for="notif in notifications" 
-                  :key="notif.id"
-                  @click="handleNotificationClick(notif)"
-                  :class="[
-                    'px-3 py-2.5 rounded-lg transition cursor-pointer border-l-2',
-                    notif.is_read ? 'border-transparent hover:bg-slate-50' : 'border-teal-internity bg-slate-50 hover:bg-slate-100'
-                  ]"
-                >
-                  <h5 class="text-xs font-bold text-navy-internity mb-0.5 line-clamp-1">{{ notif.title }}</h5>
-                  <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed">{{ notif.content }}</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="pt-3 border-t border-slate-200">
-              <Button variant="navy" class="w-full" @click="notificationsOpen = false; $router.push('/dashboard/system/notifications')">
-                {{ t('layout.topbar.notificationsAll') }}
-                <ArrowRight class="size-3.5" />
-              </Button>
-            </div>
-          </div>
-        </transition>
-      </div>
+      <NotificationBell
+        v-if="authStore.hasPermission('auth:read')"
+        v-model:open="notificationsOpen"
+        @opened="chatOpen = false; announcementsOpen = false; dropdownOpen = false"
+      />
 
       <div class="hidden sm:block h-8 w-px bg-slate-200 mx-1"></div>
 
@@ -445,12 +346,12 @@ const failedAvatarUrl = ref<string | null>(null)
             </div>
   
             <div class="space-y-0.5">
-              <Button variant="ghost" class="w-full justify-start" @click="$router.push('/dashboard/system/notifications'); dropdownOpen = false">
+              <Button v-if="authStore.hasPermission('auth:read')" variant="ghost" class="w-full justify-start" @click="$router.push('/dashboard/system/notifications'); dropdownOpen = false">
                 <Bell class="size-3.5" />
                 {{ t('layout.topbar.notifications') }}
               </Button>
 
-              <Button variant="ghost" class="w-full justify-start" @click="$router.push('/dashboard/system/settings'); dropdownOpen = false">
+              <Button v-if="authStore.hasPermission('auth:read') || authStore.user?.must_change_password" variant="ghost" class="w-full justify-start" @click="$router.push('/dashboard/system/settings'); dropdownOpen = false">
                 <Settings class="size-3.5" />
                 {{ t('layout.topbar.profileSettings') }}
               </Button>

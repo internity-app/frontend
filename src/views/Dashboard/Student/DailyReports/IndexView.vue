@@ -70,7 +70,7 @@ const { data, isLoading } = useStudentDailyReportsQuery(queryFilters);
 const { mutate: deleteReport, isPending: isDeleting } = useDeleteStudentDailyReportMutation();
 
 const canReadPlacementOptions = computed(() => authStore.hasPermission('placements:read'));
-const { data: placementOptions } = usePlacementFilterOptionsQuery(canReadPlacementOptions);
+const { data: placementOptions } = usePlacementFilterOptionsQuery();
 const academicYears = computed(() => placementOptions.value?.data?.academic_years ?? []);
 const periods = computed(() => placementOptions.value?.data?.internship_periods ?? []);
 
@@ -204,7 +204,7 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <AcademicPeriodFilter
-        v-if="academicYears.length || periods.length"
+        v-if="canReadPlacementOptions && (academicYears.length || periods.length)"
         :academic-years="academicYears"
         :periods="periods"
         v-model:academic-year-id="academicYearId"

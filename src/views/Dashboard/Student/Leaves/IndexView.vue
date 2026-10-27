@@ -47,12 +47,13 @@ const subtitle = computed(() => {
 });
 const canCreate = computed(() => authStore.hasPermission('leaves:create'));
 /**
- * Backend (LeaveService update/delete) hanya mengizinkan pemilik izin (siswa/wali) atau pemegang leaves:scope-school.
- * Pembimbing yang punya leaves:update/delete tetap ditolak (403), jadi tombolnya tidak ditampilkan untuk mereka.
+ * Backend (LeaveService::updateLeave) hanya mengizinkan pemilik izin (siswa/wali) atau pemegang leaves:scope-school,
+ * sedangkan hapus/batal (LeaveController::destroy + LeaveService::deleteLeave) juga mengizinkan pembimbing
+ * sekolah/perusahaan, jadi tombol hapus cukup memakai leaves:delete.
  */
 const canManageOwnRows = computed(() => isStudent.value || isGuardian.value || authStore.hasPermission('leaves:scope-school'));
 const canUpdate = computed(() => canManageOwnRows.value && authStore.hasPermission('leaves:update'));
-const canDelete = computed(() => canManageOwnRows.value && authStore.hasPermission('leaves:delete'));
+const canDelete = computed(() => authStore.hasPermission('leaves:delete'));
 const canVerify = computed(() => authStore.hasPermission('leaves:approve'));
 const isCompanyReviewer = computed(() => authStore.hasRoleType('Company'));
 
@@ -86,7 +87,7 @@ const { data, isLoading } = useStudentLeavesQuery(queryFilters);
 const { mutate: deleteLeave, isPending: isDeleting } = useDeleteStudentLeaveMutation();
 
 const canReadPlacementOptions = computed(() => authStore.hasPermission('placements:read'));
-const { data: placementOptions } = usePlacementFilterOptionsQuery(canReadPlacementOptions);
+const { data: placementOptions } = usePlacementFilterOptionsQuery();
 const academicYears = computed(() => placementOptions.value?.data?.academic_years ?? []);
 const periods = computed(() => placementOptions.value?.data?.internship_periods ?? []);
 
@@ -221,7 +222,7 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <AcademicPeriodFilter
-        v-if="academicYears.length || periods.length"
+        v-if="canReadPlacementOptions && (academicYears.length || periods.length)"
         :academic-years="academicYears"
         :periods="periods"
         v-model:academic-year-id="academicYearId"

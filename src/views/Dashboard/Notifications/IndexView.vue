@@ -6,6 +6,7 @@ import { formatDateTime } from '@/lib/date';
 import { useNotificationsQuery } from '@/hooks/Notifications/notification.queries';
 import { useBatchReadMutation, useBatchDeleteMutation, useDeleteNotificationMutation, useMarkAsReadMutation } from '@/hooks/Notifications/notification.mutations';
 import { useNotificationNavigation } from '@/composables/Notifications/useNotificationNavigation';
+import { useAuthStore } from '@/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import { Bell, Trash2, CheckCheck, Loader2, ChevronRight } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,8 @@ import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/components/ui/PageHeader.vue';
 
 const { t } = useI18n();
+const authStore = useAuthStore();
+const canUpdate = computed(() => authStore.hasPermission('auth:update'));
 const { handleNotificationClick: navigateToTarget } = useNotificationNavigation();
 const activeTab = ref<'all' | 'unread'>('all');
 const { pageIndex: currentPage, perPage, resetPage, handlePageChange: setPage } = usePagination();
@@ -114,7 +117,7 @@ const formatDate = (dateStr: string | null) => {
           </Button>
         </div>
 
-        <div class="flex items-center gap-2" v-if="selectedIds.length > 0">
+        <div class="flex items-center gap-2" v-if="canUpdate && selectedIds.length > 0">
           <span class="text-sm font-semibold text-slate-500">{{ t('notifications.selected', { count: selectedIds.length }) }}</span>
           <Button variant="tealOutline" size="sm" @click="handleBatchRead" :disabled="isBatchReading" class="gap-1.5">
             <CheckCheck :size="14" />
@@ -144,7 +147,7 @@ const formatDate = (dateStr: string | null) => {
             <Loader2 :size="24" class="animate-spin text-teal-internity" />
           </div>
 
-          <div class="flex items-center p-4 bg-slate-50/50">
+          <div v-if="canUpdate" class="flex items-center p-4 bg-slate-50/50">
             <input 
               type="checkbox"
               :checked="isAllSelected" 
@@ -164,7 +167,7 @@ const formatDate = (dateStr: string | null) => {
               notif.is_read ? 'bg-white' : 'bg-slate-50/80 border-l-4 border-l-teal-internity'
             ]"
           >
-            <div class="pt-1 shrink-0" @click.stop>
+            <div v-if="canUpdate" class="pt-1 shrink-0" @click.stop>
               <input 
                 type="checkbox"
                 :checked="selectedIds.includes(Number(notif.id))" 
@@ -187,7 +190,7 @@ const formatDate = (dateStr: string | null) => {
               </p>
               
               <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity" @click.stop>
+                <div v-if="canUpdate" class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity" @click.stop>
                   <Button 
                     v-if="!notif.is_read" 
                     variant="tealOutline"

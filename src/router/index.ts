@@ -344,22 +344,22 @@ const router = createRouter({
           meta: { permission: 'school-users:update', roleType: ['School', 'Admin'] }
         },
         {
-          path: 'school/follow-ups',
-          name: 'school.follow-ups',
-          component: () => import('@/views/Dashboard/School/FollowUps/IndexView.vue'),
-          meta: { permission: 'follow-ups:read', roleType: ['School', 'Admin'] }
+          path: 'school/coaching-monitoring',
+          name: 'school.coaching-monitoring',
+          component: () => import('@/views/Dashboard/School/CoachingMonitoring/IndexView.vue'),
+          meta: { permission: 'coaching-monitoring:read', roleType: ['School', 'Admin'] }
         },
         {
-          path: 'school/follow-ups/create',
-          name: 'school.follow-ups.create',
-          component: () => import('@/views/Dashboard/School/FollowUps/CreateView.vue'),
-          meta: { permission: 'follow-ups:create', roleType: ['School', 'Admin'] }
+          path: 'school/coaching-monitoring/create',
+          name: 'school.coaching-monitoring.create',
+          component: () => import('@/views/Dashboard/School/CoachingMonitoring/CreateView.vue'),
+          meta: { permission: 'coaching-monitoring:create', roleType: ['School', 'Admin'] }
         },
         {
-          path: 'school/follow-ups/:id/edit',
-          name: 'school.follow-ups.edit',
-          component: () => import('@/views/Dashboard/School/FollowUps/EditView.vue'),
-          meta: { permission: 'follow-ups:update', roleType: ['School', 'Admin'] }
+          path: 'school/coaching-monitoring/:id/edit',
+          name: 'school.coaching-monitoring.edit',
+          component: () => import('@/views/Dashboard/School/CoachingMonitoring/EditView.vue'),
+          meta: { permission: 'coaching-monitoring:update', roleType: ['School', 'Admin'] }
         },
         {
           path: 'school/assessments',

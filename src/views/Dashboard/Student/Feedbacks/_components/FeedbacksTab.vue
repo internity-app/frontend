@@ -13,7 +13,7 @@ import SurveyCard from './SurveyCard.vue';
 const { t } = useI18n();
 const router = useRouter();
 
-const { options: placementOptions, isLoading: isLoadingPlacements } = useOwnPlacementOptionsQuery();
+const { options: placementOptions, isLoading: isLoadingPlacements } = useOwnPlacementOptionsQuery(['Active', 'Completed']);
 const selectedPlacementId = ref<number | undefined>(undefined);
 const placementId = computed(() => selectedPlacementId.value ?? placementOptions.value[0]?.placementId);
 
@@ -53,7 +53,7 @@ const openFill = (feedback: Feedback) => {
         <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentServices.feedbacks.index.selectStudent')" /></SelectTrigger>
         <SelectContent>
           <SelectItem v-for="opt in placementOptions" :key="opt.placementId" :value="String(opt.placementId)">
-            {{ opt.studentName }} - {{ opt.companyName }}
+            {{ opt.studentName }} - {{ opt.companyName }}<template v-if="opt.periodName"> ({{ opt.periodName }})</template>
           </SelectItem>
         </SelectContent>
       </Select>

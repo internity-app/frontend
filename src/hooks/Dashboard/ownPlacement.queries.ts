@@ -1,45 +1,37 @@
 import { computed, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { useDashboardQuery } from '@/hooks/Dashboard/dashboard.queries';
-import { placementDisplay } from '@/components/dashboard/placementDisplay';
-import type { DashboardParams } from '@/types/Dashboard/Dashboard';
+import { useStudentPlacementsQuery } from '@/hooks/Student/Placements/studentPlacement.queries';
+import { getPlacementLocation } from '@/lib/placement';
+import type { PlacementStatus } from '@/types/School/Placements/placement';
+import type { StudentPlacementFilters } from '@/types/Student/Placements/studentPlacement';
 
 export interface OwnPlacementOption {
   placementId: number;
   studentName: string;
   companyName: string;
+  periodId: number | null;
+  periodName: string | null;
 }
 
 /**
- * Penempatan aktif milik akun yang login, diambil dari data dashboard (query yang sama, jadi memakai cache).
- * Siswa memiliki satu penempatan; wali memiliki satu per anak. Dibutuhkan karena backend mewajibkan
- * `internship_placement_id` saat mengirim jawaban survei dan kuesioner.
+ * Penempatan milik akun yang login dari `GET v1/student/placements` (siswa: miliknya, wali: anak-anaknya),
+ * disaring ke status yang diminta. Dibutuhkan karena backend mewajibkan `internship_placement_id`
+ * saat mengirim data siswa, jawaban survei, dan kuesioner.
  */
-export const useOwnPlacementOptionsQuery = () => {
-  const { t, te } = useI18n();
-  const params = ref<DashboardParams>({});
-  const query = useDashboardQuery(params);
+export const useOwnPlacementOptionsQuery = (statuses: PlacementStatus[] = ['Active']) => {
+  const filters = ref<StudentPlacementFilters>({ per_page: 50 });
+  const query = useStudentPlacementsQuery(filters);
 
-  const options = computed<OwnPlacementOption[]>(() => {
-    const data = query.data.value?.data;
-    if (!data) return [];
-
-    if (data.role === 'student') {
-      return data.placement
-        ? [{ placementId: data.placement.id, studentName: data.student_name ?? '', companyName: placementDisplay(data.placement, t, te).name }]
-        : [];
-    }
-
-    if (data.role === 'guardian') {
-      return data.students.flatMap((student) =>
-        student.placement
-          ? [{ placementId: student.placement.id, studentName: student.student_name ?? '', companyName: placementDisplay(student.placement, t, te).name }]
-          : []
-      );
-    }
-
-    return [];
-  });
+  const options = computed<OwnPlacementOption[]>(() =>
+    (query.data.value?.data?.data ?? [])
+      .filter((placement) => statuses.includes(placement.status))
+      .map((placement) => ({
+        placementId: placement.id,
+        studentName: placement.student?.full_name ?? '',
+        companyName: getPlacementLocation(placement).title,
+        periodId: placement.internship_period?.id ?? null,
+        periodName: placement.internship_period?.name ?? null,
+      }))
+  );
 
   return { ...query, options };
 };
@@ -50,26 +42,23 @@ export interface ActivePlacementOption {
 }
 
 /**
- * Seluruh penempatan aktif siswa yang login (dasbor mengembalikan `active_placements`),
- * dipakai untuk memilih penempatan saat siswa punya lebih dari satu.
+ * Seluruh penempatan aktif siswa yang login, dipakai untuk memilih penempatan saat siswa punya lebih dari satu.
  */
 export const useOwnActivePlacementsQuery = () => {
-  const { t, te } = useI18n();
-  const params = ref<DashboardParams>({});
-  const query = useDashboardQuery(params);
+  const filters = ref<StudentPlacementFilters>({ per_page: 50 });
+  const query = useStudentPlacementsQuery(filters);
 
-  const options = computed<ActivePlacementOption[]>(() => {
-    const data = query.data.value?.data;
-    if (data?.role !== 'student') return [];
-
-    return data.active_placements.map((placement) => {
-      const display = placementDisplay(placement, t, te);
-      return {
-        placementId: placement.id,
-        label: display.location !== '-' ? `${display.name} - ${display.location}` : display.name,
-      };
-    });
-  });
+  const options = computed<ActivePlacementOption[]>(() =>
+    (query.data.value?.data?.data ?? [])
+      .filter((placement) => placement.status === 'Active')
+      .map((placement) => {
+        const location = getPlacementLocation(placement);
+        return {
+          placementId: placement.id,
+          label: location.subtitle ? `${location.title} - ${location.subtitle}` : location.title,
+        };
+      })
+  );
 
   return { ...query, options };
 };

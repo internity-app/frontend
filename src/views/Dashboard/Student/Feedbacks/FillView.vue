@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
@@ -14,15 +14,25 @@ const route = useRoute();
 const router = useRouter();
 const feedbackId = computed(() => Number(route.params.id));
 
-const { options: placementOptions } = useOwnPlacementOptionsQuery();
+const { options: placementOptions } = useOwnPlacementOptionsQuery(['Active', 'Completed']);
 const queryPlacement = computed(() => {
   const parsed = Number(Array.isArray(route.query.placement) ? route.query.placement[0] : route.query.placement);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
 });
-const placementId = computed(() => queryPlacement.value ?? placementOptions.value[0]?.placementId);
+
+/**
+ * Backend menolak penempatan yang periodenya berbeda dari periode survei, jadi penempatan dipilih yang sama periodenya.
+ */
+const surveyPeriodId = ref<number | undefined>(undefined);
+const placementId = computed(() =>
+  queryPlacement.value
+  ?? placementOptions.value.find((option) => option.periodId === surveyPeriodId.value)?.placementId
+  ?? placementOptions.value[0]?.placementId
+);
 
 const { data, isLoading } = useStudentFeedbackDetailQuery(feedbackId, placementId);
 const feedback = computed(() => data.value?.data);
+watch(feedback, (value) => { surveyPeriodId.value = value?.internship_period_id; }, { immediate: true });
 
 const submittedAnswers = computed<Record<number, string> | null>(() => {
   if (!feedback.value?.is_submitted) return null;

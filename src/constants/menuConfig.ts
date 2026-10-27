@@ -270,12 +270,12 @@ export const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.evaluation",
     icon: ClipboardCheck,
-    show: (_checkRole, checkPerm, checkRoleType) => checkPerm('follow-ups:read') || checkPerm('sidang-assessments:read') || checkPerm('feedbacks:read') || checkPerm('certificates:read') || checkPerm('tracer-study:read') || (checkPerm('placements:read') && (checkPerm('alumni-archive:update') || checkPerm('alumni-archive:approve') || checkPerm('placements:update'))) || checkPerm('industry-assessments:read') || (checkPerm('industry-certificates:read') && checkRoleType?.('Company') === true),
+    show: (_checkRole, checkPerm, checkRoleType) => checkPerm('coaching-monitoring:read') || checkPerm('sidang-assessments:read') || checkPerm('feedbacks:read') || checkPerm('certificates:read') || checkPerm('tracer-study:read') || (checkPerm('placements:read') && (checkPerm('alumni-archive:update') || checkPerm('alumni-archive:approve') || checkPerm('placements:update'))) || checkPerm('industry-assessments:read') || (checkPerm('industry-certificates:read') && checkRoleType?.('Company') === true),
     subItems: [
       {
-        name: "menu.items.followUps",
-        href: "/dashboard/school/follow-ups",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('follow-ups:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
+        name: "menu.items.coachingMonitoring",
+        href: "/dashboard/school/coaching-monitoring",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('coaching-monitoring:read') && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {
         name: "menu.items.schoolAssessments",

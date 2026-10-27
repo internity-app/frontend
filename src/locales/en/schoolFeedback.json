@@ -169,59 +169,61 @@
       }
     }
   },
-  "followUps": {
+  "coachingMonitoring": {
     "category": {
-      "Recommendation": "Recommendation",
-      "Coaching": "Coaching",
-      "Note": "Note",
-      "Evaluation": "Evaluation"
-    },
-    "status": {
-      "Completed": "Completed",
-      "Pending": "Pending"
+      "Monitoring": "Monitoring",
+      "Pembinaan": "Coaching"
     },
     "index": {
-      "title": "Follow-ups & Monitoring",
-      "subtitle": "Manage reports, issues, or monitoring of internship students.",
+      "title": "Coaching & Monitoring",
+      "subtitle": "Manage coaching and monitoring notes for internship students, with their follow-ups.",
       "create": "Add Note",
       "searchPlaceholder": "Search student or company name...",
       "categoryPlaceholder": "Category",
       "allCategories": "All Categories",
-      "statusPlaceholder": "Status",
-      "allStatuses": "All Statuses",
       "columns": {
         "placement": "Student / Placement",
         "category": "Category",
-        "content": "Content / Notes",
-        "status": "Status"
+        "content": "Notes",
+        "followUp": "Follow-up",
+        "photos": "Photos"
       },
-      "deleteTitle": "Delete Follow-up",
-      "deleteMessage": "Are you sure you want to delete this follow-up/monitoring record?"
+      "photoCount": "{count} photos",
+      "photoAlt": "Coaching and monitoring photo",
+      "deleteTitle": "Delete Note",
+      "deleteMessage": "Are you sure you want to delete this coaching and monitoring note?"
     },
     "create": {
-      "title": "Add Follow-up Note",
-      "subtitle": "Document student issues or monitoring reports.",
+      "title": "Add Coaching & Monitoring Note",
+      "subtitle": "Record the result of coaching or monitoring a student, with the follow-up.",
       "submit": "Save Note"
     },
     "edit": {
-      "title": "Edit Follow-up Note",
-      "subtitle": "Update the documentation of issues or monitoring results.",
+      "title": "Edit Coaching & Monitoring Note",
+      "subtitle": "Update the note, follow-up, or photos.",
       "submit": "Save Changes",
-      "loadError": "The follow-up note failed to load or was not found."
+      "loadError": "The coaching and monitoring note failed to load or was not found."
     },
     "form": {
-      "category": "Issue Category",
-      "categoryPlaceholder": "Select Category",
-      "status": "Follow-up Status (Optional)",
-      "statusPlaceholder": "Select Status",
-      "content": "Report / Notes",
-      "contentPlaceholder": "Describe the issue or monitoring results in full detail..."
+      "category": "Category",
+      "categoryPlaceholder": "Select category",
+      "content": "Notes",
+      "contentPlaceholder": "Write the result of the coaching or monitoring...",
+      "followUp": "Follow-up (Optional)",
+      "followUpPlaceholder": "Write the follow-up steps to take...",
+      "photoSection": "Photos",
+      "photoHint": "JPG or PNG, up to 5 MB per photo, up to {max} photos.",
+      "currentAttachments": "Current photos",
+      "attachmentFallback": "Photo",
+      "replaceNote": "Choosing new photos replaces all the photos above."
     },
     "validation": {
       "categoryRequired": "Category is required",
       "categoryInvalid": "Invalid category",
-      "contentRequired": "Note content is required",
-      "statusInvalid": "Invalid status"
+      "contentRequired": "Notes are required",
+      "tooMany": "At most {max} photos",
+      "notImage": "{name} must be a JPG or PNG",
+      "tooLarge": "{name} is larger than 5 MB"
     }
   },
   "announcements": {

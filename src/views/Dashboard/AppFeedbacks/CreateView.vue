@@ -16,8 +16,9 @@ import ImageAttachmentPicker from '@/components/ui/ImageAttachmentPicker.vue';
 import { useCreateAppFeedbackMutation } from '@/hooks/AppFeedbacks/appFeedback.mutations';
 import { MessageSquare, Loader2, Send, X } from 'lucide-vue-next';
 import {
-  APP_FEEDBACK_SCREENSHOT_MAX_SIZE,
-  APP_FEEDBACK_SCREENSHOT_TYPES,
+  APP_FEEDBACK_ATTACHMENT_MAX_SIZE,
+  APP_FEEDBACK_ATTACHMENT_TYPES,
+  APP_FEEDBACK_MAX_ATTACHMENTS,
   type StoreAppFeedbackPayload,
   type AppFeedbackCategory,
 } from '@/types/AppFeedbacks/appFeedback';
@@ -32,10 +33,10 @@ const formSchema = computed(() => toTypedSchema(z.object({
   title: z.string().min(1, t('feedback.create.validation.titleRequired')).max(255, t('feedback.create.validation.titleMax')),
   category: z.enum(['bug', 'suggestion', 'other']),
   description: z.string().min(10, t('feedback.create.validation.descriptionMin')).max(5000, t('feedback.create.validation.descriptionMax')),
-  screenshot: z.array(z.instanceof(File))
-    .max(1, t('feedback.create.validation.screenshotMax'))
-    .refine((files) => files.every((file) => APP_FEEDBACK_SCREENSHOT_TYPES.includes(file.type)), t('feedback.create.validation.screenshotType'))
-    .refine((files) => files.every((file) => file.size <= APP_FEEDBACK_SCREENSHOT_MAX_SIZE), t('feedback.create.validation.screenshotSize')),
+  attachments: z.array(z.instanceof(File))
+    .max(APP_FEEDBACK_MAX_ATTACHMENTS, t('feedback.create.validation.attachmentMax', { max: APP_FEEDBACK_MAX_ATTACHMENTS }))
+    .refine((files) => files.every((file) => APP_FEEDBACK_ATTACHMENT_TYPES.includes(file.type)), t('feedback.create.validation.attachmentType'))
+    .refine((files) => files.every((file) => file.size <= APP_FEEDBACK_ATTACHMENT_MAX_SIZE), t('feedback.create.validation.attachmentSize')),
 })));
 
 const form = useForm({
@@ -44,7 +45,7 @@ const form = useForm({
     title: '',
     category: 'suggestion',
     description: '',
-    screenshot: [] as File[],
+    attachments: [] as File[],
   },
 });
 
@@ -55,7 +56,7 @@ const onSubmit = form.handleSubmit((values) => {
     title: values.title,
     category: values.category,
     description: values.description,
-    screenshot: values.screenshot[0] ?? null,
+    attachments: values.attachments,
   };
   createFeedback(payload, {
     onSuccess: () => {
@@ -119,14 +120,14 @@ const onSubmit = form.handleSubmit((values) => {
           </FormItem>
         </FormField>
 
-        <FormField name="screenshot">
+        <FormField name="attachments">
           <FormItem class="space-y-2">
             <FormLabel>{{ t('feedback.create.attachmentLabel') }}</FormLabel>
             <ImageAttachmentPicker
-              :model-value="form.values.screenshot"
+              :model-value="form.values.attachments"
               accept="image/jpeg,image/png,image/webp"
               :hint="t('feedback.create.attachmentHint')"
-              @update:model-value="(files) => form.setFieldValue('screenshot', files.slice(-1))"
+              @update:model-value="(files) => form.setFieldValue('attachments', files)"
             />
             <FormMessage />
           </FormItem>

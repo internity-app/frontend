@@ -18,10 +18,10 @@ const { data: feedbackData, isLoading } = useUserAppFeedbackDetailQuery(id);
 
 const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
 
-const openScreenshot = () => {
-  const screenshot = feedbackData.value?.data?.screenshot;
-  if (!screenshot) return;
-  showPreview([{ url: screenshot.url, title: screenshot.original_name }]);
+const openAttachment = (id: number) => {
+  const attachments = feedbackData.value?.data?.attachments ?? [];
+  const images = attachments.map((file) => ({ url: file.file_path, title: file.file_name ?? '' }));
+  showPreview(images, attachments.findIndex((file) => file.id === id));
 };
 
 const getStatusLabel = (status: string): string => (te(`feedback.status.${status}`) ? t(`feedback.status.${status}`) : status);
@@ -65,16 +65,20 @@ const getClientLabel = (client: string): string => (te(`feedback.client.${client
               </div>
             </div>
 
-            <div v-if="feedbackData.data.screenshot">
+            <div v-if="feedbackData.data.attachments.length > 0">
               <h3 class="text-sm font-semibold text-slate-700 mb-2">{{ t('feedback.detail.attachment') }}</h3>
-              <button type="button" class="inline-block cursor-pointer" :aria-label="feedbackData.data.screenshot.original_name" @click="openScreenshot">
-                <img
-                  :src="feedbackData.data.screenshot.url"
-                  :alt="feedbackData.data.screenshot.original_name"
-                  class="max-h-80 rounded-md border border-slate-200 object-contain"
-                />
-              </button>
-              <p class="text-xs text-slate-500 mt-1">{{ feedbackData.data.screenshot.original_name }}</p>
+              <div class="flex flex-wrap gap-4">
+                <div v-for="file in feedbackData.data.attachments" :key="file.id">
+                  <button type="button" class="inline-block cursor-pointer" :aria-label="file.file_name ?? ''" @click="openAttachment(file.id)">
+                    <img
+                      :src="file.file_path"
+                      :alt="file.file_name ?? ''"
+                      class="max-h-80 rounded-md border border-slate-200 object-contain"
+                    />
+                  </button>
+                  <p class="text-xs text-slate-500 mt-1">{{ file.file_name }}</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>

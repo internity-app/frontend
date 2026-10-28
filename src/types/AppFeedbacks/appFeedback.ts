@@ -12,16 +12,17 @@ export const APP_FEEDBACK_STATUS_VARIANTS: Record<AppFeedbackStatus, BadgeVarian
   rejected: 'destructive',
 };
 
-export interface AppFeedbackScreenshot {
+export interface AppFeedbackAttachment {
   id: number;
-  url: string;
-  original_name: string;
-  mime_type: string;
-  file_size: number;
+  file_path: string;
+  file_name: string | null;
+  mime_type: string | null;
+  file_size: number | null;
 }
 
-export const APP_FEEDBACK_SCREENSHOT_MAX_SIZE = 5120 * 1024;
-export const APP_FEEDBACK_SCREENSHOT_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+export const APP_FEEDBACK_MAX_ATTACHMENTS = 5;
+export const APP_FEEDBACK_ATTACHMENT_MAX_SIZE = 5120 * 1024;
+export const APP_FEEDBACK_ATTACHMENT_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 export interface AppFeedback {
   id: number;
@@ -32,7 +33,6 @@ export interface AppFeedback {
   description: string;
   status: AppFeedbackStatus;
   admin_notes?: string;
-  file_id?: number;
   device_info?: Record<string, unknown>;
   logs?: unknown;
   ip_address?: string;
@@ -40,7 +40,7 @@ export interface AppFeedback {
   created_at: string;
   updated_at: string;
   user?: User;
-  screenshot?: AppFeedbackScreenshot | null;
+  attachments: AppFeedbackAttachment[];
 }
 
 export interface StoreAppFeedbackPayload {
@@ -48,7 +48,7 @@ export interface StoreAppFeedbackPayload {
   title: string;
   description: string;
   client_type?: ClientType;
-  screenshot?: File | null;
+  attachments?: File[];
 }
 
 export interface AppFeedbackFilters {

@@ -1,5 +1,5 @@
 import type { User } from '@/types/Authentication/Auth';
-import type { AppFeedbackScreenshot } from '@/types/AppFeedbacks/appFeedback';
+import type { AppFeedbackAttachment } from '@/types/AppFeedbacks/appFeedback';
 
 export type AppFeedbackCategory = 'bug' | 'suggestion' | 'other';
 export type AppFeedbackStatus = 'pending' | 'in_investigation' | 'resolved' | 'rejected';
@@ -14,7 +14,6 @@ export interface AppFeedback {
   description: string;
   status: AppFeedbackStatus;
   admin_notes?: string;
-  file_id?: number;
   device_info?: Record<string, unknown>;
   logs?: unknown;
   ip_address?: string;
@@ -22,7 +21,7 @@ export interface AppFeedback {
   created_at: string;
   updated_at: string;
   user?: User;
-  screenshot?: AppFeedbackScreenshot | null;
+  attachments: AppFeedbackAttachment[];
 }
 
 export interface UpdateAppFeedbackStatusPayload {

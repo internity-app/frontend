@@ -279,7 +279,8 @@
       "subtitle": "Edit an existing announcement or vacancy.",
       "submit": "Save Changes",
       "newAttachment": "New File Attachment (Optional)",
-      "currentFile": "Current file: {name} (Choose to replace)"
+      "currentFiles": "Current attachments",
+      "replaceNotice": "Selecting new files will replace all of these attachments."
     },
     "form": {
       "titleLabel": "Announcement Title",
@@ -297,9 +298,7 @@
       "publishedAt": "Publish Date (Optional)",
       "expiresAt": "Expiry Date (Optional)",
       "attachment": "File Attachment (Optional)",
-      "pickFile": "Choose File",
-      "noFile": "No file selected.",
-      "fileHint": "Formats: jpg, jpeg, png, pdf, doc, docx. Maximum 10 MB."
+      "fileHint": "Formats: jpg, jpeg, png, pdf, doc, docx. Maximum 10 MB per file, up to 5 files."
     },
     "validation": {
       "titleRequired": "Title is required",
@@ -309,8 +308,9 @@
       "typeInvalid": "Invalid type",
       "targetRequired": "Target audience is required",
       "targetInvalid": "Invalid target audience",
-      "fileTooLarge": "File size must be at most 10 MB",
-      "fileFormat": "File format must be jpg, jpeg, png, pdf, doc, or docx",
+      "fileTooLarge": "File {name} must be at most 10 MB",
+      "fileFormat": "File {name} must be jpg, jpeg, png, pdf, doc, or docx",
+      "fileCount": "You can attach at most {max} files",
       "majorsMin": "Select at least one major",
       "expiresBeforePublished": "Expiry date cannot be before the publish date"
     }

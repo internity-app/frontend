@@ -279,7 +279,8 @@
       "subtitle": "Ubah data pengumuman atau lowongan yang sudah ada.",
       "submit": "Simpan Perubahan",
       "newAttachment": "Lampiran Berkas Baru (Opsional)",
-      "currentFile": "Berkas saat ini: {name} (Pilih untuk mengganti)"
+      "currentFiles": "Lampiran saat ini",
+      "replaceNotice": "Memilih berkas baru akan menggantikan semua lampiran ini."
     },
     "form": {
       "titleLabel": "Judul Pengumuman",
@@ -297,9 +298,7 @@
       "publishedAt": "Tanggal Terbit (Opsional)",
       "expiresAt": "Tanggal Berakhir (Opsional)",
       "attachment": "Lampiran Berkas (Opsional)",
-      "pickFile": "Pilih Berkas",
-      "noFile": "Belum ada berkas yang dipilih.",
-      "fileHint": "Format: jpg, jpeg, png, pdf, doc, docx. Maksimal 10 MB."
+      "fileHint": "Format: jpg, jpeg, png, pdf, doc, docx. Maksimal 10 MB per berkas, hingga 5 berkas."
     },
     "validation": {
       "titleRequired": "Judul wajib diisi",
@@ -309,8 +308,9 @@
       "typeInvalid": "Tipe tidak valid",
       "targetRequired": "Target audiens wajib dipilih",
       "targetInvalid": "Target audiens tidak valid",
-      "fileTooLarge": "Ukuran berkas maksimal 10 MB",
-      "fileFormat": "Format berkas harus jpg, jpeg, png, pdf, doc, atau docx",
+      "fileTooLarge": "Ukuran berkas {name} maksimal 10 MB",
+      "fileFormat": "Format berkas {name} harus jpg, jpeg, png, pdf, doc, atau docx",
+      "fileCount": "Lampiran maksimal {max} berkas",
       "majorsMin": "Pilih setidaknya satu jurusan",
       "expiresBeforePublished": "Tanggal berakhir tidak boleh sebelum tanggal terbit"
     }

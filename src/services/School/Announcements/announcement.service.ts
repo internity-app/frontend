@@ -31,8 +31,10 @@ export const SchoolAnnouncementService = {
         formData.append('major_ids[]', String(id));
       });
     }
-    if (payload.attachment_file) {
-      formData.append('attachment_file', payload.attachment_file);
+    if (payload.attachments) {
+      payload.attachments.forEach((file) => {
+        formData.append('attachments[]', file);
+      });
     }
 
     const response = await api.post<ApiResponse<SchoolAnnouncement>>('v1/school/announcements', formData, {
@@ -66,8 +68,10 @@ export const SchoolAnnouncementService = {
         formData.append('major_ids[]', String(majorId));
       });
     }
-    if (payload.attachment_file) {
-      formData.append('attachment_file', payload.attachment_file);
+    if (payload.attachments) {
+      payload.attachments.forEach((file) => {
+        formData.append('attachments[]', file);
+      });
     }
 
     const response = await api.post<ApiResponse<SchoolAnnouncement>>(`v1/school/announcements/${id}`, formData, {

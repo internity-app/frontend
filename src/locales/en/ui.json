@@ -100,6 +100,12 @@
     "hint": "JPG or PNG format, maximum 5 MB per image.",
     "remove": "Remove image"
   },
+  "file": {
+    "pick": "Click to choose files",
+    "hint": "Choose one or more files.",
+    "remove": "Remove file",
+    "count": "{count} of {max} files selected"
+  },
   "importFile": {
     "required": "Please choose a file first.",
     "invalidFormat": "The file must be .xlsx, .xls, or .csv.",

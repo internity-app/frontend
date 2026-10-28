@@ -72,7 +72,7 @@ const openDetail = (id: number) => {
             <User class="w-3 h-3 mr-1" />
             {{ announcement.creator?.full_name || t('common.roleType.admin') }}
           </div>
-          <div v-if="announcement.attachment" class="flex items-center text-teal-600">
+          <div v-if="announcement.attachments.length > 0" class="flex items-center text-teal-600">
             <Download class="w-3 h-3 mr-1" /> {{ t('schoolFeedback.announcements.board.attachment') }}
           </div>
         </CardFooter>
@@ -144,14 +144,17 @@ const openDetail = (id: number) => {
           </div>
           
           <DialogFooter class="mt-6 flex items-center">
-            <div v-if="detailData.data.attachment">
-              <a 
-                :href="detailData.data.attachment.file_path" 
-                target="_blank" 
+            <div v-if="detailData.data.attachments.length > 0" class="flex flex-wrap gap-2">
+              <a
+                v-for="file in detailData.data.attachments"
+                :key="file.id"
+                :href="file.file_path"
+                target="_blank"
+                rel="noopener noreferrer"
                 class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-slate-900 text-slate-50 hover:bg-slate-900/90 h-10 px-4 py-2"
               >
                 <Download class="w-4 h-4" />
-                {{ t('schoolFeedback.announcements.board.downloadAttachment') }}
+                {{ file.file_name || t('schoolFeedback.announcements.board.downloadAttachment') }}
               </a>
             </div>
             <div v-else></div>

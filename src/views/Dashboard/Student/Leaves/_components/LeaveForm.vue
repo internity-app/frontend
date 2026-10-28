@@ -13,10 +13,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Loader2, Save, X, Paperclip } from 'lucide-vue-next';
+import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOwnPlacementOptionsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
 import {
   LEAVE_ATTACHMENT_TYPES,
+  LEAVE_MAX_ATTACHMENTS,
   LEAVE_MAX_ATTACHMENT_SIZE,
   LEAVE_TYPE_OPTIONS,
   SINGLE_DAY_LEAVE_TYPES,
@@ -63,12 +65,18 @@ const schema = computed(() => {
     target_work_date: z.string().optional(),
     exchange_holiday_date: z.string().optional(),
     reason: z.string({ required_error: t('studentServices.leaves.form.validation.reasonRequired') }).trim().min(1, t('studentServices.leaves.form.validation.reasonRequired')).max(2000, t('studentServices.leaves.form.validation.reasonMax')),
-    attachment_file: z
-      .instanceof(File)
-      .refine((file) => LEAVE_ATTACHMENT_TYPES.includes(file.type), t('studentServices.leaves.form.validation.attachmentType'))
-      .refine((file) => file.size <= LEAVE_MAX_ATTACHMENT_SIZE, t('studentServices.leaves.form.validation.attachmentSize'))
-      .nullable()
-      .optional(),
+    attachments: z.array(z.instanceof(File)).superRefine((files, ctx) => {
+      if (files.length > LEAVE_MAX_ATTACHMENTS) {
+        ctx.addIssue({ code: 'custom', message: t('studentServices.leaves.form.validation.attachmentCount', { max: LEAVE_MAX_ATTACHMENTS }) });
+      }
+      for (const file of files) {
+        if (!LEAVE_ATTACHMENT_TYPES.includes(file.type)) {
+          ctx.addIssue({ code: 'custom', message: t('studentServices.leaves.form.validation.attachmentType', { name: file.name }) });
+        } else if (file.size > LEAVE_MAX_ATTACHMENT_SIZE) {
+          ctx.addIssue({ code: 'custom', message: t('studentServices.leaves.form.validation.attachmentSize', { name: file.name }) });
+        }
+      }
+    }),
   }).superRefine((data, ctx) => {
     if (needsChildPicker && !data.internship_placement_id) {
       ctx.addIssue({ code: 'custom', path: ['internship_placement_id'], message: t('studentServices.leaves.form.validation.studentRequired') });
@@ -112,7 +120,7 @@ interface LeaveFormValues {
   target_work_date: string;
   exchange_holiday_date: string;
   reason: string;
-  attachment_file: File | null;
+  attachments: File[];
 }
 
 const l = props.leave;
@@ -129,7 +137,7 @@ const { handleSubmit, setFieldValue, values } = useForm<LeaveFormValues>({
     target_work_date: l?.target_work_date ?? '',
     exchange_holiday_date: l?.exchange_holiday_date ?? '',
     reason: l?.reason ?? '',
-    attachment_file: null,
+    attachments: [],
   },
 });
 
@@ -170,10 +178,7 @@ watch(
   },
 );
 
-const onFileChange = (event: Event) => {
-  const input = event.target as HTMLInputElement;
-  setFieldValue('attachment_file', input.files?.[0] ?? null);
-};
+const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} KB` : '');
 
 const onSubmit = handleSubmit((formValues) => {
   if (!formValues.leave_type) return;
@@ -190,7 +195,7 @@ const onSubmit = handleSubmit((formValues) => {
     payload.target_work_date = formValues.target_work_date || null;
     payload.exchange_holiday_date = formValues.exchange_holiday_date || null;
   }
-  if (formValues.attachment_file) payload.attachment_file = formValues.attachment_file;
+  if (formValues.attachments.length > 0) payload.attachments = formValues.attachments;
   if (needsChildPicker && formValues.internship_placement_id) payload.internship_placement_id = formValues.internship_placement_id;
 
   if (isEdit.value) {
@@ -327,20 +332,28 @@ const onSubmit = handleSubmit((formValues) => {
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-4">
       <h3 class="text-lg font-bold text-navy-internity">{{ t('studentServices.leaves.form.attachmentTitle') }}</h3>
 
-      <div v-if="leave?.attachment" class="flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm">
-        <Paperclip class="w-4 h-4 text-slate-400" />
-        <a :href="leave.attachment.file_path" target="_blank" rel="noopener noreferrer" class="text-teal-internity hover:underline">
-          {{ leave.attachment.file_name || t('studentServices.leaves.form.currentAttachment') }}
-        </a>
-        <span class="text-xs text-amber-700">{{ t('studentServices.leaves.form.replaceNotice') }}</span>
+      <div v-if="leave && leave.attachments.length" class="rounded-md border border-slate-200 bg-slate-50 p-3 space-y-2">
+        <p class="text-xs font-semibold text-slate-600">{{ t('studentServices.leaves.form.currentAttachments') }}</p>
+        <ul class="space-y-1">
+          <li v-for="file in leave.attachments" :key="file.id" class="flex items-center gap-2 text-sm">
+            <Paperclip class="w-4 h-4 text-slate-400" />
+            <a :href="file.file_path" target="_blank" rel="noopener noreferrer" class="text-teal-internity hover:underline">
+              {{ file.file_name || t('studentServices.leaves.form.currentAttachment') }}
+            </a>
+            <span class="text-xs text-slate-400">{{ formatSize(file.file_size) }}</span>
+          </li>
+        </ul>
+        <p class="text-xs text-amber-700">{{ t('studentServices.leaves.form.replaceNotice') }}</p>
       </div>
 
-      <FormField name="attachment_file">
+      <FormField name="attachments">
         <FormItem>
-          <FormControl>
-            <Input type="file" accept="image/jpeg,image/png,application/pdf" class="w-full" @change="onFileChange" />
-          </FormControl>
-          <FormDescription>{{ t('studentServices.leaves.form.attachmentHint') }}</FormDescription>
+          <FileAttachmentPicker
+            :model-value="values.attachments"
+            :hint="t('studentServices.leaves.form.attachmentHint')"
+            :max-files="LEAVE_MAX_ATTACHMENTS"
+            @update:model-value="(files) => setFieldValue('attachments', files)"
+          />
           <FormMessage />
         </FormItem>
       </FormField>

@@ -100,6 +100,12 @@
     "hint": "Format JPG atau PNG, maksimal 5 MB per gambar.",
     "remove": "Hapus gambar"
   },
+  "file": {
+    "pick": "Klik untuk memilih berkas",
+    "hint": "Pilih satu atau beberapa berkas.",
+    "remove": "Hapus berkas",
+    "count": "{count} dari {max} berkas dipilih"
+  },
   "importFile": {
     "required": "Pilih file terlebih dahulu.",
     "invalidFormat": "Format file harus .xlsx, .xls, atau .csv.",

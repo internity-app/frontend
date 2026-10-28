@@ -4,13 +4,15 @@ import type { Leave, LeaveFilters, LeavePayload, UpdateLeavePayload, VerifyLeave
 
 const toFormData = (payload: UpdateLeavePayload) => {
   const formData = new FormData();
-  const { attachment_file, ...fields } = payload;
+  const { attachments, ...fields } = payload;
 
   for (const [key, value] of Object.entries(fields)) {
     if (value === undefined) continue;
     formData.append(key, value === null ? '' : String(value));
   }
-  if (attachment_file) formData.append('attachment_file', attachment_file);
+  for (const file of attachments ?? []) {
+    formData.append('attachments[]', file);
+  }
   return formData;
 };
 

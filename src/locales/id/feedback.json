@@ -42,7 +42,7 @@
     "descriptionLabel": "Deskripsi Lengkap",
     "descriptionPlaceholder": "Ceritakan secara detail umpan balik atau kendala yang Anda alami...",
     "attachmentLabel": "Lampiran Gambar (Opsional)",
-    "attachmentHint": "Satu gambar, format JPG, PNG, atau WEBP, maksimal 5 MB. Contoh: tangkapan layar masalah.",
+    "attachmentHint": "Format JPG, PNG, atau WEBP, maksimal 5 MB per gambar, hingga 5 gambar. Contoh: tangkapan layar masalah.",
     "cancel": "Batal",
     "submit": "Kirim Umpan Balik",
     "validation": {
@@ -50,9 +50,9 @@
       "titleMax": "Judul maksimal 255 karakter",
       "descriptionMin": "Deskripsi minimal 10 karakter",
       "descriptionMax": "Deskripsi maksimal 5000 karakter",
-      "screenshotMax": "Hanya satu gambar yang dapat dilampirkan",
-      "screenshotType": "Format gambar harus JPG, PNG, atau WEBP",
-      "screenshotSize": "Ukuran gambar maksimal 5 MB"
+      "attachmentMax": "Lampiran maksimal {max} gambar",
+      "attachmentType": "Format gambar harus JPG, PNG, atau WEBP",
+      "attachmentSize": "Ukuran gambar maksimal 5 MB"
     }
   },
   "detail": {

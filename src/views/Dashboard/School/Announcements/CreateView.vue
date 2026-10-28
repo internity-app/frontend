@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
@@ -24,13 +24,16 @@ import {
 import { useCreateAnnouncementMutation } from '@/hooks/School/Announcements/announcement.mutations';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useAuthStore } from '@/stores/auth';
-import { Megaphone, Loader2, Upload, Save, X } from 'lucide-vue-next';
+import { Megaphone, Loader2, Save, X } from 'lucide-vue-next';
+import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
+import {
+  ANNOUNCEMENT_ATTACHMENT_EXTENSIONS,
+  ANNOUNCEMENT_MAX_ATTACHMENTS,
+  ANNOUNCEMENT_MAX_ATTACHMENT_SIZE,
+} from '@/types/School/Announcements/announcement';
 
 const { t } = useI18n();
 const router = useRouter();
-
-const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'];
-const MAX_FILE_SIZE = 10240 * 1024;
 
 const emptyToNull = (v: string | null | undefined) => (v && v.trim() !== '' ? v : null);
 
@@ -42,9 +45,18 @@ const schema = computed(() => toTypedSchema(z.object({
   major_ids: z.array(z.number()).optional(),
   published_at: z.string().nullable().optional().transform(emptyToNull),
   expires_at: z.string().nullable().optional().transform(emptyToNull),
-  attachment_file: z.instanceof(File).nullable().optional()
-    .refine((f) => !f || f.size <= MAX_FILE_SIZE, t('schoolFeedback.announcements.validation.fileTooLarge'))
-    .refine((f) => !f || ALLOWED_EXTENSIONS.includes((f.name.split('.').pop() || '').toLowerCase()), t('schoolFeedback.announcements.validation.fileFormat'))
+  attachments: z.array(z.instanceof(File)).superRefine((files, ctx) => {
+    if (files.length > ANNOUNCEMENT_MAX_ATTACHMENTS) {
+      ctx.addIssue({ code: 'custom', message: t('schoolFeedback.announcements.validation.fileCount', { max: ANNOUNCEMENT_MAX_ATTACHMENTS }) });
+    }
+    for (const file of files) {
+      if (file.size > ANNOUNCEMENT_MAX_ATTACHMENT_SIZE) {
+        ctx.addIssue({ code: 'custom', message: t('schoolFeedback.announcements.validation.fileTooLarge', { name: file.name }) });
+      } else if (!ANNOUNCEMENT_ATTACHMENT_EXTENSIONS.includes((file.name.split('.').pop() || '').toLowerCase())) {
+        ctx.addIssue({ code: 'custom', message: t('schoolFeedback.announcements.validation.fileFormat', { name: file.name }) });
+      }
+    }
+  }),
 }).refine(data => data.target_type !== 'specific_majors' || (data.major_ids && data.major_ids.length > 0), {
   message: t('schoolFeedback.announcements.validation.majorsMin'),
   path: ['major_ids']
@@ -63,28 +75,13 @@ const { handleSubmit, setFieldValue, values, errors } = useForm({
     major_ids: [] as number[],
     published_at: null,
     expires_at: null,
-    attachment_file: null
+    attachments: [] as File[]
   }
 });
-
-const fileInput = ref<HTMLInputElement | null>(null);
 
 const canReadClasses = computed(() => useAuthStore().hasPermission('classes:read'));
 const { data: majorsData, isLoading: isLoadingMajors } = useSchoolMajorsListQuery(canReadClasses);
 const { mutate: createAnnouncement, isPending } = useCreateAnnouncementMutation();
-
-const handleFileChange = (e: Event) => {
-  const target = e.target as HTMLInputElement;
-  if (target.files && target.files.length > 0) {
-    setFieldValue('attachment_file', target.files[0]);
-  } else {
-    setFieldValue('attachment_file', null);
-  }
-};
-
-const triggerFileInput = () => {
-  fileInput.value?.click();
-};
 
 const toggleMajor = (majorId: number) => {
   const current = values.major_ids || [];
@@ -226,28 +223,15 @@ const onSubmit = handleSubmit((formValues) => {
 
       <div class="space-y-2">
         <Label>{{ t('schoolFeedback.announcements.form.attachment') }}</Label>
-        <div class="flex items-center gap-4">
-          <input 
-            type="file" 
-            ref="fileInput" 
-            class="hidden" 
-            accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
-            @change="handleFileChange"
-          />
-          <Button type="button" variant="outline" @click="triggerFileInput">
-            <Upload class="w-4 h-4" />
-            {{ t('schoolFeedback.announcements.form.pickFile') }}
-          </Button>
-          <span class="text-sm text-slate-500" v-if="values.attachment_file">
-            {{ values.attachment_file.name }}
-          </span>
-          <span class="text-sm text-slate-500" v-else>
-            {{ t('schoolFeedback.announcements.form.noFile') }}
-          </span>
-        </div>
-        <p class="text-xs text-slate-500">{{ t('schoolFeedback.announcements.form.fileHint') }}</p>
-        <div v-if="errors.attachment_file" class="text-xs font-medium text-red-500">
-          {{ errors.attachment_file }}
+        <FileAttachmentPicker
+          :model-value="values.attachments"
+          accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
+          :hint="t('schoolFeedback.announcements.form.fileHint')"
+          :max-files="ANNOUNCEMENT_MAX_ATTACHMENTS"
+          @update:model-value="(files) => setFieldValue('attachments', files)"
+        />
+        <div v-if="errors.attachments" class="text-xs font-medium text-red-500">
+          {{ errors.attachments }}
         </div>
       </div>
 

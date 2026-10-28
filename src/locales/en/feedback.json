@@ -41,8 +41,8 @@
     "categoryPlaceholder": "Choose a Category",
     "descriptionLabel": "Full Description",
     "descriptionPlaceholder": "Describe in detail the feedback or problem you experienced...",
-    "attachmentLabel": "Image Attachment (Optional)",
-    "attachmentHint": "One image, JPG, PNG, or WEBP format, maximum 5 MB. Example: a screenshot of the problem.",
+    "attachmentLabel": "Image Attachments (Optional)",
+    "attachmentHint": "JPG, PNG, or WEBP format, maximum 5 MB per image, up to 5 images. Example: a screenshot of the problem.",
     "cancel": "Cancel",
     "submit": "Send Feedback",
     "validation": {
@@ -50,9 +50,9 @@
       "titleMax": "Title must be at most 255 characters",
       "descriptionMin": "Description must be at least 10 characters",
       "descriptionMax": "Description must be at most 5000 characters",
-      "screenshotMax": "Only one image can be attached",
-      "screenshotType": "The image must be JPG, PNG, or WEBP",
-      "screenshotSize": "The image must be at most 5 MB"
+      "attachmentMax": "You can attach at most {max} images",
+      "attachmentType": "The image must be JPG, PNG, or WEBP",
+      "attachmentSize": "The image must be at most 5 MB"
     }
   },
   "detail": {

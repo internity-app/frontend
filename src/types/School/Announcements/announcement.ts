@@ -8,8 +8,13 @@ export interface Attachment {
   id: number;
   file_path: string;
   file_name: string;
+  mime_type?: string | null;
   file_size?: number;
 }
+
+export const ANNOUNCEMENT_MAX_ATTACHMENTS = 5;
+export const ANNOUNCEMENT_MAX_ATTACHMENT_SIZE = 10240 * 1024;
+export const ANNOUNCEMENT_ATTACHMENT_EXTENSIONS = ['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'];
 
 export interface Creator {
   id: number;
@@ -30,7 +35,7 @@ export interface SchoolAnnouncement {
   published_at: string | null;
   expires_at: string | null;
   majors: Major[];
-  attachment: Attachment | null;
+  attachments: Attachment[];
   creator: Creator | null;
   created_at: string;
   updated_at: string;
@@ -44,5 +49,9 @@ export interface AnnouncementPayload {
   published_at?: string | null;
   expires_at?: string | null;
   major_ids?: number[];
-  attachment_file?: File | null;
+  /**
+   * Maksimal ANNOUNCEMENT_MAX_ATTACHMENTS berkas. Bila dikirim saat ubah, seluruh lampiran lama diganti;
+   * bila tidak dikirim, lampiran lama tetap.
+   */
+  attachments?: File[];
 }

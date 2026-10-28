@@ -170,7 +170,7 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
     header: t('studentServices.leaves.index.columns.reason'),
     cell: ({ row }) => h('div', { class: 'flex items-start gap-1 max-w-xs' }, [
       h('p', { class: 'text-sm text-slate-600 line-clamp-2' }, row.original.reason || '-'),
-      row.original.attachment ? h(Paperclip, { class: 'w-3.5 h-3.5 shrink-0 text-slate-400 mt-0.5' }) : null,
+      row.original.attachments.length > 0 ? h(Paperclip, { class: 'w-3.5 h-3.5 shrink-0 text-slate-400 mt-0.5' }) : null,
     ]),
   },
   {

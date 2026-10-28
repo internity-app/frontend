@@ -18,12 +18,14 @@ export const UserAppFeedbackService = {
   },
 
   async createAppFeedback(payload: StoreAppFeedbackPayload): Promise<ApiResponse<AppFeedback>> {
-    const { screenshot, ...fields } = payload;
+    const { attachments, ...fields } = payload;
     const formData = new FormData();
     for (const [key, value] of Object.entries(fields)) {
       if (value !== undefined && value !== null) formData.append(key, String(value));
     }
-    if (screenshot) formData.append('screenshot', screenshot);
+    for (const file of attachments ?? []) {
+      formData.append('attachments[]', file);
+    }
 
     const response = await api.post<ApiResponse<AppFeedback>>('/v1/app-feedbacks', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },

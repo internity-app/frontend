@@ -32,6 +32,7 @@ export interface LeaveAttachment {
   id: number;
   file_path: string;
   file_name: string | null;
+  mime_type?: string | null;
   file_size: number | null;
 }
 
@@ -51,7 +52,7 @@ export interface Leave {
   target_work_date: string | null;
   exchange_holiday_date: string | null;
   reason: string | null;
-  attachment: LeaveAttachment | null;
+  attachments: LeaveAttachment[];
   school_approval_status: LeaveApprovalStatus;
   company_approval_status: LeaveApprovalStatus;
   school_verified_by: number | null;
@@ -88,7 +89,11 @@ export interface LeavePayload {
   target_work_date?: string | null;
   exchange_holiday_date?: string | null;
   reason: string;
-  attachment_file?: File | null;
+  /**
+   * Maksimal LEAVE_MAX_ATTACHMENTS berkas. Bila dikirim saat ubah, seluruh lampiran lama diganti;
+   * bila tidak dikirim, lampiran lama tetap.
+   */
+  attachments?: File[];
 }
 
 export type UpdateLeavePayload = Partial<LeavePayload>;
@@ -97,5 +102,6 @@ export interface VerifyLeavePayload {
   status: LeaveApprovalStatus;
 }
 
+export const LEAVE_MAX_ATTACHMENTS = 5;
 export const LEAVE_MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024;
 export const LEAVE_ATTACHMENT_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];

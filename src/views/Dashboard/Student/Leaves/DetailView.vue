@@ -37,18 +37,16 @@ const canShowVerify = computed(() => canVerify.value && leave.value !== null && 
 
 const showVerifyDialog = ref(false);
 
-const isImageAttachment = computed(() => {
-  const attachment = leave.value?.attachment;
-  if (!attachment) return false;
-  return /\.(jpe?g|png)$/i.test(attachment.file_name || attachment.file_path);
-});
+const isImageFile = (file: { file_name: string | null; file_path: string; mime_type?: string | null }) =>
+  file.mime_type ? file.mime_type.startsWith('image/') : /\.(jpe?g|png)$/i.test(file.file_name || file.file_path);
 
 const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
 
-const openAttachment = () => {
-  const attachment = leave.value?.attachment;
-  if (!attachment) return;
-  showPreview([{ url: attachment.file_path, title: attachment.file_name || t('studentServices.leaves.detail.attachmentAlt') }]);
+const imageAttachments = computed(() => (leave.value?.attachments ?? []).filter(isImageFile));
+
+const openAttachment = (id: number) => {
+  const images = imageAttachments.value.map((file) => ({ url: file.file_path, title: file.file_name || t('studentServices.leaves.detail.attachmentAlt') }));
+  showPreview(images, imageAttachments.value.findIndex((file) => file.id === id));
 };
 </script>
 
@@ -113,23 +111,25 @@ const openAttachment = () => {
 
       <div>
         <p class="text-xs text-slate-500 mb-2">{{ t('studentServices.leaves.detail.attachment') }}</p>
-        <template v-if="leave.attachment">
-          <button v-if="isImageAttachment" type="button" class="inline-block cursor-pointer" :aria-label="leave.attachment.file_name || t('studentServices.leaves.detail.attachmentAlt')" @click="openAttachment">
-            <img
-              :src="leave.attachment.file_path"
-              :alt="leave.attachment.file_name || t('studentServices.leaves.detail.attachmentAlt')"
-              class="max-h-80 rounded-lg border border-slate-200 bg-slate-100 object-contain"
-            />
-          </button>
-          <a
-            :href="leave.attachment.file_path"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="mt-1 flex items-center gap-1 text-teal-internity hover:underline"
-          >
-            <Paperclip class="w-4 h-4" /> {{ leave.attachment.file_name || t('studentServices.leaves.detail.viewAttachment') }}
-          </a>
-        </template>
+        <ul v-if="leave.attachments.length" class="space-y-3">
+          <li v-for="file in leave.attachments" :key="file.id" class="space-y-1">
+            <button v-if="isImageFile(file)" type="button" class="inline-block cursor-pointer" :aria-label="file.file_name || t('studentServices.leaves.detail.attachmentAlt')" @click="openAttachment(file.id)">
+              <img
+                :src="file.file_path"
+                :alt="file.file_name || t('studentServices.leaves.detail.attachmentAlt')"
+                class="max-h-80 rounded-lg border border-slate-200 bg-slate-100 object-contain"
+              />
+            </button>
+            <a
+              :href="file.file_path"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center gap-1 text-teal-internity hover:underline"
+            >
+              <Paperclip class="w-4 h-4" /> {{ file.file_name || t('studentServices.leaves.detail.viewAttachment') }}
+            </a>
+          </li>
+        </ul>
         <p v-else class="text-slate-400">{{ t('studentServices.leaves.detail.noAttachment') }}</p>
       </div>
 

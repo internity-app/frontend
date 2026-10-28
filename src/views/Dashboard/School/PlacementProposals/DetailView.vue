@@ -76,7 +76,7 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
     header: t('schoolPlacement.proposals.detail.columns.student'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.student?.full_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.student?.nisn || '-'),
+      h('span', { class: 'text-xs text-slate-500' }, row.original.student?.student_number || '-'),
     ]),
   },
   {
@@ -89,7 +89,7 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
     header: t('schoolPlacement.proposals.detail.columns.disposition'),
     cell: ({ row }) => h('div', { class: 'flex flex-col items-start gap-1' }, [
       h(Badge, { variant: PROPOSAL_DISPOSITION_VARIANTS[row.original.disposition_status] }, () => t(`schoolPlacement.proposals.disposition.status.${row.original.disposition_status}`)),
-      row.original.rejection_reason ? h('span', { class: 'text-xs text-slate-500' }, row.original.rejection_reason) : null,
+      row.original.disposition_notes ? h('span', { class: 'text-xs text-slate-500' }, row.original.disposition_notes) : null,
     ]),
   },
   {
@@ -104,11 +104,11 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
           h(Button, { variant: 'destructive', size: 'sm', onClick: () => openDisposition(entry, 'Rejected') }, () => [h(X, { class: 'w-4 h-4' }), t('schoolPlacement.proposals.detail.reject')]),
         ]);
       }
-      if (entry.placement_id) {
+      if (entry.internship_placement_id) {
         return h(Button, {
           variant: 'outline',
           size: 'sm',
-          onClick: () => router.push({ name: 'school.placements.detail', params: { id: entry.placement_id as number } }),
+          onClick: () => router.push({ name: 'school.placements.detail', params: { id: entry.internship_placement_id as number } }),
         }, () => t('schoolPlacement.proposals.detail.viewPlacement'));
       }
       return null;
@@ -148,7 +148,7 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
           </div>
           <div v-if="proposal.company_branch">
             <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.branch') }}</dt>
-            <dd class="font-semibold text-navy-internity">{{ proposal.company_branch.branch_name }}</dd>
+            <dd class="font-semibold text-navy-internity">{{ proposal.company_branch.name }}</dd>
           </div>
           <div v-if="proposal.proposer?.full_name">
             <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.proposedBy') }}</dt>

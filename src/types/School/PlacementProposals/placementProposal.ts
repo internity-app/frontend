@@ -23,12 +23,12 @@ export interface ProposalStudent {
   id: number;
   student_id: number;
   disposition_status: ProposalDispositionStatus;
-  rejection_reason: string | null;
-  placement_id: number | null;
+  disposition_notes: string | null;
+  internship_placement_id: number | null;
   verified_at: string | null;
   student: {
     id: number;
-    nisn: string | null;
+    student_number: string | null;
     full_name: string | null;
     class: { id: number; name: string } | null;
   } | null;
@@ -44,8 +44,8 @@ export interface PlacementProposal {
   application_file_id: number | null;
   created_at: string;
   internship_period: { id: number; name: string } | null;
-  company: { id: number; name: string } | null;
-  company_branch: { id: number; branch_name: string; address: string | null } | null;
+  company: { id: number; name: string; email: string | null; website: string | null } | null;
+  company_branch: { id: number; name: string; address: string | null } | null;
   major: { id: number; name: string } | null;
   application_file: FileAttachment | null;
   template_id: number | null;

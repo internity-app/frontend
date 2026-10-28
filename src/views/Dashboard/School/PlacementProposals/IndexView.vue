@@ -90,7 +90,7 @@ const columns = computed<ColumnDef<PlacementProposal>[]>(() => [
     header: t('schoolPlacement.proposals.columns.company'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'text-sm font-semibold text-navy-internity' }, row.original.company?.name || '-'),
-      row.original.company_branch ? h('span', { class: 'text-xs text-slate-500' }, row.original.company_branch.branch_name) : null,
+      row.original.company_branch ? h('span', { class: 'text-xs text-slate-500' }, row.original.company_branch.name) : null,
     ]),
   },
   {

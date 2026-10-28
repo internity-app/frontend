@@ -23,22 +23,22 @@ const emit = defineEmits<{
 const { t } = useI18n();
 
 const schema = computed(() => toTypedSchema(z.object({
-  notes: z.string().max(1000, t('schoolMous.validation.notesMax')),
+  rejection_reason: z.string().trim().min(1, t('schoolMous.validation.rejectionReasonRequired')).max(1000, t('schoolMous.validation.rejectionReasonMax')),
 })));
 
 const { handleSubmit, resetForm } = useForm({
   validationSchema: schema,
-  initialValues: { notes: '' },
+  initialValues: { rejection_reason: '' },
 });
 
 watch(() => props.open, (open) => {
-  if (open) resetForm({ values: { notes: '' } });
+  if (open) resetForm({ values: { rejection_reason: '' } });
 });
 
 const { mutate: rejectMou, isPending } = useRejectMouMutation();
 
 const onSubmit = handleSubmit((values) => {
-  rejectMou({ id: props.mouId, payload: { notes: values.notes.trim() || null } }, {
+  rejectMou({ id: props.mouId, payload: { rejection_reason: values.rejection_reason } }, {
     onSuccess: () => emit('update:open', false)
   });
 });
@@ -53,11 +53,11 @@ const onSubmit = handleSubmit((values) => {
       </DialogHeader>
 
       <form id="reject-mou-form" @submit.prevent="onSubmit">
-        <FormField v-slot="{ componentField }" name="notes">
+        <FormField v-slot="{ componentField }" name="rejection_reason">
           <FormItem>
-            <FormLabel>{{ t('schoolMous.reject.notes') }}</FormLabel>
+            <FormLabel>{{ t('schoolMous.reject.reason') }}</FormLabel>
             <FormControl>
-              <Textarea :placeholder="t('schoolMous.reject.notesPlaceholder')" v-bind="componentField" />
+              <Textarea :placeholder="t('schoolMous.reject.reasonPlaceholder')" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>

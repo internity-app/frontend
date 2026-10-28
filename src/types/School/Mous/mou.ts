@@ -18,7 +18,7 @@ export interface Mou {
   id: number;
   school_id: number;
   company_id: number;
-  company: { id: number; name: string; email: string | null; address: string | null } | null;
+  company: { id: number; name: string; email: string | null; website: string | null } | null;
   template_id: number | null;
   template: { id: number; title: string; type: DocumentTemplateType } | null;
   mou_number: string;
@@ -67,5 +67,5 @@ export interface ExternalMouPayload {
 }
 
 export interface RejectMouPayload {
-  notes?: string | null;
+  rejection_reason: string;
 }

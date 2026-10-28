@@ -73,9 +73,9 @@ const handleApprove = () => {
           <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.companyEmail') }}</dt>
           <dd class="text-slate-700">{{ mou.company.email }}</dd>
         </div>
-        <div v-if="mou.company?.address">
-          <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.companyAddress') }}</dt>
-          <dd class="text-slate-700">{{ mou.company.address }}</dd>
+        <div v-if="mou.company?.website">
+          <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.companyWebsite') }}</dt>
+          <dd class="text-slate-700">{{ mou.company.website }}</dd>
         </div>
         <div>
           <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.period') }}</dt>

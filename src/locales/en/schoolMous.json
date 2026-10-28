@@ -25,7 +25,7 @@
     "subtitle": "Cooperation agreement information.",
     "company": "Company",
     "companyEmail": "Company email",
-    "companyAddress": "Company address",
+    "companyWebsite": "Company website",
     "template": "Template",
     "period": "Validity",
     "origin": "Origin",
@@ -76,9 +76,9 @@
   },
   "reject": {
     "title": "Reject MoU",
-    "description": "The rejection notes will be saved on this MoU.",
-    "notes": "Notes",
-    "notesPlaceholder": "Enter rejection reason (optional)",
+    "description": "The rejection reason will be saved on this MoU.",
+    "reason": "Rejection reason",
+    "reasonPlaceholder": "Enter rejection reason",
     "submit": "Reject"
   },
   "status": {
@@ -104,6 +104,8 @@
     "fileRequired": "PDF file is required",
     "fileInvalidFormat": "File must be a PDF",
     "fileTooLarge": "File size must be at most 20 MB",
-    "notesMax": "Notes must be at most 1000 characters"
+    "notesMax": "Notes must be at most 1000 characters",
+    "rejectionReasonRequired": "Rejection reason is required",
+    "rejectionReasonMax": "Rejection reason must be at most 1000 characters"
   }
 }

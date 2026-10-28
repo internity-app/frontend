@@ -108,7 +108,7 @@ const onSubmit = handleSubmit((formValues) => {
       <DialogHeader>
         <DialogTitle>{{ isAccept ? t('schoolPlacement.proposals.disposition.acceptTitle') : t('schoolPlacement.proposals.disposition.rejectTitle') }}</DialogTitle>
         <DialogDescription>
-          {{ entry?.student?.full_name || '-' }}<template v-if="entry?.student?.nisn"> &middot; {{ entry.student.nisn }}</template>
+          {{ entry?.student?.full_name || '-' }}<template v-if="entry?.student?.student_number"> &middot; {{ entry.student.student_number }}</template>
         </DialogDescription>
       </DialogHeader>
 

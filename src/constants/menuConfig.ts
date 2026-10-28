@@ -68,7 +68,7 @@ export const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.schoolManagement",
     icon: Megaphone,
-    show: (_checkRole, checkPerm) => checkPerm('announcements:read') || checkPerm('school-profile:read') || checkPerm('academic-years:read') || checkPerm('classes:read') || checkPerm('categories:read') || checkPerm('grade-rules:read') || checkPerm('document-templates:read') || checkPerm('mous:read') || checkPerm('school-assessment-templates:read') || checkPerm('school-work-schedules:read') || checkPerm('students:read') || checkPerm('companies:read'),
+    show: (_checkRole, checkPerm) => checkPerm('announcements:read') || checkPerm('school-profile:read') || checkPerm('academic-years:read') || checkPerm('classes:read') || checkPerm('categories:read') || checkPerm('grade-rules:read') || checkPerm('document-templates:read') || checkPerm('school-assessment-templates:read') || checkPerm('school-work-schedules:read') || checkPerm('students:read') || checkPerm('companies:read'),
     subItems: [
       {
         name: "menu.items.schoolAnnouncements",
@@ -96,24 +96,14 @@ export const COMMON_MENUS: MenuItem[] = [
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('categories:read') && checkRoleType?.('School') === true
       },
       {
-        name: "menu.items.imports",
-        href: "/dashboard/school/imports",
-        show: (_checkRole, checkPerm, checkRoleType) => (checkPerm('students:read') || checkPerm('companies:read')) && checkRoleType?.('School') === true
-      },
-      {
-        name: "menu.items.gradeRules",
-        href: "/dashboard/school/grade-rules",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('grade-rules:read') && checkRoleType?.('School') === true
-      },
-      {
         name: "menu.items.documentTemplates",
         href: "/dashboard/school/document-templates",
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('document-templates:read') && checkRoleType?.('School') === true
       },
       {
-        name: "menu.items.mous",
-        href: "/dashboard/school/mous",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('mous:read') && checkRoleType?.('School') === true
+        name: "menu.items.gradeRules",
+        href: "/dashboard/school/grade-rules",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('grade-rules:read') && checkRoleType?.('School') === true
       },
       {
         name: "menu.items.schoolWorkSchedules",
@@ -125,17 +115,27 @@ export const COMMON_MENUS: MenuItem[] = [
         href: "/dashboard/school/assessment-templates",
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('school-assessment-templates:read') && checkRoleType?.('School') === true
       },
+      {
+        name: "menu.items.imports",
+        href: "/dashboard/school/imports",
+        show: (_checkRole, checkPerm, checkRoleType) => (checkPerm('students:read') || checkPerm('companies:read')) && checkRoleType?.('School') === true
+      },
     ]
   },
   {
     name: "menu.groups.companiesPlacements",
     icon: Building2,
-    show: (_checkRole, checkPerm) => checkPerm('companies:read') || checkPerm('placements:read'),
+    show: (_checkRole, checkPerm) => checkPerm('companies:read') || checkPerm('mous:read') || checkPerm('placements:read'),
     subItems: [
       {
         name: "menu.items.partnerCompanies",
         href: "/dashboard/school/companies",
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('companies:read') && checkRoleType?.('School') === true
+      },
+      {
+        name: "menu.items.mous",
+        href: "/dashboard/school/mous",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('mous:read') && checkRoleType?.('School') === true
       },
       {
         name: "menu.items.placementProposals",

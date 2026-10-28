@@ -50,7 +50,7 @@
     "editTitle": "Ubah MoU",
     "editSubtitle": "Perbarui draf perjanjian kerja sama.",
     "company": "Perusahaan",
-    "companyPlaceholder": "Ketik minimal 2 huruf untuk mencari perusahaan",
+    "companyPlaceholder": "Pilih atau cari perusahaan",
     "template": "Template",
     "templatePlaceholder": "Pilih template (opsional)",
     "noTemplate": "Tanpa template",

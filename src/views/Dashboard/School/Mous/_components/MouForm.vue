@@ -60,7 +60,7 @@ const { handleSubmit, values, setFieldValue } = useForm({
 const companySearch = ref('');
 const authStore = useAuthStore();
 const { data: companiesData, isFetching: isFetchingCompanies } = authStore.hasPermission('companies:read')
-  ? useSearchCompanyDirectoryQuery(companySearch, 10)
+  ? useSearchCompanyDirectoryQuery(companySearch, 10, 0)
   : { data: ref(undefined), isFetching: ref(false) };
 const companyOptions = computed(() => (companiesData.value?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 

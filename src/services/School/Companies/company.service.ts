@@ -16,7 +16,22 @@ export const CompanyService = {
   },
 
   async createCompany(payload: CreateCompanyPayload) {
-    const response = await api.post<ApiResponse<Company>>('v1/school/companies', payload);
+    if (!payload.mou_file) {
+      const response = await api.post<ApiResponse<Company>>('v1/school/companies', payload);
+      return response.data;
+    }
+
+    const formData = new FormData();
+    Object.entries(payload).forEach(([key, value]) => {
+      if (value === null || value === undefined) return;
+      if (Array.isArray(value)) value.forEach((item) => formData.append(`${key}[]`, String(item)));
+      else if (typeof value === 'boolean') formData.append(key, value ? '1' : '0');
+      else if (value instanceof File) formData.append(key, value);
+      else formData.append(key, String(value));
+    });
+    const response = await api.post<ApiResponse<Company>>('v1/school/companies', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
     return response.data;
   },
 

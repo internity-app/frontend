@@ -49,7 +49,7 @@ watch([debouncedSearch, filterStatus, companyId], resetPage);
 
 const { data, isLoading } = useMousQuery(queryFilters);
 const { data: companiesData, isFetching: isFetchingCompanies } = authStore.hasPermission('companies:read')
-  ? useSearchCompanyDirectoryQuery(companySearch, 10)
+  ? useSearchCompanyDirectoryQuery(companySearch, 10, 0)
   : { data: ref(undefined), isFetching: ref(false) };
 const companyOptions = computed(() => (companiesData.value?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 

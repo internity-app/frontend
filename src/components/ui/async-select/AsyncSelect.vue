@@ -85,10 +85,10 @@ const showClear = computed(() => props.clearable && !props.disabled && model.val
 
 <template>
   <ComboboxRoot
-    v-model:search-term="inputText"
     :model-value="model ?? undefined"
     :disabled="disabled"
     ignore-filter
+    open-on-click
     @update:model-value="onSelect"
   >
     <ComboboxAnchor
@@ -99,6 +99,7 @@ const showClear = computed(() => props.clearable && !props.disabled && model.val
       )"
     >
       <ComboboxInput
+        v-model="inputText"
         :display-value="displayValue"
         :placeholder="placeholder || t('ui.asyncSelect.searchPlaceholder')"
         class="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent py-2 outline-none"

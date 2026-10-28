@@ -50,7 +50,7 @@
     "editTitle": "Edit MoU",
     "editSubtitle": "Update the cooperation agreement draft.",
     "company": "Company",
-    "companyPlaceholder": "Type at least 2 letters to search companies",
+    "companyPlaceholder": "Select or search a company",
     "template": "Template",
     "templatePlaceholder": "Select template (optional)",
     "noTemplate": "No template",

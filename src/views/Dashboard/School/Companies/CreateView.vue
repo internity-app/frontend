@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
@@ -21,11 +21,21 @@ import {
 } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCreateCompanyMutation } from '@/hooks/School/Companies/company.mutations';
+import { useSchoolCategoriesListQuery } from '@/hooks/School/Categories/category.queries';
+import { useAuthStore } from '@/stores/auth';
 import { Building2, Loader2, Save, X } from 'lucide-vue-next';
 import type { CreateCompanyPayload } from '@/types/School/Companies/company';
+import type { Category } from '@/types/School/Categories/category';
+
+/** Mengikuti StoreCompanyRequest di backend: mimes:pdf, max:20480 (KB). */
+const MAX_MOU_FILE_SIZE = 20480 * 1024;
 
 const router = useRouter();
 const { t } = useI18n();
+const authStore = useAuthStore();
+
+const canUploadMou = authStore.hasPermission('mous:create');
+const canMapCategories = authStore.hasPermission('categories:read') && authStore.hasPermission('categories:update');
 
 const schema = computed(() => toTypedSchema(
   z.object({
@@ -45,8 +55,22 @@ const schema = computed(() => toTypedSchema(
     mou_ends_at: z.string().nullable().optional(),
     notes: z.string().max(1000, t('schoolPlacement.companies.form.validation.notesMax')).nullable().optional(),
     send_invitation: z.boolean().optional(),
+    category_ids: z.array(z.number()).optional(),
+    mou_file: z.custom<File>((value) => value === undefined || value instanceof File)
+      .refine((file) => !file || /\.pdf$/i.test(file.name), t('schoolPlacement.companies.form.validation.mouFileInvalidFormat'))
+      .refine((file) => !file || file.size <= MAX_MOU_FILE_SIZE, t('schoolPlacement.companies.form.validation.mouFileTooLarge'))
+      .optional(),
   }).refine(
     (val) => !val.mou_starts_at || !val.mou_ends_at || val.mou_ends_at >= val.mou_starts_at,
+    { message: t('schoolPlacement.companies.form.validation.mouEndBeforeStart'), path: ['mou_ends_at'] },
+  ).refine(
+    (val) => !val.send_invitation || !!val.email?.trim(),
+    { message: t('schoolPlacement.companies.form.validation.emailRequiredForInvitation'), path: ['email'] },
+  ).refine(
+    (val) => !val.mou_file || (!!val.mou_number?.trim() && !!val.mou_starts_at && !!val.mou_ends_at),
+    { message: t('schoolPlacement.companies.form.validation.mouFileFields'), path: ['mou_file'] },
+  ).refine(
+    (val) => !val.mou_file || !val.mou_starts_at || !val.mou_ends_at || val.mou_ends_at > val.mou_starts_at,
     { message: t('schoolPlacement.companies.form.validation.mouEndBeforeStart'), path: ['mou_ends_at'] },
   )
 ));
@@ -56,10 +80,24 @@ const { handleSubmit, values, setFieldValue } = useForm({
   initialValues: {
     partnership_status: 'Pending',
     send_invitation: false,
+    category_ids: [] as number[],
   }
 });
 
-const hasEmail = computed(() => !!values.email?.trim());
+const { data: categoriesData, isLoading: isLoadingCategories } = canMapCategories ? useSchoolCategoriesListQuery() : { data: ref(undefined), isLoading: ref(false) };
+const allCategories = computed<Category[]>(() => {
+  const data = categoriesData.value?.data;
+  return Array.isArray(data) ? data : (data?.data || []);
+});
+
+const toggleCategory = (id: number) => {
+  const current = values.category_ids ?? [];
+  setFieldValue('category_ids', current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+};
+
+const onMouFilePicked = (event: Event) => {
+  setFieldValue('mou_file', (event.target as HTMLInputElement).files?.[0]);
+};
 
 const { mutate: createCompany, isPending } = useCreateCompanyMutation();
 
@@ -73,6 +111,8 @@ const onSubmit = handleSubmit((values) => {
     mou_number: values.mou_number?.trim() || null,
     mou_starts_at: values.mou_starts_at || null,
     mou_ends_at: values.mou_ends_at || null,
+    mou_file: values.mou_file,
+    category_ids: values.category_ids?.length ? values.category_ids : undefined,
     notes: values.notes?.trim() || null,
     send_invitation: !!values.send_invitation && !!values.email?.trim(),
   };
@@ -186,6 +226,35 @@ const onSubmit = handleSubmit((values) => {
           </FormItem>
         </FormField>
         
+        <FormField v-if="canUploadMou" name="mou_file">
+          <FormItem class="md:col-span-2">
+            <FormLabel>{{ t('schoolPlacement.companies.form.mouFile') }}</FormLabel>
+            <FormControl>
+              <Input type="file" accept=".pdf" @change="onMouFilePicked" />
+            </FormControl>
+            <p class="text-xs text-slate-500">{{ t('schoolPlacement.companies.form.mouFileHint') }}</p>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+
+        <div v-if="canMapCategories" class="md:col-span-2 space-y-2">
+          <Label>{{ t('schoolPlacement.companies.form.categories') }}</Label>
+          <p class="text-xs text-slate-500">{{ t('schoolPlacement.companies.form.categoriesHint') }}</p>
+          <Loader2 v-if="isLoadingCategories" class="w-4 h-4 animate-spin text-teal-internity" />
+          <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label v-for="category in allCategories" :key="category.id" class="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                class="size-4 accent-teal-600"
+                :checked="(values.category_ids ?? []).includes(category.id)"
+                :disabled="isPending"
+                @change="toggleCategory(category.id)"
+              />
+              {{ category.name }}
+            </label>
+          </div>
+        </div>
+
         <FormField v-slot="{ componentField }" name="notes">
           <FormItem class="md:col-span-2">
             <FormLabel>{{ t('schoolPlacement.companies.form.notes') }}</FormLabel>
@@ -202,7 +271,7 @@ const onSubmit = handleSubmit((values) => {
             type="checkbox"
             class="mt-1 size-4 accent-teal-600"
             :checked="values.send_invitation"
-            :disabled="!hasEmail || isPending"
+            :disabled="isPending"
             @change="setFieldValue('send_invitation', ($event.target as HTMLInputElement).checked)"
           />
           <div class="space-y-1">

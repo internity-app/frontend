@@ -1,3 +1,5 @@
+import type { FileAttachment } from '@/types/api';
+
 export type PartnershipStatus = 'Active' | 'Pending' | 'Expired' | 'Suspended';
 
 export const PARTNERSHIP_STATUS_BADGE: Record<PartnershipStatus, { variant: 'success' | 'warning' | 'destructive' | 'secondary' }> = {
@@ -19,6 +21,7 @@ export interface Company {
   is_partnered: boolean;
   mou_number: string | null;
   mou_document_path: string | null;
+  mou_file?: FileAttachment | null;
   mou_starts_at: string | null;
   mou_ends_at: string | null;
   partnership_notes: string | null;
@@ -49,6 +52,8 @@ export interface CreateCompanyPayload {
   mou_number?: string | null;
   mou_starts_at?: string | null;
   mou_ends_at?: string | null;
+  mou_file?: File;
+  category_ids?: number[];
   notes?: string | null;
   send_invitation?: boolean;
 }

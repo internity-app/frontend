@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
+import { resolveStorageUrl } from '@/lib/chat';
 import { Building2, UserX } from 'lucide-vue-next';
 
 import { useAuthStore } from '@/stores/auth';
@@ -103,6 +104,15 @@ const quotaText = computed(() => {
               <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPlacement.companies.detail.mouEnd') }}</p>
               <p class="text-sm text-slate-800 mt-1">{{ company.mou_ends_at || '-' }}</p>
             </div>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPlacement.companies.detail.mouFile') }}</p>
+            <p class="text-sm text-slate-800 mt-1">
+              <a v-if="company.mou_file?.file_path" :href="resolveStorageUrl(company.mou_file.file_path)" target="_blank" rel="noopener" class="underline text-teal-700">
+                {{ company.mou_file.file_name }}
+              </a>
+              <template v-else>{{ t('schoolPlacement.companies.detail.noMouFile') }}</template>
+            </p>
           </div>
           <div>
             <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPlacement.companies.detail.studentQuota') }}</p>

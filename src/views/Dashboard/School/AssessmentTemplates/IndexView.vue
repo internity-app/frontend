@@ -49,7 +49,7 @@ const { data, isLoading } = useAssessmentTemplatesQuery(queryFilters);
 const canReadMajors = computed(() => authStore.hasPermission('classes:read'));
 const majorSearch = ref('');
 const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
-const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(canReadMajors, majorFilters);
+const { data: majorsData, isFetching: isFetchingMajors } = canReadMajors.value ? useSchoolMajorsListQuery(undefined, majorFilters) : { data: ref(undefined), isFetching: ref(false) };
 const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
 const { mutate: deleteTemplate, isPending: isDeleting } = useDeleteAssessmentTemplateMutation();
 

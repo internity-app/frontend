@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
@@ -126,7 +126,7 @@ const { handleSubmit, setFieldValue, values, errors } = useForm<PlacementFormVal
 });
 
 const canReadFormOptions = computed(() => useAuthStore().hasPermission('placements:create'));
-const { data: formOptions, isLoading: isLoadingOptions } = usePlacementFormOptionsQuery(canReadFormOptions);
+const { data: formOptions, isLoading: isLoadingOptions } = canReadFormOptions.value ? usePlacementFormOptionsQuery() : { data: ref(undefined), isLoading: ref(false) };
 
 const isIndustry = computed(() => values.placement_type === 'Industry');
 const selectedType = computed(() => PLACEMENT_TYPE_OPTIONS.find(o => o.value === values.placement_type));

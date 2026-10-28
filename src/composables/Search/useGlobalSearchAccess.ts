@@ -15,7 +15,7 @@ export const useGlobalSearchAccess = () => {
       .filter((category) => authStore.hasPermission(GLOBAL_SEARCH_CATEGORY_PERMISSIONS[category]))
   );
 
-  const canSearch = computed(() => categories.value.length > 0);
+  const canSearch = computed(() => authStore.hasPermission('auth:read') && categories.value.length > 0);
   const availableCategories = computed<GlobalSearchCategory[]>(() => (canSearch.value ? ['all', ...categories.value] : []));
 
   return { canSearch, availableCategories };

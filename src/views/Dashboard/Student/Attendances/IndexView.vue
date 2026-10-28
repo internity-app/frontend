@@ -42,7 +42,7 @@ const authStore = useAuthStore();
 
 const isStudent = computed(() => authStore.hasRoleType('Student'));
 const canCheckIn = computed(() => isStudent.value && authStore.hasPermission('attendances:create'));
-const canValidate = computed(() => authStore.hasPermission('validate-attendances:approve'));
+const canValidate = computed(() => authStore.hasPermission('validate-attendances:approve') && authStore.hasPermission('auth:read'));
 /** Daftar siswa pada dialog absen manual: alokasi untuk akun perusahaan, penempatan untuk akun lain. */
 const canManualInput = computed(() =>
   canValidate.value && authStore.hasPermission(authStore.isCompanyUser ? 'mentor-allocations:read' : 'placements:read')
@@ -79,7 +79,7 @@ const { data: filterOptions } = useAttendanceFilterOptionsQuery(optionParams);
 const academicYears = computed(() => filterOptions.value?.data?.academic_years ?? []);
 const periods = computed(() => filterOptions.value?.data?.internship_periods ?? []);
 
-const { options: placementOptions } = useOwnActivePlacementsQuery();
+const { options: placementOptions } = authStore.hasPermission('placements:read') ? useOwnActivePlacementsQuery() : { options: computed(() => []) };
 const showPlacementFilter = computed(() => isStudent.value && placementOptions.value.length > 1);
 
 const hasActiveFilters = computed(() =>
@@ -214,7 +214,7 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       h(Button, { variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.viewDetail'), onClick: () => openDetail(row.original) },
         () => h(Eye, { class: 'w-4 h-4' })),
-      canValidate.value && row.original.verification_status !== 'Approved' && h(Button, {
+      canValidate.value && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.validate'), onClick: () => openVerify(row.original)
       }, () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
     ]),

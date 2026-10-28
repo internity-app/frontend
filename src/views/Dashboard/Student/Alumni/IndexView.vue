@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -27,7 +27,7 @@ const careerStatusLabel = (status: AlumniCareerStatus) => {
 const { data: profileData, isLoading: isLoadingProfile } = useAlumniProfileQuery();
 const { data: tracerData, isLoading: isLoadingTracer } = useLatestTracerQuery();
 const canReadCertificates = computed(() => authStore.hasPermission('certificates:read'));
-const { data: certificatesData, isLoading: isLoadingCertificates } = useAlumniCertificatesQuery();
+const { data: certificatesData, isLoading: isLoadingCertificates } = canReadCertificates.value ? useAlumniCertificatesQuery() : { data: ref(undefined), isLoading: ref(false) };
 const { mutate: submitTracer, isPending } = useSubmitAlumniTracerMutation();
 
 const profile = computed(() => profileData.value?.data ?? null);

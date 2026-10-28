@@ -31,11 +31,10 @@ export const useAssessmentReportDetailQuery = (placementId: Ref<number | null>) 
   });
 };
 
-export const useAssessmentPredicateOptionsQuery = (enabled: Ref<boolean>) => {
+export const useAssessmentPredicateOptionsQuery = () => {
   return useQuery({
     queryKey: ['school-grade-rules', 'predicate-options'],
     queryFn: () => GradeRuleService.getGradeRules(),
-    enabled: () => enabled.value,
     throwOnError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
       return false;

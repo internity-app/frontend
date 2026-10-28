@@ -58,10 +58,10 @@ const classFilters = computed<Record<string, string | number>>(() => {
   if (classSearch.value) f.search = classSearch.value;
   return f;
 });
-const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classFilters, canReadClasses);
+const { data: classesData, isFetching: isFetchingClasses } = canReadClasses.value ? useSchoolClassesQuery(classFilters) : { data: ref(undefined), isFetching: ref(false) };
 const guardianSearch = ref('');
 const guardianFilters = computed<GuardianFilters>(() => ({ per_page: 20, search: guardianSearch.value || undefined }));
-const { data: guardiansData, isFetching: isFetchingGuardians } = useGuardiansQuery(guardianFilters, canReadGuardians);
+const { data: guardiansData, isFetching: isFetchingGuardians } = canReadGuardians.value ? useGuardiansQuery(guardianFilters) : { data: ref(undefined), isFetching: ref(false) };
 const { mutate: updateStudent, isPending } = useUpdateStudentMutation();
 
 const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));

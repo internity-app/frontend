@@ -49,10 +49,10 @@ const academicYearId = ref<number | undefined>(undefined);
 const periodId = ref<number | undefined>(undefined);
 const companyId = ref<number | undefined>(undefined);
 
-const { data: filterOptions } = useScheduleFilterOptionsQuery(canReadFilterOptions);
+const { data: filterOptions } = canReadFilterOptions.value ? useScheduleFilterOptionsQuery() : { data: ref(undefined) };
 const companySearch = ref('');
 const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, showCompanyFilter);
+const { data: companiesData, isFetching: isFetchingCompanies } = showCompanyFilter.value ? useCompanyOptionsQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };
 const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const placementSearch = ref('');

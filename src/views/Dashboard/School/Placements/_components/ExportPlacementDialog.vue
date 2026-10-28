@@ -44,11 +44,12 @@ const classFilters = computed<Record<string, string | number>>(() => {
   return f;
 });
 const authStore = useAuthStore();
-const isOpen = computed(() => props.open && authStore.hasPermission('classes:read'));
-const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classFilters, isOpen);
+const isOpen = computed(() => props.open);
+const canReadClasses = authStore.hasPermission('classes:read');
+const { data: classesData, isFetching: isFetchingClasses } = canReadClasses ? useSchoolClassesQuery(classFilters, isOpen) : { data: ref(undefined), isFetching: ref(false) };
 const majorSearch = ref('');
 const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
-const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(isOpen, majorFilters);
+const { data: majorsData, isFetching: isFetchingMajors } = canReadClasses ? useSchoolMajorsListQuery(isOpen, majorFilters) : { data: ref(undefined), isFetching: ref(false) };
 
 const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));

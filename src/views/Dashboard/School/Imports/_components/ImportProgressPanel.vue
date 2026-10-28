@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useIntervalFn } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { AlertCircle, CheckCircle2, Clock, Loader2, XCircle } from 'lucide-vue-next';
@@ -31,7 +31,7 @@ const refreshImportedData = useRefreshImportedData();
 const batchIdRef = computed(() => props.batchId);
 const authStore = useAuthStore();
 const canTrack = computed(() => authStore.hasPermission('students:read') || authStore.hasPermission('companies:read'));
-const { data, isError, refetch } = useImportBatchDetailQuery(batchIdRef, canTrack);
+const { data, isError, refetch } = canTrack.value ? useImportBatchDetailQuery(batchIdRef) : { data: ref(undefined), isError: ref(false), refetch: () => undefined };
 
 const batch = computed(() => data.value?.data ?? null);
 const status = computed<ImportBatchStatus>(() => batch.value?.status ?? 'pending');
@@ -46,7 +46,7 @@ const statusLabels = computed<Record<ImportBatchStatus, string>>(() => ({
   failed: t('schoolAcademic.imports.progress.status.failed'),
 }));
 
-const { pause } = useIntervalFn(() => { if (canTrack.value) refetch(); }, POLL_INTERVAL_MS);
+const { pause } = useIntervalFn(() => refetch(), POLL_INTERVAL_MS);
 
 watch(isError, (failed) => {
   if (failed) pause();

@@ -20,7 +20,7 @@ import type { DailyReport } from '@/types/Student/DailyReports/dailyReport';
 const { t } = useI18n();
 const route = useRoute();
 const authStore = useAuthStore();
-const canVerify = computed(() => authStore.hasPermission('validate-daily-reports:approve'));
+const canVerify = computed(() => authStore.hasPermission('validate-daily-reports:approve') && authStore.hasPermission('auth:read'));
 
 const reportId = computed(() => Number(route.params.id) || null);
 const { data, isLoading } = useStudentDailyReportDetailQuery(reportId);
@@ -70,7 +70,7 @@ const placementLabel = (item: DailyReport): string => {
       :icon="BookOpen"
     >
       <template #action>
-        <Button v-if="canVerify && report && report.report_status === 'Submitted'" variant="navy" @click="showVerifyDialog = true">
+        <Button v-if="canVerify && report" variant="navy" @click="showVerifyDialog = true">
           <ShieldCheck class="w-4 h-4" />
           {{ t('studentJournal.dailyReports.detail.verify') }}
         </Button>

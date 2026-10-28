@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
@@ -73,7 +73,7 @@ const { handleSubmit, setFieldValue, resetForm, values, errors } = useForm({
 });
 
 const canReadClasses = computed(() => useAuthStore().hasPermission('classes:read'));
-const { data: majorsData, isLoading: isLoadingMajors } = useSchoolMajorsListQuery(canReadClasses);
+const { data: majorsData, isLoading: isLoadingMajors } = canReadClasses.value ? useSchoolMajorsListQuery() : { data: ref(undefined), isLoading: ref(false) };
 const { data: detailData, isLoading: isLoadingDetail } = useSchoolAnnouncementDetailQuery(id);
 const { mutate: updateAnnouncement, isPending } = useUpdateAnnouncementMutation();
 

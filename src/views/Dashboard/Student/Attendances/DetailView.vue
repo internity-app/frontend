@@ -29,7 +29,7 @@ const labelOf = (section: string, value: string): string => {
   return te(key) ? t(key) : value;
 };
 const authStore = useAuthStore();
-const canValidate = computed(() => authStore.hasPermission('validate-attendances:approve'));
+const canValidate = computed(() => authStore.hasPermission('validate-attendances:approve') && authStore.hasPermission('auth:read'));
 
 const attendanceId = computed(() => Number(route.params.id) || null);
 const { data, isLoading } = useAttendanceDetailQuery(attendanceId);
@@ -98,7 +98,7 @@ const attendancePoints = computed<MapPoint[]>(() => {
       :icon="CalendarCheck"
     >
       <template #action>
-        <Button v-if="canValidate && attendance && attendance.verification_status !== 'Approved'" variant="navy" @click="showVerifyDialog = true">
+        <Button v-if="canValidate && attendance" variant="navy" @click="showVerifyDialog = true">
           <ShieldCheck class="w-4 h-4" />
           {{ t('studentAttendance.attendances.detail.validate') }}
         </Button>

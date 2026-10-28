@@ -41,8 +41,8 @@ const { t, te } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 const isEdit = computed(() => !!props.leave);
-const needsChildPicker = !props.leave && authStore.hasRoleType('Guardian');
-const { options: placementOptions } = useOwnPlacementOptionsQuery();
+const needsChildPicker = !props.leave && !authStore.hasRoleType('Student');
+const { options: placementOptions } = needsChildPicker && authStore.hasPermission('placements:read') ? useOwnPlacementOptionsQuery() : { options: computed(() => []) };
 
 const typeLabel = (type: LeaveType) => {
   const key = `studentServices.leaves.type.${type}`;
@@ -212,7 +212,7 @@ const onSubmit = handleSubmit((formValues) => {
       <h3 class="text-lg font-bold text-navy-internity">{{ t('studentServices.leaves.form.detailsTitle') }}</h3>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField v-if="needsChildPicker" name="internship_placement_id">
+        <FormField v-if="needsChildPicker && authStore.hasPermission('placements:read')" name="internship_placement_id">
           <FormItem class="md:col-span-2">
             <FormLabel>{{ t('studentServices.leaves.form.student') }}</FormLabel>
             <Select

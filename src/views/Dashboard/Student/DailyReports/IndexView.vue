@@ -38,7 +38,7 @@ const isStudent = computed(() => authStore.hasRoleType('Student'));
 const canCreate = computed(() => authStore.hasPermission('daily-reports:create'));
 const canUpdate = computed(() => authStore.hasPermission('daily-reports:update'));
 const canDelete = computed(() => authStore.hasPermission('daily-reports:delete'));
-const canVerify = computed(() => authStore.hasPermission('validate-daily-reports:approve'));
+const canVerify = computed(() => authStore.hasPermission('validate-daily-reports:approve') && authStore.hasPermission('auth:read'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
@@ -70,11 +70,11 @@ const { data, isLoading } = useStudentDailyReportsQuery(queryFilters);
 const { mutate: deleteReport, isPending: isDeleting } = useDeleteStudentDailyReportMutation();
 
 const canReadPlacementOptions = computed(() => authStore.hasPermission('placements:read'));
-const { data: placementOptions } = usePlacementFilterOptionsQuery();
+const { data: placementOptions } = canReadPlacementOptions.value ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 const academicYears = computed(() => placementOptions.value?.data?.academic_years ?? []);
 const periods = computed(() => placementOptions.value?.data?.internship_periods ?? []);
 
-const { options: ownPlacementOptions } = useOwnActivePlacementsQuery();
+const { options: ownPlacementOptions } = canReadPlacementOptions.value ? useOwnActivePlacementsQuery() : { options: computed(() => []) };
 const showPlacementFilter = computed(() => isStudent.value && ownPlacementOptions.value.length > 1);
 
 const hasActiveFilters = computed(() =>
@@ -172,7 +172,7 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       h(Button, { variant: 'outline', size: 'icon', title: t('studentJournal.dailyReports.index.actions.detail'), onClick: () => openDetail(row.original) },
         () => h(Eye, { class: 'w-4 h-4' })),
-      canVerify.value && row.original.report_status === 'Submitted' && h(Button, {
+      canVerify.value && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentJournal.dailyReports.index.actions.verify'), onClick: () => openVerify(row.original)
       }, () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
       canUpdate.value && canModify(row.original) && h(Button, {

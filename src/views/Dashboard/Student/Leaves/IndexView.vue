@@ -87,7 +87,7 @@ const { data, isLoading } = useStudentLeavesQuery(queryFilters);
 const { mutate: deleteLeave, isPending: isDeleting } = useDeleteStudentLeaveMutation();
 
 const canReadPlacementOptions = computed(() => authStore.hasPermission('placements:read'));
-const { data: placementOptions } = usePlacementFilterOptionsQuery();
+const { data: placementOptions } = canReadPlacementOptions.value ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 const academicYears = computed(() => placementOptions.value?.data?.academic_years ?? []);
 const periods = computed(() => placementOptions.value?.data?.internship_periods ?? []);
 
@@ -214,7 +214,7 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
       :icon="CalendarOff"
     >
       <template #action>
-        <Button v-if="canCreate && (isStudent || isGuardian)" variant="navy" @click="router.push({ name: 'student.leaves.create' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'student.leaves.create' })">
           <Plus class="w-4 h-4" /> {{ t('studentServices.leaves.index.create') }}
         </Button>
       </template>

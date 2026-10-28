@@ -15,6 +15,7 @@ export interface DailyReportAttachment {
   id: number;
   file_path: string;
   file_name: string | null;
+  mime_type: string | null;
   file_size: number | null;
 }
 

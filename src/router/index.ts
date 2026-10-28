@@ -641,7 +641,7 @@ const router = createRouter({
           path: 'student/schedules',
           name: 'student.schedules',
           component: () => import('@/views/Dashboard/Student/Schedules/IndexView.vue'),
-          meta: { permission: 'schedules-override:read', roleType: ['Student'] }
+          meta: { permission: 'schedules-override:read', roleType: ['Student', 'Guardian'] }
         },
         {
           path: 'student/daily-reports',
@@ -677,7 +677,7 @@ const router = createRouter({
           path: 'student/leaves/create',
           name: 'student.leaves.create',
           component: () => import('@/views/Dashboard/Student/Leaves/CreateView.vue'),
-          meta: { permission: 'leaves:create', roleType: ['Student', 'Guardian'] }
+          meta: { permission: 'leaves:create', roleType: ['Student', 'Guardian', 'School', 'Company'] }
         },
         {
           path: 'student/leaves/:id(\\d+)',
@@ -725,13 +725,13 @@ const router = createRouter({
           path: 'student/attendances/today',
           name: 'student.attendances.today',
           component: () => import('@/views/Dashboard/Student/Attendances/TodayView.vue'),
-          meta: { permission: 'attendances:create', roleType: ['Student'] }
+          meta: { permission: 'attendances:create', permissionAll: ['attendances:create', 'attendances:read'], roleType: ['Student'] }
         },
         {
           path: 'student/attendances/camera',
           name: 'student.attendances.camera',
           component: () => import('@/views/Dashboard/Student/Attendances/CameraView.vue'),
-          meta: { permission: 'attendances:create', roleType: ['Student'] }
+          meta: { permission: 'attendances:create', permissionAll: ['attendances:create', 'attendances:read'], roleType: ['Student'] }
         },
         {
           path: 'student/attendances/:id(\\d+)',
@@ -1037,6 +1037,10 @@ router.beforeEach(async (to) => {
   }
 
   if (isAuthenticated && to.meta.schoolSupervisor === true && !authStore.isSchoolSupervisor) {
+    return { name: 'dashboard' }
+  }
+
+  if (isAuthenticated && Array.isArray(to.meta.permissionAll) && !to.meta.permissionAll.every((p) => authStore.hasPermission(String(p)))) {
     return { name: 'dashboard' }
   }
 

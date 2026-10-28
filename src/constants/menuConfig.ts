@@ -202,7 +202,7 @@ export const COMMON_MENUS: MenuItem[] = [
       {
         name: "menu.items.attendanceToday",
         href: "/dashboard/student/attendances/today",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('attendances:create') && checkRoleType?.('Student') === true
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('attendances:create') && checkPerm('attendances:read') && checkRoleType?.('Student') === true
       },
       {
         name: "menu.items.attendances",
@@ -213,10 +213,9 @@ export const COMMON_MENUS: MenuItem[] = [
         name: "menu.items.internshipSchedule",
         href: "/dashboard/student/schedules",
         /**
-         * Backend memilih penempatan aktif siswa yang login; akun lain
-         * memakai halaman Jadwal Siswa di Pengaturan Perusahaan.
+         * Backend memilih penempatan aktif siswa yang login, atau anak pertama untuk wali.
          */
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('schedules-override:read') && checkRoleType?.('Student') === true
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('schedules-override:read') && (checkRoleType?.('Student') === true || checkRoleType?.('Guardian') === true)
       },
       {
         name: "menu.items.dailyReports",

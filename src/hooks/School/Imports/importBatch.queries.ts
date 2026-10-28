@@ -19,7 +19,7 @@ export const useImportBatchesQuery = (filters: Ref<ImportBatchFilters> | ImportB
   });
 };
 
-export const useImportBatchDetailQuery = (id: Ref<number | string | null> | number | string | null, enabled?: Ref<boolean>) => {
+export const useImportBatchDetailQuery = (id: Ref<number | string | null> | number | string | null) => {
   return useQuery({
     queryKey: ['importBatch', id],
     queryFn: () => {
@@ -27,7 +27,7 @@ export const useImportBatchDetailQuery = (id: Ref<number | string | null> | numb
       if (!resolvedId) throw new Error('ID is required');
       return ImportBatchService.getImportBatchDetail(resolvedId);
     },
-    enabled: computed(() => !!unref(id) && (enabled ? enabled.value : true)),
+    enabled: computed(() => !!unref(id)),
     throwOnError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
       return false;

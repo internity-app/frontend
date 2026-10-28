@@ -73,7 +73,7 @@ const supervisorFilters = computed<SupervisorFilters>(() => ({
   permission: 'classes:read',
   search: supervisorSearch.value || undefined
 }));
-const { data: supervisorsData, isFetching: isFetchingSupervisors } = useSupervisorsQuery(supervisorFilters, computed(() => authStore.hasPermission('school-users:read')));
+const { data: supervisorsData, isFetching: isFetchingSupervisors } = authStore.hasPermission('school-users:read') ? useSupervisorsQuery(supervisorFilters) : { data: ref(undefined), isFetching: ref(false) };
 const { mutate: createClass, isPending: isCreating } = useCreateSchoolClassMutation();
 const { mutate: updateClass, isPending: isUpdating } = useUpdateSchoolClassMutation();
 const { mutate: deleteClass } = useDeleteSchoolClassMutation();

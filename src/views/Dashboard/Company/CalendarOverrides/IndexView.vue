@@ -45,7 +45,7 @@ const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.h
 const showBranchFilter = computed(() => authStore.hasPermission('company-branches:read'));
 const companySearch = ref('');
 const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, showCompanyFilter);
+const { data: companiesData, isFetching: isFetchingCompanies } = showCompanyFilter.value ? useCompanyOptionsQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };
 const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
@@ -59,7 +59,7 @@ const branchFilters = computed<BranchFilters>(() => {
   if (companyId.value) f.company_id = companyId.value;
   return f;
 });
-const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters, showBranchFilter);
+const { data: branchesData, isFetching: isFetchingBranches } = showBranchFilter.value ? useBranchesQuery(branchFilters) : { data: ref(undefined), isFetching: ref(false) };
 const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => ({ value: b.id, label: b.name })));
 
 const queryFilters = computed<CalendarOverrideFilters>(() => {

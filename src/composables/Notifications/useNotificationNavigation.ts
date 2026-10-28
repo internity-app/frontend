@@ -9,7 +9,7 @@ export const useNotificationNavigation = () => {
   const { mutate: markAsRead } = useMarkAsReadMutation();
 
   const handleNotificationClick = (notif: AppNotification) => {
-    if (!notif.is_read) {
+    if (!notif.is_read && authStore.hasPermission('auth:update')) {
       markAsRead(Number(notif.id));
     }
 

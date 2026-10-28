@@ -58,8 +58,8 @@ const classFilters = computed<Record<string, string | number>>(() => {
   return f;
 });
 const authStore = useAuthStore();
-const isOpen = computed(() => props.open && authStore.hasPermission('classes:read'));
-const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classFilters, isOpen);
+const isOpen = computed(() => props.open);
+const { data: classesData, isFetching: isFetchingClasses } = authStore.hasPermission('classes:read') ? useSchoolClassesQuery(classFilters, isOpen) : { data: ref(undefined), isFetching: ref(false) };
 const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const toModel = (id: number | undefined) => (id ? String(id) : 'all');

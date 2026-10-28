@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -29,7 +30,7 @@ const labelOf = (section: string, value: string): string => {
 };
 const isMobile = isMobileDevice();
 
-const { options: placementOptions } = useOwnActivePlacementsQuery();
+const { options: placementOptions } = useAuthStore().hasPermission('placements:read') ? useOwnActivePlacementsQuery() : { options: computed(() => []) };
 const queryPlacementId = Array.isArray(route.query.internship_placement_id) ? route.query.internship_placement_id[0] : route.query.internship_placement_id;
 const selectedPlacementId = ref<number | undefined>(queryPlacementId ? Number(queryPlacementId) : undefined);
 const placementId = computed(() => selectedPlacementId.value ?? placementOptions.value[0]?.placementId);

@@ -28,7 +28,7 @@ const canReadMajors = computed(() => authStore.hasPermission('classes:read'));
 const { data: categoriesData, isLoading: isLoadingCategories } = useSchoolCategoriesListQuery();
 const majorSearch = ref('');
 const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
-const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(canReadMajors, majorFilters);
+const { data: majorsData, isFetching: isFetchingMajors } = canReadMajors.value ? useSchoolMajorsListQuery(undefined, majorFilters) : { data: ref(undefined), isFetching: ref(false) };
 
 const allCategories = computed(() => {
   const data = categoriesData.value?.data;

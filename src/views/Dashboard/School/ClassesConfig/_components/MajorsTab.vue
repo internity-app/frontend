@@ -63,7 +63,7 @@ const supervisorFilters = computed<SupervisorFilters>(() => ({
   permission: 'school-assessment-templates:create',
   search: supervisorSearch.value || undefined
 }));
-const { data: supervisorsData, isFetching: isFetchingSupervisors } = useSupervisorsQuery(supervisorFilters, computed(() => authStore.hasPermission('school-users:read')));
+const { data: supervisorsData, isFetching: isFetchingSupervisors } = authStore.hasPermission('school-users:read') ? useSupervisorsQuery(supervisorFilters) : { data: ref(undefined), isFetching: ref(false) };
 const { mutate: createMajor, isPending: isCreating } = useCreateMajorMutation();
 const { mutate: updateMajor, isPending: isUpdating } = useUpdateMajorMutation();
 const { mutate: deleteMajor } = useDeleteMajorMutation();

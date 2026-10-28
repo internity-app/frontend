@@ -33,11 +33,10 @@ export const useBranchDetailQuery = (id: Ref<number | null>) => {
   });
 };
 
-export const useCompanyOptionsQuery = (filters: Ref<CompanyFilters>, enabled: Ref<boolean>) => {
+export const useCompanyOptionsQuery = (filters: Ref<CompanyFilters>) => {
   return useQuery({
     queryKey: ['company-branch-company-options', filters],
     queryFn: () => CompanyService.getCompanies(filters.value),
-    enabled: () => enabled.value,
     placeholderData: (previousData) => previousData,
     throwOnError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);

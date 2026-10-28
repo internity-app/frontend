@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useOwnActivePlacementsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import ImageAttachmentPicker from '@/components/ui/ImageAttachmentPicker.vue';
+import { useAuthStore } from '@/stores/auth';
 import { Loader2, Save, X, Paperclip } from 'lucide-vue-next';
 import {
   DAILY_REPORT_ATTACHMENT_TYPES,
@@ -107,7 +108,7 @@ const { handleSubmit, setFieldValue, values } = useForm<DailyReportFormValues>({
   },
 });
 
-const { options: placementOptions } = useOwnActivePlacementsQuery();
+const { options: placementOptions } = useAuthStore().hasPermission('placements:read') ? useOwnActivePlacementsQuery() : { options: computed(() => []) };
 const showPlacementPicker = computed(() => !isEdit.value && placementOptions.value.length > 1);
 
 watch(

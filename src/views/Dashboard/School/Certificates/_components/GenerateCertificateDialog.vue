@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import { useI18n } from 'vue-i18n';
-import * as z from 'zod';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
@@ -11,15 +8,15 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
-import { useGenerateCertificateMutation } from '@/hooks/School/Certificates/certificate.mutations';
+import { useGenerateCertificateMutation, useBatchGenerateCertificatesMutation } from '@/hooks/School/Certificates/certificate.mutations';
 import { useCertificateTemplatesQuery } from '@/hooks/School/CertificateTemplates/certificateTemplate.queries';
 import { useAuthStore } from '@/stores/auth';
 import { Loader2, FilePlus2, X } from 'lucide-vue-next';
 import { getPlacementLocation } from '@/lib/placement';
 import { PLACEMENT_STATUS_OPTIONS } from '@/types/School/Placements/placement';
 import type { PlacementFilters, PlacementStatus } from '@/types/School/Placements/placement';
+import type { BatchCertificateResult } from '@/types/School/Certificates/certificate';
 
 const props = defineProps<{
   open: boolean;
@@ -27,10 +24,12 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
+  (e: 'batch-done', result: BatchCertificateResult): void;
 }>();
 
 /**
  * Backend menolak penempatan berstatus Cancelled/Dropped, sertifikat yang sudah ada, dan penilaian yang belum lengkap.
+ * Satu penempatan memakai `certificates/generate`; lebih dari satu memakai `certificates/batch-generate`.
  */
 const { t, te } = useI18n();
 
@@ -41,22 +40,10 @@ const getStatusLabel = (status: PlacementStatus) => {
   return te(key) ? t(key) : status;
 };
 
-const schema = computed(() => toTypedSchema(z.object({
-  internship_placement_id: z
-    .number({
-      required_error: t('schoolPlacement.certificates.generate.validation.placementRequired'),
-      invalid_type_error: t('schoolPlacement.certificates.generate.validation.placementRequired')
-    })
-    .int()
-    .min(1, t('schoolPlacement.certificates.generate.validation.placementRequired'))
-})));
-
-const { handleSubmit, setFieldValue, resetForm } = useForm({
-  validationSchema: schema
-});
-
 const placementStatus = ref('Active');
 const placementSearch = ref('');
+const selected = ref<{ id: number; label: string }[]>([]);
+const showError = ref(false);
 
 const placementFilters = computed<PlacementFilters>(() => {
   const f: PlacementFilters = { page: 1, per_page: 20, search: placementSearch.value || undefined };
@@ -65,7 +52,9 @@ const placementFilters = computed<PlacementFilters>(() => {
 });
 
 const { data: placementsData, isFetching: isFetchingPlacements } = usePlacementsQuery(placementFilters, computed(() => props.open));
-const { mutate: generateCertificate, isPending } = useGenerateCertificateMutation();
+const { mutate: generateCertificate, isPending: isGenerating } = useGenerateCertificateMutation();
+const { mutate: batchGenerate, isPending: isBatchGenerating } = useBatchGenerateCertificatesMutation();
+const isPending = computed(() => isGenerating.value || isBatchGenerating.value);
 
 const USE_ACTIVE_TEMPLATE = 'active';
 const templateChoice = ref(USE_ACTIVE_TEMPLATE);
@@ -76,32 +65,59 @@ const { data: templatesData } = canReadTemplates.value
   : { data: ref(undefined) };
 const templates = computed(() => templatesData.value?.data?.data ?? []);
 
-const placementOptions = computed(() => (placementsData.value?.data?.data ?? []).map((pl) => ({
-  value: pl.id,
-  label: `${pl.student?.full_name || '-'} (${pl.student?.student_number || '-'}) - ${getPlacementLocation(pl).title}`
-})));
+const placementOptions = computed(() => (placementsData.value?.data?.data ?? [])
+  .filter((pl) => !selected.value.some((item) => item.id === pl.id))
+  .map((pl) => ({
+    value: pl.id,
+    label: `${pl.student?.full_name || '-'} (${pl.student?.student_number || '-'}) - ${getPlacementLocation(pl).title}`
+  })));
+
+const addPlacement = (value: string | number | null) => {
+  if (value === null) return;
+  const option = placementOptions.value.find((item) => item.value === Number(value));
+  if (option) selected.value = [...selected.value, { id: Number(value), label: option.label }];
+  showError.value = false;
+};
+
+const removePlacement = (id: number) => {
+  selected.value = selected.value.filter((item) => item.id !== id);
+};
 
 watch(() => props.open, (isOpen) => {
   if (isOpen) {
-    resetForm();
+    selected.value = [];
+    showError.value = false;
     templateChoice.value = USE_ACTIVE_TEMPLATE;
     placementStatus.value = 'Active';
     placementSearch.value = '';
   }
 });
 
-watch(placementStatus, () => {
-  resetForm();
-});
-
-const onSubmit = handleSubmit((values) => {
-  generateCertificate({
-    ...values,
-    ...(templateChoice.value !== USE_ACTIVE_TEMPLATE && { certificate_template_id: Number(templateChoice.value) })
+const onSubmit = () => {
+  if (selected.value.length === 0) {
+    showError.value = true;
+    return;
+  }
+  const certificateTemplateId = templateChoice.value !== USE_ACTIVE_TEMPLATE ? Number(templateChoice.value) : undefined;
+  if (selected.value.length === 1) {
+    generateCertificate({
+      internship_placement_id: selected.value[0].id,
+      ...(certificateTemplateId && { certificate_template_id: certificateTemplateId })
+    }, {
+      onSuccess: () => emit('update:open', false)
+    });
+    return;
+  }
+  batchGenerate({
+    internship_placement_ids: selected.value.map((item) => item.id),
+    ...(certificateTemplateId && { certificate_template_id: certificateTemplateId })
   }, {
-    onSuccess: () => emit('update:open', false)
+    onSuccess: (res) => {
+      emit('update:open', false);
+      emit('batch-done', res.data);
+    }
   });
-});
+};
 </script>
 
 <template>
@@ -128,22 +144,26 @@ const onSubmit = handleSubmit((values) => {
           </Select>
         </div>
 
-        <FormField v-slot="{ componentField }" name="internship_placement_id">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.certificates.generate.field') }}</FormLabel>
-            <FormControl>
-              <AsyncSelect
-                v-model:search="placementSearch"
-                :model-value="componentField.modelValue ?? null"
-                :options="placementOptions"
-                :loading="isFetchingPlacements"
-                :placeholder="t('schoolPlacement.certificates.generate.placementPlaceholder')"
-                @update:model-value="(val) => setFieldValue('internship_placement_id', val === null ? undefined : Number(val))"
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.certificates.generate.field') }}</Label>
+          <AsyncSelect
+            v-model:search="placementSearch"
+            :model-value="null"
+            :options="placementOptions"
+            :loading="isFetchingPlacements"
+            :placeholder="t('schoolPlacement.certificates.generate.placementPlaceholder')"
+            @update:model-value="addPlacement"
+          />
+          <ul v-if="selected.length > 0" class="space-y-1">
+            <li v-for="item in selected" :key="item.id" class="flex items-center justify-between gap-2 rounded border px-2 py-1 text-sm">
+              <span>{{ item.label }}</span>
+              <Button type="button" variant="outline" size="icon" :title="t('schoolPlacement.certificates.generate.remove')" @click="removePlacement(item.id)">
+                <X class="w-4 h-4" />
+              </Button>
+            </li>
+          </ul>
+          <p v-if="showError" class="text-xs font-medium text-red-500">{{ t('schoolPlacement.certificates.generate.validation.placementRequired') }}</p>
+        </div>
 
         <div v-if="canReadTemplates" class="space-y-2">
           <Label>{{ t('schoolPlacement.certificates.generate.template') }}</Label>

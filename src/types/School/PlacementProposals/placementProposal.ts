@@ -47,6 +47,9 @@ export interface PlacementProposal {
   company_branch: { id: number; name: string } | null;
   major: { id: number; name: string } | null;
   application_file: { id: number; original_name: string } | null;
+  template_id: number | null;
+  template: { id: number; title: string } | null;
+  proposer: { id: number; full_name: string | null } | null;
   application_students: ProposalStudent[];
 }
 
@@ -83,6 +86,7 @@ export interface ProposalDispositionPayload {
   notes?: string | null;
   school_supervisor_id?: number | null;
   school_assessment_template_id?: number | null;
+  default_work_schedule_id?: number | null;
   start_date?: string | null;
   end_date?: string | null;
 }

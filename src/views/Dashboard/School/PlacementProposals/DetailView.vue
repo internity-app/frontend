@@ -149,6 +149,14 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
             <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.branch') }}</dt>
             <dd class="font-semibold text-navy-internity">{{ proposal.company_branch.name }}</dd>
           </div>
+          <div v-if="proposal.proposer?.full_name">
+            <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.proposedBy') }}</dt>
+            <dd class="font-semibold text-navy-internity">{{ proposal.proposer.full_name }}</dd>
+          </div>
+          <div v-if="proposal.template">
+            <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.template') }}</dt>
+            <dd class="font-semibold text-navy-internity">{{ proposal.template.title }}</dd>
+          </div>
           <div v-if="proposal.notes" class="md:col-span-3">
             <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.notes') }}</dt>
             <dd class="text-slate-700">{{ proposal.notes }}</dd>

@@ -253,6 +253,8 @@
       "period": "Periode PKL",
       "createdAt": "Tanggal Diajukan",
       "branch": "Cabang",
+      "proposedBy": "Diajukan oleh",
+      "template": "Template Surat",
       "notes": "Catatan",
       "noLetter": "Surat pengantar belum diunggah",
       "uploadLetter": "Unggah Surat Pengantar",
@@ -288,6 +290,8 @@
       "supervisorAuto": "Otomatis (wali kelas siswa)",
       "template": "Template Penilaian",
       "templateNone": "Tanpa template",
+      "workSchedule": "Jadwal Kerja",
+      "workScheduleNone": "Tanpa jadwal kerja",
       "startDate": "Tanggal Mulai",
       "endDate": "Tanggal Selesai",
       "autoHint": "Tanggal yang dikosongkan mengikuti tanggal periode PKL. Penerimaan langsung membuat penempatan aktif.",
@@ -511,6 +515,23 @@
     "detail": {
       "title": "Detail Sertifikat Sekolah"
     },
+    "batch": {
+      "selectAll": "Pilih semua draf di halaman ini",
+      "signSelected": "Tanda Tangani Terpilih ({count})",
+      "signConfirm": {
+        "title": "Tanda Tangani Sertifikat Terpilih",
+        "message": "Tanda tangani {count} sertifikat terpilih dengan tanda tangan digital Anda? Sertifikat yang tidak memenuhi syarat akan dilewati."
+      },
+      "result": {
+        "generateTitle": "Hasil Pembuatan Sertifikat Massal",
+        "signTitle": "Hasil Tanda Tangan Massal",
+        "summary": "{processed} dari {requested} sertifikat berhasil diproses.",
+        "skipped": "Dilewati ({count})",
+        "generateItem": "Penempatan #{id}: {reason}",
+        "signItem": "Sertifikat #{id}: {reason}",
+        "close": "Tutup"
+      }
+    },
     "generate": {
       "title": "Buat Sertifikat Sekolah",
       "description": "Pilih penempatan PKL siswa. Sertifikat berstatus draf akan dibuat otomatis jika penilaian siswa sudah lengkap dan belum pernah dibuatkan sertifikat.",
@@ -520,6 +541,7 @@
       "template": "Template Sertifikat",
       "useActiveTemplate": "Gunakan template aktif",
       "placementPlaceholder": "Pilih Siswa (Penempatan)",
+      "remove": "Hapus dari daftar",
       "cancel": "Batal",
       "submit": "Buat Sertifikat",
       "validation": {

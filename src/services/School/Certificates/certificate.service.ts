@@ -1,6 +1,13 @@
 import api from '@/plugins/axios';
 import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
-import type { Certificate, CertificateFilters, GenerateCertificatePayload } from '@/types/School/Certificates/certificate';
+import type {
+  BatchCertificateResult,
+  BatchGenerateCertificatePayload,
+  BatchSignCertificatePayload,
+  Certificate,
+  CertificateFilters,
+  GenerateCertificatePayload
+} from '@/types/School/Certificates/certificate';
 
 export const CertificateService = {
   getCertificates: async (params?: CertificateFilters) => {
@@ -15,6 +22,16 @@ export const CertificateService = {
 
   generateCertificate: async (payload: GenerateCertificatePayload) => {
     const response = await api.post<ApiResponse<Certificate>>('v1/school/certificates/generate', payload);
+    return response.data;
+  },
+
+  batchGenerateCertificates: async (payload: BatchGenerateCertificatePayload) => {
+    const response = await api.post<ApiResponse<BatchCertificateResult>>('v1/school/certificates/batch-generate', payload);
+    return response.data;
+  },
+
+  batchSignCertificates: async (payload: BatchSignCertificatePayload) => {
+    const response = await api.post<ApiResponse<BatchCertificateResult>>('v1/school/certificates/batch-sign', payload);
     return response.data;
   },
 

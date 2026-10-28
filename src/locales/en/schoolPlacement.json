@@ -253,6 +253,8 @@
       "period": "Internship Period",
       "createdAt": "Submitted On",
       "branch": "Branch",
+      "proposedBy": "Submitted By",
+      "template": "Letter Template",
       "notes": "Notes",
       "noLetter": "Transmittal letter not uploaded yet",
       "uploadLetter": "Upload Transmittal Letter",
@@ -288,7 +290,9 @@
       "supervisorAuto": "Automatic (student's homeroom teacher)",
       "template": "Assessment Template",
       "templateNone": "No template",
-      "startDate": "Start Date",
+      "workSchedule": "Work Schedule",
+      "workScheduleNone": "No work schedule",
+      "startDate":"Start Date",
       "endDate": "End Date",
       "autoHint": "Empty dates follow the internship period dates. Accepting a student creates an active placement right away.",
       "notes": "Notes (Optional)",
@@ -511,6 +515,23 @@
     "detail": {
       "title": "School Certificate Details"
     },
+    "batch": {
+      "selectAll": "Select all drafts on this page",
+      "signSelected": "Sign Selected ({count})",
+      "signConfirm": {
+        "title": "Sign Selected Certificates",
+        "message": "Sign the {count} selected certificates with your digital signature? Ineligible certificates will be skipped."
+      },
+      "result": {
+        "generateTitle": "Batch Certificate Creation Result",
+        "signTitle": "Batch Signing Result",
+        "summary": "{processed} of {requested} certificates processed.",
+        "skipped": "Skipped ({count})",
+        "generateItem": "Placement #{id}: {reason}",
+        "signItem": "Certificate #{id}: {reason}",
+        "close": "Close"
+      }
+    },
     "generate": {
       "title": "Create School Certificate",
       "description": "Select the student's internship placement. A draft certificate will be created automatically if the student's assessment is complete and no certificate has been issued yet.",
@@ -520,6 +541,7 @@
       "template": "Certificate Template",
       "useActiveTemplate": "Use the active template",
       "placementPlaceholder": "Select Student (Placement)",
+      "remove": "Remove from list",
       "cancel": "Cancel",
       "submit": "Create Certificate",
       "validation": {

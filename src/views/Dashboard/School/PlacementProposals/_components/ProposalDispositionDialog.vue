@@ -37,6 +37,7 @@ const schema = computed(() => toTypedSchema(z.object({
   notes: z.string().max(2000, t('schoolPlacement.proposals.disposition.validation.notesMax')),
   school_supervisor_id: z.number().nullable(),
   school_assessment_template_id: z.number().nullable(),
+  default_work_schedule_id: z.number().nullable(),
   start_date: z.string(),
   end_date: z.string(),
 }).refine(
@@ -48,13 +49,14 @@ interface DispositionFormValues {
   notes: string;
   school_supervisor_id: number | null;
   school_assessment_template_id: number | null;
+  default_work_schedule_id: number | null;
   start_date: string;
   end_date: string;
 }
 
 const { handleSubmit, setFieldValue, resetForm, values } = useForm<DispositionFormValues>({
   validationSchema: schema,
-  initialValues: { notes: '', school_supervisor_id: null, school_assessment_template_id: null, start_date: '', end_date: '' },
+  initialValues: { notes: '', school_supervisor_id: null, school_assessment_template_id: null, default_work_schedule_id: null, start_date: '', end_date: '' },
 });
 
 watch(() => props.open, (isOpen) => {
@@ -76,6 +78,11 @@ const studentMajorId = computed(() => props.entry?.student?.class?.major_id ?? n
 const templateOptions = computed(() => (formOptions.value?.data?.assessment_templates ?? [])
   .filter((o) => studentMajorId.value === null || o.major_id === studentMajorId.value));
 
+const workScheduleOptions = computed(() => (formOptions.value?.data?.work_schedules ?? []).map((o) => ({
+  id: o.id,
+  label: `${o.name} (${o.work_start_time.slice(0, 5)} - ${o.work_end_time.slice(0, 5)})`,
+})));
+
 const { mutate: updateDisposition, isPending } = useUpdateProposalDispositionMutation();
 
 const onSubmit = handleSubmit((formValues) => {
@@ -87,6 +94,7 @@ const onSubmit = handleSubmit((formValues) => {
         notes,
         school_supervisor_id: formValues.school_supervisor_id,
         school_assessment_template_id: formValues.school_assessment_template_id,
+        default_work_schedule_id: formValues.default_work_schedule_id,
         start_date: formValues.start_date || null,
         end_date: formValues.end_date || null,
       }
@@ -140,6 +148,25 @@ const onSubmit = handleSubmit((formValues) => {
                 <SelectContent>
                   <SelectItem :value="AUTO">{{ t('schoolPlacement.proposals.disposition.templateNone') }}</SelectItem>
                   <SelectItem v-for="opt in templateOptions" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          </FormField>
+
+          <FormField name="default_work_schedule_id">
+            <FormItem>
+              <FormLabel>{{ t('schoolPlacement.proposals.disposition.workSchedule') }}</FormLabel>
+              <Select
+                :model-value="values.default_work_schedule_id ? toStr(values.default_work_schedule_id) : AUTO"
+                @update:model-value="(val) => setFieldValue('default_work_schedule_id', val === AUTO ? null : Number(val))"
+              >
+                <FormControl>
+                  <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem :value="AUTO">{{ t('schoolPlacement.proposals.disposition.workScheduleNone') }}</SelectItem>
+                  <SelectItem v-for="opt in workScheduleOptions" :key="opt.id" :value="String(opt.id)">{{ opt.label }}</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />

@@ -13,8 +13,9 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useCertificatesQuery } from '@/hooks/School/Certificates/certificate.queries';
-import { useSignCertificateMutation, useDeleteCertificateMutation } from '@/hooks/School/Certificates/certificate.mutations';
+import { useSignCertificateMutation, useDeleteCertificateMutation, useBatchSignCertificatesMutation } from '@/hooks/School/Certificates/certificate.mutations';
 import GenerateCertificateDialog from './_components/GenerateCertificateDialog.vue';
+import BatchCertificateResultDialog from './_components/BatchCertificateResultDialog.vue';
 import { useRouter } from 'vue-router';
 import { Award, Plus, Trash2, PenLine, Download, Eye } from 'lucide-vue-next';
 import { confirmThen } from '@/lib/confirm';
@@ -23,7 +24,7 @@ import { useAuthStore } from '@/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { CERTIFICATE_STATUS_OPTIONS, CERTIFICATE_STATUS_VARIANTS } from '@/types/School/Certificates/certificate';
-import type { Certificate, CertificateFilters, CertificateStatus } from '@/types/School/Certificates/certificate';
+import type { BatchCertificateResult, Certificate, CertificateFilters, CertificateStatus } from '@/types/School/Certificates/certificate';
 
 const { t, te } = useI18n();
 const authStore = useAuthStore();
@@ -57,6 +58,54 @@ const { data, isLoading } = useCertificatesQuery(queryFilters);
 const { data: filterOptions } = usePlacementFilterOptionsQuery();
 const { mutate: signCertificate, isPending: isSigning } = useSignCertificateMutation();
 const { mutate: deleteCertificate, isPending: isDeleting } = useDeleteCertificateMutation();
+
+const { mutate: batchSign, isPending: isBatchSigning } = useBatchSignCertificatesMutation();
+
+const certificates = computed<Certificate[]>(() => data.value?.data?.data || []);
+const isSelectable = (certificate: Certificate) => certificate.status === 'Draft';
+const selectedIds = ref<number[]>([]);
+const pageSelectableIds = computed(() => certificates.value.filter(isSelectable).map((c) => c.id));
+const allPageSelected = computed(
+  () => pageSelectableIds.value.length > 0 && pageSelectableIds.value.every((id) => selectedIds.value.includes(id))
+);
+const somePageSelected = computed(
+  () => !allPageSelected.value && pageSelectableIds.value.some((id) => selectedIds.value.includes(id))
+);
+
+const toggleOne = (id: number) => {
+  selectedIds.value = selectedIds.value.includes(id)
+    ? selectedIds.value.filter((item) => item !== id)
+    : [...selectedIds.value, id];
+};
+
+const toggleAllOnPage = () => {
+  selectedIds.value = allPageSelected.value
+    ? selectedIds.value.filter((id) => !pageSelectableIds.value.includes(id))
+    : Array.from(new Set([...selectedIds.value, ...pageSelectableIds.value]));
+};
+
+const batchResult = ref<BatchCertificateResult | null>(null);
+const batchKind = ref<'generate' | 'sign'>('sign');
+const showResult = ref(false);
+
+const showBatchResult = (kind: 'generate' | 'sign', result: BatchCertificateResult) => {
+  batchKind.value = kind;
+  batchResult.value = result;
+  showResult.value = true;
+};
+
+const handleBatchSign = () => {
+  if (selectedIds.value.length === 0) return;
+  confirmThen({
+    title: t('schoolPlacement.certificates.batch.signConfirm.title'),
+    message: t('schoolPlacement.certificates.batch.signConfirm.message', { count: selectedIds.value.length })
+  }, () => batchSign({ certificate_ids: selectedIds.value }, {
+    onSuccess: (res) => {
+      selectedIds.value = [];
+      showBatchResult('sign', res.data);
+    }
+  }));
+};
 
 const hasActiveFilters = computed(() => {
   return (
@@ -101,6 +150,25 @@ const getStatusLabel = (status: CertificateStatus) => {
 };
 
 const columns = computed<ColumnDef<Certificate>[]>(() => [
+  ...(canSign.value ? [{
+    id: 'select',
+    header: () => h('input', {
+      type: 'checkbox',
+      class: 'size-4 accent-teal-600 cursor-pointer',
+      title: t('schoolPlacement.certificates.batch.selectAll'),
+      checked: allPageSelected.value,
+      indeterminate: somePageSelected.value,
+      disabled: pageSelectableIds.value.length === 0 || isBatchSigning.value,
+      onChange: toggleAllOnPage
+    }),
+    cell: ({ row }: { row: { original: Certificate } }) => h('input', {
+      type: 'checkbox',
+      class: 'size-4 accent-teal-600 cursor-pointer',
+      checked: selectedIds.value.includes(row.original.id),
+      disabled: !isSelectable(row.original) || isBatchSigning.value,
+      onChange: () => toggleOne(row.original.id)
+    })
+  }] : []),
   {
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolPlacement.certificates.index.columns.no')),
@@ -201,9 +269,14 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
       :icon="Award"
     >
       <template #action>
-        <Button v-if="canCreate" variant="navy" @click="isGenerateOpen = true">
-          <Plus class="w-4 h-4 " /> {{ t('schoolPlacement.certificates.index.create') }}
-        </Button>
+        <div class="flex flex-wrap gap-2">
+          <Button v-if="canSign" variant="outline" :disabled="selectedIds.length === 0 || isBatchSigning" @click="handleBatchSign">
+            <PenLine class="w-4 h-4" /> {{ t('schoolPlacement.certificates.batch.signSelected', { count: selectedIds.length }) }}
+          </Button>
+          <Button v-if="canCreate" variant="navy" @click="isGenerateOpen = true">
+            <Plus class="w-4 h-4 " /> {{ t('schoolPlacement.certificates.index.create') }}
+          </Button>
+        </div>
       </template>
     </PageHeader>
 
@@ -258,6 +331,7 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
       @update:per-page="handlePerPageChange"
     />
 
-    <GenerateCertificateDialog v-if="canCreate" v-model:open="isGenerateOpen" />
+    <GenerateCertificateDialog v-if="canCreate" v-model:open="isGenerateOpen" @batch-done="(result) => showBatchResult('generate', result)" />
+    <BatchCertificateResultDialog v-model:open="showResult" :kind="batchKind" :result="batchResult" />
   </div>
 </template>

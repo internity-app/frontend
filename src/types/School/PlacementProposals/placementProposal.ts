@@ -71,11 +71,14 @@ export interface PlacementProposalFilters {
   status?: ProposalStatus;
   company_id?: number;
   internship_period_id?: number;
+  major_id?: number;
 }
 
 export interface CreatePlacementProposalPayload {
   internship_period_id: number;
   company_id: number;
+  company_branch_id?: number | null;
+  major_id?: number | null;
   student_ids: number[];
   proposal_number?: string | null;
   notes?: string | null;

@@ -13,6 +13,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { usePlacementFormOptionsQuery } from '@/hooks/School/Placements/placement.queries';
+import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
+import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
+import { useAuthStore } from '@/stores/auth';
 import { useCreatePlacementProposalMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
 import { FileText, Loader2, Save, X } from 'lucide-vue-next';
 import type { CreatePlacementProposalPayload } from '@/types/School/PlacementProposals/placementProposal';
@@ -23,6 +26,8 @@ const { t } = useI18n();
 const schema = computed(() => toTypedSchema(z.object({
   internship_period_id: z.number({ message: t('schoolPlacement.proposals.form.validation.periodRequired') }).min(1, t('schoolPlacement.proposals.form.validation.periodRequired')),
   company_id: z.number({ message: t('schoolPlacement.proposals.form.validation.companyRequired') }).min(1, t('schoolPlacement.proposals.form.validation.companyRequired')),
+  company_branch_id: z.number().nullable(),
+  major_id: z.number().nullable(),
   student_ids: z.array(z.number()).min(1, t('schoolPlacement.proposals.form.validation.studentsRequired')),
   proposal_number: z.string().max(100, t('schoolPlacement.proposals.form.validation.numberMax')).nullable().optional(),
   notes: z.string().nullable().optional(),
@@ -31,6 +36,8 @@ const schema = computed(() => toTypedSchema(z.object({
 interface ProposalFormValues {
   internship_period_id: number;
   company_id: number;
+  company_branch_id: number | null;
+  major_id: number | null;
   student_ids: number[];
   proposal_number: string | null;
   notes: string | null;
@@ -38,8 +45,27 @@ interface ProposalFormValues {
 
 const { handleSubmit, setFieldValue, values } = useForm<ProposalFormValues>({
   validationSchema: schema,
-  initialValues: { internship_period_id: 0, company_id: 0, student_ids: [], proposal_number: null, notes: null },
+  initialValues: { internship_period_id: 0, company_id: 0, company_branch_id: null, major_id: null, student_ids: [], proposal_number: null, notes: null },
 });
+
+const NONE = 'none';
+const authStore = useAuthStore();
+
+/**
+ * Cabang dari `company/branches` (company-branches:read) dan jurusan dari daftar jurusan (classes:read).
+ */
+const canReadBranches = computed(() => authStore.hasPermission('company-branches:read'));
+const branchFilters = computed(() => ({ company_id: values.company_id, per_page: 100 }));
+const hasCompany = computed(() => values.company_id > 0);
+const { data: branchesData } = canReadBranches.value ? useBranchesQuery(branchFilters, hasCompany) : { data: ref(undefined) };
+const branchOptions = computed(() => branchesData.value?.data?.data ?? []);
+const { data: majorsData } = authStore.hasPermission('classes:read') ? useSchoolMajorsListQuery() : { data: ref(undefined) };
+const majorOptions = computed(() => majorsData.value?.data?.data ?? []);
+
+const onCompanyChange = (val: unknown) => {
+  setFieldValue('company_id', Number(val));
+  setFieldValue('company_branch_id', null);
+};
 
 const { data: formOptions, isLoading: isLoadingOptions } = usePlacementFormOptionsQuery();
 const { mutate: createProposal, isPending } = useCreatePlacementProposalMutation();
@@ -69,6 +95,8 @@ const onSubmit = handleSubmit((formValues) => {
   const payload: CreatePlacementProposalPayload = {
     internship_period_id: formValues.internship_period_id,
     company_id: formValues.company_id,
+    company_branch_id: formValues.company_branch_id,
+    major_id: formValues.major_id,
     student_ids: formValues.student_ids,
     proposal_number: formValues.proposal_number?.trim() || null,
     notes: formValues.notes?.trim() || null,
@@ -112,12 +140,51 @@ const onSubmit = handleSubmit((formValues) => {
         <FormField name="company_id">
           <FormItem>
             <FormLabel>{{ t('schoolPlacement.proposals.form.company') }} <span class="text-red-500">*</span></FormLabel>
-            <Select :model-value="toStr(values.company_id)" @update:model-value="(val) => setFieldValue('company_id', Number(val))">
+            <Select :model-value="toStr(values.company_id)" @update:model-value="onCompanyChange">
               <FormControl>
                 <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.proposals.form.companyPlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
                 <SelectItem v-for="opt in formOptions?.data?.companies ?? []" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
+              </SelectContent>
+            </Select>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+
+        <FormField v-if="canReadBranches" name="company_branch_id">
+          <FormItem>
+            <FormLabel>{{ t('schoolPlacement.proposals.form.branch') }}</FormLabel>
+            <Select
+              :model-value="values.company_branch_id ? toStr(values.company_branch_id) : NONE"
+              :disabled="branchOptions.length === 0"
+              @update:model-value="(val) => setFieldValue('company_branch_id', val === NONE ? null : Number(val))"
+            >
+              <FormControl>
+                <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                <SelectItem :value="NONE">{{ t('schoolPlacement.proposals.form.branchNone') }}</SelectItem>
+                <SelectItem v-for="opt in branchOptions" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
+              </SelectContent>
+            </Select>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+
+        <FormField v-if="authStore.hasPermission('classes:read')" name="major_id">
+          <FormItem>
+            <FormLabel>{{ t('schoolPlacement.proposals.form.major') }}</FormLabel>
+            <Select
+              :model-value="values.major_id ? toStr(values.major_id) : NONE"
+              @update:model-value="(val) => setFieldValue('major_id', val === NONE ? null : Number(val))"
+            >
+              <FormControl>
+                <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                <SelectItem :value="NONE">{{ t('schoolPlacement.proposals.form.majorNone') }}</SelectItem>
+                <SelectItem v-for="opt in majorOptions" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
               </SelectContent>
             </Select>
             <FormMessage />

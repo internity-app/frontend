@@ -14,7 +14,14 @@ export interface ImportBatchError {
   error: string;
 }
 
-export type ImportBatchType = 'students' | 'placements' | 'companies';
+export interface ImportBatchSkipped {
+  row: number;
+  reason: string;
+}
+
+export type ImportErrorFormat = 'csv' | 'xlsx';
+
+export type ImportBatchType ='students' | 'placements' | 'companies';
 
 export interface ImportBatch {
   id: number;
@@ -29,6 +36,7 @@ export interface ImportBatch {
   skipped_count: number;
   failed_count: number;
   error_logs: ImportBatchError[] | null;
+  skipped_logs: ImportBatchSkipped[] | null;
   completed_at: string | null;
   created_at: string;
   updated_at: string;

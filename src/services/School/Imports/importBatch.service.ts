@@ -1,6 +1,7 @@
 import api from '@/plugins/axios';
-import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
-import type { ImportBatch, ImportBatchFilters } from '@/types/School/Imports/importBatch';
+import { toDownloadedFile, unwrapBlobError } from '@/lib/download';
+import type { ApiResponse, ApiPaginationResponse, DownloadedFile } from '@/types/api';
+import type { ImportBatch, ImportBatchFilters, ImportErrorFormat } from '@/types/School/Imports/importBatch';
 
 export const ImportBatchService = {
   async getImportBatches(filters?: ImportBatchFilters): Promise<ApiResponse<ApiPaginationResponse<ImportBatch>>> {
@@ -11,5 +12,14 @@ export const ImportBatchService = {
   async getImportBatchDetail(id: number | string): Promise<ApiResponse<ImportBatch>> {
     const response = await api.get<ApiResponse<ImportBatch>>(`v1/school/imports/${id}`);
     return response.data;
+  },
+
+  async downloadErrors(id: number, format: ImportErrorFormat): Promise<DownloadedFile> {
+    try {
+      const response = await api.get<Blob>(`v1/school/imports/${id}/download-errors`, { params: { format }, responseType: 'blob' });
+      return toDownloadedFile(response, `import_errors_batch_${id}.${format}`);
+    } catch (error) {
+      return unwrapBlobError(error);
+    }
   }
 };

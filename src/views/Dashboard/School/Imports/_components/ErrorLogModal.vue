@@ -2,8 +2,9 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { AlertCircle, X } from 'lucide-vue-next';
+import { AlertCircle, Download, Loader2, X } from 'lucide-vue-next';
 import { useImportBatchDetailQuery } from '@/hooks/School/Imports/importBatch.queries';
+import { useDownloadImportErrorsMutation } from '@/hooks/School/Imports/importBatch.mutations';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -22,6 +23,13 @@ const { data, isLoading } = useImportBatchDetailQuery(computed(() => props.batch
 const errorLogs = computed(() => {
   return data.value?.data?.error_logs || [];
 });
+
+const skippedLogs = computed(() => data.value?.data?.skipped_logs || []);
+
+const { mutate: downloadErrors, isPending: isDownloading } = useDownloadImportErrorsMutation();
+const handleDownload = (format: 'csv' | 'xlsx') => {
+  if (props.batchId) downloadErrors({ id: props.batchId, format });
+};
 </script>
 
 <template>
@@ -68,11 +76,42 @@ const errorLogs = computed(() => {
         </div>
       </div>
       
-      <div v-else class="text-center py-8 text-slate-500">
+      <div v-else-if="skippedLogs.length === 0" class="text-center py-8 text-slate-500">
         {{ t('schoolAcademic.imports.errorLog.empty') }}
       </div>
 
-      <div class="flex justify-end gap-2 mt-4">
+      <div v-if="!isLoading && skippedLogs.length > 0" class="mt-4 space-y-2">
+        <h3 class="text-sm font-semibold text-navy-internity">{{ t('schoolAcademic.imports.errorLog.skippedTitle', { count: skippedLogs.length }) }}</h3>
+        <div class="border rounded-md overflow-hidden bg-white">
+          <div class="max-h-60 overflow-y-auto">
+            <Table>
+              <TableHeader class="bg-slate-100">
+                <TableRow>
+                  <TableHead class="px-4 py-3 text-xs uppercase text-slate-600">{{ t('schoolAcademic.imports.errorLog.rowNumber') }}</TableHead>
+                  <TableHead class="px-4 py-3 text-xs uppercase text-slate-600">{{ t('schoolAcademic.imports.errorLog.skippedReason') }}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="(log, idx) in skippedLogs" :key="idx" class="last:border-b-0 hover:bg-slate-50">
+                  <TableCell class="px-4 py-3 font-mono font-medium text-slate-700">{{ log.row }}</TableCell>
+                  <TableCell class="px-4 py-3 text-slate-600">{{ log.reason }}</TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-2 mt-4">
+        <Button v-if="errorLogs.length > 0" variant="outline" :disabled="isDownloading" @click="handleDownload('csv')">
+          <Loader2 v-if="isDownloading" class="w-4 h-4 animate-spin" />
+          <Download v-else class="w-4 h-4" />
+          {{ t('schoolAcademic.imports.errorLog.downloadCsv') }}
+        </Button>
+        <Button v-if="errorLogs.length > 0" variant="outline" :disabled="isDownloading" @click="handleDownload('xlsx')">
+          <Download class="w-4 h-4" />
+          {{ t('schoolAcademic.imports.errorLog.downloadXlsx') }}
+        </Button>
         <DialogClose as-child>
           <Button variant="outline">
             <X class="w-4 h-4" />

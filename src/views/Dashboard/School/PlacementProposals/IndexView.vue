@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { usePlacementProposalsQuery } from '@/hooks/School/PlacementProposals/placementProposal.queries';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
+import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useAuthStore } from '@/stores/auth';
 import { formatDate } from '@/lib/date';
@@ -45,21 +46,25 @@ const queryFilters = computed(() => {
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filters.value.status) f.status = filters.value.status;
   if (filters.value.company_id) f.company_id = filters.value.company_id;
+  if (filters.value.major_id) f.major_id = filters.value.major_id;
   if (filters.value.internship_period_id) f.internship_period_id = filters.value.internship_period_id;
   return f;
 });
 
 const { data, isLoading } = usePlacementProposalsQuery(queryFilters);
 const { data: filterOptions } = usePlacementFilterOptionsQuery();
+const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
+const { data: majorsData } = canReadClasses.value ? useSchoolMajorsListQuery() : { data: ref(undefined) };
 
 const hasActiveFilters = computed(() => (
   (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
   filters.value.status !== undefined ||
-  filters.value.company_id !== undefined
+  filters.value.company_id !== undefined ||
+  filters.value.major_id !== undefined
 ));
 
 const handleResetFilters = () => {
-  filters.value = { search: '', status: undefined, company_id: undefined, internship_period_id: undefined };
+  filters.value = { search: '', status: undefined, company_id: undefined, major_id: undefined, internship_period_id: undefined };
   academicYearId.value = undefined;
   resetPagination();
 };
@@ -181,6 +186,21 @@ const columns = computed<ColumnDef<PlacementProposal>[]>(() => [
             <SelectContent>
               <SelectItem value="all">{{ t('schoolPlacement.proposals.index.allCompanies') }}</SelectItem>
               <SelectItem v-for="cmp in filterOptions?.data?.companies || []" :key="cmp.id" :value="String(cmp.id)">{{ cmp.name }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div v-if="canReadClasses" class="w-full sm:w-56">
+          <Select
+            :model-value="filters.major_id ? String(filters.major_id) : 'all'"
+            @update:model-value="(v) => { filters.major_id = v === 'all' ? undefined : Number(v); resetPage(); }"
+          >
+            <SelectTrigger class="w-full">
+              <SelectValue :placeholder="t('schoolPlacement.proposals.index.majorPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolPlacement.proposals.index.allMajors') }}</SelectItem>
+              <SelectItem v-for="major in majorsData?.data?.data || []" :key="major.id" :value="String(major.id)">{{ major.name }}</SelectItem>
             </SelectContent>
           </Select>
         </div>

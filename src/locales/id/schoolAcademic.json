@@ -276,7 +276,11 @@
       "description": "Berikut adalah rincian baris Excel yang gagal diimpor beserta alasan penolakannya oleh sistem.",
       "rowNumber": "Baris Ke-",
       "message": "Pesan Error / Kendala",
-      "empty": "Tidak ada log error yang ditemukan atau data berhasil diproses 100%."
+      "empty": "Tidak ada log error yang ditemukan atau data berhasil diproses 100%.",
+      "skippedTitle": "Baris yang dilewati ({count})",
+      "skippedReason": "Alasan dilewati",
+      "downloadCsv": "Unduh CSV",
+      "downloadXlsx": "Unduh XLSX"
     },
     "progress": {
       "status": { "pending": "Menunggu antrean", "processing": "Sedang memproses", "completed": "Selesai", "failed": "Gagal diproses" },

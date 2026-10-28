@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { confirmThen } from '@/lib/confirm';
 import { formatDate, formatDateTime } from '@/lib/date';
+import { resolveStorageUrl } from '@/lib/chat';
 import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import RejectMouDialog from './_components/RejectMouDialog.vue';
@@ -31,7 +32,7 @@ const isEditable = computed(() => mou.value?.status === 'draft' || mou.value?.st
 const canEdit = computed(() => isEditable.value && (authStore.hasPermission('mous:update') || authStore.hasPermission('companies:update') || authStore.hasPermission('placements:update')));
 const canSubmit = computed(() => isEditable.value && (authStore.hasPermission('mous:update') || authStore.hasPermission('mous:create')));
 const canApprove = computed(() => (mou.value?.status === 'draft' || mou.value?.status === 'in_review') && authStore.hasPermission('mous:approve'));
-const canReject = computed(() => mou.value?.status === 'in_review' && authStore.hasPermission('mous:reject'));
+const canReject = computed(() => mou.value?.status === 'in_review' && authStore.hasPermission('mous:approve'));
 
 const statusLabel = (status: string) => (te(`schoolMous.status.${status}`) ? t(`schoolMous.status.${status}`) : status);
 const customValues = computed(() => Object.entries(mou.value?.custom_values ?? {}));
@@ -94,11 +95,11 @@ const handleApprove = () => {
         </div>
         <div>
           <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.draftedBy') }}</dt>
-          <dd class="text-slate-700">{{ mou.drafted_by_user?.name || '-' }}</dd>
+          <dd class="text-slate-700">{{ mou.drafted_by_user?.full_name || '-' }}</dd>
         </div>
         <div v-if="mou.approved_at">
           <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.approvedBy') }}</dt>
-          <dd class="text-slate-700">{{ mou.approved_by_user?.name || '-' }}</dd>
+          <dd class="text-slate-700">{{ mou.approved_by_user?.full_name || '-' }}</dd>
         </div>
         <div v-if="mou.approved_at">
           <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.approvedAt') }}</dt>
@@ -106,7 +107,12 @@ const handleApprove = () => {
         </div>
         <div>
           <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.pdf') }}</dt>
-          <dd class="text-slate-700">{{ mou.pdf_file_id ? t('schoolMous.detail.pdfAvailable') : t('schoolMous.detail.noPdf') }}</dd>
+          <dd class="text-slate-700">
+            <a v-if="mou.pdf_file?.file_path" :href="resolveStorageUrl(mou.pdf_file.file_path)" target="_blank" rel="noopener" class="underline text-teal-700">
+              {{ mou.pdf_file.file_name || t('schoolMous.detail.pdfAvailable') }}
+            </a>
+            <template v-else>{{ mou.pdf_file_id ? t('schoolMous.detail.pdfAvailable') : t('schoolMous.detail.noPdf') }}</template>
+          </dd>
         </div>
       </dl>
 

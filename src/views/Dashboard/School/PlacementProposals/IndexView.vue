@@ -90,7 +90,7 @@ const columns = computed<ColumnDef<PlacementProposal>[]>(() => [
     header: t('schoolPlacement.proposals.columns.company'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'text-sm font-semibold text-navy-internity' }, row.original.company?.name || '-'),
-      row.original.company_branch ? h('span', { class: 'text-xs text-slate-500' }, row.original.company_branch.name) : null,
+      row.original.company_branch ? h('span', { class: 'text-xs text-slate-500' }, row.original.company_branch.branch_name) : null,
     ]),
   },
   {
@@ -212,11 +212,11 @@ const columns = computed<ColumnDef<PlacementProposal>[]>(() => [
       :data="data?.data?.data || []"
       :is-loading="isLoading"
       :page-index="pageIndex"
-      :page-count="data?.data?.last_page || 1"
-      :total-data="data?.data?.total"
+      :page-count="data?.data?.meta?.last_page || 1"
+      :total-data="data?.data?.meta?.total"
       :per-page="perPage"
       :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.last_page || 1)"
+      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />

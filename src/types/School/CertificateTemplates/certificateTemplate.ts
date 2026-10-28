@@ -1,3 +1,5 @@
+import type { FileAttachment } from '@/types/api';
+
 export const CERTIFICATE_TEMPLATE_FIELDS = [
   'student_name', 'nisn', 'school_name', 'company_name', 'major_name',
   'certificate_number', 'final_score', 'predicate', 'issue_date', 'verification_qr',
@@ -38,8 +40,8 @@ export interface CertificateTemplate {
   canvas_height: number;
   layout_elements: LayoutElement[];
   is_active: boolean;
-  background_file: { id: number; original_name: string; path: string; mime_type: string; size: number } | null;
-  created_by_user: { id: number; name: string | null } | null;
+  background_file: FileAttachment | null;
+  created_by_user: { id: number; full_name: string | null } | null;
   created_at: string | null;
   updated_at: string | null;
 }

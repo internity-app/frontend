@@ -263,6 +263,7 @@
       "template": "Template Surat",
       "notes": "Catatan",
       "noLetter": "Surat pengantar belum diunggah",
+      "openLetter": "Buka surat pengantar",
       "uploadLetter": "Unggah Surat Pengantar",
       "replaceLetter": "Ganti Surat Pengantar",
       "generateLetter": "Buat dari Template",

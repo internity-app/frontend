@@ -87,7 +87,7 @@ const columns = computed<ColumnDef<TrashedFile>[]>(() => [
     id: 'file_info',
     header: t('system.fileTrash.columns.fileInfo'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity truncate max-w-48 md:max-w-xs', title: row.original.original_name }, row.original.original_name),
+      h('span', { class: 'font-bold text-navy-internity truncate max-w-48 md:max-w-xs', title: row.original.file_name }, row.original.file_name),
       h('span', { class: 'text-xs text-slate-500' }, `${formatBytes(row.original.file_size)} • ${row.original.mime_type}`)
     ])
   },

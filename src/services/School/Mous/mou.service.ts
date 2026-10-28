@@ -44,7 +44,7 @@ export const MouService = {
     formData.append('mou_number', payload.mou_number);
     formData.append('title', payload.title);
     formData.append('starts_at', payload.starts_at);
-    formData.append('expires_at', payload.expires_at);
+    formData.append('ends_at', payload.ends_at);
     formData.append('file', payload.file);
     if (payload.notes) formData.append('notes', payload.notes);
     const response = await api.post<ApiResponse<Mou>>('v1/school/mous/upload-external', formData, {

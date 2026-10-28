@@ -1,17 +1,16 @@
 import api from '@/plugins/axios';
-import type { ApiResponse } from '@/types/api';
+import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
 import type {
   CreatePlacementProposalPayload,
   PlacementProposal,
   PlacementProposalFilters,
-  PlacementProposalPage,
   ProposalDispositionPayload,
   ProposalStudent,
 } from '@/types/School/PlacementProposals/placementProposal';
 
 export const PlacementProposalService = {
   getProposals: async (params?: PlacementProposalFilters) => {
-    const response = await api.get<ApiResponse<PlacementProposalPage>>('v1/school/placement-proposals', { params });
+    const response = await api.get<ApiResponse<ApiPaginationResponse<PlacementProposal>>>('v1/school/placement-proposals', { params });
     return response.data;
   },
 

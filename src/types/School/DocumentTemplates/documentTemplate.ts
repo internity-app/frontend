@@ -1,6 +1,12 @@
+import type { FileAttachment } from '@/types/api';
+
 export type DocumentTemplateType = 'mou' | 'proposal';
 
 export const DOCUMENT_TEMPLATE_TYPE_OPTIONS: DocumentTemplateType[] = ['mou', 'proposal'];
+
+/** Mengikuti StoreDocumentTemplateRequest di backend: header_file mimes:png,jpg,jpeg,svg, max:5120 (KB). */
+export const DOCUMENT_HEADER_EXTENSIONS = ['png', 'jpg', 'jpeg', 'svg'];
+export const DOCUMENT_HEADER_MAX_SIZE = 5120 * 1024;
 
 export interface DocumentTemplate {
   id: number;
@@ -12,8 +18,8 @@ export interface DocumentTemplate {
   available_variables: string[];
   is_active: boolean;
   header_file_id: number | null;
-  header_file: { id: number; file_name: string | null; url: string | null } | null;
-  created_by_user: { id: number; name: string | null } | null;
+  header_file: FileAttachment | null;
+  created_by_user: { id: number; full_name: string | null } | null;
   created_at: string | null;
   updated_at: string | null;
 }
@@ -32,6 +38,6 @@ export interface DocumentTemplatePayload {
   description?: string | null;
   content: string;
   available_variables?: string[];
-  header_file_id?: number | null;
+  header_file?: File;
   is_active?: boolean;
 }

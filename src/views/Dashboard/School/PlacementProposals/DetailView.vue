@@ -12,6 +12,7 @@ import { usePlacementProposalDetailQuery } from '@/hooks/School/PlacementProposa
 import { useUploadProposalLetterMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
 import { useAuthStore } from '@/stores/auth';
 import { formatDate } from '@/lib/date';
+import { resolveStorageUrl } from '@/lib/chat';
 import { Check, FileText, Loader2, Paperclip, UploadCloud, X } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { PROPOSAL_DISPOSITION_VARIANTS, PROPOSAL_STATUS_VARIANTS } from '@/types/School/PlacementProposals/placementProposal';
@@ -74,8 +75,8 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
     id: 'student',
     header: t('schoolPlacement.proposals.detail.columns.student'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.student?.user?.full_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.student?.student_number || '-'),
+      h('span', { class: 'font-bold text-navy-internity' }, row.original.student?.full_name || '-'),
+      h('span', { class: 'text-xs text-slate-500' }, row.original.student?.nisn || '-'),
     ]),
   },
   {
@@ -88,7 +89,7 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
     header: t('schoolPlacement.proposals.detail.columns.disposition'),
     cell: ({ row }) => h('div', { class: 'flex flex-col items-start gap-1' }, [
       h(Badge, { variant: PROPOSAL_DISPOSITION_VARIANTS[row.original.disposition_status] }, () => t(`schoolPlacement.proposals.disposition.status.${row.original.disposition_status}`)),
-      row.original.disposition_notes ? h('span', { class: 'text-xs text-slate-500' }, row.original.disposition_notes) : null,
+      row.original.rejection_reason ? h('span', { class: 'text-xs text-slate-500' }, row.original.rejection_reason) : null,
     ]),
   },
   {
@@ -103,11 +104,11 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
           h(Button, { variant: 'destructive', size: 'sm', onClick: () => openDisposition(entry, 'Rejected') }, () => [h(X, { class: 'w-4 h-4' }), t('schoolPlacement.proposals.detail.reject')]),
         ]);
       }
-      if (entry.internship_placement_id) {
+      if (entry.placement_id) {
         return h(Button, {
           variant: 'outline',
           size: 'sm',
-          onClick: () => router.push({ name: 'school.placements.detail', params: { id: entry.internship_placement_id as number } }),
+          onClick: () => router.push({ name: 'school.placements.detail', params: { id: entry.placement_id as number } }),
         }, () => t('schoolPlacement.proposals.detail.viewPlacement'));
       }
       return null;
@@ -147,7 +148,7 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
           </div>
           <div v-if="proposal.company_branch">
             <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.branch') }}</dt>
-            <dd class="font-semibold text-navy-internity">{{ proposal.company_branch.name }}</dd>
+            <dd class="font-semibold text-navy-internity">{{ proposal.company_branch.branch_name }}</dd>
           </div>
           <div v-if="proposal.proposer?.full_name">
             <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.proposedBy') }}</dt>
@@ -166,7 +167,10 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
         <div class="flex flex-wrap items-center gap-3 border-t pt-4">
           <p class="flex items-center gap-2 text-sm text-slate-600">
             <Paperclip class="w-4 h-4" />
-            {{ proposal.application_file?.original_name || t('schoolPlacement.proposals.detail.noLetter') }}
+            <a v-if="proposal.application_file?.file_path" :href="resolveStorageUrl(proposal.application_file.file_path)" target="_blank" rel="noopener" class="underline text-teal-700">
+              {{ proposal.application_file.file_name || t('schoolPlacement.proposals.detail.openLetter') }}
+            </a>
+            <template v-else>{{ proposal.application_file?.file_name || t('schoolPlacement.proposals.detail.noLetter') }}</template>
           </p>
           <template v-if="canUploadLetter">
             <input ref="letterInput" type="file" accept=".pdf,.jpg,.jpeg,.png" class="hidden" @change="onLetterPicked" />

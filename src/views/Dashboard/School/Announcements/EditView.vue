@@ -77,8 +77,8 @@ const canReadClasses = computed(() => useAuthStore().hasPermission('classes:read
 const { data: majorsData, isLoading: isLoadingMajors } = canReadClasses.value ? useSchoolMajorsListQuery() : { data: ref(undefined), isLoading: ref(false) };
 const { data: detailData, isLoading: isLoadingDetail } = useSchoolAnnouncementDetailQuery(id);
 const { mutate: updateAnnouncement, isPending } = useUpdateAnnouncementMutation();
-const { isKaprog, headedMajorId } = useAnnouncementTargetScope();
-const visibleMajors = computed(() => (majorsData.value?.data?.data ?? []).filter((major) => !isKaprog.value || major.id === headedMajorId.value));
+const { isKaprog, headedMajorIds } = useAnnouncementTargetScope();
+const visibleMajors = computed(() => (majorsData.value?.data?.data ?? []).filter((major) => !isKaprog.value || headedMajorIds.value.includes(major.id)));
 
 const toLocalDatetime = (dateStr: string) => {
   const d = new Date(dateStr);
@@ -89,14 +89,14 @@ watch(detailData, (newVal) => {
   if (newVal?.data) {
     const d = newVal.data;
     const majorIds = d.majors?.map(m => m.id) || [];
-    const kaprogMajorIds = majorIds.filter(mid => mid === headedMajorId.value);
+    const kaprogMajorIds = majorIds.filter(mid => headedMajorIds.value.includes(mid));
     resetForm({
       values: {
         title: d.title,
         content: d.content,
         type: d.type,
         target_type: isKaprog.value ? 'specific_majors' : d.target_type,
-        major_ids: isKaprog.value ? (kaprogMajorIds.length > 0 ? kaprogMajorIds : [headedMajorId.value as number]) : majorIds,
+        major_ids: isKaprog.value ? (kaprogMajorIds.length > 0 ? kaprogMajorIds : [...headedMajorIds.value]) : majorIds,
         published_at: d.published_at ? toLocalDatetime(d.published_at) : null,
         expires_at: d.expires_at ? toLocalDatetime(d.expires_at) : null,
         attachments: []

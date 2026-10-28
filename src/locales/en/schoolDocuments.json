@@ -38,8 +38,9 @@
       "variables": "Available variables",
       "variablesPlaceholder": "Variable name",
       "addVariable": "Add variable",
-      "headerFileId": "Header file ID",
-      "headerFileIdPlaceholder": "Enter file ID (optional)",
+      "headerFile": "Letterhead image",
+      "headerFileHint": "PNG, JPG, or SVG, maximum 5 MB. Leave empty to keep the current letterhead.",
+      "headerFileCurrent": "Current letterhead:",
       "submitCreate": "Save",
       "submitEdit": "Save Changes"
     },
@@ -83,7 +84,8 @@
       "titleRequired": "Title is required",
       "titleMax": "Title must be at most 255 characters",
       "contentRequired": "Content is required",
-      "headerFileIdInteger": "File ID must be an integer"
+      "headerFileFormat": "Letterhead must be PNG, JPG, or SVG",
+      "headerFileTooLarge": "Letterhead must be at most 5 MB"
     }
   }
 }

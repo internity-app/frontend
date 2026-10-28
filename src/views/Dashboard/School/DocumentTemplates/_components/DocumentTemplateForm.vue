@@ -13,7 +13,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Loader2, Save, X } from 'lucide-vue-next';
-import { DOCUMENT_TEMPLATE_TYPE_OPTIONS } from '@/types/School/DocumentTemplates/documentTemplate';
+import { resolveStorageUrl } from '@/lib/chat';
+import { DOCUMENT_HEADER_EXTENSIONS, DOCUMENT_HEADER_MAX_SIZE, DOCUMENT_TEMPLATE_TYPE_OPTIONS } from '@/types/School/DocumentTemplates/documentTemplate';
 import type { DocumentTemplate, DocumentTemplatePayload } from '@/types/School/DocumentTemplates/documentTemplate';
 
 const props = defineProps<{
@@ -36,11 +37,14 @@ const schema = computed(() => toTypedSchema(z.object({
   description: z.string().optional(),
   content: z.string({ required_error: t('schoolDocuments.templates.validation.contentRequired') }).min(1, t('schoolDocuments.templates.validation.contentRequired')),
   available_variables: z.array(z.string()).optional(),
-  header_file_id: z.string().regex(/^-?\d*$/, t('schoolDocuments.templates.validation.headerFileIdInteger')).optional(),
+  header_file: z.custom<File>((value) => value === undefined || value instanceof File)
+    .optional()
+    .refine((file) => file === undefined || DOCUMENT_HEADER_EXTENSIONS.includes((file.name.split('.').pop() || '').toLowerCase()), t('schoolDocuments.templates.validation.headerFileFormat'))
+    .refine((file) => file === undefined || file.size <= DOCUMENT_HEADER_MAX_SIZE, t('schoolDocuments.templates.validation.headerFileTooLarge')),
   is_active: z.enum(['active', 'inactive']),
 })));
 
-const { handleSubmit, values } = useForm({
+const { handleSubmit, values, setFieldValue } = useForm({
   validationSchema: schema,
   initialValues: {
     type: props.template?.type,
@@ -48,20 +52,23 @@ const { handleSubmit, values } = useForm({
     description: props.template?.description ?? '',
     content: props.template?.content ?? '',
     available_variables: props.template?.available_variables ?? [],
-    header_file_id: props.template?.header_file_id?.toString() ?? '',
+    header_file: undefined as File | undefined,
     is_active: props.template?.is_active === false ? 'inactive' : 'active',
   },
 });
 
+const onHeaderPicked = (event: Event) => {
+  setFieldValue('header_file', (event.target as HTMLInputElement).files?.[0]);
+};
+
 const onSubmit = handleSubmit((formValues) => {
-  const headerFileId = formValues.header_file_id?.trim() ?? '';
   emit('submit', {
     type: formValues.type,
     title: formValues.title,
     description: formValues.description?.trim() ? formValues.description : null,
     content: formValues.content,
     available_variables: (formValues.available_variables ?? []).map((v) => v.trim()).filter((v) => v !== ''),
-    header_file_id: headerFileId === '' ? null : Number(headerFileId),
+    header_file: formValues.header_file,
     is_active: formValues.is_active === 'active',
   });
 });
@@ -151,12 +158,18 @@ const onSubmit = handleSubmit((formValues) => {
         </FormItem>
       </FormField>
 
-      <FormField v-slot="{ componentField }" name="header_file_id">
+      <FormField name="header_file">
         <FormItem>
-          <FormLabel>{{ t('schoolDocuments.templates.form.headerFileId') }}</FormLabel>
+          <FormLabel>{{ t('schoolDocuments.templates.form.headerFile') }}</FormLabel>
           <FormControl>
-            <Input inputmode="numeric" :placeholder="t('schoolDocuments.templates.form.headerFileIdPlaceholder')" v-bind="componentField" />
+            <Input type="file" accept=".png,.jpg,.jpeg,.svg" @change="onHeaderPicked" />
           </FormControl>
+          <p class="text-xs text-slate-500">{{ t('schoolDocuments.templates.form.headerFileHint') }}</p>
+          <p v-if="template?.header_file" class="text-xs text-slate-500">
+            {{ t('schoolDocuments.templates.form.headerFileCurrent') }}
+            <a v-if="template.header_file.file_path" :href="resolveStorageUrl(template.header_file.file_path)" target="_blank" rel="noopener" class="underline text-teal-700">{{ template.header_file.file_name }}</a>
+            <template v-else>{{ template.header_file.file_name }}</template>
+          </p>
           <FormMessage />
         </FormItem>
       </FormField>

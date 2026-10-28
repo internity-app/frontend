@@ -27,19 +27,19 @@ const schema = computed(() => toTypedSchema(z.object({
   mou_number: z.string({ required_error: t('schoolMous.validation.mouNumberRequired') }).trim().min(1, t('schoolMous.validation.mouNumberRequired')).max(100, t('schoolMous.validation.mouNumberMax')),
   title: z.string({ required_error: t('schoolMous.validation.titleRequired') }).trim().min(1, t('schoolMous.validation.titleRequired')).max(255, t('schoolMous.validation.titleMax')),
   starts_at: z.string({ required_error: t('schoolMous.validation.startsAtRequired') }).min(1, t('schoolMous.validation.startsAtRequired')),
-  expires_at: z.string({ required_error: t('schoolMous.validation.endsAtRequired') }).min(1, t('schoolMous.validation.endsAtRequired')),
+  ends_at: z.string({ required_error: t('schoolMous.validation.endsAtRequired') }).min(1, t('schoolMous.validation.endsAtRequired')),
   file: z.custom<File>((value) => value instanceof File, t('schoolMous.validation.fileRequired'))
     .refine((file) => /\.pdf$/i.test(file.name), t('schoolMous.validation.fileInvalidFormat'))
     .refine((file) => file.size <= MAX_FILE_SIZE, t('schoolMous.validation.fileTooLarge')),
   notes: z.string().max(1000, t('schoolMous.validation.notesMax')),
-}).refine((data) => !data.starts_at || !data.expires_at || data.expires_at > data.starts_at, {
+}).refine((data) => !data.starts_at || !data.ends_at || data.ends_at > data.starts_at, {
   message: t('schoolMous.validation.endsAtAfterStart'),
-  path: ['expires_at'],
+  path: ['ends_at'],
 })));
 
 const { handleSubmit, values, setFieldValue } = useForm({
   validationSchema: schema,
-  initialValues: { mou_number: '', title: '', starts_at: '', expires_at: '', notes: '' },
+  initialValues: { mou_number: '', title: '', starts_at: '', ends_at: '', notes: '' },
 });
 
 const companySearch = ref('');
@@ -59,7 +59,7 @@ const onSubmit = handleSubmit((formValues) => {
     mou_number: formValues.mou_number,
     title: formValues.title,
     starts_at: formValues.starts_at,
-    expires_at: formValues.expires_at,
+    ends_at: formValues.ends_at,
     file: formValues.file,
     notes: formValues.notes.trim() || null,
   }, {
@@ -126,7 +126,7 @@ const onSubmit = handleSubmit((formValues) => {
           </FormItem>
         </FormField>
 
-        <FormField v-slot="{ componentField }" name="expires_at">
+        <FormField v-slot="{ componentField }" name="ends_at">
           <FormItem>
             <FormLabel>{{ t('schoolMous.external.expiresAt') }}</FormLabel>
             <FormControl>

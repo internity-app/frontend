@@ -89,7 +89,7 @@ const columns = computed<ColumnDef<CertificateTemplate>[]>(() => [
   {
     id: 'created_by',
     header: t('schoolCertificateTemplates.index.columns.createdBy'),
-    cell: ({ row }) => h('span', row.original.created_by_user?.name ?? '-'),
+    cell: ({ row }) => h('span', row.original.created_by_user?.full_name ?? '-'),
   },
   {
     accessorKey: 'updated_at',

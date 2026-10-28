@@ -66,7 +66,7 @@ const schema = computed(() => toTypedSchema(z.object({
   path: ['expires_at']
 })));
 
-const { isKaprog, headedMajorId } = useAnnouncementTargetScope();
+const { isKaprog, headedMajorIds } = useAnnouncementTargetScope();
 
 const { handleSubmit, setFieldValue, values, errors } = useForm({
   validationSchema: schema,
@@ -75,7 +75,7 @@ const { handleSubmit, setFieldValue, values, errors } = useForm({
     content: '',
     type: 'announcement' as const,
     target_type: (isKaprog.value ? 'specific_majors' : 'all_school') as 'all_school' | 'specific_majors',
-    major_ids: (isKaprog.value && headedMajorId.value !== null ? [headedMajorId.value] : []) as number[],
+    major_ids: (isKaprog.value ? [...headedMajorIds.value] : []) as number[],
     published_at: null,
     expires_at: null,
     attachments: [] as File[]
@@ -85,7 +85,7 @@ const { handleSubmit, setFieldValue, values, errors } = useForm({
 const canReadClasses = computed(() => useAuthStore().hasPermission('classes:read'));
 const { data: majorsData, isLoading: isLoadingMajors } = canReadClasses.value ? useSchoolMajorsListQuery() : { data: ref(undefined), isLoading: ref(false) };
 const { mutate: createAnnouncement, isPending } = useCreateAnnouncementMutation();
-const visibleMajors = computed(() => (majorsData.value?.data?.data ?? []).filter((major) => !isKaprog.value || major.id === headedMajorId.value));
+const visibleMajors = computed(() => (majorsData.value?.data?.data ?? []).filter((major) => !isKaprog.value || headedMajorIds.value.includes(major.id)));
 
 const toggleMajor = (majorId: number) => {
   const current = values.major_ids || [];

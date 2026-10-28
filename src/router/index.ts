@@ -27,6 +27,12 @@ const router = createRouter({
         meta: { requiresGuest: false }
       },
       {
+        path: '/certificates/:certificateNumber',
+        name: 'certificate.verification',
+        component: () => import('@/views/Public/CertificateVerificationView.vue'),
+        meta: { requiresGuest: false }
+      },
+      {
         path: '/changelog',
         name: 'changelog.public',
         component: () => import('@/views/LandingPage/ChangelogView.vue'),

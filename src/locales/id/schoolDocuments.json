@@ -38,8 +38,9 @@
       "variables": "Variabel yang tersedia",
       "variablesPlaceholder": "Nama variabel",
       "addVariable": "Tambah variabel",
-      "headerFileId": "ID berkas kop",
-      "headerFileIdPlaceholder": "Masukkan ID berkas (opsional)",
+      "headerFile": "Gambar kop surat",
+      "headerFileHint": "PNG, JPG, atau SVG, maksimal 5 MB. Kosongkan untuk mempertahankan kop yang ada.",
+      "headerFileCurrent": "Kop saat ini:",
       "submitCreate": "Simpan",
       "submitEdit": "Simpan Perubahan"
     },
@@ -83,7 +84,8 @@
       "titleRequired": "Judul wajib diisi",
       "titleMax": "Judul maksimal 255 karakter",
       "contentRequired": "Isi wajib diisi",
-      "headerFileIdInteger": "ID berkas harus berupa bilangan bulat"
+      "headerFileFormat": "Kop harus berformat PNG, JPG, atau SVG",
+      "headerFileTooLarge": "Ukuran kop maksimal 5 MB"
     }
   }
 }

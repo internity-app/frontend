@@ -1,4 +1,5 @@
 import type { BadgeVariants } from '@/components/ui/badge';
+import type { FileAttachment } from '@/types/api';
 
 export type ProposalStatus = 'Submitted' | 'Processed' | 'Cancelled';
 export type ProposalDispositionStatus = 'Pending' | 'Accepted' | 'Rejected';
@@ -22,14 +23,14 @@ export interface ProposalStudent {
   id: number;
   student_id: number;
   disposition_status: ProposalDispositionStatus;
-  disposition_notes: string | null;
-  internship_placement_id: number | null;
+  rejection_reason: string | null;
+  placement_id: number | null;
   verified_at: string | null;
   student: {
     id: number;
-    student_number: string | null;
-    user: { full_name: string | null } | null;
-    class: { name: string; major_id: number | null } | null;
+    nisn: string | null;
+    full_name: string | null;
+    class: { id: number; name: string } | null;
   } | null;
 }
 
@@ -44,24 +45,13 @@ export interface PlacementProposal {
   created_at: string;
   internship_period: { id: number; name: string } | null;
   company: { id: number; name: string } | null;
-  company_branch: { id: number; name: string } | null;
+  company_branch: { id: number; branch_name: string; address: string | null } | null;
   major: { id: number; name: string } | null;
-  application_file: { id: number; original_name: string } | null;
+  application_file: FileAttachment | null;
   template_id: number | null;
   template: { id: number; title: string } | null;
   proposer: { id: number; full_name: string | null } | null;
   application_students: ProposalStudent[];
-}
-
-/**
- * Backend mengembalikan paginator Laravel apa adanya (tanpa `meta`).
- */
-export interface PlacementProposalPage {
-  data: PlacementProposal[];
-  current_page: number;
-  last_page: number;
-  per_page: number;
-  total: number;
 }
 
 export interface PlacementProposalFilters {

@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Loader2, Save, X } from 'lucide-vue-next';
+import { resolveStorageUrl } from '@/lib/chat';
 import {
   CERTIFICATE_BACKGROUND_EXTENSIONS, CERTIFICATE_BACKGROUND_MAX_SIZE, CERTIFICATE_ELEMENT_TYPES,
   CERTIFICATE_FONT_FAMILIES, CERTIFICATE_FONT_WEIGHTS, CERTIFICATE_TEMPLATE_FIELDS, CERTIFICATE_TEXT_ALIGNS,
@@ -83,6 +84,7 @@ const elements = computed<LayoutElement[]>({
   set: (value) => setFieldValue('layout_elements', value),
 });
 
+const existingBackgroundUrl = computed(() => (props.template?.background_file?.file_path ? resolveStorageUrl(props.template.background_file.file_path) : null));
 const backgroundFile = ref<File>();
 const backgroundUrl = ref<string | null>(null);
 watch(backgroundFile, (file) => {
@@ -179,7 +181,7 @@ const onSubmit = handleSubmit((formValues) => {
             <Input type="file" accept=".png,.jpg,.jpeg" @change="onFilePicked" />
           </FormControl>
           <p class="text-xs text-slate-500">{{ t('schoolCertificateTemplates.form.backgroundHint') }}</p>
-          <p v-if="template?.background_file" class="text-xs text-slate-500">{{ t('schoolCertificateTemplates.form.backgroundCurrent', { name: template.background_file.original_name }) }}</p>
+          <p v-if="template?.background_file" class="text-xs text-slate-500">{{ t('schoolCertificateTemplates.form.backgroundCurrent', { name: template.background_file.file_name }) }}</p>
           <FormMessage />
         </FormItem>
       </FormField>
@@ -191,7 +193,7 @@ const onSubmit = handleSubmit((formValues) => {
         v-model="elements"
         :canvas-width="values.canvas_width || 1920"
         :canvas-height="values.canvas_height || 1080"
-        :background-url="backgroundUrl"
+        :background-url="backgroundUrl ?? existingBackgroundUrl"
       />
       <p v-if="elementsError" class="text-xs font-medium text-red-500">{{ elementsError }}</p>
     </div>

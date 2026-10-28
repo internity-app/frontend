@@ -1,0 +1,20 @@
+{
+  "title": "Certificate Verification",
+  "valid": "Valid certificate",
+  "invalid": "Certificate is not valid",
+  "student": "Student name",
+  "nisn": "NISN",
+  "classMajor": "Class and major",
+  "school": "School",
+  "company": "Company",
+  "issueDate": "Issue date",
+  "score": "Final score",
+  "signatures": "Digital signatures",
+  "nip": "NIP {nip}",
+  "notFound": "Certificate not found.",
+  "status": {
+    "Draft": "Draft",
+    "Active": "Active",
+    "Revoked": "Revoked"
+  }
+}

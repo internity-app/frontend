@@ -27,6 +27,15 @@ export interface PaginationMeta {
   total: number;
 }
 
+/** Bentuk berkas dari `FileAttachmentResource` backend; `file_path` berisi URL yang bisa dibuka. */
+export interface FileAttachment {
+  id: number;
+  file_path: string | null;
+  file_name: string | null;
+  mime_type?: string | null;
+  file_size?: number | null;
+}
+
 export interface DownloadedFile {
   blob: Blob;
   filename: string;

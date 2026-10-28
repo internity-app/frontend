@@ -1,4 +1,5 @@
 import type { BadgeVariants } from '@/components/ui/badge';
+import type { FileAttachment } from '@/types/api';
 import type { DocumentTemplateType } from '@/types/School/DocumentTemplates/documentTemplate';
 
 export type MouStatus = 'draft' | 'in_review' | 'approved' | 'rejected' | 'expired';
@@ -29,9 +30,9 @@ export interface Mou {
   custom_values: Record<string, string>;
   rejection_reason: string | null;
   pdf_file_id: number | null;
-  pdf_file: { id: number; file_name: string | null; url: string | null } | null;
-  drafted_by_user: { id: number; name: string | null } | null;
-  approved_by_user: { id: number; name: string | null } | null;
+  pdf_file: FileAttachment | null;
+  drafted_by_user: { id: number; full_name: string | null } | null;
+  approved_by_user: { id: number; full_name: string | null } | null;
   approved_at: string | null;
   created_at: string | null;
   updated_at: string | null;
@@ -60,7 +61,7 @@ export interface ExternalMouPayload {
   mou_number: string;
   title: string;
   starts_at: string;
-  expires_at: string;
+  ends_at: string;
   file: File;
   notes?: string | null;
 }

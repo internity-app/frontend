@@ -5,7 +5,7 @@ export interface TrashedFileUploader {
 
 export interface TrashedFile {
   id: number;
-  original_name: string;
+  file_name: string;
   file_path: string;
   file_size: number;
   mime_type: string;

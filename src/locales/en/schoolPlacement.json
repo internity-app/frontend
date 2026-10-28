@@ -263,6 +263,7 @@
       "template": "Letter Template",
       "notes": "Notes",
       "noLetter": "Transmittal letter not uploaded yet",
+      "openLetter": "Open transmittal letter",
       "uploadLetter": "Upload Transmittal Letter",
       "replaceLetter": "Replace Transmittal Letter",
       "generateLetter": "Generate from Template",

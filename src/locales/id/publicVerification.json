@@ -1,0 +1,20 @@
+{
+  "title": "Verifikasi Sertifikat",
+  "valid": "Sertifikat valid",
+  "invalid": "Sertifikat tidak berlaku",
+  "student": "Nama siswa",
+  "nisn": "NISN",
+  "classMajor": "Kelas dan jurusan",
+  "school": "Sekolah",
+  "company": "Perusahaan",
+  "issueDate": "Tanggal terbit",
+  "score": "Nilai akhir",
+  "signatures": "Tanda tangan digital",
+  "nip": "NIP {nip}",
+  "notFound": "Sertifikat tidak ditemukan.",
+  "status": {
+    "Draft": "Draf",
+    "Active": "Aktif",
+    "Revoked": "Dicabut"
+  }
+}

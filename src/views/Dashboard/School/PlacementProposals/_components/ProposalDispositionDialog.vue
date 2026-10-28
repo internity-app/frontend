@@ -74,9 +74,7 @@ const supervisorOptions = computed(() => (formOptions.value?.data?.supervisors ?
   label: [o.employee_number, o.name].filter(Boolean).join(' - '),
 })));
 
-const studentMajorId = computed(() => props.entry?.student?.class?.major_id ?? null);
-const templateOptions = computed(() => (formOptions.value?.data?.assessment_templates ?? [])
-  .filter((o) => studentMajorId.value === null || o.major_id === studentMajorId.value));
+const templateOptions = computed(() => formOptions.value?.data?.assessment_templates ?? []);
 
 const workScheduleOptions = computed(() => (formOptions.value?.data?.work_schedules ?? []).map((o) => ({
   id: o.id,
@@ -110,7 +108,7 @@ const onSubmit = handleSubmit((formValues) => {
       <DialogHeader>
         <DialogTitle>{{ isAccept ? t('schoolPlacement.proposals.disposition.acceptTitle') : t('schoolPlacement.proposals.disposition.rejectTitle') }}</DialogTitle>
         <DialogDescription>
-          {{ entry?.student?.user?.full_name || '-' }}<template v-if="entry?.student?.student_number"> &middot; {{ entry.student.student_number }}</template>
+          {{ entry?.student?.full_name || '-' }}<template v-if="entry?.student?.nisn"> &middot; {{ entry.student.nisn }}</template>
         </DialogDescription>
       </DialogHeader>
 

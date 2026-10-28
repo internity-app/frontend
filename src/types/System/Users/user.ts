@@ -22,7 +22,7 @@ export interface User {
     nip?: string;
     class_id?: number;
     major_id?: number;
-    head_of_major_id?: number | null;
+    head_of_major_ids?: number[];
     guardian_id?: number;
     company_id?: number;
     company_branch_ids?: number[];

@@ -1,0 +1,109 @@
+{
+  "index": {
+    "title": "MoU",
+    "subtitle": "Manage the school's cooperation agreements with companies.",
+    "create": "Create MoU",
+    "uploadExternal": "Upload External MoU",
+    "searchPlaceholder": "Search number or title...",
+    "statusPlaceholder": "All statuses",
+    "allStatuses": "All statuses",
+    "companyPlaceholder": "Search company...",
+    "view": "View",
+    "columns": {
+      "number": "No",
+      "mouNumber": "MoU number",
+      "title": "Title",
+      "company": "Company",
+      "status": "Status",
+      "period": "Validity",
+      "origin": "Origin",
+      "actions": "Actions"
+    }
+  },
+  "detail": {
+    "title": "MoU Details",
+    "subtitle": "Cooperation agreement information.",
+    "company": "Company",
+    "companyEmail": "Company email",
+    "companyAddress": "Company address",
+    "template": "Template",
+    "period": "Validity",
+    "origin": "Origin",
+    "rejectionReason": "Rejection reason",
+    "customValues": "Variable values",
+    "draftedBy": "Drafted by",
+    "approvedBy": "Approved by",
+    "approvedAt": "Approved at",
+    "pdf": "PDF file",
+    "pdfAvailable": "PDF file available",
+    "noPdf": "No PDF file yet",
+    "edit": "Edit",
+    "submit": "Submit",
+    "approve": "Approve",
+    "reject": "Reject",
+    "submitConfirm": "Submit this MoU for review?",
+    "approveConfirm": "Approve this MoU?"
+  },
+  "form": {
+    "createTitle": "Create MoU",
+    "createSubtitle": "Create a new cooperation agreement draft.",
+    "editTitle": "Edit MoU",
+    "editSubtitle": "Update the cooperation agreement draft.",
+    "company": "Company",
+    "companyPlaceholder": "Type at least 2 letters to search companies",
+    "template": "Template",
+    "templatePlaceholder": "Select template (optional)",
+    "noTemplate": "No template",
+    "mouNumber": "MoU number",
+    "mouNumberPlaceholder": "Enter MoU number",
+    "title": "Title",
+    "titlePlaceholder": "Enter MoU title",
+    "startsAt": "Start date",
+    "endsAt": "End date",
+    "customValues": "Template variable values",
+    "submitCreate": "Save Draft",
+    "submitEdit": "Save Changes"
+  },
+  "external": {
+    "title": "Upload External MoU",
+    "subtitle": "Upload an MoU that was signed outside the system.",
+    "expiresAt": "End date",
+    "file": "PDF file",
+    "fileHint": "PDF format, maximum 20 MB.",
+    "notes": "Notes",
+    "notesPlaceholder": "Enter notes (optional)",
+    "submit": "Upload"
+  },
+  "reject": {
+    "title": "Reject MoU",
+    "description": "The rejection notes will be saved on this MoU.",
+    "notes": "Notes",
+    "notesPlaceholder": "Enter rejection reason (optional)",
+    "submit": "Reject"
+  },
+  "status": {
+    "draft": "Draft",
+    "in_review": "In review",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "expired": "Expired"
+  },
+  "origin": {
+    "draft": "Created in system",
+    "external": "External upload"
+  },
+  "validation": {
+    "companyRequired": "Company is required",
+    "mouNumberRequired": "MoU number is required",
+    "mouNumberMax": "MoU number must be at most 100 characters",
+    "titleRequired": "Title is required",
+    "titleMax": "Title must be at most 255 characters",
+    "startsAtRequired": "Start date is required",
+    "endsAtRequired": "End date is required",
+    "endsAtAfterStart": "End date must be after the start date",
+    "fileRequired": "PDF file is required",
+    "fileInvalidFormat": "File must be a PDF",
+    "fileTooLarge": "File size must be at most 20 MB",
+    "notesMax": "Notes must be at most 1000 characters"
+  }
+}

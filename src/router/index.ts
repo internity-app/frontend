@@ -260,6 +260,54 @@ const router = createRouter({
           meta: { permission: 'grade-rules:update', roleType: ['School'] }
         },
         {
+          path: 'school/document-templates',
+          name: 'school.document-templates',
+          component: () => import('@/views/Dashboard/School/DocumentTemplates/IndexView.vue'),
+          meta: { permission: 'document-templates:read', roleType: ['School'] }
+        },
+        {
+          path: 'school/document-templates/create',
+          name: 'school.document-templates.create',
+          component: () => import('@/views/Dashboard/School/DocumentTemplates/CreateView.vue'),
+          meta: { permission: ['document-templates:create', 'school-profile:update'], roleType: ['School'] }
+        },
+        {
+          path: 'school/document-templates/:id/edit',
+          name: 'school.document-templates.edit',
+          component: () => import('@/views/Dashboard/School/DocumentTemplates/EditView.vue'),
+          meta: { permission: ['document-templates:update', 'school-profile:update'], roleType: ['School'] }
+        },
+        {
+          path: 'school/mous',
+          name: 'school.mous',
+          component: () => import('@/views/Dashboard/School/Mous/IndexView.vue'),
+          meta: { permission: 'mous:read', roleType: ['School'] }
+        },
+        {
+          path: 'school/mous/create',
+          name: 'school.mous.create',
+          component: () => import('@/views/Dashboard/School/Mous/CreateView.vue'),
+          meta: { permission: ['mous:create', 'companies:create', 'placements:create'], roleType: ['School'] }
+        },
+        {
+          path: 'school/mous/upload-external',
+          name: 'school.mous.upload-external',
+          component: () => import('@/views/Dashboard/School/Mous/UploadExternalView.vue'),
+          meta: { permission: 'mous:create', roleType: ['School'] }
+        },
+        {
+          path: 'school/mous/:id(\\d+)',
+          name: 'school.mous.detail',
+          component: () => import('@/views/Dashboard/School/Mous/DetailView.vue'),
+          meta: { permission: 'mous:read', roleType: ['School'] }
+        },
+        {
+          path: 'school/mous/:id(\\d+)/edit',
+          name: 'school.mous.edit',
+          component: () => import('@/views/Dashboard/School/Mous/EditView.vue'),
+          meta: { permission: ['mous:update', 'companies:update', 'placements:update'], roleType: ['School'] }
+        },
+        {
           path: 'school/assessment-templates',
           name: 'school.assessment-templates',
           component: () => import('@/views/Dashboard/School/AssessmentTemplates/IndexView.vue'),

@@ -1,0 +1,89 @@
+{
+  "templates": {
+    "index": {
+      "title": "Template Dokumen",
+      "subtitle": "Kelola template MoU dan usulan penempatan sekolah.",
+      "add": "Tambah Template",
+      "searchPlaceholder": "Cari judul atau deskripsi...",
+      "typePlaceholder": "Semua tipe",
+      "allTypes": "Semua tipe",
+      "statusPlaceholder": "Semua status",
+      "allStatuses": "Semua status",
+      "deleteMessage": "Template ini akan dihapus. Lanjutkan?",
+      "edit": "Ubah",
+      "delete": "Hapus",
+      "columns": {
+        "number": "No",
+        "title": "Judul",
+        "type": "Tipe",
+        "status": "Status",
+        "createdBy": "Pembuat",
+        "updatedAt": "Diubah",
+        "actions": "Aksi"
+      }
+    },
+    "form": {
+      "createTitle": "Tambah Template Dokumen",
+      "createSubtitle": "Buat template MoU atau usulan baru.",
+      "editTitle": "Ubah Template Dokumen",
+      "editSubtitle": "Perbarui template dokumen.",
+      "type": "Tipe",
+      "typePlaceholder": "Pilih tipe",
+      "title": "Judul",
+      "titlePlaceholder": "Masukkan judul template",
+      "description": "Deskripsi",
+      "descriptionPlaceholder": "Masukkan deskripsi (opsional)",
+      "status": "Status",
+      "content": "Isi",
+      "variables": "Variabel yang tersedia",
+      "variablesPlaceholder": "Nama variabel",
+      "addVariable": "Tambah variabel",
+      "headerFileId": "ID berkas kop",
+      "headerFileIdPlaceholder": "Masukkan ID berkas (opsional)",
+      "submitCreate": "Simpan",
+      "submitEdit": "Simpan Perubahan"
+    },
+    "editor": {
+      "paragraph": "Paragraf",
+      "heading1": "Judul 1",
+      "heading2": "Judul 2",
+      "heading3": "Judul 3",
+      "bold": "Tebal",
+      "italic": "Miring",
+      "underline": "Garis bawah",
+      "bulletList": "Daftar berpoin",
+      "orderedList": "Daftar bernomor",
+      "alignLeft": "Rata kiri",
+      "alignCenter": "Rata tengah",
+      "alignRight": "Rata kanan",
+      "table": "Sisipkan tabel",
+      "addRowBefore": "Tambah baris di atas",
+      "addRowAfter": "Tambah baris di bawah",
+      "deleteRow": "Hapus baris",
+      "addColumnBefore": "Tambah kolom di kiri",
+      "addColumnAfter": "Tambah kolom di kanan",
+      "deleteColumn": "Hapus kolom",
+      "deleteTable": "Hapus tabel",
+      "horizontalRule": "Garis pemisah",
+      "undo": "Batalkan",
+      "redo": "Ulangi",
+      "insertVariable": "Sisipkan variabel:",
+      "noVariables": "Isi \"Variabel yang tersedia\" terlebih dahulu."
+    },
+    "type": {
+      "mou": "MoU",
+      "proposal": "Usulan"
+    },
+    "status": {
+      "active": "Aktif",
+      "inactive": "Tidak aktif"
+    },
+    "validation": {
+      "typeRequired": "Tipe wajib dipilih",
+      "titleRequired": "Judul wajib diisi",
+      "titleMax": "Judul maksimal 255 karakter",
+      "contentRequired": "Isi wajib diisi",
+      "headerFileIdInteger": "ID berkas harus berupa bilangan bulat"
+    }
+  }
+}

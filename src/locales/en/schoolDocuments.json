@@ -1,0 +1,89 @@
+{
+  "templates": {
+    "index": {
+      "title": "Document Templates",
+      "subtitle": "Manage the school's MoU and proposal templates.",
+      "add": "Add Template",
+      "searchPlaceholder": "Search title or description...",
+      "typePlaceholder": "All types",
+      "allTypes": "All types",
+      "statusPlaceholder": "All statuses",
+      "allStatuses": "All statuses",
+      "deleteMessage": "This template will be deleted. Continue?",
+      "edit": "Edit",
+      "delete": "Delete",
+      "columns": {
+        "number": "No",
+        "title": "Title",
+        "type": "Type",
+        "status": "Status",
+        "createdBy": "Created by",
+        "updatedAt": "Updated",
+        "actions": "Actions"
+      }
+    },
+    "form": {
+      "createTitle": "Add Document Template",
+      "createSubtitle": "Create a new MoU or proposal template.",
+      "editTitle": "Edit Document Template",
+      "editSubtitle": "Update the document template.",
+      "type": "Type",
+      "typePlaceholder": "Select type",
+      "title": "Title",
+      "titlePlaceholder": "Enter template title",
+      "description": "Description",
+      "descriptionPlaceholder": "Enter description (optional)",
+      "status": "Status",
+      "content": "Content",
+      "variables": "Available variables",
+      "variablesPlaceholder": "Variable name",
+      "addVariable": "Add variable",
+      "headerFileId": "Header file ID",
+      "headerFileIdPlaceholder": "Enter file ID (optional)",
+      "submitCreate": "Save",
+      "submitEdit": "Save Changes"
+    },
+    "editor": {
+      "paragraph": "Paragraph",
+      "heading1": "Heading 1",
+      "heading2": "Heading 2",
+      "heading3": "Heading 3",
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "bulletList": "Bullet list",
+      "orderedList": "Numbered list",
+      "alignLeft": "Align left",
+      "alignCenter": "Align center",
+      "alignRight": "Align right",
+      "table": "Insert table",
+      "addRowBefore": "Add row above",
+      "addRowAfter": "Add row below",
+      "deleteRow": "Delete row",
+      "addColumnBefore": "Add column left",
+      "addColumnAfter": "Add column right",
+      "deleteColumn": "Delete column",
+      "deleteTable": "Delete table",
+      "horizontalRule": "Horizontal rule",
+      "undo": "Undo",
+      "redo": "Redo",
+      "insertVariable": "Insert variable:",
+      "noVariables": "Fill in \"Available variables\" first."
+    },
+    "type": {
+      "mou": "MoU",
+      "proposal": "Proposal"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "validation": {
+      "typeRequired": "Type is required",
+      "titleRequired": "Title is required",
+      "titleMax": "Title must be at most 255 characters",
+      "contentRequired": "Content is required",
+      "headerFileIdInteger": "File ID must be an integer"
+    }
+  }
+}

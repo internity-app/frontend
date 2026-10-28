@@ -13,6 +13,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Loader2, Save, X } from 'lucide-vue-next';
+import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { resolveStorageUrl } from '@/lib/chat';
 import { DOCUMENT_HEADER_EXTENSIONS, DOCUMENT_HEADER_MAX_SIZE, DOCUMENT_TEMPLATE_TYPE_OPTIONS } from '@/types/School/DocumentTemplates/documentTemplate';
 import type { DocumentTemplate, DocumentTemplatePayload } from '@/types/School/DocumentTemplates/documentTemplate';
@@ -27,6 +29,12 @@ const emit = defineEmits<{
 }>();
 
 const { t, te } = useI18n();
+const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
+
+const previewHeader = () => {
+  const file = props.template?.header_file;
+  if (file?.file_path) showPreview([{ url: resolveStorageUrl(file.file_path), title: file.file_name ?? '' }]);
+};
 const router = useRouter();
 
 const typeLabel = (type: string) => (te(`schoolDocuments.templates.type.${type}`) ? t(`schoolDocuments.templates.type.${type}`) : type);
@@ -167,7 +175,7 @@ const onSubmit = handleSubmit((formValues) => {
           <p class="text-xs text-slate-500">{{ t('schoolDocuments.templates.form.headerFileHint') }}</p>
           <p v-if="template?.header_file" class="text-xs text-slate-500">
             {{ t('schoolDocuments.templates.form.headerFileCurrent') }}
-            <a v-if="template.header_file.file_path" :href="resolveStorageUrl(template.header_file.file_path)" target="_blank" rel="noopener" class="underline text-teal-700">{{ template.header_file.file_name }}</a>
+            <button v-if="template.header_file.file_path" type="button" class="underline text-teal-700" @click="previewHeader">{{ template.header_file.file_name }}</button>
             <template v-else>{{ template.header_file.file_name }}</template>
           </p>
           <FormMessage />
@@ -186,5 +194,7 @@ const onSubmit = handleSubmit((formValues) => {
         {{ template ? t('schoolDocuments.templates.form.submitEdit') : t('schoolDocuments.templates.form.submitCreate') }}
       </Button>
     </div>
+
+    <ImagePreviewDialog v-model:open="previewOpen" :images="previewImages" :start-index="previewStart" />
   </form>
 </template>

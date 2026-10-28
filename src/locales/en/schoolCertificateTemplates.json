@@ -41,7 +41,8 @@
   },
   "editor": {
     "title": "Layout",
-    "hint": "Drag elements on the canvas or fill in their position. The preview only helps position elements.",
+    "hint": "Tap an element to select it, then drag it on the canvas. Arrow keys move it 1 point (Shift 10 points). The preview only helps position elements.",
+    "advanced": "Advanced settings",
     "noBackgroundPreview": "Choose a background image to see the preview.",
     "addElement": "Add element",
     "removeElement": "Remove element",
@@ -70,6 +71,18 @@
     "predicate": "Predicate",
     "issue_date": "Issue date",
     "verification_qr": "Verification QR"
+  },
+  "sample": {
+    "student_name": "John Smith",
+    "nisn": "0012345678",
+    "school_name": "Example Vocational School",
+    "company_name": "Maju Technology Inc.",
+    "major_name": "Software Engineering",
+    "certificate_number": "CERT/2026/0001",
+    "final_score": "88.5",
+    "predicate": "Very Good",
+    "issue_date": "October 28, 2026",
+    "verification_qr": "QR"
   },
   "fontWeight": {
     "normal": "Normal",

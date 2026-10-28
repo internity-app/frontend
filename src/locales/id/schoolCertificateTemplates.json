@@ -41,7 +41,8 @@
   },
   "editor": {
     "title": "Tata letak",
-    "hint": "Geser elemen pada kanvas atau isi posisinya. Pratinjau hanya membantu menentukan posisi.",
+    "hint": "Sentuh elemen untuk memilih, lalu geser di kanvas. Tombol panah menggeser 1 titik (Shift 10 titik). Pratinjau hanya membantu menentukan posisi.",
+    "advanced": "Pengaturan lanjutan",
     "noBackgroundPreview": "Pilih gambar latar untuk melihat pratinjau.",
     "addElement": "Tambah elemen",
     "removeElement": "Hapus elemen",
@@ -70,6 +71,18 @@
     "predicate": "Predikat",
     "issue_date": "Tanggal terbit",
     "verification_qr": "QR verifikasi"
+  },
+  "sample": {
+    "student_name": "Budi Santoso",
+    "nisn": "0012345678",
+    "school_name": "SMK Negeri 1 Contoh",
+    "company_name": "PT Teknologi Maju",
+    "major_name": "Rekayasa Perangkat Lunak",
+    "certificate_number": "CERT/2026/0001",
+    "final_score": "88.5",
+    "predicate": "Sangat Baik",
+    "issue_date": "28 Oktober 2026",
+    "verification_qr": "QR"
   },
   "fontWeight": {
     "normal": "Normal",

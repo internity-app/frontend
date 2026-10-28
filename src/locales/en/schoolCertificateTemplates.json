@@ -1,0 +1,116 @@
+{
+  "index": {
+    "title": "Certificate Templates",
+    "subtitle": "Manage the school's internship certificate designs.",
+    "add": "Add Template",
+    "searchPlaceholder": "Search title or description...",
+    "statusPlaceholder": "All statuses",
+    "allStatuses": "All statuses",
+    "edit": "Edit",
+    "delete": "Delete",
+    "activate": "Activate",
+    "deleteMessage": "This template will be deleted. Continue?",
+    "activateMessage": "Activate this template? Other active templates will be deactivated.",
+    "columns": {
+      "number": "No",
+      "title": "Title",
+      "canvas": "Canvas size",
+      "status": "Status",
+      "createdBy": "Created by",
+      "updatedAt": "Updated",
+      "actions": "Actions"
+    }
+  },
+  "form": {
+    "createTitle": "Add Certificate Template",
+    "createSubtitle": "Create a new certificate design.",
+    "editTitle": "Edit Certificate Template",
+    "editSubtitle": "Update the certificate design.",
+    "title": "Title",
+    "titlePlaceholder": "Enter template title",
+    "description": "Description",
+    "descriptionPlaceholder": "Enter description (optional)",
+    "status": "Status",
+    "background": "Background image",
+    "backgroundHint": "PNG or JPG, maximum 10 MB.",
+    "backgroundCurrent": "Current background: {name}. Choose a new file to replace it.",
+    "canvasWidth": "Canvas width (pixels)",
+    "canvasHeight": "Canvas height (pixels)",
+    "submitCreate": "Save",
+    "submitEdit": "Save Changes"
+  },
+  "editor": {
+    "title": "Layout",
+    "hint": "Drag elements on the canvas or fill in their position. The preview only helps position elements.",
+    "noBackgroundPreview": "Choose a background image to see the preview.",
+    "addElement": "Add element",
+    "removeElement": "Remove element",
+    "element": "Element {number}",
+    "field": "Content",
+    "type": "Type",
+    "x": "X position",
+    "y": "Y position",
+    "fontSize": "Font size",
+    "fontWeight": "Font weight",
+    "fontFamily": "Font family",
+    "color": "Color",
+    "textAlign": "Text align",
+    "maxWidth": "Max width",
+    "width": "Width",
+    "height": "Height"
+  },
+  "fields": {
+    "student_name": "Student name",
+    "nisn": "NISN",
+    "school_name": "School name",
+    "company_name": "Company name",
+    "major_name": "Major name",
+    "certificate_number": "Certificate number",
+    "final_score": "Final score",
+    "predicate": "Predicate",
+    "issue_date": "Issue date",
+    "verification_qr": "Verification QR"
+  },
+  "fontWeight": {
+    "normal": "Normal",
+    "bold": "Bold",
+    "semibold": "Semibold"
+  },
+  "fontFamily": {
+    "serif": "Serif",
+    "sans-serif": "Sans-serif",
+    "monospace": "Monospace",
+    "times": "Times",
+    "arial": "Arial",
+    "georgia": "Georgia",
+    "helvetica": "Helvetica"
+  },
+  "textAlign": {
+    "left": "Left",
+    "center": "Center",
+    "right": "Right"
+  },
+  "elementType": {
+    "text": "Text",
+    "qr_code": "QR code"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "validation": {
+    "titleRequired": "Title is required",
+    "titleMax": "Title must be at most 255 characters",
+    "descriptionMax": "Description must be at most 1000 characters",
+    "backgroundRequired": "Background image is required",
+    "backgroundFormat": "Background image must be PNG or JPG",
+    "backgroundTooLarge": "Background image must be at most 10 MB",
+    "canvasWidthRange": "Canvas width must be between 600 and 4000",
+    "canvasHeightRange": "Canvas height must be between 400 and 3000",
+    "elementsMin": "At least one element is required",
+    "positionMin": "Position must be at least 0",
+    "fontSizeRange": "Font size must be between 6 and 120",
+    "colorFormat": "Color must be a hex value, for example #000000",
+    "sizeMin": "Size must be at least 10"
+  }
+}

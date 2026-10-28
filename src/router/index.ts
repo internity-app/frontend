@@ -278,6 +278,24 @@ const router = createRouter({
           meta: { permission: ['document-templates:update', 'school-profile:update'], roleType: ['School'] }
         },
         {
+          path: 'school/certificate-templates',
+          name: 'school.certificate-templates',
+          component: () => import('@/views/Dashboard/School/CertificateTemplates/IndexView.vue'),
+          meta: { permission: 'certificate-templates:read', roleType: ['School'] }
+        },
+        {
+          path: 'school/certificate-templates/create',
+          name: 'school.certificate-templates.create',
+          component: () => import('@/views/Dashboard/School/CertificateTemplates/CreateView.vue'),
+          meta: { permission: 'certificate-templates:create', roleType: ['School'] }
+        },
+        {
+          path: 'school/certificate-templates/:id(\\d+)/edit',
+          name: 'school.certificate-templates.edit',
+          component: () => import('@/views/Dashboard/School/CertificateTemplates/EditView.vue'),
+          meta: { permission: 'certificate-templates:update', roleType: ['School'] }
+        },
+        {
           path: 'school/mous',
           name: 'school.mous',
           component: () => import('@/views/Dashboard/School/Mous/IndexView.vue'),

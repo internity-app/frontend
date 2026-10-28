@@ -14,6 +14,8 @@ import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useGenerateCertificateMutation } from '@/hooks/School/Certificates/certificate.mutations';
+import { useCertificateTemplatesQuery } from '@/hooks/School/CertificateTemplates/certificateTemplate.queries';
+import { useAuthStore } from '@/stores/auth';
 import { Loader2, FilePlus2, X } from 'lucide-vue-next';
 import { getPlacementLocation } from '@/lib/placement';
 import { PLACEMENT_STATUS_OPTIONS } from '@/types/School/Placements/placement';
@@ -65,6 +67,15 @@ const placementFilters = computed<PlacementFilters>(() => {
 const { data: placementsData, isFetching: isFetchingPlacements } = usePlacementsQuery(placementFilters, computed(() => props.open));
 const { mutate: generateCertificate, isPending } = useGenerateCertificateMutation();
 
+const USE_ACTIVE_TEMPLATE = 'active';
+const templateChoice = ref(USE_ACTIVE_TEMPLATE);
+const canReadTemplates = computed(() => useAuthStore().hasPermission('certificate-templates:read'));
+const templateFilters = computed(() => ({ per_page: 100 }));
+const { data: templatesData } = canReadTemplates.value
+  ? useCertificateTemplatesQuery(templateFilters, computed(() => props.open))
+  : { data: ref(undefined) };
+const templates = computed(() => templatesData.value?.data?.data ?? []);
+
 const placementOptions = computed(() => (placementsData.value?.data?.data ?? []).map((pl) => ({
   value: pl.id,
   label: `${pl.student?.full_name || '-'} (${pl.student?.student_number || '-'}) - ${getPlacementLocation(pl).title}`
@@ -73,6 +84,7 @@ const placementOptions = computed(() => (placementsData.value?.data?.data ?? [])
 watch(() => props.open, (isOpen) => {
   if (isOpen) {
     resetForm();
+    templateChoice.value = USE_ACTIVE_TEMPLATE;
     placementStatus.value = 'Active';
     placementSearch.value = '';
   }
@@ -83,7 +95,10 @@ watch(placementStatus, () => {
 });
 
 const onSubmit = handleSubmit((values) => {
-  generateCertificate(values, {
+  generateCertificate({
+    ...values,
+    ...(templateChoice.value !== USE_ACTIVE_TEMPLATE && { certificate_template_id: Number(templateChoice.value) })
+  }, {
     onSuccess: () => emit('update:open', false)
   });
 });
@@ -129,6 +144,17 @@ const onSubmit = handleSubmit((values) => {
             <FormMessage />
           </FormItem>
         </FormField>
+
+        <div v-if="canReadTemplates" class="space-y-2">
+          <Label>{{ t('schoolPlacement.certificates.generate.template') }}</Label>
+          <Select v-model="templateChoice">
+            <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem :value="USE_ACTIVE_TEMPLATE">{{ t('schoolPlacement.certificates.generate.useActiveTemplate') }}</SelectItem>
+              <SelectItem v-for="tpl in templates" :key="tpl.id" :value="String(tpl.id)">{{ tpl.title }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </form>
 
       <DialogFooter>

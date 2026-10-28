@@ -294,6 +294,7 @@
       "targetPlaceholder": "Select Target",
       "targetAllSchool": "Entire School Community",
       "selectMajors": "Select Majors",
+      "kaprogMajorsHint": "Your announcement is only for the majors you head.",
       "loadingMajors": "Loading majors...",
       "publishedAt": "Publish Date (Optional)",
       "expiresAt": "Expiry Date (Optional)",

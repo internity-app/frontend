@@ -517,6 +517,8 @@
       "statusLabel": "Placement Status",
       "statusPlaceholder": "Placement Status",
       "field": "Student / Internship Placement",
+      "template": "Certificate Template",
+      "useActiveTemplate": "Use the active template",
       "placementPlaceholder": "Select Student (Placement)",
       "cancel": "Cancel",
       "submit": "Create Certificate",

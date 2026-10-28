@@ -294,6 +294,7 @@
       "targetPlaceholder": "Pilih Target",
       "targetAllSchool": "Semua Warga Sekolah",
       "selectMajors": "Pilih Jurusan",
+      "kaprogMajorsHint": "Pengumuman Anda hanya untuk jurusan yang Anda pimpin.",
       "loadingMajors": "Memuat jurusan...",
       "publishedAt": "Tanggal Terbit (Opsional)",
       "expiresAt": "Tanggal Berakhir (Opsional)",

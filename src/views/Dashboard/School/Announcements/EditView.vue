@@ -25,6 +25,7 @@ import { useUpdateAnnouncementMutation } from '@/hooks/School/Announcements/anno
 import { useSchoolAnnouncementDetailQuery } from '@/hooks/School/Announcements/announcement.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useAuthStore } from '@/stores/auth';
+import { useAnnouncementTargetScope } from '@/composables/School/Announcements/useAnnouncementTargetScope';
 import { Megaphone, Loader2, Save, X, Paperclip } from 'lucide-vue-next';
 import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
 import {
@@ -76,6 +77,8 @@ const canReadClasses = computed(() => useAuthStore().hasPermission('classes:read
 const { data: majorsData, isLoading: isLoadingMajors } = canReadClasses.value ? useSchoolMajorsListQuery() : { data: ref(undefined), isLoading: ref(false) };
 const { data: detailData, isLoading: isLoadingDetail } = useSchoolAnnouncementDetailQuery(id);
 const { mutate: updateAnnouncement, isPending } = useUpdateAnnouncementMutation();
+const { isKaprog, headedMajorId } = useAnnouncementTargetScope();
+const visibleMajors = computed(() => (majorsData.value?.data?.data ?? []).filter((major) => !isKaprog.value || major.id === headedMajorId.value));
 
 const toLocalDatetime = (dateStr: string) => {
   const d = new Date(dateStr);
@@ -85,13 +88,15 @@ const toLocalDatetime = (dateStr: string) => {
 watch(detailData, (newVal) => {
   if (newVal?.data) {
     const d = newVal.data;
+    const majorIds = d.majors?.map(m => m.id) || [];
+    const kaprogMajorIds = majorIds.filter(mid => mid === headedMajorId.value);
     resetForm({
       values: {
         title: d.title,
         content: d.content,
         type: d.type,
-        target_type: d.target_type,
-        major_ids: d.majors?.map(m => m.id) || [],
+        target_type: isKaprog.value ? 'specific_majors' : d.target_type,
+        major_ids: isKaprog.value ? (kaprogMajorIds.length > 0 ? kaprogMajorIds : [headedMajorId.value as number]) : majorIds,
         published_at: d.published_at ? toLocalDatetime(d.published_at) : null,
         expires_at: d.expires_at ? toLocalDatetime(d.expires_at) : null,
         attachments: []
@@ -175,7 +180,7 @@ const onSubmit = handleSubmit((formValues) => {
           </FormItem>
         </FormField>
 
-        <FormField v-slot="{ componentField }" name="target_type">
+        <FormField v-if="!isKaprog" v-slot="{ componentField }" name="target_type">
           <FormItem>
             <FormLabel>{{ t('schoolFeedback.announcements.form.targetLabel') }}</FormLabel>
             <Select v-bind="componentField">
@@ -196,12 +201,13 @@ const onSubmit = handleSubmit((formValues) => {
 
       <div v-if="values.target_type === 'specific_majors' && canReadClasses" class="space-y-3 p-4 border rounded-md bg-slate-50">
         <Label>{{ t('schoolFeedback.announcements.form.selectMajors') }}</Label>
+        <p v-if="isKaprog" class="text-xs text-slate-500">{{ t('schoolFeedback.announcements.form.kaprogMajorsHint') }}</p>
         <div v-if="isLoadingMajors" class="text-sm text-slate-500 flex items-center">
           <Loader2 class="w-4 h-4 animate-spin" /> {{ t('schoolFeedback.announcements.form.loadingMajors') }}
         </div>
         <div v-else class="grid grid-cols-2 md:grid-cols-3 gap-3">
           <label
-            v-for="major in majorsData?.data?.data"
+            v-for="major in visibleMajors"
             :key="major.id"
             class="flex items-center space-x-2 bg-white p-2 rounded border cursor-pointer hover:bg-slate-50"
           >

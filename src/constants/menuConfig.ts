@@ -279,7 +279,7 @@ export const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.evaluation",
     icon: ClipboardCheck,
-    show: (_checkRole, checkPerm, checkRoleType) => checkPerm('coaching-monitoring:read') || checkPerm('sidang-assessments:read') || checkPerm('feedbacks:read') || checkPerm('certificates:read') || checkPerm('tracer-study:read') || checkPerm('alumni-archive:update') || checkPerm('alumni-archive:approve') || checkPerm('industry-assessments:read') || (checkPerm('industry-certificates:read') && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true)),
+    show: (_checkRole, checkPerm, checkRoleType) => checkPerm('coaching-monitoring:read') || checkPerm('sidang-assessments:read') || checkPerm('feedbacks:read') || checkPerm('certificates:read') || checkPerm('certificate-templates:read') || checkPerm('tracer-study:read') || checkPerm('alumni-archive:update') || checkPerm('alumni-archive:approve') || checkPerm('industry-assessments:read') || (checkPerm('industry-certificates:read') && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true)),
     subItems: [
       {
         name: "menu.items.coachingMonitoring",
@@ -345,6 +345,11 @@ export const COMMON_MENUS: MenuItem[] = [
         name: "menu.items.schoolCertificates",
         href: "/dashboard/school/certificates",
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('certificates:read') && checkRoleType?.('School') === true
+      },
+      {
+        name: "menu.items.certificateTemplates",
+        href: "/dashboard/school/certificate-templates",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('certificate-templates:read') && checkRoleType?.('School') === true
       },
       {
         name: "menu.items.tracerStudy",

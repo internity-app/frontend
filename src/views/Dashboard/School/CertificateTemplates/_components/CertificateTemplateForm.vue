@@ -1,0 +1,211 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import { useForm } from 'vee-validate';
+import { toTypedSchema } from '@vee-validate/zod';
+import * as z from 'zod';
+import LayoutCanvasEditor from './LayoutCanvasEditor.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Loader2, Save, X } from 'lucide-vue-next';
+import {
+  CERTIFICATE_BACKGROUND_EXTENSIONS, CERTIFICATE_BACKGROUND_MAX_SIZE, CERTIFICATE_ELEMENT_TYPES,
+  CERTIFICATE_FONT_FAMILIES, CERTIFICATE_FONT_WEIGHTS, CERTIFICATE_TEMPLATE_FIELDS, CERTIFICATE_TEXT_ALIGNS,
+} from '@/types/School/CertificateTemplates/certificateTemplate';
+import type { CertificateTemplate, CertificateTemplatePayload, LayoutElement } from '@/types/School/CertificateTemplates/certificateTemplate';
+
+const props = defineProps<{
+  template?: CertificateTemplate;
+  isPending: boolean;
+}>();
+
+const emit = defineEmits<{
+  (e: 'submit', payload: CertificateTemplatePayload): void;
+}>();
+
+const { t } = useI18n();
+const router = useRouter();
+
+const optionalNumber = (min: number, max: number | null, message: string) => {
+  const base = z.number({ invalid_type_error: message }).min(min, message);
+  return (max === null ? base : base.max(max, message)).nullable().optional();
+};
+
+const elementSchema = computed(() => z.object({
+  field: z.enum(CERTIFICATE_TEMPLATE_FIELDS),
+  x: z.number({ invalid_type_error: t('schoolCertificateTemplates.validation.positionMin') }).min(0, t('schoolCertificateTemplates.validation.positionMin')),
+  y: z.number({ invalid_type_error: t('schoolCertificateTemplates.validation.positionMin') }).min(0, t('schoolCertificateTemplates.validation.positionMin')),
+  font_size: optionalNumber(6, 120, t('schoolCertificateTemplates.validation.fontSizeRange')),
+  font_weight: z.enum(CERTIFICATE_FONT_WEIGHTS).nullable().optional(),
+  font_family: z.enum(CERTIFICATE_FONT_FAMILIES).nullable().optional(),
+  color: z.string().regex(/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/, t('schoolCertificateTemplates.validation.colorFormat')).nullable().optional(),
+  text_align: z.enum(CERTIFICATE_TEXT_ALIGNS).nullable().optional(),
+  max_width: optionalNumber(10, null, t('schoolCertificateTemplates.validation.sizeMin')),
+  width: optionalNumber(10, null, t('schoolCertificateTemplates.validation.sizeMin')),
+  height: optionalNumber(10, null, t('schoolCertificateTemplates.validation.sizeMin')),
+  type: z.enum(CERTIFICATE_ELEMENT_TYPES).nullable().optional(),
+}));
+
+const schema = computed(() => toTypedSchema(z.object({
+  title: z.string({ required_error: t('schoolCertificateTemplates.validation.titleRequired') }).trim().min(1, t('schoolCertificateTemplates.validation.titleRequired')).max(255, t('schoolCertificateTemplates.validation.titleMax')),
+  description: z.string().max(1000, t('schoolCertificateTemplates.validation.descriptionMax')).optional(),
+  is_active: z.enum(['active', 'inactive']),
+  canvas_width: z.number({ invalid_type_error: t('schoolCertificateTemplates.validation.canvasWidthRange') }).int().min(600, t('schoolCertificateTemplates.validation.canvasWidthRange')).max(4000, t('schoolCertificateTemplates.validation.canvasWidthRange')),
+  canvas_height: z.number({ invalid_type_error: t('schoolCertificateTemplates.validation.canvasHeightRange') }).int().min(400, t('schoolCertificateTemplates.validation.canvasHeightRange')).max(3000, t('schoolCertificateTemplates.validation.canvasHeightRange')),
+  background_file: z.custom<File>((value) => value === undefined || value instanceof File)
+    .optional()
+    .refine((file) => props.template !== undefined || file !== undefined, t('schoolCertificateTemplates.validation.backgroundRequired'))
+    .refine((file) => file === undefined || CERTIFICATE_BACKGROUND_EXTENSIONS.includes((file.name.split('.').pop() || '').toLowerCase()), t('schoolCertificateTemplates.validation.backgroundFormat'))
+    .refine((file) => file === undefined || file.size <= CERTIFICATE_BACKGROUND_MAX_SIZE, t('schoolCertificateTemplates.validation.backgroundTooLarge')),
+  layout_elements: z.array(elementSchema.value).min(1, t('schoolCertificateTemplates.validation.elementsMin')),
+})));
+
+const { handleSubmit, values, errors, setFieldValue } = useForm({
+  validationSchema: schema,
+  initialValues: {
+    title: props.template?.title ?? '',
+    description: props.template?.description ?? '',
+    is_active: props.template?.is_active === false ? 'inactive' : 'active',
+    canvas_width: props.template?.canvas_width ?? 1920,
+    canvas_height: props.template?.canvas_height ?? 1080,
+    background_file: undefined as File | undefined,
+    layout_elements: (props.template?.layout_elements ?? [{ field: 'student_name', x: 0, y: 0 }]) as LayoutElement[],
+  },
+});
+
+const elements = computed<LayoutElement[]>({
+  get: () => (values.layout_elements ?? []) as LayoutElement[],
+  set: (value) => setFieldValue('layout_elements', value),
+});
+
+const backgroundFile = ref<File>();
+const backgroundUrl = ref<string | null>(null);
+watch(backgroundFile, (file) => {
+  if (backgroundUrl.value) URL.revokeObjectURL(backgroundUrl.value);
+  backgroundUrl.value = file ? URL.createObjectURL(file) : null;
+});
+onBeforeUnmount(() => {
+  if (backgroundUrl.value) URL.revokeObjectURL(backgroundUrl.value);
+});
+
+const onFilePicked = (event: Event) => {
+  backgroundFile.value = (event.target as HTMLInputElement).files?.[0];
+  setFieldValue('background_file', backgroundFile.value);
+};
+
+const elementsError = computed(() => Object.entries(errors.value).find(([key]) => key.startsWith('layout_elements'))?.[1]);
+
+const onSubmit = handleSubmit((formValues) => {
+  emit('submit', {
+    title: formValues.title,
+    description: formValues.description?.trim() ? formValues.description : null,
+    canvas_width: formValues.canvas_width,
+    canvas_height: formValues.canvas_height,
+    is_active: formValues.is_active === 'active',
+    background_file: formValues.background_file,
+    layout_elements: formValues.layout_elements as LayoutElement[],
+  });
+});
+</script>
+
+<template>
+  <form @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <FormField v-slot="{ componentField }" name="title">
+        <FormItem class="md:col-span-2">
+          <FormLabel>{{ t('schoolCertificateTemplates.form.title') }}</FormLabel>
+          <FormControl>
+            <Input :placeholder="t('schoolCertificateTemplates.form.titlePlaceholder')" v-bind="componentField" />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      </FormField>
+
+      <FormField v-slot="{ componentField }" name="description">
+        <FormItem class="md:col-span-2">
+          <FormLabel>{{ t('schoolCertificateTemplates.form.description') }}</FormLabel>
+          <FormControl>
+            <Textarea :placeholder="t('schoolCertificateTemplates.form.descriptionPlaceholder')" v-bind="componentField" />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      </FormField>
+
+      <FormField v-slot="{ componentField }" name="is_active">
+        <FormItem class="md:col-span-2">
+          <FormLabel>{{ t('schoolCertificateTemplates.form.status') }}</FormLabel>
+          <Select v-bind="componentField">
+            <FormControl>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+            </FormControl>
+            <SelectContent>
+              <SelectItem value="active">{{ t('schoolCertificateTemplates.status.active') }}</SelectItem>
+              <SelectItem value="inactive">{{ t('schoolCertificateTemplates.status.inactive') }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <FormMessage />
+        </FormItem>
+      </FormField>
+
+      <FormField v-slot="{ componentField }" name="canvas_width">
+        <FormItem>
+          <FormLabel>{{ t('schoolCertificateTemplates.form.canvasWidth') }}</FormLabel>
+          <FormControl>
+            <Input type="number" min="600" max="4000" v-bind="componentField" @update:model-value="(v) => componentField.onInput(Number(v))" />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      </FormField>
+
+      <FormField v-slot="{ componentField }" name="canvas_height">
+        <FormItem>
+          <FormLabel>{{ t('schoolCertificateTemplates.form.canvasHeight') }}</FormLabel>
+          <FormControl>
+            <Input type="number" min="400" max="3000" v-bind="componentField" @update:model-value="(v) => componentField.onInput(Number(v))" />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      </FormField>
+
+      <FormField name="background_file">
+        <FormItem class="md:col-span-2">
+          <FormLabel>{{ t('schoolCertificateTemplates.form.background') }}</FormLabel>
+          <FormControl>
+            <Input type="file" accept=".png,.jpg,.jpeg" @change="onFilePicked" />
+          </FormControl>
+          <p class="text-xs text-slate-500">{{ t('schoolCertificateTemplates.form.backgroundHint') }}</p>
+          <p v-if="template?.background_file" class="text-xs text-slate-500">{{ t('schoolCertificateTemplates.form.backgroundCurrent', { name: template.background_file.original_name }) }}</p>
+          <FormMessage />
+        </FormItem>
+      </FormField>
+    </div>
+
+    <div class="space-y-3">
+      <Label class="text-base font-semibold">{{ t('schoolCertificateTemplates.editor.title') }}</Label>
+      <LayoutCanvasEditor
+        v-model="elements"
+        :canvas-width="values.canvas_width || 1920"
+        :canvas-height="values.canvas_height || 1080"
+        :background-url="backgroundUrl"
+      />
+      <p v-if="elementsError" class="text-xs font-medium text-red-500">{{ elementsError }}</p>
+    </div>
+
+    <div class="pt-4 flex justify-end gap-3">
+      <Button type="button" variant="outline" @click="router.push({ name: 'school.certificate-templates' })">
+        <X class="w-4 h-4" />
+        {{ t('common.actions.cancel') }}
+      </Button>
+      <Button type="submit" variant="navy" :disabled="isPending">
+        <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
+        <Save v-else class="w-4 h-4" />
+        {{ template ? t('schoolCertificateTemplates.form.submitEdit') : t('schoolCertificateTemplates.form.submitCreate') }}
+      </Button>
+    </div>
+  </form>
+</template>

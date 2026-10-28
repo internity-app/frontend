@@ -47,6 +47,7 @@ export interface CertificatePlacement {
 export interface Certificate {
   id: number;
   internship_placement_id: number;
+  certificate_template_id: number | null;
   student_name: string | null;
   internship_placement?: CertificatePlacement;
   type: string;
@@ -70,4 +71,5 @@ export interface CertificateFilters {
 
 export interface GenerateCertificatePayload {
   internship_placement_id: number;
+  certificate_template_id?: number;
 }

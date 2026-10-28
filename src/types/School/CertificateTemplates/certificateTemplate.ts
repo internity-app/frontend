@@ -1,0 +1,62 @@
+export const CERTIFICATE_TEMPLATE_FIELDS = [
+  'student_name', 'nisn', 'school_name', 'company_name', 'major_name',
+  'certificate_number', 'final_score', 'predicate', 'issue_date', 'verification_qr',
+] as const;
+export const CERTIFICATE_FONT_WEIGHTS = ['normal', 'bold', 'semibold'] as const;
+export const CERTIFICATE_FONT_FAMILIES = ['serif', 'sans-serif', 'monospace', 'times', 'arial', 'georgia', 'helvetica'] as const;
+export const CERTIFICATE_TEXT_ALIGNS = ['left', 'center', 'right'] as const;
+export const CERTIFICATE_ELEMENT_TYPES = ['text', 'qr_code'] as const;
+
+/** Mengikuti StoreCertificateTemplateRequest di backend. */
+export const CERTIFICATE_BACKGROUND_EXTENSIONS = ['png', 'jpg', 'jpeg'];
+export const CERTIFICATE_BACKGROUND_MAX_SIZE = 10240 * 1024;
+
+export type CertificateTemplateField = typeof CERTIFICATE_TEMPLATE_FIELDS[number];
+
+export interface LayoutElement {
+  field: CertificateTemplateField;
+  x: number;
+  y: number;
+  font_size?: number | null;
+  font_weight?: typeof CERTIFICATE_FONT_WEIGHTS[number] | null;
+  font_family?: typeof CERTIFICATE_FONT_FAMILIES[number] | null;
+  color?: string | null;
+  text_align?: typeof CERTIFICATE_TEXT_ALIGNS[number] | null;
+  max_width?: number | null;
+  width?: number | null;
+  height?: number | null;
+  type?: typeof CERTIFICATE_ELEMENT_TYPES[number] | null;
+}
+
+export interface CertificateTemplate {
+  id: number;
+  school_id: number;
+  title: string;
+  description: string | null;
+  background_file_id: number | null;
+  canvas_width: number;
+  canvas_height: number;
+  layout_elements: LayoutElement[];
+  is_active: boolean;
+  background_file: { id: number; original_name: string; path: string; mime_type: string; size: number } | null;
+  created_by_user: { id: number; name: string | null } | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface CertificateTemplateFilters {
+  page?: number;
+  per_page?: number;
+  search?: string;
+  is_active?: boolean;
+}
+
+export interface CertificateTemplatePayload {
+  title: string;
+  description?: string | null;
+  background_file?: File;
+  canvas_width: number;
+  canvas_height: number;
+  layout_elements: LayoutElement[];
+  is_active?: boolean;
+}

@@ -1,0 +1,116 @@
+{
+  "index": {
+    "title": "Template Sertifikat",
+    "subtitle": "Kelola desain sertifikat PKL sekolah.",
+    "add": "Tambah Template",
+    "searchPlaceholder": "Cari judul atau deskripsi...",
+    "statusPlaceholder": "Semua status",
+    "allStatuses": "Semua status",
+    "edit": "Ubah",
+    "delete": "Hapus",
+    "activate": "Aktifkan",
+    "deleteMessage": "Template ini akan dihapus. Lanjutkan?",
+    "activateMessage": "Aktifkan template ini? Template aktif lainnya akan dinonaktifkan.",
+    "columns": {
+      "number": "No",
+      "title": "Judul",
+      "canvas": "Ukuran kanvas",
+      "status": "Status",
+      "createdBy": "Pembuat",
+      "updatedAt": "Diubah",
+      "actions": "Aksi"
+    }
+  },
+  "form": {
+    "createTitle": "Tambah Template Sertifikat",
+    "createSubtitle": "Buat desain sertifikat baru.",
+    "editTitle": "Ubah Template Sertifikat",
+    "editSubtitle": "Perbarui desain sertifikat.",
+    "title": "Judul",
+    "titlePlaceholder": "Masukkan judul template",
+    "description": "Deskripsi",
+    "descriptionPlaceholder": "Masukkan deskripsi (opsional)",
+    "status": "Status",
+    "background": "Gambar latar",
+    "backgroundHint": "PNG atau JPG, maksimal 10 MB.",
+    "backgroundCurrent": "Gambar latar saat ini: {name}. Pilih berkas baru untuk menggantinya.",
+    "canvasWidth": "Lebar kanvas (piksel)",
+    "canvasHeight": "Tinggi kanvas (piksel)",
+    "submitCreate": "Simpan",
+    "submitEdit": "Simpan Perubahan"
+  },
+  "editor": {
+    "title": "Tata letak",
+    "hint": "Geser elemen pada kanvas atau isi posisinya. Pratinjau hanya membantu menentukan posisi.",
+    "noBackgroundPreview": "Pilih gambar latar untuk melihat pratinjau.",
+    "addElement": "Tambah elemen",
+    "removeElement": "Hapus elemen",
+    "element": "Elemen {number}",
+    "field": "Isi",
+    "type": "Tipe",
+    "x": "Posisi X",
+    "y": "Posisi Y",
+    "fontSize": "Ukuran huruf",
+    "fontWeight": "Ketebalan",
+    "fontFamily": "Jenis huruf",
+    "color": "Warna",
+    "textAlign": "Rata teks",
+    "maxWidth": "Lebar maksimum",
+    "width": "Lebar",
+    "height": "Tinggi"
+  },
+  "fields": {
+    "student_name": "Nama siswa",
+    "nisn": "NISN",
+    "school_name": "Nama sekolah",
+    "company_name": "Nama perusahaan",
+    "major_name": "Nama jurusan",
+    "certificate_number": "Nomor sertifikat",
+    "final_score": "Nilai akhir",
+    "predicate": "Predikat",
+    "issue_date": "Tanggal terbit",
+    "verification_qr": "QR verifikasi"
+  },
+  "fontWeight": {
+    "normal": "Normal",
+    "bold": "Tebal",
+    "semibold": "Semi tebal"
+  },
+  "fontFamily": {
+    "serif": "Serif",
+    "sans-serif": "Sans-serif",
+    "monospace": "Monospace",
+    "times": "Times",
+    "arial": "Arial",
+    "georgia": "Georgia",
+    "helvetica": "Helvetica"
+  },
+  "textAlign": {
+    "left": "Kiri",
+    "center": "Tengah",
+    "right": "Kanan"
+  },
+  "elementType": {
+    "text": "Teks",
+    "qr_code": "Kode QR"
+  },
+  "status": {
+    "active": "Aktif",
+    "inactive": "Tidak aktif"
+  },
+  "validation": {
+    "titleRequired": "Judul wajib diisi",
+    "titleMax": "Judul maksimal 255 karakter",
+    "descriptionMax": "Deskripsi maksimal 1000 karakter",
+    "backgroundRequired": "Gambar latar wajib dipilih",
+    "backgroundFormat": "Gambar latar harus berformat PNG atau JPG",
+    "backgroundTooLarge": "Ukuran gambar latar maksimal 10 MB",
+    "canvasWidthRange": "Lebar kanvas antara 600 dan 4000",
+    "canvasHeightRange": "Tinggi kanvas antara 400 dan 3000",
+    "elementsMin": "Minimal satu elemen",
+    "positionMin": "Posisi minimal 0",
+    "fontSizeRange": "Ukuran huruf antara 6 dan 120",
+    "colorFormat": "Warna harus berformat hex, misalnya #000000",
+    "sizeMin": "Ukuran minimal 10"
+  }
+}

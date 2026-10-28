@@ -517,6 +517,8 @@
       "statusLabel": "Status Penempatan",
       "statusPlaceholder": "Status Penempatan",
       "field": "Siswa / Penempatan PKL",
+      "template": "Template Sertifikat",
+      "useActiveTemplate": "Gunakan template aktif",
       "placementPlaceholder": "Pilih Siswa (Penempatan)",
       "cancel": "Batal",
       "submit": "Buat Sertifikat",

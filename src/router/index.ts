@@ -551,13 +551,13 @@ const router = createRouter({
           path: 'company/geofences/create',
           name: 'company.geofences.create',
           component: () => import('@/views/Dashboard/Company/Geofences/CreateView.vue'),
-          meta: { permission: 'geofences:create', roleType: ['Company'] }
+          meta: { permission: 'geofences:create', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/geofences/:id/edit',
           name: 'company.geofences.edit',
           component: () => import('@/views/Dashboard/Company/Geofences/EditView.vue'),
-          meta: { permission: 'geofences:update', roleType: ['Company'] }
+          meta: { permission: 'geofences:update', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/work-schedules',
@@ -569,13 +569,13 @@ const router = createRouter({
           path: 'company/work-schedules/create',
           name: 'company.work-schedules.create',
           component: () => import('@/views/Dashboard/Company/WorkSchedules/CreateView.vue'),
-          meta: { permission: 'work-schedules:create', roleType: ['Company'] }
+          meta: { permission: 'work-schedules:create', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/work-schedules/:id/edit',
           name: 'company.work-schedules.edit',
           component: () => import('@/views/Dashboard/Company/WorkSchedules/EditView.vue'),
-          meta: { permission: 'work-schedules:update', roleType: ['Company'] }
+          meta: { permission: 'work-schedules:update', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/calendar-overrides',
@@ -587,13 +587,13 @@ const router = createRouter({
           path: 'company/calendar-overrides/create',
           name: 'company.calendar-overrides.create',
           component: () => import('@/views/Dashboard/Company/CalendarOverrides/CreateView.vue'),
-          meta: { permission: 'schedules-override:create', roleType: ['Company'] }
+          meta: { permission: 'schedules-override:create', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/calendar-overrides/:id/edit',
           name: 'company.calendar-overrides.edit',
           component: () => import('@/views/Dashboard/Company/CalendarOverrides/EditView.vue'),
-          meta: { permission: 'schedules-override:update', roleType: ['Company'] }
+          meta: { permission: 'schedules-override:update', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/student-schedules',
@@ -693,7 +693,7 @@ const router = createRouter({
           path: 'company/questionnaires/:id/edit',
           name: 'company.questionnaires.edit',
           component: () => import('@/views/Dashboard/Company/Questionnaires/EditView.vue'),
-          meta: { permission: 'company-questionnaires:update', roleType: ['Company'] }
+          meta: { permission: 'company-questionnaires:update', roleType: ['Company', 'School'] }
         },
 
         {

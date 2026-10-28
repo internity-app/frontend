@@ -39,6 +39,7 @@ const canExport = computed(() => authStore.hasPermission('rekap-attendances:expo
 /**
  * Endpoint filter-options butuh `attendances:read` (berbeda dari `rekap-attendances:read`).
  */
+const canReadFilterOptions = computed(() => authStore.hasPermission('attendances:read'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const showExportDialog = ref(false);
@@ -96,8 +97,9 @@ const optionParams = computed<AttendanceReportFilterOptionsParams>(() => {
 });
 
 const { data, isLoading } = useAttendanceReportsQuery(queryFilters);
-const { data: reportOptions } = useAttendanceReportFilterOptionsQuery(optionParams);
-const { data: placementOptions } = usePlacementFilterOptionsQuery();
+const { data: reportOptions } = canReadFilterOptions.value ? useAttendanceReportFilterOptionsQuery(optionParams) : { data: ref(undefined) };
+const canReadPlacements = computed(() => authStore.hasPermission('placements:read'));
+const { data: placementOptions } = canReadPlacements.value ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 
 const academicYears = computed(() => reportOptions.value?.data?.academic_years ?? []);
 const periods = computed(() => reportOptions.value?.data?.internship_periods ?? []);

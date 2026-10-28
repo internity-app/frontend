@@ -42,7 +42,9 @@ const classFilters = computed<Record<string, string | number>>(() => {
   if (classSearch.value) f.search = classSearch.value;
   return f;
 });
-const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classFilters);
+const { data: classesData, isFetching: isFetchingClasses } = authStore.hasPermission('classes:read')
+  ? useSchoolClassesQuery(classFilters)
+  : { data: ref(undefined), isFetching: ref(false) };
 const { data: statusesData, isLoading } = useClassPairingStatusesQuery(classId);
 const { mutate: revokeGuardian, isPending: isRevoking } = useRevokeStudentGuardianMutation();
 

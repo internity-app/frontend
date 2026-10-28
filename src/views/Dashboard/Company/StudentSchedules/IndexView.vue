@@ -62,13 +62,14 @@ const placementFilters = computed<PlacementOptionFilters>(() => {
   if (companyId.value && showCompanyFilter.value) f.company_id = companyId.value;
   return f;
 });
-const { data: placementOptionsData, isFetching: isFetchingPlacements } = usePlacementOptionsQuery(placementFilters);
+const canReadPlacements = authStore.hasPermission(authStore.isCompanyUser ? 'mentor-allocations:read' : 'placements:read');
+const { data: placementOptionsData, isFetching: isFetchingPlacements } = canReadPlacements ? usePlacementOptionsQuery(placementFilters) : { data: ref(undefined), isFetching: ref(false) };
 const placementOptions = computed(() => (placementOptionsData.value?.data?.data ?? []).map((placement) => ({
   value: placement.id,
   label: `${placement.student?.full_name || '-'}${placement.student?.student_number ? ` (${placement.student.student_number})` : ''}`
 })));
 
-const { data: placementDetailData } = usePlacementDetailQuery(selectedPlacementId);
+const { data: placementDetailData } = canReadPlacements ? usePlacementDetailQuery(selectedPlacementId) : { data: ref(undefined) };
 const selectedPlacement = computed<SchedulePlacement | null>(() => placementDetailData.value?.data ?? null);
 
 const monthlyParams = computed<MonthlyScheduleParams | null>(() =>

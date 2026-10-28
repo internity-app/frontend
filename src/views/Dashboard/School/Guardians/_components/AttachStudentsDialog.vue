@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useStudentsQuery } from '@/hooks/School/Students/student.queries';
+import { useAuthStore } from '@/stores/auth';
 import { useAttachGuardianStudentsMutation } from '@/hooks/School/Guardians/guardian.mutations';
 import { Loader2, Link2, X } from 'lucide-vue-next';
 import { MAX_GUARDIANS_PER_STUDENT } from '@/types/School/Guardians/guardian';
@@ -36,7 +37,9 @@ const queryFilters = computed<StudentFilters>(() => {
   return f;
 });
 
-const { data, isLoading } = useStudentsQuery(queryFilters);
+const { data, isLoading } = useAuthStore().hasPermission('students:read')
+  ? useStudentsQuery(queryFilters)
+  : { data: ref(undefined), isLoading: ref(false) };
 const { mutate: attachStudents, isPending } = useAttachGuardianStudentsMutation();
 
 const students = computed(() => data.value?.data?.data ?? []);

@@ -15,6 +15,7 @@ import ImageAttachmentPicker from '@/components/ui/ImageAttachmentPicker.vue';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useCoachingMonitoringFilterOptionsQuery } from '@/hooks/School/CoachingMonitoring/coachingMonitoring.queries';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
+import { useAuthStore } from '@/stores/auth';
 import { getPlacementLocation } from '@/lib/placement';
 import { Loader2, Paperclip, Save, X } from 'lucide-vue-next';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
@@ -90,11 +91,16 @@ const { handleSubmit, setFieldValue, values } = useForm<CoachingMonitoringFormVa
   },
 });
 
-const { data: formOptions, isLoading: isLoadingOptions } = useCoachingMonitoringFilterOptionsQuery();
+const authStore = useAuthStore();
+const { data: formOptions, isLoading: isLoadingOptions } = authStore.hasPermission('coaching-monitoring:read')
+  ? useCoachingMonitoringFilterOptionsQuery()
+  : { data: ref(undefined), isLoading: ref(false) };
 
 const placementSearch = ref('');
 const placementFilters = computed<PlacementFilters>(() => ({ per_page: 20, status: 'Active', search: placementSearch.value || undefined }));
-const { data: placementsData, isFetching: isFetchingPlacements } = usePlacementsQuery(placementFilters);
+const { data: placementsData, isFetching: isFetchingPlacements } = authStore.hasPermission('placements:read')
+  ? usePlacementsQuery(placementFilters)
+  : { data: ref(undefined), isFetching: ref(false) };
 const placementOptions = computed(() => (placementsData.value?.data?.data ?? []).map((pl) => ({
   value: pl.id,
   label: `${pl.student?.full_name || '-'} - ${getPlacementLocation(pl).title}`

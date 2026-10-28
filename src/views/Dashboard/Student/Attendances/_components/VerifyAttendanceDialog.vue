@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
@@ -13,6 +13,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
+import { useAuthStore } from '@/stores/auth';
 import { useVerifyAttendanceMutation } from '@/hooks/Student/Attendances/attendance.mutations';
 import { CheckCheck, Loader2, TriangleAlert, X } from 'lucide-vue-next';
 import type { Attendance, AttendanceVerificationStatus } from '@/types/Student/Attendances/attendance';
@@ -58,8 +59,13 @@ const { handleSubmit, setFieldValue, resetForm, values } = useForm<VerifyFormVal
   initialValues: { verification_status: undefined, is_overtime: 'no', check_out_time: '', notes: '' },
 });
 
-const { data: signatureUrl } = useMasterSignatureQuery();
-const missingSignature = computed(() => values.verification_status === 'Approved' && !signatureUrl.value);
+/**
+ * Tanda tangan master dibaca lewat `auth:read`. Tanpa izin itu, persetujuan tetap dikirim
+ * dan backend yang menolak bila tanda tangan belum ada.
+ */
+const canReadSignature = useAuthStore().hasPermission('auth:read');
+const { data: signatureUrl } = canReadSignature ? useMasterSignatureQuery() : { data: ref(undefined) };
+const missingSignature = computed(() => canReadSignature && values.verification_status === 'Approved' && !signatureUrl.value);
 
 const { mutate: verifyAttendance, isPending } = useVerifyAttendanceMutation();
 

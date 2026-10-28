@@ -48,7 +48,9 @@ const queryFilters = computed<MouFilters>(() => {
 watch([debouncedSearch, filterStatus, companyId], resetPage);
 
 const { data, isLoading } = useMousQuery(queryFilters);
-const { data: companiesData, isFetching: isFetchingCompanies } = useSearchCompanyDirectoryQuery(companySearch, 10);
+const { data: companiesData, isFetching: isFetchingCompanies } = authStore.hasPermission('companies:read')
+  ? useSearchCompanyDirectoryQuery(companySearch, 10)
+  : { data: ref(undefined), isFetching: ref(false) };
 const companyOptions = computed(() => (companiesData.value?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const hasActiveFilters = computed(() => search.value.trim() !== '' || filterStatus.value !== 'all' || companyId.value !== null);

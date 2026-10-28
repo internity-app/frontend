@@ -34,7 +34,7 @@ const isEdit = computed(() => !!props.supervisor);
 const needsCompanyField = computed(() => !isEdit.value && !authStore.isCompanyUser);
 const companySearch = ref('');
 const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = needsCompanyField.value ? useCompanyOptionsQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };
+const { data: companiesData, isFetching: isFetchingCompanies } = needsCompanyField.value && authStore.hasPermission('companies:read') ? useCompanyOptionsQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };
 const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const schema = computed(() => toTypedSchema(z.object({
@@ -87,7 +87,7 @@ const { handleSubmit, setFieldValue, values } = useForm<SupervisorFormValues>({
 
 const branchFilters = computed<BranchFilters>(() => ({ per_page: 100, company_id: values.company_id ?? undefined }));
 const canLoadBranches = computed(() => !needsCompanyField.value || !!values.company_id);
-const { data: branchesData, isLoading: isLoadingBranches } = useBranchesQuery(branchFilters, canLoadBranches);
+const { data: branchesData, isLoading: isLoadingBranches } = authStore.hasPermission('company-branches:read') ? useBranchesQuery(branchFilters, canLoadBranches) : { data: ref(undefined), isLoading: ref(false) };
 const branchOptions = computed(() => branchesData.value?.data?.data ?? []);
 
 const toggleBranch = (id: number) => {

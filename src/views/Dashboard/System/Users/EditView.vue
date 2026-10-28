@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch, nextTick } from 'vue';
+import { computed, ref, watch, nextTick } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
@@ -15,6 +15,7 @@ import {
 import { useUserFormOptionsQuery, useUserDetailQuery } from '@/hooks/System/Users/user.queries';
 import { useUpdateUserMutation } from '@/hooks/System/Users/user.mutations';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
+import { useAuthStore } from '@/stores/auth';
 import { Users, Loader2, Save, X, AlertTriangle, Check } from 'lucide-vue-next';
 import type { UpdateUserPayload } from '@/types/System/Users/user';
 import type { BranchFilters } from '@/types/Company/Branches/branch';
@@ -96,7 +97,7 @@ const initial = computed(() => {
 
 const branchFilters = computed<BranchFilters>(() => ({ per_page: 100, company_id: form.values.company_id ?? undefined }));
 const canLoadBranches = computed(() => isCompany.value && !!form.values.company_id);
-const { data: branchesData, isLoading: isLoadingBranches } = useBranchesQuery(branchFilters, canLoadBranches);
+const { data: branchesData, isLoading: isLoadingBranches } = useAuthStore().hasPermission('company-branches:read') ? useBranchesQuery(branchFilters, canLoadBranches) : { data: ref(undefined), isLoading: ref(false) };
 const branchOptions = computed(() => branchesData.value?.data?.data ?? []);
 
 const toggleBranch = (id: number) => {

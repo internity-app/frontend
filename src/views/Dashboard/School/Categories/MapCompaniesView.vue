@@ -16,16 +16,21 @@ import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useSchoolCategoriesListQuery, useCategoriesByCompanyQuery } from '@/hooks/School/Categories/category.queries';
 import { useMapCompanyCategoriesMutation } from '@/hooks/School/Categories/category.mutations';
 import { useSchoolCompaniesQuery } from '@/hooks/School/Companies/company.queries';
+import { useAuthStore } from '@/stores/auth';
 import type { Company, CompanyFilters } from '@/types/School/Companies/company';
 import type { Category } from '@/types/School/Categories/category';
 
 const { t } = useI18n();
 const router = useRouter();
 
-const { data: categoriesData, isLoading: isLoadingCategories } = useSchoolCategoriesListQuery();
+const authStore = useAuthStore();
+const canReadCategories = authStore.hasPermission('categories:read');
+const { data: categoriesData, isLoading: isLoadingCategories } = canReadCategories ? useSchoolCategoriesListQuery() : { data: ref(undefined), isLoading: ref(false) };
 const companySearch = ref('');
 const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = useSchoolCompaniesQuery(companyFilters);
+const { data: companiesData, isFetching: isFetchingCompanies } = authStore.hasPermission('companies:read')
+  ? useSchoolCompaniesQuery(companyFilters)
+  : { data: ref(undefined), isFetching: ref(false) };
 
 const allCategories = computed(() => {
   const data = categoriesData.value?.data;
@@ -59,7 +64,9 @@ const { handleSubmit, errors, setFieldValue, values } = useForm({
 });
 
 const selectedCompanyRef = computed(() => values.company_id || null);
-const { data: mappedCategoriesData, isFetching: isFetchingMapped } = useCategoriesByCompanyQuery(selectedCompanyRef);
+const { data: mappedCategoriesData, isFetching: isFetchingMapped } = canReadCategories
+  ? useCategoriesByCompanyQuery(selectedCompanyRef)
+  : { data: ref(undefined), isFetching: ref(false) };
 
 watch(mappedCategoriesData, (newData) => {
   if (newData?.data?.data) {

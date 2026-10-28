@@ -27,12 +27,11 @@ const router = useRouter();
 const { t } = useI18n();
 const authStore = useAuthStore();
 
-const canWrite = computed(() => authStore.isCompanyUser);
-const canCreate = computed(() => canWrite.value && authStore.hasPermission('work-schedules:create'));
-const canUpdate = computed(() => canWrite.value && authStore.hasPermission('work-schedules:update'));
-const canDelete = computed(() => canWrite.value && authStore.hasPermission('work-schedules:delete'));
+const canCreate = computed(() => authStore.hasPermission('work-schedules:create'));
+const canUpdate = computed(() => authStore.hasPermission('work-schedules:update'));
+const canDelete = computed(() => authStore.hasPermission('work-schedules:delete'));
 
-const showCompanyFilter = computed(() => !authStore.isCompanyUser);
+const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.hasPermission('companies:read'));
 const companySearch = ref('');
 const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
 const { data: companiesData, isFetching: isFetchingCompanies } = showCompanyFilter.value ? useCompanyOptionsQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };
@@ -51,7 +50,7 @@ const branchFilters = computed<BranchFilters>(() => {
   if (companyId.value) f.company_id = companyId.value;
   return f;
 });
-const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters);
+const { data: branchesData, isFetching: isFetchingBranches } = authStore.hasPermission('company-branches:read') ? useBranchesQuery(branchFilters) : { data: ref(undefined), isFetching: ref(false) };
 const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => ({ value: b.id, label: b.name })));
 
 const queryFilters = computed<WorkScheduleFilters>(() => {

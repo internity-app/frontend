@@ -27,12 +27,11 @@ const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
-const canManageOwned = computed(() => authStore.isCompanyUser);
 const canCreate = computed(() => authStore.hasPermission('company-questionnaires:create'));
-const canUpdate = computed(() => canManageOwned.value && authStore.hasPermission('company-questionnaires:update'));
-const canDelete = computed(() => canManageOwned.value && authStore.hasPermission('company-questionnaires:delete'));
+const canUpdate = computed(() => authStore.hasPermission('company-questionnaires:update'));
+const canDelete = computed(() => authStore.hasPermission('company-questionnaires:delete'));
 
-const showCompanyFilter = computed(() => !authStore.isCompanyUser);
+const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.hasPermission('companies:read'));
 const companySearch = ref('');
 const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
 const { data: companiesData, isFetching: isFetchingCompanies } = showCompanyFilter.value ? useCompanyOptionsQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };

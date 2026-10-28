@@ -55,7 +55,7 @@ const { fields, replace } = useFieldArray('scores');
 const canReadTemplates = computed(() => authStore.hasPermission('school-assessment-templates:read'));
 const placementSearch = ref('');
 const placementFilters = computed<PlacementFilters>(() => ({ per_page: 20, search: placementSearch.value.trim() || undefined }));
-const { data: placementsData, isFetching: isFetchingPlacements } = usePlacementsQuery(placementFilters);
+const { data: placementsData, isFetching: isFetchingPlacements } = authStore.hasPermission('placements:read') ? usePlacementsQuery(placementFilters) : { data: ref(undefined), isFetching: ref(false) };
 
 const assessablePlacements = computed(() =>
   (placementsData.value?.data?.data || []).filter((p) => p.status !== 'Cancelled' && p.status !== 'Dropped')

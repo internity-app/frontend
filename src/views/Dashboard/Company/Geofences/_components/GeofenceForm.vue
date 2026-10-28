@@ -11,6 +11,7 @@ import MapPicker from '@/components/ui/MapPicker.vue';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
+import { useAuthStore } from '@/stores/auth';
 import { Loader2, Save, X } from 'lucide-vue-next';
 import type { Geofence, GeofenceFormPayload } from '@/types/Company/Geofences/geofence';
 import type { BranchFilters } from '@/types/Company/Branches/branch';
@@ -33,7 +34,7 @@ const isEdit = computed(() => !!props.geofence);
 
 const branchSearch = ref('');
 const branchFilters = computed<BranchFilters>(() => ({ page: 1, per_page: 20, search: branchSearch.value || undefined }));
-const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters);
+const { data: branchesData, isFetching: isFetchingBranches } = useAuthStore().hasPermission('company-branches:read') ? useBranchesQuery(branchFilters) : { data: ref(undefined), isFetching: ref(false) };
 const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => ({ value: b.id, label: b.name })));
 
 const schema = computed(() => toTypedSchema(z.object({

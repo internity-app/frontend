@@ -31,7 +31,7 @@ const { t, te } = useI18n();
 const statusLabel = (value: string, fallback?: string) =>
   te(`companyAdmin.certificates.status.${value}`) ? t(`companyAdmin.certificates.status.${value}`) : (fallback ?? value);
 
-const canCreate = computed(() => authStore.isCompanyUser && authStore.hasPermission('industry-certificates:create'));
+const canCreate = computed(() => authStore.hasPermission('industry-certificates:create'));
 const canDelete = computed(() => authStore.hasPermission('industry-certificates:delete'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();

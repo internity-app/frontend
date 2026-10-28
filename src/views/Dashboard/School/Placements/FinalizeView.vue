@@ -76,13 +76,15 @@ const classQueryFilters = computed<Record<string, string | number>>(() => {
  * Route Finalize juga terbuka untuk alumni-archive:*, jadi tiap query hanya dijalankan bila izinnya ada
  * (placements:read untuk placement, classes:read untuk jurusan dan kelas).
  */
-const { data, isLoading } = usePlacementsQuery(queryFilters);
-const { data: filterOptions } = usePlacementFilterOptionsQuery();
+const canReadPlacements = authStore.hasPermission('placements:read');
+const canReadClasses = authStore.hasPermission('classes:read');
+const { data, isLoading } = canReadPlacements ? usePlacementsQuery(queryFilters) : { data: ref(undefined), isLoading: ref(false) };
+const { data: filterOptions } = canReadPlacements ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 const majorSearch = ref('');
 const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
-const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(undefined, majorFilters);
+const { data: majorsData, isFetching: isFetchingMajors } = canReadClasses ? useSchoolMajorsListQuery(undefined, majorFilters) : { data: ref(undefined), isFetching: ref(false) };
 const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
-const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classQueryFilters);
+const { data: classesData, isFetching: isFetchingClasses } = canReadClasses ? useSchoolClassesQuery(classQueryFilters) : { data: ref(undefined), isFetching: ref(false) };
 const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 const { mutate: finalizePlacement, isPending: isFinalizing } = useFinalizePlacementMutation();
 const { mutate: batchFinalize, isPending: isBatchFinalizing } = useBatchFinalizePlacementMutation();

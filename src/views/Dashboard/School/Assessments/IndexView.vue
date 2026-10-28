@@ -47,7 +47,7 @@ const queryFilters = computed(() => {
 });
 
 const { data, isLoading } = useAssessmentsQuery(queryFilters);
-const { data: filterOptions } = usePlacementFilterOptionsQuery();
+const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 
 const hasActiveFilters = computed(() => {
   return filters.value.search !== undefined && filters.value.search.trim() !== '';

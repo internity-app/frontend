@@ -77,7 +77,7 @@ const queryFilters = computed<FeedbackResponseFilters>(() => ({
 }));
 
 const { data: responsesData, isLoading: isLoadingResponses } = useFeedbackResponsesQuery(queryFilters);
-const { data: filterOptions } = usePlacementFilterOptionsQuery();
+const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 
 /**
  * Semua respons milik satu periode (periode survei), jadi tahun ajaran dan periode hanya ditampilkan, tidak bisa dipilih.

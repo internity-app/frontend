@@ -51,7 +51,9 @@ const placementFilters = computed<PlacementFilters>(() => {
   return f;
 });
 
-const { data: placementsData, isFetching: isFetchingPlacements } = usePlacementsQuery(placementFilters, computed(() => props.open));
+const { data: placementsData, isFetching: isFetchingPlacements } = useAuthStore().hasPermission('placements:read')
+  ? usePlacementsQuery(placementFilters, computed(() => props.open))
+  : { data: ref(undefined), isFetching: ref(false) };
 const { mutate: generateCertificate, isPending: isGenerating } = useGenerateCertificateMutation();
 const { mutate: batchGenerate, isPending: isBatchGenerating } = useBatchGenerateCertificatesMutation();
 const isPending = computed(() => isGenerating.value || isBatchGenerating.value);

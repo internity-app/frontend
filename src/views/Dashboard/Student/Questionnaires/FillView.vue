@@ -7,6 +7,7 @@ import QuestionAnswerForm, { type AnswerPayload } from '@/components/ui/question
 import { useStudentQuestionnaireDetailQuery } from '@/hooks/Student/Questionnaires/questionnaire.queries';
 import { useSubmitStudentQuestionnaireMutation } from '@/hooks/Student/Questionnaires/questionnaire.mutations';
 import { useOwnPlacementOptionsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
+import { useAuthStore } from '@/stores/auth';
 import { CheckCircle2, ClipboardList, Loader2 } from 'lucide-vue-next';
 
 const { t } = useI18n();
@@ -14,7 +15,7 @@ const route = useRoute();
 const router = useRouter();
 const questionnaireId = computed(() => Number(route.params.id));
 
-const { options: placementOptions } = useOwnPlacementOptionsQuery();
+const { options: placementOptions } = useAuthStore().hasPermission('placements:read') ? useOwnPlacementOptionsQuery() : { options: computed(() => []) };
 const placementId = computed(() => placementOptions.value[0]?.placementId);
 
 const { data, isLoading } = useStudentQuestionnaireDetailQuery(questionnaireId);

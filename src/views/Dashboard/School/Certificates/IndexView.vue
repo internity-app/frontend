@@ -55,7 +55,7 @@ const queryFilters = computed(() => {
 });
 
 const { data, isLoading } = useCertificatesQuery(queryFilters);
-const { data: filterOptions } = usePlacementFilterOptionsQuery();
+const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 const { mutate: signCertificate, isPending: isSigning } = useSignCertificateMutation();
 const { mutate: deleteCertificate, isPending: isDeleting } = useDeleteCertificateMutation();
 

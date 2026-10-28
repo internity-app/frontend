@@ -6,6 +6,7 @@ import FilterContainer from '@/components/ui/FilterContainer.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useStudentFeedbacksQuery } from '@/hooks/Student/Feedbacks/feedback.queries';
 import { useOwnPlacementOptionsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
+import { useAuthStore } from '@/stores/auth';
 import { ClipboardCheck, Loader2, TriangleAlert } from 'lucide-vue-next';
 import type { Feedback } from '@/types/Student/Feedbacks/feedback';
 import SurveyCard from './SurveyCard.vue';
@@ -13,7 +14,9 @@ import SurveyCard from './SurveyCard.vue';
 const { t } = useI18n();
 const router = useRouter();
 
-const { options: placementOptions, isLoading: isLoadingPlacements } = useOwnPlacementOptionsQuery(['Active', 'Completed']);
+const { options: placementOptions, isLoading: isLoadingPlacements } = useAuthStore().hasPermission('placements:read')
+  ? useOwnPlacementOptionsQuery(['Active', 'Completed'])
+  : { options: computed(() => []), isLoading: ref(false) };
 const selectedPlacementId = ref<number | undefined>(undefined);
 const placementId = computed(() => selectedPlacementId.value ?? placementOptions.value[0]?.placementId);
 

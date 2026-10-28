@@ -19,6 +19,7 @@ import {
   useCompanyAssessmentTemplateQuery,
 } from '@/hooks/Company/Assessments/assessment.queries';
 import { usePlacementOptionsQuery } from '@/hooks/Company/StudentSchedules/studentSchedule.queries';
+import { useAuthStore } from '@/stores/auth';
 import { ClipboardCheck, Loader2, Save, X } from 'lucide-vue-next';
 import type { PlacementOptionFilters } from '@/types/Company/StudentSchedules/studentSchedule';
 
@@ -55,11 +56,14 @@ const placementFilters = computed<PlacementOptionFilters>(() => ({ page: 1, per_
  * Backend (updateOrCreate per penempatan) menimpa penilaian yang sudah ada,
  * sehingga penempatan yang sudah dinilai ditandai dan penimpaan dikonfirmasi.
  */
-const { data: existingAssessmentsData } = useCompanyAssessmentsQuery(ref({ page: 1, per_page: 100 }));
+const authStore = useAuthStore();
+const canReadAssessments = authStore.hasPermission('industry-assessments:read');
+const { data: existingAssessmentsData } = canReadAssessments ? useCompanyAssessmentsQuery(ref({ page: 1, per_page: 100 })) : { data: ref(undefined) };
 const assessedPlacementIds = computed(() =>
   new Set((existingAssessmentsData.value?.data?.data ?? []).map((a) => a.internship_placement_id))
 );
-const { data: placementsData, isFetching: isFetchingPlacements } = usePlacementOptionsQuery(placementFilters);
+const canReadPlacementOptions = authStore.hasPermission(authStore.isCompanyUser ? 'mentor-allocations:read' : 'placements:read');
+const { data: placementsData, isFetching: isFetchingPlacements } = canReadPlacementOptions ? usePlacementOptionsQuery(placementFilters) : { data: ref(undefined), isFetching: ref(false) };
 const placementOptions = computed(() => placementsData.value?.data?.data ?? []);
 const placementSelectOptions = computed(() => placementOptions.value.map((pl) => ({
   value: pl.id,
@@ -70,7 +74,7 @@ type PlacementOptionItem = (typeof placementOptions.value)[number];
 const pickedPlacement = ref<PlacementOptionItem | null>(null);
 const selectedPlacement = computed(() => placementOptions.value.find((p) => p.id === values.internship_placement_id) ?? (pickedPlacement.value?.id === values.internship_placement_id ? pickedPlacement.value : null));
 
-const { data: filterOptions } = useCompanyAssessmentFilterOptionsQuery();
+const { data: filterOptions } = canReadAssessments ? useCompanyAssessmentFilterOptionsQuery() : { data: ref(undefined) };
 const templateOptions = computed(() => {
   const all = filterOptions.value?.data?.assessment_templates ?? [];
   const companyId = selectedPlacement.value?.company?.id;
@@ -80,7 +84,7 @@ const templateOptions = computed(() => {
 });
 
 const templateId = computed(() => values.company_assessment_template_id ?? null);
-const { data: templateDetail, isFetching: isFetchingTemplate } = useCompanyAssessmentTemplateQuery(templateId);
+const { data: templateDetail, isFetching: isFetchingTemplate } = authStore.hasPermission('company-assessment-templates:read') ? useCompanyAssessmentTemplateQuery(templateId) : { data: ref(undefined), isFetching: ref(false) };
 
 const items = computed(() => templateDetail.value?.data?.items ?? []);
 

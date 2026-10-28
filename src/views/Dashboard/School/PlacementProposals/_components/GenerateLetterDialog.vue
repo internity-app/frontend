@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useDocumentTemplatesQuery } from '@/hooks/School/DocumentTemplates/documentTemplate.queries';
+import { useAuthStore } from '@/stores/auth';
 import { useGenerateProposalLetterMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
 import { FileText, Loader2, X } from 'lucide-vue-next';
 import type { DocumentTemplateFilters } from '@/types/School/DocumentTemplates/documentTemplate';
@@ -23,7 +24,9 @@ const { t } = useI18n();
 
 const templateId = ref('');
 const filters = computed<DocumentTemplateFilters>(() => ({ type: 'proposal', is_active: true, per_page: 100 }));
-const { data: templatesData, isFetching } = useDocumentTemplatesQuery(filters);
+const { data: templatesData, isFetching } = useAuthStore().hasPermission('document-templates:read')
+  ? useDocumentTemplatesQuery(filters)
+  : { data: ref(undefined), isFetching: ref(false) };
 const templates = computed(() => templatesData.value?.data?.data ?? []);
 
 const { mutate: generateLetter, isPending } = useGenerateProposalLetterMutation();

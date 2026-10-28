@@ -108,8 +108,10 @@ const queryFilters = computed(() => {
 
 const optionParams = ref<{ academic_year_id?: number; major_id?: number }>({});
 const { data, isLoading } = useDailyReportsQuery(queryFilters);
-const { data: filterOptions } = useDailyReportFilterOptionsQuery(optionParams);
-const { data: placementOptions } = usePlacementFilterOptionsQuery();
+const canReadFilterOptions = computed(() => authStore.hasPermission('rekap-daily-reports:read'));
+const { data: filterOptions } = canReadFilterOptions.value ? useDailyReportFilterOptionsQuery(optionParams) : { data: ref(undefined) };
+const canReadPlacements = computed(() => authStore.hasPermission('placements:read'));
+const { data: placementOptions } = canReadPlacements.value ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 
 const visibleClasses = computed(() => {
   const all = filterOptions.value?.data?.classes || [];

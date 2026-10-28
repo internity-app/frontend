@@ -29,7 +29,7 @@ const labelOf = (section: string, value: string): string => {
   return te(key) ? t(key) : value;
 };
 const authStore = useAuthStore();
-const canValidate = computed(() => authStore.hasPermission('validate-attendances:approve') && authStore.hasPermission('auth:read'));
+const canValidate = computed(() => authStore.hasPermission('validate-attendances:approve'));
 
 const attendanceId = computed(() => Number(route.params.id) || null);
 const { data, isLoading } = useAttendanceDetailQuery(attendanceId);

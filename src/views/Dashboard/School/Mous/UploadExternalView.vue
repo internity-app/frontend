@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { DateInput } from '@/components/ui/date-input';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useSearchCompanyDirectoryQuery } from '@/hooks/School/Companies/company.queries';
+import { useAuthStore } from '@/stores/auth';
 import { useUploadExternalMouMutation } from '@/hooks/School/Mous/mou.mutations';
 import { FileSignature, Loader2, UploadCloud, X } from 'lucide-vue-next';
 
@@ -43,7 +44,9 @@ const { handleSubmit, values, setFieldValue } = useForm({
 });
 
 const companySearch = ref('');
-const { data: companiesData, isFetching: isFetchingCompanies } = useSearchCompanyDirectoryQuery(companySearch, 10);
+const { data: companiesData, isFetching: isFetchingCompanies } = useAuthStore().hasPermission('companies:read')
+  ? useSearchCompanyDirectoryQuery(companySearch, 10)
+  : { data: ref(undefined), isFetching: ref(false) };
 const companyOptions = computed(() => (companiesData.value?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const { mutate: uploadExternal, isPending } = useUploadExternalMouMutation();

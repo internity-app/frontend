@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useAllocationsQuery } from '@/hooks/Company/Allocations/allocation.queries';
+import { useAuthStore } from '@/stores/auth';
 import { useUploadCompanyCertificateMutation } from '@/hooks/Company/Certificates/certificate.mutations';
 import { Loader2, Upload, X } from 'lucide-vue-next';
 import { COMPANY_CERTIFICATE_MAX_SIZE } from '@/types/Company/Certificates/certificate';
@@ -47,7 +48,7 @@ const search = ref('');
 const placementFilters = computed<AllocationFilters>(() => ({ page: 1, per_page: 20, search: search.value.trim() || undefined }));
 
 const isOpen = computed(() => props.open);
-const { data: allocationsData, isFetching: isFetchingPlacements } = useAllocationsQuery(placementFilters, isOpen);
+const { data: allocationsData, isFetching: isFetchingPlacements } = useAuthStore().hasPermission('mentor-allocations:read') ? useAllocationsQuery(placementFilters, isOpen) : { data: ref(undefined), isFetching: ref(false) };
 const { mutate: uploadCertificate, isPending } = useUploadCompanyCertificateMutation();
 
 const placementOptions = computed(() =>

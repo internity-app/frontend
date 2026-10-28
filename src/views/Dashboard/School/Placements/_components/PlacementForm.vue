@@ -132,7 +132,9 @@ const isIndustry = computed(() => values.placement_type === 'Industry');
 const selectedType = computed(() => PLACEMENT_TYPE_OPTIONS.find(o => o.value === values.placement_type));
 
 const companyIdRef = computed(() => (isIndustry.value && values.company_id ? values.company_id : 0));
-const { data: companyDetail, isFetching: isLoadingCompany } = useCompanyDetailQuery(companyIdRef);
+const { data: companyDetail, isFetching: isLoadingCompany } = useAuthStore().hasPermission('companies:read')
+  ? useCompanyDetailQuery(companyIdRef)
+  : { data: ref(undefined), isFetching: ref(false) };
 
 watch(formOptions, (options) => {
   if (values.internship_period_id) return;
@@ -197,7 +199,9 @@ watch([workScheduleOptions, isIndustry], ([options, industry]) => {
   }
 }, { immediate: true });
 
-const { data: recommendedData, isFetching: isLoadingRecommended } = useRecommendedCompaniesQuery(studentMajorId);
+const { data: recommendedData, isFetching: isLoadingRecommended } = useAuthStore().hasPermission('placements:read')
+  ? useRecommendedCompaniesQuery(studentMajorId)
+  : { data: ref(undefined), isFetching: ref(false) };
 
 const companyPlaceholder = computed(() => {
   if (!studentMajorId.value) return t('schoolPlacement.placements.form.companyStudentFirst');

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm, useFieldArray } from 'vee-validate';
@@ -12,6 +12,7 @@ import QuestionOptionsEditor from '@/components/ui/question/QuestionOptionsEdito
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
+import { useAuthStore } from '@/stores/auth';
 import { toStr } from '@/lib/utils';
 import { Loader2, Save, X, Plus, Trash2 } from 'lucide-vue-next';
 import { FEEDBACK_QUESTION_TYPE_OPTIONS, FEEDBACK_TARGET_ROLE_OPTIONS } from '@/types/School/Feedbacks/feedback';
@@ -102,7 +103,7 @@ const { handleSubmit, setFieldValue, resetForm, values } = useForm({
   },
 });
 
-const { data: filterOptions } = usePlacementFilterOptionsQuery();
+const { data: filterOptions } = useAuthStore().hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 const periodOptions = computed(() => filterOptions.value?.data?.internship_periods ?? []);
 
 watch(periodOptions, (periods) => {

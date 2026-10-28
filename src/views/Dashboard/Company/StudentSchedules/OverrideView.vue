@@ -19,6 +19,7 @@ import {
   usePlacementDetailQuery,
   useWorkScheduleOptionsQuery,
 } from '@/hooks/Company/StudentSchedules/studentSchedule.queries';
+import { useAuthStore } from '@/stores/auth';
 import { useOverrideScheduleMutation } from '@/hooks/Company/StudentSchedules/studentSchedule.mutations';
 import { CalendarClock, Clock, Loader2, Save, UserRound, X } from 'lucide-vue-next';
 import type {
@@ -39,7 +40,9 @@ const parsePositiveInt = (value: unknown) => {
 const placementId = computed(() => parsePositiveInt(route.params.placementId));
 const initialDate = typeof route.query.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(route.query.date) ? route.query.date : '';
 
-const { data: placementData, isLoading: isLoadingPlacement } = usePlacementDetailQuery(placementId);
+const authStore = useAuthStore();
+const canReadPlacement = authStore.hasPermission(authStore.isCompanyUser ? 'mentor-allocations:read' : 'placements:read');
+const { data: placementData, isLoading: isLoadingPlacement } = canReadPlacement ? usePlacementDetailQuery(placementId) : { data: ref(undefined), isLoading: ref(false) };
 const placement = computed(() => placementData.value?.data ?? null);
 
 const scheduleSearch = ref('');
@@ -49,7 +52,7 @@ const scheduleFilters = computed<WorkScheduleOptionFilters>(() => {
   return f;
 });
 const scheduleOptionsEnabled = computed(() => !isLoadingPlacement.value);
-const { data: scheduleOptionsData, isFetching: isFetchingSchedules } = useWorkScheduleOptionsQuery(scheduleFilters, scheduleOptionsEnabled);
+const { data: scheduleOptionsData, isFetching: isFetchingSchedules } = authStore.hasPermission('work-schedules:read') ? useWorkScheduleOptionsQuery(scheduleFilters, scheduleOptionsEnabled) : { data: ref(undefined), isFetching: ref(false) };
 const scheduleOptions = computed(() => (scheduleOptionsData.value?.data?.data ?? [])
   .filter(s => s.is_active)
   .map(s => ({ value: s.id, label: `${s.name} (${formatClock(s.work_start_time)} - ${formatClock(s.work_end_time)})` })));

@@ -36,7 +36,7 @@ const authStore = useAuthStore();
 
 const branchSearch = ref('');
 const branchFilters = computed<BranchFilters>(() => ({ per_page: 20, search: branchSearch.value || undefined }));
-const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters);
+const { data: branchesData, isFetching: isFetchingBranches } = authStore.hasPermission('company-branches:read') ? useBranchesQuery(branchFilters) : { data: ref(undefined), isFetching: ref(false) };
 
 const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((branch) => {
   const companyName = authStore.isCompanyUser ? null : branch.company?.name ?? null;

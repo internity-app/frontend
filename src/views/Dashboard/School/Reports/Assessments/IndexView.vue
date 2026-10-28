@@ -124,7 +124,7 @@ const queryFilters = computed<AssessmentReportFilters>(() => {
 });
 
 const { data, isLoading } = useAssessmentReportQuery(queryFilters);
-const { data: filterOptions } = usePlacementFilterOptionsQuery();
+const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 const classSearch = ref('');
 const classQueryParams = computed<Record<string, string | number>>(() => {
   const f: Record<string, string | number> = { per_page: 20 };

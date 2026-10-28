@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import * as z from 'zod';
 import { useI18n } from 'vue-i18n';
 import { useCompanyCertificateFilterOptionsQuery } from '@/hooks/Company/Certificates/certificate.queries';
+import { useAuthStore } from '@/stores/auth';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import { Input } from '@/components/ui/input';
@@ -38,7 +39,8 @@ const statusLabel = (value: string) =>
  * sehingga tahun ajaran dan periode diambil dari opsi sertifikat industri.
  */
 const optionParams = ref<CompanyCertificateFilterOptionsParams>({});
-const { data: filterOptions } = useCompanyCertificateFilterOptionsQuery(optionParams);
+const canReadFilterOptions = computed(() => useAuthStore().hasPermission('industry-certificates:read'));
+const { data: filterOptions } = canReadFilterOptions.value ? useCompanyCertificateFilterOptionsQuery(optionParams) : { data: ref(undefined) };
 const academicYears = computed(() => filterOptions.value?.data?.academic_years ?? []);
 const periods = computed(() => filterOptions.value?.data?.internship_periods ?? []);
 

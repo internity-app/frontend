@@ -8,13 +8,18 @@ import type {
 } from '@/types/Platform/TenantProvisioning/tenantProvisioning';
 
 export const TenantProvisioningService = {
-  provisionSchool: async (payload: ProvisionSchoolPayload) => {
-    const response = await api.post<ApiResponse<ProvisionedSchool>>('v1/platform/schools/provision', payload);
+  /** Route provisioning dijaga middleware `idempotency` yang membaca header `X-Idempotency-Key`. */
+  provisionSchool: async (payload: ProvisionSchoolPayload, idempotencyKey: string) => {
+    const response = await api.post<ApiResponse<ProvisionedSchool>>('v1/platform/schools/provision', payload, {
+      headers: { 'X-Idempotency-Key': idempotencyKey },
+    });
     return response.data;
   },
 
-  provisionCompany: async (payload: ProvisionCompanyPayload) => {
-    const response = await api.post<ApiResponse<ProvisionedCompany>>('v1/platform/companies/provision', payload);
+  provisionCompany: async (payload: ProvisionCompanyPayload, idempotencyKey: string) => {
+    const response = await api.post<ApiResponse<ProvisionedCompany>>('v1/platform/companies/provision', payload, {
+      headers: { 'X-Idempotency-Key': idempotencyKey },
+    });
     return response.data;
   },
 };

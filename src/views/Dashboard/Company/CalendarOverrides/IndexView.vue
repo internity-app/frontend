@@ -36,10 +36,9 @@ const typeLabel = (value: string) => {
   return te(key) ? t(key) : value;
 };
 
-const canWrite = computed(() => authStore.isCompanyUser);
-const canCreate = computed(() => canWrite.value && authStore.hasPermission('schedules-override:create'));
-const canUpdate = computed(() => canWrite.value && authStore.hasPermission('schedules-override:update'));
-const canDelete = computed(() => canWrite.value && authStore.hasPermission('schedules-override:delete'));
+const canCreate = computed(() => authStore.hasPermission('schedules-override:create'));
+const canUpdate = computed(() => authStore.hasPermission('schedules-override:update'));
+const canDelete = computed(() => authStore.hasPermission('schedules-override:delete'));
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.hasPermission('companies:read'));
 const showBranchFilter = computed(() => authStore.hasPermission('company-branches:read'));

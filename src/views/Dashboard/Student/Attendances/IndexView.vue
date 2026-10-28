@@ -42,7 +42,7 @@ const authStore = useAuthStore();
 
 const isStudent = computed(() => authStore.hasRoleType('Student'));
 const canCheckIn = computed(() => isStudent.value && authStore.hasPermission('attendances:create'));
-const canValidate = computed(() => authStore.hasPermission('validate-attendances:approve') && authStore.hasPermission('auth:read'));
+const canValidate = computed(() => authStore.hasPermission('validate-attendances:approve'));
 /** Daftar siswa pada dialog absen manual: alokasi untuk akun perusahaan, penempatan untuk akun lain. */
 const canManualInput = computed(() =>
   canValidate.value && authStore.hasPermission(authStore.isCompanyUser ? 'mentor-allocations:read' : 'placements:read')

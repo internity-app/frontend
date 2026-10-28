@@ -20,7 +20,7 @@ import type { DailyReport } from '@/types/Student/DailyReports/dailyReport';
 const { t } = useI18n();
 const route = useRoute();
 const authStore = useAuthStore();
-const canVerify = computed(() => authStore.hasPermission('validate-daily-reports:approve') && authStore.hasPermission('auth:read'));
+const canVerify = computed(() => authStore.hasPermission('validate-daily-reports:approve'));
 
 const reportId = computed(() => Number(route.params.id) || null);
 const { data, isLoading } = useStudentDailyReportDetailQuery(reportId);

@@ -38,7 +38,7 @@ const isStudent = computed(() => authStore.hasRoleType('Student'));
 const canCreate = computed(() => authStore.hasPermission('daily-reports:create'));
 const canUpdate = computed(() => authStore.hasPermission('daily-reports:update'));
 const canDelete = computed(() => authStore.hasPermission('daily-reports:delete'));
-const canVerify = computed(() => authStore.hasPermission('validate-daily-reports:approve') && authStore.hasPermission('auth:read'));
+const canVerify = computed(() => authStore.hasPermission('validate-daily-reports:approve'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');

@@ -16,6 +16,7 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/comp
 import { useCompanyFeedbackDetailQuery } from '@/hooks/Company/FeedbackResponses/feedbackResponse.queries';
 import { useSubmitCompanyFeedbackResponseMutation } from '@/hooks/Company/FeedbackResponses/feedbackResponse.mutations';
 import { useAllocationsQuery } from '@/hooks/Company/Allocations/allocation.queries';
+import { useAuthStore } from '@/stores/auth';
 import { PenLine, Loader2, Save, X, CheckCircle2 } from 'lucide-vue-next';
 import type { FeedbackQuestion } from '@/types/School/Feedbacks/feedback';
 import type { AllocationFilters } from '@/types/Company/Allocations/allocation';
@@ -39,7 +40,9 @@ const allocationFilters = computed<AllocationFilters>(() => ({
   search: allocationSearch.value || undefined,
   internship_period_id: feedback.value?.internship_period_id,
 }));
-const { data: allocationsData, isLoading: isLoadingAllocations, isFetching: isFetchingAllocations } = useAllocationsQuery(allocationFilters);
+const { data: allocationsData, isLoading: isLoadingAllocations, isFetching: isFetchingAllocations } = useAuthStore().hasPermission('mentor-allocations:read')
+  ? useAllocationsQuery(allocationFilters)
+  : { data: ref(undefined), isLoading: ref(false), isFetching: ref(false) };
 const allocationOptions = computed(() => (allocationsData.value?.data?.data ?? []).map((pl) => ({
   value: pl.id,
   label: `${pl.student?.full_name || '-'} - ${pl.company_branch?.name || t('companyAssessment.feedbackResponses.fill.mainBranch')}`

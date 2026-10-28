@@ -26,10 +26,9 @@ const router = useRouter();
 const { t } = useI18n();
 const authStore = useAuthStore();
 
-const canWrite = computed(() => authStore.isCompanyUser);
-const canCreate = computed(() => canWrite.value && authStore.hasPermission('geofences:create'));
-const canUpdate = computed(() => canWrite.value && authStore.hasPermission('geofences:update'));
-const canDelete = computed(() => canWrite.value && authStore.hasPermission('geofences:delete'));
+const canCreate = computed(() => authStore.hasPermission('geofences:create'));
+const canUpdate = computed(() => authStore.hasPermission('geofences:update'));
+const canDelete = computed(() => authStore.hasPermission('geofences:delete'));
 
 const presetBranch = Number(route.query.branch);
 
@@ -51,7 +50,7 @@ const { mutate: deleteGeofence, isPending: isDeleting } = useDeleteGeofenceMutat
 
 const branchSearch = ref('');
 const branchFilters = computed<BranchFilters>(() => ({ page: 1, per_page: 20, search: branchSearch.value || undefined }));
-const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters);
+const { data: branchesData, isFetching: isFetchingBranches } = authStore.hasPermission('company-branches:read') ? useBranchesQuery(branchFilters) : { data: ref(undefined), isFetching: ref(false) };
 const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => ({ value: b.id, label: b.name })));
 
 const hasActiveFilters = computed(() => search.value.trim() !== '' || branchId.value !== undefined);

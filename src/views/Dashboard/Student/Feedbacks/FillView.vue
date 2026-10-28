@@ -7,6 +7,7 @@ import QuestionAnswerForm, { type AnswerPayload } from '@/components/ui/question
 import { useStudentFeedbackDetailQuery } from '@/hooks/Student/Feedbacks/feedback.queries';
 import { useSubmitStudentFeedbackMutation } from '@/hooks/Student/Feedbacks/feedback.mutations';
 import { useOwnPlacementOptionsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
+import { useAuthStore } from '@/stores/auth';
 import { CheckCircle2, ClipboardCheck, Loader2 } from 'lucide-vue-next';
 
 const { t } = useI18n();
@@ -14,7 +15,7 @@ const route = useRoute();
 const router = useRouter();
 const feedbackId = computed(() => Number(route.params.id));
 
-const { options: placementOptions } = useOwnPlacementOptionsQuery(['Active', 'Completed']);
+const { options: placementOptions } = useAuthStore().hasPermission('placements:read') ? useOwnPlacementOptionsQuery(['Active', 'Completed']) : { options: computed(() => []) };
 const queryPlacement = computed(() => {
   const parsed = Number(Array.isArray(route.query.placement) ? route.query.placement[0] : route.query.placement);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;

@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useSearchCompanyDirectoryQuery } from '@/hooks/School/Companies/company.queries';
 import { useDocumentTemplatesQuery } from '@/hooks/School/DocumentTemplates/documentTemplate.queries';
+import { useAuthStore } from '@/stores/auth';
 import { Loader2, Save, X } from 'lucide-vue-next';
 import type { DocumentTemplateFilters } from '@/types/School/DocumentTemplates/documentTemplate';
 import type { Mou, MouPayload } from '@/types/School/Mous/mou';
@@ -57,11 +58,14 @@ const { handleSubmit, values, setFieldValue } = useForm({
 });
 
 const companySearch = ref('');
-const { data: companiesData, isFetching: isFetchingCompanies } = useSearchCompanyDirectoryQuery(companySearch, 10);
+const authStore = useAuthStore();
+const { data: companiesData, isFetching: isFetchingCompanies } = authStore.hasPermission('companies:read')
+  ? useSearchCompanyDirectoryQuery(companySearch, 10)
+  : { data: ref(undefined), isFetching: ref(false) };
 const companyOptions = computed(() => (companiesData.value?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const templateFilters = computed<DocumentTemplateFilters>(() => ({ type: 'mou', is_active: true, per_page: 100 }));
-const { data: templatesData } = useDocumentTemplatesQuery(templateFilters);
+const { data: templatesData } = authStore.hasPermission('document-templates:read') ? useDocumentTemplatesQuery(templateFilters) : { data: ref(undefined) };
 const templates = computed(() => templatesData.value?.data?.data ?? []);
 const selectedTemplate = computed(() => templates.value.find((tpl) => String(tpl.id) === values.template_id));
 const variables = computed(() => selectedTemplate.value?.available_variables ?? []);

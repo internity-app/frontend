@@ -45,7 +45,9 @@ const placementFilters = computed<PlacementFilters>(() => ({
   search: placementSearch.value || undefined,
   internship_period_id: feedback.value?.internship_period_id,
 }));
-const { data: placementsData, isLoading: isLoadingPlacements, isFetching: isFetchingPlacements } = usePlacementsQuery(placementFilters);
+const { data: placementsData, isLoading: isLoadingPlacements, isFetching: isFetchingPlacements } = authStore.hasPermission('placements:read')
+  ? usePlacementsQuery(placementFilters)
+  : { data: ref(undefined), isLoading: ref(false), isFetching: ref(false) };
 /**
  * Backend (FeedbackResponseService) hanya menerima penempatan yang dibimbing responden.
  * Pencocokan lewat NIP karena auth tidak membawa id pembimbing.

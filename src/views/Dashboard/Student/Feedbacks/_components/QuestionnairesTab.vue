@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useStudentQuestionnairesQuery } from '@/hooks/Student/Questionnaires/questionnaire.queries';
 import { useOwnPlacementOptionsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
+import { useAuthStore } from '@/stores/auth';
 import { ClipboardList, Loader2, TriangleAlert } from 'lucide-vue-next';
 import type { Questionnaire } from '@/types/Student/Questionnaires/questionnaire';
 import SurveyCard from './SurveyCard.vue';
@@ -11,7 +12,9 @@ import SurveyCard from './SurveyCard.vue';
 const { t } = useI18n();
 const router = useRouter();
 
-const { options: placementOptions, isLoading: isLoadingPlacements } = useOwnPlacementOptionsQuery();
+const { options: placementOptions, isLoading: isLoadingPlacements } = useAuthStore().hasPermission('placements:read')
+  ? useOwnPlacementOptionsQuery()
+  : { options: computed(() => []), isLoading: ref(false) };
 const placementId = computed(() => placementOptions.value[0]?.placementId);
 
 const { data, isLoading } = useStudentQuestionnairesQuery();

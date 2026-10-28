@@ -52,7 +52,7 @@ const queryFilters = computed(() => {
 });
 
 const { data, isLoading } = usePlacementProposalsQuery(queryFilters);
-const { data: filterOptions } = usePlacementFilterOptionsQuery();
+const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
 const { data: majorsData } = canReadClasses.value ? useSchoolMajorsListQuery() : { data: ref(undefined) };
 

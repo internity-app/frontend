@@ -3,6 +3,7 @@ import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
 import type {
   DocumentTemplate,
   DocumentTemplateFilters,
+  DocumentTemplateMedia,
   DocumentTemplatePayload
 } from '@/types/School/DocumentTemplates/documentTemplate';
 
@@ -52,6 +53,13 @@ export const DocumentTemplateService = {
       return response.data;
     }
     const response = await api.put<ApiResponse<DocumentTemplate>>(`${BASE_URL}/${id}`, payload);
+    return response.data;
+  },
+
+  uploadMedia: async (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await api.post<ApiResponse<DocumentTemplateMedia>>(`${BASE_URL}/media`, formData, MULTIPART);
     return response.data;
   },
 

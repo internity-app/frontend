@@ -8,6 +8,18 @@ export const DOCUMENT_TEMPLATE_TYPE_OPTIONS: DocumentTemplateType[] = ['mou', 'p
 export const DOCUMENT_HEADER_EXTENSIONS = ['png', 'jpg', 'jpeg', 'svg'];
 export const DOCUMENT_HEADER_MAX_SIZE = 5120 * 1024;
 
+/** Mengikuti UploadDocumentTemplateMediaRequest di backend: mimes:png,jpg,jpeg,svg,webp, max:3072 (KB). */
+export const DOCUMENT_MEDIA_MIME_TYPES = ['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp'];
+export const DOCUMENT_MEDIA_MAX_SIZE = 3072 * 1024;
+
+export interface DocumentTemplateMedia {
+  id: number;
+  url: string;
+  file_name: string;
+  mime_type: string;
+  file_size: number;
+}
+
 export interface DocumentTemplate {
   id: number;
   school_id: number;

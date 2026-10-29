@@ -36,6 +36,18 @@ export const useUpdateDocumentTemplateMutation = () => {
   });
 };
 
+export const useUploadDocumentTemplateMediaMutation = () => {
+  return useMutation({
+    mutationFn: (file: File) => DocumentTemplateService.uploadMedia(file),
+    onSuccess: (res) => {
+      toast.success(res.message);
+    },
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+    }
+  });
+};
+
 export const useDeleteDocumentTemplateMutation = () => {
   const queryClient = useQueryClient();
 

@@ -23,6 +23,8 @@ import { confirmDialog } from '@/lib/confirm';
 import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useUploadDocumentTemplateMediaMutation } from '@/hooks/School/DocumentTemplates/documentTemplate.mutations';
+import { DOCUMENT_MEDIA_MAX_SIZE, DOCUMENT_MEDIA_MIME_TYPES } from '@/types/School/DocumentTemplates/documentTemplate';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import {
   AlignCenter, AlignJustify, AlignLeft, AlignRight, BetweenHorizontalEnd, BetweenHorizontalStart,
@@ -46,8 +48,6 @@ const PAGE_GAP_PX = 24;
 const PAGE_MARGIN_X_PX = 115;
 const PAGE_MARGIN_Y_PX = 75;
 const CONTENT_WIDTH_PX = PAGE_WIDTH_PX - 2 * PAGE_MARGIN_X_PX;
-const MAX_IMAGE_FILE_SIZE = 5 * 1024 * 1024;
-const MAX_IMAGE_SOURCE_WIDTH_PX = 1200;
 const IMAGE_SIZE_PERCENTS = [25, 50, 75, 100];
 const MIN_IMAGE_WIDTH_PX = 40;
 const IMAGE_HANDLES = [
@@ -331,37 +331,26 @@ const loadImage = (source: string) => new Promise<HTMLImageElement>((resolve, re
   image.src = source;
 });
 
-/** Gambar disimpan di dalam isi dokumen sebagai data URI, jadi gambar besar diperkecil dulu agar isi tidak membengkak. */
-const readScaledImage = async (file: File) => {
-  const original = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-  const image = await loadImage(original);
-  if (image.naturalWidth <= MAX_IMAGE_SOURCE_WIDTH_PX) return { src: original, width: image.naturalWidth };
-  const canvas = document.createElement('canvas');
-  canvas.width = MAX_IMAGE_SOURCE_WIDTH_PX;
-  canvas.height = Math.round((image.naturalHeight * MAX_IMAGE_SOURCE_WIDTH_PX) / image.naturalWidth);
-  canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
-  return { src: canvas.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.85), width: canvas.width };
-};
+const { mutateAsync: uploadMedia, isPending: isUploadingImage } = useUploadDocumentTemplateMediaMutation();
 
+/** Gambar diunggah ke penyimpanan publik backend; isi dokumen hanya menyimpan URL-nya, bukan data URI. */
 const onImagePicked = async (event: Event) => {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0];
   input.value = '';
   if (!file) return;
-  if (!file.type.startsWith('image/') || file.size > MAX_IMAGE_FILE_SIZE) {
+  if (!DOCUMENT_MEDIA_MIME_TYPES.includes(file.type) || file.size > DOCUMENT_MEDIA_MAX_SIZE) {
     toast.error(t('schoolDocuments.templates.editor.imageInvalid'));
     return;
   }
+  const preview = URL.createObjectURL(file);
   try {
-    const { src, width } = await readScaledImage(file);
-    chain().setImage({ src, alt: file.name, width: Math.min(width, CONTENT_WIDTH_PX) }).run();
+    const [{ naturalWidth }, res] = await Promise.all([loadImage(preview), uploadMedia(file)]);
+    chain().setImage({ src: res.data.url, alt: file.name, width: Math.min(naturalWidth || CONTENT_WIDTH_PX, CONTENT_WIDTH_PX) }).run();
   } catch {
-    toast.error(t('schoolDocuments.templates.editor.imageInvalid'));
+    // Kegagalan unggah sudah ditampilkan oleh toast mutation; gambar yang tidak terbaca ikut ditolak.
+  } finally {
+    URL.revokeObjectURL(preview);
   }
 };
 
@@ -524,8 +513,8 @@ onBeforeUnmount(() => editor.value?.destroy());
 
       <div class="mx-1 h-6 w-px shrink-0 bg-slate-200" />
 
-      <input ref="imageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" @change="onImagePicked" />
-      <Button type="button" size="icon" variant="ghost" class="shrink-0 text-slate-700" :title="t('schoolDocuments.templates.editor.image')" @click="imageInput?.click()"><ImagePlus class="w-4 h-4" /></Button>
+      <input ref="imageInput" type="file" :accept="DOCUMENT_MEDIA_MIME_TYPES.join(',')" class="hidden" @change="onImagePicked" />
+      <Button type="button" size="icon" variant="ghost" class="shrink-0 text-slate-700" :disabled="isUploadingImage" :title="t('schoolDocuments.templates.editor.image')" @click="imageInput?.click()"><ImagePlus class="w-4 h-4" /></Button>
 
       <Button type="button" size="icon" variant="ghost" class="shrink-0" :class="buttonClass(editor.isActive('table'))" :title="t('schoolDocuments.templates.editor.table')" @click="chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()"><Table class="w-4 h-4" /></Button>
 

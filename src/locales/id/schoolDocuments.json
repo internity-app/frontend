@@ -88,7 +88,7 @@
       "placeholder": "Tulis isi dokumen di sini. Klik variabel di atas untuk menyisipkannya.",
       "image": "Sisipkan gambar",
       "deleteImage": "Hapus gambar",
-      "imageInvalid": "Pilih gambar PNG, JPG, WEBP, atau GIF dengan ukuran maksimal 5 MB.",
+      "imageInvalid": "Pilih gambar PNG, JPG, SVG, atau WEBP dengan ukuran maksimal 3 MB.",
       "importDocx": "Impor dari Word (.docx)",
       "importConfirmTitle": "Ganti isi dokumen?",
       "importConfirmMessage": "Isi dokumen saat ini akan diganti dengan isi file Word. Format sederhana (judul, daftar, tabel, gambar, tebal, miring) ikut terbawa, sedangkan rata teks tidak.",

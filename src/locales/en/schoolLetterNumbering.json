@@ -33,7 +33,7 @@
     "name": "Format name",
     "namePlaceholder": "E.g. Annual MoU number",
     "pattern": "Number pattern",
-    "patternPlaceholder": "E.g. {counter:4}/MOU/{month_roman}/{year}",
+    "patternPlaceholder": "E.g. {'{counter:4}'}/MOU/{'{month_roman}'}/{'{year}'}",
     "resetPeriod": "Counter reset",
     "currentCounter": "Current counter",
     "counterPadding": "Counter digits",

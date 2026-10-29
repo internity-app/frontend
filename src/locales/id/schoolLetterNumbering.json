@@ -33,7 +33,7 @@
     "name": "Nama format",
     "namePlaceholder": "Misal: Nomor MoU tahunan",
     "pattern": "Pola nomor",
-    "patternPlaceholder": "Misal: {counter:4}/MOU/{month_roman}/{year}",
+    "patternPlaceholder": "Misal: {'{counter:4}'}/MOU/{'{month_roman}'}/{'{year}'}",
     "resetPeriod": "Reset counter",
     "currentCounter": "Counter saat ini",
     "counterPadding": "Jumlah digit counter",

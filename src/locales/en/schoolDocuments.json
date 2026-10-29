@@ -88,7 +88,7 @@
       "placeholder": "Write the document here. Click a variable above to insert it.",
       "image": "Insert image",
       "deleteImage": "Delete image",
-      "imageInvalid": "Choose a PNG, JPG, WEBP, or GIF image up to 5 MB.",
+      "imageInvalid": "Choose a PNG, JPG, SVG, or WEBP image up to 3 MB.",
       "importDocx": "Import from Word (.docx)",
       "importConfirmTitle": "Replace the document content?",
       "importConfirmMessage": "The current content will be replaced with the Word file. Simple formatting (headings, lists, tables, images, bold, italic) is kept, while text alignment is not.",

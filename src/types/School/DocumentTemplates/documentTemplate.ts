@@ -1,8 +1,8 @@
 import type { FileAttachment } from '@/types/api';
 
-export type DocumentTemplateType = 'mou' | 'proposal';
+export type DocumentTemplateType = 'mou' | 'proposal' | 'letterhead';
 
-export const DOCUMENT_TEMPLATE_TYPE_OPTIONS: DocumentTemplateType[] = ['mou', 'proposal'];
+export const DOCUMENT_TEMPLATE_TYPE_OPTIONS: DocumentTemplateType[] = ['mou', 'proposal', 'letterhead'];
 
 /** Mengikuti StoreDocumentTemplateRequest di backend: header_file mimes:png,jpg,jpeg,svg, max:5120 (KB). */
 export const DOCUMENT_HEADER_EXTENSIONS = ['png', 'jpg', 'jpeg', 'svg'];

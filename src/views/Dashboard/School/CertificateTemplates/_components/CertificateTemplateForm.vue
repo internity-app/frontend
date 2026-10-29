@@ -38,7 +38,8 @@ const optionalNumber = (min: number, max: number | null, message: string) => {
 };
 
 const elementSchema = computed(() => z.object({
-  field: z.enum(CERTIFICATE_TEMPLATE_FIELDS),
+  field: z.enum(CERTIFICATE_TEMPLATE_FIELDS).nullable().optional(),
+  text: z.string().max(500, t('schoolCertificateTemplates.validation.textMax')).nullable().optional(),
   x: z.number({ invalid_type_error: t('schoolCertificateTemplates.validation.positionMin') }).min(0, t('schoolCertificateTemplates.validation.positionMin')),
   y: z.number({ invalid_type_error: t('schoolCertificateTemplates.validation.positionMin') }).min(0, t('schoolCertificateTemplates.validation.positionMin')),
   font_size: optionalNumber(6, 120, t('schoolCertificateTemplates.validation.fontSizeRange')),
@@ -50,6 +51,9 @@ const elementSchema = computed(() => z.object({
   width: optionalNumber(10, null, t('schoolCertificateTemplates.validation.sizeMin')),
   height: optionalNumber(10, null, t('schoolCertificateTemplates.validation.sizeMin')),
   type: z.enum(CERTIFICATE_ELEMENT_TYPES).nullable().optional(),
+}).refine((element) => !!element.field || !!element.text?.trim(), {
+  message: t('schoolCertificateTemplates.validation.fieldOrTextRequired'),
+  path: ['text'],
 }));
 
 const schema = computed(() => toTypedSchema(z.object({

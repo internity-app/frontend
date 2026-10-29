@@ -73,6 +73,8 @@ export interface DailyReportExportParams extends Omit<DailyReportFilters, 'page'
   format: DailyReportExportFormat;
 }
 
+export type DailyReportZipParams = Omit<DailyReportFilters, 'page' | 'per_page'>;
+
 export interface DailyReportFilterOptions {
   academic_years: Array<{ id: number; name: string; is_active: boolean }>;
   internship_periods: Array<{

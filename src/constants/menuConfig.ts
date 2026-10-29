@@ -106,6 +106,11 @@ export const COMMON_MENUS: MenuItem[] = [
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('certificate-templates:read') && checkRoleType?.('School') === true
       },
       {
+        name: "menu.items.letterNumbering",
+        href: "/dashboard/school/letter-numbering-formats",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('document-templates:read') && checkRoleType?.('School') === true
+      },
+      {
         name: "menu.items.gradeRules",
         href: "/dashboard/school/grade-rules",
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('grade-rules:read') && checkRoleType?.('School') === true

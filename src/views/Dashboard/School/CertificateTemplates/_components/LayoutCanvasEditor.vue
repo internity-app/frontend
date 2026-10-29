@@ -4,6 +4,7 @@ import { useElementSize } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, QrCode, Trash2 } from 'lucide-vue-next';
@@ -96,6 +97,21 @@ const onKeyDown = (event: KeyboardEvent, index: number) => {
 const fieldLabel = (field: string) => t(`schoolCertificateTemplates.fields.${field}`);
 const sampleText = (field: string) => t(`schoolCertificateTemplates.sample.${field}`);
 
+/** Backend mendahulukan `text` bila ada; elemen tanpa `field` selalu berupa teks bebas. */
+const isTextElement = (element: LayoutElement) => !!element.text || !element.field;
+const TEXT_LABEL_LENGTH = 24;
+const elementLabel = (element: LayoutElement) => (isTextElement(element)
+  ? (element.text?.trim().slice(0, TEXT_LABEL_LENGTH) || t('schoolCertificateTemplates.editor.textElement'))
+  : fieldLabel(element.field as string));
+const elementPreview = (element: LayoutElement) => (isTextElement(element)
+  ? (element.text || t('schoolCertificateTemplates.editor.textElement'))
+  : sampleText(element.field as string));
+
+const setContentKind = (kind: string) => {
+  if (kind === 'text') update(selected.value, { field: null, text: current.value?.text ?? '' });
+  else update(selected.value, { field: 'student_name', text: null });
+};
+
 /**
  * Pratinjau mengikuti PDF di backend (pdf/canvas_certificate): ukuran huruf dan lebar diskalakan terhadap kanvas.
  * Rata teks tidak ditampilkan di pratinjau, posisi selalu dari pojok kiri atas elemen.
@@ -154,7 +170,7 @@ const qrStyle = (element: LayoutElement) => ({
           :key="index"
           role="button"
           tabindex="0"
-          :aria-label="fieldLabel(element.field)"
+          :aria-label="elementLabel(element)"
           class="absolute cursor-grab touch-none whitespace-nowrap outline outline-1 outline-dashed focus:outline-2 focus:outline-solid focus:outline-teal-600 active:cursor-grabbing before:absolute before:-inset-2"
           :class="selected === index ? 'z-10 bg-teal-100/40 outline-2 outline-solid outline-teal-600' : 'outline-slate-400'"
           :style="elementStyle(element)"
@@ -165,7 +181,7 @@ const qrStyle = (element: LayoutElement) => ({
           <span v-if="element.field === 'verification_qr'" class="flex items-center justify-center bg-white text-slate-700" :style="qrStyle(element)">
             <QrCode class="w-3/4 h-3/4" />
           </span>
-          <template v-else>{{ sampleText(element.field) }}</template>
+          <template v-else>{{ elementPreview(element) }}</template>
         </div>
       </div>
     </div>
@@ -180,7 +196,7 @@ const qrStyle = (element: LayoutElement) => ({
           :variant="selected === index ? 'navy' : 'outline'"
           @click="selected = index"
         >
-          {{ index + 1 }}. {{ fieldLabel(element.field) }}
+          {{ index + 1 }}. {{ elementLabel(element) }}
         </Button>
         <Button type="button" size="sm" variant="outline" @click="addElement">
           <Plus class="w-4 h-4" />
@@ -198,8 +214,23 @@ const qrStyle = (element: LayoutElement) => ({
 
         <div class="grid grid-cols-2 gap-4">
           <div class="col-span-2 space-y-2">
+            <Label>{{ t('schoolCertificateTemplates.editor.contentKind') }}</Label>
+            <Select :model-value="isTextElement(current) ? 'text' : 'field'" @update:model-value="(v) => setContentKind(String(v))">
+              <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="field">{{ t('schoolCertificateTemplates.editor.kindField') }}</SelectItem>
+                <SelectItem value="text">{{ t('schoolCertificateTemplates.editor.kindText') }}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div v-if="isTextElement(current)" class="col-span-2 space-y-2">
+            <Label>{{ t('schoolCertificateTemplates.editor.text') }}</Label>
+            <Textarea maxlength="500" :model-value="current.text ?? ''" @update:model-value="(v) => update(selected, { text: String(v) })" />
+          </div>
+          <div v-else class="col-span-2 space-y-2">
             <Label>{{ t('schoolCertificateTemplates.editor.field') }}</Label>
-            <Select :model-value="current.field" @update:model-value="(v) => update(selected, { field: v as LayoutElement['field'] })">
+            <Select :model-value="current.field ?? undefined" @update:model-value="(v) => update(selected, { field: v as LayoutElement['field'] })">
               <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem v-for="field in CERTIFICATE_TEMPLATE_FIELDS" :key="field" :value="field">{{ fieldLabel(field) }}</SelectItem>

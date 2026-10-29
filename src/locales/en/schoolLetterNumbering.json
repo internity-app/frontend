@@ -1,0 +1,74 @@
+{
+  "index": {
+    "title": "Letter Numbering Formats",
+    "subtitle": "Configure letter number patterns for MoUs, placement proposals, and certificates.",
+    "add": "Add Format",
+    "searchPlaceholder": "Search name or pattern...",
+    "typePlaceholder": "Document type",
+    "allTypes": "All types",
+    "statusPlaceholder": "Status",
+    "allStatuses": "All statuses",
+    "edit": "Edit format",
+    "delete": "Delete format",
+    "deleteMessage": "This numbering format will be deleted. Continue?",
+    "columns": {
+      "number": "No",
+      "name": "Name",
+      "type": "Type",
+      "pattern": "Pattern",
+      "resetPeriod": "Counter reset",
+      "counter": "Counter",
+      "lastIssued": "Last used",
+      "status": "Status",
+      "actions": "Actions"
+    }
+  },
+  "form": {
+    "createTitle": "Add Numbering Format",
+    "createSubtitle": "Create a new letter number pattern.",
+    "editTitle": "Edit Numbering Format",
+    "editSubtitle": "Update the letter number pattern.",
+    "type": "Document type",
+    "typePlaceholder": "Select document type",
+    "name": "Format name",
+    "namePlaceholder": "E.g. Annual MoU number",
+    "pattern": "Number pattern",
+    "patternPlaceholder": "E.g. {counter:4}/MOU/{month_roman}/{year}",
+    "resetPeriod": "Counter reset",
+    "currentCounter": "Current counter",
+    "counterPadding": "Counter digits",
+    "status": "Status",
+    "submitCreate": "Save Format",
+    "submitEdit": "Save Changes",
+    "previewTitle": "Preview",
+    "previewDate": "Reference date",
+    "previewResult": "Sample number",
+    "customValues": "Custom variable values",
+    "missingVariables": "Missing variables: {variables}"
+  },
+  "type": {
+    "mou": "MoU",
+    "proposal": "Proposal",
+    "certificate": "Certificate"
+  },
+  "resetPeriod": {
+    "annual": "Every year",
+    "monthly": "Every month",
+    "academic_year": "Every academic year",
+    "never": "Never"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "validation": {
+    "typeRequired": "Document type is required",
+    "nameRequired": "Format name is required",
+    "nameMax": "Format name must be at most 100 characters",
+    "patternRequired": "Number pattern is required",
+    "patternMax": "Number pattern must be at most 255 characters",
+    "counterMin": "Counter must be at least 0",
+    "counterInt": "Counter must be a whole number",
+    "paddingRange": "Digits must be between 1 and 10"
+  }
+}

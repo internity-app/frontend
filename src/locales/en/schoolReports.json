@@ -168,6 +168,7 @@
   "dailyReports": {
     "title": "Daily Journal Summary",
     "subtitle": "Monitor all students' daily internship journals and their verification status.",
+    "downloadZip": "Download Documentation (ZIP)",
     "searchPlaceholder": "Search student name, student ID, or description...",
     "statusFilter": "Journal Status",
     "allStatus": "All Statuses",

@@ -40,16 +40,20 @@ const router = useRouter();
 const typeLabel = (type: string) => (te(`schoolDocuments.templates.type.${type}`) ? t(`schoolDocuments.templates.type.${type}`) : type);
 
 const schema = computed(() => toTypedSchema(z.object({
-  type: z.enum(['mou', 'proposal'], { required_error: t('schoolDocuments.templates.validation.typeRequired'), invalid_type_error: t('schoolDocuments.templates.validation.typeRequired') }),
+  type: z.enum(['mou', 'proposal', 'letterhead'], { required_error: t('schoolDocuments.templates.validation.typeRequired'), invalid_type_error: t('schoolDocuments.templates.validation.typeRequired') }),
   title: z.string({ required_error: t('schoolDocuments.templates.validation.titleRequired') }).trim().min(1, t('schoolDocuments.templates.validation.titleRequired')).max(255, t('schoolDocuments.templates.validation.titleMax')),
   description: z.string().optional(),
-  content: z.string({ required_error: t('schoolDocuments.templates.validation.contentRequired') }).min(1, t('schoolDocuments.templates.validation.contentRequired')),
+  content: z.string().optional(),
   available_variables: z.array(z.string()).optional(),
   header_file: z.custom<File>((value) => value === undefined || value instanceof File)
     .optional()
     .refine((file) => file === undefined || DOCUMENT_HEADER_EXTENSIONS.includes((file.name.split('.').pop() || '').toLowerCase()), t('schoolDocuments.templates.validation.headerFileFormat'))
     .refine((file) => file === undefined || file.size <= DOCUMENT_HEADER_MAX_SIZE, t('schoolDocuments.templates.validation.headerFileTooLarge')),
   is_active: z.enum(['active', 'inactive']),
+  /** Sama dengan aturan backend `required_without_all:header_file,header_file_id`: isi boleh kosong bila ada gambar kop. */
+}).refine((data) => !!data.content?.trim() || data.header_file !== undefined || !!props.template?.header_file, {
+  message: t('schoolDocuments.templates.validation.contentRequired'),
+  path: ['content'],
 })));
 
 const { handleSubmit, values, setFieldValue } = useForm({
@@ -74,7 +78,7 @@ const onSubmit = handleSubmit((formValues) => {
     type: formValues.type,
     title: formValues.title,
     description: formValues.description?.trim() ? formValues.description : null,
-    content: formValues.content,
+    content: formValues.content ?? '',
     available_variables: (formValues.available_variables ?? []).map((v) => v.trim()).filter((v) => v !== ''),
     header_file: formValues.header_file,
     is_active: formValues.is_active === 'active',

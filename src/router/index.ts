@@ -302,6 +302,24 @@ const router = createRouter({
           meta: { permission: 'certificate-templates:update', roleType: ['School'] }
         },
         {
+          path: 'school/letter-numbering-formats',
+          name: 'school.letter-numbering-formats',
+          component: () => import('@/views/Dashboard/School/LetterNumbering/IndexView.vue'),
+          meta: { permission: 'document-templates:read', roleType: ['School'] }
+        },
+        {
+          path: 'school/letter-numbering-formats/create',
+          name: 'school.letter-numbering-formats.create',
+          component: () => import('@/views/Dashboard/School/LetterNumbering/CreateView.vue'),
+          meta: { permission: ['document-templates:create', 'document-templates:update'], roleType: ['School'] }
+        },
+        {
+          path: 'school/letter-numbering-formats/:id(\\d+)/edit',
+          name: 'school.letter-numbering-formats.edit',
+          component: () => import('@/views/Dashboard/School/LetterNumbering/EditView.vue'),
+          meta: { permission: ['document-templates:update', 'document-templates:create'], roleType: ['School'] }
+        },
+        {
           path: 'school/mous',
           name: 'school.mous',
           component: () => import('@/views/Dashboard/School/Mous/IndexView.vue'),

@@ -48,6 +48,11 @@
     "removeElement": "Remove element",
     "element": "Element {number}",
     "field": "Content",
+    "contentKind": "Content type",
+    "kindField": "Data field",
+    "kindText": "Free text",
+    "text": "Text",
+    "textElement": "Text",
     "type": "Type",
     "x": "X position",
     "y": "Y position",
@@ -123,6 +128,8 @@
     "elementsMin": "At least one element is required",
     "positionMin": "Position must be at least 0",
     "fontSizeRange": "Font size must be between 6 and 120",
+    "textMax": "Text must be at most 500 characters",
+    "fieldOrTextRequired": "Choose a data field or enter free text",
     "colorFormat": "Color must be a hex value, for example #000000",
     "sizeMin": "Size must be at least 10"
   }

@@ -105,7 +105,8 @@
     },
     "type": {
       "mou": "MoU",
-      "proposal": "Usulan"
+      "proposal": "Usulan",
+      "letterhead": "Kop Surat"
     },
     "status": {
       "active": "Aktif",

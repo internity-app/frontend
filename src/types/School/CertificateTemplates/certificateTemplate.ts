@@ -16,7 +16,9 @@ export const CERTIFICATE_BACKGROUND_MAX_SIZE = 10240 * 1024;
 export type CertificateTemplateField = typeof CERTIFICATE_TEMPLATE_FIELDS[number];
 
 export interface LayoutElement {
-  field: CertificateTemplateField;
+  /** Wajib bila `text` kosong; `text` (maks 500) didahulukan oleh backend saat PDF dibuat. */
+  field?: CertificateTemplateField | null;
+  text?: string | null;
   x: number;
   y: number;
   font_size?: number | null;

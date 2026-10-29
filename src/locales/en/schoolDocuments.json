@@ -105,7 +105,8 @@
     },
     "type": {
       "mou": "MoU",
-      "proposal": "Proposal"
+      "proposal": "Proposal",
+      "letterhead": "Letterhead"
     },
     "status": {
       "active": "Active",

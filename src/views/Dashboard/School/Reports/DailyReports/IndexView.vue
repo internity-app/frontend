@@ -15,9 +15,10 @@ import { DateInput } from '@/components/ui/date-input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useDailyReportsQuery, useDailyReportFilterOptionsQuery } from '@/hooks/School/Reports/DailyReports/dailyReport.queries';
+import { useExportDailyReportsZipMutation } from '@/hooks/School/Reports/DailyReports/dailyReport.mutations';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useAuthStore } from '@/stores/auth';
-import { BookOpen, Download, Eye } from 'lucide-vue-next';
+import { BookOpen, Download, Eye, FolderArchive, Loader2 } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { DAILY_REPORT_STATUS_OPTIONS } from '@/types/School/Reports/DailyReports/dailyReport';
 import type { DailyReport, DailyReportFilters, DailyReportStatus } from '@/types/School/Reports/DailyReports/dailyReport';
@@ -105,6 +106,13 @@ const queryFilters = computed(() => {
   if (f.end_date) q.end_date = f.end_date;
   return q;
 });
+
+const { mutate: downloadZip, isPending: isDownloadingZip } = useExportDailyReportsZipMutation();
+
+const handleDownloadZip = () => {
+  const { page: _page, per_page: _perPage, ...zipFilters } = queryFilters.value;
+  downloadZip(zipFilters);
+};
 
 const optionParams = ref<{ academic_year_id?: number; major_id?: number }>({});
 const { data, isLoading } = useDailyReportsQuery(queryFilters);
@@ -252,6 +260,11 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
       :icon="BookOpen"
     >
       <template #action>
+        <Button v-if="canExport" variant="outline" :disabled="isDownloadingZip" @click="handleDownloadZip">
+          <Loader2 v-if="isDownloadingZip" class="w-4 h-4 animate-spin" />
+          <FolderArchive v-else class="w-4 h-4" />
+          {{ t('schoolReports.dailyReports.downloadZip') }}
+        </Button>
         <Button v-if="canExport" variant="teal" @click="showExportDialog = true">
           <Download class="w-4 h-4 " /> {{ t('schoolReports.shared.export') }}
         </Button>

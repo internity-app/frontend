@@ -168,6 +168,7 @@
   "dailyReports": {
     "title": "Rekap Jurnal Harian",
     "subtitle": "Pantau jurnal harian PKL seluruh siswa beserta status verifikasinya.",
+    "downloadZip": "Unduh Dokumentasi (ZIP)",
     "searchPlaceholder": "Cari nama siswa, NIS, atau uraian...",
     "statusFilter": "Status Jurnal",
     "allStatus": "Semua Status",

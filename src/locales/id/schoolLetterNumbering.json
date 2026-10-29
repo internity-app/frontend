@@ -1,0 +1,74 @@
+{
+  "index": {
+    "title": "Format Penomoran Surat",
+    "subtitle": "Atur pola nomor surat untuk MoU, usulan penempatan, dan sertifikat.",
+    "add": "Tambah Format",
+    "searchPlaceholder": "Cari nama atau pola...",
+    "typePlaceholder": "Tipe dokumen",
+    "allTypes": "Semua tipe",
+    "statusPlaceholder": "Status",
+    "allStatuses": "Semua status",
+    "edit": "Ubah format",
+    "delete": "Hapus format",
+    "deleteMessage": "Format penomoran ini akan dihapus. Lanjutkan?",
+    "columns": {
+      "number": "No",
+      "name": "Nama",
+      "type": "Tipe",
+      "pattern": "Pola",
+      "resetPeriod": "Reset counter",
+      "counter": "Counter",
+      "lastIssued": "Terakhir dipakai",
+      "status": "Status",
+      "actions": "Aksi"
+    }
+  },
+  "form": {
+    "createTitle": "Tambah Format Penomoran",
+    "createSubtitle": "Buat pola nomor surat baru.",
+    "editTitle": "Ubah Format Penomoran",
+    "editSubtitle": "Perbarui pola nomor surat.",
+    "type": "Tipe dokumen",
+    "typePlaceholder": "Pilih tipe dokumen",
+    "name": "Nama format",
+    "namePlaceholder": "Misal: Nomor MoU tahunan",
+    "pattern": "Pola nomor",
+    "patternPlaceholder": "Misal: {counter:4}/MOU/{month_roman}/{year}",
+    "resetPeriod": "Reset counter",
+    "currentCounter": "Counter saat ini",
+    "counterPadding": "Jumlah digit counter",
+    "status": "Status",
+    "submitCreate": "Simpan Format",
+    "submitEdit": "Simpan Perubahan",
+    "previewTitle": "Pratinjau",
+    "previewDate": "Tanggal acuan",
+    "previewResult": "Contoh nomor",
+    "customValues": "Isian variabel kustom",
+    "missingVariables": "Variabel belum diisi: {variables}"
+  },
+  "type": {
+    "mou": "MoU",
+    "proposal": "Usulan",
+    "certificate": "Sertifikat"
+  },
+  "resetPeriod": {
+    "annual": "Tiap tahun",
+    "monthly": "Tiap bulan",
+    "academic_year": "Tiap tahun ajaran",
+    "never": "Tidak pernah"
+  },
+  "status": {
+    "active": "Aktif",
+    "inactive": "Tidak aktif"
+  },
+  "validation": {
+    "typeRequired": "Tipe dokumen wajib dipilih",
+    "nameRequired": "Nama format wajib diisi",
+    "nameMax": "Nama format maksimal 100 karakter",
+    "patternRequired": "Pola nomor wajib diisi",
+    "patternMax": "Pola nomor maksimal 255 karakter",
+    "counterMin": "Counter minimal 0",
+    "counterInt": "Counter harus bilangan bulat",
+    "paddingRange": "Jumlah digit antara 1 dan 10"
+  }
+}

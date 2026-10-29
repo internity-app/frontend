@@ -35,6 +35,8 @@ const filterType = ref<'all' | DocumentTemplateType>('all');
 const filterStatus = ref<'all' | 'active' | 'inactive'>('all');
 const debouncedSearch = useDebounce(search, 400);
 
+const TYPE_BADGE_VARIANT: Record<DocumentTemplateType, 'navy' | 'teal' | 'secondary'> = { mou: 'navy', proposal: 'teal', letterhead: 'secondary' };
+
 const typeLabel = (type: string) => (te(`schoolDocuments.templates.type.${type}`) ? t(`schoolDocuments.templates.type.${type}`) : type);
 
 const queryFilters = computed<DocumentTemplateFilters>(() => {
@@ -80,7 +82,7 @@ const columns = computed<ColumnDef<DocumentTemplate>[]>(() => [
   {
     accessorKey: 'type',
     header: t('schoolDocuments.templates.index.columns.type'),
-    cell: ({ row }) => h(Badge, { variant: row.original.type === 'mou' ? 'navy' : 'teal' }, () => typeLabel(row.original.type)),
+    cell: ({ row }) => h(Badge, { variant: TYPE_BADGE_VARIANT[row.original.type] }, () => typeLabel(row.original.type)),
   },
   {
     accessorKey: 'is_active',

@@ -48,6 +48,11 @@
     "removeElement": "Hapus elemen",
     "element": "Elemen {number}",
     "field": "Isi",
+    "contentKind": "Jenis isi",
+    "kindField": "Isian data",
+    "kindText": "Teks bebas",
+    "text": "Teks",
+    "textElement": "Teks",
     "type": "Tipe",
     "x": "Posisi X",
     "y": "Posisi Y",
@@ -123,6 +128,8 @@
     "elementsMin": "Minimal satu elemen",
     "positionMin": "Posisi minimal 0",
     "fontSizeRange": "Ukuran huruf antara 6 dan 120",
+    "textMax": "Teks maksimal 500 karakter",
+    "fieldOrTextRequired": "Pilih isian data atau isi teks bebas",
     "colorFormat": "Warna harus berformat hex, misalnya #000000",
     "sizeMin": "Ukuran minimal 10"
   }

@@ -172,7 +172,7 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       h(Button, { variant: 'outline', size: 'icon', title: t('studentJournal.dailyReports.index.actions.detail'), onClick: () => openDetail(row.original) },
         () => h(Eye, { class: 'w-4 h-4' })),
-      canVerify.value && h(Button, {
+      canVerify.value && row.original.report_status === 'Submitted' && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentJournal.dailyReports.index.actions.verify'), onClick: () => openVerify(row.original)
       }, () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
       canUpdate.value && canModify(row.original) && h(Button, {

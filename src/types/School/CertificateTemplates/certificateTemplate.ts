@@ -9,6 +9,9 @@ export const CERTIFICATE_FONT_FAMILIES = ['serif', 'sans-serif', 'monospace', 't
 export const CERTIFICATE_TEXT_ALIGNS = ['left', 'center', 'right'] as const;
 export const CERTIFICATE_ELEMENT_TYPES = ['text', 'qr_code'] as const;
 
+/** PDF sertifikat dicetak di A4 landscape (rasio 1,414), jadi kanvas bawaan memakai rasio yang sama agar latar tidak melar. */
+export const CERTIFICATE_DEFAULT_CANVAS = { width: 1754, height: 1240 };
+
 /** Mengikuti StoreCertificateTemplateRequest di backend. */
 export const CERTIFICATE_BACKGROUND_EXTENSIONS = ['png', 'jpg', 'jpeg'];
 export const CERTIFICATE_BACKGROUND_MAX_SIZE = 10240 * 1024;

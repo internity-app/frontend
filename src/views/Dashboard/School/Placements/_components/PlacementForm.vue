@@ -23,6 +23,7 @@ import { useCompanyDetailQuery } from '@/hooks/School/Companies/company.queries'
 import { FileText, Loader2, Save, X } from 'lucide-vue-next';
 import {
   PLACEMENT_STATUS_OPTIONS,
+  PLACEMENT_STATUS_TRANSITIONS,
   PLACEMENT_TYPE_OPTIONS,
   type Placement,
   type PlacementPayload,
@@ -52,11 +53,13 @@ const isDraftMode = computed(() => !isEdit.value || props.placement?.status === 
 /**
  * Draft hanya lewat tombol. Status Completed hanya lewat Finalisasi: backend tidak menjalankan cek sertifikat,
  * tanggal selesai aktual, dan pengarsipan alumni bila status diubah lewat edit. Tetap tampil jika penempatan
- * memang sudah Completed.
+ * memang sudah Completed. Pilihan dibatasi ke status saat ini dan transisi yang diizinkan backend.
  */
-const statusOptions = computed(() =>
-  PLACEMENT_STATUS_OPTIONS.filter((st) => st !== 'Draft' && (st !== 'Completed' || props.placement?.status === 'Completed'))
-);
+const statusOptions = computed(() => {
+  const current = props.placement?.status;
+  const reachable = current ? [current, ...PLACEMENT_STATUS_TRANSITIONS[current]] : PLACEMENT_STATUS_OPTIONS;
+  return PLACEMENT_STATUS_OPTIONS.filter((st) => reachable.includes(st) && st !== 'Draft' && (st !== 'Completed' || current === 'Completed'));
+});
 
 const getStatusLabel = (status: PlacementStatus) => {
   const key = `companyOps.allocations.status.${status}`;

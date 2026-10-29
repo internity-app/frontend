@@ -395,6 +395,7 @@
       "statusPlaceholder": "Pilih Status",
       "quota": "Kuota Siswa (Opsional)",
       "quotaPlaceholder": "Berapa siswa?",
+      "globalFieldsHint": "Nama, email, dan website adalah data umum perusahaan dan hanya bisa diubah oleh admin perusahaan atau administrator platform.",
       "mouNumber": "Nomor MoU (Opsional)",
       "mouNumberPlaceholder": "Nomor dokumen MoU",
       "mouStart": "Mulai MoU (Opsional)",

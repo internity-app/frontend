@@ -16,8 +16,8 @@
       "name": "Name",
       "type": "Type",
       "pattern": "Pattern",
-      "resetPeriod": "Counter reset",
-      "counter": "Counter",
+      "resetPeriod": "Restarts from 1",
+      "counter": "Last sequence number",
       "lastIssued": "Last used",
       "status": "Status",
       "actions": "Actions"
@@ -34,16 +34,20 @@
     "namePlaceholder": "E.g. Annual MoU number",
     "pattern": "Number pattern",
     "patternPlaceholder": "E.g. {'{counter:4}'}/MOU/{'{month_roman}'}/{'{year}'}",
-    "resetPeriod": "Counter reset",
-    "currentCounter": "Current counter",
-    "counterPadding": "Counter digits",
+    "resetPeriod": "Restart numbering from 1",
+    "patternHint": "Write plain text and insert codes inside curly braces. The codes are replaced automatically when the number is generated.",
+    "tokensTitle": "Codes you can use",
+    "tokensCustom": "Any other code, such as major_code, is treated as an extra variable. Its value must be supplied when the number is generated, otherwise the number cannot be generated.",
+    "currentCounter": "Last sequence number",
+    "counterHint": "The last sequence number already used. The next letter automatically gets the number after it. Enter 0 to start from 1.",
+    "statusHint": "Only one format can be active per document type. Activating this one deactivates the other active format of the same type.",
     "status": "Status",
     "submitCreate": "Save Format",
     "submitEdit": "Save Changes",
     "previewTitle": "Preview",
-    "previewDate": "Reference date",
+    "previewDate": "Sample date",
     "previewResult": "Sample number",
-    "customValues": "Custom variable values",
+    "customValues": "Extra variable values",
     "missingVariables": "Missing variables: {variables}"
   },
   "type": {
@@ -55,7 +59,7 @@
     "annual": "Every year",
     "monthly": "Every month",
     "academic_year": "Every academic year",
-    "never": "Never"
+    "never": "Never (keep counting)"
   },
   "status": {
     "active": "Active",
@@ -67,8 +71,18 @@
     "nameMax": "Format name must be at most 100 characters",
     "patternRequired": "Number pattern is required",
     "patternMax": "Number pattern must be at most 255 characters",
-    "counterMin": "Counter must be at least 0",
-    "counterInt": "Counter must be a whole number",
-    "paddingRange": "Digits must be between 1 and 10"
+    "counterMin": "Sequence number must be at least 0",
+    "counterInt": "Sequence number must be a whole number"
+  },
+  "tokens": {
+    "counterPadded": "sequence number with 4 digits, e.g. 0001. The 4 can be changed, e.g. counter:6.",
+    "counter": "sequence number without leading zeros",
+    "schoolCode": "school NPSN",
+    "schoolName": "school name",
+    "year": "4-digit year, e.g. 2026",
+    "yearShort": "2-digit year, e.g. 26",
+    "month": "2-digit month, e.g. 07",
+    "monthRoman": "month in Roman numerals, e.g. VII",
+    "day": "2-digit day, e.g. 05"
   }
 }

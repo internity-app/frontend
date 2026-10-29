@@ -15,7 +15,7 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/comp
 import { Loader2, Save, X } from 'lucide-vue-next';
 import { resolveStorageUrl } from '@/lib/chat';
 import {
-  CERTIFICATE_BACKGROUND_EXTENSIONS, CERTIFICATE_BACKGROUND_MAX_SIZE, CERTIFICATE_ELEMENT_TYPES,
+  CERTIFICATE_BACKGROUND_EXTENSIONS, CERTIFICATE_BACKGROUND_MAX_SIZE, CERTIFICATE_DEFAULT_CANVAS, CERTIFICATE_ELEMENT_TYPES,
   CERTIFICATE_FONT_FAMILIES, CERTIFICATE_FONT_WEIGHTS, CERTIFICATE_TEMPLATE_FIELDS, CERTIFICATE_TEXT_ALIGNS,
 } from '@/types/School/CertificateTemplates/certificateTemplate';
 import type { CertificateTemplate, CertificateTemplatePayload, LayoutElement } from '@/types/School/CertificateTemplates/certificateTemplate';
@@ -76,8 +76,8 @@ const { handleSubmit, values, errors, setFieldValue } = useForm({
     title: props.template?.title ?? '',
     description: props.template?.description ?? '',
     is_active: props.template?.is_active === false ? 'inactive' : 'active',
-    canvas_width: props.template?.canvas_width ?? 1920,
-    canvas_height: props.template?.canvas_height ?? 1080,
+    canvas_width: props.template?.canvas_width ?? CERTIFICATE_DEFAULT_CANVAS.width,
+    canvas_height: props.template?.canvas_height ?? CERTIFICATE_DEFAULT_CANVAS.height,
     background_file: undefined as File | undefined,
     layout_elements: (props.template?.layout_elements ?? [{ field: 'student_name', x: 0, y: 0 }]) as LayoutElement[],
   },
@@ -154,6 +154,7 @@ const onSubmit = handleSubmit((formValues) => {
               <SelectItem value="inactive">{{ t('schoolCertificateTemplates.status.inactive') }}</SelectItem>
             </SelectContent>
           </Select>
+          <p class="text-xs text-slate-500">{{ t('schoolCertificateTemplates.form.statusHint') }}</p>
           <FormMessage />
         </FormItem>
       </FormField>
@@ -177,6 +178,7 @@ const onSubmit = handleSubmit((formValues) => {
           <FormMessage />
         </FormItem>
       </FormField>
+      <p class="md:col-span-2 -mt-4 text-xs text-slate-500">{{ t('schoolCertificateTemplates.form.canvasHint') }}</p>
 
       <FormField name="background_file">
         <FormItem class="md:col-span-2">

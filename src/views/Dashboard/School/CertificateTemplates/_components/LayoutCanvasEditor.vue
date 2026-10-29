@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, QrCode, Trash2 } from 'lucide-vue-next';
 import {
-  CERTIFICATE_ELEMENT_TYPES, CERTIFICATE_FONT_FAMILIES, CERTIFICATE_FONT_WEIGHTS,
+  CERTIFICATE_FONT_FAMILIES, CERTIFICATE_FONT_WEIGHTS,
   CERTIFICATE_TEMPLATE_FIELDS, CERTIFICATE_TEXT_ALIGNS,
 } from '@/types/School/CertificateTemplates/certificateTemplate';
 import type { LayoutElement } from '@/types/School/CertificateTemplates/certificateTemplate';
@@ -29,7 +29,7 @@ const canvas = ref<HTMLElement | null>(null);
 const selected = ref(0);
 
 const current = computed(() => elements.value[selected.value]);
-const hasAdvanced = computed(() => !!current.value && [current.value.type, current.value.max_width, current.value.width, current.value.height].some((value) => value !== null && value !== undefined));
+const hasAdvanced = computed(() => !!current.value && [current.value.max_width, current.value.width, current.value.height].some((value) => value !== null && value !== undefined));
 
 const update = (index: number, patch: Partial<LayoutElement>) => {
   elements.value = elements.value.map((element, i) => (i === index ? { ...element, ...patch } : element));
@@ -227,6 +227,7 @@ const qrStyle = (element: LayoutElement) => ({
           <div v-if="isTextElement(current)" class="col-span-2 space-y-2">
             <Label>{{ t('schoolCertificateTemplates.editor.text') }}</Label>
             <Textarea maxlength="500" :model-value="current.text ?? ''" @update:model-value="(v) => update(selected, { text: String(v) })" />
+            <p class="text-xs text-slate-500">{{ t('schoolCertificateTemplates.editor.textHint') }}</p>
           </div>
           <div v-else class="col-span-2 space-y-2">
             <Label>{{ t('schoolCertificateTemplates.editor.field') }}</Label>
@@ -292,27 +293,19 @@ const qrStyle = (element: LayoutElement) => ({
         <details :open="hasAdvanced" class="group">
           <summary class="cursor-pointer text-sm font-medium text-teal-700">{{ t('schoolCertificateTemplates.editor.advanced') }}</summary>
           <div class="mt-4 grid grid-cols-2 gap-4">
-            <div class="col-span-2 space-y-2">
-              <Label>{{ t('schoolCertificateTemplates.editor.type') }}</Label>
-              <Select :model-value="current.type ?? UNSET" @update:model-value="(v) => update(selected, { type: toChoice(v) })">
-                <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem :value="UNSET">-</SelectItem>
-                  <SelectItem v-for="type in CERTIFICATE_ELEMENT_TYPES" :key="type" :value="type">{{ t(`schoolCertificateTemplates.elementType.${type}`) }}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div class="col-span-2 space-y-2">
+            <template v-if="current.field === 'verification_qr'">
+              <div class="space-y-2">
+                <Label>{{ t('schoolCertificateTemplates.editor.width') }}</Label>
+                <Input type="number" inputmode="numeric" min="10" :model-value="current.width ?? ''" @update:model-value="(v) => update(selected, { width: toNumber(v) })" />
+              </div>
+              <div class="space-y-2">
+                <Label>{{ t('schoolCertificateTemplates.editor.height') }}</Label>
+                <Input type="number" inputmode="numeric" min="10" :model-value="current.height ?? ''" @update:model-value="(v) => update(selected, { height: toNumber(v) })" />
+              </div>
+            </template>
+            <div v-else class="col-span-2 space-y-2">
               <Label>{{ t('schoolCertificateTemplates.editor.maxWidth') }}</Label>
               <Input type="number" inputmode="numeric" min="10" :model-value="current.max_width ?? ''" @update:model-value="(v) => update(selected, { max_width: toNumber(v) })" />
-            </div>
-            <div class="space-y-2">
-              <Label>{{ t('schoolCertificateTemplates.editor.width') }}</Label>
-              <Input type="number" inputmode="numeric" min="10" :model-value="current.width ?? ''" @update:model-value="(v) => update(selected, { width: toNumber(v) })" />
-            </div>
-            <div class="space-y-2">
-              <Label>{{ t('schoolCertificateTemplates.editor.height') }}</Label>
-              <Input type="number" inputmode="numeric" min="10" :model-value="current.height ?? ''" @update:model-value="(v) => update(selected, { height: toNumber(v) })" />
             </div>
           </div>
         </details>

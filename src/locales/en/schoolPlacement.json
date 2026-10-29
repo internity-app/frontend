@@ -395,6 +395,7 @@
       "statusPlaceholder": "Select Status",
       "quota": "Student Quota (Optional)",
       "quotaPlaceholder": "How many students?",
+      "globalFieldsHint": "Name, email, and website are shared company data and can only be changed by the company admin or a platform administrator.",
       "mouNumber": "MoU Number (Optional)",
       "mouNumberPlaceholder": "MoU document number",
       "mouStart": "MoU Start (Optional)",

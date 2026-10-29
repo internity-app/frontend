@@ -88,10 +88,6 @@ const onSubmit = handleSubmit((values) => {
     notes: values.notes?.trim() || null,
   };
 
-  payload.name = values.name.trim();
-  payload.email = values.email?.trim() || null;
-  payload.website = values.website?.trim() || null;
-
   updateCompany({ id: companyId.value, payload }, {
     onSuccess: () => {
       router.push({ name: 'school.companies' });
@@ -117,19 +113,20 @@ const onSubmit = handleSubmit((values) => {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField v-slot="{ componentField }" name="name">
           <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('schoolPlacement.companies.form.name') }} <span class="text-red-500">*</span></FormLabel>
+            <FormLabel>{{ t('schoolPlacement.companies.form.name') }}</FormLabel>
             <FormControl>
-              <Input :placeholder="t('schoolPlacement.companies.form.namePlaceholder')" v-bind="componentField" />
+              <Input :placeholder="t('schoolPlacement.companies.form.namePlaceholder')" v-bind="componentField" disabled />
             </FormControl>
+            <p class="text-xs text-slate-500">{{ t('schoolPlacement.companies.form.globalFieldsHint') }}</p>
             <FormMessage />
           </FormItem>
         </FormField>
-        
+
         <FormField v-slot="{ componentField }" name="email">
           <FormItem>
             <FormLabel>{{ t('schoolPlacement.companies.form.email') }}</FormLabel>
             <FormControl>
-              <Input type="email" :placeholder="t('schoolPlacement.companies.form.emailPlaceholder')" v-bind="componentField" />
+              <Input type="email" :placeholder="t('schoolPlacement.companies.form.emailPlaceholder')" v-bind="componentField" disabled />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -139,7 +136,7 @@ const onSubmit = handleSubmit((values) => {
           <FormItem>
             <FormLabel>{{ t('schoolPlacement.companies.form.website') }}</FormLabel>
             <FormControl>
-              <Input :placeholder="t('schoolPlacement.companies.form.websitePlaceholder')" v-bind="componentField" />
+              <Input :placeholder="t('schoolPlacement.companies.form.websitePlaceholder')" v-bind="componentField" disabled />
             </FormControl>
             <FormMessage />
           </FormItem>

@@ -56,6 +56,7 @@
     "noTemplate": "No template",
     "mouNumber": "MoU number",
     "mouNumberPlaceholder": "Enter MoU number",
+    "generateNumber": "Generate number",
     "title": "Title",
     "titlePlaceholder": "Enter MoU title",
     "startsAt": "Start date",

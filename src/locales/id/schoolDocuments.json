@@ -2,7 +2,7 @@
   "templates": {
     "index": {
       "title": "Template Dokumen",
-      "subtitle": "Kelola template MoU dan usulan penempatan sekolah.",
+      "subtitle": "Kelola template MoU, usulan penempatan, dan kop laporan sekolah.",
       "add": "Tambah Template",
       "searchPlaceholder": "Cari judul atau deskripsi...",
       "typePlaceholder": "Semua tipe",
@@ -34,13 +34,27 @@
       "description": "Deskripsi",
       "descriptionPlaceholder": "Masukkan deskripsi (opsional)",
       "status": "Status",
-      "content": "Isi",
-      "variables": "Variabel yang tersedia",
+      "content": "Isi dokumen",
+      "variables": "Variabel tambahan",
       "variablesPlaceholder": "Nama variabel",
       "addVariable": "Tambah variabel",
-      "headerFile": "Gambar kop surat",
-      "headerFileHint": "PNG, JPG, atau SVG, maksimal 5 MB. Kosongkan untuk mempertahankan kop yang ada.",
-      "headerFileCurrent": "Kop saat ini:",
+      "headerFile": "Gambar header dokumen",
+      "headerFileHint": "PNG, JPG, atau SVG, maksimal 5 MB. Kosongkan untuk mempertahankan gambar yang ada.",
+      "headerFileCurrent": "Gambar saat ini:",
+      "headerFileUsage": {
+        "mou": "Gambar ini tampil di bagian paling atas PDF MoU. Kalau kosong, PDF memakai nama dan alamat sekolah dari profil sekolah.",
+        "proposal": "Gambar ini tampil di bagian paling atas surat pengantar usulan penempatan. Kalau kosong, PDF memakai nama dan alamat sekolah dari profil sekolah.",
+        "letterhead": "Dipakai di semua PDF laporan. Kalau tidak ada gambar, isi dokumen di atas dipakai sebagai kop. Isi dokumen boleh kosong kalau gambar diunggah."
+      },
+      "typeHint": {
+        "mou": "Isi surat MoU. Dipakai saat MoU disetujui dan PDF-nya dibuat.",
+        "proposal": "Isi surat pengantar usulan penempatan ke perusahaan.",
+        "letterhead": "Kop resmi untuk PDF laporan (penempatan, absensi, laporan harian, penilaian, umpan balik). Laporan tidak bisa diekspor tanpa template Kop Laporan yang aktif."
+      },
+      "statusHint": "Hanya satu template yang aktif untuk tiap tipe. Mengaktifkan template ini menonaktifkan template aktif lain dengan tipe yang sama.",
+      "variablesHint": "Isi hanya variabel tambahan yang nilainya diisi manual, misalnya saat membuat MoU. Variabel otomatis di bawah tidak perlu ditulis lagi.",
+      "builtinTitle": "Variabel otomatis",
+      "builtinHint": "Pilih dari menu Variabel di editor, atau tulis namanya di dalam dua kurung kurawal. Variabel yang tidak dikenal akan tampil apa adanya di PDF.",
       "submitCreate": "Simpan",
       "submitEdit": "Simpan Perubahan"
     },
@@ -69,7 +83,7 @@
       "undo": "Batalkan",
       "redo": "Ulangi",
       "insertVariable": "Sisipkan variabel:",
-      "noVariables": "Isi \"Variabel yang tersedia\" terlebih dahulu.",
+      "noVariables": "Pilih tipe template atau isi \"Variabel tambahan\" terlebih dahulu.",
       "headingLabel": "Gaya teks",
       "blockquote": "Kutipan",
       "codeBlock": "Blok kode",
@@ -106,7 +120,7 @@
     "type": {
       "mou": "MoU",
       "proposal": "Usulan",
-      "letterhead": "Kop Surat"
+      "letterhead": "Kop Laporan"
     },
     "status": {
       "active": "Aktif",
@@ -116,9 +130,9 @@
       "typeRequired": "Tipe wajib dipilih",
       "titleRequired": "Judul wajib diisi",
       "titleMax": "Judul maksimal 255 karakter",
-      "contentRequired": "Isi wajib diisi",
-      "headerFileFormat": "Kop harus berformat PNG, JPG, atau SVG",
-      "headerFileTooLarge": "Ukuran kop maksimal 5 MB"
+      "contentRequired": "Isi dokumen wajib diisi kalau tidak ada gambar header",
+      "headerFileFormat": "Gambar header harus berformat PNG, JPG, atau SVG",
+      "headerFileTooLarge": "Ukuran gambar header maksimal 5 MB"
     }
   }
 }

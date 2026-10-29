@@ -16,7 +16,7 @@ import { Loader2, Save, X } from 'lucide-vue-next';
 import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { resolveStorageUrl } from '@/lib/chat';
-import { DOCUMENT_HEADER_EXTENSIONS, DOCUMENT_HEADER_MAX_SIZE, DOCUMENT_TEMPLATE_TYPE_OPTIONS } from '@/types/School/DocumentTemplates/documentTemplate';
+import { DOCUMENT_HEADER_EXTENSIONS, DOCUMENT_HEADER_MAX_SIZE, DOCUMENT_TEMPLATE_BUILTIN_VARIABLES, DOCUMENT_TEMPLATE_TYPE_OPTIONS } from '@/types/School/DocumentTemplates/documentTemplate';
 import type { DocumentTemplate, DocumentTemplatePayload } from '@/types/School/DocumentTemplates/documentTemplate';
 
 const props = defineProps<{
@@ -69,6 +69,11 @@ const { handleSubmit, values, setFieldValue } = useForm({
   },
 });
 
+/** Variabel otomatis sesuai tipe, digabung dengan variabel kustom supaya bisa disisipkan dari editor. */
+const builtinVariables = computed(() => (values.type ? DOCUMENT_TEMPLATE_BUILTIN_VARIABLES[values.type] : []));
+const editorVariables = computed(() => [...new Set([...builtinVariables.value, ...(values.available_variables ?? [])])]);
+const token = (name: string) => `{{ ${name} }}`;
+
 const onHeaderPicked = (event: Event) => {
   setFieldValue('header_file', (event.target as HTMLInputElement).files?.[0]);
 };
@@ -102,6 +107,7 @@ const onSubmit = handleSubmit((formValues) => {
               <SelectItem v-for="type in DOCUMENT_TEMPLATE_TYPE_OPTIONS" :key="type" :value="type">{{ typeLabel(type) }}</SelectItem>
             </SelectContent>
           </Select>
+          <p v-if="values.type" class="text-xs text-slate-500">{{ t(`schoolDocuments.templates.form.typeHint.${values.type}`) }}</p>
           <FormMessage />
         </FormItem>
       </FormField>
@@ -120,6 +126,7 @@ const onSubmit = handleSubmit((formValues) => {
               <SelectItem value="inactive">{{ t('schoolDocuments.templates.status.inactive') }}</SelectItem>
             </SelectContent>
           </Select>
+          <p class="text-xs text-slate-500">{{ t('schoolDocuments.templates.form.statusHint') }}</p>
           <FormMessage />
         </FormItem>
       </FormField>
@@ -154,16 +161,25 @@ const onSubmit = handleSubmit((formValues) => {
             :min-rows="0"
             @update:model-value="handleChange"
           />
+          <p class="text-xs text-slate-500">{{ t('schoolDocuments.templates.form.variablesHint') }}</p>
           <FormMessage />
         </FormItem>
       </FormField>
+
+      <div v-if="builtinVariables.length > 0" class="md:col-span-2 space-y-2 rounded-md border bg-slate-50 p-4">
+        <p class="text-sm font-semibold text-navy-internity">{{ t('schoolDocuments.templates.form.builtinTitle') }}</p>
+        <div class="flex flex-wrap gap-2">
+          <code v-for="name in builtinVariables" :key="name" class="rounded bg-white px-2 py-1 text-xs text-slate-800 border">{{ token(name) }}</code>
+        </div>
+        <p class="text-xs text-slate-500">{{ t('schoolDocuments.templates.form.builtinHint') }}</p>
+      </div>
 
       <FormField v-slot="{ value, handleChange }" name="content">
         <FormItem class="md:col-span-2">
           <FormLabel>{{ t('schoolDocuments.templates.form.content') }}</FormLabel>
           <RichTextEditor
             :model-value="value"
-            :variables="values.available_variables"
+            :variables="editorVariables"
             @update:model-value="handleChange"
           />
           <FormMessage />
@@ -177,6 +193,7 @@ const onSubmit = handleSubmit((formValues) => {
             <Input type="file" accept=".png,.jpg,.jpeg,.svg" @change="onHeaderPicked" />
           </FormControl>
           <p class="text-xs text-slate-500">{{ t('schoolDocuments.templates.form.headerFileHint') }}</p>
+          <p v-if="values.type" class="text-xs text-slate-500">{{ t(`schoolDocuments.templates.form.headerFileUsage.${values.type}`) }}</p>
           <p v-if="template?.header_file" class="text-xs text-slate-500">
             {{ t('schoolDocuments.templates.form.headerFileCurrent') }}
             <button v-if="template.header_file.file_path" type="button" class="underline text-teal-700" @click="previewHeader">{{ template.header_file.file_name }}</button>

@@ -7,6 +7,7 @@ import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import GenerateMouNumberButton from './_components/GenerateMouNumberButton.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -102,9 +103,12 @@ const onSubmit = handleSubmit((formValues) => {
         <FormField v-slot="{ componentField }" name="mou_number">
           <FormItem>
             <FormLabel>{{ t('schoolMous.form.mouNumber') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('schoolMous.form.mouNumberPlaceholder')" v-bind="componentField" />
-            </FormControl>
+            <div class="flex gap-2">
+              <FormControl>
+                <Input :placeholder="t('schoolMous.form.mouNumberPlaceholder')" v-bind="componentField" />
+              </FormControl>
+              <GenerateMouNumberButton @generated="(number) => setFieldValue('mou_number', number)" />
+            </div>
             <FormMessage />
           </FormItem>
         </FormField>

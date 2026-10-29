@@ -1,6 +1,8 @@
 import api from '@/plugins/axios';
 import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
 import type {
+  GenerateLetterNumberPayload,
+  GeneratedLetterNumber,
   LetterNumberingFormat,
   LetterNumberingFormatFilters,
   LetterNumberingFormatPayload,
@@ -39,6 +41,12 @@ export const LetterNumberingService = {
   /** Simulasi tanpa menaikkan counter di backend. */
   previewFormat: async (payload: LetterNumberingPreviewPayload) => {
     const response = await api.post<ApiResponse<LetterNumberingPreview>>(`${BASE_URL}/preview`, payload);
+    return response.data;
+  },
+
+  /** Menaikkan counter format aktif untuk tipe dokumen dan mengembalikan nomor resminya. */
+  generateNumber: async (payload: GenerateLetterNumberPayload) => {
+    const response = await api.post<ApiResponse<GeneratedLetterNumber>>(`${BASE_URL}/generate`, payload);
     return response.data;
   }
 };

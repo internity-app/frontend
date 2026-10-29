@@ -5,9 +5,18 @@ export const COUNTER_RESET_PERIODS = ['annual', 'monthly', 'academic_year', 'nev
 export type LetterDocumentType = typeof LETTER_DOCUMENT_TYPES[number];
 export type CounterResetPeriod = typeof COUNTER_RESET_PERIODS[number];
 
-/** Mengikuti StoreLetterNumberingFormatRequest: counter_padding min:1 max:10. */
-export const COUNTER_PADDING_MIN = 1;
-export const COUNTER_PADDING_MAX = 10;
+/** Token bawaan LetterNumberingService::SYSTEM_VARIABLES; token lain dianggap variabel kustom. `counter:N` = counter dengan N digit. */
+export const LETTER_NUMBERING_TOKENS = [
+  { token: 'counter:4', key: 'counterPadded' },
+  { token: 'counter', key: 'counter' },
+  { token: 'school_code', key: 'schoolCode' },
+  { token: 'school_name', key: 'schoolName' },
+  { token: 'year', key: 'year' },
+  { token: 'year_short', key: 'yearShort' },
+  { token: 'month', key: 'month' },
+  { token: 'month_roman', key: 'monthRoman' },
+  { token: 'day', key: 'day' },
+] as const;
 
 export interface LetterNumberingFormat {
   id: number;
@@ -49,6 +58,17 @@ export interface LetterNumberingPreviewPayload {
   custom_values?: Record<string, string>;
   sample_counter?: number;
   reference_date?: string;
+}
+
+/** Mengikuti GenerateLetterNumberRequest: tiap panggilan menaikkan counter format aktif. */
+export interface GenerateLetterNumberPayload {
+  document_type: LetterDocumentType;
+  custom_values?: Record<string, string>;
+  reference_date?: string;
+}
+
+export interface GeneratedLetterNumber {
+  letter_number: string;
 }
 
 export interface LetterNumberingPreview {

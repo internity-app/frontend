@@ -16,7 +16,7 @@ import { useLetterNumberingPreviewQuery } from '@/hooks/School/LetterNumbering/l
 import { useAuthStore } from '@/stores/auth';
 import { Loader2, Save, X } from 'lucide-vue-next';
 import {
-  COUNTER_PADDING_MAX, COUNTER_PADDING_MIN, COUNTER_RESET_PERIODS, LETTER_DOCUMENT_TYPES,
+  COUNTER_RESET_PERIODS, LETTER_DOCUMENT_TYPES, LETTER_NUMBERING_TOKENS,
 } from '@/types/School/LetterNumbering/letterNumbering';
 import type {
   CounterResetPeriod, LetterDocumentType, LetterNumberingFormat, LetterNumberingFormatPayload, LetterNumberingPreviewPayload,
@@ -43,10 +43,6 @@ const schema = computed(() => toTypedSchema(z.object({
   current_counter: z.number({ invalid_type_error: t('schoolLetterNumbering.validation.counterInt') })
     .int(t('schoolLetterNumbering.validation.counterInt'))
     .min(0, t('schoolLetterNumbering.validation.counterMin')),
-  counter_padding: z.number({ invalid_type_error: t('schoolLetterNumbering.validation.paddingRange') })
-    .int(t('schoolLetterNumbering.validation.paddingRange'))
-    .min(COUNTER_PADDING_MIN, t('schoolLetterNumbering.validation.paddingRange'))
-    .max(COUNTER_PADDING_MAX, t('schoolLetterNumbering.validation.paddingRange')),
   is_active: z.enum(['active', 'inactive']),
 })));
 
@@ -58,16 +54,14 @@ const { handleSubmit, values } = useForm({
     format_pattern: props.format?.format_pattern ?? '',
     counter_reset_period: (props.format?.counter_reset_period ?? 'annual') as CounterResetPeriod,
     current_counter: props.format?.current_counter ?? 0,
-    counter_padding: props.format?.counter_padding ?? 4,
     is_active: props.format?.is_active === false ? 'inactive' : 'active',
   },
 });
 
-/** Sama dengan izin preview di backend: baca, buat, atau izin MoU. */
+/** Sama dengan PreviewLetterNumberingFormatRequest::authorize(): baca, buat, atau ubah template dokumen. */
 const canPreview = authStore.hasPermission('document-templates:read')
   || authStore.hasPermission('document-templates:create')
-  || authStore.hasPermission('mous:create')
-  || authStore.hasPermission('mous:update');
+  || authStore.hasPermission('document-templates:update');
 
 const previewDate = ref('');
 const customValues = ref<Record<string, string>>({});
@@ -83,6 +77,9 @@ const previewPayload = computed<LetterNumberingPreviewPayload>(() => ({
 const { data: previewData } = canPreview ? useLetterNumberingPreviewQuery(previewPayload) : { data: ref(undefined) };
 const preview = computed(() => previewData.value?.data);
 
+/** Kurung kurawal penutup tidak boleh ditulis langsung di interpolasi template karena menutupnya lebih awal. */
+const tokenLabel = (token: string) => `{${token}}`;
+
 const onSubmit = handleSubmit((formValues) => {
   emit('submit', {
     document_type: formValues.document_type,
@@ -90,7 +87,6 @@ const onSubmit = handleSubmit((formValues) => {
     format_pattern: formValues.format_pattern.trim(),
     counter_reset_period: formValues.counter_reset_period,
     current_counter: formValues.current_counter,
-    counter_padding: formValues.counter_padding,
     is_active: formValues.is_active === 'active',
   });
 });
@@ -130,9 +126,21 @@ const onSubmit = handleSubmit((formValues) => {
           <FormControl>
             <Input :placeholder="t('schoolLetterNumbering.form.patternPlaceholder')" v-bind="componentField" />
           </FormControl>
+          <p class="text-xs text-slate-500">{{ t('schoolLetterNumbering.form.patternHint') }}</p>
           <FormMessage />
         </FormItem>
       </FormField>
+
+      <div class="md:col-span-2 space-y-2 rounded-md border bg-slate-50 p-4">
+        <p class="text-sm font-semibold text-navy-internity">{{ t('schoolLetterNumbering.form.tokensTitle') }}</p>
+        <dl class="grid grid-cols-1 gap-x-6 gap-y-1 text-xs md:grid-cols-2">
+          <div v-for="item in LETTER_NUMBERING_TOKENS" :key="item.token" class="flex gap-2">
+            <dt><code class="font-semibold text-slate-800">{{ tokenLabel(item.token) }}</code></dt>
+            <dd class="text-slate-600">{{ t(`schoolLetterNumbering.tokens.${item.key}`) }}</dd>
+          </div>
+        </dl>
+        <p class="text-xs text-slate-500">{{ t('schoolLetterNumbering.form.tokensCustom') }}</p>
+      </div>
 
       <FormField v-slot="{ componentField }" name="counter_reset_period">
         <FormItem>
@@ -161,6 +169,7 @@ const onSubmit = handleSubmit((formValues) => {
               <SelectItem value="inactive">{{ t('schoolLetterNumbering.status.inactive') }}</SelectItem>
             </SelectContent>
           </Select>
+          <p class="text-xs text-slate-500">{{ t('schoolLetterNumbering.form.statusHint') }}</p>
           <FormMessage />
         </FormItem>
       </FormField>
@@ -171,16 +180,7 @@ const onSubmit = handleSubmit((formValues) => {
           <FormControl>
             <Input type="number" min="0" v-bind="componentField" @update:model-value="(v) => componentField.onInput(Number(v))" />
           </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
-
-      <FormField v-slot="{ componentField }" name="counter_padding">
-        <FormItem>
-          <FormLabel>{{ t('schoolLetterNumbering.form.counterPadding') }}</FormLabel>
-          <FormControl>
-            <Input type="number" :min="COUNTER_PADDING_MIN" :max="COUNTER_PADDING_MAX" v-bind="componentField" @update:model-value="(v) => componentField.onInput(Number(v))" />
-          </FormControl>
+          <p class="text-xs text-slate-500">{{ t('schoolLetterNumbering.form.counterHint') }}</p>
           <FormMessage />
         </FormItem>
       </FormField>

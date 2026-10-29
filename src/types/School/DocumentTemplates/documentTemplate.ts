@@ -4,6 +4,13 @@ export type DocumentTemplateType = 'mou' | 'proposal' | 'letterhead';
 
 export const DOCUMENT_TEMPLATE_TYPE_OPTIONS: DocumentTemplateType[] = ['mou', 'proposal', 'letterhead'];
 
+/** Variabel yang diisi otomatis backend saat PDF dibuat (MouAgreementService, PlacementProposalService, pdf/components/header). */
+export const DOCUMENT_TEMPLATE_BUILTIN_VARIABLES: Record<DocumentTemplateType, string[]> = {
+  mou: ['mou_number', 'title', 'starts_at', 'ends_at', 'school_name', 'company_name', 'approver_name', 'approver_nip'],
+  proposal: ['proposal_number', 'school_name', 'company_name', 'company_address', 'student_table', 'proposal_date', 'proposer_name'],
+  letterhead: ['school_name', 'school_address', 'school_npsn'],
+};
+
 /** Mengikuti StoreDocumentTemplateRequest di backend: header_file mimes:png,jpg,jpeg,svg, max:5120 (KB). */
 export const DOCUMENT_HEADER_EXTENSIONS = ['png', 'jpg', 'jpeg', 'svg'];
 export const DOCUMENT_HEADER_MAX_SIZE = 5120 * 1024;

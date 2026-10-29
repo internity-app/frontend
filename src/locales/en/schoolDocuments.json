@@ -2,7 +2,7 @@
   "templates": {
     "index": {
       "title": "Document Templates",
-      "subtitle": "Manage the school's MoU and proposal templates.",
+      "subtitle": "Manage the school's MoU, proposal, and report letterhead templates.",
       "add": "Add Template",
       "searchPlaceholder": "Search title or description...",
       "typePlaceholder": "All types",
@@ -34,13 +34,27 @@
       "description": "Description",
       "descriptionPlaceholder": "Enter description (optional)",
       "status": "Status",
-      "content": "Content",
-      "variables": "Available variables",
+      "content": "Document content",
+      "variables": "Extra variables",
       "variablesPlaceholder": "Variable name",
       "addVariable": "Add variable",
-      "headerFile": "Letterhead image",
-      "headerFileHint": "PNG, JPG, or SVG, maximum 5 MB. Leave empty to keep the current letterhead.",
-      "headerFileCurrent": "Current letterhead:",
+      "headerFile": "Document header image",
+      "headerFileHint": "PNG, JPG, or SVG, maximum 5 MB. Leave empty to keep the current image.",
+      "headerFileCurrent": "Current image:",
+      "headerFileUsage": {
+        "mou": "This image appears at the top of the MoU PDF. Without an image, the PDF uses the school name and address from the school profile.",
+        "proposal": "This image appears at the top of the placement proposal cover letter. Without an image, the PDF uses the school name and address from the school profile.",
+        "letterhead": "Used in every report PDF. If there is no image, the document content above is used as the letterhead. The content may be empty when an image is uploaded."
+      },
+      "typeHint": {
+        "mou": "MoU letter body. Used when an MoU is approved and its PDF is generated.",
+        "proposal": "Cover letter body for a placement proposal sent to a company.",
+        "letterhead": "Official letterhead for report PDFs (placements, attendance, daily reports, assessments, feedback). Reports cannot be exported without an active Report Letterhead template."
+      },
+      "statusHint": "Only one template can be active per type. Activating this one deactivates the other active template of the same type.",
+      "variablesHint": "Add only extra variables whose values are filled in manually, for example when creating an MoU. The automatic variables below do not need to be added again.",
+      "builtinTitle": "Automatic variables",
+      "builtinHint": "Write them in double curly braces or pick them from the Variables menu in the editor. Unknown variables are left as written in the PDF.",
       "submitCreate": "Save",
       "submitEdit": "Save Changes"
     },
@@ -69,7 +83,7 @@
       "undo": "Undo",
       "redo": "Redo",
       "insertVariable": "Insert variable:",
-      "noVariables": "Fill in \"Available variables\" first.",
+      "noVariables": "Select a template type or fill in \"Extra variables\" first.",
       "headingLabel": "Text style",
       "blockquote": "Blockquote",
       "codeBlock": "Code block",
@@ -106,7 +120,7 @@
     "type": {
       "mou": "MoU",
       "proposal": "Proposal",
-      "letterhead": "Letterhead"
+      "letterhead": "Report Letterhead"
     },
     "status": {
       "active": "Active",
@@ -116,9 +130,9 @@
       "typeRequired": "Type is required",
       "titleRequired": "Title is required",
       "titleMax": "Title must be at most 255 characters",
-      "contentRequired": "Content is required",
-      "headerFileFormat": "Letterhead must be PNG, JPG, or SVG",
-      "headerFileTooLarge": "Letterhead must be at most 5 MB"
+      "contentRequired": "Document content is required if there is no header image",
+      "headerFileFormat": "Header image must be PNG, JPG, or SVG",
+      "headerFileTooLarge": "Header image must be at most 5 MB"
     }
   }
 }

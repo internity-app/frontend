@@ -16,8 +16,8 @@
       "name": "Nama",
       "type": "Tipe",
       "pattern": "Pola",
-      "resetPeriod": "Reset counter",
-      "counter": "Counter",
+      "resetPeriod": "Mulai dari 1 lagi",
+      "counter": "Nomor urut terakhir",
       "lastIssued": "Terakhir dipakai",
       "status": "Status",
       "actions": "Aksi"
@@ -34,16 +34,20 @@
     "namePlaceholder": "Misal: Nomor MoU tahunan",
     "pattern": "Pola nomor",
     "patternPlaceholder": "Misal: {'{counter:4}'}/MOU/{'{month_roman}'}/{'{year}'}",
-    "resetPeriod": "Reset counter",
-    "currentCounter": "Counter saat ini",
-    "counterPadding": "Jumlah digit counter",
+    "resetPeriod": "Nomor urut mulai dari 1 lagi",
+    "patternHint": "Tulis teks biasa dan sisipkan kode di dalam kurung kurawal. Kode akan diganti otomatis saat nomor dibuat.",
+    "tokensTitle": "Kode yang bisa dipakai",
+    "tokensCustom": "Kode selain daftar ini, misalnya kode_jurusan, dianggap variabel tambahan. Nilainya harus diisi saat nomor dibuat, kalau tidak nomor tidak bisa dibuat.",
+    "currentCounter": "Nomor urut terakhir",
+    "counterHint": "Nomor urut terakhir yang sudah dipakai. Surat berikutnya otomatis memakai nomor setelahnya. Isi 0 kalau mau mulai dari 1.",
+    "statusHint": "Hanya satu format aktif untuk tiap tipe dokumen. Mengaktifkan format ini menonaktifkan format aktif lain dengan tipe yang sama.",
     "status": "Status",
     "submitCreate": "Simpan Format",
     "submitEdit": "Simpan Perubahan",
     "previewTitle": "Pratinjau",
-    "previewDate": "Tanggal acuan",
+    "previewDate": "Tanggal contoh",
     "previewResult": "Contoh nomor",
-    "customValues": "Isian variabel kustom",
+    "customValues": "Isi variabel tambahan",
     "missingVariables": "Variabel belum diisi: {variables}"
   },
   "type": {
@@ -52,10 +56,10 @@
     "certificate": "Sertifikat"
   },
   "resetPeriod": {
-    "annual": "Tiap tahun",
-    "monthly": "Tiap bulan",
-    "academic_year": "Tiap tahun ajaran",
-    "never": "Tidak pernah"
+    "annual": "Setiap tahun",
+    "monthly": "Setiap bulan",
+    "academic_year": "Setiap tahun ajaran",
+    "never": "Tidak pernah (lanjut terus)"
   },
   "status": {
     "active": "Aktif",
@@ -67,8 +71,18 @@
     "nameMax": "Nama format maksimal 100 karakter",
     "patternRequired": "Pola nomor wajib diisi",
     "patternMax": "Pola nomor maksimal 255 karakter",
-    "counterMin": "Counter minimal 0",
-    "counterInt": "Counter harus bilangan bulat",
-    "paddingRange": "Jumlah digit antara 1 dan 10"
+    "counterMin": "Nomor urut minimal 0",
+    "counterInt": "Nomor urut harus bilangan bulat"
+  },
+  "tokens": {
+    "counterPadded": "nomor urut dengan 4 digit, misal 0001. Angka 4 bisa diganti, misal counter:6.",
+    "counter": "nomor urut tanpa nol di depan",
+    "schoolCode": "NPSN sekolah",
+    "schoolName": "nama sekolah",
+    "year": "tahun 4 digit, misal 2026",
+    "yearShort": "tahun 2 digit, misal 26",
+    "month": "bulan 2 digit, misal 07",
+    "monthRoman": "bulan angka romawi, misal VII",
+    "day": "tanggal 2 digit, misal 05"
   }
 }

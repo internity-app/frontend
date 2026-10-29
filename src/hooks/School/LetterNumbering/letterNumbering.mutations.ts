@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { LetterNumberingService } from '@/services/School/LetterNumbering/letterNumbering.service';
-import type { LetterNumberingFormatPayload } from '@/types/School/LetterNumbering/letterNumbering';
+import type { GenerateLetterNumberPayload, LetterNumberingFormatPayload } from '@/types/School/LetterNumbering/letterNumbering';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
@@ -29,6 +29,13 @@ export const useCreateLetterNumberingFormatMutation = () => {
 export const useUpdateLetterNumberingFormatMutation = () => {
   return useMutation({
     mutationFn: ({ id, payload }: { id: number; payload: LetterNumberingFormatPayload }) => LetterNumberingService.updateFormat(id, payload),
+    ...useFormatMutationHandlers()
+  });
+};
+
+export const useGenerateLetterNumberMutation = () => {
+  return useMutation({
+    mutationFn: (payload: GenerateLetterNumberPayload) => LetterNumberingService.generateNumber(payload),
     ...useFormatMutationHandlers()
   });
 };

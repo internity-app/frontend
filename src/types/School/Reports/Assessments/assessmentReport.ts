@@ -1,5 +1,6 @@
 import type { BadgeVariants } from '@/components/ui/badge';
 import type { PlacementStatus } from '@/types/School/Placements/placement';
+import type { PlacementAssessment } from '@/types/School/Assessments/assessment';
 
 export type AssessmentEvaluationStatus = 'all' | 'completed' | 'pending_school' | 'pending_company' | 'ungraded';
 
@@ -67,24 +68,6 @@ export interface AssessmentExportParams extends Omit<AssessmentReportFilters, 'p
   format?: AssessmentExportFormat;
 }
 
-export interface AssessmentScoreComponent {
-  id: number;
-  component_name: string | null;
-  weight: number | null;
-  maximum_score: number | null;
-  score: number;
-  notes: string | null;
-}
-
-export interface AssessmentDetail {
-  id: number;
-  total_score: number | null;
-  notes: string | null;
-  scores?: AssessmentScoreComponent[];
-  school_assessment_template?: { id: number; name: string };
-  company_assessment_template?: { id: number; name: string };
-}
-
 export interface AssessmentReportItem {
   id: number | null;
   is_complete: boolean;
@@ -105,6 +88,5 @@ export interface AssessmentReportItem {
   predicate: string | null;
   status: PlacementStatus | null;
   evaluation_status: AssessmentEvaluationStatus | null;
-  school_assessment: AssessmentDetail | null;
-  company_assessment: AssessmentDetail | null;
+  assessments: PlacementAssessment[];
 }

@@ -1,230 +1,82 @@
 <script setup lang="ts">
-import { watch, computed, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { confirmDialog } from '@/lib/confirm';
-import { useForm, useFieldArray } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
-import * as z from 'zod';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
-import { Button } from '@/components/ui/button';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import ScoreFields, { type ScoreFieldMeta } from './_components/ScoreFields.vue';
+import AssessmentSubmitForm from '@/components/assessment/AssessmentSubmitForm.vue';
+import { Label } from '@/components/ui/label';
 import { useSubmitCompanyAssessmentMutation } from '@/hooks/Company/Assessments/assessment.mutations';
-import {
-  useCompanyAssessmentsQuery,
-  useCompanyAssessmentFilterOptionsQuery,
-  useCompanyAssessmentTemplateQuery,
-} from '@/hooks/Company/Assessments/assessment.queries';
+import { useCompanyAssessmentFormOptionsQuery } from '@/hooks/Company/Assessments/assessment.queries';
 import { usePlacementOptionsQuery } from '@/hooks/Company/StudentSchedules/studentSchedule.queries';
 import { useAuthStore } from '@/stores/auth';
-import { ClipboardCheck, Loader2, Save, X } from 'lucide-vue-next';
+import { ClipboardCheck } from 'lucide-vue-next';
 import type { PlacementOptionFilters } from '@/types/Company/StudentSchedules/studentSchedule';
 
 const { t } = useI18n();
 const router = useRouter();
-
-const optionalText = (max: number, message: string) => z.string().max(max, message).nullable().optional()
-  .transform((v) => (v && v.trim() !== '' ? v.trim() : null));
-
-const schema = computed(() => toTypedSchema(z.object({
-  internship_placement_id: z.number({ required_error: t('companyAssessment.assessments.validation.placementRequired'), invalid_type_error: t('companyAssessment.assessments.validation.placementRequired') }).int().min(1, t('companyAssessment.assessments.validation.placementRequired')),
-  company_assessment_template_id: z.number({ required_error: t('companyAssessment.assessments.validation.templateRequired'), invalid_type_error: t('companyAssessment.assessments.validation.templateRequired') }).int().min(1, t('companyAssessment.assessments.validation.templateRequired')),
-  notes: optionalText(1000, t('companyAssessment.assessments.validation.notesMax', { max: 1000 })),
-  scores: z.array(z.object({
-    template_item_id: z.number().int().min(1),
-    score: z.number({ required_error: t('companyAssessment.assessments.validation.scoreRequired'), invalid_type_error: t('companyAssessment.assessments.validation.scoreNumber') }).min(0, t('companyAssessment.assessments.validation.scoreMin')).max(100, t('companyAssessment.assessments.validation.scoreMax'))
-  })).min(1, t('companyAssessment.assessments.validation.scoresMin'))
-})));
-
-const { handleSubmit, setFieldValue, resetField, values, errors } = useForm({
-  validationSchema: schema,
-  initialValues: {
-    notes: null,
-    scores: []
-  }
-});
-
-const { fields, replace } = useFieldArray('scores');
+const authStore = useAuthStore();
 
 const placementSearch = ref('');
+const placementId = ref<number | null>(null);
 const placementFilters = computed<PlacementOptionFilters>(() => ({ page: 1, per_page: 20, search: placementSearch.value.trim() || undefined }));
-
-/**
- * Backend (updateOrCreate per penempatan) menimpa penilaian yang sudah ada,
- * sehingga penempatan yang sudah dinilai ditandai dan penimpaan dikonfirmasi.
- */
-const authStore = useAuthStore();
-const canReadAssessments = authStore.hasPermission('industry-assessments:read');
-const { data: existingAssessmentsData } = canReadAssessments ? useCompanyAssessmentsQuery(ref({ page: 1, per_page: 100 })) : { data: ref(undefined) };
-const assessedPlacementIds = computed(() =>
-  new Set((existingAssessmentsData.value?.data?.data ?? []).map((a) => a.internship_placement_id))
-);
 const canReadPlacementOptions = authStore.hasPermission(authStore.isCompanyUser ? 'mentor-allocations:read' : 'placements:read');
 const { data: placementsData, isFetching: isFetchingPlacements } = canReadPlacementOptions ? usePlacementOptionsQuery(placementFilters) : { data: ref(undefined), isFetching: ref(false) };
-const placementOptions = computed(() => placementsData.value?.data?.data ?? []);
-const placementSelectOptions = computed(() => placementOptions.value.map((pl) => ({
-  value: pl.id,
-  label: `${pl.student?.full_name || '-'} - ${pl.company?.name || t('companyAssessment.assessments.create.internal')}${assessedPlacementIds.value.has(pl.id) ? ` ${t('companyAssessment.assessments.create.assessed')}` : ''}`
-})));
 
-type PlacementOptionItem = (typeof placementOptions.value)[number];
-const pickedPlacement = ref<PlacementOptionItem | null>(null);
-const selectedPlacement = computed(() => placementOptions.value.find((p) => p.id === values.internship_placement_id) ?? (pickedPlacement.value?.id === values.internship_placement_id ? pickedPlacement.value : null));
+const placementSelectOptions = computed(() =>
+  (placementsData.value?.data?.data ?? []).map((placement) => ({
+    value: placement.id,
+    label: `${placement.student?.full_name || '-'} - ${placement.company?.name || '-'}`
+  }))
+);
 
-const { data: filterOptions } = canReadAssessments ? useCompanyAssessmentFilterOptionsQuery() : { data: ref(undefined) };
-const templateOptions = computed(() => {
-  const all = filterOptions.value?.data?.assessment_templates ?? [];
-  const companyId = selectedPlacement.value?.company?.id;
-  if (!companyId) return all;
-  const matched = all.filter((tpl) => tpl.company_id === companyId);
-  return matched.length > 0 ? matched : all;
-});
-
-const templateId = computed(() => values.company_assessment_template_id ?? null);
-const { data: templateDetail, isFetching: isFetchingTemplate } = authStore.hasPermission('company-assessment-templates:read') ? useCompanyAssessmentTemplateQuery(templateId) : { data: ref(undefined), isFetching: ref(false) };
-
-const items = computed(() => templateDetail.value?.data?.items ?? []);
-
-watch(templateDetail, (newVal) => {
-  if (newVal?.data?.items) {
-    replace(newVal.data.items.map((item) => ({
-      template_item_id: item.id,
-      score: undefined
-    })));
-  } else {
-    replace([]);
-  }
-});
-
-watch(templateOptions, (options) => {
-  if (values.internship_placement_id && !values.company_assessment_template_id && options.length === 1) {
-    setFieldValue('company_assessment_template_id', options[0].id);
-  }
-});
-
-const fieldMeta = computed<ScoreFieldMeta[]>(() => fields.value.map((field, index) => ({
-  key: field.key,
-  name: items.value[index]?.component_name ?? '-',
-  weight: items.value[index]?.weight ?? null
-})));
-
-const totalPreview = computed(() => {
-  return (values.scores ?? []).reduce((sum, s, index) => {
-    const weight = items.value[index]?.weight ?? 0;
-    const score = typeof s?.score === 'number' ? s.score : 0;
-    return sum + score * (weight / 100);
-  }, 0);
-});
-
-const handleSelectPlacement = (val: string | number | null) => {
-  pickedPlacement.value = placementOptions.value.find((p) => p.id === val) ?? null;
-  setFieldValue('internship_placement_id', val === null ? undefined : Number(val));
-  resetField('company_assessment_template_id');
-  replace([]);
-};
-
-const handleSelectTemplate = (val: unknown) => {
-  setFieldValue('company_assessment_template_id', Number(val));
-  replace([]);
-};
-
+const { data: formOptions, isFetching: isFetchingOptions } = useCompanyAssessmentFormOptionsQuery(placementId);
 const { mutate: submitAssessment, isPending } = useSubmitCompanyAssessmentMutation();
 
-const onSubmit = handleSubmit(async (formValues) => {
-  if (assessedPlacementIds.value.has(formValues.internship_placement_id)) {
-    const confirmed = await confirmDialog({
-      title: t('companyAssessment.assessments.create.overwriteTitle'),
-      message: t('companyAssessment.assessments.create.overwriteMessage')
-    });
-    if (!confirmed) return;
-  }
-
-  submitAssessment(formValues, {
-    onSuccess: () => {
-      router.push({ name: 'company.assessments' });
-    }
+const handleSubmit = (payload: { assessment_template_id: number; scores: { component_id: number; score: number }[]; notes: string | null }) => {
+  if (!placementId.value) return;
+  submitAssessment({
+    internship_placement_id: placementId.value,
+    assessment_template_id: payload.assessment_template_id,
+    scores: payload.scores,
+    company_notes: payload.notes
+  }, {
+    onSuccess: () => router.push({ name: 'company.assessments' })
   });
-});
+};
 </script>
 
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      :title="t('companyAssessment.assessments.create.title')"
-      :subtitle="t('companyAssessment.assessments.create.subtitle')"
+      :title="t('assessment.company.create.title')"
+      :subtitle="t('assessment.company.create.subtitle')"
       backUrl="/dashboard/company/assessments"
       :icon="ClipboardCheck"
     />
 
-    <form @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-8">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b border-slate-100">
-        <FormField v-slot="{ componentField }" name="internship_placement_id">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('companyAssessment.assessments.create.placementLabel') }}</FormLabel>
-            <FormControl>
-              <AsyncSelect
-                v-model:search="placementSearch"
-                :model-value="componentField.modelValue ?? null"
-                :options="placementSelectOptions"
-                :loading="isFetchingPlacements"
-                :placeholder="t('companyAssessment.assessments.create.placementPlaceholder')"
-                @update:model-value="handleSelectPlacement"
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
-
-        <FormField v-slot="{ componentField }" name="company_assessment_template_id">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('companyAssessment.assessments.create.templateLabel') }}</FormLabel>
-            <Select
-              :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
-              :disabled="!values.internship_placement_id"
-              @update:model-value="handleSelectTemplate"
-            >
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue :placeholder="t('companyAssessment.assessments.create.templatePlaceholder')" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="tpl in templateOptions" :key="tpl.id" :value="String(tpl.id)">
-                  {{ tpl.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+    <div class="bg-white rounded-md border shadow-sm p-6 space-y-8">
+      <div class="space-y-2 pb-6 border-b border-slate-100">
+        <Label>{{ t('assessment.form.placement') }}</Label>
+        <AsyncSelect
+          v-model:search="placementSearch"
+          v-model="placementId"
+          :options="placementSelectOptions"
+          :loading="isFetchingPlacements"
+          :placeholder="t('assessment.form.placementPlaceholder')"
+        />
+        <p class="text-xs text-slate-500">{{ t('assessment.company.create.onceOnly') }}</p>
       </div>
 
-      <div v-if="isFetchingTemplate" class="flex flex-col items-center justify-center p-8 bg-slate-50 rounded-lg">
-        <Loader2 class="w-8 h-8 animate-spin text-teal-600 mb-2" />
-        <p class="text-sm text-slate-500">{{ t('companyAssessment.assessments.create.loadingTemplate') }}</p>
-      </div>
-
-      <ScoreFields
-        v-else-if="fields.length > 0"
-        :items="fieldMeta"
-        :total="totalPreview"
-        :scores-error="errors.scores"
+      <AssessmentSubmitForm
+        side="company"
+        back-url="/dashboard/company/assessments"
+        :placement-selected="!!placementId"
+        :options="formOptions?.data"
+        :loading="!!placementId && isFetchingOptions"
+        :pending="isPending"
+        @submit="handleSubmit"
       />
-
-      <div class="pt-6 flex justify-end gap-3 border-t border-slate-100">
-        <Button type="button" variant="outline" @click="router.push({ name: 'company.assessments' })">
-          <X class="w-4 h-4" />
-          {{ t('common.actions.cancel') }}
-        </Button>
-        <Button type="submit" variant="navy" :disabled="isPending || fields.length === 0 || isFetchingTemplate">
-          <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
-          <Save v-else class="w-4 h-4" />
-          {{ t('companyAssessment.assessments.create.submit') }}
-        </Button>
-      </div>
-    </form>
+    </div>
   </div>
 </template>

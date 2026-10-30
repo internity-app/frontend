@@ -70,13 +70,10 @@
     "kindImage": "Gambar",
     "imageElement": "Gambar",
     "image": {
-      "choose": "Pilih gambar",
-      "replace": "Ganti gambar",
-      "installed": "Gambar sudah terpasang.",
-      "none": "Belum ada gambar.",
-      "hint": "PNG, JPG, SVG, atau WEBP, maksimal 3 MB. Gambar dicetak utuh di dalam kotak ukuran di bawah."
+      "url": "URL gambar",
+      "urlPlaceholder": "https://contoh.com/logo.png",
+      "hint": "Gambar dicetak utuh di dalam kotak ukuran di bawah."
     },
-    "imageInvalid": "Pilih gambar PNG, JPG, SVG, atau WEBP dengan ukuran maksimal 3 MB.",
     "rotation": "Rotasi (derajat)",
     "rotationHint": "Isian berputar mengelilingi titik tengahnya. Bisa juga diputar dengan bulatan di atas isian, dan Shift mengunci kelipatan 15 derajat.",
     "rotateHandle": "Putar",
@@ -172,6 +169,7 @@
     "colorFormat": "Warna harus berformat hex, misalnya #000000",
     "sizeMin": "Ukuran minimal 10",
     "rotationRange": "Rotasi antara -360 dan 360 derajat",
-    "imageRequired": "Gambar wajib diunggah"
+    "imageRequired": "URL gambar wajib diisi",
+    "imageUrlInvalid": "URL gambar tidak valid"
   }
 }

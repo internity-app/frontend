@@ -1,211 +1,32 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm, useFieldArray } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
-import * as z from 'zod';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
+import AssessmentTemplateForm from './_components/AssessmentTemplateForm.vue';
 import { useCreateAssessmentTemplateMutation } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.mutations';
-import { useTemplateMajors } from '@/composables/School/AssessmentTemplates/useTemplateMajors';
-import { ClipboardList, Loader2, Save, X, Plus, Trash2 } from 'lucide-vue-next';
+import { ClipboardList } from 'lucide-vue-next';
 import type { AssessmentTemplatePayload } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 
 const { t } = useI18n();
 const router = useRouter();
-
-const schema = computed(() => toTypedSchema(z.object({
-  major_id: z.number({ message: t('schoolFeedback.assessmentTemplates.validation.majorRequired') }).min(1, t('schoolFeedback.assessmentTemplates.validation.majorRequired')),
-  name: z.string().min(1, t('schoolFeedback.assessmentTemplates.validation.nameRequired')).max(100, t('schoolFeedback.assessmentTemplates.validation.max100')),
-  items: z.array(z.object({
-    component_name: z.string().min(1, t('schoolFeedback.assessmentTemplates.validation.componentRequired')).max(100, t('schoolFeedback.assessmentTemplates.validation.max100')),
-    weight: z.number({ message: t('schoolFeedback.assessmentTemplates.validation.weightRequired') }).int(t('schoolFeedback.assessmentTemplates.validation.weightInt')).min(0, t('schoolFeedback.assessmentTemplates.validation.weightMin')).max(100, t('schoolFeedback.assessmentTemplates.validation.weightMax')),
-  })).optional()
-}).superRefine((data, ctx) => {
-  const items = data.items ?? [];
-  if (items.length > 0) {
-    const total = items.reduce((sum, item) => sum + (item.weight || 0), 0);
-    if (total !== 100) {
-      ctx.addIssue({ code: 'custom', path: ['items'], message: t('schoolFeedback.assessmentTemplates.validation.totalExact', { total }) });
-    }
-  }
-})));
-
-const { handleSubmit, setFieldValue, values, errors } = useForm<AssessmentTemplatePayload>({
-  validationSchema: schema,
-  initialValues: {
-    major_id: 0,
-    name: '',
-    items: [
-      { component_name: '', weight: 0 }
-    ]
-  }
-});
-
-const { fields, push, remove } = useFieldArray('items');
-
-const { majors, canManageAllMajors, isLoadingMajors } = useTemplateMajors();
 const { mutate: createTemplate, isPending } = useCreateAssessmentTemplateMutation();
 
-/** Kepala jurusan dengan satu jurusan: jurusan terisi otomatis dan tidak perlu dipilih. */
-const fixedMajor = computed(() => (!canManageAllMajors.value && majors.value.length === 1 ? majors.value[0] : null));
-const hasNoMajor = computed(() => !canManageAllMajors.value && !isLoadingMajors.value && majors.value.length === 0);
-
-watch(fixedMajor, (major) => {
-  if (major) setFieldValue('major_id', major.id);
-}, { immediate: true });
-
-const totalWeight = computed(() => (values.items ?? []).reduce((sum, item) => sum + (Number(item.weight) || 0), 0));
-
-const onSubmit = handleSubmit((formValues) => {
-  const payload: AssessmentTemplatePayload = {
-    major_id: formValues.major_id,
-    name: formValues.name,
-    items: formValues.items && formValues.items.length > 0 ? formValues.items : undefined
-  };
+const handleSubmit = (payload: AssessmentTemplatePayload) => {
   createTemplate(payload, {
-    onSuccess: () => {
-      router.push({ name: 'school.assessment-templates' });
-    }
+    onSuccess: () => router.push({ name: 'school.assessment-templates' })
   });
-});
-
-const handleAddItem = () => {
-  push({ component_name: '', weight: 0 });
 };
 </script>
 
 <template>
   <div class="space-y-6 w-full">
     <SubpageHeader
-      :title="t('schoolFeedback.assessmentTemplates.create.title')"
-      :subtitle="t('schoolFeedback.assessmentTemplates.create.subtitle')"
+      :title="t('assessment.templates.create.title')"
+      :subtitle="t('assessment.templates.create.subtitle')"
       backUrl="/dashboard/school/assessment-templates"
       :icon="ClipboardList"
     />
 
-    <form @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-8">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b border-slate-100">
-        <FormField v-slot="{ componentField }" name="name">
-          <FormItem>
-            <FormLabel>{{ t('schoolFeedback.assessmentTemplates.form.name') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('schoolFeedback.assessmentTemplates.form.namePlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
-
-        <FormField v-slot="{ componentField }" name="major_id">
-          <FormItem>
-            <FormLabel>{{ t('schoolFeedback.assessmentTemplates.form.major') }}</FormLabel>
-            <p v-if="fixedMajor" class="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-navy-internity">
-              {{ fixedMajor.code }} - {{ fixedMajor.name }}
-            </p>
-            <p v-else-if="hasNoMajor" class="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500">
-              {{ t('schoolFeedback.assessmentTemplates.form.noMajor') }}
-            </p>
-            <Select
-              v-else
-              :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
-              @update:model-value="(val) => setFieldValue('major_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue :placeholder="t('schoolFeedback.assessmentTemplates.form.majorPlaceholder')" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem
-                  v-for="major in majors"
-                  :key="major.id"
-                  :value="String(major.id)"
-                >
-                  {{ major.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage v-if="!hasNoMajor" />
-          </FormItem>
-        </FormField>
-      </div>
-
-      <div class="space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-lg font-bold text-slate-800">{{ t('schoolFeedback.assessmentTemplates.form.itemsTitle') }}</h3>
-            <p class="text-sm text-slate-500">{{ t('schoolFeedback.assessmentTemplates.form.itemsHint') }}</p>
-          </div>
-          <Button type="button" variant="outline" size="sm" @click="handleAddItem">
-            <Plus class="w-4 h-4 " /> {{ t('schoolFeedback.assessmentTemplates.form.addItem') }}
-          </Button>
-        </div>
-
-        <div class="flex items-center justify-between rounded-md border px-4 py-2 text-sm" :class="totalWeight === 100 ? 'border-teal-internity text-teal-internity' : 'border-slate-200 text-slate-600'">
-          <span>{{ t('schoolFeedback.assessmentTemplates.form.totalWeight') }}</span>
-          <span class="font-bold">{{ totalWeight }} / 100%</span>
-        </div>
-        <p v-if="errors.items" class="text-sm font-medium text-destructive">{{ errors.items }}</p>
-
-        <div v-for="(field, index) in fields" :key="field.key" class="grid grid-cols-1 md:grid-cols-12 gap-4 p-4 rounded-lg border border-slate-200 bg-slate-50 relative group">
-          <div class="md:col-span-7">
-            <FormField :name="`items[${index}].component_name`" v-slot="{ componentField }">
-              <FormItem>
-                <FormLabel>{{ t('schoolFeedback.assessmentTemplates.form.componentName') }}</FormLabel>
-                <FormControl>
-                  <Input :placeholder="t('schoolFeedback.assessmentTemplates.form.componentPlaceholder')" v-bind="componentField" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
-          </div>
-          
-          <div class="md:col-span-4">
-            <FormField :name="`items[${index}].weight`" v-slot="{ componentField }">
-              <FormItem>
-                <FormLabel>{{ t('schoolFeedback.assessmentTemplates.form.weight') }}</FormLabel>
-                <FormControl>
-                  <Input type="number" min="0" max="100" step="1" v-bind="componentField" @update:model-value="(v) => componentField.onInput(Number(v))" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
-          </div>
-
-          <div class="md:col-span-1 flex items-end justify-center pb-2">
-            <Button 
-              type="button" 
-              variant="destructive"
-              size="icon"
-              @click="remove(index)"
-            >
-              <Trash2 class="w-4 h-4" />
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      <div class="pt-6 flex justify-end gap-3 border-t border-slate-100">
-        <Button type="button" variant="outline" @click="router.push('/dashboard/school/assessment-templates')">
-          <X class="w-4 h-4 " />
-          {{ t('schoolFeedback.common.cancel') }}
-        </Button>
-        <Button type="submit" variant="navy" :disabled="isPending || hasNoMajor">
-          <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
-          <Save v-else class="w-4 h-4 " />
-          {{ t('schoolFeedback.assessmentTemplates.create.submit') }}
-        </Button>
-      </div>
-    </form>
+    <AssessmentTemplateForm :pending="isPending" @submit="handleSubmit" />
   </div>
 </template>

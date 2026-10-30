@@ -70,13 +70,10 @@
     "kindImage": "Image",
     "imageElement": "Image",
     "image": {
-      "choose": "Choose image",
-      "replace": "Replace image",
-      "installed": "An image is set.",
-      "none": "No image yet.",
-      "hint": "PNG, JPG, SVG, or WEBP, maximum 3 MB. The whole image is printed inside the size box below."
+      "url": "Image URL",
+      "urlPlaceholder": "https://example.com/logo.png",
+      "hint": "The whole image is printed inside the size box below."
     },
-    "imageInvalid": "Choose a PNG, JPG, SVG, or WEBP image of at most 3 MB.",
     "rotation": "Rotation (degrees)",
     "rotationHint": "The item rotates around its center. You can also rotate it with the circle above the item, and Shift locks multiples of 15 degrees.",
     "rotateHandle": "Rotate",
@@ -172,6 +169,7 @@
     "colorFormat": "Color must be a hex value, for example #000000",
     "sizeMin": "Size must be at least 10",
     "rotationRange": "Rotation must be between -360 and 360 degrees",
-    "imageRequired": "An image must be uploaded"
+    "imageRequired": "Image URL is required",
+    "imageUrlInvalid": "Image URL is not valid"
   }
 }

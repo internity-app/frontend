@@ -86,11 +86,6 @@ const columns = computed<ColumnDef<Mou>[]>(() => [
     cell: ({ row }) => h('span', `${formatDate(row.original.starts_at)} - ${formatDate(row.original.ends_at)}`),
   },
   {
-    id: 'origin',
-    header: t('schoolMous.index.columns.origin'),
-    cell: ({ row }) => h('span', t(`schoolMous.origin.${row.original.is_external_upload ? 'external' : 'draft'}`)),
-  },
-  {
     id: 'actions',
     header: t('schoolMous.index.columns.actions'),
     cell: ({ row }) => h(Button, {

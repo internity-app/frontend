@@ -1,6 +1,5 @@
 import type { BadgeVariants } from '@/components/ui/badge';
 import type { FileAttachment } from '@/types/api';
-import type { DocumentTemplateType } from '@/types/School/DocumentTemplates/documentTemplate';
 
 export type MouStatus = 'draft' | 'in_review' | 'approved' | 'rejected' | 'expired';
 
@@ -19,15 +18,11 @@ export interface Mou {
   school_id: number;
   company_id: number;
   company: { id: number; name: string; email: string | null; website: string | null } | null;
-  template_id: number | null;
-  template: { id: number; title: string; type: DocumentTemplateType } | null;
   mou_number: string;
   title: string;
   status: MouStatus;
   starts_at: string | null;
   ends_at: string | null;
-  is_external_upload: boolean;
-  custom_values: Record<string, string>;
   rejection_reason: string | null;
   pdf_file_id: number | null;
   pdf_file: FileAttachment | null;
@@ -48,12 +43,11 @@ export interface MouFilters {
 
 export interface MouPayload {
   company_id: number;
-  template_id?: number | null;
   mou_number: string;
   title: string;
   starts_at: string;
   ends_at: string;
-  custom_values?: Record<string, string>;
+  mou_file?: File | null;
 }
 
 export interface ExternalMouPayload {
@@ -62,7 +56,7 @@ export interface ExternalMouPayload {
   title: string;
   starts_at: string;
   ends_at: string;
-  file: File;
+  mou_file: File;
   notes?: string | null;
 }
 

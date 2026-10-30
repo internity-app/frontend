@@ -266,24 +266,6 @@ const router = createRouter({
           meta: { permission: 'grade-rules:update', roleType: ['School'] }
         },
         {
-          path: 'school/document-templates',
-          name: 'school.document-templates',
-          component: () => import('@/views/Dashboard/School/DocumentTemplates/IndexView.vue'),
-          meta: { permission: 'document-templates:read', roleType: ['School'] }
-        },
-        {
-          path: 'school/document-templates/create',
-          name: 'school.document-templates.create',
-          component: () => import('@/views/Dashboard/School/DocumentTemplates/CreateView.vue'),
-          meta: { permission: ['document-templates:create', 'school-profile:update'], roleType: ['School'] }
-        },
-        {
-          path: 'school/document-templates/:id/edit',
-          name: 'school.document-templates.edit',
-          component: () => import('@/views/Dashboard/School/DocumentTemplates/EditView.vue'),
-          meta: { permission: ['document-templates:update', 'school-profile:update'], roleType: ['School'] }
-        },
-        {
           path: 'school/certificate-templates',
           name: 'school.certificate-templates',
           component: () => import('@/views/Dashboard/School/CertificateTemplates/IndexView.vue'),
@@ -305,19 +287,19 @@ const router = createRouter({
           path: 'school/letter-numbering-formats',
           name: 'school.letter-numbering-formats',
           component: () => import('@/views/Dashboard/School/LetterNumbering/IndexView.vue'),
-          meta: { permission: 'document-templates:read', roleType: ['School'] }
+          meta: { permission: 'letter-numbering-formats:read', roleType: ['School'] }
         },
         {
           path: 'school/letter-numbering-formats/create',
           name: 'school.letter-numbering-formats.create',
           component: () => import('@/views/Dashboard/School/LetterNumbering/CreateView.vue'),
-          meta: { permission: ['document-templates:create', 'document-templates:update'], roleType: ['School'] }
+          meta: { permission: ['letter-numbering-formats:create', 'letter-numbering-formats:update'], roleType: ['School'] }
         },
         {
           path: 'school/letter-numbering-formats/:id(\\d+)/edit',
           name: 'school.letter-numbering-formats.edit',
           component: () => import('@/views/Dashboard/School/LetterNumbering/EditView.vue'),
-          meta: { permission: ['document-templates:update', 'document-templates:create'], roleType: ['School'] }
+          meta: { permission: ['letter-numbering-formats:update', 'letter-numbering-formats:create'], roleType: ['School'] }
         },
         {
           path: 'school/mous',
@@ -455,19 +437,19 @@ const router = createRouter({
           path: 'school/assessments',
           name: 'school.assessments',
           component: () => import('@/views/Dashboard/School/Assessments/IndexView.vue'),
-          meta: { permission: 'sidang-assessments:read', roleType: ['School'] }
+          meta: { permission: 'school-assessments:read', roleType: ['School'] }
         },
         {
           path: 'school/assessments/create',
           name: 'school.assessments.create',
           component: () => import('@/views/Dashboard/School/Assessments/CreateView.vue'),
-          meta: { permission: 'sidang-assessments:create', roleType: ['School'], schoolSupervisor: true }
+          meta: { permission: 'school-assessments:create', roleType: ['School'] }
         },
         {
           path: 'school/assessments/:id/edit',
           name: 'school.assessments.edit',
           component: () => import('@/views/Dashboard/School/Assessments/EditView.vue'),
-          meta: { permission: 'sidang-assessments:update', roleType: ['School'], schoolSupervisor: true }
+          meta: { permission: 'school-assessments:update', roleType: ['School'] }
         },
         {
           path: 'school/feedbacks',
@@ -539,7 +521,13 @@ const router = createRouter({
           path: 'school/reports/assessments',
           name: 'school.reports.assessments',
           component: () => import('@/views/Dashboard/School/Reports/Assessments/IndexView.vue'),
-          meta: { permission: 'sidang-assessments:read', roleType: ['School'] }
+          meta: { permission: 'school-assessments:read', roleType: ['School'] }
+        },
+        {
+          path: 'school/reports/assessments/:id',
+          name: 'school.reports.assessments.detail',
+          component: () => import('@/views/Dashboard/School/Reports/Assessments/DetailView.vue'),
+          meta: { permission: 'school-assessments:read', roleType: ['School'] }
         },
         {
           path: 'company/branches',
@@ -638,24 +626,6 @@ const router = createRouter({
           meta: { permission: 'mentor-allocations:update', roleType: ['Company'] }
         },
         {
-          path: 'company/assessment-templates',
-          name: 'company.assessment-templates',
-          component: () => import('@/views/Dashboard/Company/AssessmentTemplates/IndexView.vue'),
-          meta: { permission: 'company-assessment-templates:read', roleType: ['Company', 'School'] }
-        },
-        {
-          path: 'company/assessment-templates/create',
-          name: 'company.assessment-templates.create',
-          component: () => import('@/views/Dashboard/Company/AssessmentTemplates/CreateView.vue'),
-          meta: { permission: 'company-assessment-templates:create', roleType: ['Company', 'School'] }
-        },
-        {
-          path: 'company/assessment-templates/:id/edit',
-          name: 'company.assessment-templates.edit',
-          component: () => import('@/views/Dashboard/Company/AssessmentTemplates/EditView.vue'),
-          meta: { permission: 'company-assessment-templates:update', roleType: ['Company', 'School'] }
-        },
-        {
           path: 'company/assessments',
           name: 'company.assessments',
           component: () => import('@/views/Dashboard/Company/Assessments/IndexView.vue'),
@@ -665,15 +635,6 @@ const router = createRouter({
           path: 'company/assessments/create',
           name: 'company.assessments.create',
           component: () => import('@/views/Dashboard/Company/Assessments/CreateView.vue'),
-          meta: { permission: 'industry-assessments:create', roleType: ['Company', 'School'] }
-        },
-        {
-          path: 'company/assessments/:id/edit',
-          name: 'company.assessments.edit',
-          component: () => import('@/views/Dashboard/Company/Assessments/UpdateView.vue'),
-          /**
-           * Tidak ada route update di backend: store adalah updateOrCreate per penempatan.
-           */
           meta: { permission: 'industry-assessments:create', roleType: ['Company', 'School'] }
         },
         {

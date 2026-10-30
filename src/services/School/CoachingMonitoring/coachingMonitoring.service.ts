@@ -1,5 +1,5 @@
 import api from '@/plugins/axios';
-import type { ApiResponse } from '@/types/api';
+import type { ApiPaginationResponse, ApiResponse } from '@/types/api';
 import type {
   CoachingMonitoring,
   CoachingMonitoringFilters,
@@ -30,7 +30,7 @@ export const CoachingMonitoringService = {
    * jadi `data` hanya array item tanpa meta/links.
    */
   getCoachingMonitoring: async (params?: CoachingMonitoringFilters) => {
-    const response = await api.get<ApiResponse<CoachingMonitoring[]>>('v1/school/coaching-monitoring', { params });
+    const response = await api.get<ApiResponse<ApiPaginationResponse<CoachingMonitoring>>>('v1/school/coaching-monitoring', { params });
     return response.data;
   },
 

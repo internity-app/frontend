@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { h, ref, computed } from 'vue';
 import { useDebounce } from '@vueuse/core';
+import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { intlLocale } from '@/lib/locale';
 import { usePagination } from '@/composables/Common/usePagination';
@@ -21,7 +22,6 @@ import {
   useAssessmentPredicateOptionsQuery,
 } from '@/hooks/School/Reports/Assessments/assessmentReport.queries';
 import { useExportStudentSummaryMutation } from '@/hooks/School/Reports/Assessments/assessmentReport.mutations';
-import AssessmentDetailDialog from './_components/AssessmentDetailDialog.vue';
 import ExportAssessmentDialog from './_components/ExportAssessmentDialog.vue';
 import { ClipboardCheck, Download, Eye } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/auth';
@@ -44,15 +44,14 @@ import type {
 
 const { t, te } = useI18n();
 const authStore = useAuthStore();
+const router = useRouter();
 
-const canRead = computed(() => authStore.hasPermission('sidang-assessments:read'));
-const canExport = computed(() => authStore.hasPermission('sidang-assessments:export'));
+const canRead = computed(() => authStore.hasPermission('school-assessments:read'));
+const canExport = computed(() => authStore.hasPermission('school-assessments:export'));
 const canReadGradeRules = computed(() => authStore.hasPermission('grade-rules:read'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const showExportDialog = ref(false);
-const detailRow = ref<AssessmentReportItem | null>(null);
-const showDetailDialog = ref(false);
 
 const filters = ref<AssessmentReportFilters>({
   search: '',
@@ -176,8 +175,7 @@ const handleResetFilters = () => {
 };
 
 const openDetail = (row: AssessmentReportItem) => {
-  detailRow.value = row;
-  showDetailDialog.value = true;
+  router.push({ name: 'school.reports.assessments.detail', params: { id: row.id } });
 };
 
 const formatScore = (value: number | null) =>
@@ -483,7 +481,6 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
       @update:per-page="handlePerPageChange"
     />
 
-    <AssessmentDetailDialog v-model:open="showDetailDialog" :row="detailRow" />
     <ExportAssessmentDialog v-model:open="showExportDialog" :filters="activeFilters" />
   </div>
 </template>

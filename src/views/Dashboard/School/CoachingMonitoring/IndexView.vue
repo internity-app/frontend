@@ -65,7 +65,7 @@ const { data: filterOptions } = useCoachingMonitoringFilterOptionsQuery();
 const { mutate: deleteCoachingMonitoring, isPending: isDeleting } = useDeleteCoachingMonitoringMutation();
 const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
 
-const rows = computed(() => data.value?.data ?? []);
+const rows = computed(() => data.value?.data?.data ?? []);
 
 const hasActiveFilters = computed(() => {
   return (

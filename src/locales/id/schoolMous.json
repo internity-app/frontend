@@ -16,7 +16,6 @@
       "company": "Perusahaan",
       "status": "Status",
       "period": "Masa berlaku",
-      "origin": "Asal",
       "actions": "Aksi"
     }
   },
@@ -26,11 +25,8 @@
     "company": "Perusahaan",
     "companyEmail": "Email perusahaan",
     "companyWebsite": "Situs web perusahaan",
-    "template": "Template",
     "period": "Masa berlaku",
-    "origin": "Asal",
     "rejectionReason": "Alasan penolakan",
-    "customValues": "Nilai variabel",
     "draftedBy": "Dibuat oleh",
     "approvedBy": "Disetujui oleh",
     "approvedAt": "Disetujui pada",
@@ -51,9 +47,6 @@
     "editSubtitle": "Perbarui draf perjanjian kerja sama.",
     "company": "Perusahaan",
     "companyPlaceholder": "Pilih atau cari perusahaan",
-    "template": "Template",
-    "templatePlaceholder": "Pilih template (opsional)",
-    "noTemplate": "Tanpa template",
     "mouNumber": "Nomor MoU",
     "mouNumberPlaceholder": "Masukkan nomor MoU",
     "generateNumber": "Buat nomor",
@@ -61,7 +54,7 @@
     "titlePlaceholder": "Masukkan judul MoU",
     "startsAt": "Tanggal mulai",
     "endsAt": "Tanggal berakhir",
-    "customValues": "Nilai variabel template",
+    "file": "Berkas MoU (PDF)",
     "submitCreate": "Simpan Draf",
     "submitEdit": "Simpan Perubahan"
   },
@@ -88,10 +81,6 @@
     "approved": "Disetujui",
     "rejected": "Ditolak",
     "expired": "Kedaluwarsa"
-  },
-  "origin": {
-    "draft": "Dibuat di sistem",
-    "external": "Unggahan eksternal"
   },
   "validation": {
     "companyRequired": "Perusahaan wajib dipilih",

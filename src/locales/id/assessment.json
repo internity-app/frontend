@@ -1,0 +1,203 @@
+{
+  "assessor": {
+    "school": "Jurusan",
+    "company": "Perusahaan"
+  },
+  "mode": {
+    "school": "Jurusan",
+    "company": "Perusahaan",
+    "all": "Semua"
+  },
+  "common": {
+    "number": "No",
+    "actions": "Aksi",
+    "cancel": "Batal",
+    "edit": "Ubah",
+    "delete": "Hapus",
+    "viewDetail": "Lihat detail"
+  },
+  "columns": {
+    "student": "Siswa",
+    "template": "Template",
+    "schoolScore": "Nilai Jurusan",
+    "companyScore": "Nilai Perusahaan",
+    "totalScore": "Nilai Akhir",
+    "updated": "Diperbarui",
+    "submitted": "Dikirim"
+  },
+  "score": {
+    "weight": "Bobot {weight}%",
+    "componentScore": "Nilai {score}",
+    "placeholder": "Isi nilai 0 sampai 100",
+    "correctionPlaceholder": "Isi bila ingin dikoreksi",
+    "original": "Nilai asli: {score}",
+    "readOnly": "Diisi oleh pihak lain",
+    "side": {
+      "school": "Nilai jurusan",
+      "company": "Nilai perusahaan"
+    },
+    "total": "Nilai akhir template"
+  },
+  "validation": {
+    "templateRequired": "Template penilaian wajib dipilih",
+    "notesMax": "Catatan maksimal {max} karakter",
+    "scoreRequired": "Nilai wajib diisi",
+    "scoreNumber": "Nilai harus berupa angka",
+    "scoreMin": "Nilai minimal 0",
+    "scoreMax": "Nilai maksimal 100",
+    "scoresMin": "Isi nilai untuk semua komponen"
+  },
+  "notice": {
+    "loading": "Memuat template penilaian...",
+    "periodNotEnded": "Periode PKL siswa ini belum berakhir, jadi penilaian belum bisa diisi.",
+    "locked": "Sertifikat siswa ini sudah ditandatangani, jadi nilai tidak bisa dikirim atau diubah lagi.",
+    "noTemplate": "Belum ada template penilaian yang cocok untuk siswa ini. Minta sekolah membuat template untuk periode PKL tersebut.",
+    "sideDoneSchool": "Nilai jurusan untuk template ini sudah dikirim. Gunakan koreksi nilai bila ada yang perlu diubah.",
+    "sideDoneCompany": "Nilai perusahaan untuk template ini sudah dikirim dan tidak bisa diubah.",
+    "goCorrect": "Koreksi nilai"
+  },
+  "form": {
+    "placement": "Penempatan siswa",
+    "placementPlaceholder": "Cari dan pilih penempatan",
+    "template": "Template penilaian",
+    "templatePlaceholder": "Pilih template penilaian",
+    "componentsTitle": "Nilai untuk template {name}",
+    "fillRange": "Isi setiap nilai dengan angka 0 sampai 100. Nilai komponen dan nilai akhir dihitung otomatis.",
+    "notes": "Catatan",
+    "notesPlaceholder": "Tambahkan catatan bila perlu",
+    "submit": "Kirim Penilaian"
+  },
+  "detail": {
+    "nis": "NIS: {value}",
+    "template": "Template: {value}",
+    "submittedUpdated": "Dikirim {submitted}, diperbarui {updated}",
+    "notes": "Catatan"
+  },
+  "school": {
+    "index": {
+      "title": "Penilaian Jurusan",
+      "subtitle": "Daftar penilaian siswa beserta nilai jurusan, nilai perusahaan, dan nilai akhirnya.",
+      "create": "Beri Penilaian",
+      "searchPlaceholder": "Cari nama atau NIS siswa",
+      "correct": "Koreksi nilai"
+    },
+    "create": {
+      "title": "Beri Penilaian",
+      "subtitle": "Pilih penempatan siswa, lalu isi nilai untuk komponen milik jurusan."
+    },
+    "edit": {
+      "title": "Koreksi Nilai",
+      "subtitle": "Ubah nilai jurusan atau koreksi nilai dari perusahaan.",
+      "hint": "Nilai jurusan langsung diganti. Nilai dari perusahaan tidak diubah; koreksi Anda disimpan terpisah dan tidak terlihat oleh perusahaan.",
+      "submit": "Simpan Koreksi"
+    }
+  },
+  "company": {
+    "index": {
+      "title": "Penilaian Siswa",
+      "subtitle": "Daftar penilaian yang sudah Anda kirim untuk siswa PKL.",
+      "create": "Beri Penilaian",
+      "searchPlaceholder": "Cari nama atau NIS siswa"
+    },
+    "create": {
+      "title": "Beri Penilaian",
+      "subtitle": "Pilih siswa, lalu isi nilai untuk komponen milik perusahaan.",
+      "onceOnly": "Penilaian hanya bisa dikirim satu kali dan tidak dapat diubah setelahnya."
+    },
+    "detail": {
+      "title": "Detail Penilaian",
+      "subtitle": "Nilai yang sudah Anda kirim untuk siswa ini."
+    }
+  },
+  "templates": {
+    "status": {
+      "active": "Aktif",
+      "inactive": "Nonaktif"
+    },
+    "index": {
+      "title": "Template Penilaian",
+      "subtitle": "Atur komponen penilaian untuk setiap periode PKL. Template dipakai oleh jurusan dan perusahaan saat menilai siswa.",
+      "create": "Tambah Template",
+      "searchPlaceholder": "Cari nama template",
+      "allModes": "Semua jenis penilai",
+      "allStatuses": "Semua status",
+      "deleteTitle": "Hapus template?",
+      "deleteMessage": "Template yang dihapus tidak bisa dikembalikan.",
+      "allMajors": "Semua jurusan",
+      "allCompanies": "Semua perusahaan",
+      "componentsCount": "{count} komponen",
+      "activate": "Aktifkan",
+      "deactivate": "Nonaktifkan",
+      "columns": {
+        "name": "Template",
+        "mode": "Penilai",
+        "majors": "Jurusan",
+        "companies": "Perusahaan",
+        "components": "Komponen",
+        "status": "Status"
+      }
+    },
+    "create": {
+      "title": "Tambah Template Penilaian",
+      "subtitle": "Buat template untuk satu periode PKL."
+    },
+    "edit": {
+      "title": "Ubah Template Penilaian",
+      "subtitle": "Perbarui komponen dan sasaran template."
+    },
+    "form": {
+      "readonlyNotice": "Template ini sudah dipakai untuk menilai siswa, jadi isinya tidak bisa diubah. Anda hanya bisa mengaktifkan atau menonaktifkannya.",
+      "name": "Nama template",
+      "namePlaceholder": "Contoh: Penilaian PKL 2026/2027",
+      "period": "Periode PKL",
+      "periodPlaceholder": "Pilih periode PKL",
+      "mode": "Jenis penilai",
+      "modeHint": {
+        "school": "Semua komponen dinilai oleh kepala program jurusan. Sasaran template hanya berupa jurusan.",
+        "company": "Semua komponen dinilai oleh pembimbing atau admin perusahaan. Sasaran template hanya berupa perusahaan.",
+        "all": "Anda memilih penilai (jurusan atau perusahaan) untuk setiap komponen utama. Sasaran template berupa jurusan dan perusahaan."
+      },
+      "description": "Deskripsi",
+      "descriptionPlaceholder": "Keterangan singkat tentang template ini (opsional)",
+      "allMajors": "Berlaku untuk semua jurusan",
+      "allCompanies": "Berlaku untuk semua perusahaan",
+      "componentsTitle": "Komponen penilaian",
+      "componentsHint": "Bobot komponen di setiap tingkat harus berjumlah 100%. Tekan + pada sebuah komponen untuk menambah sub-komponen, kedalamannya bebas.",
+      "addComponent": "Tambah komponen",
+      "totalWeight": "Total bobot komponen",
+      "active": "Template aktif",
+      "submit": "Simpan Template",
+      "componentName": "Nama komponen",
+      "componentPlaceholder": "Contoh: Kinerja di industri",
+      "weight": "Bobot (%)",
+      "assessor": "Penilai",
+      "assessorPlaceholder": "Pilih penilai",
+      "removeComponent": "Hapus komponen",
+      "weightComplete": "Pas 100%",
+      "weightRemaining": "Kurang {value}%",
+      "weightExceeded": "Lebih {value}%",
+      "subComponentName": "Nama sub-komponen",
+      "addSubComponent": "Tambah sub-komponen",
+      "subTotalWeight": "Total bobot sub-komponen",
+      "subComponentPlaceholder": "Nama sub-komponen",
+      "removeSubComponent": "Hapus sub-komponen"
+    },
+    "validation": {
+      "nameRequired": "Nama template wajib diisi",
+      "max100": "Maksimal 100 karakter",
+      "descriptionMax": "Deskripsi maksimal {max} karakter",
+      "periodRequired": "Periode PKL wajib dipilih",
+      "modeRequired": "Jenis penilai wajib dipilih",
+      "majorsRequired": "Pilih minimal satu jurusan",
+      "companiesRequired": "Pilih minimal satu perusahaan",
+      "componentsMin": "Tambahkan minimal satu komponen",
+      "componentRequired": "Nama wajib diisi",
+      "weightRequired": "Bobot wajib diisi",
+      "weightMin": "Bobot minimal 0",
+      "weightMax": "Bobot maksimal 100",
+      "assessorRequired": "Penilai wajib dipilih",
+      "totalExact": "Total bobot komponen harus 100% (saat ini {total}%)",
+      "subTotalExact": "Total bobot sub-komponen harus 100% (saat ini {total}%)"
+    }
+  }
+}

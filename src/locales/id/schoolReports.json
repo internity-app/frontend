@@ -65,6 +65,7 @@
       "industry": "Industri (DUDI)",
       "noPartner": "Tanpa mitra industri",
       "detailTitle": "Detail Penilaian",
+      "detailSubtitle": "Nilai jurusan, nilai perusahaan, dan nilai akhir siswa beserta rinciannya per template.",
       "downloadSummary": "Unduh Ringkasan PDF",
       "scoreRange": "Nilai harus antara 0 sampai 100.",
       "scoreMinMax": "Nilai minimum tidak boleh lebih besar dari nilai maksimum.",
@@ -100,69 +101,10 @@
         "formatInvalid": "Format tidak valid"
       },
       "detail": {
-        "schoolAssessment": "Penilaian Sekolah",
-        "companyAssessment": "Penilaian Perusahaan",
         "noAssessment": "Belum ada penilaian.",
-        "component": "Komponen",
-        "weight": "Bobot",
-        "score": "Nilai",
-        "notesHeader": "Catatan",
-        "loadingComponents": "Memuat rincian komponen...",
-        "componentsUnavailable": "Rincian komponen tidak tersedia.",
-        "total": "Total:",
-        "notes": "Catatan: {notes}"
+        "schoolNotes": "Catatan jurusan: {notes}",
+        "companyNotes": "Catatan perusahaan: {notes}"
       }
-    }
-  },
-  "assessments": {
-    "title": "Penilaian Sekolah",
-    "subtitle": "Input dan kelola nilai akhir PKL siswa berdasarkan template penilaian.",
-    "create": "Input Penilaian",
-    "searchPlaceholder": "Cari berdasarkan siswa...",
-    "editScore": "Edit Nilai",
-    "columns": {
-      "studentPlacement": "Siswa / Penempatan",
-      "template": "Template Penilaian",
-      "finalScore": "Nilai Akhir",
-      "notes": "Catatan Penilaian",
-      "submitted": "Dikirim",
-      "updated": "Diperbarui"
-    },
-    "validation": {
-      "placementRequired": "Penempatan wajib dipilih",
-      "notesMax": "Catatan keseluruhan maksimal {max} karakter",
-      "scoreRequired": "Skor wajib diisi",
-      "scoreNumber": "Skor harus berupa angka",
-      "scoreMin": "Minimal 0",
-      "scoreMax": "Maksimal 100",
-      "scoresMin": "Minimal satu komponen nilai dibutuhkan"
-    },
-    "form": {
-      "weight": "Bobot: {weight}%",
-      "scoreLabel": "Skor (0-100)",
-      "notesLabel": "Catatan Keseluruhan (Opsional)",
-      "notesPlaceholder": "Berikan kesimpulan atau catatan akhir penilaian..."
-    },
-    "createView": {
-      "title": "Input Penilaian Siswa",
-      "subtitle": "Berikan nilai akhir PKL sesuai template komponen jurusan.",
-      "selectLabel": "Pilih Siswa / Penempatan PKL",
-      "selectPlaceholder": "Pilih Siswa...",
-      "loadingTemplate": "Memuat template penilaian terkait...",
-      "componentsTitle": "Komponen Nilai: {name}",
-      "fillRange": "Mohon isi rentang 0-100 untuk masing-masing komponen berikut.",
-      "noTemplate": "Penempatan yang dipilih tidak memiliki Template Penilaian yang terikat. Harap perbarui data penempatan terlebih dahulu.",
-      "submit": "Submit Penilaian"
-    },
-    "editView": {
-      "title": "Edit Penilaian Siswa",
-      "subtitle": "Perbarui nilai akhir PKL siswa.",
-      "noPermission": "Perubahan penilaian hanya dapat disimpan oleh pembimbing sekolah yang memiliki hak akses membuat dan memperbarui penilaian.",
-      "studentLabel": "Siswa / Penempatan PKL (Tidak dapat diubah pada mode Edit)",
-      "componentsTitle": "Komponen Nilai",
-      "updateRange": "Mohon perbarui rentang 0-100 untuk masing-masing komponen berikut.",
-      "componentFallback": "Komponen #{number}",
-      "save": "Simpan Perubahan"
     }
   },
   "dailyReports": {

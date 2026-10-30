@@ -47,7 +47,6 @@ export interface Placement {
   company_branch: { id: number; name: string } | null;
   company_supervisor: { id: number; full_name: string | null } | null;
   school_supervisor: { id: number; full_name: string | null; employee_number: string | null } | null;
-  school_assessment_template: { id: number; name: string } | null;
   default_work_schedule_id: number | null;
   continued_from_placement_id: number | null;
   created_at: string | null;
@@ -88,7 +87,6 @@ export interface PlacementPayload {
   company_branch_id?: number | null;
   company_supervisor_id?: number | null;
   school_supervisor_id: number;
-  school_assessment_template_id: number;
   placement_type: PlacementType;
   default_work_schedule_id?: number | null;
   start_date: string;
@@ -104,7 +102,6 @@ export interface FormOptions {
   available_students: Array<{ id: number; name: string | null; student_number: string | null; class_name: string | null; major_id: number | null }>;
   companies: Array<{ id: number; name: string }>;
   supervisors: Array<{ id: number; name: string | null; employee_number: string | null }>;
-  assessment_templates: Array<{ id: number; major_id: number | null; name: string }>;
   work_schedules: Array<{ id: number; name: string; work_start_time: string; work_end_time: string }>;
 }
 

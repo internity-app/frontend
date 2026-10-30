@@ -49,8 +49,7 @@ const fields = computed(() => {
     },
     ...(p.placement_type === 'Industry'
       ? [{ label: t('schoolPlacement.placements.detail.companySupervisor'), value: p.company_supervisor?.full_name || '-' }]
-      : []),
-    { label: t('schoolPlacement.placements.detail.assessmentTemplate'), value: p.school_assessment_template?.name || '-' }
+      : [])
   ];
 });
 </script>

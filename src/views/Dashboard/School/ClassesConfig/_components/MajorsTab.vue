@@ -55,12 +55,12 @@ const handleResetFilters = () => {
 
 const { data, isLoading } = useSchoolMajorsQuery(queryFilters);
 /**
- * Store/UpdateMajorRequest: kepala program wajib punya izin school-assessment-templates:create.
+ * Store/UpdateMajorRequest: kepala program wajib punya izin school-assessments:create.
  */
 const supervisorSearch = ref('');
 const supervisorFilters = computed<SupervisorFilters>(() => ({
   per_page: 20,
-  permission: 'school-assessment-templates:create',
+  permission: 'school-assessments:create',
   search: supervisorSearch.value || undefined
 }));
 const { data: supervisorsData, isFetching: isFetchingSupervisors } = authStore.hasPermission('school-users:read') ? useSupervisorsQuery(supervisorFilters) : { data: ref(undefined), isFetching: ref(false) };

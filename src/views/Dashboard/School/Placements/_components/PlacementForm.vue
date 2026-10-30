@@ -71,7 +71,6 @@ const schema = computed(() => toTypedSchema(z.object({
   internship_period_id: z.number({ message: t('schoolPlacement.placements.form.validation.periodRequired') }).min(1, t('schoolPlacement.placements.form.validation.periodRequired')),
   student_id: z.number({ message: t('schoolPlacement.placements.form.validation.studentRequired') }).min(1, t('schoolPlacement.placements.form.validation.studentRequired')),
   school_supervisor_id: z.number({ message: t('schoolPlacement.placements.form.validation.supervisorRequired') }).min(1, t('schoolPlacement.placements.form.validation.supervisorRequired')),
-  school_assessment_template_id: z.number({ message: t('schoolPlacement.placements.form.validation.templateRequired') }).min(1, t('schoolPlacement.placements.form.validation.templateRequired')),
   start_date: z.string().min(1, t('schoolPlacement.placements.form.validation.startDateRequired')),
   end_date: z.string().min(1, t('schoolPlacement.placements.form.validation.endDateRequired')),
   company_id: z.number().nullable().optional(),
@@ -97,7 +96,6 @@ interface PlacementFormValues {
   internship_period_id: number;
   student_id: number;
   school_supervisor_id: number;
-  school_assessment_template_id: number;
   start_date: string;
   end_date: string;
   company_id: number | null;
@@ -116,7 +114,6 @@ const { handleSubmit, setFieldValue, values, errors } = useForm<PlacementFormVal
     internship_period_id: p?.internship_period?.id ?? 0,
     student_id: p?.student?.id ?? 0,
     school_supervisor_id: p?.school_supervisor?.id ?? 0,
-    school_assessment_template_id: p?.school_assessment_template?.id ?? 0,
     start_date: p?.start_date?.split('T')[0] ?? '',
     end_date: p?.end_date?.split('T')[0] ?? '',
     company_id: p?.company?.id ?? null,
@@ -172,21 +169,6 @@ const supervisorOptions = computed(() => {
 const studentMajorId = computed(() =>
   (formOptions.value?.data?.available_students ?? []).find(o => o.id === values.student_id)?.major_id ?? null
 );
-
-// Template mengikuti jurusan siswa; sebelum siswa dipilih semua template ditampilkan.
-const templateOptions = computed(() => {
-  const list = (formOptions.value?.data?.assessment_templates ?? [])
-    .filter(o => studentMajorId.value === null || o.major_id === studentMajorId.value)
-    .map(o => ({ id: o.id, name: o.name }));
-  const current = props.placement?.school_assessment_template;
-  if (current && !list.some(o => o.id === current.id)) list.unshift({ id: current.id, name: current.name });
-  return list;
-});
-
-watch(studentMajorId, () => {
-  if (templateOptions.value.some(o => o.id === values.school_assessment_template_id)) return;
-  setFieldValue('school_assessment_template_id', templateOptions.value.length === 1 ? templateOptions.value[0].id : 0);
-});
 
 const workScheduleOptions = computed(() =>
   (formOptions.value?.data?.work_schedules ?? []).map(o => ({
@@ -272,7 +254,6 @@ const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
     internship_period_id: formValues.internship_period_id,
     student_id: formValues.student_id,
     school_supervisor_id: formValues.school_supervisor_id,
-    school_assessment_template_id: formValues.school_assessment_template_id,
     start_date: formValues.start_date,
     end_date: formValues.end_date,
     company_id: industry ? formValues.company_id ?? null : null,
@@ -349,26 +330,6 @@ const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
               <SelectContent>
                 <SelectItem v-for="opt in supervisorOptions" :key="opt.id" :value="String(opt.id)">
                   {{ opt.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
-
-        <FormField name="school_assessment_template_id">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.placements.form.template') }}</FormLabel>
-            <Select
-              :model-value="toStr(values.school_assessment_template_id)"
-              @update:model-value="(val) => setFieldValue('school_assessment_template_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.form.templatePlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="opt in templateOptions" :key="opt.id" :value="String(opt.id)">
-                  {{ opt.name }}
                 </SelectItem>
               </SelectContent>
             </Select>

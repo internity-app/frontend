@@ -65,6 +65,7 @@
       "industry": "Industry Partner",
       "noPartner": "No industry partner",
       "detailTitle": "Assessment Details",
+      "detailSubtitle": "The student's major score, company score and final score with the breakdown per template.",
       "downloadSummary": "Download PDF Summary",
       "scoreRange": "Score must be between 0 and 100.",
       "scoreMinMax": "Minimum score cannot be greater than maximum score.",
@@ -100,69 +101,10 @@
         "formatInvalid": "Invalid format"
       },
       "detail": {
-        "schoolAssessment": "School Assessment",
-        "companyAssessment": "Company Assessment",
         "noAssessment": "No assessment yet.",
-        "component": "Component",
-        "weight": "Weight",
-        "score": "Score",
-        "notesHeader": "Notes",
-        "loadingComponents": "Loading component details...",
-        "componentsUnavailable": "Component details are not available.",
-        "total": "Total:",
-        "notes": "Notes: {notes}"
+        "schoolNotes": "Major notes: {notes}",
+        "companyNotes": "Company notes: {notes}"
       }
-    }
-  },
-  "assessments": {
-    "title": "School Assessments",
-    "subtitle": "Enter and manage students' final internship scores based on assessment templates.",
-    "create": "Enter Assessment",
-    "searchPlaceholder": "Search by student...",
-    "editScore": "Edit Score",
-    "columns": {
-      "studentPlacement": "Student / Placement",
-      "template": "Assessment Template",
-      "finalScore": "Final Score",
-      "notes": "Assessment Notes",
-      "submitted": "Submitted",
-      "updated": "Updated"
-    },
-    "validation": {
-      "placementRequired": "Placement is required",
-      "notesMax": "Overall notes must be at most {max} characters",
-      "scoreRequired": "Score is required",
-      "scoreNumber": "Score must be a number",
-      "scoreMin": "Minimum 0",
-      "scoreMax": "Maximum 100",
-      "scoresMin": "At least one score component is required"
-    },
-    "form": {
-      "weight": "Weight: {weight}%",
-      "scoreLabel": "Score (0-100)",
-      "notesLabel": "Overall Notes (Optional)",
-      "notesPlaceholder": "Provide a conclusion or final notes for the assessment..."
-    },
-    "createView": {
-      "title": "Enter Student Assessment",
-      "subtitle": "Give the final internship score according to the major's component template.",
-      "selectLabel": "Select Student / Internship Placement",
-      "selectPlaceholder": "Select student...",
-      "loadingTemplate": "Loading the related assessment template...",
-      "componentsTitle": "Score Components: {name}",
-      "fillRange": "Please enter a value from 0 to 100 for each of the following components.",
-      "noTemplate": "The selected placement has no linked assessment template. Please update the placement data first.",
-      "submit": "Submit Assessment"
-    },
-    "editView": {
-      "title": "Edit Student Assessment",
-      "subtitle": "Update the student's final internship score.",
-      "noPermission": "Assessment changes can only be saved by school supervisors who have permission to create and update assessments.",
-      "studentLabel": "Student / Internship Placement (Cannot be changed in Edit mode)",
-      "componentsTitle": "Score Components",
-      "updateRange": "Please update the value from 0 to 100 for each of the following components.",
-      "componentFallback": "Component #{number}",
-      "save": "Save Changes"
     }
   },
   "dailyReports": {

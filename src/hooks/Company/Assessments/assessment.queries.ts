@@ -6,11 +6,10 @@ import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
 
-export const useCompanyAssessmentsQuery = (filters: Ref<CompanyAssessmentFilters>, enabled?: Ref<boolean>) => {
+export const useCompanyAssessmentsQuery = (filters: Ref<CompanyAssessmentFilters>) => {
   return useQuery({
     queryKey: ['company-assessments', filters],
     queryFn: () => CompanyAssessmentService.getAssessments(filters.value),
-    enabled: () => (enabled ? enabled.value : true),
     placeholderData: (previousData) => previousData,
     throwOnError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
@@ -31,11 +30,11 @@ export const useCompanyAssessmentDetailQuery = (id: Ref<number | null>) => {
   });
 };
 
-export const useCompanyAssessmentFilterOptionsQuery = (enabled?: Ref<boolean>) => {
+export const useCompanyAssessmentFormOptionsQuery = (placementId: Ref<number | null>) => {
   return useQuery({
-    queryKey: ['company-assessments', 'filter-options'],
-    queryFn: () => CompanyAssessmentService.getFilterOptions(),
-    enabled: () => (enabled ? enabled.value : true),
+    queryKey: ['company-assessments', 'form-options', placementId],
+    queryFn: () => CompanyAssessmentService.getFormOptions(placementId.value as number),
+    enabled: () => !!placementId.value,
     throwOnError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
       return false;
@@ -43,11 +42,10 @@ export const useCompanyAssessmentFilterOptionsQuery = (enabled?: Ref<boolean>) =
   });
 };
 
-export const useCompanyAssessmentTemplateQuery = (id: Ref<number | null>) => {
+export const useCompanyAssessmentFilterOptionsQuery = () => {
   return useQuery({
-    queryKey: ['company-assessments', 'template', id],
-    queryFn: () => CompanyAssessmentService.getTemplateById(id.value as number),
-    enabled: () => !!id.value,
+    queryKey: ['company-assessments', 'filter-options'],
+    queryFn: () => CompanyAssessmentService.getFilterOptions(),
     throwOnError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
       return false;

@@ -233,7 +233,7 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
     cell: ({ row }) =>
       h(
         Badge,
-        { variant: row.original.verified_by ? 'success' : 'secondary' },
+        { variant: row.original.verified_by ? 'success' : 'warning' },
         () => (row.original.verified_by ? t('schoolReports.dailyReports.verified') : t('schoolReports.dailyReports.notYet'))
       ),
   },

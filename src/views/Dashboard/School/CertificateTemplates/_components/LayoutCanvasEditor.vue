@@ -7,12 +7,9 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ClipboardPaste, Copy, CopyPlus, ImageIcon, Loader2, Plus, QrCode, RotateCw, Trash2, Upload } from 'lucide-vue-next';
-import { toast } from '@/lib/toast';
+import { ClipboardPaste, Copy, CopyPlus, ImageIcon, Plus, QrCode, RotateCw, Trash2 } from 'lucide-vue-next';
 import { computeSnap } from '@/lib/canvasSnap';
 import type { SnapBox, SnapGap, SnapGuide } from '@/lib/canvasSnap';
-import { useUploadDocumentTemplateMediaMutation } from '@/hooks/School/DocumentTemplates/documentTemplate.mutations';
-import { DOCUMENT_MEDIA_MAX_SIZE, DOCUMENT_MEDIA_MIME_TYPES } from '@/types/School/DocumentTemplates/documentTemplate';
 import {
   CERTIFICATE_DEFAULTS, CERTIFICATE_FONT_FAMILIES, CERTIFICATE_FONT_WEIGHTS, CERTIFICATE_LEGACY_FONT_FAMILIES,
   CERTIFICATE_ROTATION_LIMIT, CERTIFICATE_TEMPLATE_FIELDS, CERTIFICATE_TEXT_ALIGNS, elementTypeForField, normalizeElement,
@@ -323,43 +320,6 @@ const setField = (field: LayoutElement['field']) => {
   update(selected.value, { field, type, ...(type === kindOf(current.value) ? {} : { width: null, height: null }) });
 };
 
-const imageInput = ref<HTMLInputElement | null>(null);
-const { mutateAsync: uploadMedia, isPending: isUploadingImage } = useUploadDocumentTemplateMediaMutation();
-
-const loadNaturalSize = (source: string) => new Promise<{ width: number; height: number }>((resolve) => {
-  const image = new window.Image();
-  image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
-  image.onerror = () => resolve({ width: 0, height: 0 });
-  image.src = source;
-});
-
-/** Gambar diunggah ke penyimpanan publik backend; elemen hanya menyimpan URL-nya dan ukurannya mengikuti perbandingan gambar. */
-const onImagePicked = async (event: Event) => {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  const index = selected.value;
-  input.value = '';
-  if (!file) return;
-  if (!DOCUMENT_MEDIA_MIME_TYPES.includes(file.type) || file.size > DOCUMENT_MEDIA_MAX_SIZE) {
-    toast.error(label('imageInvalid'));
-    return;
-  }
-  const preview = URL.createObjectURL(file);
-  try {
-    const [size, res] = await Promise.all([loadNaturalSize(preview), uploadMedia(file)]);
-    const ratio = size.width > 0 && size.height > 0 ? Math.min(1, IMAGE_DEFAULT_SIZE / Math.max(size.width, size.height)) : 0;
-    update(index, {
-      image_url: res.data.url,
-      width: ratio > 0 ? Math.max(MIN_ELEMENT_SIZE, Math.round(size.width * ratio)) : IMAGE_DEFAULT_SIZE,
-      height: ratio > 0 ? Math.max(MIN_ELEMENT_SIZE, Math.round(size.height * ratio)) : IMAGE_DEFAULT_SIZE,
-    });
-  } catch {
-    // Kegagalan unggah sudah ditampilkan oleh toast mutation.
-  } finally {
-    URL.revokeObjectURL(preview);
-  }
-};
-
 /**
  * Pratinjau mengikuti PDF di backend (pdf/canvas_certificate): ukuran huruf dan lebar diskalakan terhadap kanvas.
  * Seperti di PDF, titik X untuk rata Tengah adalah titik tengah elemen dan untuk rata Kanan adalah tepi kanannya,
@@ -561,13 +521,8 @@ const qrStyle = (element: LayoutElement) => ({
           </div>
 
           <div v-if="isImage" class="col-span-2 space-y-2">
-            <input ref="imageInput" type="file" :accept="DOCUMENT_MEDIA_MIME_TYPES.join(',')" class="hidden" @change="onImagePicked" />
-            <Button type="button" variant="outline" class="w-full" :disabled="isUploadingImage" @click="imageInput?.click()">
-              <Loader2 v-if="isUploadingImage" class="w-4 h-4 animate-spin" />
-              <Upload v-else class="w-4 h-4" />
-              {{ current.image_url ? label('image.replace') : label('image.choose') }}
-            </Button>
-            <p class="text-xs text-slate-500">{{ current.image_url ? label('image.installed') : label('image.none') }}</p>
+            <Label>{{ label('image.url') }}</Label>
+            <Input type="url" :placeholder="label('image.urlPlaceholder')" :model-value="current.image_url ?? ''" @update:model-value="(v) => update(selected, { image_url: String(v).trim() || null })" />
             <p class="text-xs text-slate-500">{{ label('image.hint') }}</p>
           </div>
           <div v-else-if="isTextElement(current)" class="col-span-2 space-y-2">

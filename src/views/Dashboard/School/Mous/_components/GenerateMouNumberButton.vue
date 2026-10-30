@@ -14,8 +14,8 @@ const { t } = useI18n();
 const authStore = useAuthStore();
 
 /** Sama dengan GenerateLetterNumberRequest::authorize() di backend. */
-const canGenerate = computed(() => authStore.hasPermission('document-templates:read')
-  || authStore.hasPermission('document-templates:create')
+const canGenerate = computed(() => authStore.hasPermission('letter-numbering-formats:read')
+  || authStore.hasPermission('letter-numbering-formats:create')
   || authStore.hasPermission('mous:create')
   || authStore.hasPermission('mous:update'));
 

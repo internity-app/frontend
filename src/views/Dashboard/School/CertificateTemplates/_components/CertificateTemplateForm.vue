@@ -59,7 +59,7 @@ const elementSchema = computed(() => z.object({
     .max(CERTIFICATE_ROTATION_LIMIT, t('schoolCertificateTemplates.validation.rotationRange'))
     .nullable().optional(),
   type: z.enum(CERTIFICATE_ELEMENT_TYPES).nullable().optional(),
-  image_url: z.string().url(t('schoolCertificateTemplates.validation.imageRequired')).nullable().optional(),
+  image_url: z.string().url(t('schoolCertificateTemplates.validation.imageUrlInvalid')).nullable().optional(),
 }).refine((element) => !!element.field || !!element.text?.trim() || !!element.image_url, {
   message: t('schoolCertificateTemplates.validation.fieldOrTextRequired'),
   path: ['text'],

@@ -1,0 +1,203 @@
+{
+  "assessor": {
+    "school": "Major",
+    "company": "Company"
+  },
+  "mode": {
+    "school": "Major",
+    "company": "Company",
+    "all": "All"
+  },
+  "common": {
+    "number": "No",
+    "actions": "Actions",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "viewDetail": "View details"
+  },
+  "columns": {
+    "student": "Student",
+    "template": "Template",
+    "schoolScore": "Major Score",
+    "companyScore": "Company Score",
+    "totalScore": "Final Score",
+    "updated": "Updated",
+    "submitted": "Submitted"
+  },
+  "score": {
+    "weight": "Weight {weight}%",
+    "componentScore": "Score {score}",
+    "placeholder": "Enter a score from 0 to 100",
+    "correctionPlaceholder": "Fill in to correct",
+    "original": "Original score: {score}",
+    "readOnly": "Filled in by the other party",
+    "side": {
+      "school": "Major score",
+      "company": "Company score"
+    },
+    "total": "Template final score"
+  },
+  "validation": {
+    "templateRequired": "Assessment template is required",
+    "notesMax": "Notes must be at most {max} characters",
+    "scoreRequired": "Score is required",
+    "scoreNumber": "Score must be a number",
+    "scoreMin": "Score must be at least 0",
+    "scoreMax": "Score must be at most 100",
+    "scoresMin": "Fill in the score for every component"
+  },
+  "notice": {
+    "loading": "Loading assessment templates...",
+    "periodNotEnded": "This student's internship period has not ended yet, so the assessment cannot be filled in.",
+    "locked": "This student's certificate has already been signed, so scores can no longer be submitted or changed.",
+    "noTemplate": "No assessment template matches this student yet. Ask the school to create a template for that internship period.",
+    "sideDoneSchool": "The major's score for this template has already been submitted. Use score correction if anything needs to change.",
+    "sideDoneCompany": "The company's score for this template has already been submitted and cannot be changed.",
+    "goCorrect": "Correct scores"
+  },
+  "form": {
+    "placement": "Student placement",
+    "placementPlaceholder": "Search and select a placement",
+    "template": "Assessment template",
+    "templatePlaceholder": "Select an assessment template",
+    "componentsTitle": "Scores for template {name}",
+    "fillRange": "Enter each score from 0 to 100. Component scores and the final score are calculated automatically.",
+    "notes": "Notes",
+    "notesPlaceholder": "Add notes if needed",
+    "submit": "Submit Assessment"
+  },
+  "detail": {
+    "nis": "Student ID: {value}",
+    "template": "Template: {value}",
+    "submittedUpdated": "Submitted {submitted}, updated {updated}",
+    "notes": "Notes"
+  },
+  "school": {
+    "index": {
+      "title": "Major Assessments",
+      "subtitle": "Student assessments with their major score, company score, and final score.",
+      "create": "Add Assessment",
+      "searchPlaceholder": "Search student name or ID",
+      "correct": "Correct scores"
+    },
+    "create": {
+      "title": "Add Assessment",
+      "subtitle": "Select a student placement, then fill in the scores for the major's components."
+    },
+    "edit": {
+      "title": "Correct Scores",
+      "subtitle": "Change the major's scores or correct the company's scores.",
+      "hint": "The major's scores are replaced directly. The company's original scores stay unchanged; your corrections are saved separately and the company cannot see them.",
+      "submit": "Save Corrections"
+    }
+  },
+  "company": {
+    "index": {
+      "title": "Student Assessments",
+      "subtitle": "Assessments you have already submitted for internship students.",
+      "create": "Add Assessment",
+      "searchPlaceholder": "Search student name or ID"
+    },
+    "create": {
+      "title": "Add Assessment",
+      "subtitle": "Select a student, then fill in the scores for the company's components.",
+      "onceOnly": "An assessment can be submitted only once and cannot be changed afterwards."
+    },
+    "detail": {
+      "title": "Assessment Details",
+      "subtitle": "The scores you submitted for this student."
+    }
+  },
+  "templates": {
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "index": {
+      "title": "Assessment Templates",
+      "subtitle": "Set up assessment components for each internship period. Majors and companies use these templates when scoring students.",
+      "create": "Add Template",
+      "searchPlaceholder": "Search template name",
+      "allModes": "All assessor types",
+      "allStatuses": "All statuses",
+      "deleteTitle": "Delete template?",
+      "deleteMessage": "A deleted template cannot be restored.",
+      "allMajors": "All majors",
+      "allCompanies": "All companies",
+      "componentsCount": "{count} components",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "columns": {
+        "name": "Template",
+        "mode": "Assessor",
+        "majors": "Majors",
+        "companies": "Companies",
+        "components": "Components",
+        "status": "Status"
+      }
+    },
+    "create": {
+      "title": "Add Assessment Template",
+      "subtitle": "Create a template for one internship period."
+    },
+    "edit": {
+      "title": "Edit Assessment Template",
+      "subtitle": "Update the template's components and targets."
+    },
+    "form": {
+      "readonlyNotice": "This template has already been used to score students, so its content cannot be changed. You can only activate or deactivate it.",
+      "name": "Template name",
+      "namePlaceholder": "Example: Internship Assessment 2026/2027",
+      "period": "Internship period",
+      "periodPlaceholder": "Select an internship period",
+      "mode": "Assessor type",
+      "modeHint": {
+        "school": "Every component is scored by the head of the major. The template targets majors only.",
+        "company": "Every component is scored by the company supervisor or company admin. The template targets companies only.",
+        "all": "You choose the assessor (major or company) for each main component. The template targets both majors and companies."
+      },
+      "description": "Description",
+      "descriptionPlaceholder": "A short note about this template (optional)",
+      "allMajors": "Applies to all majors",
+      "allCompanies": "Applies to all companies",
+      "componentsTitle": "Assessment components",
+      "componentsHint": "Weights at every level must add up to 100%. Press + on a component to add a sub-component, at any depth.",
+      "addComponent": "Add component",
+      "totalWeight": "Total component weight",
+      "active": "Template is active",
+      "submit": "Save Template",
+      "componentName": "Component name",
+      "componentPlaceholder": "Example: Performance at the company",
+      "weight": "Weight (%)",
+      "assessor": "Assessor",
+      "assessorPlaceholder": "Select an assessor",
+      "removeComponent": "Remove component",
+      "weightComplete": "Exactly 100%",
+      "weightRemaining": "{value}% short",
+      "weightExceeded": "{value}% over",
+      "subComponentName": "Sub-component name",
+      "addSubComponent": "Add sub-component",
+      "subTotalWeight": "Total sub-component weight",
+      "subComponentPlaceholder": "Sub-component name",
+      "removeSubComponent": "Remove sub-component"
+    },
+    "validation": {
+      "nameRequired": "Template name is required",
+      "max100": "Maximum 100 characters",
+      "descriptionMax": "Description must be at most {max} characters",
+      "periodRequired": "Internship period is required",
+      "modeRequired": "Assessor type is required",
+      "majorsRequired": "Select at least one major",
+      "companiesRequired": "Select at least one company",
+      "componentsMin": "Add at least one component",
+      "componentRequired": "Name is required",
+      "weightRequired": "Weight is required",
+      "weightMin": "Weight must be at least 0",
+      "weightMax": "Weight must be at most 100",
+      "assessorRequired": "Assessor is required",
+      "totalExact": "The component weights must add up to 100% (currently {total}%)",
+      "subTotalExact": "The sub-component weights must add up to 100% (currently {total}%)"
+    }
+  }
+}

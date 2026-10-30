@@ -29,3 +29,15 @@ export const useAssessmentDetailQuery = (id: Ref<number | null>) => {
     }
   });
 };
+
+export const useAssessmentFormOptionsQuery = (placementId: Ref<number | null>) => {
+  return useQuery({
+    queryKey: ['school-assessments', 'form-options', placementId],
+    queryFn: () => AssessmentService.getFormOptions(placementId.value as number),
+    enabled: () => !!placementId.value,
+    throwOnError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+      return false;
+    }
+  });
+};

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { formatDate } from '@/lib/date';
-import { h, ref, computed } from 'vue';
+import { h, ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -15,16 +15,16 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { getScoreVariant } from '@/lib/score';
 import { useCompanyAssessmentsQuery, useCompanyAssessmentFilterOptionsQuery } from '@/hooks/Company/Assessments/assessment.queries';
-import { ClipboardCheck, Plus, Edit, Eye } from 'lucide-vue-next';
+import { ClipboardCheck, Plus, Eye } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
-import type { CompanyAssessment, CompanyAssessmentFilters } from '@/types/Company/Assessments/assessment';
+import type { PlacementAssessment } from '@/types/School/Assessments/assessment';
+import type { CompanyAssessmentFilters } from '@/types/Company/Assessments/assessment';
 
 const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
-const canRead = computed(() => authStore.hasPermission('industry-assessments:read'));
-const canCreate = computed(() => authStore.hasPermission('industry-assessments:create') && (authStore.isCompanyUser || authStore.isSchoolSupervisor));
+const canCreate = computed(() => authStore.hasPermission('industry-assessments:create'));
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const filters = ref<CompanyAssessmentFilters>({
@@ -34,6 +34,7 @@ const filters = ref<CompanyAssessmentFilters>({
 const academicYearId = ref<number | undefined>(undefined);
 
 const debouncedSearch = useDebounce(computed(() => filters.value.search ?? ''), 400);
+watch(debouncedSearch, resetPage);
 
 const queryFilters = computed(() => {
   const f: CompanyAssessmentFilters = { page: pageIndex.value, per_page: perPage.value };
@@ -46,7 +47,7 @@ const { data, isLoading } = useCompanyAssessmentsQuery(queryFilters);
 const { data: filterOptions } = useCompanyAssessmentFilterOptionsQuery();
 
 const hasActiveFilters = computed(() => {
-  return filters.value.search !== undefined && filters.value.search.trim() !== '';
+  return (filters.value.search !== undefined && filters.value.search.trim() !== '') || filters.value.internship_period_id !== undefined;
 });
 
 const handleResetFilters = () => {
@@ -55,10 +56,10 @@ const handleResetFilters = () => {
   resetPagination();
 };
 
-const columns = computed<ColumnDef<CompanyAssessment>[]>(() => [
+const columns = computed<ColumnDef<PlacementAssessment>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('companyAssessment.assessments.index.columns.number')),
+    header: () => h('div', { class: 'text-center' }, t('assessment.common.number')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -66,7 +67,7 @@ const columns = computed<ColumnDef<CompanyAssessment>[]>(() => [
   },
   {
     id: 'student',
-    header: t('companyAssessment.assessments.index.columns.student'),
+    header: t('assessment.columns.student'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.internship_placement?.student?.full_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.internship_placement?.student?.student_number || '-')
@@ -74,46 +75,31 @@ const columns = computed<ColumnDef<CompanyAssessment>[]>(() => [
   },
   {
     id: 'template',
-    header: t('companyAssessment.assessments.index.columns.template'),
-    cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.company_assessment_template?.name || '-')
+    header: t('assessment.columns.template'),
+    cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.assessment_template?.name || '-')
   },
   {
-    id: 'total_score',
-    header: t('companyAssessment.assessments.index.columns.totalScore'),
+    id: 'company_score',
+    header: t('assessment.columns.companyScore'),
     cell: ({ row }) => {
-      const score = row.original.total_score;
+      const score = row.original.company_score;
       return h(Badge, { variant: getScoreVariant(score) }, () => (score === null ? '-' : score.toFixed(2)));
     }
   },
   {
     id: 'submitted_at',
-    header: t('companyAssessment.assessments.index.columns.submitted'),
+    header: t('assessment.columns.submitted'),
     cell: ({ row }) => h('span', { class: 'text-sm' }, formatDate(row.original.created_at))
   },
   {
-    id: 'updated_at',
-    header: t('companyAssessment.assessments.index.columns.updated'),
-    cell: ({ row }) => h('span', { class: 'text-sm' }, formatDate(row.original.updated_at))
-  },
-  {
     id: 'actions',
-    header: t('companyAssessment.assessments.index.columns.actions'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        canRead.value && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('companyAssessment.assessments.index.viewDetail'),
-          onClick: () => router.push({ name: 'company.assessments.detail', params: { id: row.original.id } })
-        }, () => h(Eye, { class: 'w-4 h-4' })),
-        canCreate.value && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('companyAssessment.assessments.index.editAssessment'),
-          onClick: () => router.push({ name: 'company.assessments.edit', params: { id: row.original.id } })
-        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' }))
-      ]);
-    }
+    header: t('assessment.common.actions'),
+    cell: ({ row }) => h(Button, {
+      variant: 'outline',
+      size: 'icon',
+      title: t('assessment.common.viewDetail'),
+      onClick: () => router.push({ name: 'company.assessments.detail', params: { id: row.original.id } })
+    }, () => h(Eye, { class: 'w-4 h-4' }))
   }
 ]);
 </script>
@@ -121,13 +107,13 @@ const columns = computed<ColumnDef<CompanyAssessment>[]>(() => [
 <template>
   <div class="space-y-6">
     <PageHeader
-      :title="t('companyAssessment.assessments.index.title')"
-      :subtitle="t('companyAssessment.assessments.index.subtitle')"
+      :title="t('assessment.company.index.title')"
+      :subtitle="t('assessment.company.index.subtitle')"
       :icon="ClipboardCheck"
     >
       <template #action>
         <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'company.assessments.create' })">
-          <Plus class="w-4 h-4" /> {{ t('companyAssessment.assessments.index.create') }}
+          <Plus class="w-4 h-4" /> {{ t('assessment.company.index.create') }}
         </Button>
       </template>
     </PageHeader>
@@ -145,9 +131,8 @@ const columns = computed<ColumnDef<CompanyAssessment>[]>(() => [
         <div class="flex-1 min-w-64">
           <Input
             v-model="filters.search"
-            :placeholder="t('companyAssessment.assessments.index.searchPlaceholder')"
+            :placeholder="t('assessment.company.index.searchPlaceholder')"
             class="w-full"
-            @update:model-value="resetPage"
           />
         </div>
       </div>

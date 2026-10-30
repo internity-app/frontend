@@ -1,34 +1,85 @@
-/**
- * maximum_score dan display_order tidak disimpan backend untuk template sekolah, jadi tidak dimodelkan.
- */
-export interface AssessmentTemplateItem {
+import type { BadgeVariants } from '@/components/ui/badge';
+
+export type AssessorMode = 'school' | 'company' | 'all';
+export type AssessorSide = 'school' | 'company';
+
+export const ASSESSOR_MODES: AssessorMode[] = ['school', 'company', 'all'];
+export const ASSESSOR_SIDES: AssessorSide[] = ['school', 'company'];
+
+export const ASSESSOR_SIDE_VARIANTS: Record<AssessorSide, BadgeVariants['variant']> = {
+  school: 'navy',
+  company: 'teal',
+};
+
+/** Simpul pohon komponen: hanya daun (children kosong) yang dinilai. */
+export interface AssessmentComponent {
   id: number;
-  component_name: string;
+  name: string;
+  assessor: AssessorSide;
   weight: number;
+  display_order: number;
+  children: AssessmentComponent[];
 }
 
 export interface AssessmentTemplate {
   id: number;
+  school_id: number;
+  internship_period_id: number;
+  internship_period?: { id: number; name: string } | null;
   name: string;
-  major: { id: number; code: string; name: string } | null;
-  items: AssessmentTemplateItem[];
+  description: string | null;
+  assessor_mode: AssessorMode;
+  is_all_majors: boolean;
+  is_all_companies: boolean;
+  is_active: boolean;
+  has_assessments: boolean;
+  majors?: Array<{ id: number; name: string }>;
+  companies?: Array<{ id: number; name: string }>;
+  components?: AssessmentComponent[];
   created_at: string | null;
+  updated_at: string | null;
 }
 
 export interface AssessmentTemplateFilters {
   page?: number;
   per_page?: number;
   search?: string;
+  internship_period_id?: number;
+  assessor_mode?: AssessorMode;
+  is_active?: boolean;
   major_id?: number;
+  company_id?: number;
 }
 
-export interface AssessmentTemplateItemPayload {
-  component_name: string;
+/** `assessor` hanya dikirim pada komponen utama saat mode 'all'. */
+export interface AssessmentTemplateComponentPayload {
+  id?: number;
+  name: string;
+  assessor?: AssessorSide;
   weight: number;
+  display_order?: number;
+  children?: AssessmentTemplateComponentPayload[];
 }
 
 export interface AssessmentTemplatePayload {
-  major_id?: number;
   name: string;
-  items?: AssessmentTemplateItemPayload[];
+  description?: string | null;
+  internship_period_id: number;
+  assessor_mode: AssessorMode;
+  is_all_majors: boolean;
+  major_ids: number[];
+  is_all_companies: boolean;
+  company_ids: number[];
+  is_active: boolean;
+  components: AssessmentTemplateComponentPayload[];
+}
+
+export interface AssessmentTemplateStatusPayload {
+  is_active: boolean;
+}
+
+export interface AssessmentTemplateFormOptions {
+  internship_periods: Array<{ id: number; academic_year_id: number; name: string; start_date: string; end_date: string; is_active: boolean }>;
+  majors: Array<{ id: number; name: string }>;
+  companies: Array<{ id: number; name: string }>;
 }

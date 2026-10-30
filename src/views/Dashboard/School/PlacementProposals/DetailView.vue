@@ -7,7 +7,6 @@ import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import ProposalDispositionDialog from './_components/ProposalDispositionDialog.vue';
-import GenerateLetterDialog from './_components/GenerateLetterDialog.vue';
 import { usePlacementProposalDetailQuery } from '@/hooks/School/PlacementProposals/placementProposal.queries';
 import { useUploadProposalLetterMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
 import { useAuthStore } from '@/stores/auth';
@@ -35,7 +34,6 @@ const proposal = computed(() => data.value?.data ?? null);
 
 const { mutate: uploadLetter, isPending: isUploading } = useUploadProposalLetterMutation();
 const letterInput = ref<HTMLInputElement | null>(null);
-const generateOpen = ref(false);
 const letterError = ref<string | null>(null);
 
 const onLetterPicked = (event: Event) => {
@@ -154,10 +152,6 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
             <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.proposedBy') }}</dt>
             <dd class="font-semibold text-navy-internity">{{ proposal.proposer.full_name }}</dd>
           </div>
-          <div v-if="proposal.template">
-            <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.template') }}</dt>
-            <dd class="font-semibold text-navy-internity">{{ proposal.template.title }}</dd>
-          </div>
           <div v-if="proposal.notes" class="md:col-span-3">
             <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.notes') }}</dt>
             <dd class="text-slate-700">{{ proposal.notes }}</dd>
@@ -179,10 +173,6 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
               <UploadCloud v-else class="w-4 h-4" />
               {{ proposal.application_file ? t('schoolPlacement.proposals.detail.replaceLetter') : t('schoolPlacement.proposals.detail.uploadLetter') }}
             </Button>
-            <Button variant="outline" size="sm" @click="generateOpen = true">
-              <FileText class="w-4 h-4" />
-              {{ t('schoolPlacement.proposals.detail.generateLetter') }}
-            </Button>
           </template>
           <p v-if="letterError" class="w-full text-sm text-destructive">{{ letterError }}</p>
         </div>
@@ -194,7 +184,6 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
       </section>
     </template>
 
-    <GenerateLetterDialog v-if="generateOpen && proposalId" :proposal-id="proposalId" @close="generateOpen = false" />
     <ProposalDispositionDialog v-model:open="dialogOpen" :decision="dialogDecision" :entry="dialogEntry" />
   </div>
 </template>

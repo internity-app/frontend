@@ -35,7 +35,6 @@ const canApprove = computed(() => (mou.value?.status === 'draft' || mou.value?.s
 const canReject = computed(() => mou.value?.status === 'in_review' && authStore.hasPermission('mous:approve'));
 
 const statusLabel = (status: string) => (te(`schoolMous.status.${status}`) ? t(`schoolMous.status.${status}`) : status);
-const customValues = computed(() => Object.entries(mou.value?.custom_values ?? {}));
 
 const handleSubmit = () => {
   confirmThen({ title: t('ui.confirm.title'), message: t('schoolMous.detail.submitConfirm') }, () => submitMou(mouId.value));
@@ -81,14 +80,6 @@ const handleApprove = () => {
           <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.period') }}</dt>
           <dd class="font-semibold text-navy-internity">{{ formatDate(mou.starts_at) }} - {{ formatDate(mou.ends_at) }}</dd>
         </div>
-        <div>
-          <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.origin') }}</dt>
-          <dd class="text-slate-700">{{ t(`schoolMous.origin.${mou.is_external_upload ? 'external' : 'draft'}`) }}</dd>
-        </div>
-        <div v-if="mou.template">
-          <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.template') }}</dt>
-          <dd class="text-slate-700">{{ mou.template.title }}</dd>
-        </div>
         <div v-if="mou.rejection_reason" class="md:col-span-3">
           <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.rejectionReason') }}</dt>
           <dd class="text-slate-700">{{ mou.rejection_reason }}</dd>
@@ -115,16 +106,6 @@ const handleApprove = () => {
           </dd>
         </div>
       </dl>
-
-      <div v-if="customValues.length > 0" class="border-t pt-4">
-        <h3 class="mb-2 text-sm font-semibold text-navy-internity">{{ t('schoolMous.detail.customValues') }}</h3>
-        <dl class="grid grid-cols-1 gap-2 text-sm md:grid-cols-3">
-          <div v-for="[key, value] in customValues" :key="key">
-            <dt class="text-xs text-slate-500">{{ key }}</dt>
-            <dd class="text-slate-700">{{ value }}</dd>
-          </div>
-        </dl>
-      </div>
 
       <div v-if="canEdit || canSubmit || canApprove || canReject" class="flex flex-wrap justify-end gap-3 border-t pt-4">
         <Button v-if="canEdit" variant="outline" @click="router.push({ name: 'school.mous.edit', params: { id: mou.id } })">

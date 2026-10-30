@@ -1,26 +1,27 @@
 import api from '@/plugins/axios';
 import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
+import type { AssessmentFormOptions, PlacementAssessment } from '@/types/School/Assessments/assessment';
 import type {
-  CompanyAssessment,
   CompanyAssessmentFilterOptions,
   CompanyAssessmentFilters,
   CompanyAssessmentPayload,
-  CompanyAssessmentTemplateDetail,
 } from '@/types/Company/Assessments/assessment';
 
 export const CompanyAssessmentService = {
   getAssessments: async (params?: CompanyAssessmentFilters) => {
-    const response = await api.get<ApiResponse<ApiPaginationResponse<CompanyAssessment>>>('v1/company/assessments', { params });
+    const response = await api.get<ApiResponse<ApiPaginationResponse<PlacementAssessment>>>('v1/company/assessments', { params });
     return response.data;
   },
 
   getAssessmentById: async (id: number) => {
-    const response = await api.get<ApiResponse<CompanyAssessment>>(`v1/company/assessments/${id}`);
+    const response = await api.get<ApiResponse<PlacementAssessment>>(`v1/company/assessments/${id}`);
     return response.data;
   },
 
-  submitAssessment: async (payload: CompanyAssessmentPayload) => {
-    const response = await api.post<ApiResponse<CompanyAssessment>>('v1/company/assessments', payload);
+  getFormOptions: async (internshipPlacementId: number) => {
+    const response = await api.get<ApiResponse<AssessmentFormOptions>>('v1/company/assessments/form-options', {
+      params: { internship_placement_id: internshipPlacementId },
+    });
     return response.data;
   },
 
@@ -29,8 +30,8 @@ export const CompanyAssessmentService = {
     return response.data;
   },
 
-  getTemplateById: async (id: number) => {
-    const response = await api.get<ApiResponse<CompanyAssessmentTemplateDetail>>(`v1/company/assessment-templates/${id}`);
+  submitAssessment: async (payload: CompanyAssessmentPayload) => {
+    const response = await api.post<ApiResponse<PlacementAssessment>>('v1/company/assessments', payload);
     return response.data;
   },
 };

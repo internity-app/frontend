@@ -28,7 +28,7 @@ export const useCreateMouMutation = () => {
 
 export const useUpdateMouMutation = () => {
   return useMutation({
-    mutationFn: ({ id, payload }: { id: number; payload: Partial<MouPayload> }) => MouService.updateMou(id, payload),
+    mutationFn: ({ id, payload }: { id: number; payload: MouPayload }) => MouService.updateMou(id, payload),
     ...useMouMutationHandlers()
   });
 };

@@ -59,9 +59,9 @@ const { handleSubmit, values } = useForm({
 });
 
 /** Sama dengan PreviewLetterNumberingFormatRequest::authorize(): baca, buat, atau ubah template dokumen. */
-const canPreview = authStore.hasPermission('document-templates:read')
-  || authStore.hasPermission('document-templates:create')
-  || authStore.hasPermission('document-templates:update');
+const canPreview = authStore.hasPermission('letter-numbering-formats:read')
+  || authStore.hasPermission('letter-numbering-formats:create')
+  || authStore.hasPermission('letter-numbering-formats:update');
 
 const previewDate = ref('');
 const customValues = ref<Record<string, string>>({});

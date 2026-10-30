@@ -94,7 +94,7 @@ const statusLabel = (status: DailyReportStatus | null): string => {
         <div class="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2">
           <div class="flex items-center gap-2">
             <p class="text-xs font-bold text-slate-500">{{ t('schoolReports.dailyReports.detail.verification') }}</p>
-            <Badge :variant="report.verified_by ? 'success' : 'secondary'">
+            <Badge :variant="report.verified_by ? 'success' : 'warning'">
               {{ report.verified_by ? t('schoolReports.dailyReports.verified') : t('schoolReports.dailyReports.detail.notVerified') }}
             </Badge>
           </div>

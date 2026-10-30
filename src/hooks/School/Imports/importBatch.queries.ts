@@ -22,6 +22,7 @@ export const useImportBatchesQuery = (filters: Ref<ImportBatchFilters> | ImportB
 export const useImportProgressQuery = (id: Ref<number | string | null> | number | string | null) => {
   return useQuery({
     queryKey: ['importBatch', id],
+    enabled: () => !!unref(id),
     queryFn: () => {
       const resolvedId = unref(id);
       if (!resolvedId) throw new Error('ID is required');
@@ -37,6 +38,7 @@ export const useImportProgressQuery = (id: Ref<number | string | null> | number 
 export const useImportBatchDetailQuery = (id: Ref<number | string | null> | number | string | null) => {
   return useQuery({
     queryKey: ['importBatch', id],
+    enabled: () => !!unref(id),
     queryFn: () => {
       const resolvedId = unref(id);
       if (!resolvedId) throw new Error('ID is required');

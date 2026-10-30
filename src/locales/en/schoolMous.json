@@ -16,7 +16,6 @@
       "company": "Company",
       "status": "Status",
       "period": "Validity",
-      "origin": "Origin",
       "actions": "Actions"
     }
   },
@@ -26,11 +25,8 @@
     "company": "Company",
     "companyEmail": "Company email",
     "companyWebsite": "Company website",
-    "template": "Template",
     "period": "Validity",
-    "origin": "Origin",
     "rejectionReason": "Rejection reason",
-    "customValues": "Variable values",
     "draftedBy": "Drafted by",
     "approvedBy": "Approved by",
     "approvedAt": "Approved at",
@@ -51,9 +47,6 @@
     "editSubtitle": "Update the cooperation agreement draft.",
     "company": "Company",
     "companyPlaceholder": "Select or search a company",
-    "template": "Template",
-    "templatePlaceholder": "Select template (optional)",
-    "noTemplate": "No template",
     "mouNumber": "MoU number",
     "mouNumberPlaceholder": "Enter MoU number",
     "generateNumber": "Generate number",
@@ -61,7 +54,7 @@
     "titlePlaceholder": "Enter MoU title",
     "startsAt": "Start date",
     "endsAt": "End date",
-    "customValues": "Template variable values",
+    "file": "MoU file (PDF)",
     "submitCreate": "Save Draft",
     "submitEdit": "Save Changes"
   },
@@ -88,10 +81,6 @@
     "approved": "Approved",
     "rejected": "Rejected",
     "expired": "Expired"
-  },
-  "origin": {
-    "draft": "Created in system",
-    "external": "External upload"
   },
   "validation": {
     "companyRequired": "Company is required",

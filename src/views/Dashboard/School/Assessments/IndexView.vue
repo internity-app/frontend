@@ -18,17 +18,14 @@ import { useAssessmentsQuery } from '@/hooks/School/Assessments/assessment.queri
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { ClipboardCheck, Plus, Edit } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
-import type { Assessment, AssessmentFilters } from '@/types/School/Assessments/assessment';
+import type { PlacementAssessment, AssessmentFilters } from '@/types/School/Assessments/assessment';
 
 const router = useRouter();
 const { t } = useI18n();
 const authStore = useAuthStore();
 
-/**
- * Backend submitSchoolAssessment() hanya menerima pembimbing sekolah (relasi schoolSupervisor).
- */
-const canCreate = computed(() => authStore.hasPermission('sidang-assessments:create') && authStore.isSchoolSupervisor);
-const canUpdate = computed(() => canCreate.value && authStore.hasPermission('sidang-assessments:update'));
+const canCreate = computed(() => authStore.hasPermission('school-assessments:create'));
+const canUpdate = computed(() => authStore.hasPermission('school-assessments:update'));
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const filters = ref<AssessmentFilters>({
@@ -50,7 +47,7 @@ const { data, isLoading } = useAssessmentsQuery(queryFilters);
 const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 
 const hasActiveFilters = computed(() => {
-  return filters.value.search !== undefined && filters.value.search.trim() !== '';
+  return (filters.value.search !== undefined && filters.value.search.trim() !== '') || filters.value.internship_period_id !== undefined;
 });
 
 const handleResetFilters = () => {
@@ -59,14 +56,14 @@ const handleResetFilters = () => {
   resetPagination();
 };
 
-const handleEdit = (id: number) => {
-  router.push({ name: 'school.assessments.edit', params: { id } });
-};
+const formatScore = (score: number | null) => (score === null ? '-' : score.toFixed(2));
 
-const columns = computed<ColumnDef<Assessment>[]>(() => [
+const scoreCell = (score: number | null) => h(Badge, { variant: getScoreVariant(score) }, () => formatScore(score));
+
+const columns = computed<ColumnDef<PlacementAssessment>[]>(() => [
   {
     id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolReports.shared.no')),
+    header: () => h('div', { class: 'text-center' }, t('assessment.common.number')),
     cell: ({ row }) => {
       const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
       return h('div', { class: 'text-center' }, index);
@@ -74,7 +71,7 @@ const columns = computed<ColumnDef<Assessment>[]>(() => [
   },
   {
     id: 'placement',
-    header: t('schoolReports.assessments.columns.studentPlacement'),
+    header: t('assessment.columns.student'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.internship_placement?.student?.full_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.internship_placement?.student?.student_number || '-')
@@ -82,45 +79,40 @@ const columns = computed<ColumnDef<Assessment>[]>(() => [
   },
   {
     id: 'template',
-    header: t('schoolReports.assessments.columns.template'),
-    cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.school_assessment_template?.name || '-')
+    header: t('assessment.columns.template'),
+    cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.assessment_template?.name || '-')
+  },
+  {
+    id: 'school_score',
+    header: t('assessment.columns.schoolScore'),
+    cell: ({ row }) => scoreCell(row.original.school_score)
+  },
+  {
+    id: 'company_score',
+    header: t('assessment.columns.companyScore'),
+    cell: ({ row }) => scoreCell(row.original.company_score)
   },
   {
     id: 'total_score',
-    header: t('schoolReports.assessments.columns.finalScore'),
-    cell: ({ row }) => {
-      const score = row.original.total_score;
-      return h(Badge, { variant: getScoreVariant(score) }, () => (score === null ? '-' : score.toFixed(2)));
-    }
-  },
-  {
-    accessorKey: 'notes',
-    header: t('schoolReports.assessments.columns.notes'),
-    cell: ({ row }) => h('span', { class: 'text-sm line-clamp-2' }, row.original.notes || '-')
-  },
-  {
-    id: 'submitted_at',
-    header: t('schoolReports.assessments.columns.submitted'),
-    cell: ({ row }) => h('span', { class: 'text-sm' }, formatDate(row.original.created_at))
+    header: t('assessment.columns.totalScore'),
+    cell: ({ row }) => scoreCell(row.original.total_score)
   },
   {
     id: 'updated_at',
-    header: t('schoolReports.assessments.columns.updated'),
+    header: t('assessment.columns.updated'),
     cell: ({ row }) => h('span', { class: 'text-sm' }, formatDate(row.original.updated_at))
   },
   {
     id: 'actions',
-    header: t('schoolReports.shared.actions'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        canUpdate.value && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolReports.assessments.editScore'),
-          onClick: () => handleEdit(row.original.id)
-        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' }))
-      ]);
-    }
+    header: t('assessment.common.actions'),
+    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
+      canUpdate.value && h(Button, {
+        variant: 'outline',
+        size: 'icon',
+        title: t('assessment.school.index.correct'),
+        onClick: () => router.push({ name: 'school.assessments.edit', params: { id: row.original.id } })
+      }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' }))
+    ])
   }
 ]);
 </script>
@@ -128,13 +120,13 @@ const columns = computed<ColumnDef<Assessment>[]>(() => [
 <template>
   <div class="space-y-6">
     <PageHeader
-      :title="t('schoolReports.assessments.title')"
-      :subtitle="t('schoolReports.assessments.subtitle')"
+      :title="t('assessment.school.index.title')"
+      :subtitle="t('assessment.school.index.subtitle')"
       :icon="ClipboardCheck"
     >
       <template #action>
         <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.assessments.create' })">
-          <Plus class="w-4 h-4 " /> {{ t('schoolReports.assessments.create') }}
+          <Plus class="w-4 h-4" /> {{ t('assessment.school.index.create') }}
         </Button>
       </template>
     </PageHeader>
@@ -152,7 +144,7 @@ const columns = computed<ColumnDef<Assessment>[]>(() => [
         <div class="flex-1 min-w-64">
           <Input
             v-model="filters.search"
-            :placeholder="t('schoolReports.assessments.searchPlaceholder')"
+            :placeholder="t('assessment.school.index.searchPlaceholder')"
             class="w-full"
           />
         </div>

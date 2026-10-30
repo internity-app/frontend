@@ -30,7 +30,7 @@ const schema = computed(() => toTypedSchema(z.object({
   title: z.string({ required_error: t('schoolMous.validation.titleRequired') }).trim().min(1, t('schoolMous.validation.titleRequired')).max(255, t('schoolMous.validation.titleMax')),
   starts_at: z.string({ required_error: t('schoolMous.validation.startsAtRequired') }).min(1, t('schoolMous.validation.startsAtRequired')),
   ends_at: z.string({ required_error: t('schoolMous.validation.endsAtRequired') }).min(1, t('schoolMous.validation.endsAtRequired')),
-  file: z.custom<File>((value) => value instanceof File, t('schoolMous.validation.fileRequired'))
+  mou_file: z.custom<File>((value) => value instanceof File, t('schoolMous.validation.fileRequired'))
     .refine((file) => /\.pdf$/i.test(file.name), t('schoolMous.validation.fileInvalidFormat'))
     .refine((file) => file.size <= MAX_FILE_SIZE, t('schoolMous.validation.fileTooLarge')),
   notes: z.string().max(1000, t('schoolMous.validation.notesMax')),
@@ -54,7 +54,7 @@ const { mutate: uploadExternal, isPending } = useUploadExternalMouMutation();
 
 const onFilePicked = (event: Event) => {
   const target = event.target as HTMLInputElement;
-  setFieldValue('file', target.files?.[0] as File);
+  setFieldValue('mou_file', target.files?.[0] as File);
 };
 
 const onSubmit = handleSubmit((formValues) => {
@@ -64,7 +64,7 @@ const onSubmit = handleSubmit((formValues) => {
     title: formValues.title,
     starts_at: formValues.starts_at,
     ends_at: formValues.ends_at,
-    file: formValues.file,
+    mou_file: formValues.mou_file,
     notes: formValues.notes.trim() || null,
   }, {
     onSuccess: () => router.push({ name: 'school.mous' })
@@ -143,7 +143,7 @@ const onSubmit = handleSubmit((formValues) => {
           </FormItem>
         </FormField>
 
-        <FormField name="file">
+        <FormField name="mou_file">
           <FormItem class="md:col-span-2">
             <FormLabel>{{ t('schoolMous.external.file') }}</FormLabel>
             <FormControl>

@@ -29,3 +29,15 @@ export const useAssessmentTemplateDetailQuery = (id: Ref<number | null>) => {
     }
   });
 };
+
+export const useAssessmentTemplateFormOptionsQuery = (enabled?: Ref<boolean>) => {
+  return useQuery({
+    queryKey: ['school-assessment-templates', 'form-options'],
+    queryFn: () => AssessmentTemplateService.getFormOptions(),
+    enabled: () => (enabled ? enabled.value : true),
+    throwOnError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+      return false;
+    }
+  });
+};

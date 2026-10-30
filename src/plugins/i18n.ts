@@ -2,6 +2,7 @@ import { createI18n } from 'vue-i18n';
 import { watch } from 'vue';
 import { currentLocale, DEFAULT_LOCALE } from '@/lib/locale';
 import { queryClient } from '@/plugins/vue-query';
+import idAssessment from '@/locales/id/assessment.json';
 import idAuth from '@/locales/id/auth.json';
 import idChat from '@/locales/id/chat.json';
 import idCommon from '@/locales/id/common.json';
@@ -19,7 +20,6 @@ import idSchoolAcademic from '@/locales/id/schoolAcademic.json';
 import idSchoolFeedback from '@/locales/id/schoolFeedback.json';
 import idSchoolPeople from '@/locales/id/schoolPeople.json';
 import idSchoolPlacement from '@/locales/id/schoolPlacement.json';
-import idSchoolDocuments from '@/locales/id/schoolDocuments.json';
 import idSchoolMous from '@/locales/id/schoolMous.json';
 import idPublicVerification from '@/locales/id/publicVerification.json';
 import idSchoolCertificateTemplates from '@/locales/id/schoolCertificateTemplates.json';
@@ -34,6 +34,7 @@ import idLayout from '@/locales/id/layout.json';
 import idMenu from '@/locales/id/menu.json';
 import idPairing from '@/locales/id/pairing.json';
 import idUi from '@/locales/id/ui.json';
+import enAssessment from '@/locales/en/assessment.json';
 import enAuth from '@/locales/en/auth.json';
 import enChat from '@/locales/en/chat.json';
 import enCommon from '@/locales/en/common.json';
@@ -51,7 +52,6 @@ import enSchoolAcademic from '@/locales/en/schoolAcademic.json';
 import enSchoolFeedback from '@/locales/en/schoolFeedback.json';
 import enSchoolPeople from '@/locales/en/schoolPeople.json';
 import enSchoolPlacement from '@/locales/en/schoolPlacement.json';
-import enSchoolDocuments from '@/locales/en/schoolDocuments.json';
 import enSchoolMous from '@/locales/en/schoolMous.json';
 import enPublicVerification from '@/locales/en/publicVerification.json';
 import enSchoolCertificateTemplates from '@/locales/en/schoolCertificateTemplates.json';
@@ -67,8 +67,8 @@ import enMenu from '@/locales/en/menu.json';
 import enPairing from '@/locales/en/pairing.json';
 import enUi from '@/locales/en/ui.json';
 
-const idMessages = { common: idCommon, auth: idAuth, layout: idLayout, menu: idMenu, ui: idUi, chat: idChat, landing: idLanding, pairing: idPairing, dashboard: idDashboard, feedback: idFeedback, guardian: idGuardian, notifications: idNotifications, settings: idSettings, chats: idChats, system: idSystem, platform: idPlatform, studentAttendance: idStudentAttendance, studentJournal: idStudentJournal, studentServices: idStudentServices, companyAdmin: idCompanyAdmin, companyAssessment: idCompanyAssessment, companyOps: idCompanyOps, schoolReports: idSchoolReports, schoolPeople: idSchoolPeople, schoolAcademic: idSchoolAcademic, schoolFeedback: idSchoolFeedback, schoolPlacement: idSchoolPlacement, schoolDocuments: idSchoolDocuments, schoolMous: idSchoolMous, publicVerification: idPublicVerification,schoolCertificateTemplates: idSchoolCertificateTemplates, schoolLetterNumbering: idSchoolLetterNumbering };
-const enMessages = { common: enCommon, auth: enAuth, layout: enLayout, menu: enMenu, ui: enUi, chat: enChat, landing: enLanding, pairing: enPairing, dashboard: enDashboard, feedback: enFeedback, guardian: enGuardian, notifications: enNotifications, settings: enSettings, chats: enChats, system: enSystem, platform: enPlatform, studentAttendance: enStudentAttendance, studentJournal: enStudentJournal, studentServices: enStudentServices, companyAdmin: enCompanyAdmin, companyAssessment: enCompanyAssessment, companyOps: enCompanyOps, schoolReports: enSchoolReports, schoolPeople: enSchoolPeople, schoolAcademic: enSchoolAcademic, schoolFeedback: enSchoolFeedback, schoolPlacement: enSchoolPlacement, schoolDocuments: enSchoolDocuments, schoolMous: enSchoolMous, publicVerification: enPublicVerification,schoolCertificateTemplates: enSchoolCertificateTemplates, schoolLetterNumbering: enSchoolLetterNumbering };
+const idMessages = { common: idCommon, assessment: idAssessment, auth: idAuth, layout: idLayout, menu: idMenu, ui: idUi, chat: idChat, landing: idLanding, pairing: idPairing, dashboard: idDashboard, feedback: idFeedback, guardian: idGuardian, notifications: idNotifications, settings: idSettings, chats: idChats, system: idSystem, platform: idPlatform, studentAttendance: idStudentAttendance, studentJournal: idStudentJournal, studentServices: idStudentServices, companyAdmin: idCompanyAdmin, companyAssessment: idCompanyAssessment, companyOps: idCompanyOps, schoolReports: idSchoolReports, schoolPeople: idSchoolPeople, schoolAcademic: idSchoolAcademic, schoolFeedback: idSchoolFeedback, schoolPlacement: idSchoolPlacement, schoolMous: idSchoolMous, publicVerification: idPublicVerification,schoolCertificateTemplates: idSchoolCertificateTemplates, schoolLetterNumbering: idSchoolLetterNumbering };
+const enMessages = { common: enCommon, assessment: enAssessment, auth: enAuth, layout: enLayout, menu: enMenu, ui: enUi, chat: enChat, landing: enLanding, pairing: enPairing, dashboard: enDashboard, feedback: enFeedback, guardian: enGuardian, notifications: enNotifications, settings: enSettings, chats: enChats, system: enSystem, platform: enPlatform, studentAttendance: enStudentAttendance, studentJournal: enStudentJournal, studentServices: enStudentServices, companyAdmin: enCompanyAdmin, companyAssessment: enCompanyAssessment, companyOps: enCompanyOps, schoolReports: enSchoolReports, schoolPeople: enSchoolPeople, schoolAcademic: enSchoolAcademic, schoolFeedback: enSchoolFeedback, schoolPlacement: enSchoolPlacement, schoolMous: enSchoolMous, publicVerification: enPublicVerification,schoolCertificateTemplates: enSchoolCertificateTemplates, schoolLetterNumbering: enSchoolLetterNumbering };
 
 export const i18n = createI18n({
   legacy: false,

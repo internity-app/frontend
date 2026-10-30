@@ -25,8 +25,8 @@ const { t, te } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
-const canCreate = computed(() => authStore.hasPermission('document-templates:create') || authStore.hasPermission('document-templates:update'));
-const canDelete = computed(() => authStore.hasPermission('document-templates:delete'));
+const canCreate = computed(() => authStore.hasPermission('letter-numbering-formats:create') || authStore.hasPermission('letter-numbering-formats:update'));
+const canDelete = computed(() => authStore.hasPermission('letter-numbering-formats:delete'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');

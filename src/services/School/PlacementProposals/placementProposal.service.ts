@@ -26,15 +26,10 @@ export const PlacementProposalService = {
 
   uploadLetter: async (id: number, file: File) => {
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append('letter_file', file);
     const response = await api.post<ApiResponse<PlacementProposal>>(`v1/school/placement-proposals/${id}/letter`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
-    return response.data;
-  },
-
-  generateLetter: async (id: number, templateId: number) => {
-    const response = await api.post<ApiResponse<PlacementProposal>>(`v1/school/placement-proposals/${id}/generate-letter`, { template_id: templateId });
     return response.data;
   },
 

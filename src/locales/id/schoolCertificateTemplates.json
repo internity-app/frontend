@@ -43,8 +43,21 @@
   },
   "editor": {
     "title": "Tata letak",
-    "hint": "Klik isian di pratinjau untuk memilihnya, lalu geser ke posisi yang diinginkan. Tombol panah menggeser 1 piksel (Shift untuk 10 piksel). Pratinjau hanya untuk membantu menentukan posisi.",
-    "advanced": "Pengaturan lanjutan",
+    "hint": "Klik isian di pratinjau untuk memilihnya, lalu geser ke posisi yang diinginkan. Garis ungu muncul saat isian sejajar dengan tengah atau tepi desain dan isian lain, garis magenta menunjukkan jarak yang sama. Tahan Alt untuk menggeser tanpa garis bantu. Tarik kotak kecil di pojok kanan bawah untuk mengubah ukuran. Tombol panah menggeser 1 piksel (Shift untuk 10 piksel). Ctrl+C, Ctrl+V, dan Ctrl+D untuk salin, tempel, dan duplikat. Tombol Delete untuk menghapus.",
+    "copy": "Salin isian",
+    "paste": "Tempel isian",
+    "duplicate": "Duplikat isian",
+    "hudQr": "Lebar {width} × Tinggi {height}",
+    "hudText": "Lebar {width} × Tinggi {height} · Huruf {size}",
+    "defaultOption": "Bawaan ({value})",
+    "groups": {
+      "content": "Isi",
+      "position": "Posisi",
+      "font": "Huruf",
+      "qr": "Ukuran kode QR",
+      "align": "Perataan"
+    },
+    "textAlignHint": "Kiri: X adalah tepi kiri. Tengah: X adalah titik tengah. Kanan: X adalah tepi kanan.",
     "noBackgroundPreview": "Pilih gambar latar untuk melihat pratinjau.",
     "addElement": "Tambah isian",
     "removeElement": "Hapus isian",
@@ -63,7 +76,6 @@
     "fontFamily": "Jenis huruf",
     "color": "Warna",
     "textAlign": "Perataan teks",
-    "maxWidth": "Lebar maksimal teks",
     "width": "Lebar",
     "height": "Tinggi"
   },
@@ -97,12 +109,12 @@
     "semibold": "Semi tebal"
   },
   "fontFamily": {
-    "serif": "Serif",
-    "sans-serif": "Sans-serif",
-    "monospace": "Monospace",
+    "serif": "Serif (Times)",
+    "sans-serif": "Sans-serif (Helvetica)",
+    "monospace": "Monospace (Courier)",
     "times": "Times",
-    "arial": "Arial",
-    "georgia": "Georgia",
+    "arial": "Arial (tampil sebagai Times di PDF)",
+    "georgia": "Georgia (tampil sebagai Times di PDF)",
     "helvetica": "Helvetica"
   },
   "textAlign": {

@@ -43,8 +43,21 @@
   },
   "editor": {
     "title": "Layout",
-    "hint": "Click an item in the preview to select it, then drag it to the position you want. Arrow keys move it 1 pixel (Shift for 10 pixels). The preview only helps with positioning.",
-    "advanced": "Advanced settings",
+    "hint": "Click an item in the preview to select it, then drag it to the position you want. A purple line appears when the item lines up with the center or edges of the design and other items, and a magenta line shows equal spacing. Hold Alt to move without guide lines. Drag the small box at the bottom right corner to resize. Arrow keys move it 1 pixel (Shift for 10 pixels). Ctrl+C, Ctrl+V, and Ctrl+D copy, paste, and duplicate. Press Delete to remove.",
+    "copy": "Copy item",
+    "paste": "Paste item",
+    "duplicate": "Duplicate item",
+    "hudQr": "Width {width} × Height {height}",
+    "hudText": "Width {width} × Height {height} · Font {size}",
+    "defaultOption": "Default ({value})",
+    "groups": {
+      "content": "Content",
+      "position": "Position",
+      "font": "Font",
+      "qr": "QR code size",
+      "align": "Alignment"
+    },
+    "textAlignHint": "Left: X is the left edge. Center: X is the middle. Right: X is the right edge.",
     "noBackgroundPreview": "Choose a background image to see the preview.",
     "addElement": "Add item",
     "removeElement": "Remove item",
@@ -63,7 +76,6 @@
     "fontFamily": "Font family",
     "color": "Color",
     "textAlign": "Text alignment",
-    "maxWidth": "Max text width",
     "width": "Width",
     "height": "Height"
   },
@@ -97,12 +109,12 @@
     "semibold": "Semibold"
   },
   "fontFamily": {
-    "serif": "Serif",
-    "sans-serif": "Sans-serif",
-    "monospace": "Monospace",
+    "serif": "Serif (Times)",
+    "sans-serif": "Sans-serif (Helvetica)",
+    "monospace": "Monospace (Courier)",
     "times": "Times",
-    "arial": "Arial",
-    "georgia": "Georgia",
+    "arial": "Arial (shown as Times in the PDF)",
+    "georgia": "Georgia (shown as Times in the PDF)",
     "helvetica": "Helvetica"
   },
   "textAlign": {

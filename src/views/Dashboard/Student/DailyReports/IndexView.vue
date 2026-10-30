@@ -20,15 +20,18 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useStudentDailyReportsQuery } from '@/hooks/Student/DailyReports/dailyReport.queries';
 import { useDeleteStudentDailyReportMutation } from '@/hooks/Student/DailyReports/dailyReport.mutations';
+import { useExportDailyReportsZipMutation } from '@/hooks/School/Reports/DailyReports/dailyReport.mutations';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import VerifyDailyReportDialog from './_components/VerifyDailyReportDialog.vue';
+import ExportDailyReportDialog from '@/views/Dashboard/School/Reports/DailyReports/_components/ExportDailyReportDialog.vue';
 import {
   getDailyReportStatusVariant,
 } from '@/views/Dashboard/School/Reports/DailyReports/_components/dailyReportHelpers';
-import { BookOpen, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from 'lucide-vue-next';
+import { BookOpen, Download, FolderArchive, Loader2, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { DAILY_REPORT_STATUS_OPTIONS } from '@/types/Student/DailyReports/dailyReport';
 import type { DailyReport, DailyReportFilters, DailyReportStatus } from '@/types/Student/DailyReports/dailyReport';
+import type { DailyReportFilters as DailyReportExportFilters } from '@/types/School/Reports/DailyReports/dailyReport';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -39,6 +42,9 @@ const canCreate = computed(() => authStore.hasPermission('daily-reports:create')
 const canUpdate = computed(() => authStore.hasPermission('daily-reports:update'));
 const canDelete = computed(() => authStore.hasPermission('daily-reports:delete'));
 const canVerify = computed(() => authStore.hasPermission('validate-daily-reports:approve'));
+
+const canExport = computed(() => authStore.hasPermission('daily-reports:read'));
+const showExport = ref(false);
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
@@ -65,6 +71,21 @@ const queryFilters = computed<DailyReportFilters>(() => {
   }
   return f;
 });
+
+/** Di endpoint ekspor, status bernama `report_status` dan filter penempatan tidak dikenal. */
+const exportFilters = computed<DailyReportExportFilters>(() => {
+  const f: DailyReportExportFilters = {};
+  if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
+  if (periodId.value) f.internship_period_id = periodId.value;
+  if (status.value) f.report_status = status.value;
+  if (isDateRangeValid.value) {
+    if (startDate.value) f.start_date = startDate.value;
+    if (endDate.value) f.end_date = endDate.value;
+  }
+  return f;
+});
+
+const { mutate: downloadZip, isPending: isDownloadingZip } = useExportDailyReportsZipMutation();
 
 const { data, isLoading } = useStudentDailyReportsQuery(queryFilters);
 const { mutate: deleteReport, isPending: isDeleting } = useDeleteStudentDailyReportMutation();
@@ -196,9 +217,19 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
       :icon="BookOpen"
     >
       <template #action>
-        <Button v-if="canCreate && isStudent" variant="navy" @click="router.push({ name: 'student.daily-reports.create' })">
-          <Plus class="w-4 h-4" /> {{ t('studentJournal.dailyReports.index.write') }}
-        </Button>
+        <div class="flex flex-wrap gap-2">
+          <Button v-if="canExport" variant="outline" :disabled="isDownloadingZip" @click="downloadZip(exportFilters)">
+            <Loader2 v-if="isDownloadingZip" class="w-4 h-4 animate-spin" />
+            <FolderArchive v-else class="w-4 h-4" />
+            {{ t('studentJournal.dailyReports.index.downloadZip') }}
+          </Button>
+          <Button v-if="canExport" variant="outline" @click="showExport = true">
+            <Download class="w-4 h-4" /> {{ t('studentJournal.dailyReports.index.export') }}
+          </Button>
+          <Button v-if="canCreate && isStudent" variant="navy" @click="router.push({ name: 'student.daily-reports.create' })">
+            <Plus class="w-4 h-4" /> {{ t('studentJournal.dailyReports.index.write') }}
+          </Button>
+        </div>
       </template>
     </PageHeader>
 
@@ -260,5 +291,6 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
     />
 
     <VerifyDailyReportDialog v-if="canVerify" v-model:open="showVerifyDialog" :report="selectedReport" />
+    <ExportDailyReportDialog v-if="canExport" v-model:open="showExport" :filters="exportFilters" />
   </div>
 </template>

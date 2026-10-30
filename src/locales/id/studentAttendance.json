@@ -38,6 +38,7 @@
       "subtitleStudent": "Riwayat presensi harian Anda beserta status validasinya.",
       "subtitleStaff": "Pantau dan validasi presensi harian siswa PKL.",
       "checkInToday": "Presensi Hari Ini",
+      "export": "Ekspor",
       "manualInput": "Input Manual",
       "searchPlaceholder": "Cari nama siswa atau NIS...",
       "startDate": "Tanggal Mulai",

@@ -6,8 +6,19 @@ export const CERTIFICATE_TEMPLATE_FIELDS = [
 ] as const;
 export const CERTIFICATE_FONT_WEIGHTS = ['normal', 'bold', 'semibold'] as const;
 export const CERTIFICATE_FONT_FAMILIES = ['serif', 'sans-serif', 'monospace', 'times', 'arial', 'georgia', 'helvetica'] as const;
+/** Dirender sama dengan serif atau sans-serif di PDF (arial dan georgia menjadi Times), jadi tidak ditawarkan lagi untuk template baru. */
+export const CERTIFICATE_LEGACY_FONT_FAMILIES: readonly string[] = ['times', 'arial', 'georgia', 'helvetica'];
 export const CERTIFICATE_TEXT_ALIGNS = ['left', 'center', 'right'] as const;
 export const CERTIFICATE_ELEMENT_TYPES = ['text', 'qr_code'] as const;
+
+/** Nilai yang dipakai pdf/canvas_certificate di backend saat properti elemen dikosongkan. */
+export const CERTIFICATE_DEFAULTS = {
+  font_size: 24,
+  font_weight: 'normal',
+  font_family: 'sans-serif',
+  text_align: 'left',
+  color: '#000000',
+} as const;
 
 /** PDF sertifikat dicetak di A4 landscape (rasio 1,414), jadi kanvas bawaan memakai rasio yang sama agar latar tidak melar. */
 export const CERTIFICATE_DEFAULT_CANVAS = { width: 1754, height: 1240 };

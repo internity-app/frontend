@@ -21,15 +21,17 @@ import type { PreviewImage } from '@/types/Common/imagePreview';
 import { useAttendancesQuery, useAttendanceFilterOptionsQuery } from '@/hooks/Student/Attendances/attendance.queries';
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
 import ManualAttendanceDialog from './_components/ManualAttendanceDialog.vue';
+import ExportAttendanceDialog from '@/views/Dashboard/School/Reports/Attendances/_components/ExportDialog.vue';
 import { formatDateWithWeekday, formatTime } from '@/lib/date';
 import { LOCATION_BADGE } from './_components/attendanceHelpers';
-import { CalendarCheck, Camera, CircleAlert, CircleCheck, Eye, Plus, CheckCircle, TriangleAlert } from 'lucide-vue-next';
+import { CalendarCheck, Camera, CircleAlert, CircleCheck, Download, Eye, Plus, CheckCircle, TriangleAlert } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import {
   ATTENDANCE_STATUS_VARIANTS,
   ATTENDANCE_VERIFICATION_VARIANTS,
 } from '@/types/Student/Attendances/attendance';
 import type { Attendance, AttendanceFile, AttendanceFilterOptionsParams, AttendanceFilters, AttendanceLocation } from '@/types/Student/Attendances/attendance';
+import type { AttendanceReportExportParams } from '@/types/School/Reports/Attendances/attendanceReport';
 
 const { t, te } = useI18n();
 const router = useRouter();
@@ -48,6 +50,9 @@ const canManualInput = computed(() =>
   canValidate.value && authStore.hasPermission(authStore.isCompanyUser ? 'mentor-allocations:read' : 'placements:read')
 );
 
+const canExport = computed(() => authStore.hasPermission('attendances:read'));
+const showExport = ref(false);
+
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
@@ -65,6 +70,19 @@ const queryFilters = computed<AttendanceFilters>(() => {
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (periodId.value) f.internship_period_id = periodId.value;
   if (placementId.value) f.internship_placement_id = placementId.value;
+  if (isDateRangeValid.value) {
+    if (startDate.value) f.start_date = startDate.value;
+    if (endDate.value) f.end_date = endDate.value;
+  }
+  return f;
+});
+
+/** Endpoint ekspor tidak mengenal filter penempatan. */
+const exportFilters = computed<AttendanceReportExportParams>(() => {
+  const f: AttendanceReportExportParams = {};
+  if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
+  if (academicYearId.value) f.academic_year_id = academicYearId.value;
+  if (periodId.value) f.internship_period_id = periodId.value;
   if (isDateRangeValid.value) {
     if (startDate.value) f.start_date = startDate.value;
     if (endDate.value) f.end_date = endDate.value;
@@ -231,6 +249,9 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
     >
       <template #action>
         <div class="flex flex-wrap gap-2">
+          <Button v-if="canExport" variant="outline" @click="showExport = true">
+            <Download class="w-4 h-4" /> {{ t('studentAttendance.attendances.index.export') }}
+          </Button>
           <Button v-if="canCheckIn" variant="navy" @click="router.push({ name: 'student.attendances.today' })">
             <Camera class="w-4 h-4" /> {{ t('studentAttendance.attendances.index.checkInToday') }}
           </Button>
@@ -290,6 +311,7 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
 
     <VerifyAttendanceDialog v-if="canValidate" v-model:open="showVerifyDialog" :attendance="selectedAttendance" />
     <ManualAttendanceDialog v-if="canManualInput" v-model:open="showManualDialog" />
+    <ExportAttendanceDialog v-if="canExport" v-model:open="showExport" :filters="exportFilters" />
     <ImagePreviewDialog v-model:open="previewOpen" :images="previewImages" :start-index="previewStart" />
   </div>
 </template>

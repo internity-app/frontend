@@ -38,6 +38,7 @@
       "subtitleStudent": "Your daily attendance history and its validation status.",
       "subtitleStaff": "Monitor and validate daily attendance of internship students.",
       "checkInToday": "Check In Today",
+      "export": "Export",
       "manualInput": "Manual Entry",
       "searchPlaceholder": "Search student name or student ID...",
       "startDate": "Start Date",

@@ -28,8 +28,12 @@ const route = useRoute();
 const { t } = useI18n();
 const userId = route.params.id as string;
 
-const { data: userDetail, isLoading: isDetailLoading } = useUserDetailQuery(userId);
-const { data: formOptions, isLoading: isOptionsLoading } = useUserFormOptionsQuery();
+const auth = useAuthStore();
+const canReadUser = auth.hasPermission('school-users:read') || auth.hasPermission('rbac:read') || auth.hasPermission('companies:read');
+const canLoadFormOptions = auth.hasPermission('school-users:create') || auth.hasPermission('rbac:create') || auth.hasPermission('companies:create');
+
+const { data: userDetail, isLoading: isDetailLoading } = canReadUser ? useUserDetailQuery(userId) : { data: ref(undefined), isLoading: ref(false) };
+const { data: formOptions, isLoading: isOptionsLoading } = canLoadFormOptions ? useUserFormOptionsQuery() : { data: ref(undefined), isLoading: ref(false) };
 const { mutate: updateUser, isPending } = useUpdateUserMutation();
 
 const roleTypeOf = (roleId: number | undefined | null) =>
@@ -97,7 +101,8 @@ const initial = computed(() => {
 
 const branchFilters = computed<BranchFilters>(() => ({ per_page: 100, company_id: form.values.company_id ?? undefined }));
 const canLoadBranches = computed(() => isCompany.value && !!form.values.company_id);
-const { data: branchesData, isLoading: isLoadingBranches } = useAuthStore().hasPermission('company-branches:read') ? useBranchesQuery(branchFilters, canLoadBranches) : { data: ref(undefined), isLoading: ref(false) };
+const canReadBranches = useAuthStore().hasPermission('company-branches:read');
+const { data: branchesData, isLoading: isLoadingBranches } = canReadBranches ? useBranchesQuery(branchFilters, canLoadBranches) : { data: ref(undefined), isLoading: ref(false) };
 const branchOptions = computed(() => branchesData.value?.data?.data ?? []);
 
 const toggleBranch = (id: number) => {
@@ -118,9 +123,9 @@ let isInitializing = true;
 let ignoreNextRoleChange = false;
 
 watch([userDetail, formOptions], ([newDetail, newOptions]) => {
-  if (newDetail?.data && newOptions?.data && isInitializing) {
+  if (newDetail?.data && (newOptions?.data || !canLoadFormOptions) && isInitializing) {
     const user = newDetail.data;
-    const rolesData = newOptions.data.roles;
+    const rolesData = newOptions?.data?.roles ?? [];
     
     let roleId: number | undefined = user.role_ids?.[0];
     if (roleId === undefined && user.roles && user.roles.length > 0) {
@@ -419,7 +424,7 @@ const onSubmit = form.handleSubmit((values) => {
                 </FormItem>
               </FormField>
 
-              <FormField name="company_branch_ids">
+              <FormField v-if="canReadBranches" name="company_branch_ids">
                 <FormItem class="space-y-2 md:col-span-2">
                   <FormLabel>{{ t('system.users.form.branches') }}</FormLabel>
                   <p v-if="!canLoadBranches" class="text-sm text-slate-500">{{ t('system.users.form.selectCompanyFirst') }}</p>

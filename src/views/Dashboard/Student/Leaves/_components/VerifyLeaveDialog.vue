@@ -97,8 +97,7 @@ const handleSubmit = form.handleSubmit((values) => {
         </FormField>
         <p class="text-xs text-slate-500">
           {{ t('studentServices.leaves.verify.note') }}
-        </p>
-      </form>
+        </p>      </form>
 
       <DialogFooter>
         <Button type="button" variant="outline" @click="emit('update:open', false)">

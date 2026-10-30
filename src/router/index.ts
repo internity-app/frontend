@@ -185,7 +185,7 @@ const router = createRouter({
           path: 'school/students/create',
           name: 'school.students.create',
           component: () => import('@/views/Dashboard/School/Students/CreateView.vue'),
-          meta: { permission: 'students:create', roleType: ['School'] }
+          meta: { permission: 'students:create', permissionAll: ['students:create', 'classes:read'], roleType: ['School'] }
         },
         {
           path: 'school/students/:id/edit',
@@ -948,7 +948,7 @@ const router = createRouter({
           path: 'system/users/:id/edit',
           name: 'system.users.edit',
           component: () => import('@/views/Dashboard/System/Users/EditView.vue'),
-          meta: { permission: ['school-users:update', 'companies:update', 'rbac:create'] }
+          meta: { permission: ['school-users:update', 'rbac:update'] }
         },
         {
           path: 'system/roles',

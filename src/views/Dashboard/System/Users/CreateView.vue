@@ -92,7 +92,8 @@ const classMajorName = computed(() => {
 
 const branchFilters = computed<BranchFilters>(() => ({ per_page: 100, company_id: form.values.company_id ?? undefined }));
 const canLoadBranches = computed(() => isCompany.value && !!form.values.company_id);
-const { data: branchesData, isLoading: isLoadingBranches } = useAuthStore().hasPermission('company-branches:read') ? useBranchesQuery(branchFilters, canLoadBranches) : { data: ref(undefined), isLoading: ref(false) };
+const canReadBranches = useAuthStore().hasPermission('company-branches:read');
+const { data: branchesData, isLoading: isLoadingBranches } = canReadBranches ? useBranchesQuery(branchFilters, canLoadBranches) : { data: ref(undefined), isLoading: ref(false) };
 const branchOptions = computed(() => branchesData.value?.data?.data ?? []);
 
 const toggleBranch = (id: number) => {
@@ -335,7 +336,7 @@ const onSubmit = form.handleSubmit((values) => {
                 </FormItem>
               </FormField>
 
-              <FormField name="company_branch_ids">
+              <FormField v-if="canReadBranches" name="company_branch_ids">
                 <FormItem class="space-y-2 md:col-span-2">
                   <FormLabel>{{ t('system.users.form.branches') }}</FormLabel>
                   <p v-if="!canLoadBranches" class="text-sm text-slate-500">{{ t('system.users.form.selectCompanyFirst') }}</p>

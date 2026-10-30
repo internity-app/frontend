@@ -202,7 +202,7 @@ const columns = computed<ColumnDef<Student>[]>(() => [
           <Button v-if="canCreate" variant="tealOutline" @click="showImportModal = true">
             <FileUp class="w-4 h-4 " /> {{ t('schoolPeople.students.index.import') }}
           </Button>
-          <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.students.create' })">
+          <Button v-if="canCreate && authStore.hasPermission('classes:read')" variant="navy" @click="router.push({ name: 'school.students.create' })">
             <Plus class="w-4 h-4 " /> {{ t('schoolPeople.students.index.add') }}
           </Button>
         </div>

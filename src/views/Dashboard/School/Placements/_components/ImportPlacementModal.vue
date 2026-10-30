@@ -72,6 +72,7 @@ const handleUpload = () => {
         v-if="batchId"
         :batch-id="batchId"
         :title="t('schoolPlacement.placements.import.title')"
+        uploader-endpoint
         @completed="emit('imported')"
         @reset="handleReset"
         @close="emit('update:open', false)"

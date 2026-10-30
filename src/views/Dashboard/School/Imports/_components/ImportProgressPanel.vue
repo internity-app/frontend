@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { AlertCircle, CheckCircle2, Clock, Loader2, XCircle } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import ProgressBar from '@/components/ui/ProgressBar.vue';
-import { useImportBatchDetailQuery } from '@/hooks/School/Imports/importBatch.queries';
+import { useImportBatchDetailQuery, useImportProgressQuery } from '@/hooks/School/Imports/importBatch.queries';
 import { useRefreshImportedData } from '@/hooks/System/BackgroundJobs/job.queries';
 import { useJobTrackerStore } from '@/stores/jobTracker';
 import { useAuthStore } from '@/stores/auth';
@@ -16,6 +16,8 @@ const POLL_INTERVAL_MS = 2000;
 const props = defineProps<{
   batchId: number;
   title: string;
+  /** Lacak lewat endpoint berizin `*:create` (Siswa, Penempatan), bukan endpoint berizin baca. */
+  uploaderEndpoint?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -31,7 +33,9 @@ const refreshImportedData = useRefreshImportedData();
 const batchIdRef = computed(() => props.batchId);
 const authStore = useAuthStore();
 const canTrack = computed(() => authStore.hasPermission('students:read') || authStore.hasPermission('companies:read'));
-const { data, isError, refetch } = canTrack.value ? useImportBatchDetailQuery(batchIdRef) : { data: ref(undefined), isError: ref(false), refetch: () => undefined };
+const { data, isError, refetch } = props.uploaderEndpoint
+  ? useImportProgressQuery(batchIdRef)
+  : canTrack.value ? useImportBatchDetailQuery(batchIdRef) : { data: ref(undefined), isError: ref(false), refetch: () => undefined };
 
 const batch = computed(() => data.value?.data ?? null);
 const status = computed<ImportBatchStatus>(() => batch.value?.status ?? 'pending');

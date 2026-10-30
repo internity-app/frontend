@@ -28,7 +28,7 @@ const authStore = useAuthStore();
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const canCreate = computed(() => ['school-users:create', 'rbac:create', 'companies:create'].some(authStore.hasPermission));
-const canUpdate = computed(() => ['school-users:update', 'companies:update', 'rbac:create'].some(authStore.hasPermission));
+const canUpdate = computed(() => ['school-users:update', 'rbac:update'].some(authStore.hasPermission));
 const canDelete = computed(() => ['school-users:delete', 'rbac:delete'].some(authStore.hasPermission));
 const canSuspend = computed(() => ['school-users:update', 'rbac:update'].some(authStore.hasPermission));
 

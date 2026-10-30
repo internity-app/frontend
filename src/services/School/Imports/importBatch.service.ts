@@ -14,6 +14,12 @@ export const ImportBatchService = {
     return response.data;
   },
 
+  /** Dipakai impor Siswa dan Penempatan: izinnya `*:create`, sama dengan izin mengunggah. */
+  async getImportProgress(id: number | string): Promise<ApiResponse<ImportBatch>> {
+    const response = await api.get<ApiResponse<ImportBatch>>(`v1/system/imports/${id}`);
+    return response.data;
+  },
+
   async downloadErrors(id: number, format: ImportErrorFormat): Promise<DownloadedFile> {
     try {
       const response = await api.get<Blob>(`v1/school/imports/${id}/download-errors`, { params: { format }, responseType: 'blob' });

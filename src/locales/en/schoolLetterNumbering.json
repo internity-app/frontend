@@ -1,7 +1,7 @@
 {
   "index": {
     "title": "Letter Numbering Formats",
-    "subtitle": "Configure letter number patterns for MoUs, placement proposals, and certificates.",
+    "subtitle": "Configure letter number patterns for MoUs and certificates.",
     "add": "Add Format",
     "searchPlaceholder": "Search name or pattern...",
     "typePlaceholder": "Document type",
@@ -52,7 +52,7 @@
   },
   "type": {
     "mou": "MoU",
-    "proposal": "Proposal",
+
     "certificate": "Certificate"
   },
   "resetPeriod": {

@@ -9,7 +9,7 @@ import { useImportBatchDetailQuery, useImportProgressQuery } from '@/hooks/Schoo
 import { useRefreshImportedData } from '@/hooks/System/BackgroundJobs/job.queries';
 import { useJobTrackerStore } from '@/stores/jobTracker';
 import { useAuthStore } from '@/stores/auth';
-import type { ImportBatchStatus } from '@/types/School/Imports/importBatch';
+import type { ImportBatch, ImportBatchStatus } from '@/types/School/Imports/importBatch';
 
 const POLL_INTERVAL_MS = 2000;
 
@@ -21,7 +21,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'completed'): void;
+  (e: 'completed', batch: ImportBatch | null): void;
   (e: 'reset'): void;
   (e: 'close'): void;
 }>();
@@ -60,7 +60,7 @@ watch(isFinished, (finished) => {
   if (!finished) return;
   pause();
   if (batch.value) refreshImportedData(batch.value.type);
-  emit('completed');
+  emit('completed', batch.value);
 });
 
 /** Dialog ditutup saat proses masih berjalan: pelacakan dilanjutkan lewat kartu progres di pojok layar. */

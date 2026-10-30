@@ -449,6 +449,7 @@
     "import": {
       "title": "Impor Data Perusahaan",
       "description": "Unggah file Excel/CSV untuk menambahkan perusahaan secara massal. Proses berjalan di latar belakang dan progresnya dapat dipantau.",
+      "mapCategories": "Petakan Kategori Perusahaan",
       "step1": "1. Unduh template",
       "step1Hint": "Isi data sesuai kolom pada template.",
       "downloadTemplate": "Unduh Template",

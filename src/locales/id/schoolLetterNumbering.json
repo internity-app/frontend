@@ -1,7 +1,7 @@
 {
   "index": {
     "title": "Format Penomoran Surat",
-    "subtitle": "Atur pola nomor surat untuk MoU, usulan penempatan, dan sertifikat.",
+    "subtitle": "Atur pola nomor surat untuk MoU dan sertifikat.",
     "add": "Tambah Format",
     "searchPlaceholder": "Cari nama atau pola...",
     "typePlaceholder": "Tipe dokumen",
@@ -52,7 +52,7 @@
   },
   "type": {
     "mou": "MoU",
-    "proposal": "Usulan",
+
     "certificate": "Sertifikat"
   },
   "resetPeriod": {

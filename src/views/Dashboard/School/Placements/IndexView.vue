@@ -187,18 +187,18 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
       :icon="MapPin"
     >
       <template #action>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <Button v-if="canFinalize" variant="navyOutline" @click="router.push({ name: 'school.placements.finalize' })">
             <GraduationCap class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.finalize') }}
           </Button>
-          <Button v-if="canExport" variant="teal" @click="showExportDialog = true">
-            <Download class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.export') }}
+          <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.placements.create' })">
+            <Plus class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.addManual') }}
           </Button>
           <Button v-if="canCreate" variant="tealOutline" @click="showImportModal = true">
             <FileUp class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.import') }}
           </Button>
-          <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.placements.create' })">
-            <Plus class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.addManual') }}
+          <Button v-if="canExport" variant="teal" @click="showExportDialog = true">
+            <Download class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.export') }}
           </Button>
         </div>
       </template>

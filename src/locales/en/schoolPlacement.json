@@ -449,6 +449,7 @@
     "import": {
       "title": "Import Company Data",
       "description": "Upload an Excel/CSV file to add companies in bulk. The process runs in the background and its progress can be monitored.",
+      "mapCategories": "Map Company Categories",
       "step1": "1. Download the template",
       "step1Hint": "Fill in the data according to the template columns.",
       "downloadTemplate": "Download Template",

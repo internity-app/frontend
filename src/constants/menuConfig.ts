@@ -68,7 +68,7 @@ export const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.schoolManagement",
     icon: Megaphone,
-    show: (_checkRole, checkPerm) => checkPerm('announcements:read') || checkPerm('school-profile:read') || checkPerm('academic-years:read') || checkPerm('classes:read') || checkPerm('categories:read') || checkPerm('grade-rules:read') || checkPerm('letter-numbering-formats:read') || checkPerm('certificate-templates:read') || checkPerm('school-assessment-templates:read') || checkPerm('school-work-schedules:read') || checkPerm('students:read') || checkPerm('companies:read'),
+    show: (_checkRole, checkPerm) => checkPerm('announcements:read') || checkPerm('school-profile:read') || checkPerm('academic-years:read') || checkPerm('classes:read') || checkPerm('categories:read') || checkPerm('grade-rules:read') || checkPerm('letter-numbering-formats:read') || checkPerm('certificate-templates:read') || checkPerm('school-assessment-templates:read') || checkPerm('school-work-schedules:read'),
     subItems: [
       {
         name: "menu.items.schoolAnnouncements",
@@ -119,11 +119,6 @@ export const COMMON_MENUS: MenuItem[] = [
         name: "menu.items.schoolWorkSchedules",
         href: "/dashboard/school/work-schedules",
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('school-work-schedules:read') && checkRoleType?.('School') === true
-      },
-      {
-        name: "menu.items.imports",
-        href: "/dashboard/school/imports",
-        show: (_checkRole, checkPerm, checkRoleType) => (checkPerm('students:read') || checkPerm('companies:read')) && checkRoleType?.('School') === true
       },
     ]
   },
@@ -223,7 +218,7 @@ export const COMMON_MENUS: MenuItem[] = [
         name: "menu.items.internshipSchedule",
         href: "/dashboard/student/schedules",
         /**
-         * Backend memilih penempatan aktif siswa yang login, atau anak pertama untuk wali.
+         * Siswa melihat penempatan aktifnya sendiri; wali memilih anak (student_id) bila memiliki lebih dari satu.
          */
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('schedules-override:read') && (checkRoleType?.('Student') === true || checkRoleType?.('Guardian') === true)
       },
@@ -297,11 +292,6 @@ export const COMMON_MENUS: MenuItem[] = [
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('industry-assessments:read') && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true)
       },
       {
-        name: "menu.items.finalizePlacements",
-        href: "/dashboard/school/placements/finalize",
-        show: (_checkRole, checkPerm, checkRoleType) => (checkPerm('alumni-archive:update') || checkPerm('alumni-archive:approve')) && checkRoleType?.('School') === true
-      },
-      {
         name: "menu.items.schoolFeedbacks",
         href: "/dashboard/school/feedbacks",
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('feedbacks:read') && checkRoleType?.('School') === true
@@ -347,6 +337,11 @@ export const COMMON_MENUS: MenuItem[] = [
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('certificates:read') && checkRoleType?.('School') === true
       },
       {
+        name: "menu.items.finalizePlacements",
+        href: "/dashboard/school/placements/finalize",
+        show: (_checkRole, checkPerm, checkRoleType) => (checkPerm('alumni-archive:update') || checkPerm('alumni-archive:approve')) && checkRoleType?.('School') === true
+      },
+      {
         name: "menu.items.tracerStudy",
         href: "/dashboard/school/tracer-study",
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('tracer-study:read') && checkRoleType?.('School') === true
@@ -383,7 +378,7 @@ export const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.system",
     icon: ShieldCheck,
-    show: (_checkRole, checkPerm) => checkPerm('audit-logs:read') || checkPerm('rbac:read') || checkPerm('file-trash:read'),
+    show: (_checkRole, checkPerm) => checkPerm('audit-logs:read') || checkPerm('rbac:read') || checkPerm('file-trash:read') || checkPerm('students:read') || checkPerm('companies:read'),
     subItems: [
       {
         name: "menu.items.roles",
@@ -399,6 +394,11 @@ export const COMMON_MENUS: MenuItem[] = [
         name: "menu.items.fileTrash",
         href: "/dashboard/system/file-trash",
         show: (_checkRole, checkPerm) => checkPerm('file-trash:read')
+      },
+      {
+        name: "menu.items.imports",
+        href: "/dashboard/school/imports",
+        show: (_checkRole, checkPerm, checkRoleType) => (checkPerm('students:read') || checkPerm('companies:read')) && checkRoleType?.('School') === true
       }
     ]
   },

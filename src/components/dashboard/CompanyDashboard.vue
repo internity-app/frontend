@@ -3,16 +3,14 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { CompanyDashboardData } from '@/types/Dashboard/Dashboard';
 import { Users, FileText, CheckSquare, Activity, ClipboardList } from 'lucide-vue-next';
-import { Chart as ChartJS, Title, Tooltip, Legend, LineElement, PointElement, CategoryScale, LinearScale } from 'chart.js';
-import { Line } from 'vue-chartjs';
 import { useAuthStore } from '@/stores/auth';
 import StatCard from '@/components/ui/StatCard.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
+import BaseChart from '@/components/ui/chart/BaseChart.vue';
+import { lineOption, CHART_COLORS } from '@/lib/chart';
 import DashboardActivities from './DashboardActivities.vue';
 import DashboardAnnouncements from './DashboardAnnouncements.vue';
 import { trendDayLabel } from './trendLabel';
-
-ChartJS.register(Title, Tooltip, Legend, LineElement, PointElement, CategoryScale, LinearScale);
 
 const props = defineProps<{
   data: CompanyDashboardData;
@@ -21,28 +19,17 @@ const props = defineProps<{
 const { t, te } = useI18n();
 const authStore = useAuthStore();
 
-const trendChartData = computed(() => {
+const trendChartOption = computed(() => {
   const trends = props.data.attendance_trend || [];
-  return {
-    labels: trends.map(item => trendDayLabel(item.day, t, te)),
-    datasets: [
-      { label: t('dashboard.present'), backgroundColor: '#0F8389', borderColor: '#0F8389', data: trends.map(item => item.present), tension: 0.4 },
-      { label: t('dashboard.late'), backgroundColor: '#F59E0B', borderColor: '#F59E0B', data: trends.map(item => item.late), tension: 0.4 },
-      { label: t('dashboard.absent'), backgroundColor: '#EF4444', borderColor: '#EF4444', data: trends.map(item => item.absent), tension: 0.4 },
-    ]
-  };
+  return lineOption({
+    categories: trends.map(item => trendDayLabel(item.day, t, te)),
+    series: [
+      { name: t('dashboard.present'), data: trends.map(item => item.present), color: CHART_COLORS.teal },
+      { name: t('dashboard.late'), data: trends.map(item => item.late), color: CHART_COLORS.amber },
+      { name: t('dashboard.absent'), data: trends.map(item => item.absent), color: CHART_COLORS.red },
+    ],
+  });
 });
-
-const chartOptions = {
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: {
-    legend: { position: 'top' as const }
-  },
-  scales: {
-    y: { beginAtZero: true, ticks: { stepSize: 1 } }
-  }
-};
 </script>
 
 <template>
@@ -91,7 +78,7 @@ const chartOptions = {
         {{ t('dashboard.company.trend') }}
       </h3>
       <div class="h-72 w-full">
-        <Line :data="trendChartData" :options="chartOptions" />
+        <BaseChart :option="trendChartOption" />
       </div>
     </div>
 

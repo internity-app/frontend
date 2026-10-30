@@ -189,7 +189,11 @@
   },
   "schedules": {
     "title": "Internship Schedule",
-    "subtitle": "View your daily work schedule, holidays, and leave in a calendar view."
+    "subtitle": "View your daily work schedule, holidays, and leave in a calendar view.",
+    "subtitleGuardian": "View your child's daily work schedule, holidays, and leave in a calendar view.",
+    "studentLabel": "Student",
+    "studentPlaceholder": "Select a student",
+    "noStudents": "No students are linked to your account yet."
   },
   "pairing": {
     "title": "Connect Guardian",

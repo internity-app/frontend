@@ -9,7 +9,6 @@ const ROLE_TYPE_VARIANTS: Record<string, BadgeVariants['variant']> = {
   guardian: 'tealOutline',
 };
 
-
 export const getRoleTypeVariant = (roleType: string | null | undefined): BadgeVariants['variant'] =>
   ROLE_TYPE_VARIANTS[roleType?.toLowerCase() ?? ''] ?? 'secondary';
 

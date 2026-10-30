@@ -3,16 +3,14 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { SchoolDashboardData } from '@/types/Dashboard/Dashboard';
 import { Activity, Building2, Clock, UserCheck, UserX } from 'lucide-vue-next';
-import { Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, PointElement, LineElement } from 'chart.js';
-import { Bar, Line } from 'vue-chartjs';
 import { useAuthStore } from '@/stores/auth';
 import StatCard from '@/components/ui/StatCard.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
+import BaseChart from '@/components/ui/chart/BaseChart.vue';
+import { barOption, lineOption, CHART_COLORS } from '@/lib/chart';
 import DashboardActivities from './DashboardActivities.vue';
 import DashboardAnnouncements from './DashboardAnnouncements.vue';
 import { trendDayLabel } from './trendLabel';
-
-ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, PointElement, LineElement);
 
 const props = defineProps<{
   data: SchoolDashboardData;
@@ -30,45 +28,26 @@ const trendTotals = computed(() =>
   )
 );
 
-const placementChartData = computed(() => {
+const placementChartOption = computed(() => {
   const placements = props.data.placements_by_major || [];
-  return {
-    labels: placements.map(p => p.major_name),
-    datasets: [
-      {
-        label: t('dashboard.school.studentsDataset'),
-        backgroundColor: '#0F8389',
-        data: placements.map(p => p.placement_count),
-      }
-    ]
-  };
+  return barOption({
+    categories: placements.map(p => p.major_name),
+    series: [{ name: t('dashboard.school.studentsDataset'), data: placements.map(p => p.placement_count), color: CHART_COLORS.teal }],
+    valueLabels: true,
+  });
 });
 
-const trendChartData = computed(() => {
+const trendChartOption = computed(() => {
   const trends = props.data.attendance_trend || [];
-  return {
-    labels: trends.map(item => trendDayLabel(item.day, t, te)),
-    datasets: [
-      { label: t('dashboard.present'), backgroundColor: '#0F8389', borderColor: '#0F8389', data: trends.map(item => item.present), tension: 0.4 },
-      { label: t('dashboard.late'), backgroundColor: '#F59E0B', borderColor: '#F59E0B', data: trends.map(item => item.late), tension: 0.4 },
-      { label: t('dashboard.absent'), backgroundColor: '#EF4444', borderColor: '#EF4444', data: trends.map(item => item.absent), tension: 0.4 },
-    ]
-  };
+  return lineOption({
+    categories: trends.map(item => trendDayLabel(item.day, t, te)),
+    series: [
+      { name: t('dashboard.present'), data: trends.map(item => item.present), color: CHART_COLORS.teal },
+      { name: t('dashboard.late'), data: trends.map(item => item.late), color: CHART_COLORS.amber },
+      { name: t('dashboard.absent'), data: trends.map(item => item.absent), color: CHART_COLORS.red },
+    ],
+  });
 });
-
-const barOptions = {
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: { legend: { display: false } },
-  scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
-};
-
-const lineOptions = {
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: { legend: { position: 'top' as const } },
-  scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
-};
 </script>
 
 <template>
@@ -121,7 +100,7 @@ const lineOptions = {
         {{ t('dashboard.school.byMajor') }}
       </h3>
       <div class="h-72 w-full">
-        <Bar :data="placementChartData" :options="barOptions" />
+        <BaseChart :option="placementChartOption" />
       </div>
     </div>
 
@@ -131,7 +110,7 @@ const lineOptions = {
         {{ t('dashboard.school.trend') }}
       </h3>
       <div class="h-72 w-full">
-        <Line :data="trendChartData" :options="lineOptions" />
+        <BaseChart :option="trendChartOption" />
       </div>
     </div>
 

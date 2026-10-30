@@ -18,6 +18,8 @@ export const buttonVariants = cva(
         navyOutline: "border-2 border-navy-internity text-navy-internity bg-transparent hover:bg-navy-internity hover:text-white",
         teal: "bg-teal-internity text-white hover:bg-teal-hover-internity focus-visible:ring-teal-internity/50",
         tealOutline: "border-2 border-teal-internity text-teal-internity bg-transparent hover:bg-teal-internity hover:text-white",
+        gradientTeal: "bg-linear-to-r from-teal-internity to-teal-dark-internity text-white shadow-sm hover:from-teal-hover-internity hover:to-teal-dark-hover-internity focus-visible:ring-teal-internity/50",
+        gradientNavy: "bg-linear-to-r from-navy-internity to-teal-dark-internity text-white shadow-sm hover:from-navy-hover-internity hover:to-teal-dark-hover-internity focus-visible:ring-navy-internity/50",
         success: "bg-green-500 text-white hover:bg-green-600 focus-visible:ring-green-500/50",
         ghostInverse: "text-white/60 hover:bg-white/10 hover:text-white",
       },

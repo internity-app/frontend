@@ -4,15 +4,13 @@ import { useI18n } from 'vue-i18n';
 import { formatClock } from '@/lib/date';
 import type { StudentDashboardData } from '@/types/Dashboard/Dashboard';
 import { Building2, ClipboardList, Clock, Activity, FileCheck2, AlertCircle, CalendarClock, CalendarOff, UserCheck } from 'lucide-vue-next';
-import { Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale } from 'chart.js';
-import { Bar } from 'vue-chartjs';
 import StatCard from '@/components/ui/StatCard.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import BaseChart from '@/components/ui/chart/BaseChart.vue';
+import { barOption, CHART_COLORS } from '@/lib/chart';
 import DashboardAnnouncements from './DashboardAnnouncements.vue';
 import { placementDisplay, placementTypeLabel } from './placementDisplay';
-
-ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale);
 
 const props = defineProps<{
   data: StudentDashboardData;
@@ -40,10 +38,10 @@ const attendanceVariant = (status?: string | null): BadgeVariants['variant'] => 
   }
 };
 
-const attendanceChartData = computed(() => {
+const attendanceChartOption = computed(() => {
   const summary = props.data.attendance_summary;
-  return {
-    labels: [
+  return barOption({
+    categories: [
       t('dashboard.student.attendanceLabels.present'),
       t('dashboard.student.attendanceLabels.late'),
       t('dashboard.student.attendanceLabels.sick'),
@@ -51,59 +49,48 @@ const attendanceChartData = computed(() => {
       t('dashboard.student.attendanceLabels.alfa'),
       t('dashboard.student.attendanceLabels.compensation'),
     ],
-    datasets: [
-      {
-        label: t('dashboard.attendance'),
-        backgroundColor: ['#0F8389', '#F59E0B', '#3B82F6', '#6366F1', '#EF4444', '#10B981'],
-        data: [
-          summary?.present || 0,
-          summary?.late || 0,
-          summary?.sick || 0,
-          summary?.permission || 0,
-          summary?.alfa || 0,
-          summary?.compensation || 0,
-        ]
-      }
-    ]
-  }
+    series: [{
+      name: t('dashboard.attendance'),
+      color: CHART_COLORS.teal,
+      data: [
+        summary?.present || 0,
+        summary?.late || 0,
+        summary?.sick || 0,
+        summary?.permission || 0,
+        summary?.alfa || 0,
+        summary?.compensation || 0,
+      ],
+    }],
+    colors: [CHART_COLORS.teal, CHART_COLORS.amber, CHART_COLORS.blue, CHART_COLORS.indigo, CHART_COLORS.red, CHART_COLORS.green],
+    valueLabels: true,
+  });
 });
 
-const journalChartData = computed(() => {
+const journalChartOption = computed(() => {
   const summary = props.data.journal_summary;
-  return {
-    labels: [
+  return barOption({
+    categories: [
       t('dashboard.student.journalLabels.total'),
       t('dashboard.student.journalLabels.approved'),
       t('dashboard.student.journalLabels.pending'),
       t('dashboard.student.journalLabels.revision'),
       t('dashboard.student.journalLabels.rejected'),
     ],
-    datasets: [
-      {
-        label: t('dashboard.student.journalDataset'),
-        backgroundColor: ['#6366F1', '#10B981', '#F59E0B', '#3B82F6', '#EF4444'],
-        data: [
-          summary?.total_submitted || 0,
-          summary?.approved || 0,
-          summary?.pending || 0,
-          summary?.revision || 0,
-          summary?.rejected || 0,
-        ]
-      }
-    ]
-  }
+    series: [{
+      name: t('dashboard.student.journalDataset'),
+      color: CHART_COLORS.indigo,
+      data: [
+        summary?.total_submitted || 0,
+        summary?.approved || 0,
+        summary?.pending || 0,
+        summary?.revision || 0,
+        summary?.rejected || 0,
+      ],
+    }],
+    colors: [CHART_COLORS.indigo, CHART_COLORS.green, CHART_COLORS.amber, CHART_COLORS.blue, CHART_COLORS.red],
+    valueLabels: true,
+  });
 });
-
-const barChartOptions = {
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: {
-    legend: { display: false }
-  },
-  scales: {
-    y: { beginAtZero: true, ticks: { stepSize: 1 } }
-  }
-};
 </script>
 
 <template>
@@ -236,7 +223,7 @@ const barChartOptions = {
           {{ t('dashboard.student.attendanceStats') }}
         </h3>
         <div class="h-64 w-full">
-          <Bar :data="attendanceChartData" :options="barChartOptions" />
+          <BaseChart :option="attendanceChartOption" />
         </div>
       </div>
 
@@ -246,7 +233,7 @@ const barChartOptions = {
           {{ t('dashboard.student.journalStatus') }}
         </h3>
         <div class="h-64 w-full">
-          <Bar :data="journalChartData" :options="barChartOptions" />
+          <BaseChart :option="journalChartOption" />
         </div>
       </div>
     </div>

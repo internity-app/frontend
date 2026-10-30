@@ -1,17 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import {
-  Chart as ChartJS, Tooltip, BarElement, CategoryScale, LinearScale, PointElement, LineElement,
-  type ChartData, type ChartOptions, type Plugin,
-} from 'chart.js';
-import { Bar, Line } from 'vue-chartjs';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import BaseChart from '@/components/ui/chart/BaseChart.vue';
 import { ChartColumn, Table2 } from 'lucide-vue-next';
 import { intlLocale } from '@/lib/locale';
-
-ChartJS.register(Tooltip, BarElement, CategoryScale, LinearScale, PointElement, LineElement);
+import { barOption, lineOption, CHART_COLORS } from '@/lib/chart';
 
 const props = defineProps<{
   type: 'Scale' | 'Options';
@@ -23,10 +18,6 @@ const props = defineProps<{
 
 const { t, te } = useI18n();
 
-const TEAL = '#0F8389';
-const INK = '#334155';
-const TICK = '#64748B';
-const GRID = '#E2E8F0';
 const SCALE_VALUES = ['1', '2', '3', '4', '5'];
 
 const showTable = ref(false);
@@ -82,92 +73,31 @@ const counts = computed(() => rows.value.map((row) => row.count));
 const labels = computed(() => rows.value.map((row) => row.tick));
 const legendRows = computed(() => rows.value.filter((row) => row.letter !== null));
 
-const barData = computed<ChartData<'bar'>>(() => ({
-  labels: labels.value,
-  datasets: [{
-    label: t('ui.question.chart.count'),
-    data: counts.value,
-    backgroundColor: TEAL,
-    borderRadius: { topLeft: 4, topRight: 4 },
-    borderSkipped: 'bottom',
-    maxBarThickness: 32,
-  }],
-}));
+const escapeHtml = (value: string) => value
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
 
-const lineData = computed<ChartData<'line'>>(() => ({
-  labels: labels.value,
-  datasets: [{
-    label: t('ui.question.chart.count'),
-    data: counts.value,
-    borderColor: TEAL,
-    backgroundColor: TEAL,
-    borderWidth: 2,
-    tension: 0,
-    pointRadius: 5,
-    pointHoverRadius: 7,
-    pointBackgroundColor: TEAL,
-    pointBorderColor: '#FFFFFF',
-    pointBorderWidth: 2,
-  }],
-}));
-
-const tooltipTitle = (items: Array<{ dataIndex: number }>) => {
-  const row = rows.value[items[0].dataIndex];
-  return row.letter ? t('ui.question.chart.optionTitle', { letter: row.letter, text: row.text }) : row.title;
+/** Tooltip tampil sebagai HTML, jadi teks jawaban dari pengguna harus di-escape. */
+const tooltipHtml = (index: number) => {
+  const row = rows.value[index];
+  const title = row.letter ? t('ui.question.chart.optionTitle', { letter: row.letter, text: row.text }) : row.title;
+  return `<strong>${escapeHtml(title)}</strong><br/>${escapeHtml(t('ui.question.chart.tooltip', { count: row.count, percent: row.percent }))}`;
 };
-const tooltipLabel = (item: { dataIndex: number }) => {
-  const row = rows.value[item.dataIndex];
-  return t('ui.question.chart.tooltip', { count: row.count, percent: row.percent });
-};
-
-const commonScales = {
-  x: { grid: { display: false }, ticks: { color: TICK } },
-  y: {
-    beginAtZero: true,
-    grace: '15%',
-    border: { display: false },
-    grid: { color: GRID },
-    ticks: { color: TICK, precision: 0 },
-  },
-};
-
-const barOptions = computed<ChartOptions<'bar'>>(() => ({
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: { legend: { display: false }, tooltip: { callbacks: { title: tooltipTitle, label: tooltipLabel } } },
-  scales: commonScales,
-}));
-
-const lineOptions = computed<ChartOptions<'line'>>(() => ({
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: { legend: { display: false }, tooltip: { callbacks: { title: tooltipTitle, label: tooltipLabel } } },
-  scales: commonScales,
-}));
 
 /**
  * Jumlah orang ditulis di atas tiap batang atau titik, karena jawabannya hanya beberapa.
  */
-interface LabelledChart {
-  ctx: CanvasRenderingContext2D;
-  getDatasetMeta: (index: number) => { data: Array<{ x: number; y: number }> };
-}
+const chartInput = computed(() => ({
+  categories: labels.value,
+  series: [{ name: t('ui.question.chart.count'), data: counts.value, color: CHART_COLORS.teal }],
+  valueLabels: true,
+  smooth: false,
+  tooltip: tooltipHtml,
+}));
 
-const drawValueLabels = (chart: LabelledChart) => {
-  const { ctx } = chart;
-  ctx.save();
-  ctx.fillStyle = INK;
-  ctx.font = '600 12px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'bottom';
-  chart.getDatasetMeta(0).data.forEach((element, index) => {
-    ctx.fillText(String(counts.value[index]), element.x, element.y - 10);
-  });
-  ctx.restore();
-};
-
-const barValueLabels: Plugin<'bar'> = { id: 'valueLabels', afterDatasetsDraw: drawValueLabels };
-const lineValueLabels: Plugin<'line'> = { id: 'valueLabels', afterDatasetsDraw: drawValueLabels };
+const chartOption = computed(() => (props.type === 'Options' ? barOption(chartInput.value) : lineOption(chartInput.value)));
 </script>
 
 <template>
@@ -186,8 +116,7 @@ const lineValueLabels: Plugin<'line'> = { id: 'valueLabels', afterDatasetsDraw: 
 
     <template v-if="!showTable">
       <div class="h-64" role="img" :aria-label="t('ui.question.chart.ariaLabel')">
-        <Bar v-if="type === 'Options'" :data="barData" :options="barOptions" :plugins="[barValueLabels]" />
-        <Line v-else :data="lineData" :options="lineOptions" :plugins="[lineValueLabels]" />
+        <BaseChart :option="chartOption" />
       </div>
 
       <ul v-if="legendRows.length" class="grid grid-cols-1 gap-x-6 gap-y-1 text-sm text-slate-600 md:grid-cols-2">

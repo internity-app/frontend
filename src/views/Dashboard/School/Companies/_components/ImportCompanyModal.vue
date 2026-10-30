@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -7,9 +8,11 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import ImportFileField from '@/components/ui/ImportFileField.vue';
 import ImportProgressPanel from '@/views/Dashboard/School/Imports/_components/ImportProgressPanel.vue';
-import { Download, Upload, Loader2, FileSpreadsheet, X } from 'lucide-vue-next';
+import { Download, Upload, Loader2, FileSpreadsheet, X, Tags } from 'lucide-vue-next';
 import { useImportCompanyMutation, useDownloadCompanyImportTemplateMutation } from '@/hooks/School/Companies/company.mutations';
+import { useAuthStore } from '@/stores/auth';
 import type { DuplicateStrategy } from '@/types/School/Companies/company';
+import type { ImportBatch } from '@/types/School/Imports/importBatch';
 
 const props = defineProps<{
   open: boolean;
@@ -20,6 +23,8 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const router = useRouter();
+const canMapCategories = useAuthStore().hasPermission('categories:update');
 
 const DUPLICATE_OPTIONS = computed<Array<{ value: DuplicateStrategy; label: string; description: string }>>(() => [
   {
@@ -38,6 +43,9 @@ const selectedFile = ref<File | null>(null);
 const fileError = ref<string | null>(null);
 const batchId = ref<number | null>(null);
 const duplicateStrategy = ref<DuplicateStrategy>('skip');
+const finishedBatch = ref<ImportBatch | null>(null);
+
+const hasImportedCompanies = computed(() => finishedBatch.value?.status === 'completed' && finishedBatch.value.success_count > 0);
 
 const { mutate: importCompany, isPending } = useImportCompanyMutation();
 const { mutate: downloadTemplate, isPending: isDownloading } = useDownloadCompanyImportTemplateMutation();
@@ -48,6 +56,7 @@ watch(() => props.open, (isOpen) => {
   fileError.value = null;
   duplicateStrategy.value = 'skip';
   batchId.value = null;
+  finishedBatch.value = null;
 });
 
 const handleReset = () => {
@@ -55,6 +64,20 @@ const handleReset = () => {
   fileError.value = null;
   duplicateStrategy.value = 'skip';
   batchId.value = null;
+  finishedBatch.value = null;
+};
+
+const goToCategoryMapping = () => {
+  emit('update:open', false);
+  router.push({ name: 'school.categories.map-companies' });
+};
+
+/** Impor tanpa baris gagal langsung diarahkan ke pemetaan kategori; bila ada yang gagal, hasilnya tetap tampil dan tombol pemetaan tersedia. */
+const handleCompleted = (batch: ImportBatch | null) => {
+  finishedBatch.value = batch;
+  if (canMapCategories && batch?.status === 'completed' && batch.success_count > 0 && batch.failed_count === 0) {
+    goToCategoryMapping();
+  }
 };
 
 const handleImport = () => {
@@ -92,9 +115,15 @@ const handleImport = () => {
         v-if="batchId"
         :batch-id="batchId"
         :title="t('schoolPlacement.companies.import.title')"
+        @completed="handleCompleted"
         @reset="handleReset"
         @close="emit('update:open', false)"
       />
+
+      <Button v-if="batchId && canMapCategories && hasImportedCompanies" type="button" variant="teal" class="w-full" @click="goToCategoryMapping">
+        <Tags class="w-4 h-4" />
+        {{ t('schoolPlacement.companies.import.mapCategories') }}
+      </Button>
 
       <div v-else class="space-y-4">
         <div class="flex flex-col gap-3 rounded-lg border bg-slate-50 p-4 md:flex-row md:items-center md:justify-between">

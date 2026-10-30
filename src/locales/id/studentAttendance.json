@@ -189,7 +189,11 @@
   },
   "schedules": {
     "title": "Jadwal PKL",
-    "subtitle": "Lihat jadwal kerja harian, hari libur, dan izin Anda dalam tampilan kalender."
+    "subtitle": "Lihat jadwal kerja harian, hari libur, dan izin Anda dalam tampilan kalender.",
+    "subtitleGuardian": "Lihat jadwal kerja harian, hari libur, dan izin anak Anda dalam tampilan kalender.",
+    "studentLabel": "Siswa",
+    "studentPlaceholder": "Pilih siswa",
+    "noStudents": "Belum ada siswa yang terhubung dengan akun Anda."
   },
   "pairing": {
     "title": "Hubungkan Wali",

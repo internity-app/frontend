@@ -107,7 +107,7 @@ const columns = computed<ColumnDef<Mou>[]>(() => [
     >
       <template #action>
         <div class="flex flex-wrap gap-2">
-          <Button v-if="canUploadExternal" variant="outline" @click="router.push({ name: 'school.mous.upload-external' })">
+          <Button v-if="canUploadExternal" variant="gradientNavy" @click="router.push({ name: 'school.mous.upload-external' })">
             <UploadCloud class="w-4 h-4" />
             {{ t('schoolMous.index.uploadExternal') }}
           </Button>

@@ -15,6 +15,8 @@ const toFormData = (payload: CertificateTemplatePayload) => {
   formData.append('description', payload.description ?? '');
   formData.append('canvas_width', String(payload.canvas_width));
   formData.append('canvas_height', String(payload.canvas_height));
+  formData.append('paper_size', payload.paper_size);
+  formData.append('orientation', payload.orientation);
   if (payload.is_active !== undefined) formData.append('is_active', payload.is_active ? '1' : '0');
   if (payload.background_file) formData.append('background_file', payload.background_file);
   payload.layout_elements.forEach((element, index) => {
@@ -56,6 +58,12 @@ export const CertificateTemplateService = {
 
   activateTemplate: async (id: number) => {
     const response = await api.post<ApiResponse<CertificateTemplate>>(`${BASE_URL}/${id}/activate`);
+    return response.data;
+  },
+
+  /** Salinan dibuat tidak aktif dengan judul "(Salinan)". */
+  duplicateTemplate: async (id: number) => {
+    const response = await api.post<ApiResponse<CertificateTemplate>>(`${BASE_URL}/${id}/duplicate`);
     return response.data;
   }
 };

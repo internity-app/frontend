@@ -15,8 +15,8 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCertificateTemplatesQuery } from '@/hooks/School/CertificateTemplates/certificateTemplate.queries';
-import { useDeleteCertificateTemplateMutation, useActivateCertificateTemplateMutation } from '@/hooks/School/CertificateTemplates/certificateTemplate.mutations';
-import { Award, CheckCircle2, Edit, Plus, Trash2 } from 'lucide-vue-next';
+import { useDeleteCertificateTemplateMutation, useActivateCertificateTemplateMutation, useDuplicateCertificateTemplateMutation } from '@/hooks/School/CertificateTemplates/certificateTemplate.mutations';
+import { Award, CheckCircle2, CopyPlus, Edit, Plus, Trash2 } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { CertificateTemplate, CertificateTemplateFilters } from '@/types/School/CertificateTemplates/certificateTemplate';
 
@@ -45,6 +45,7 @@ watch([debouncedSearch, filterStatus], resetPage);
 const { data, isLoading } = useCertificateTemplatesQuery(queryFilters);
 const { mutate: deleteTemplate } = useDeleteCertificateTemplateMutation();
 const { mutate: activateTemplate } = useActivateCertificateTemplateMutation();
+const { mutate: duplicateTemplate } = useDuplicateCertificateTemplateMutation();
 
 const hasActiveFilters = computed(() => search.value.trim() !== '' || filterStatus.value !== 'all');
 
@@ -79,7 +80,10 @@ const columns = computed<ColumnDef<CertificateTemplate>[]>(() => [
   {
     id: 'canvas',
     header: t('schoolCertificateTemplates.index.columns.canvas'),
-    cell: ({ row }) => h('span', `${row.original.canvas_width} x ${row.original.canvas_height}`),
+    cell: ({ row }) => h('div', [
+      h('div', `${row.original.paper_size} · ${t(`schoolCertificateTemplates.form.orientations.${row.original.orientation}`)}`),
+      h('div', { class: 'text-xs text-muted-foreground' }, `${row.original.canvas_width} x ${row.original.canvas_height}`),
+    ]),
   },
   {
     accessorKey: 'is_active',
@@ -106,6 +110,12 @@ const columns = computed<ColumnDef<CertificateTemplate>[]>(() => [
         title: t('schoolCertificateTemplates.index.activate'),
         onClick: () => handleActivate(row.original.id)
       }, () => h(CheckCircle2, { class: 'w-4 h-4 text-teal-600' })),
+      canCreate.value && h(Button, {
+        variant: 'outline',
+        size: 'icon',
+        title: t('schoolCertificateTemplates.index.duplicate'),
+        onClick: () => duplicateTemplate(row.original.id)
+      }, () => h(CopyPlus, { class: 'w-4 h-4 text-slate-600' })),
       canUpdate.value && h(Button, {
         variant: 'outline',
         size: 'icon',

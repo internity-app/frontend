@@ -7,12 +7,15 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ClipboardPaste, Copy, CopyPlus, Plus, QrCode, Trash2 } from 'lucide-vue-next';
+import { ClipboardPaste, Copy, CopyPlus, ImageIcon, Loader2, Plus, QrCode, RotateCw, Trash2, Upload } from 'lucide-vue-next';
+import { toast } from '@/lib/toast';
 import { computeSnap } from '@/lib/canvasSnap';
 import type { SnapBox, SnapGap, SnapGuide } from '@/lib/canvasSnap';
+import { useUploadDocumentTemplateMediaMutation } from '@/hooks/School/DocumentTemplates/documentTemplate.mutations';
+import { DOCUMENT_MEDIA_MAX_SIZE, DOCUMENT_MEDIA_MIME_TYPES } from '@/types/School/DocumentTemplates/documentTemplate';
 import {
   CERTIFICATE_DEFAULTS, CERTIFICATE_FONT_FAMILIES, CERTIFICATE_FONT_WEIGHTS, CERTIFICATE_LEGACY_FONT_FAMILIES,
-  CERTIFICATE_TEMPLATE_FIELDS, CERTIFICATE_TEXT_ALIGNS,
+  CERTIFICATE_ROTATION_LIMIT, CERTIFICATE_TEMPLATE_FIELDS, CERTIFICATE_TEXT_ALIGNS, elementTypeForField, normalizeElement,
 } from '@/types/School/CertificateTemplates/certificateTemplate';
 import type { LayoutElement } from '@/types/School/CertificateTemplates/certificateTemplate';
 
@@ -25,15 +28,20 @@ const props = defineProps<{
 const elements = defineModel<LayoutElement[]>({ required: true });
 
 const { t } = useI18n();
+const label = (key: string) => t(`schoolCertificateTemplates.editor.${key}`);
 const UNSET = 'unset';
 
 const canvas = ref<HTMLElement | null>(null);
 const selected = ref(0);
 
 const current = computed(() => elements.value[selected.value]);
-const isQr = computed(() => current.value?.field === 'verification_qr');
 
-/** DomPDF tidak mengenal `font-weight: semibold` sehingga tampil normal; pilihan itu hanya ditampilkan untuk template lama yang sudah memakainya. */
+/** Template lama tidak menyimpan `type`; jenis elemen diturunkan seperti yang dilakukan backend saat PDF dibuat. */
+const kindOf = (element: LayoutElement) => normalizeElement(element).type ?? 'text';
+const isQr = computed(() => !!current.value && kindOf(current.value) === 'qr_code');
+const isImage = computed(() => !!current.value && kindOf(current.value) === 'image');
+
+/** WeasyPrint mengabaikan `font-weight: semibold` sehingga tampil normal; pilihan itu hanya ditampilkan untuk template lama yang sudah memakainya. */
 const weightOptions = computed(() => CERTIFICATE_FONT_WEIGHTS.filter((weight) => weight !== 'semibold' || current.value?.font_weight === 'semibold'));
 
 const defaultLabel = (key: string) => t('schoolCertificateTemplates.editor.defaultOption', { value: t(key) });
@@ -50,7 +58,7 @@ const update = (index: number, patch: Partial<LayoutElement>) => {
 
 /** Elemen baru diletakkan di tengah kanvas supaya tidak tertutup elemen lain di pojok. */
 const addElement = () => {
-  const next = [...elements.value, { field: 'student_name' as const, x: Math.round(props.canvasWidth * 0.4), y: Math.round(props.canvasHeight * 0.45) }];
+  const next = [...elements.value, { field: 'student_name' as const, type: 'text' as const, x: Math.round(props.canvasWidth * 0.4), y: Math.round(props.canvasHeight * 0.45) }];
   elements.value = next;
   selected.value = next.length - 1;
 };
@@ -74,7 +82,7 @@ const toCanvasPoint = (event: PointerEvent) => {
   };
 };
 
-/** Ukuran kotak elemen yang sebenarnya tampil (sudah termasuk geseran rata tengah/kanan), dalam satuan kanvas desain. */
+/** Ukuran kotak elemen yang sebenarnya tampil (sudah termasuk geseran rata tengah/kanan dan rotasi), dalam satuan kanvas desain. */
 const measure = (node: Element): SnapBox => {
   const canvasRect = (canvas.value as HTMLElement).getBoundingClientRect();
   const rect = node.getBoundingClientRect();
@@ -141,18 +149,20 @@ const endDrag = () => {
 const MIN_ELEMENT_SIZE = 10;
 const MIN_FONT_SIZE = 6;
 const MAX_FONT_SIZE = 120;
-const DEFAULT_QR_SIZE = 120;
+const IMAGE_DEFAULT_SIZE = 300;
+const ROTATION_STEP = 15;
+const RADIANS_TO_DEGREES = 180 / Math.PI;
 
 interface ResizeState {
   index: number;
   startX: number;
   box: SnapBox;
   fontSize: number;
-  qr: { width: number; height: number };
+  object: { width: number; height: number };
 }
 let resize: ResizeState | null = null;
 
-/** Pegangan di pojok kanan bawah: teks diubah lewat ukuran huruf, kode QR lewat lebar dan tinggi. */
+/** Pegangan di pojok kanan bawah: teks diubah lewat ukuran huruf, kode QR dan gambar lewat lebar dan tinggi. */
 const onResizeDown = (event: PointerEvent, index: number) => {
   if (!canvas.value) return;
   const target = event.currentTarget as HTMLElement;
@@ -162,21 +172,21 @@ const onResizeDown = (event: PointerEvent, index: number) => {
     startX: toCanvasPoint(event).x,
     box: measure(target.parentElement as HTMLElement),
     fontSize: element.font_size ?? CERTIFICATE_DEFAULTS.font_size,
-    qr: { width: element.width ?? DEFAULT_QR_SIZE, height: element.height ?? DEFAULT_QR_SIZE },
+    object: { width: element.width ?? CERTIFICATE_DEFAULTS.object_size, height: element.height ?? CERTIFICATE_DEFAULTS.object_size },
   };
   target.setPointerCapture(event.pointerId);
 };
 
 const onResizeMove = (event: PointerEvent) => {
   if (!resize || !canvas.value) return;
-  const { index, startX, box, fontSize, qr } = resize;
+  const { index, startX, box, fontSize, object } = resize;
   const ratio = Math.max(0.1, (box.width + toCanvasPoint(event).x - startX) / (box.width || 1));
 
-  if (elements.value[index].field === 'verification_qr') {
-    const width = Math.max(MIN_ELEMENT_SIZE, Math.round(qr.width * ratio));
-    const height = Math.max(MIN_ELEMENT_SIZE, Math.round(qr.height * ratio));
+  if (kindOf(elements.value[index]) !== 'text') {
+    const width = Math.max(MIN_ELEMENT_SIZE, Math.round(object.width * ratio));
+    const height = Math.max(MIN_ELEMENT_SIZE, Math.round(object.height * ratio));
     update(index, { width, height });
-    hud.value = { left: box.left, top: box.top + height, text: t('schoolCertificateTemplates.editor.hudQr', { width, height }) };
+    hud.value = { left: box.left, top: box.top + box.height * ratio, text: t('schoolCertificateTemplates.editor.hudQr', { width, height }) };
     return;
   }
 
@@ -192,6 +202,40 @@ const onResizeMove = (event: PointerEvent) => {
 
 const endResize = () => {
   resize = null;
+  hud.value = null;
+};
+
+interface RotateState {
+  index: number;
+  centerX: number;
+  centerY: number;
+  box: SnapBox;
+}
+let rotating: RotateState | null = null;
+
+/** Pegangan di atas elemen: elemen berputar mengelilingi titik tengahnya, dan Shift mengunci kelipatan 15 derajat. */
+const onRotateDown = (event: PointerEvent, index: number) => {
+  if (!canvas.value) return;
+  const target = event.currentTarget as HTMLElement;
+  const parent = target.parentElement as HTMLElement;
+  const rect = parent.getBoundingClientRect();
+  rotating = { index, centerX: rect.left + rect.width / 2, centerY: rect.top + rect.height / 2, box: measure(parent) };
+  target.setPointerCapture(event.pointerId);
+};
+
+const onRotateMove = (event: PointerEvent) => {
+  if (!rotating) return;
+  const { index, centerX, centerY, box } = rotating;
+  let degrees = Math.atan2(event.clientY - centerY, event.clientX - centerX) * RADIANS_TO_DEGREES + 90;
+  if (degrees > 180) degrees -= 360;
+  if (event.shiftKey) degrees = Math.round(degrees / ROTATION_STEP) * ROTATION_STEP;
+  const rotation = Math.round(degrees);
+  update(index, { rotation });
+  hud.value = { left: box.left, top: box.top + box.height, text: `${rotation}°` };
+};
+
+const endRotate = () => {
+  rotating = null;
   hud.value = null;
 };
 
@@ -250,67 +294,138 @@ const sampleText = (field: string) => t(`schoolCertificateTemplates.sample.${fie
 /** Backend mendahulukan `text` bila ada; elemen tanpa `field` selalu berupa teks bebas. */
 const isTextElement = (element: LayoutElement) => !!element.text || !element.field;
 const TEXT_LABEL_LENGTH = 24;
-const elementLabel = (element: LayoutElement) => (isTextElement(element)
-  ? (element.text?.trim().slice(0, TEXT_LABEL_LENGTH) || t('schoolCertificateTemplates.editor.textElement'))
-  : fieldLabel(element.field as string));
+const elementLabel = (element: LayoutElement) => {
+  if (kindOf(element) === 'image') return label('imageElement');
+  return isTextElement(element)
+    ? (element.text?.trim().slice(0, TEXT_LABEL_LENGTH) || label('textElement'))
+    : fieldLabel(element.field as string);
+};
 const elementPreview = (element: LayoutElement) => (isTextElement(element)
-  ? (element.text || t('schoolCertificateTemplates.editor.textElement'))
+  ? (element.text || label('textElement'))
   : sampleText(element.field as string));
 
+const contentKind = (element: LayoutElement) => {
+  if (kindOf(element) === 'image') return 'image';
+  return isTextElement(element) ? 'text' : 'field';
+};
+
+/** Lebar dan tinggi hanya berarti untuk QR dan gambar; teks memakainya sebagai lebar tetap, jadi dikosongkan saat jenis berganti. */
 const setContentKind = (kind: string) => {
-  if (kind === 'text') update(selected.value, { field: null, text: current.value?.text ?? '' });
-  else update(selected.value, { field: 'student_name', text: null });
+  const previous = kindOf(current.value);
+  const resetSize = previous === 'text' ? {} : { width: null, height: null };
+  if (kind === 'text') update(selected.value, { field: null, text: current.value?.text ?? '', type: 'text', image_url: null, ...resetSize });
+  else if (kind === 'image') update(selected.value, { field: null, text: null, type: 'image', width: current.value?.width ?? IMAGE_DEFAULT_SIZE, height: current.value?.height ?? IMAGE_DEFAULT_SIZE });
+  else update(selected.value, { field: 'student_name', text: null, type: 'text', image_url: null, ...resetSize });
+};
+
+const setField = (field: LayoutElement['field']) => {
+  const type = elementTypeForField(field);
+  update(selected.value, { field, type, ...(type === kindOf(current.value) ? {} : { width: null, height: null }) });
+};
+
+const imageInput = ref<HTMLInputElement | null>(null);
+const { mutateAsync: uploadMedia, isPending: isUploadingImage } = useUploadDocumentTemplateMediaMutation();
+
+const loadNaturalSize = (source: string) => new Promise<{ width: number; height: number }>((resolve) => {
+  const image = new window.Image();
+  image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
+  image.onerror = () => resolve({ width: 0, height: 0 });
+  image.src = source;
+});
+
+/** Gambar diunggah ke penyimpanan publik backend; elemen hanya menyimpan URL-nya dan ukurannya mengikuti perbandingan gambar. */
+const onImagePicked = async (event: Event) => {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  const index = selected.value;
+  input.value = '';
+  if (!file) return;
+  if (!DOCUMENT_MEDIA_MIME_TYPES.includes(file.type) || file.size > DOCUMENT_MEDIA_MAX_SIZE) {
+    toast.error(label('imageInvalid'));
+    return;
+  }
+  const preview = URL.createObjectURL(file);
+  try {
+    const [size, res] = await Promise.all([loadNaturalSize(preview), uploadMedia(file)]);
+    const ratio = size.width > 0 && size.height > 0 ? Math.min(1, IMAGE_DEFAULT_SIZE / Math.max(size.width, size.height)) : 0;
+    update(index, {
+      image_url: res.data.url,
+      width: ratio > 0 ? Math.max(MIN_ELEMENT_SIZE, Math.round(size.width * ratio)) : IMAGE_DEFAULT_SIZE,
+      height: ratio > 0 ? Math.max(MIN_ELEMENT_SIZE, Math.round(size.height * ratio)) : IMAGE_DEFAULT_SIZE,
+    });
+  } catch {
+    // Kegagalan unggah sudah ditampilkan oleh toast mutation.
+  } finally {
+    URL.revokeObjectURL(preview);
+  }
 };
 
 /**
  * Pratinjau mengikuti PDF di backend (pdf/canvas_certificate): ukuran huruf dan lebar diskalakan terhadap kanvas.
- * Seperti di PDF, titik X untuk rata Tengah adalah titik tengah elemen dan untuk rata Kanan adalah tepi kanannya.
+ * Seperti di PDF, titik X untuk rata Tengah adalah titik tengah elemen dan untuk rata Kanan adalah tepi kanannya,
+ * rotasi mengelilingi titik tengah, dan teks turun ke baris berikutnya bila melewati lebar yang tersedia.
  */
 const { width: canvasPixelWidth } = useElementSize(canvas);
 const scale = computed(() => (canvasPixelWidth.value > 0 ? canvasPixelWidth.value / props.canvasWidth : 0));
 
-/** DomPDF hanya punya Times, Helvetica, dan Courier; Arial dan Georgia tampil sebagai Times di PDF, jadi pratinjau meniru itu. */
+/** Font yang benar-benar terpasang di mesin PDF (Liberation dan DejaVu); nama lain jatuh ke DejaVu Sans. */
+const DEJAVU_SANS = "'DejaVu Sans', Verdana, sans-serif";
+const DEJAVU_SERIF = "'DejaVu Serif', Georgia, serif";
+const LIBERATION_SANS = "'Liberation Sans', Arial, Helvetica, sans-serif";
 const FONT_FAMILY_CSS: Record<string, string> = {
-  serif: "'Times New Roman', Times, serif",
-  'sans-serif': 'Helvetica, Arial, sans-serif',
-  monospace: "'Courier New', Courier, monospace",
-  times: "'Times New Roman', Times, serif",
-  arial: "'Times New Roman', Times, serif",
-  georgia: "'Times New Roman', Times, serif",
-  helvetica: 'Helvetica, Arial, sans-serif',
+  serif: DEJAVU_SERIF,
+  'sans-serif': DEJAVU_SANS,
+  monospace: "'DejaVu Sans Mono', Consolas, monospace",
+  times: "'Liberation Serif', 'Times New Roman', Times, serif",
+  arial: LIBERATION_SANS,
+  georgia: DEJAVU_SERIF,
+  helvetica: LIBERATION_SANS,
+  inter: DEJAVU_SANS,
+  poppins: DEJAVU_SANS,
 };
 
 /** Pilihan font lama tetap ditampilkan hanya untuk template yang sudah memakainya. */
 const familyOptions = computed(() => CERTIFICATE_FONT_FAMILIES.filter((family) => !CERTIFICATE_LEGACY_FONT_FAMILIES.includes(family) || family === current.value?.font_family));
+
 const ALIGN_SHIFT: Record<string, string> = { center: 'translateX(-50%)', right: 'translateX(-100%)' };
+const px = (value: number) => `${value * scale.value}px`;
+
+const transformOf = (element: LayoutElement) => [
+  ALIGN_SHIFT[element.text_align ?? CERTIFICATE_DEFAULTS.text_align],
+  element.rotation ? `rotate(${element.rotation}deg)` : '',
+].filter(Boolean).join(' ') || undefined;
+
 const elementStyle = (element: LayoutElement) => {
   const base = {
     left: `${(element.x / props.canvasWidth) * 100}%`,
     top: `${(element.y / props.canvasHeight) * 100}%`,
-    transform: ALIGN_SHIFT[element.text_align ?? CERTIFICATE_DEFAULTS.text_align],
+    transform: transformOf(element),
   };
-  if (element.field === 'verification_qr') return base;
+  const kind = kindOf(element);
+  if (kind === 'qr_code') return base;
+  if (kind === 'image') return { ...base, width: px(element.width ?? CERTIFICATE_DEFAULTS.object_size), height: px(element.height ?? CERTIFICATE_DEFAULTS.object_size) };
   return {
     ...base,
-    fontSize: `${(element.font_size ?? CERTIFICATE_DEFAULTS.font_size) * scale.value}px`,
+    fontSize: px(element.font_size ?? CERTIFICATE_DEFAULTS.font_size),
     fontFamily: FONT_FAMILY_CSS[element.font_family ?? CERTIFICATE_DEFAULTS.font_family],
     fontWeight: element.font_weight === 'bold' ? 'bold' : 'normal',
     color: element.color || CERTIFICATE_DEFAULTS.color,
-    lineHeight: 1.2,
-    maxWidth: element.max_width ? `${element.max_width * scale.value}px` : undefined,
+    lineHeight: 1.25,
+    width: element.width ? px(element.width) : undefined,
+    maxWidth: element.max_width ? px(element.max_width) : undefined,
   };
 };
 
 const qrStyle = (element: LayoutElement) => ({
-  width: `${(element.width ?? DEFAULT_QR_SIZE) * scale.value}px`,
-  height: `${(element.height ?? DEFAULT_QR_SIZE) * scale.value}px`,
+  width: px(element.width ?? CERTIFICATE_DEFAULTS.object_size),
+  height: px(element.height ?? CERTIFICATE_DEFAULTS.object_size),
 });
 </script>
 
 <template>
   <div class="space-y-4 xl:grid xl:grid-cols-5 xl:gap-6 xl:space-y-0">
     <div class="space-y-2 xl:col-span-3">
-      <p class="text-xs text-slate-500">{{ t('schoolCertificateTemplates.editor.hint') }}</p>
+      <p class="text-xs text-slate-500">{{ label('hint') }}</p>
 
       <div
         ref="canvas"
@@ -319,7 +434,7 @@ const qrStyle = (element: LayoutElement) => ({
       >
         <img v-if="backgroundUrl" :src="backgroundUrl" alt="" class="absolute inset-0 w-full h-full" draggable="false" />
         <p v-else class="absolute inset-0 flex items-center justify-center p-4 text-center text-sm text-slate-400">
-          {{ t('schoolCertificateTemplates.editor.noBackgroundPreview') }}
+          {{ label('noBackgroundPreview') }}
         </p>
         <div
           v-for="(element, index) in elements"
@@ -327,7 +442,7 @@ const qrStyle = (element: LayoutElement) => ({
           role="button"
           tabindex="0"
           :aria-label="elementLabel(element)"
-          class="absolute cursor-grab touch-none whitespace-nowrap outline outline-1 outline-dashed focus:outline-2 focus:outline-solid focus:outline-teal-600 active:cursor-grabbing before:absolute before:-inset-2"
+          class="absolute cursor-grab touch-none break-words outline outline-1 outline-dashed focus:outline-2 focus:outline-solid focus:outline-teal-600 active:cursor-grabbing before:absolute before:-inset-2"
           :class="selected === index ? 'z-10 bg-teal-100/40 outline-2 outline-solid outline-teal-600' : 'outline-slate-400'"
           :style="elementStyle(element)"
           :data-element-index="index"
@@ -337,18 +452,33 @@ const qrStyle = (element: LayoutElement) => ({
           @pointercancel="endDrag"
           @keydown="onKeyDown($event, index)"
         >
-          <span v-if="element.field === 'verification_qr'" class="flex items-center justify-center bg-white text-slate-700" :style="qrStyle(element)">
+          <span v-if="kindOf(element) === 'qr_code'" class="flex items-center justify-center bg-white text-slate-700" :style="qrStyle(element)">
             <QrCode class="w-3/4 h-3/4" />
           </span>
+          <template v-else-if="kindOf(element) === 'image'">
+            <img v-if="element.image_url" :src="element.image_url" alt="" class="size-full object-contain" draggable="false" />
+            <span v-else class="flex size-full items-center justify-center bg-white text-slate-400"><ImageIcon class="w-1/2 h-1/2" /></span>
+          </template>
           <template v-else>{{ elementPreview(element) }}</template>
-          <span
-            v-if="selected === index"
-            class="absolute -bottom-2 -right-2 size-3 cursor-nwse-resize rounded-sm border border-teal-600 bg-white"
-            @pointerdown.stop="onResizeDown($event, index)"
-            @pointermove.stop="onResizeMove"
-            @pointerup.stop="endResize"
-            @pointercancel.stop="endResize"
-          />
+          <template v-if="selected === index">
+            <span
+              class="absolute -bottom-2 -right-2 size-3 cursor-nwse-resize rounded-sm border border-teal-600 bg-white"
+              @pointerdown.stop="onResizeDown($event, index)"
+              @pointermove.stop="onResizeMove"
+              @pointerup.stop="endResize"
+              @pointercancel.stop="endResize"
+            />
+            <span
+              class="absolute -top-6 left-1/2 flex size-4 -translate-x-1/2 cursor-grab items-center justify-center rounded-full border border-teal-600 bg-white text-teal-700"
+              :title="label('rotateHandle')"
+              @pointerdown.stop="onRotateDown($event, index)"
+              @pointermove.stop="onRotateMove"
+              @pointerup.stop="endRotate"
+              @pointercancel.stop="endRotate"
+            >
+              <RotateCw class="size-3" />
+            </span>
+          </template>
         </div>
 
         <div
@@ -393,7 +523,7 @@ const qrStyle = (element: LayoutElement) => ({
         </Button>
         <Button type="button" size="sm" variant="outline" @click="addElement">
           <Plus class="w-4 h-4" />
-          {{ t('schoolCertificateTemplates.editor.addElement') }}
+          {{ label('addElement') }}
         </Button>
       </div>
 
@@ -401,42 +531,53 @@ const qrStyle = (element: LayoutElement) => ({
         <div class="flex items-center justify-between">
           <h4 class="text-sm font-semibold text-navy-internity">{{ t('schoolCertificateTemplates.editor.element', { number: selected + 1 }) }}</h4>
           <div class="flex gap-2">
-            <Button type="button" variant="outline" size="icon" :title="t('schoolCertificateTemplates.editor.copy')" @click="copyElement(selected)">
+            <Button type="button" variant="outline" size="icon" :title="label('copy')" @click="copyElement(selected)">
               <Copy class="w-4 h-4" />
             </Button>
-            <Button type="button" variant="outline" size="icon" :disabled="!clipboard" :title="t('schoolCertificateTemplates.editor.paste')" @click="pasteElement">
+            <Button type="button" variant="outline" size="icon" :disabled="!clipboard" :title="label('paste')" @click="pasteElement">
               <ClipboardPaste class="w-4 h-4" />
             </Button>
-            <Button type="button" variant="outline" size="icon" :title="t('schoolCertificateTemplates.editor.duplicate')" @click="duplicateElement(selected)">
+            <Button type="button" variant="outline" size="icon" :title="label('duplicate')" @click="duplicateElement(selected)">
               <CopyPlus class="w-4 h-4" />
             </Button>
-            <Button type="button" variant="destructive" size="icon" :disabled="elements.length <= 1" :title="t('schoolCertificateTemplates.editor.removeElement')" @click="removeElement(selected)">
+            <Button type="button" variant="destructive" size="icon" :disabled="elements.length <= 1" :title="label('removeElement')" @click="removeElement(selected)">
               <Trash2 class="w-4 h-4" />
             </Button>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-4">
-          <h5 class="col-span-2 text-xs font-semibold text-slate-500">{{ t('schoolCertificateTemplates.editor.groups.content') }}</h5>
+          <h5 class="col-span-2 text-xs font-semibold text-slate-500">{{ label('groups.content') }}</h5>
           <div class="col-span-2 space-y-2">
-            <Label>{{ t('schoolCertificateTemplates.editor.contentKind') }}</Label>
-            <Select :model-value="isTextElement(current) ? 'text' : 'field'" @update:model-value="(v) => setContentKind(String(v))">
+            <Label>{{ label('contentKind') }}</Label>
+            <Select :model-value="contentKind(current)" @update:model-value="(v) => setContentKind(String(v))">
               <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="field">{{ t('schoolCertificateTemplates.editor.kindField') }}</SelectItem>
-                <SelectItem value="text">{{ t('schoolCertificateTemplates.editor.kindText') }}</SelectItem>
+                <SelectItem value="field">{{ label('kindField') }}</SelectItem>
+                <SelectItem value="text">{{ label('kindText') }}</SelectItem>
+                <SelectItem value="image">{{ label('kindImage') }}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
-          <div v-if="isTextElement(current)" class="col-span-2 space-y-2">
-            <Label>{{ t('schoolCertificateTemplates.editor.text') }}</Label>
+          <div v-if="isImage" class="col-span-2 space-y-2">
+            <input ref="imageInput" type="file" :accept="DOCUMENT_MEDIA_MIME_TYPES.join(',')" class="hidden" @change="onImagePicked" />
+            <Button type="button" variant="outline" class="w-full" :disabled="isUploadingImage" @click="imageInput?.click()">
+              <Loader2 v-if="isUploadingImage" class="w-4 h-4 animate-spin" />
+              <Upload v-else class="w-4 h-4" />
+              {{ current.image_url ? label('image.replace') : label('image.choose') }}
+            </Button>
+            <p class="text-xs text-slate-500">{{ current.image_url ? label('image.installed') : label('image.none') }}</p>
+            <p class="text-xs text-slate-500">{{ label('image.hint') }}</p>
+          </div>
+          <div v-else-if="isTextElement(current)" class="col-span-2 space-y-2">
+            <Label>{{ label('text') }}</Label>
             <Textarea maxlength="500" :model-value="current.text ?? ''" @update:model-value="(v) => update(selected, { text: String(v) })" />
-            <p class="text-xs text-slate-500">{{ t('schoolCertificateTemplates.editor.textHint') }}</p>
+            <p class="text-xs text-slate-500">{{ label('textHint') }}</p>
           </div>
           <div v-else class="col-span-2 space-y-2">
-            <Label>{{ t('schoolCertificateTemplates.editor.field') }}</Label>
-            <Select :model-value="current.field ?? undefined" @update:model-value="(v) => update(selected, { field: v as LayoutElement['field'] })">
+            <Label>{{ label('field') }}</Label>
+            <Select :model-value="current.field ?? undefined" @update:model-value="(v) => setField(v as LayoutElement['field'])">
               <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem v-for="field in CERTIFICATE_TEMPLATE_FIELDS" :key="field" :value="field">{{ fieldLabel(field) }}</SelectItem>
@@ -444,24 +585,37 @@ const qrStyle = (element: LayoutElement) => ({
             </Select>
           </div>
 
-          <h5 class="col-span-2 border-t pt-4 text-xs font-semibold text-slate-500">{{ t('schoolCertificateTemplates.editor.groups.position') }}</h5>
+          <h5 class="col-span-2 border-t pt-4 text-xs font-semibold text-slate-500">{{ label('groups.position') }}</h5>
           <div class="space-y-2">
-            <Label>{{ t('schoolCertificateTemplates.editor.x') }}</Label>
+            <Label>{{ label('x') }}</Label>
             <Input type="number" inputmode="numeric" min="0" :model-value="current.x" @update:model-value="(v) => update(selected, { x: Number(v) })" />
           </div>
           <div class="space-y-2">
-            <Label>{{ t('schoolCertificateTemplates.editor.y') }}</Label>
+            <Label>{{ label('y') }}</Label>
             <Input type="number" inputmode="numeric" min="0" :model-value="current.y" @update:model-value="(v) => update(selected, { y: Number(v) })" />
           </div>
+          <div class="col-span-2 space-y-2">
+            <Label>{{ label('rotation') }}</Label>
+            <Input
+              type="number"
+              inputmode="numeric"
+              :min="-CERTIFICATE_ROTATION_LIMIT"
+              :max="CERTIFICATE_ROTATION_LIMIT"
+              placeholder="0"
+              :model-value="current.rotation ?? ''"
+              @update:model-value="(v) => update(selected, { rotation: toNumber(v) })"
+            />
+            <p class="text-xs text-slate-500">{{ label('rotationHint') }}</p>
+          </div>
 
-          <template v-if="!isQr">
-            <h5 class="col-span-2 border-t pt-4 text-xs font-semibold text-slate-500">{{ t('schoolCertificateTemplates.editor.groups.font') }}</h5>
+          <template v-if="!isQr && !isImage">
+            <h5 class="col-span-2 border-t pt-4 text-xs font-semibold text-slate-500">{{ label('groups.font') }}</h5>
             <div class="space-y-2">
-              <Label>{{ t('schoolCertificateTemplates.editor.fontSize') }}</Label>
+              <Label>{{ label('fontSize') }}</Label>
               <Input type="number" inputmode="numeric" min="6" max="120" :placeholder="t('schoolCertificateTemplates.editor.defaultOption', { value: CERTIFICATE_DEFAULTS.font_size })" :model-value="current.font_size ?? ''" @update:model-value="(v) => update(selected, { font_size: toNumber(v) })" />
             </div>
             <div class="space-y-2">
-              <Label>{{ t('schoolCertificateTemplates.editor.color') }}</Label>
+              <Label>{{ label('color') }}</Label>
               <div class="flex gap-2">
                 <input type="color" class="h-9 w-10 shrink-0 cursor-pointer rounded-md border border-input bg-transparent p-1" :value="colorValue(current.color)" @input="onColorPicked" />
                 <Input :placeholder="CERTIFICATE_DEFAULTS.color" :model-value="current.color ?? ''" @update:model-value="(v) => update(selected, { color: String(v) || null })" />
@@ -469,7 +623,7 @@ const qrStyle = (element: LayoutElement) => ({
             </div>
 
             <div class="space-y-2">
-              <Label>{{ t('schoolCertificateTemplates.editor.fontWeight') }}</Label>
+              <Label>{{ label('fontWeight') }}</Label>
               <Select :model-value="current.font_weight ?? UNSET" @update:model-value="(v) => update(selected, { font_weight: toChoice(v) })">
                 <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -479,7 +633,7 @@ const qrStyle = (element: LayoutElement) => ({
               </Select>
             </div>
             <div class="space-y-2">
-              <Label>{{ t('schoolCertificateTemplates.editor.fontFamily') }}</Label>
+              <Label>{{ label('fontFamily') }}</Label>
               <Select :model-value="current.font_family ?? UNSET" @update:model-value="(v) => update(selected, { font_family: toChoice(v) })">
                 <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -488,23 +642,34 @@ const qrStyle = (element: LayoutElement) => ({
                 </SelectContent>
               </Select>
             </div>
+
+            <h5 class="col-span-2 border-t pt-4 text-xs font-semibold text-slate-500">{{ label('groups.textWidth') }}</h5>
+            <div class="space-y-2">
+              <Label>{{ label('fixedWidth') }}</Label>
+              <Input type="number" inputmode="numeric" min="10" :placeholder="label('autoWidth')" :model-value="current.width ?? ''" @update:model-value="(v) => update(selected, { width: toNumber(v) })" />
+            </div>
+            <div class="space-y-2">
+              <Label>{{ label('maxWidth') }}</Label>
+              <Input type="number" inputmode="numeric" min="10" :placeholder="label('autoWidth')" :model-value="current.max_width ?? ''" @update:model-value="(v) => update(selected, { max_width: toNumber(v) })" />
+            </div>
+            <p class="col-span-2 -mt-2 text-xs text-slate-500">{{ label('textWidthHint') }}</p>
           </template>
 
           <template v-else>
-            <h5 class="col-span-2 border-t pt-4 text-xs font-semibold text-slate-500">{{ t('schoolCertificateTemplates.editor.groups.qr') }}</h5>
+            <h5 class="col-span-2 border-t pt-4 text-xs font-semibold text-slate-500">{{ label(isImage ? 'groups.image' : 'groups.qr') }}</h5>
             <div class="space-y-2">
-              <Label>{{ t('schoolCertificateTemplates.editor.width') }}</Label>
-              <Input type="number" inputmode="numeric" min="10" placeholder="120" :model-value="current.width ?? ''" @update:model-value="(v) => update(selected, { width: toNumber(v) })" />
+              <Label>{{ label('width') }}</Label>
+              <Input type="number" inputmode="numeric" min="10" :placeholder="String(CERTIFICATE_DEFAULTS.object_size)" :model-value="current.width ?? ''" @update:model-value="(v) => update(selected, { width: toNumber(v) })" />
             </div>
             <div class="space-y-2">
-              <Label>{{ t('schoolCertificateTemplates.editor.height') }}</Label>
-              <Input type="number" inputmode="numeric" min="10" placeholder="120" :model-value="current.height ?? ''" @update:model-value="(v) => update(selected, { height: toNumber(v) })" />
+              <Label>{{ label('height') }}</Label>
+              <Input type="number" inputmode="numeric" min="10" :placeholder="String(CERTIFICATE_DEFAULTS.object_size)" :model-value="current.height ?? ''" @update:model-value="(v) => update(selected, { height: toNumber(v) })" />
             </div>
           </template>
 
-          <h5 class="col-span-2 border-t pt-4 text-xs font-semibold text-slate-500">{{ t('schoolCertificateTemplates.editor.groups.align') }}</h5>
+          <h5 class="col-span-2 border-t pt-4 text-xs font-semibold text-slate-500">{{ label('groups.align') }}</h5>
           <div class="col-span-2 space-y-2">
-            <Label>{{ t('schoolCertificateTemplates.editor.textAlign') }}</Label>
+            <Label>{{ label('textAlign') }}</Label>
             <Select :model-value="current.text_align ?? UNSET" @update:model-value="(v) => update(selected, { text_align: toChoice(v) })">
               <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -512,7 +677,7 @@ const qrStyle = (element: LayoutElement) => ({
                 <SelectItem v-for="align in CERTIFICATE_TEXT_ALIGNS" :key="align" :value="align">{{ t(`schoolCertificateTemplates.textAlign.${align}`) }}</SelectItem>
               </SelectContent>
             </Select>
-            <p class="text-xs text-slate-500">{{ t('schoolCertificateTemplates.editor.textAlignHint') }}</p>
+            <p class="text-xs text-slate-500">{{ label('textAlignHint') }}</p>
           </div>
         </div>
       </div>

@@ -9,6 +9,7 @@
     "edit": "Ubah",
     "delete": "Hapus",
     "activate": "Aktifkan",
+    "duplicate": "Duplikat",
     "deleteMessage": "Template ini akan dihapus. Lanjutkan?",
     "activateMessage": "Aktifkan template ini? Template aktif lainnya akan dinonaktifkan.",
     "columns": {
@@ -32,7 +33,14 @@
     "descriptionPlaceholder": "Masukkan deskripsi (opsional)",
     "status": "Status",
     "statusHint": "Hanya satu template sertifikat yang aktif untuk sekolah. Mengaktifkan template ini menonaktifkan yang lain. Sertifikat baru memakai template aktif.",
-    "canvasHint": "Sertifikat dicetak di kertas A4 landscape. Pakai ukuran dengan perbandingan lebar dan tinggi sekitar 1,41 : 1 (bawaan 1754 x 1240), dan gambar latar dengan perbandingan yang sama supaya tidak melar.",
+    "paperSize": "Ukuran kertas",
+    "orientation": "Orientasi",
+    "orientations": {
+      "portrait": "Potret",
+      "landscape": "Lanskap"
+    },
+    "canvasHint": "Ukuran desain mengikuti kertas yang dipilih, dan isiannya ikut diskalakan saat kertas atau orientasi diganti. Gambar latar sebaiknya berperbandingan sama dengan kertas supaya tidak melar.",
+    "canvasRatioWarning": "Perbandingan lebar dan tinggi desain berbeda dari kertas yang dipilih, sehingga latar bisa melar dan posisi di PDF bergeser dari pratinjau.",
     "background": "Gambar latar",
     "backgroundHint": "PNG atau JPG, maksimal 10 MB.",
     "backgroundCurrent": "Gambar latar saat ini: {name}. Pilih berkas baru untuk menggantinya.",
@@ -43,7 +51,7 @@
   },
   "editor": {
     "title": "Tata letak",
-    "hint": "Klik isian di pratinjau untuk memilihnya, lalu geser ke posisi yang diinginkan. Garis ungu muncul saat isian sejajar dengan tengah atau tepi desain dan isian lain, garis magenta menunjukkan jarak yang sama. Tahan Alt untuk menggeser tanpa garis bantu. Tarik kotak kecil di pojok kanan bawah untuk mengubah ukuran. Tombol panah menggeser 1 piksel (Shift untuk 10 piksel). Ctrl+C, Ctrl+V, dan Ctrl+D untuk salin, tempel, dan duplikat. Tombol Delete untuk menghapus.",
+    "hint": "Klik isian di pratinjau untuk memilihnya, lalu geser ke posisi yang diinginkan. Garis ungu muncul saat isian sejajar dengan tengah atau tepi desain dan isian lain, garis magenta menunjukkan jarak yang sama. Tahan Alt untuk menggeser tanpa garis bantu. Tarik kotak kecil di pojok kanan bawah untuk mengubah ukuran, dan tarik bulatan di atas isian untuk memutarnya. Tombol panah menggeser 1 piksel (Shift untuk 10 piksel). Ctrl+C, Ctrl+V, dan Ctrl+D untuk salin, tempel, dan duplikat. Tombol Delete untuk menghapus.",
     "copy": "Salin isian",
     "paste": "Tempel isian",
     "duplicate": "Duplikat isian",
@@ -55,8 +63,27 @@
       "position": "Posisi",
       "font": "Huruf",
       "qr": "Ukuran kode QR",
+      "image": "Ukuran gambar",
+      "textWidth": "Lebar teks",
       "align": "Perataan"
     },
+    "kindImage": "Gambar",
+    "imageElement": "Gambar",
+    "image": {
+      "choose": "Pilih gambar",
+      "replace": "Ganti gambar",
+      "installed": "Gambar sudah terpasang.",
+      "none": "Belum ada gambar.",
+      "hint": "PNG, JPG, SVG, atau WEBP, maksimal 3 MB. Gambar dicetak utuh di dalam kotak ukuran di bawah."
+    },
+    "imageInvalid": "Pilih gambar PNG, JPG, SVG, atau WEBP dengan ukuran maksimal 3 MB.",
+    "rotation": "Rotasi (derajat)",
+    "rotationHint": "Isian berputar mengelilingi titik tengahnya. Bisa juga diputar dengan bulatan di atas isian, dan Shift mengunci kelipatan 15 derajat.",
+    "rotateHandle": "Putar",
+    "fixedWidth": "Lebar tetap",
+    "maxWidth": "Lebar maksimal",
+    "autoWidth": "Otomatis",
+    "textWidthHint": "Teks turun ke baris berikutnya bila melewati lebar ini. Tanpa lebar, teks hanya dibatasi sisa lebar halaman dari posisinya, jadi nama panjang di tengah halaman bisa terbagi menjadi beberapa baris.",
     "textAlignHint": "Kiri: X adalah tepi kiri. Tengah: X adalah titik tengah. Kanan: X adalah tepi kanan.",
     "noBackgroundPreview": "Pilih gambar latar untuk melihat pratinjau.",
     "addElement": "Tambah isian",
@@ -109,13 +136,15 @@
     "semibold": "Semi tebal"
   },
   "fontFamily": {
-    "serif": "Serif (Times)",
-    "sans-serif": "Sans-serif (Helvetica)",
-    "monospace": "Monospace (Courier)",
-    "times": "Times",
-    "arial": "Arial (tampil sebagai Times di PDF)",
-    "georgia": "Georgia (tampil sebagai Times di PDF)",
-    "helvetica": "Helvetica"
+    "serif": "Serif (DejaVu Serif)",
+    "sans-serif": "Sans-serif (DejaVu Sans)",
+    "monospace": "Monospace (DejaVu Sans Mono)",
+    "times": "Times (Liberation Serif)",
+    "arial": "Arial (Liberation Sans)",
+    "georgia": "Georgia (tampil sebagai DejaVu Serif)",
+    "helvetica": "Helvetica (sama dengan Arial)",
+    "inter": "Inter (tidak terpasang, tampil sebagai DejaVu Sans)",
+    "poppins": "Poppins (tidak terpasang, tampil sebagai DejaVu Sans)"
   },
   "textAlign": {
     "left": "Kiri",
@@ -141,6 +170,8 @@
     "textMax": "Teks maksimal 500 karakter",
     "fieldOrTextRequired": "Pilih data otomatis atau tulis teks sendiri",
     "colorFormat": "Warna harus berformat hex, misalnya #000000",
-    "sizeMin": "Ukuran minimal 10"
+    "sizeMin": "Ukuran minimal 10",
+    "rotationRange": "Rotasi antara -360 dan 360 derajat",
+    "imageRequired": "Gambar wajib diunggah"
   }
 }

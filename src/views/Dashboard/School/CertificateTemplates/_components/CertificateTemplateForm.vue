@@ -15,10 +15,14 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/comp
 import { Loader2, Save, X } from 'lucide-vue-next';
 import { resolveStorageUrl } from '@/lib/chat';
 import {
-  CERTIFICATE_BACKGROUND_EXTENSIONS, CERTIFICATE_BACKGROUND_MAX_SIZE, CERTIFICATE_DEFAULT_CANVAS, CERTIFICATE_ELEMENT_TYPES,
-  CERTIFICATE_FONT_FAMILIES, CERTIFICATE_FONT_WEIGHTS, CERTIFICATE_TEMPLATE_FIELDS, CERTIFICATE_TEXT_ALIGNS,
+  CERTIFICATE_BACKGROUND_EXTENSIONS, CERTIFICATE_BACKGROUND_MAX_SIZE, CERTIFICATE_DEFAULT_ORIENTATION, CERTIFICATE_DEFAULT_PAPER,
+  CERTIFICATE_ELEMENT_TYPES, CERTIFICATE_FONT_FAMILIES, CERTIFICATE_FONT_WEIGHTS, CERTIFICATE_ORIENTATIONS,
+  CERTIFICATE_PAPER_SIZES, CERTIFICATE_ROTATION_LIMIT, CERTIFICATE_TEMPLATE_FIELDS, CERTIFICATE_TEXT_ALIGNS,
+  canvasForPaper, normalizeElement, paperRatio,
 } from '@/types/School/CertificateTemplates/certificateTemplate';
-import type { CertificateTemplate, CertificateTemplatePayload, LayoutElement } from '@/types/School/CertificateTemplates/certificateTemplate';
+import type {
+  CertificateOrientation, CertificatePaperSize, CertificateTemplate, CertificateTemplatePayload, LayoutElement,
+} from '@/types/School/CertificateTemplates/certificateTemplate';
 
 const props = defineProps<{
   template?: CertificateTemplate;
@@ -50,16 +54,26 @@ const elementSchema = computed(() => z.object({
   max_width: optionalNumber(10, null, t('schoolCertificateTemplates.validation.sizeMin')),
   width: optionalNumber(10, null, t('schoolCertificateTemplates.validation.sizeMin')),
   height: optionalNumber(10, null, t('schoolCertificateTemplates.validation.sizeMin')),
+  rotation: z.number({ invalid_type_error: t('schoolCertificateTemplates.validation.rotationRange') })
+    .min(-CERTIFICATE_ROTATION_LIMIT, t('schoolCertificateTemplates.validation.rotationRange'))
+    .max(CERTIFICATE_ROTATION_LIMIT, t('schoolCertificateTemplates.validation.rotationRange'))
+    .nullable().optional(),
   type: z.enum(CERTIFICATE_ELEMENT_TYPES).nullable().optional(),
-}).refine((element) => !!element.field || !!element.text?.trim(), {
+  image_url: z.string().url(t('schoolCertificateTemplates.validation.imageRequired')).nullable().optional(),
+}).refine((element) => !!element.field || !!element.text?.trim() || !!element.image_url, {
   message: t('schoolCertificateTemplates.validation.fieldOrTextRequired'),
   path: ['text'],
+}).refine((element) => element.type !== 'image' || !!element.image_url, {
+  message: t('schoolCertificateTemplates.validation.imageRequired'),
+  path: ['image_url'],
 }));
 
 const schema = computed(() => toTypedSchema(z.object({
   title: z.string({ required_error: t('schoolCertificateTemplates.validation.titleRequired') }).trim().min(1, t('schoolCertificateTemplates.validation.titleRequired')).max(255, t('schoolCertificateTemplates.validation.titleMax')),
   description: z.string().max(1000, t('schoolCertificateTemplates.validation.descriptionMax')).optional(),
   is_active: z.enum(['active', 'inactive']),
+  paper_size: z.enum(CERTIFICATE_PAPER_SIZES),
+  orientation: z.enum(CERTIFICATE_ORIENTATIONS),
   canvas_width: z.number({ invalid_type_error: t('schoolCertificateTemplates.validation.canvasWidthRange') }).int().min(600, t('schoolCertificateTemplates.validation.canvasWidthRange')).max(4000, t('schoolCertificateTemplates.validation.canvasWidthRange')),
   canvas_height: z.number({ invalid_type_error: t('schoolCertificateTemplates.validation.canvasHeightRange') }).int().min(400, t('schoolCertificateTemplates.validation.canvasHeightRange')).max(3000, t('schoolCertificateTemplates.validation.canvasHeightRange')),
   background_file: z.custom<File>((value) => value === undefined || value instanceof File)
@@ -70,17 +84,59 @@ const schema = computed(() => toTypedSchema(z.object({
   layout_elements: z.array(elementSchema.value).min(1, t('schoolCertificateTemplates.validation.elementsMin')),
 })));
 
+const defaultCanvas = canvasForPaper(props.template?.paper_size ?? CERTIFICATE_DEFAULT_PAPER, props.template?.orientation ?? CERTIFICATE_DEFAULT_ORIENTATION);
+
 const { handleSubmit, values, errors, setFieldValue } = useForm({
   validationSchema: schema,
   initialValues: {
     title: props.template?.title ?? '',
     description: props.template?.description ?? '',
     is_active: props.template?.is_active === false ? 'inactive' : 'active',
-    canvas_width: props.template?.canvas_width ?? CERTIFICATE_DEFAULT_CANVAS.width,
-    canvas_height: props.template?.canvas_height ?? CERTIFICATE_DEFAULT_CANVAS.height,
+    paper_size: (props.template?.paper_size ?? CERTIFICATE_DEFAULT_PAPER) as CertificatePaperSize,
+    orientation: (props.template?.orientation ?? CERTIFICATE_DEFAULT_ORIENTATION) as CertificateOrientation,
+    canvas_width: props.template?.canvas_width ?? defaultCanvas.width,
+    canvas_height: props.template?.canvas_height ?? defaultCanvas.height,
     background_file: undefined as File | undefined,
-    layout_elements: (props.template?.layout_elements ?? [{ field: 'student_name', x: 0, y: 0 }]) as LayoutElement[],
+    layout_elements: (props.template?.layout_elements ?? [{ field: 'student_name', type: 'text', x: 0, y: 0 }]).map(normalizeElement) as LayoutElement[],
   },
+});
+
+const MIN_FONT_SIZE = 6;
+const MAX_FONT_SIZE = 120;
+const MIN_OBJECT_SIZE = 10;
+
+/** Ukuran desain dan seluruh isiannya diskalakan bersama saat kertas atau orientasi diganti, supaya tata letak tetap sama secara relatif. */
+const rescale = (value: number | null | undefined, factor: number, min: number, max = Number.POSITIVE_INFINITY) => (
+  value ? Math.round(Math.min(max, Math.max(min, value * factor))) : value
+);
+
+const onLayoutChange = (changed: Partial<{ paper_size: CertificatePaperSize; orientation: CertificateOrientation }>) => {
+  const paper = changed.paper_size ?? values.paper_size ?? CERTIFICATE_DEFAULT_PAPER;
+  const orientation = changed.orientation ?? values.orientation ?? CERTIFICATE_DEFAULT_ORIENTATION;
+  const next = canvasForPaper(paper, orientation);
+  const factorX = next.width / (values.canvas_width || next.width);
+  const factorY = next.height / (values.canvas_height || next.height);
+
+  setFieldValue('layout_elements', (values.layout_elements ?? []).map((element) => ({
+    ...element,
+    x: Math.round(element.x * factorX),
+    y: Math.round(element.y * factorY),
+    font_size: rescale(element.font_size, factorY, MIN_FONT_SIZE, MAX_FONT_SIZE),
+    width: rescale(element.width, factorX, MIN_OBJECT_SIZE),
+    height: rescale(element.height, factorY, MIN_OBJECT_SIZE),
+    max_width: rescale(element.max_width, factorX, MIN_OBJECT_SIZE),
+  })) as LayoutElement[]);
+  setFieldValue('paper_size', paper);
+  setFieldValue('orientation', orientation);
+  setFieldValue('canvas_width', next.width);
+  setFieldValue('canvas_height', next.height);
+};
+
+const RATIO_TOLERANCE = 0.02;
+const ratioMismatch = computed(() => {
+  if (!values.canvas_width || !values.canvas_height) return false;
+  const expected = paperRatio(values.paper_size ?? CERTIFICATE_DEFAULT_PAPER, values.orientation ?? CERTIFICATE_DEFAULT_ORIENTATION);
+  return Math.abs(values.canvas_width / values.canvas_height - expected) / expected > RATIO_TOLERANCE;
 });
 
 const elements = computed<LayoutElement[]>({
@@ -112,9 +168,11 @@ const onSubmit = handleSubmit((formValues) => {
     description: formValues.description?.trim() ? formValues.description : null,
     canvas_width: formValues.canvas_width,
     canvas_height: formValues.canvas_height,
+    paper_size: formValues.paper_size,
+    orientation: formValues.orientation,
     is_active: formValues.is_active === 'active',
     background_file: formValues.background_file,
-    layout_elements: formValues.layout_elements as LayoutElement[],
+    layout_elements: (formValues.layout_elements as LayoutElement[]).map(normalizeElement),
   });
 });
 </script>
@@ -159,6 +217,36 @@ const onSubmit = handleSubmit((formValues) => {
         </FormItem>
       </FormField>
 
+      <FormField name="paper_size">
+        <FormItem>
+          <FormLabel>{{ t('schoolCertificateTemplates.form.paperSize') }}</FormLabel>
+          <Select :model-value="values.paper_size" @update:model-value="(value) => onLayoutChange({ paper_size: value as CertificatePaperSize })">
+            <FormControl>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+            </FormControl>
+            <SelectContent>
+              <SelectItem v-for="size in CERTIFICATE_PAPER_SIZES" :key="size" :value="size">{{ size }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <FormMessage />
+        </FormItem>
+      </FormField>
+
+      <FormField name="orientation">
+        <FormItem>
+          <FormLabel>{{ t('schoolCertificateTemplates.form.orientation') }}</FormLabel>
+          <Select :model-value="values.orientation" @update:model-value="(value) => onLayoutChange({ orientation: value as CertificateOrientation })">
+            <FormControl>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+            </FormControl>
+            <SelectContent>
+              <SelectItem v-for="orientation in CERTIFICATE_ORIENTATIONS" :key="orientation" :value="orientation">{{ t(`schoolCertificateTemplates.form.orientations.${orientation}`) }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <FormMessage />
+        </FormItem>
+      </FormField>
+
       <FormField v-slot="{ componentField }" name="canvas_width">
         <FormItem>
           <FormLabel>{{ t('schoolCertificateTemplates.form.canvasWidth') }}</FormLabel>
@@ -179,6 +267,7 @@ const onSubmit = handleSubmit((formValues) => {
         </FormItem>
       </FormField>
       <p class="md:col-span-2 -mt-4 text-xs text-slate-500">{{ t('schoolCertificateTemplates.form.canvasHint') }}</p>
+      <p v-if="ratioMismatch" class="md:col-span-2 -mt-4 text-xs font-medium text-amber-600">{{ t('schoolCertificateTemplates.form.canvasRatioWarning') }}</p>
 
       <FormField name="background_file">
         <FormItem class="md:col-span-2">

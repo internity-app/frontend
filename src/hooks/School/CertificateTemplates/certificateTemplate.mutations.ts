@@ -40,6 +40,13 @@ export const useDeleteCertificateTemplateMutation = () => {
   });
 };
 
+export const useDuplicateCertificateTemplateMutation = () => {
+  return useMutation({
+    mutationFn: (id: number) => CertificateTemplateService.duplicateTemplate(id),
+    ...useTemplateMutationHandlers()
+  });
+};
+
 export const useActivateCertificateTemplateMutation = () => {
   return useMutation({
     mutationFn: (id: number) => CertificateTemplateService.activateTemplate(id),

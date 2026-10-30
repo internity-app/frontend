@@ -9,6 +9,7 @@
     "edit": "Edit",
     "delete": "Delete",
     "activate": "Activate",
+    "duplicate": "Duplicate",
     "deleteMessage": "This template will be deleted. Continue?",
     "activateMessage": "Activate this template? Other active templates will be deactivated.",
     "columns": {
@@ -32,7 +33,14 @@
     "descriptionPlaceholder": "Enter description (optional)",
     "status": "Status",
     "statusHint": "Only one certificate template can be active per school. Activating this one deactivates the others. New certificates use the active template.",
-    "canvasHint": "Certificates are printed on A4 landscape paper. Use a size with a width to height ratio of about 1.41 : 1 (default 1754 x 1240), and a background image with the same ratio so it is not stretched.",
+    "paperSize": "Paper size",
+    "orientation": "Orientation",
+    "orientations": {
+      "portrait": "Portrait",
+      "landscape": "Landscape"
+    },
+    "canvasHint": "The design size follows the selected paper, and the items are scaled along when the paper or orientation changes. The background image should have the same ratio as the paper so it is not stretched.",
+    "canvasRatioWarning": "The design width to height ratio differs from the selected paper, so the background may be stretched and positions in the PDF may shift from the preview.",
     "background": "Background image",
     "backgroundHint": "PNG or JPG, maximum 10 MB.",
     "backgroundCurrent": "Current background: {name}. Choose a new file to replace it.",
@@ -43,7 +51,7 @@
   },
   "editor": {
     "title": "Layout",
-    "hint": "Click an item in the preview to select it, then drag it to the position you want. A purple line appears when the item lines up with the center or edges of the design and other items, and a magenta line shows equal spacing. Hold Alt to move without guide lines. Drag the small box at the bottom right corner to resize. Arrow keys move it 1 pixel (Shift for 10 pixels). Ctrl+C, Ctrl+V, and Ctrl+D copy, paste, and duplicate. Press Delete to remove.",
+    "hint": "Click an item in the preview to select it, then drag it to the position you want. A purple line appears when the item lines up with the center or edges of the design and other items, and a magenta line shows equal spacing. Hold Alt to move without guide lines. Drag the small box at the bottom right corner to resize, and drag the circle above an item to rotate it. Arrow keys move it 1 pixel (Shift for 10 pixels). Ctrl+C, Ctrl+V, and Ctrl+D copy, paste, and duplicate. Press Delete to remove.",
     "copy": "Copy item",
     "paste": "Paste item",
     "duplicate": "Duplicate item",
@@ -55,8 +63,27 @@
       "position": "Position",
       "font": "Font",
       "qr": "QR code size",
+      "image": "Image size",
+      "textWidth": "Text width",
       "align": "Alignment"
     },
+    "kindImage": "Image",
+    "imageElement": "Image",
+    "image": {
+      "choose": "Choose image",
+      "replace": "Replace image",
+      "installed": "An image is set.",
+      "none": "No image yet.",
+      "hint": "PNG, JPG, SVG, or WEBP, maximum 3 MB. The whole image is printed inside the size box below."
+    },
+    "imageInvalid": "Choose a PNG, JPG, SVG, or WEBP image of at most 3 MB.",
+    "rotation": "Rotation (degrees)",
+    "rotationHint": "The item rotates around its center. You can also rotate it with the circle above the item, and Shift locks multiples of 15 degrees.",
+    "rotateHandle": "Rotate",
+    "fixedWidth": "Fixed width",
+    "maxWidth": "Maximum width",
+    "autoWidth": "Automatic",
+    "textWidthHint": "Text wraps to the next line when it passes this width. Without a width, text is only limited by the page width left from its position, so a long name in the middle of the page can split into several lines.",
     "textAlignHint": "Left: X is the left edge. Center: X is the middle. Right: X is the right edge.",
     "noBackgroundPreview": "Choose a background image to see the preview.",
     "addElement": "Add item",
@@ -109,13 +136,15 @@
     "semibold": "Semibold"
   },
   "fontFamily": {
-    "serif": "Serif (Times)",
-    "sans-serif": "Sans-serif (Helvetica)",
-    "monospace": "Monospace (Courier)",
-    "times": "Times",
-    "arial": "Arial (shown as Times in the PDF)",
-    "georgia": "Georgia (shown as Times in the PDF)",
-    "helvetica": "Helvetica"
+    "serif": "Serif (DejaVu Serif)",
+    "sans-serif": "Sans-serif (DejaVu Sans)",
+    "monospace": "Monospace (DejaVu Sans Mono)",
+    "times": "Times (Liberation Serif)",
+    "arial": "Arial (Liberation Sans)",
+    "georgia": "Georgia (shown as DejaVu Serif)",
+    "helvetica": "Helvetica (same as Arial)",
+    "inter": "Inter (not installed, shown as DejaVu Sans)",
+    "poppins": "Poppins (not installed, shown as DejaVu Sans)"
   },
   "textAlign": {
     "left": "Left",
@@ -141,6 +170,8 @@
     "textMax": "Text must be at most 500 characters",
     "fieldOrTextRequired": "Choose automatic data or write your own text",
     "colorFormat": "Color must be a hex value, for example #000000",
-    "sizeMin": "Size must be at least 10"
+    "sizeMin": "Size must be at least 10",
+    "rotationRange": "Rotation must be between -360 and 360 degrees",
+    "imageRequired": "An image must be uploaded"
   }
 }

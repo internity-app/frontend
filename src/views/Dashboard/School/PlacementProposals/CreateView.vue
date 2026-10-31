@@ -10,6 +10,9 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { usePlacementFormOptionsQuery } from '@/hooks/School/Placements/placement.queries';
@@ -17,8 +20,11 @@ import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useAuthStore } from '@/stores/auth';
 import { useCreatePlacementProposalMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
-import { FileText, Loader2, Save, X } from 'lucide-vue-next';
+import { FileText, Loader2, Paperclip, Save, X } from 'lucide-vue-next';
 import type { CreatePlacementProposalPayload } from '@/types/School/PlacementProposals/placementProposal';
+
+/** Mengikuti StorePlacementProposalRequest di backend: mimes:pdf,jpg,jpeg,png, max:10240 (KB). */
+const MAX_LETTER_SIZE = 10 * 1024 * 1024;
 
 const router = useRouter();
 const { t } = useI18n();
@@ -67,7 +73,13 @@ const onCompanyChange = (val: unknown) => {
   setFieldValue('company_branch_id', null);
 };
 
-const { data: formOptions, isLoading: isLoadingOptions } = usePlacementFormOptionsQuery();
+const studentSearch = ref('');
+const companySearch = ref('');
+const optionParams = computed(() => ({
+  student_search: studentSearch.value || undefined,
+  company_search: companySearch.value || undefined,
+}));
+const { data: formOptions, isLoading: isLoadingOptions, isFetching: isFetchingOptions } = usePlacementFormOptionsQuery(undefined, optionParams);
 const { mutate: createProposal, isPending } = useCreatePlacementProposalMutation();
 
 watch(formOptions, (options) => {
@@ -76,19 +88,52 @@ watch(formOptions, (options) => {
   if (activePeriod) setFieldValue('internship_period_id', activePeriod.id);
 }, { immediate: true });
 
-const studentSearch = ref('');
-const studentOptions = computed(() => (formOptions.value?.data?.available_students ?? []).map((o) => ({
-  id: o.id,
-  label: [o.student_number, o.name].filter(Boolean).join(' - ') + (o.class_name ? ` (${o.class_name})` : ''),
-})));
-const visibleStudents = computed(() => {
-  const keyword = studentSearch.value.trim().toLowerCase();
-  return keyword ? studentOptions.value.filter((o) => o.label.toLowerCase().includes(keyword)) : studentOptions.value;
-});
+const companyOptions = computed(() => (formOptions.value?.data?.companies ?? []).map((o) => ({ value: o.id, label: o.name })));
+const companyLabel = ref('');
 
-const toggleStudent = (id: number, checked: boolean) => {
-  const next = checked ? [...values.student_ids, id] : values.student_ids.filter((x) => x !== id);
-  setFieldValue('student_ids', next);
+interface PickedStudent {
+  id: number;
+  label: string;
+}
+
+const pickedStudents = ref<PickedStudent[]>([]);
+const studentOptions = computed(() => (formOptions.value?.data?.available_students ?? [])
+  .filter((o) => !values.student_ids.includes(o.id))
+  .map((o) => ({
+    value: o.id,
+    label: [o.student_number, o.name].filter(Boolean).join(' - ') + (o.class_name ? ` (${o.class_name})` : ''),
+  })));
+
+const addStudent = (val: string | number | null) => {
+  const picked = studentOptions.value.find((o) => o.value === val);
+  if (!picked) return;
+  pickedStudents.value = [...pickedStudents.value, { id: Number(picked.value), label: picked.label ?? '' }];
+  setFieldValue('student_ids', pickedStudents.value.map((s) => s.id));
+};
+
+const removeStudent = (id: number) => {
+  pickedStudents.value = pickedStudents.value.filter((s) => s.id !== id);
+  setFieldValue('student_ids', pickedStudents.value.map((s) => s.id));
+};
+
+const letterFile = ref<File | null>(null);
+const letterError = ref<string | null>(null);
+
+const onLetterPicked = (event: Event) => {
+  const target = event.target as HTMLInputElement;
+  const file = target.files?.[0] ?? null;
+  target.value = '';
+  if (!file) return;
+  if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) {
+    letterError.value = t('schoolPlacement.proposals.detail.letterInvalidFormat');
+    return;
+  }
+  if (file.size > MAX_LETTER_SIZE) {
+    letterError.value = t('schoolPlacement.proposals.detail.letterTooLarge');
+    return;
+  }
+  letterError.value = null;
+  letterFile.value = file;
 };
 
 const onSubmit = handleSubmit((formValues) => {
@@ -100,6 +145,7 @@ const onSubmit = handleSubmit((formValues) => {
     student_ids: formValues.student_ids,
     proposal_number: formValues.proposal_number?.trim() || null,
     notes: formValues.notes?.trim() || null,
+    letter_file: letterFile.value,
   };
   createProposal(payload, {
     onSuccess: (res) => router.push({ name: 'school.placement-proposals.detail', params: { id: res.data.id } }),
@@ -140,14 +186,15 @@ const onSubmit = handleSubmit((formValues) => {
         <FormField name="company_id">
           <FormItem>
             <FormLabel>{{ t('schoolPlacement.proposals.form.company') }} <span class="text-red-500">*</span></FormLabel>
-            <Select :model-value="toStr(values.company_id)" @update:model-value="onCompanyChange">
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.proposals.form.companyPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="opt in formOptions?.data?.companies ?? []" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
-              </SelectContent>
-            </Select>
+            <AsyncSelect
+              v-model:search="companySearch"
+              :model-value="values.company_id || null"
+              :options="companyOptions"
+              :selected-label="companyLabel"
+              :loading="isFetchingOptions"
+              :placeholder="t('schoolPlacement.proposals.form.companyPlaceholder')"
+              @update:model-value="(val) => { companyLabel = companyOptions.find((o) => o.value === val)?.label ?? ''; onCompanyChange(val ?? 0); }"
+            />
             <FormMessage />
           </FormItem>
         </FormField>
@@ -204,23 +251,42 @@ const onSubmit = handleSubmit((formValues) => {
         <FormField name="student_ids">
           <FormItem class="md:col-span-2">
             <FormLabel>{{ t('schoolPlacement.proposals.form.students') }} <span class="text-red-500">*</span></FormLabel>
-            <Input v-model="studentSearch" :placeholder="t('schoolPlacement.proposals.form.studentSearch')" />
-            <div class="max-h-64 overflow-y-auto rounded-md border divide-y">
-              <label v-for="opt in visibleStudents" :key="opt.id" class="flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-slate-50">
-                <input
-                  type="checkbox"
-                  class="size-4 accent-teal-600"
-                  :checked="values.student_ids.includes(opt.id)"
-                  @change="toggleStudent(opt.id, ($event.target as HTMLInputElement).checked)"
-                />
-                <span class="text-sm text-slate-700">{{ opt.label }}</span>
-              </label>
-              <p v-if="visibleStudents.length === 0" class="px-3 py-4 text-sm text-slate-500">{{ t('schoolPlacement.proposals.form.studentsEmpty') }}</p>
+            <AsyncSelect
+              v-model:search="studentSearch"
+              :model-value="null"
+              :options="studentOptions"
+              :loading="isFetchingOptions"
+              :placeholder="t('schoolPlacement.proposals.form.studentSearch')"
+              @update:model-value="addStudent"
+            />
+            <div v-if="pickedStudents.length > 0" class="flex flex-wrap gap-2">
+              <Badge v-for="student in pickedStudents" :key="student.id" variant="tealOutline" class="gap-2 py-1">
+                {{ student.label }}
+                <button type="button" :aria-label="t('common.actions.delete')" @click="removeStudent(student.id)">
+                  <X class="w-3 h-3" />
+                </button>
+              </Badge>
             </div>
             <p class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.form.studentsSelected', { count: values.student_ids.length }) }}</p>
             <FormMessage />
           </FormItem>
         </FormField>
+
+        <div class="md:col-span-2 space-y-2">
+          <Label>{{ t('schoolPlacement.proposals.form.letter') }}</Label>
+          <div class="flex flex-wrap items-center gap-3">
+            <input id="proposal-letter" type="file" accept=".pdf,.jpg,.jpeg,.png" class="hidden" @change="onLetterPicked" />
+            <Button type="button" variant="outline" size="sm" as-child>
+              <label for="proposal-letter" class="cursor-pointer">
+                <Paperclip class="w-4 h-4" />
+                {{ letterFile ? t('schoolPlacement.proposals.form.letterChange') : t('schoolPlacement.proposals.form.letterChoose') }}
+              </label>
+            </Button>
+            <span v-if="letterFile" class="text-sm text-slate-600">{{ letterFile.name }}</span>
+          </div>
+          <p class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.form.letterHint') }}</p>
+          <p v-if="letterError" class="text-sm text-destructive">{{ letterError }}</p>
+        </div>
 
         <FormField v-slot="{ componentField }" name="notes">
           <FormItem class="md:col-span-2">

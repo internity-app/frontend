@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/vue-query';
+import { keepPreviousData, useQuery } from '@tanstack/vue-query';
 import { PlacementService } from '@/services/School/Placements/placement.service';
-import type { PlacementFilters } from '@/types/School/Placements/placement';
+import type { FilterOptionsParams, FormOptionsParams, PlacementFilters } from '@/types/School/Placements/placement';
 import type { Ref } from 'vue';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
@@ -31,10 +31,11 @@ export const usePlacementDetailQuery = (id: Ref<number | null>) => {
   });
 };
 
-export const usePlacementFormOptionsQuery = (enabled?: Ref<boolean>) => {
+export const usePlacementFormOptionsQuery = (enabled?: Ref<boolean>, params?: Ref<FormOptionsParams>) => {
   return useQuery({
-    queryKey: ['school-placements', 'form-options'],
-    queryFn: () => PlacementService.getFormOptions(),
+    queryKey: ['school-placements', 'form-options', params],
+    queryFn: () => PlacementService.getFormOptions(params?.value),
+    placeholderData: keepPreviousData,
     enabled: () => (enabled ? enabled.value : true),
     throwOnError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
@@ -55,10 +56,11 @@ export const useRecommendedCompaniesQuery = (majorId: Ref<number | null>) => {
   });
 };
 
-export const usePlacementFilterOptionsQuery = (enabled?: Ref<boolean>) => {
+export const usePlacementFilterOptionsQuery = (enabled?: Ref<boolean>, params?: Ref<FilterOptionsParams>) => {
   return useQuery({
-    queryKey: ['school-placements', 'filter-options'],
-    queryFn: () => PlacementService.getFilterOptions(),
+    queryKey: ['school-placements', 'filter-options', params],
+    queryFn: () => PlacementService.getFilterOptions(params?.value),
+    placeholderData: keepPreviousData,
     enabled: () => (enabled ? enabled.value : true),
     throwOnError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);

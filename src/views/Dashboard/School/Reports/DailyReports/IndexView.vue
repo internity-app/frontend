@@ -14,9 +14,9 @@ import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import PlacementOptionSelect from '@/components/ui/async-select/PlacementOptionSelect.vue';
 import { useDailyReportsQuery, useDailyReportFilterOptionsQuery } from '@/hooks/School/Reports/DailyReports/dailyReport.queries';
 import { useExportDailyReportsZipMutation } from '@/hooks/School/Reports/DailyReports/dailyReport.mutations';
-import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useAuthStore } from '@/stores/auth';
 import { BookOpen, Download, Eye, FolderArchive, Loader2 } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
@@ -118,8 +118,6 @@ const optionParams = ref<{ academic_year_id?: number; major_id?: number }>({});
 const { data, isLoading } = useDailyReportsQuery(queryFilters);
 const canReadFilterOptions = computed(() => authStore.hasPermission('rekap-daily-reports:read'));
 const { data: filterOptions } = canReadFilterOptions.value ? useDailyReportFilterOptionsQuery(optionParams) : { data: ref(undefined) };
-const canReadPlacements = computed(() => authStore.hasPermission('placements:read'));
-const { data: placementOptions } = canReadPlacements.value ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 
 const visibleClasses = computed(() => {
   const all = filterOptions.value?.data?.classes || [];
@@ -317,33 +315,21 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
         </div>
 
         <div class="w-full">
-          <Select
-            :model-value="filters.company_id ? String(filters.company_id) : 'all'"
-            @update:model-value="(v) => { filters.company_id = v === 'all' ? undefined : Number(v); resetPage(); }"
-          >
-            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.shared.company')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolReports.shared.allCompanies') }}</SelectItem>
-              <SelectItem v-for="cmp in filterOptions?.data?.companies || []" :key="cmp.id" :value="String(cmp.id)">
-                {{ cmp.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          <PlacementOptionSelect
+            v-model="filters.company_id"
+            kind="company"
+            :placeholder="t('schoolReports.shared.company')"
+            @update:model-value="resetPage"
+          />
         </div>
 
         <div class="w-full">
-          <Select
-            :model-value="filters.school_supervisor_id ? String(filters.school_supervisor_id) : 'all'"
-            @update:model-value="(v) => { filters.school_supervisor_id = v === 'all' ? undefined : Number(v); resetPage(); }"
-          >
-            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.shared.supervisor')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolReports.shared.allSupervisors') }}</SelectItem>
-              <SelectItem v-for="sv in placementOptions?.data?.supervisors || []" :key="sv.id" :value="String(sv.id)">
-                {{ sv.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          <PlacementOptionSelect
+            v-model="filters.school_supervisor_id"
+            kind="supervisor"
+            :placeholder="t('schoolReports.shared.supervisor')"
+            @update:model-value="resetPage"
+          />
         </div>
 
         <div class="w-full">

@@ -1,14 +1,16 @@
 import type { BadgeVariants } from '@/components/ui/badge';
 import type { FileAttachment } from '@/types/api';
 
-export type ProposalStatus = 'Submitted' | 'Processed' | 'Cancelled';
+export type ProposalStatus = 'Submitted' | 'Received' | 'Rejected' | 'Processed' | 'Cancelled';
 export type ProposalDispositionStatus = 'Pending' | 'Accepted' | 'Rejected';
 export type ProposalDecision = Exclude<ProposalDispositionStatus, 'Pending'>;
 
-export const PROPOSAL_STATUS_OPTIONS: ProposalStatus[] = ['Submitted', 'Processed', 'Cancelled'];
+export const PROPOSAL_STATUS_OPTIONS: ProposalStatus[] = ['Submitted', 'Received', 'Rejected', 'Processed', 'Cancelled'];
 
 export const PROPOSAL_STATUS_VARIANTS: Record<ProposalStatus, BadgeVariants['variant']> = {
   Submitted: 'warning',
+  Received: 'teal',
+  Rejected: 'destructive',
   Processed: 'success',
   Cancelled: 'destructive',
 };
@@ -42,6 +44,9 @@ export interface PlacementProposal {
   notes: string | null;
   status: ProposalStatus;
   application_file_id: number | null;
+  rejection_reason: string | null;
+  reviewed_at: string | null;
+  reviewer: { id: number; full_name: string | null } | null;
   created_at: string;
   internship_period: { id: number; name: string } | null;
   company: { id: number; name: string; email: string | null; website: string | null } | null;
@@ -70,13 +75,13 @@ export interface CreatePlacementProposalPayload {
   student_ids: number[];
   proposal_number?: string | null;
   notes?: string | null;
+  letter_file?: File | null;
 }
 
 export interface ProposalDispositionPayload {
   status: ProposalDecision;
   notes?: string | null;
   school_supervisor_id?: number | null;
-  default_work_schedule_id?: number | null;
   start_date?: string | null;
   end_date?: string | null;
 }

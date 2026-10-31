@@ -12,8 +12,8 @@ import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import PlacementOptionSelect from '@/components/ui/async-select/PlacementOptionSelect.vue';
 import { useAttendanceReportsQuery, useAttendanceReportFilterOptionsQuery } from '@/hooks/School/Reports/Attendances/attendanceReport.queries';
-import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import ExportDialog from './_components/ExportDialog.vue';
 import { CalendarCheck, Download } from 'lucide-vue-next';
 import { usePagination } from '@/composables/Common/usePagination';
@@ -98,13 +98,9 @@ const optionParams = computed<AttendanceReportFilterOptionsParams>(() => {
 
 const { data, isLoading } = useAttendanceReportsQuery(queryFilters);
 const { data: reportOptions } = canReadFilterOptions.value ? useAttendanceReportFilterOptionsQuery(optionParams) : { data: ref(undefined) };
-const canReadPlacements = computed(() => authStore.hasPermission('placements:read'));
-const { data: placementOptions } = canReadPlacements.value ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 
 const academicYears = computed(() => reportOptions.value?.data?.academic_years ?? []);
 const periods = computed(() => reportOptions.value?.data?.internship_periods ?? []);
-const companies = computed(() => reportOptions.value?.data?.companies ?? []);
-const supervisors = computed(() => placementOptions.value?.data?.supervisors ?? []);
 const majors = computed(() => reportOptions.value?.data?.majors ?? []);
 const classes = computed(() => reportOptions.value?.data?.classes ?? []);
 
@@ -254,33 +250,21 @@ const columns = computed<ColumnDef<AttendanceReport>[]>(() => [
         </div>
 
         <div class="w-full">
-          <Select
-            :model-value="companyId ? String(companyId) : 'all'"
-            @update:model-value="(v) => { companyId = v === 'all' ? undefined : Number(v); resetPage(); }"
-          >
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('schoolReports.shared.company')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolReports.shared.allCompanies') }}</SelectItem>
-              <SelectItem v-for="cmp in companies" :key="cmp.id" :value="String(cmp.id)">{{ cmp.name }}</SelectItem>
-            </SelectContent>
-          </Select>
+          <PlacementOptionSelect
+            v-model="companyId"
+            kind="company"
+            :placeholder="t('schoolReports.shared.company')"
+            @update:model-value="resetPage"
+          />
         </div>
 
         <div class="w-full md:col-span-2">
-          <Select
-            :model-value="supervisorId ? String(supervisorId) : 'all'"
-            @update:model-value="(v) => { supervisorId = v === 'all' ? undefined : Number(v); resetPage(); }"
-          >
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('schoolReports.shared.supervisor')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolReports.shared.allSupervisors') }}</SelectItem>
-              <SelectItem v-for="sv in supervisors" :key="sv.id" :value="String(sv.id)">{{ sv.name || '-' }}</SelectItem>
-            </SelectContent>
-          </Select>
+          <PlacementOptionSelect
+            v-model="supervisorId"
+            kind="supervisor"
+            :placeholder="t('schoolReports.shared.supervisor')"
+            @update:model-value="resetPage"
+          />
         </div>
       </div>
 

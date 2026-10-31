@@ -191,7 +191,9 @@
   },
   "proposals": {
     "status": {
-      "Submitted": "Diajukan",
+      "Submitted": "Menunggu Hubin",
+      "Received": "Diterima Hubin",
+      "Rejected": "Ditolak Hubin",
       "Processed": "Diproses",
       "Cancelled": "Dibatalkan"
     },
@@ -209,7 +211,7 @@
     "studentsSummary": "{pending} menunggu, {accepted} diterima, {rejected} ditolak",
     "index": {
       "title": "Pengajuan PKL",
-      "subtitle": "Ajukan siswa ke perusahaan mitra, lalu catat siswa yang diterima atau ditolak.",
+      "subtitle": "Ajukan siswa ke Hubin untuk diproses ke perusahaan mitra, lalu catat siswa yang diterima atau ditolak.",
       "create": "Buat Pengajuan",
       "detail": "Detail pengajuan",
       "searchPlaceholder": "Cari nomor pengajuan atau catatan...",
@@ -222,7 +224,7 @@
     },
     "create": {
       "title": "Buat Pengajuan PKL",
-      "subtitle": "Pilih perusahaan mitra dan siswa yang diajukan.",
+      "subtitle": "Pilih perusahaan mitra dan siswa yang diajukan. Unggah file pengajuan agar langsung diteruskan tanpa menunggu Hubin.",
       "submit": "Kirim Pengajuan"
     },
     "form": {
@@ -237,9 +239,12 @@
       "number": "Nomor Pengajuan (Opsional)",
       "numberPlaceholder": "Nomor surat pengajuan",
       "students": "Siswa yang Diajukan",
-      "studentSearch": "Cari siswa...",
-      "studentsEmpty": "Tidak ada siswa yang cocok.",
+      "studentSearch": "Cari nama atau NIS, lalu pilih untuk menambahkan...",
       "studentsSelected": "{count} siswa dipilih",
+      "letter": "File Pengajuan (Opsional)",
+      "letterChoose": "Pilih File",
+      "letterChange": "Ganti File",
+      "letterHint": "Format PDF, JPG, atau PNG, maksimal 10 MB. Bila diunggah, pengajuan langsung diterima tanpa menunggu Hubin.",
       "notes": "Catatan (Opsional)",
       "notesPlaceholder": "Catatan untuk pengajuan ini",
       "validation": {
@@ -251,18 +256,21 @@
     },
     "detail": {
       "title": "Detail Pengajuan",
-      "subtitle": "Surat pengantar dan status penerimaan tiap siswa.",
+      "subtitle": "File pengajuan dan status penerimaan tiap siswa.",
       "period": "Periode PKL",
       "createdAt": "Tanggal Diajukan",
       "branch": "Cabang",
       "proposedBy": "Diajukan oleh",
       "notes": "Catatan",
-      "noLetter": "Surat pengantar belum diunggah",
-      "openLetter": "Buka surat pengantar",
-      "uploadLetter": "Unggah Surat Pengantar",
-      "replaceLetter": "Ganti Surat Pengantar",
-      "letterInvalidFormat": "Surat harus berformat PDF, JPG, atau PNG.",
-      "letterTooLarge": "Ukuran surat maksimal 10 MB.",
+      "noLetter": "File pengajuan belum diunggah",
+      "openLetter": "Buka file pengajuan",
+      "uploadLetter": "Unggah File Pengajuan",
+      "replaceLetter": "Ganti File Pengajuan",
+      "letterInvalidFormat": "File harus berformat PDF, JPG, atau PNG.",
+      "letterTooLarge": "Ukuran file maksimal 10 MB.",
+      "review": "Tinjau Pengajuan",
+      "reviewedBy": "Ditinjau oleh",
+      "rejectionReason": "Alasan penolakan",
       "studentsTitle": "Siswa yang Diajukan",
       "accept": "Terima",
       "reject": "Tolak",
@@ -271,6 +279,22 @@
         "student": "Siswa",
         "class": "Kelas",
         "disposition": "Status Penerimaan"
+      }
+    },
+    "review": {
+      "title": "Tinjau Pengajuan",
+      "description": "Unggah atau ganti file pengajuan bila perlu, lalu terima atau tolak pengajuan ini.",
+      "file": "File Pengajuan",
+      "decision": "Keputusan",
+      "receive": "Terima",
+      "reject": "Tolak",
+      "reason": "Alasan Penolakan",
+      "reasonPlaceholder": "Tuliskan alasan penolakan",
+      "submitReceive": "Terima Pengajuan",
+      "submitReject": "Tolak Pengajuan",
+      "validation": {
+        "reasonRequired": "Alasan penolakan wajib diisi.",
+        "reasonMax": "Alasan maksimal 2000 karakter."
       }
     },
     "disposition": {
@@ -283,11 +307,9 @@
       "rejectTitle": "Tolak Siswa",
       "supervisor": "Pembimbing Sekolah",
       "supervisorAuto": "Otomatis (wali kelas siswa)",
-      "workSchedule": "Jadwal Kerja",
-      "workScheduleNone": "Tanpa jadwal kerja",
       "startDate": "Tanggal Mulai",
       "endDate": "Tanggal Selesai",
-      "autoHint": "Tanggal yang dikosongkan mengikuti tanggal periode PKL. Penerimaan langsung membuat penempatan aktif.",
+      "autoHint": "Tanggal yang dikosongkan mengikuti tanggal periode PKL. Penerimaan langsung membuat penempatan aktif. Cabang, pembimbing, dan jadwal kerja diatur perusahaan di Alokasi Mentor.",
       "notes": "Catatan (Opsional)",
       "notesPlaceholder": "Catatan penerimaan siswa",
       "rejectHint": "Keputusan yang sudah dicatat tidak dapat diubah lagi.",

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
@@ -8,12 +8,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { DateInput } from '@/components/ui/date-input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { usePlacementFormOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useUpdateProposalDispositionMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
 import { useAuthStore } from '@/stores/auth';
-import { toStr } from '@/lib/utils';
 import { Check, Loader2, X } from 'lucide-vue-next';
 import type { ProposalDecision, ProposalStudent } from '@/types/School/PlacementProposals/placementProposal';
 
@@ -31,12 +30,10 @@ const { t } = useI18n();
 const authStore = useAuthStore();
 
 const isAccept = computed(() => props.decision === 'Accepted');
-const AUTO = 'auto';
 
 const schema = computed(() => toTypedSchema(z.object({
   notes: z.string().max(2000, t('schoolPlacement.proposals.disposition.validation.notesMax')),
   school_supervisor_id: z.number().nullable(),
-  default_work_schedule_id: z.number().nullable(),
   start_date: z.string(),
   end_date: z.string(),
 }).refine(
@@ -47,34 +44,33 @@ const schema = computed(() => toTypedSchema(z.object({
 interface DispositionFormValues {
   notes: string;
   school_supervisor_id: number | null;
-  default_work_schedule_id: number | null;
   start_date: string;
   end_date: string;
 }
 
 const { handleSubmit, setFieldValue, resetForm, values } = useForm<DispositionFormValues>({
   validationSchema: schema,
-  initialValues: { notes: '', school_supervisor_id: null, default_work_schedule_id: null, start_date: '', end_date: '' },
+  initialValues: { notes: '', school_supervisor_id: null, start_date: '', end_date: '' },
 });
 
+const supervisorSearch = ref('');
+
 watch(() => props.open, (isOpen) => {
-  if (isOpen) resetForm();
+  if (!isOpen) return;
+  resetForm();
+  supervisorSearch.value = '';
 });
 
 /**
  * Endpoint form-options hanya untuk izin placements:create, jadi hanya dimuat saat dialog terima dibuka oleh pemilik izin itu.
  */
 const optionsEnabled = computed(() => props.open && isAccept.value && authStore.hasPermission('placements:create'));
-const { data: formOptions } = usePlacementFormOptionsQuery(optionsEnabled);
+const optionParams = computed(() => ({ supervisor_search: supervisorSearch.value || undefined }));
+const { data: formOptions, isFetching: isFetchingOptions } = usePlacementFormOptionsQuery(optionsEnabled, optionParams);
 
 const supervisorOptions = computed(() => (formOptions.value?.data?.supervisors ?? []).map((o) => ({
-  id: o.id,
+  value: o.id,
   label: [o.employee_number, o.name].filter(Boolean).join(' - '),
-})));
-
-const workScheduleOptions = computed(() => (formOptions.value?.data?.work_schedules ?? []).map((o) => ({
-  id: o.id,
-  label: `${o.name} (${o.work_start_time.slice(0, 5)} - ${o.work_end_time.slice(0, 5)})`,
 })));
 
 const { mutate: updateDisposition, isPending } = useUpdateProposalDispositionMutation();
@@ -87,7 +83,6 @@ const onSubmit = handleSubmit((formValues) => {
         status: props.decision,
         notes,
         school_supervisor_id: formValues.school_supervisor_id,
-        default_work_schedule_id: formValues.default_work_schedule_id,
         start_date: formValues.start_date || null,
         end_date: formValues.end_date || null,
       }
@@ -112,37 +107,15 @@ const onSubmit = handleSubmit((formValues) => {
           <FormField name="school_supervisor_id">
             <FormItem>
               <FormLabel>{{ t('schoolPlacement.proposals.disposition.supervisor') }}</FormLabel>
-              <Select
-                :model-value="values.school_supervisor_id ? toStr(values.school_supervisor_id) : AUTO"
-                @update:model-value="(val) => setFieldValue('school_supervisor_id', val === AUTO ? null : Number(val))"
-              >
-                <FormControl>
-                  <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem :value="AUTO">{{ t('schoolPlacement.proposals.disposition.supervisorAuto') }}</SelectItem>
-                  <SelectItem v-for="opt in supervisorOptions" :key="opt.id" :value="String(opt.id)">{{ opt.label }}</SelectItem>
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          </FormField>
-
-          <FormField name="default_work_schedule_id">
-            <FormItem>
-              <FormLabel>{{ t('schoolPlacement.proposals.disposition.workSchedule') }}</FormLabel>
-              <Select
-                :model-value="values.default_work_schedule_id ? toStr(values.default_work_schedule_id) : AUTO"
-                @update:model-value="(val) => setFieldValue('default_work_schedule_id', val === AUTO ? null : Number(val))"
-              >
-                <FormControl>
-                  <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem :value="AUTO">{{ t('schoolPlacement.proposals.disposition.workScheduleNone') }}</SelectItem>
-                  <SelectItem v-for="opt in workScheduleOptions" :key="opt.id" :value="String(opt.id)">{{ opt.label }}</SelectItem>
-                </SelectContent>
-              </Select>
+              <AsyncSelect
+                v-model:search="supervisorSearch"
+                :model-value="values.school_supervisor_id"
+                :options="supervisorOptions"
+                :loading="isFetchingOptions"
+                :placeholder="t('schoolPlacement.proposals.disposition.supervisorAuto')"
+                clearable
+                @update:model-value="(val) => setFieldValue('school_supervisor_id', val === null ? null : Number(val))"
+              />
               <FormMessage />
             </FormItem>
           </FormField>

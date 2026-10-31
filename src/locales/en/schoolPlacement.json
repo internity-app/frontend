@@ -191,7 +191,9 @@
   },
   "proposals": {
     "status": {
-      "Submitted": "Submitted",
+      "Submitted": "Awaiting Hubin",
+      "Received": "Received by Hubin",
+      "Rejected": "Rejected by Hubin",
       "Processed": "Processed",
       "Cancelled": "Cancelled"
     },
@@ -209,7 +211,7 @@
     "studentsSummary": "{pending} pending, {accepted} accepted, {rejected} rejected",
     "index": {
       "title": "Placement Proposals",
-      "subtitle": "Propose students to partner companies, then record which students are accepted or rejected.",
+      "subtitle": "Propose students to Hubin to be processed to partner companies, then record which students are accepted or rejected.",
       "create": "Create Proposal",
       "detail": "Proposal details",
       "searchPlaceholder": "Search proposal number or notes...",
@@ -222,7 +224,7 @@
     },
     "create": {
       "title": "Create Placement Proposal",
-      "subtitle": "Choose the partner company and the students to propose.",
+      "subtitle": "Choose the partner company and the students to propose. Upload the proposal file to forward it right away without waiting for Hubin.",
       "submit": "Submit Proposal"
     },
     "form": {
@@ -237,8 +239,11 @@
       "number": "Proposal Number (Optional)",
       "numberPlaceholder": "Proposal letter number",
       "students": "Proposed Students",
-      "studentSearch": "Search students...",
-      "studentsEmpty": "No matching students.",
+      "studentSearch": "Search by name or student number, then pick to add...",
+      "letter": "Proposal File (Optional)",
+      "letterChoose": "Choose File",
+      "letterChange": "Change File",
+      "letterHint": "PDF, JPG, or PNG, at most 10 MB. When uploaded, the proposal is received right away without waiting for Hubin.",
       "studentsSelected": "{count} students selected",
       "notes": "Notes (Optional)",
       "notesPlaceholder": "Notes for this proposal",
@@ -251,18 +256,21 @@
     },
     "detail": {
       "title": "Proposal Details",
-      "subtitle": "Transmittal letter and the acceptance status of each student.",
+      "subtitle": "Proposal file and the acceptance status of each student.",
       "period": "Internship Period",
       "createdAt": "Submitted On",
       "branch": "Branch",
       "proposedBy": "Submitted By",
       "notes": "Notes",
-      "noLetter": "Transmittal letter not uploaded yet",
-      "openLetter": "Open transmittal letter",
-      "uploadLetter": "Upload Transmittal Letter",
-      "replaceLetter": "Replace Transmittal Letter",
-      "letterInvalidFormat": "The letter must be a PDF, JPG, or PNG file.",
-      "letterTooLarge": "The letter must be at most 10 MB.",
+      "noLetter": "Proposal file not uploaded yet",
+      "openLetter": "Open proposal file",
+      "uploadLetter": "Upload Proposal File",
+      "replaceLetter": "Replace Proposal File",
+      "letterInvalidFormat": "The file must be a PDF, JPG, or PNG.",
+      "letterTooLarge": "The file must be at most 10 MB.",
+      "review": "Review Proposal",
+      "reviewedBy": "Reviewed By",
+      "rejectionReason": "Rejection reason",
       "studentsTitle": "Proposed Students",
       "accept": "Accept",
       "reject": "Reject",
@@ -271,6 +279,22 @@
         "student": "Student",
         "class": "Class",
         "disposition": "Acceptance Status"
+      }
+    },
+    "review": {
+      "title": "Review Proposal",
+      "description": "Upload or replace the proposal file if needed, then receive or reject this proposal.",
+      "file": "Proposal File",
+      "decision": "Decision",
+      "receive": "Receive",
+      "reject": "Reject",
+      "reason": "Rejection Reason",
+      "reasonPlaceholder": "Write the rejection reason",
+      "submitReceive": "Receive Proposal",
+      "submitReject": "Reject Proposal",
+      "validation": {
+        "reasonRequired": "The rejection reason is required.",
+        "reasonMax": "The reason must be at most 2000 characters."
       }
     },
     "disposition": {
@@ -283,11 +307,9 @@
       "rejectTitle": "Reject Student",
       "supervisor": "School Supervisor",
       "supervisorAuto": "Automatic (student's homeroom teacher)",
-      "workSchedule": "Work Schedule",
-      "workScheduleNone": "No work schedule",
       "startDate":"Start Date",
       "endDate": "End Date",
-      "autoHint": "Empty dates follow the internship period dates. Accepting a student creates an active placement right away.",
+      "autoHint": "Empty dates follow the internship period dates. Accepting a student creates an active placement right away. The company sets the branch, supervisor, and work schedule in Mentor Allocation.",
       "notes": "Notes (Optional)",
       "notesPlaceholder": "Notes on the student's acceptance",
       "rejectHint": "A recorded decision can no longer be changed.",

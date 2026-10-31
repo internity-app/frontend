@@ -10,6 +10,7 @@ import { toStr } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   FormControl,
@@ -126,7 +127,15 @@ const { handleSubmit, setFieldValue, values, errors } = useForm<PlacementFormVal
 });
 
 const canReadFormOptions = computed(() => useAuthStore().hasPermission('placements:create'));
-const { data: formOptions, isLoading: isLoadingOptions } = canReadFormOptions.value ? usePlacementFormOptionsQuery() : { data: ref(undefined), isLoading: ref(false) };
+const studentSearch = ref('');
+const supervisorSearch = ref('');
+const optionParams = computed(() => ({
+  student_search: studentSearch.value || undefined,
+  supervisor_search: supervisorSearch.value || undefined,
+}));
+const { data: formOptions, isLoading: isLoadingOptions, isFetching: isFetchingOptions } = canReadFormOptions.value
+  ? usePlacementFormOptionsQuery(undefined, optionParams)
+  : { data: ref(undefined), isLoading: ref(false), isFetching: ref(false) };
 
 const isIndustry = computed(() => values.placement_type === 'Industry');
 const selectedType = computed(() => PLACEMENT_TYPE_OPTIONS.find(o => o.value === values.placement_type));
@@ -142,32 +151,33 @@ watch(formOptions, (options) => {
   if (activePeriod) setFieldValue('internship_period_id', activePeriod.id);
 }, { immediate: true });
 
-const studentOptions = computed(() => {
-  const list = (formOptions.value?.data?.available_students ?? []).map(o => ({
-    id: o.id,
-    label: [o.student_number, o.name].filter(Boolean).join(' - ') + (o.class_name ? ` (${o.class_name})` : ''),
-  }));
-  const current = props.placement?.student;
-  if (current && !list.some(o => o.id === current.id)) {
-    list.unshift({ id: current.id, label: [current.student_number, current.full_name].filter(Boolean).join(' - ') });
-  }
-  return list;
-});
+const studentOptions = computed(() => (formOptions.value?.data?.available_students ?? []).map(o => ({
+  value: o.id,
+  label: [o.student_number, o.name].filter(Boolean).join(' - ') + (o.class_name ? ` (${o.class_name})` : ''),
+})));
+const studentLabel = ref([props.placement?.student?.student_number, props.placement?.student?.full_name].filter(Boolean).join(' - '));
 
-const supervisorOptions = computed(() => {
-  const list = (formOptions.value?.data?.supervisors ?? []).map(o => ({
-    id: o.id,
-    label: [o.employee_number, o.name].filter(Boolean).join(' - '),
-  }));
-  const current = props.placement?.school_supervisor;
-  if (current && !list.some(o => o.id === current.id)) {
-    list.unshift({ id: current.id, label: [current.employee_number, current.full_name].filter(Boolean).join(' - ') });
-  }
-  return list;
-});
+const supervisorOptions = computed(() => (formOptions.value?.data?.supervisors ?? []).map(o => ({
+  value: o.id,
+  label: [o.employee_number, o.name].filter(Boolean).join(' - '),
+})));
+const supervisorLabel = ref([props.placement?.school_supervisor?.employee_number, props.placement?.school_supervisor?.full_name].filter(Boolean).join(' - '));
+
+/** Jurusan siswa disimpan saat dipilih karena siswa terpilih bisa hilang dari hasil pencarian berikutnya. */
+const pickedMajorId = ref<number | null>(null);
+const onStudentPick = (val: string | number | null) => {
+  const id = val === null ? 0 : Number(val);
+  setFieldValue('student_id', id);
+  studentLabel.value = studentOptions.value.find(o => o.value === val)?.label ?? '';
+  pickedMajorId.value = (formOptions.value?.data?.available_students ?? []).find(o => o.id === id)?.major_id ?? null;
+};
+const onSupervisorPick = (val: string | number | null) => {
+  setFieldValue('school_supervisor_id', val === null ? 0 : Number(val));
+  supervisorLabel.value = supervisorOptions.value.find(o => o.value === val)?.label ?? '';
+};
 
 const studentMajorId = computed(() =>
-  (formOptions.value?.data?.available_students ?? []).find(o => o.id === values.student_id)?.major_id ?? null
+  pickedMajorId.value ?? (formOptions.value?.data?.available_students ?? []).find(o => o.id === values.student_id)?.major_id ?? null
 );
 
 const workScheduleOptions = computed(() =>
@@ -300,19 +310,15 @@ const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
         <FormField name="student_id">
           <FormItem>
             <FormLabel>{{ t('schoolPlacement.placements.form.student') }}</FormLabel>
-            <Select
-              :model-value="toStr(values.student_id)"
-              @update:model-value="(val) => setFieldValue('student_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.form.studentPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="opt in studentOptions" :key="opt.id" :value="String(opt.id)">
-                  {{ opt.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <AsyncSelect
+              v-model:search="studentSearch"
+              :model-value="values.student_id || null"
+              :options="studentOptions"
+              :selected-label="studentLabel"
+              :loading="isFetchingOptions"
+              :placeholder="t('schoolPlacement.placements.form.studentPlaceholder')"
+              @update:model-value="onStudentPick"
+            />
             <FormMessage />
           </FormItem>
         </FormField>
@@ -320,19 +326,15 @@ const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
         <FormField name="school_supervisor_id">
           <FormItem>
             <FormLabel>{{ t('schoolPlacement.placements.form.supervisor') }}</FormLabel>
-            <Select
-              :model-value="toStr(values.school_supervisor_id)"
-              @update:model-value="(val) => setFieldValue('school_supervisor_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.form.supervisorPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="opt in supervisorOptions" :key="opt.id" :value="String(opt.id)">
-                  {{ opt.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <AsyncSelect
+              v-model:search="supervisorSearch"
+              :model-value="values.school_supervisor_id || null"
+              :options="supervisorOptions"
+              :selected-label="supervisorLabel"
+              :loading="isFetchingOptions"
+              :placeholder="t('schoolPlacement.placements.form.supervisorPlaceholder')"
+              @update:model-value="onSupervisorPick"
+            />
             <FormMessage />
           </FormItem>
         </FormField>

@@ -2,7 +2,7 @@ import api from '@/plugins/axios';
 import { toDownloadedFile, unwrapBlobError } from '@/lib/download';
 import type { ApiResponse, ApiPaginationResponse, DownloadedFile } from '@/types/api';
 import type { ExportBatch } from '@/types/System/BackgroundJobs/job';
-import type { Placement, PlacementFilters, PlacementPayload, FormOptions, FilterOptions, PlacementImportResult, BatchFinalizePlacementResult, PlacementExportParams, RecommendedCompany } from '@/types/School/Placements/placement';
+import type { Placement, PlacementFilters, PlacementPayload, FormOptions, FormOptionsParams, FilterOptions, FilterOptionsParams, PlacementImportResult, BatchFinalizePlacementResult, PlacementExportParams, RecommendedCompany } from '@/types/School/Placements/placement';
 
 export const PlacementService = {
   getPlacements: async (params?: PlacementFilters) => {
@@ -43,13 +43,13 @@ export const PlacementService = {
     return response.data;
   },
 
-  getFormOptions: async () => {
-    const response = await api.get<ApiResponse<FormOptions>>('v1/school/placements/form-options');
+  getFormOptions: async (params?: FormOptionsParams) => {
+    const response = await api.get<ApiResponse<FormOptions>>('v1/school/placements/form-options', { params });
     return response.data;
   },
 
-  getFilterOptions: async () => {
-    const response = await api.get<ApiResponse<FilterOptions>>('v1/school/placements/filter-options');
+  getFilterOptions: async (params?: FilterOptionsParams) => {
+    const response = await api.get<ApiResponse<FilterOptions>>('v1/school/placements/filter-options', { params });
     return response.data;
   },
 

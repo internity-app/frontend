@@ -105,6 +105,19 @@ export interface FormOptions {
   work_schedules: Array<{ id: number; name: string; work_start_time: string; work_end_time: string }>;
 }
 
+export interface FormOptionsParams {
+  student_search?: string;
+  company_search?: string;
+  supervisor_search?: string;
+  limit?: number;
+}
+
+export interface FilterOptionsParams {
+  company_search?: string;
+  supervisor_search?: string;
+  limit?: number;
+}
+
 export interface FilterOptions {
   academic_years: Array<{ id: number; name: string; is_active: boolean }>;
   internship_periods: Array<{ id: number; academic_year_id: number; name: string; start_date: string; end_date: string; is_active: boolean }>;

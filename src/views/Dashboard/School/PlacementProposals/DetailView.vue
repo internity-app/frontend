@@ -7,12 +7,13 @@ import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import ProposalDispositionDialog from './_components/ProposalDispositionDialog.vue';
+import ProposalReviewDialog from './_components/ProposalReviewDialog.vue';
 import { usePlacementProposalDetailQuery } from '@/hooks/School/PlacementProposals/placementProposal.queries';
 import { useUploadProposalLetterMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
 import { useAuthStore } from '@/stores/auth';
 import { formatDate } from '@/lib/date';
 import { resolveStorageUrl } from '@/lib/chat';
-import { Check, FileText, Loader2, Paperclip, UploadCloud, X } from 'lucide-vue-next';
+import { Check, ClipboardCheck, FileText, Loader2, Paperclip, UploadCloud, X } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { PROPOSAL_DISPOSITION_VARIANTS, PROPOSAL_STATUS_VARIANTS } from '@/types/School/PlacementProposals/placementProposal';
 import type { ProposalDecision, ProposalStudent } from '@/types/School/PlacementProposals/placementProposal';
@@ -25,12 +26,19 @@ const router = useRouter();
 const { t } = useI18n();
 const authStore = useAuthStore();
 
-const canUpdate = computed(() => authStore.hasPermission('placements:update'));
-const canUploadLetter = computed(() => authStore.hasPermission('placements:update') || authStore.hasPermission('placements:create'));
-
 const proposalId = computed(() => Number(route.params.id) || null);
 const { data, isLoading } = usePlacementProposalDetailQuery(proposalId);
 const proposal = computed(() => data.value?.data ?? null);
+
+const canReview = computed(() => authStore.hasPermission('placements:approve') && proposal.value?.status === 'Submitted');
+const canUpdate = computed(() => authStore.hasPermission('placements:update') && proposal.value?.status === 'Received');
+const canUploadLetter = computed(() => (
+  authStore.hasPermission('placements:create')
+  && !canReview.value
+  && (proposal.value?.status === 'Submitted' || proposal.value?.status === 'Received')
+));
+
+const reviewOpen = ref(false);
 
 const { mutate: uploadLetter, isPending: isUploading } = useUploadProposalLetterMutation();
 const letterInput = ref<HTMLInputElement | null>(null);
@@ -152,6 +160,14 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
             <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.proposedBy') }}</dt>
             <dd class="font-semibold text-navy-internity">{{ proposal.proposer.full_name }}</dd>
           </div>
+          <div v-if="proposal.reviewer?.full_name">
+            <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.reviewedBy') }}</dt>
+            <dd class="font-semibold text-navy-internity">{{ proposal.reviewer.full_name }}</dd>
+          </div>
+          <div v-if="proposal.rejection_reason" class="md:col-span-3">
+            <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.rejectionReason') }}</dt>
+            <dd class="text-destructive">{{ proposal.rejection_reason }}</dd>
+          </div>
           <div v-if="proposal.notes" class="md:col-span-3">
             <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.notes') }}</dt>
             <dd class="text-slate-700">{{ proposal.notes }}</dd>
@@ -176,6 +192,13 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
           </template>
           <p v-if="letterError" class="w-full text-sm text-destructive">{{ letterError }}</p>
         </div>
+
+        <div v-if="canReview" class="flex flex-wrap items-center gap-3 border-t pt-4">
+          <Button variant="navy" size="sm" @click="reviewOpen = true">
+            <ClipboardCheck class="w-4 h-4" />
+            {{ t('schoolPlacement.proposals.detail.review') }}
+          </Button>
+        </div>
       </section>
 
       <section class="space-y-3">
@@ -185,5 +208,6 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
     </template>
 
     <ProposalDispositionDialog v-model:open="dialogOpen" :decision="dialogDecision" :entry="dialogEntry" />
+    <ProposalReviewDialog v-model:open="reviewOpen" :proposal-id="proposalId" :current-file-name="proposal?.application_file?.file_name ?? null" :current-number="proposal?.proposal_number ?? null" />
   </div>
 </template>

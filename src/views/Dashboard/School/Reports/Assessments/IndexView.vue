@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import PlacementOptionSelect from '@/components/ui/async-select/PlacementOptionSelect.vue';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
@@ -347,33 +348,21 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
         </div>
 
         <div class="w-full">
-          <Select
-            :model-value="filters.company_id ? String(filters.company_id) : 'all'"
-            @update:model-value="(v) => { filters.company_id = v === 'all' ? undefined : Number(v); resetPage(); }"
-          >
-            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.shared.company')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolReports.shared.allCompanies') }}</SelectItem>
-              <SelectItem v-for="cmp in filterOptions?.data?.companies || []" :key="cmp.id" :value="String(cmp.id)">
-                {{ cmp.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          <PlacementOptionSelect
+            v-model="filters.company_id"
+            kind="company"
+            :placeholder="t('schoolReports.shared.company')"
+            @update:model-value="resetPage"
+          />
         </div>
 
         <div class="w-full">
-          <Select
-            :model-value="filters.school_supervisor_id ? String(filters.school_supervisor_id) : 'all'"
-            @update:model-value="(v) => { filters.school_supervisor_id = v === 'all' ? undefined : Number(v); resetPage(); }"
-          >
-            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.shared.supervisor')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolReports.shared.allSupervisors') }}</SelectItem>
-              <SelectItem v-for="sv in filterOptions?.data?.supervisors || []" :key="sv.id" :value="String(sv.id)">
-                {{ sv.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          <PlacementOptionSelect
+            v-model="filters.school_supervisor_id"
+            kind="supervisor"
+            :placeholder="t('schoolReports.shared.supervisor')"
+            @update:model-value="resetPage"
+          />
         </div>
 
         <div class="w-full">

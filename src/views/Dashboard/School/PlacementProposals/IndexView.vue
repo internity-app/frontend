@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import PlacementOptionSelect from '@/components/ui/async-select/PlacementOptionSelect.vue';
 import { usePlacementProposalsQuery } from '@/hooks/School/PlacementProposals/placementProposal.queries';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
@@ -176,18 +177,12 @@ const columns = computed<ColumnDef<PlacementProposal>[]>(() => [
         </div>
 
         <div class="w-full sm:w-56">
-          <Select
-            :model-value="filters.company_id ? String(filters.company_id) : 'all'"
-            @update:model-value="(v) => { filters.company_id = v === 'all' ? undefined : Number(v); resetPage(); }"
-          >
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('schoolPlacement.proposals.index.companyPlaceholder')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolPlacement.proposals.index.allCompanies') }}</SelectItem>
-              <SelectItem v-for="cmp in filterOptions?.data?.companies || []" :key="cmp.id" :value="String(cmp.id)">{{ cmp.name }}</SelectItem>
-            </SelectContent>
-          </Select>
+          <PlacementOptionSelect
+            v-model="filters.company_id"
+            kind="company"
+            :placeholder="t('schoolPlacement.proposals.index.companyPlaceholder')"
+            @update:model-value="resetPage"
+          />
         </div>
 
         <div v-if="canReadClasses" class="w-full sm:w-56">

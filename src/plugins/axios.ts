@@ -3,7 +3,7 @@ import { useAuthStore } from '@/stores/auth';
 import { REFRESH_MARGIN_MS, refreshAccessToken, setSessionExpiredHandler } from '@/services/Authentication/session.service';
 import type { InternalAxiosRequestConfig } from 'axios';
 import { toast } from '@/lib/toast';
-import { getSocketId } from '@/lib/echo';
+import { getSocketId } from '@/lib/realtime';
 import { currentLocale } from '@/lib/locale';
 import { i18n } from '@/plugins/i18n';
 import router from '@/router';

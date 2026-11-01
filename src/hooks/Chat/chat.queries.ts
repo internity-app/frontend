@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import type { Ref } from 'vue';
 import type { AxiosError } from 'axios';
 import { ChatService } from '@/services/Chat/chat.service';
-import { CHAT_QUERY_KEYS } from '@/constants/chatQueryKeys';
+import { CHAT_QUERY_KEYS } from './chat.keys';
 import { toast } from '@/lib/toast';
 import type { ApiErrorResponse } from '@/types/api';
 import type { ChatMediaType, ChatRoomFilters } from '@/types/Chat/chat';

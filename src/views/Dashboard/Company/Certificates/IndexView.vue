@@ -17,7 +17,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Award, Upload, Trash2, Download, Eye } from 'lucide-vue-next';
 import { confirmThen } from '@/lib/confirm';
-import { resolveStorageUrl } from '@/lib/chat';
+import { resolveStorageUrl } from '@/lib/file';
 import { useAuthStore } from '@/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import type { ColumnDef } from '@tanstack/vue-table';

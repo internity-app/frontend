@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { confirmThen } from '@/lib/confirm';
 import { formatDate, formatDateTime } from '@/lib/date';
-import { resolveStorageUrl } from '@/lib/chat';
+import { resolveStorageUrl } from '@/lib/file';
 import { useAuthStore } from '@/stores/auth';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import RejectMouDialog from './_components/RejectMouDialog.vue';

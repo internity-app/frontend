@@ -6,7 +6,7 @@ import { FileUp, FileDown, CheckCircle, XCircle, Loader2, X, Download, TriangleA
 import { Button } from '@/components/ui/button';
 import ProgressBar from '@/components/ui/ProgressBar.vue';
 import { JobTrackingService } from '@/services/System/BackgroundJobs/job.service';
-import { saveDownloadedFile } from '@/lib/download';
+import { saveDownloadedFile } from '@/lib/file';
 import { toast } from '@/lib/toast';
 import ErrorLogModal from '@/views/Dashboard/School/Imports/_components/ErrorLogModal.vue';
 import type { AxiosError } from 'axios';

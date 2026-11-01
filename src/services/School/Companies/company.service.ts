@@ -1,5 +1,5 @@
 import api from '@/plugins/axios';
-import { toDownloadedFile, unwrapBlobError } from '@/lib/download';
+import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
 import type { ApiResponse, ApiPaginationResponse, DownloadedFile } from '@/types/api';
 import type { ImportBatch } from '@/types/School/Imports/importBatch';
 import type { Company, CreateCompanyPayload, UpdateCompanyPayload, ConnectPartnerPayload, ImportCompanyPayload } from '@/types/School/Companies/company';

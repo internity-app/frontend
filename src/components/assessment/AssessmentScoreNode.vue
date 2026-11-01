@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { componentScore, type ScoreMap } from '@/lib/assessment';
-import { getScoreVariant } from '@/lib/score';
+import { getScoreVariant } from '@/lib/display';
 import { ASSESSOR_SIDE_VARIANTS, type AssessmentComponent } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 
 defineProps<{

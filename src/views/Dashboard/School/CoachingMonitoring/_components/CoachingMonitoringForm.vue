@@ -16,7 +16,7 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/comp
 import { useCoachingMonitoringFilterOptionsQuery } from '@/hooks/School/CoachingMonitoring/coachingMonitoring.queries';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useAuthStore } from '@/stores/auth';
-import { getPlacementLocation } from '@/lib/placement';
+import { getPlacementLocation } from '@/lib/display';
 import { Loader2, Paperclip, Save, X } from 'lucide-vue-next';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 import {

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { StudentService } from '@/services/School/Students/student.service';
-import { saveDownloadedFile } from '@/lib/download';
+import { saveDownloadedFile } from '@/lib/file';
 import type { StudentPayload } from '@/types/School/Students/student';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';

@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue';
 import { useStudentPlacementsQuery } from '@/hooks/Student/Placements/studentPlacement.queries';
-import { getPlacementLocation } from '@/lib/placement';
+import { getPlacementLocation } from '@/lib/display';
 import type { PlacementStatus } from '@/types/School/Placements/placement';
 import type { StudentPlacementFilters } from '@/types/Student/Placements/studentPlacement';
 

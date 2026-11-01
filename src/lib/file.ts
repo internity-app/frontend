@@ -2,7 +2,22 @@ import axios from 'axios';
 import type { AxiosResponse } from 'axios';
 import type { ApiErrorResponse, DownloadedFile } from '@/types/api';
 
-export const parseFilename = (response: AxiosResponse<Blob>, fallback: string): string => {
+export const resolveStorageUrl = (path: string | null | undefined): string => {
+  if (!path) return '';
+  if (/^(https?:|blob:|data:)/.test(path)) return path;
+  const apiOrigin = String(import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/api\/?$/, '');
+  const relative = path.replace(/^\/+/, '');
+  return `${apiOrigin}/${relative.startsWith('storage/') ? '' : 'storage/'}${relative}`;
+};
+
+export const formatFileSize = (bytes: number | null | undefined): string => {
+  if (!bytes) return '';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
+
+const parseFilename = (response: AxiosResponse<Blob>, fallback: string): string => {
   const header = response.headers['content-disposition'] as string | undefined;
   if (!header) return fallback;
   const encoded = /filename\*=UTF-8''([^;]+)/i.exec(header);

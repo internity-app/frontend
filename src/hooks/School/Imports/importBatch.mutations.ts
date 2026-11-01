@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/vue-query';
 import { ImportBatchService } from '@/services/School/Imports/importBatch.service';
-import { saveDownloadedFile } from '@/lib/download';
+import { saveDownloadedFile } from '@/lib/file';
 import type { ImportErrorFormat } from '@/types/School/Imports/importBatch';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';

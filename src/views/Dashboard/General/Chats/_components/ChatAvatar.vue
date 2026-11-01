@@ -2,7 +2,8 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Users } from 'lucide-vue-next';
-import { getInitials, resolveStorageUrl } from '@/lib/chat';
+import { getInitials } from '@/lib/chat';
+import { resolveStorageUrl } from '@/lib/file';
 
 const props = withDefaults(defineProps<{
   name?: string | null;

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { PlacementService } from '@/services/School/Placements/placement.service';
-import { saveDownloadedFile } from '@/lib/download';
+import { saveDownloadedFile } from '@/lib/file';
 import type { PlacementPayload, PlacementExportParams } from '@/types/School/Placements/placement';
 import { useJobTrackerStore } from '@/stores/jobTracker';
 import type { AxiosError } from 'axios';

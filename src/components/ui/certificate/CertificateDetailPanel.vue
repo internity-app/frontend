@@ -5,7 +5,7 @@ import { Award, Building2, CalendarDays, Download, FileText, ShieldCheck, UserRo
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatDateLong } from '@/lib/date';
-import { formatFileSize, resolveStorageUrl } from '@/lib/chat';
+import { formatFileSize, resolveStorageUrl } from '@/lib/file';
 import type { Certificate, CertificateSignature } from '@/types/School/Certificates/certificate';
 
 const props = defineProps<{

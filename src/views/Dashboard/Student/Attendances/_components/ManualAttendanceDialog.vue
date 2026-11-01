@@ -16,7 +16,7 @@ import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries'
 import { useManualAttendanceMutation } from '@/hooks/Student/Attendances/attendance.mutations';
 import { Loader2, Save, X } from 'lucide-vue-next';
 import type { AllocationFilters } from '@/types/Company/Allocations/allocation';
-import { getPlacementLocation } from '@/lib/placement';
+import { getPlacementLocation } from '@/lib/display';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 
 const props = defineProps<{

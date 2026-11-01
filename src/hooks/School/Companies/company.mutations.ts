@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { CompanyService } from '@/services/School/Companies/company.service';
 import { toast } from '@/lib/toast';
-import { saveDownloadedFile } from '@/lib/download';
+import { saveDownloadedFile } from '@/lib/file';
 import type { CreateCompanyPayload, UpdateCompanyPayload, ConnectPartnerPayload, ImportCompanyPayload } from '@/types/School/Companies/company';
 import type { ApiErrorResponse } from '@/types/api';
 import type { AxiosError } from 'axios';

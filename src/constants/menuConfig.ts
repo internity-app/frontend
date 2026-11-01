@@ -21,7 +21,7 @@ export interface MenuItem {
 /**
  * `name` berisi kunci terjemahan (berkas menu.json di src/locales), bukan teks tampilan.
  */
-export const COMMON_MENUS: MenuItem[] = [
+const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.dashboard",
     icon: LayoutDashboard,

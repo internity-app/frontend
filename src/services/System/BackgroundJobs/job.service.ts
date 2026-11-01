@@ -1,7 +1,7 @@
 import axios from 'axios';
 import api from '@/plugins/axios';
 import type { ApiResponse, DownloadedFile } from '@/types/api';
-import { toDownloadedFile, unwrapBlobError } from '@/lib/download';
+import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
 import type { ExportBatch, ImportBatch } from '@/types/System/BackgroundJobs/job';
 
 export const JobTrackingService = {

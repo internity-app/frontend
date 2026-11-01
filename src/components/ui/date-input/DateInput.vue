@@ -27,7 +27,7 @@ import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { intlLocale } from '@/lib/locale';
-import { formatDateInput, mergeDateWithTime, parseDateInput, toCalendarDate } from '@/lib/dateInput';
+import { formatDateInput, mergeDateWithTime, parseDateInput, toCalendarDate } from './dateInput';
 
 /**
  * Input tanggal (dan jam) yang urutannya mengikuti bahasa aplikasi, bukan locale browser.

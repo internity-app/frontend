@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { confirmThen } from '@/lib/confirm';
-import { flattenChatRooms } from '@/lib/chatCache';
+import { flattenChatRooms } from '@/lib/chat';
 import { useChatFiltersQuery, useChatRoomsInfiniteQuery } from '@/hooks/Chat/chat.queries';
 import {
   useCreateChatFilterMutation,

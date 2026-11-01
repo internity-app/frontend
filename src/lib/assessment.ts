@@ -18,7 +18,7 @@ export const sumWeights = (nodes: WeightNode[]): number => nodes.reduce((sum, no
 export const groupWeightsValid = (nodes: WeightNode[]): boolean =>
   nodes.length === 0 || (isTotalHundred(sumWeights(nodes)) && nodes.every((node) => groupWeightsValid(node.children ?? [])));
 
-export const leafIdsOf = (component: AssessmentComponent): number[] =>
+const leafIdsOf = (component: AssessmentComponent): number[] =>
   component.children.length > 0 ? component.children.flatMap(leafIdsOf) : [component.id];
 
 export const editableLeafIds = (components: AssessmentComponent[], sides: AssessorSide[]): number[] =>

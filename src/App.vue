@@ -7,10 +7,10 @@ import LoadingScreen from '@/components/ui/LoadingScreen.vue'
 import { useAuthStore } from '@/stores/auth'
 import { isAppLocale, setAppLocale } from '@/lib/locale'
 import { useRegisterDeviceTokenMutation } from '@/hooks/Notifications/notification.mutations'
-import { messaging, getToken, onMessage, rememberFcmToken, FCM_VAPID_KEY } from '@/lib/firebase'
+import { messaging, getToken, onMessage, rememberFcmToken, FCM_VAPID_KEY } from '@/lib/realtime'
 import { useQueryClient } from '@tanstack/vue-query'
 import { toast } from '@/lib/toast'
-import { CHAT_QUERY_KEYS } from '@/constants/chatQueryKeys'
+import { CHAT_QUERY_KEYS } from '@/hooks/Chat/chat.keys'
 
 const authStore = useAuthStore()
 const route = useRoute()

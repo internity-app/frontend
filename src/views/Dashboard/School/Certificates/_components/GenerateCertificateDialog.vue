@@ -13,7 +13,7 @@ import { useGenerateCertificateMutation, useBatchGenerateCertificatesMutation } 
 import { useCertificateTemplatesQuery } from '@/hooks/School/CertificateTemplates/certificateTemplate.queries';
 import { useAuthStore } from '@/stores/auth';
 import { Loader2, FilePlus2, X } from 'lucide-vue-next';
-import { getPlacementLocation } from '@/lib/placement';
+import { getPlacementLocation } from '@/lib/display';
 import { PLACEMENT_STATUS_OPTIONS } from '@/types/School/Placements/placement';
 import type { PlacementFilters, PlacementStatus } from '@/types/School/Placements/placement';
 import type { BatchCertificateResult } from '@/types/School/Certificates/certificate';

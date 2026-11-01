@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { confirmDialog, confirmThen } from '@/lib/confirm';
-import { getRoleTypeVariant } from '@/lib/role';
-import { resolveStorageUrl } from '@/lib/chat';
+import { getRoleTypeVariant } from '@/lib/display';
+import { resolveStorageUrl } from '@/lib/file';
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';

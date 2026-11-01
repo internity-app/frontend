@@ -7,7 +7,7 @@ import type {
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
-import { saveDownloadedFile as saveFile } from '@/lib/download';
+import { saveDownloadedFile as saveFile } from '@/lib/file';
 
 export const useExportTracerStudyMutation = () => {
   return useMutation({

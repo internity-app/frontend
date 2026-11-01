@@ -15,7 +15,7 @@ import MobileOnlyNotice from './_components/MobileOnlyNotice.vue';
 import { useTodayAttendanceQuery } from '@/hooks/Student/Attendances/attendance.queries';
 import { useCheckInMutation, useCheckOutMutation } from '@/hooks/Student/Attendances/attendance.mutations';
 import { isMobileDevice } from '@/lib/device';
-import { findNearestArea } from '@/lib/geo';
+import { findNearestArea } from './_components/geo';
 import { Camera, Loader2, MapPin, RotateCcw, Send, TriangleAlert, CheckCircle2 } from 'lucide-vue-next';
 import { ATTENDANCE_LOCATION_OPTIONS } from '@/types/Student/Attendances/attendance';
 import type { AttendanceLocation } from '@/types/Student/Attendances/attendance';

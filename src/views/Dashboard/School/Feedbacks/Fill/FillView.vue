@@ -19,7 +19,7 @@ import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries'
 import { useAuthStore } from '@/stores/auth';
 import { PenLine, Loader2, Save, X, CheckCircle2 } from 'lucide-vue-next';
 import type { FeedbackQuestion } from '@/types/School/Feedbacks/feedback';
-import { getPlacementLocation } from '@/lib/placement';
+import { getPlacementLocation } from '@/lib/display';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 
 const { t, te } = useI18n();

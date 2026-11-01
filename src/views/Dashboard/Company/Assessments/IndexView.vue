@@ -13,7 +13,7 @@ import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { getScoreVariant } from '@/lib/score';
+import { getScoreVariant } from '@/lib/display';
 import { useCompanyAssessmentsQuery, useCompanyAssessmentFilterOptionsQuery } from '@/hooks/Company/Assessments/assessment.queries';
 import { ClipboardCheck, Plus, Eye } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';

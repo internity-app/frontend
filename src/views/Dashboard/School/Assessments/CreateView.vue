@@ -10,7 +10,7 @@ import { useSubmitAssessmentMutation } from '@/hooks/School/Assessments/assessme
 import { useAssessmentFormOptionsQuery } from '@/hooks/School/Assessments/assessment.queries';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useAuthStore } from '@/stores/auth';
-import { getPlacementLocation } from '@/lib/placement';
+import { getPlacementLocation } from '@/lib/display';
 import { ClipboardCheck } from 'lucide-vue-next';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 

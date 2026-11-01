@@ -1,5 +1,5 @@
 import api from '@/plugins/axios';
-import { toDownloadedFile, unwrapBlobError } from '@/lib/download';
+import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
 import type { ApiResponse, ApiPaginationResponse, DownloadedFile } from '@/types/api';
 import type { ExportBatch } from '@/types/System/BackgroundJobs/job';
 import type { Placement, PlacementFilters, PlacementPayload, FormOptions, FormOptionsParams, FilterOptions, FilterOptionsParams, PlacementImportResult, BatchFinalizePlacementResult, PlacementExportParams, RecommendedCompany } from '@/types/School/Placements/placement';

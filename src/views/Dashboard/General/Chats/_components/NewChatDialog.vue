@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useChatContactsQuery } from '@/hooks/Chat/chat.queries';
 import { useCreateGroupMutation, useCreatePrivateRoomMutation } from '@/hooks/Chat/chat.mutations';
-import { getRoleTypeLabel } from '@/lib/role';
+import { getRoleTypeLabel } from '@/lib/display';
 import type { ChatContact } from '@/types/Chat/chat';
 import ChatAvatar from './ChatAvatar.vue';
 

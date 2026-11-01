@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Download, FileText } from 'lucide-vue-next';
-import { formatFileSize } from '@/lib/chat';
+import { formatFileSize } from '@/lib/file';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 

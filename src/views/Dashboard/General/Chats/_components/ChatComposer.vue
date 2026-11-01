@@ -9,7 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { toast } from '@/lib/toast';
-import { formatDuration, formatFileSize, validateChatFiles } from '@/lib/chat';
+import { formatDuration, validateChatFiles } from '@/lib/chat';
+import { formatFileSize } from '@/lib/file';
 import { CHAT_MAX_ATTACHMENTS, CHAT_MAX_MESSAGE_LENGTH } from '@/types/Chat/chat';
 import type { ChatMessage, SendChatMessagePayload } from '@/types/Chat/chat';
 

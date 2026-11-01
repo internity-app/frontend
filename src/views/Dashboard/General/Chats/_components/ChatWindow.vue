@@ -7,8 +7,7 @@ import { ArrowLeft, CheckSquare, Info, Loader2, MessageSquareDashed, Search, Tra
 import { useAuthStore } from '@/stores/auth';
 import { useChatStore } from '@/stores/chat';
 import { confirmThen } from '@/lib/confirm';
-import { flattenChatMessages, resetChatRoomUnread } from '@/lib/chatCache';
-import { formatChatDayLabel, formatChatLastSeen, getMessagePreview } from '@/lib/chat';
+import { flattenChatMessages, formatChatDayLabel, formatChatLastSeen, getMessagePreview, resetChatRoomUnread } from '@/lib/chat';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

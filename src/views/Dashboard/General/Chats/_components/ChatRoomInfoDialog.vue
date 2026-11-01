@@ -31,8 +31,9 @@ import { Input } from '@/components/ui/input';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { confirmThen } from '@/lib/confirm';
-import { formatChatLastSeen, resolveStorageUrl } from '@/lib/chat';
-import { getRoleTypeLabel } from '@/lib/role';
+import { formatChatLastSeen } from '@/lib/chat';
+import { resolveStorageUrl } from '@/lib/file';
+import { getRoleTypeLabel } from '@/lib/display';
 import { useAuthStore } from '@/stores/auth';
 import { useChatContactsQuery, useChatMediaQuery, useChatRoomDetailQuery } from '@/hooks/Chat/chat.queries';
 import {

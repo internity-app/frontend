@@ -12,7 +12,7 @@ import { usePlacementProposalDetailQuery } from '@/hooks/School/PlacementProposa
 import { useUploadProposalLetterMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
 import { useAuthStore } from '@/stores/auth';
 import { formatDate } from '@/lib/date';
-import { resolveStorageUrl } from '@/lib/chat';
+import { resolveStorageUrl } from '@/lib/file';
 import { Check, ClipboardCheck, FileText, Loader2, Paperclip, UploadCloud, X } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { PROPOSAL_DISPOSITION_VARIANTS, PROPOSAL_STATUS_VARIANTS } from '@/types/School/PlacementProposals/placementProposal';

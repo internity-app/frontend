@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { confirmThen } from '@/lib/confirm';
-import { getRoleTypeVariant } from '@/lib/role';
+import { getRoleTypeVariant } from '@/lib/display';
 import { h, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';

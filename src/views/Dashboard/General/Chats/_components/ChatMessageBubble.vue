@@ -4,7 +4,8 @@ import { useI18n } from 'vue-i18n';
 import { AlertCircle, Check, CheckCheck, Clock, FileText, Mic, Pencil, RotateCcw, Trash2, X } from 'lucide-vue-next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { formatChatTime, formatDuration, formatFileSize, resolveStorageUrl } from '@/lib/chat';
+import { formatChatTime, formatDuration } from '@/lib/chat';
+import { formatFileSize, resolveStorageUrl } from '@/lib/file';
 import type { ChatMessage } from '@/types/Chat/chat';
 import ChatAttachmentDialog from './ChatAttachmentDialog.vue';
 

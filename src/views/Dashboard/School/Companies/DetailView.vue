@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
-import { resolveStorageUrl } from '@/lib/chat';
+import { resolveStorageUrl } from '@/lib/file';
 import { Building2, UserX } from 'lucide-vue-next';
 
 import { useAuthStore } from '@/stores/auth';

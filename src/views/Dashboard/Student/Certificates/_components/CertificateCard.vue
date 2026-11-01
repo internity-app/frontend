@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { formatDateLong as formatDate } from '@/lib/date';
-import { resolveStorageUrl } from '@/lib/chat';
+import { resolveStorageUrl } from '@/lib/file';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';

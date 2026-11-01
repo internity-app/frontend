@@ -4,7 +4,7 @@ import type { DailyReportExportParams, DailyReportZipParams } from '@/types/Scho
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
-import { saveDownloadedFile } from '@/lib/download';
+import { saveDownloadedFile } from '@/lib/file';
 import { i18n } from '@/plugins/i18n';
 import { useJobTrackerStore } from '@/stores/jobTracker';
 

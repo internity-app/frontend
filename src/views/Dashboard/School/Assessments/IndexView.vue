@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
-import { getScoreVariant } from '@/lib/score';
+import { getScoreVariant } from '@/lib/display';
 import { useAssessmentsQuery } from '@/hooks/School/Assessments/assessment.queries';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { ClipboardCheck, Plus, Edit } from 'lucide-vue-next';

@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { usePlacementDetailQuery } from '@/hooks/School/Placements/placement.queries';
 import { formatDate } from '@/lib/date';
-import { getDurationDays, getPlacementLocation, getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/placement';
+import { getDurationDays, getPlacementLocation, getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/display';
 import { useAuthStore } from '@/stores/auth';
 
 const { t } = useI18n();

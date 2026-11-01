@@ -13,7 +13,7 @@ import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { getDurationDays, getPlacementStatusVariant } from '@/lib/placement';
+import { getDurationDays, getPlacementStatusVariant } from '@/lib/display';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAllocationsQuery, useAllocationFilterOptionsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { UserCheck, Edit } from 'lucide-vue-next';

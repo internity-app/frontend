@@ -2,7 +2,7 @@ const EARTH_RADIUS_METER = 6371000;
 
 const toRadians = (degree: number) => (degree * Math.PI) / 180;
 
-export const distanceInMeters = (lat1: number, lng1: number, lat2: number, lng2: number): number => {
+const distanceInMeters = (lat1: number, lng1: number, lat2: number, lng2: number): number => {
   const dLat = toRadians(lat2 - lat1);
   const dLng = toRadians(lng2 - lng1);
   const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLng / 2) ** 2;

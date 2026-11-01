@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { confirmThen } from '@/lib/confirm';
-import { getRoleTypeVariant } from '@/lib/role';
+import { getRoleTypeVariant } from '@/lib/display';
 import { usePagination } from '@/composables/Common/usePagination';
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';

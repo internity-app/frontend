@@ -4,6 +4,30 @@ import type { Placement, PlacementStatus } from '@/types/School/Placements/place
 
 const MS_PER_DAY = 86400000;
 
+export const getScoreVariant = (score: number | null): BadgeVariants['variant'] => {
+  if (score === null) return 'outline';
+  if (score >= 85) return 'success';
+  if (score >= 70) return 'teal';
+  if (score >= 55) return 'warning';
+  return 'destructive';
+};
+
+const ROLE_TYPE_VARIANTS: Record<string, BadgeVariants['variant']> = {
+  admin: 'navy',
+  school: 'teal',
+  company: 'warning',
+  student: 'success',
+  guardian: 'tealOutline',
+};
+
+export const getRoleTypeVariant = (roleType: string | null | undefined): BadgeVariants['variant'] =>
+  ROLE_TYPE_VARIANTS[roleType?.toLowerCase() ?? ''] ?? 'secondary';
+
+export const getRoleTypeLabel = (roleType: string | null | undefined): string => {
+  const key = `common.roleType.${roleType?.toLowerCase() ?? ''}`;
+  return i18n.global.te(key) ? i18n.global.t(key) : roleType ?? '-';
+};
+
 export const getPlacementStatusVariant = (status: PlacementStatus): BadgeVariants['variant'] => {
   switch (status) {
     case 'Active': return 'success';

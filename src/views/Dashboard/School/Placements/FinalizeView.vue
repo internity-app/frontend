@@ -21,7 +21,7 @@ import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.querie
 import { GraduationCap, CheckCheck, CheckCircle } from 'lucide-vue-next';
 import { usePagination } from '@/composables/Common/usePagination';
 import { confirmDialog } from '@/lib/confirm';
-import { getDurationDays, getPlacementLocation, getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/placement';
+import { getDurationDays, getPlacementLocation, getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/display';
 import { useAuthStore } from '@/stores/auth';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { MajorFilters } from '@/types/School/Majors/major';

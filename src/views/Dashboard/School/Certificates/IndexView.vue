@@ -19,7 +19,7 @@ import BatchCertificateResultDialog from './_components/BatchCertificateResultDi
 import { useRouter } from 'vue-router';
 import { Award, Plus, Trash2, PenLine, Download, Eye } from 'lucide-vue-next';
 import { confirmThen } from '@/lib/confirm';
-import { resolveStorageUrl } from '@/lib/chat';
+import { resolveStorageUrl } from '@/lib/file';
 import { useAuthStore } from '@/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import type { ColumnDef } from '@tanstack/vue-table';

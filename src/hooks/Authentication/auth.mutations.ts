@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { AuthService } from '@/services/Authentication/auth.service';
 import { useAuthStore } from '@/stores/auth';
 import { toast } from '@/lib/toast';
-import { resolveFcmToken } from '@/lib/firebase';
+import { resolveFcmToken } from '@/lib/realtime';
 import { useRouter, type Router } from 'vue-router';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';

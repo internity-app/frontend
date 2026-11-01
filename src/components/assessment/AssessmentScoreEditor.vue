@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { Badge } from '@/components/ui/badge';
 import AssessmentScoreNode from '@/components/assessment/AssessmentScoreNode.vue';
 import { editableLeafIds, sideScore, type ScoreMap } from '@/lib/assessment';
-import { getScoreVariant } from '@/lib/score';
+import { getScoreVariant } from '@/lib/display';
 import type { AssessmentComponent, AssessorSide } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 
 const props = defineProps<{

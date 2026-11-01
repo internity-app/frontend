@@ -2,9 +2,9 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useQueryClient } from '@tanstack/vue-query';
 import { useAuthStore } from '@/stores/auth';
 import { useChatStore } from '@/stores/chat';
-import { connectEcho, disconnectEcho, getEcho } from '@/lib/echo';
+import { connectEcho, disconnectEcho, getEcho } from '@/lib/realtime';
 import { i18n } from '@/plugins/i18n';
-import { CHAT_QUERY_KEYS } from '@/constants/chatQueryKeys';
+import { CHAT_QUERY_KEYS } from '@/hooks/Chat/chat.keys';
 import {
   applyChatDelivered,
   applyChatDeliveredToRooms,
@@ -15,7 +15,7 @@ import {
   markChatMessagesDeleted,
   markChatUserOnline,
   upsertChatMessage,
-} from '@/lib/chatCache';
+} from '@/lib/chat';
 import { useChatRoomsInfiniteQuery } from '@/hooks/Chat/chat.queries';
 import {
   useChatHeartbeatMutation,

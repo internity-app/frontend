@@ -11,9 +11,9 @@ import RejectMouDialog from './_components/RejectMouDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useMouDetailQuery } from '@/hooks/School/Mous/mou.queries';
-import { useSubmitMouMutation, useApproveMouMutation } from '@/hooks/School/Mous/mou.mutations';
+import { useSubmitMouMutation, useApproveMouMutation, useDeleteMouMutation } from '@/hooks/School/Mous/mou.mutations';
 import { MOU_STATUS_VARIANTS } from '@/types/School/Mous/mou';
-import { Check, Edit, FileSignature, Loader2, Send, X } from 'lucide-vue-next';
+import { Check, Edit, FileSignature, Loader2, Send, Trash2, X } from 'lucide-vue-next';
 
 const { t, te } = useI18n();
 const route = useRoute();
@@ -26,6 +26,7 @@ const mou = computed(() => data.value?.data);
 
 const { mutate: submitMou, isPending: isSubmitting } = useSubmitMouMutation();
 const { mutate: approveMou, isPending: isApproving } = useApproveMouMutation();
+const { mutate: deleteMou, isPending: isDeleting } = useDeleteMouMutation();
 const rejectOpen = ref(false);
 
 const isEditable = computed(() => mou.value?.status === 'draft' || mou.value?.status === 'rejected');
@@ -33,11 +34,17 @@ const canEdit = computed(() => isEditable.value && (authStore.hasPermission('mou
 const canSubmit = computed(() => isEditable.value && (authStore.hasPermission('mous:update') || authStore.hasPermission('mous:create')));
 const canApprove = computed(() => (mou.value?.status === 'draft' || mou.value?.status === 'in_review') && authStore.hasPermission('mous:approve'));
 const canReject = computed(() => mou.value?.status === 'in_review' && authStore.hasPermission('mous:approve'));
+const canDelete = computed(() => authStore.hasPermission('mous:delete'));
 
 const statusLabel = (status: string) => (te(`schoolMous.status.${status}`) ? t(`schoolMous.status.${status}`) : status);
 
 const handleSubmit = () => {
   confirmThen({ title: t('ui.confirm.title'), message: t('schoolMous.detail.submitConfirm') }, () => submitMou(mouId.value));
+};
+const handleDelete = () => {
+  confirmThen({ title: t('ui.confirm.title'), message: t('schoolMous.detail.deleteConfirm') }, () => {
+    deleteMou(mouId.value, { onSuccess: () => router.push({ name: 'school.mous' }) });
+  });
 };
 const handleApprove = () => {
   confirmThen({ title: t('ui.confirm.title'), message: t('schoolMous.detail.approveConfirm') }, () => approveMou(mouId.value));
@@ -107,7 +114,11 @@ const handleApprove = () => {
         </div>
       </dl>
 
-      <div v-if="canEdit || canSubmit || canApprove || canReject" class="flex flex-wrap justify-end gap-3 border-t pt-4">
+      <div v-if="canEdit || canSubmit || canApprove || canReject || canDelete" class="flex flex-wrap justify-end gap-3 border-t pt-4">
+        <Button v-if="canDelete" variant="destructive" :disabled="isDeleting" @click="handleDelete">
+          <Trash2 class="w-4 h-4" />
+          {{ t('schoolMous.detail.delete') }}
+        </Button>
         <Button v-if="canEdit" variant="outline" @click="router.push({ name: 'school.mous.edit', params: { id: mou.id } })">
           <Edit class="w-4 h-4" />
           {{ t('schoolMous.detail.edit') }}

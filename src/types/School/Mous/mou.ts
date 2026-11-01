@@ -50,16 +50,6 @@ export interface MouPayload {
   mou_file?: File | null;
 }
 
-export interface ExternalMouPayload {
-  company_id: number;
-  mou_number: string;
-  title: string;
-  starts_at: string;
-  ends_at: string;
-  mou_file: File;
-  notes?: string | null;
-}
-
 export interface RejectMouPayload {
   rejection_reason: string;
 }

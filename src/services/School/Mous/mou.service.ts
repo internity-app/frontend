@@ -1,6 +1,6 @@
 import api from '@/plugins/axios';
 import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
-import type { ExternalMouPayload, Mou, MouFilters, MouPayload, RejectMouPayload } from '@/types/School/Mous/mou';
+import type { Mou, MouFilters, MouPayload, RejectMouPayload } from '@/types/School/Mous/mou';
 
 const buildMouFormData = (payload: MouPayload) => {
   const formData = new FormData();
@@ -55,18 +55,8 @@ export const MouService = {
     return response.data;
   },
 
-  uploadExternalMou: async (payload: ExternalMouPayload) => {
-    const formData = new FormData();
-    formData.append('company_id', String(payload.company_id));
-    formData.append('mou_number', payload.mou_number);
-    formData.append('title', payload.title);
-    formData.append('starts_at', payload.starts_at);
-    formData.append('ends_at', payload.ends_at);
-    formData.append('mou_file', payload.mou_file);
-    if (payload.notes) formData.append('notes', payload.notes);
-    const response = await api.post<ApiResponse<Mou>>('v1/school/mous/upload-external', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
+  deleteMou: async (id: number) => {
+    const response = await api.delete<ApiResponse<null>>(`v1/school/mous/${id}`);
     return response.data;
   },
 };

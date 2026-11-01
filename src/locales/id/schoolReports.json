@@ -42,7 +42,13 @@
         "title": "Ekspor Rekap Presensi",
         "description": "Ekspor memakai filter yang sedang aktif. Berkas diproses di latar belakang dan dapat diunduh setelah selesai.",
         "fileFormat": "Format Berkas",
-        "formatRequired": "Format wajib dipilih"
+        "formatRequired": "Format wajib dipilih",
+        "layout": "Tampilan Laporan",
+        "layouts": {
+          "daily": "Harian (per siswa per tanggal)",
+          "summary": "Ringkasan (total per siswa)"
+        },
+        "layoutHint": "Harian menampilkan jam masuk, jam pulang, dan status tiap tanggal. Ringkasan hanya menampilkan jumlah per status."
       }
     },
     "assessments": {

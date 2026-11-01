@@ -314,12 +314,6 @@ const router = createRouter({
           meta: { permission: ['mous:create', 'companies:create', 'placements:create'], roleType: ['School'] }
         },
         {
-          path: 'school/mous/upload-external',
-          name: 'school.mous.upload-external',
-          component: () => import('@/views/Dashboard/School/Mous/UploadExternalView.vue'),
-          meta: { permission: 'mous:create', roleType: ['School'] }
-        },
-        {
           path: 'school/mous/:id(\\d+)',
           name: 'school.mous.detail',
           component: () => import('@/views/Dashboard/School/Mous/DetailView.vue'),

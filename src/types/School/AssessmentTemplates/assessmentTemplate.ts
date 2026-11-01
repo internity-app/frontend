@@ -28,6 +28,7 @@ export interface AssessmentTemplate {
   internship_period?: { id: number; name: string } | null;
   name: string;
   description: string | null;
+  weight: number;
   assessor_mode: AssessorMode;
   is_all_majors: boolean;
   is_all_companies: boolean;
@@ -64,6 +65,7 @@ export interface AssessmentTemplateComponentPayload {
 export interface AssessmentTemplatePayload {
   name: string;
   description?: string | null;
+  weight: number;
   internship_period_id: number;
   assessor_mode: AssessorMode;
   is_all_majors: boolean;

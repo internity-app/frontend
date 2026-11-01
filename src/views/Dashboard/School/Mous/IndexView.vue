@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useMousQuery } from '@/hooks/School/Mous/mou.queries';
 import { useSearchCompanyDirectoryQuery } from '@/hooks/School/Companies/company.queries';
 import { MOU_STATUS_OPTIONS, MOU_STATUS_VARIANTS } from '@/types/School/Mous/mou';
-import { FileSignature, Plus, UploadCloud, Eye } from 'lucide-vue-next';
+import { FileSignature, Plus, Eye } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Mou, MouFilters, MouStatus } from '@/types/School/Mous/mou';
 
@@ -26,7 +26,6 @@ const router = useRouter();
 const authStore = useAuthStore();
 
 const canCreate = computed(() => authStore.hasPermission('mous:create') || authStore.hasPermission('companies:create') || authStore.hasPermission('placements:create'));
-const canUploadExternal = computed(() => authStore.hasPermission('mous:create'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
@@ -106,16 +105,10 @@ const columns = computed<ColumnDef<Mou>[]>(() => [
       :icon="FileSignature"
     >
       <template #action>
-        <div class="flex flex-wrap gap-2">
-          <Button v-if="canUploadExternal" variant="gradientNavy" @click="router.push({ name: 'school.mous.upload-external' })">
-            <UploadCloud class="w-4 h-4" />
-            {{ t('schoolMous.index.uploadExternal') }}
-          </Button>
-          <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.mous.create' })">
-            <Plus class="w-4 h-4" />
-            {{ t('schoolMous.index.create') }}
-          </Button>
-        </div>
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.mous.create' })">
+          <Plus class="w-4 h-4" />
+          {{ t('schoolMous.index.create') }}
+        </Button>
       </template>
     </PageHeader>
 

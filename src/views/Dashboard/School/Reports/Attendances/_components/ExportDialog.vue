@@ -12,9 +12,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useExportAttendanceReportMutation } from '@/hooks/School/Reports/Attendances/attendanceReport.mutations';
 import { Loader2, Download, X } from 'lucide-vue-next';
-import { ATTENDANCE_REPORT_EXPORT_FORMAT_OPTIONS } from '@/types/School/Reports/Attendances/attendanceReport';
+import { ATTENDANCE_REPORT_EXPORT_FORMAT_OPTIONS, ATTENDANCE_REPORT_EXPORT_LAYOUTS } from '@/types/School/Reports/Attendances/attendanceReport';
 import type {
   AttendanceReportExportFormat,
+  AttendanceReportExportLayout,
   AttendanceReportExportParams,
 } from '@/types/School/Reports/Attendances/attendanceReport';
 
@@ -30,22 +31,23 @@ const emit = defineEmits<{
 const { t } = useI18n();
 
 const schema = computed(() => toTypedSchema(z.object({
-  format: z.enum(['excel', 'pdf'], { required_error: t('schoolReports.reports.attendances.export.formatRequired') })
+  format: z.enum(['excel', 'pdf'], { required_error: t('schoolReports.reports.attendances.export.formatRequired') }),
+  layout: z.enum(['daily', 'summary'])
 })));
 
 const { handleSubmit, setFieldValue, resetForm } = useForm({
   validationSchema: schema,
-  initialValues: { format: 'excel' as AttendanceReportExportFormat }
+  initialValues: { format: 'excel' as AttendanceReportExportFormat, layout: 'daily' as AttendanceReportExportLayout }
 });
 
 const { mutate: exportReport, isPending } = useExportAttendanceReportMutation();
 
 watch(() => props.open, (isOpen) => {
-  if (isOpen) resetForm({ values: { format: 'excel' } });
+  if (isOpen) resetForm({ values: { format: 'excel', layout: 'daily' } });
 });
 
 const onSubmit = handleSubmit((values) => {
-  exportReport({ ...props.filters, format: values.format }, {
+  exportReport({ ...props.filters, format: values.format, layout: values.layout }, {
     onSuccess: () => emit('update:open', false)
   });
 });
@@ -80,6 +82,29 @@ const onSubmit = handleSubmit((values) => {
                 </SelectItem>
               </SelectContent>
             </Select>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+
+        <FormField v-slot="{ componentField }" name="layout">
+          <FormItem>
+            <FormLabel>{{ t('schoolReports.reports.attendances.export.layout') }}</FormLabel>
+            <Select
+              :model-value="componentField.modelValue"
+              @update:model-value="(val) => setFieldValue('layout', val === 'summary' ? 'summary' : 'daily')"
+            >
+              <FormControl>
+                <SelectTrigger class="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                <SelectItem v-for="layout in ATTENDANCE_REPORT_EXPORT_LAYOUTS" :key="layout" :value="layout">
+                  {{ t(`schoolReports.reports.attendances.export.layouts.${layout}`) }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <p class="text-xs text-slate-500">{{ t('schoolReports.reports.attendances.export.layoutHint') }}</p>
             <FormMessage />
           </FormItem>
         </FormField>

@@ -42,7 +42,13 @@
         "title": "Export Attendance Summary",
         "description": "The export uses the currently active filters. The file is processed in the background and can be downloaded once it is ready.",
         "fileFormat": "File Format",
-        "formatRequired": "Format is required"
+        "formatRequired": "Format is required",
+        "layout": "Report Layout",
+        "layouts": {
+          "daily": "Daily (per student per date)",
+          "summary": "Summary (totals per student)"
+        },
+        "layoutHint": "Daily shows check-in time, check-out time, and status for each date. Summary only shows the count per status."
       }
     },
     "assessments": {

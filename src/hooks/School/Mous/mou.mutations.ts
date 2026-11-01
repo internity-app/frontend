@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { MouService } from '@/services/School/Mous/mou.service';
-import type { ExternalMouPayload, MouPayload, RejectMouPayload } from '@/types/School/Mous/mou';
+import type { MouPayload, RejectMouPayload } from '@/types/School/Mous/mou';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
@@ -54,9 +54,18 @@ export const useRejectMouMutation = () => {
   });
 };
 
-export const useUploadExternalMouMutation = () => {
+export const useDeleteMouMutation = () => {
+  const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: (payload: ExternalMouPayload) => MouService.uploadExternalMou(payload),
-    ...useMouMutationHandlers()
+    mutationFn: (id: number) => MouService.deleteMou(id),
+    onSuccess: (res, id) => {
+      toast.success(res.message);
+      queryClient.removeQueries({ queryKey: ['school-mous', 'detail', id] });
+      queryClient.invalidateQueries({ queryKey: ['school-mous', 'list'] });
+    },
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+    }
   });
 };

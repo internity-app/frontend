@@ -3,7 +3,6 @@
     "title": "MoU",
     "subtitle": "Manage the school's cooperation agreements with companies.",
     "create": "Create MoU",
-    "uploadExternal": "Upload External MoU",
     "searchPlaceholder": "Search number or title...",
     "statusPlaceholder": "All statuses",
     "allStatuses": "All statuses",
@@ -37,8 +36,10 @@
     "submit": "Submit",
     "approve": "Approve",
     "reject": "Reject",
+    "delete": "Delete",
     "submitConfirm": "Submit this MoU for review?",
-    "approveConfirm": "Approve this MoU?"
+    "approveConfirm": "Approve this MoU?",
+    "deleteConfirm": "Delete this MoU and its file?"
   },
   "form": {
     "createTitle": "Create MoU",
@@ -55,18 +56,9 @@
     "startsAt": "Start date",
     "endsAt": "End date",
     "file": "MoU file (PDF)",
+    "fileHint": "PDF format, maximum 20 MB. A signed MoU is also uploaded here, then submitted and approved.",
     "submitCreate": "Save Draft",
     "submitEdit": "Save Changes"
-  },
-  "external": {
-    "title": "Upload External MoU",
-    "subtitle": "Upload an MoU that was signed outside the system.",
-    "expiresAt": "End date",
-    "file": "PDF file",
-    "fileHint": "PDF format, maximum 20 MB.",
-    "notes": "Notes",
-    "notesPlaceholder": "Enter notes (optional)",
-    "submit": "Upload"
   },
   "reject": {
     "title": "Reject MoU",
@@ -91,10 +83,8 @@
     "startsAtRequired": "Start date is required",
     "endsAtRequired": "End date is required",
     "endsAtAfterStart": "End date must be after the start date",
-    "fileRequired": "PDF file is required",
     "fileInvalidFormat": "File must be a PDF",
     "fileTooLarge": "File size must be at most 20 MB",
-    "notesMax": "Notes must be at most 1000 characters",
     "rejectionReasonRequired": "Rejection reason is required",
     "rejectionReasonMax": "Rejection reason must be at most 1000 characters"
   }

@@ -3,7 +3,6 @@
     "title": "MoU",
     "subtitle": "Kelola perjanjian kerja sama sekolah dengan perusahaan.",
     "create": "Buat MoU",
-    "uploadExternal": "Unggah MoU Eksternal",
     "searchPlaceholder": "Cari nomor atau judul...",
     "statusPlaceholder": "Semua status",
     "allStatuses": "Semua status",
@@ -37,8 +36,10 @@
     "submit": "Ajukan",
     "approve": "Setujui",
     "reject": "Tolak",
+    "delete": "Hapus",
     "submitConfirm": "Ajukan MoU ini untuk ditinjau?",
-    "approveConfirm": "Setujui MoU ini?"
+    "approveConfirm": "Setujui MoU ini?",
+    "deleteConfirm": "Hapus MoU ini beserta berkasnya?"
   },
   "form": {
     "createTitle": "Buat MoU",
@@ -55,18 +56,9 @@
     "startsAt": "Tanggal mulai",
     "endsAt": "Tanggal berakhir",
     "file": "Berkas MoU (PDF)",
+    "fileHint": "Format PDF, maksimal 20 MB. MoU yang sudah ditandatangani juga diunggah di sini, lalu diajukan dan disetujui.",
     "submitCreate": "Simpan Draf",
     "submitEdit": "Simpan Perubahan"
-  },
-  "external": {
-    "title": "Unggah MoU Eksternal",
-    "subtitle": "Unggah MoU yang sudah ditandatangani di luar sistem.",
-    "expiresAt": "Tanggal berakhir",
-    "file": "Berkas PDF",
-    "fileHint": "Format PDF, maksimal 20 MB.",
-    "notes": "Catatan",
-    "notesPlaceholder": "Masukkan catatan (opsional)",
-    "submit": "Unggah"
   },
   "reject": {
     "title": "Tolak MoU",
@@ -91,10 +83,8 @@
     "startsAtRequired": "Tanggal mulai wajib diisi",
     "endsAtRequired": "Tanggal berakhir wajib diisi",
     "endsAtAfterStart": "Tanggal berakhir harus setelah tanggal mulai",
-    "fileRequired": "Berkas PDF wajib dipilih",
     "fileInvalidFormat": "Berkas harus berformat PDF",
     "fileTooLarge": "Ukuran berkas maksimal 20 MB",
-    "notesMax": "Catatan maksimal 1000 karakter",
     "rejectionReasonRequired": "Alasan penolakan wajib diisi",
     "rejectionReasonMax": "Alasan penolakan maksimal 1000 karakter"
   }

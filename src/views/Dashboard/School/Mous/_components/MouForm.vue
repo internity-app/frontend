@@ -150,7 +150,7 @@ const onSubmit = handleSubmit((formValues) => {
           <FormControl>
             <Input type="file" accept=".pdf" @change="onFilePicked" />
           </FormControl>
-          <p class="text-xs text-slate-500">{{ t('schoolMous.external.fileHint') }}</p>
+          <p class="text-xs text-slate-500">{{ t('schoolMous.form.fileHint') }}</p>
           <FormMessage />
         </FormItem>
       </FormField>

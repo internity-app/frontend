@@ -28,6 +28,7 @@ export const CompanyCertificateService = {
     const formData = new FormData();
     formData.append('internship_placement_id', String(payload.internship_placement_id));
     formData.append('certificate_file', payload.certificate_file);
+    formData.append('certificate_number', payload.certificate_number);
 
     const response = await api.post<ApiResponse<Certificate>>('v1/company/certificates', formData, {
       headers: { 'Content-Type': 'multipart/form-data' }

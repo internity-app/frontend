@@ -41,9 +41,14 @@
       "mainBranch": "Lokasi Utama",
       "fileLabel": "Berkas Sertifikat (PDF)",
       "fileHint": "Format PDF, ukuran maksimal 5 MB.",
+      "numberLabel": "Nomor Sertifikat",
+      "numberPlaceholder": "Contoh: 084/HRD/PKL/XI/2026",
+      "numberHint": "Nomor resmi yang diterbitkan perusahaan. Nomor tidak boleh sama dengan sertifikat lain.",
       "submit": "Unggah Sertifikat",
       "validation": {
         "studentRequired": "Siswa wajib dipilih",
+        "numberRequired": "Nomor sertifikat wajib diisi",
+        "numberMax": "Nomor sertifikat maksimal 100 karakter",
         "fileRequired": "Berkas sertifikat wajib dipilih",
         "fileMustBePdf": "Berkas harus berformat PDF",
         "fileTooLarge": "Ukuran berkas maksimal 5 MB"

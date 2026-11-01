@@ -25,7 +25,7 @@ const { t, te } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
-const canCreate = computed(() => authStore.hasPermission('mous:create') || authStore.hasPermission('companies:create') || authStore.hasPermission('placements:create'));
+const canCreate = computed(() => authStore.hasPermission('mous:create'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');

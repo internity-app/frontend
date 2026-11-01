@@ -145,6 +145,7 @@ const onSubmit = handleSubmit(async (formValues) => {
             <FormControl>
               <Input v-bind="componentField" :placeholder="t('schoolPlacement.proposals.form.numberPlaceholder')" />
             </FormControl>
+            <p class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.form.numberHint') }}</p>
             <FormMessage />
           </FormItem>
         </FormField>

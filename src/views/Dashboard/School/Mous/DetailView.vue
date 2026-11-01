@@ -30,7 +30,7 @@ const { mutate: deleteMou, isPending: isDeleting } = useDeleteMouMutation();
 const rejectOpen = ref(false);
 
 const isEditable = computed(() => mou.value?.status === 'draft' || mou.value?.status === 'rejected');
-const canEdit = computed(() => isEditable.value && (authStore.hasPermission('mous:update') || authStore.hasPermission('companies:update') || authStore.hasPermission('placements:update')));
+const canEdit = computed(() => isEditable.value && authStore.hasPermission('mous:update'));
 const canSubmit = computed(() => isEditable.value && (authStore.hasPermission('mous:update') || authStore.hasPermission('mous:create')));
 const canApprove = computed(() => (mou.value?.status === 'draft' || mou.value?.status === 'in_review') && authStore.hasPermission('mous:approve'));
 const canReject = computed(() => mou.value?.status === 'in_review' && authStore.hasPermission('mous:approve'));

@@ -52,7 +52,7 @@
   },
   "type": {
     "mou": "MoU",
-
+    "proposal": "Placement proposal",
     "certificate": "Certificate"
   },
   "resetPeriod": {

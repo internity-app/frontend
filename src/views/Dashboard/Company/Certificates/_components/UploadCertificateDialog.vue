@@ -37,6 +37,11 @@ const schema = computed(() => toTypedSchema(z.object({
     .instanceof(File, { message: t('companyAdmin.certificates.upload.validation.fileRequired') })
     .refine((file) => file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'), t('companyAdmin.certificates.upload.validation.fileMustBePdf'))
     .refine((file) => file.size <= COMPANY_CERTIFICATE_MAX_SIZE, t('companyAdmin.certificates.upload.validation.fileTooLarge')),
+  certificate_number: z
+    .string({ required_error: t('companyAdmin.certificates.upload.validation.numberRequired') })
+    .trim()
+    .min(1, t('companyAdmin.certificates.upload.validation.numberRequired'))
+    .max(100, t('companyAdmin.certificates.upload.validation.numberMax')),
 })));
 
 const { handleSubmit, setFieldValue, resetForm } = useForm({
@@ -104,6 +109,17 @@ const onSubmit = handleSubmit((values) => {
                 @update:model-value="(val) => setFieldValue('internship_placement_id', val === null ? undefined : Number(val))"
               />
             </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+
+        <FormField v-slot="{ componentField }" name="certificate_number">
+          <FormItem>
+            <FormLabel>{{ t('companyAdmin.certificates.upload.numberLabel') }}</FormLabel>
+            <FormControl>
+              <Input :placeholder="t('companyAdmin.certificates.upload.numberPlaceholder')" v-bind="componentField" />
+            </FormControl>
+            <FormDescription>{{ t('companyAdmin.certificates.upload.numberHint') }}</FormDescription>
             <FormMessage />
           </FormItem>
         </FormField>

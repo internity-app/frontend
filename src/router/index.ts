@@ -311,7 +311,7 @@ const router = createRouter({
           path: 'school/mous/create',
           name: 'school.mous.create',
           component: () => import('@/views/Dashboard/School/Mous/CreateView.vue'),
-          meta: { permission: ['mous:create', 'companies:create', 'placements:create'], roleType: ['School'] }
+          meta: { permission: 'mous:create', roleType: ['School'] }
         },
         {
           path: 'school/mous/:id(\\d+)',
@@ -323,7 +323,7 @@ const router = createRouter({
           path: 'school/mous/:id(\\d+)/edit',
           name: 'school.mous.edit',
           component: () => import('@/views/Dashboard/School/Mous/EditView.vue'),
-          meta: { permission: ['mous:update', 'companies:update', 'placements:update'], roleType: ['School'] }
+          meta: { permission: 'mous:update', roleType: ['School'] }
         },
         {
           path: 'school/assessment-templates',

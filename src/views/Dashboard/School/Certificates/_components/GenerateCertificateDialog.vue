@@ -177,6 +177,8 @@ const onSubmit = () => {
             </SelectContent>
           </Select>
         </div>
+
+        <p class="text-xs text-slate-500">{{ t('schoolPlacement.certificates.generate.numberingHint') }}</p>
       </form>
 
       <DialogFooter>

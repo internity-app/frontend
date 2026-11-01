@@ -15,9 +15,7 @@ const authStore = useAuthStore();
 
 /** Sama dengan GenerateLetterNumberRequest::authorize() di backend. */
 const canGenerate = computed(() => authStore.hasPermission('letter-numbering-formats:read')
-  || authStore.hasPermission('letter-numbering-formats:create')
-  || authStore.hasPermission('mous:create')
-  || authStore.hasPermission('mous:update'));
+  || authStore.hasPermission('letter-numbering-formats:create'));
 
 const { mutate, isPending } = useGenerateLetterNumberMutation();
 

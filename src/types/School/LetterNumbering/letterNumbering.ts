@@ -1,5 +1,5 @@
 /** Mengikuti enum LetterDocumentType dan CounterResetPeriod di backend. */
-export const LETTER_DOCUMENT_TYPES = ['mou', 'certificate'] as const;
+export const LETTER_DOCUMENT_TYPES = ['mou', 'proposal', 'certificate'] as const;
 export const COUNTER_RESET_PERIODS = ['annual', 'monthly', 'academic_year', 'never'] as const;
 
 export type LetterDocumentType = typeof LETTER_DOCUMENT_TYPES[number];

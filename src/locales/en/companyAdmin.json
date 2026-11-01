@@ -41,9 +41,14 @@
       "mainBranch": "Main Location",
       "fileLabel": "Certificate File (PDF)",
       "fileHint": "PDF format, maximum size 5 MB.",
+      "numberLabel": "Certificate Number",
+      "numberPlaceholder": "Example: 084/HRD/PKL/XI/2026",
+      "numberHint": "The official number issued by the company. It must not match another certificate.",
       "submit": "Upload Certificate",
       "validation": {
         "studentRequired": "Student is required",
+        "numberRequired": "Certificate number is required",
+        "numberMax": "Certificate number must be at most 100 characters",
         "fileRequired": "Certificate file is required",
         "fileMustBePdf": "File must be in PDF format",
         "fileTooLarge": "Maximum file size is 5 MB"

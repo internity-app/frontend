@@ -24,7 +24,6 @@ const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
-// Halaman detail dan tambah hanya untuk pengguna perusahaan; sekolah cukup melihat daftar.
 const canCreate = computed(() => authStore.isCompanyUser && authStore.hasPermission('industry-assessments:create'));
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
@@ -47,7 +46,6 @@ const queryFilters = computed(() => {
 const { data, isLoading } = useCompanyAssessmentsQuery(queryFilters);
 const { data: filterOptions } = useCompanyAssessmentFilterOptionsQuery();
 
-// Periode tidak dihitung di sini: AcademicPeriodFilter memilih periode aktif otomatis dan melaporkan sendiri bila bukan periode aktif.
 const hasActiveFilters = computed(() => (filters.value.search ?? '').trim() !== '');
 
 const handleResetFilters = () => {

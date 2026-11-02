@@ -6,6 +6,7 @@ import { PanelLeftClose, PanelLeftOpen, X, ChevronDown, ChevronUp, Settings, Log
 import { MENU_CONFIG, type MenuItem, type SubMenuItem } from '@/constants/menuConfig'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth'
+import { useLayoutStore } from '@/stores/layout'
 import { useLogoutMutation } from '@/hooks/Authentication/auth.mutations'
 
 const props = defineProps<{
@@ -88,6 +89,18 @@ watch(() => route.path, () => {
   }
 }, { immediate: true })
 
+const layoutStore = useLayoutStore()
+
+watch(() => layoutStore.requestedGroup, (name) => {
+  if (!name) return
+  if (isCollapsed.value) {
+    isCollapsed.value = false
+    localStorage.setItem("sidebar_collapsed", "false")
+  }
+  openMenus.value = { [name]: true }
+  layoutStore.requestedGroup = null
+})
+
 const handleToggleMenu = (menuName: string) => {
   const isOpen = !openMenus.value[menuName]
   openMenus.value = isOpen ? { [menuName]: true } : {}
@@ -128,6 +141,7 @@ const textSpanClasses = computed(() => {
   <div :class="['hidden md:block shrink-0 transition-all duration-300 ease-in-out', isCollapsed ? 'w-20' : 'w-72']"></div>
 
   <aside
+    data-tour="sidebar"
     :class="[
       'fixed inset-y-0 left-0 flex flex-col bg-slate-950 transition-all duration-300 ease-in-out h-dvh',
       isOpen ? 'translate-x-0 z-50' : '-translate-x-full z-50 md:translate-x-0',
@@ -178,9 +192,10 @@ const textSpanClasses = computed(() => {
           </span>
         </div>
 
-        <div v-else-if="item.subItems" :class="['flex flex-col relative transition-all duration-300 ease-in-out', isExpandedOrActive(item) && openMenus[item.name] ? 'mb-2' : '']">
+        <div v-else-if="item.subItems" :class="['flex flex-col relative', layoutStore.isTourRunning ? '' : 'transition-all duration-300 ease-in-out', isExpandedOrActive(item) && openMenus[item.name] ? 'mb-2' : '']">
           <button
             @click="handleGroupClick(item.name)"
+            :data-tour="`menu-${item.name}`"
             :title="isCollapsed ? t(item.name) : undefined"
             :class="[
               'relative z-10 w-full flex items-center justify-between gap-3 px-4 py-3.5 text-xs md:text-sm font-semibold transition-all duration-300 cursor-pointer text-start',
@@ -202,7 +217,8 @@ const textSpanClasses = computed(() => {
           </button>
 
           <div :class="[
-            'relative z-0 bg-white rounded-b-2xl shadow-lg flex flex-col gap-1.5 transition-all duration-300 ease-in-out overflow-hidden mx-2',
+            'relative z-0 bg-white rounded-b-2xl shadow-lg flex flex-col gap-1.5 overflow-hidden mx-2',
+            layoutStore.isTourRunning ? '' : 'transition-all duration-300 ease-in-out',
             openMenus[item.name]
               ? '-mt-5 pt-8 pb-5 max-h-screen opacity-100'
               : 'mt-0 pt-0 pb-0 max-h-0 opacity-0 pointer-events-none',
@@ -212,6 +228,7 @@ const textSpanClasses = computed(() => {
               v-for="sub in item.subItems"
               :key="sub.name"
               :to="sub.href || '#'"
+              :data-tour="`menu-${sub.name}`"
               @click="$emit('close')"
               :class="[
                 'flex items-center px-4 py-2 mx-2 rounded-xl text-xs md:text-sm transition-colors duration-200',
@@ -230,6 +247,7 @@ const textSpanClasses = computed(() => {
         <RouterLink
           v-else
           :to="item.href || '#'"
+          :data-tour="`menu-${item.name}`"
           :title="isCollapsed ? t(item.name) : undefined"
           @click="$emit('close')"
           :class="[

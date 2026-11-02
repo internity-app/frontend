@@ -1,0 +1,213 @@
+{
+  "ui": {
+    "guide": "Panduan",
+    "pageGuide": "Panduan halaman ini",
+    "next": "Lanjut",
+    "previous": "Kembali",
+    "done": "Selesai",
+    "close": "Tutup panduan",
+    "skip": "Lewati panduan",
+    "disable": "Jangan tampilkan lagi",
+    "progress": "Langkah {current} dari {total}"
+  },
+  "steps": {
+    "sidebar": {
+      "title": "Menu utama",
+      "description": "Semua halaman yang bisa Anda buka ada di sini. Menu yang tampil mengikuti peran Anda, jadi tidak semua orang melihat menu yang sama."
+    },
+    "chat": {
+      "title": "Pesan",
+      "description": "Kirim pesan ke pengguna lain tanpa meninggalkan halaman. Angka menunjukkan pesan yang belum dibaca."
+    },
+    "announcements": {
+      "title": "Pengumuman",
+      "description": "Pengumuman dan lowongan dari sekolah atau platform muncul di sini."
+    },
+    "notifications": {
+      "title": "Notifikasi",
+      "description": "Pemberitahuan tentang aktivitas Anda, misalnya persetujuan atau validasi."
+    },
+    "language": {
+      "title": "Bahasa",
+      "description": "Ganti bahasa tampilan antara Indonesia dan English kapan saja."
+    },
+    "profile": {
+      "title": "Akun Anda",
+      "description": "Buka pengaturan profil, ganti sandi, atau keluar dari akun."
+    },
+    "guide": {
+      "title": "Buka panduan lagi",
+      "description": "Tombol ini memulai ulang panduan kapan saja."
+    },
+    "signatureIntro": {
+      "title": "Satu hal lagi: tanda tangan Anda",
+      "description": "Dokumen yang Anda setujui akan memakai tanda tangan ini, jadi Anda perlu mengisinya dulu. Kita ke halaman Pengaturan akun sekarang.",
+      "next": "Ke pengaturan akun"
+    },
+    "signatureForm": {
+      "title": "Isi tanda tangan di sini",
+      "description": "Pilih gambar langsung atau unggah foto tanda tangan. Setelah itu tekan Simpan Tanda Tangan."
+    }
+  },
+  "menu": {
+    "schoolAnnouncements": { "all": "Pengumuman dan lowongan untuk siswa di sekolah Anda." },
+    "schoolProfile": { "all": "Profil sekolah, termasuk lokasi sekolah untuk presensi." },
+    "academicConfig": { "all": "Tahun ajaran dan periode PKL. Periode yang aktif dipakai di banyak halaman lain." },
+    "classesConfig": { "all": "Daftar jurusan dan kelas di sekolah." },
+    "categories": { "all": "Bidang dan keahlian untuk mengelompokkan perusahaan mitra." },
+    "schoolAssessmentTemplates": { "all": "Template penilaian yang dipakai untuk menilai siswa PKL." },
+    "certificateTemplates": { "all": "Tampilan sertifikat PKL yang diterbitkan untuk siswa." },
+    "letterNumbering": { "all": "Format nomor surat otomatis, misalnya untuk MoU, pengajuan PKL, dan sertifikat." },
+    "gradeRules": { "all": "Predikat nilai, misalnya A, B, dan C, beserta batas nilainya." },
+    "schoolWorkSchedules": { "all": "Hari dan jam kerja untuk siswa yang PKL di sekolah." },
+    "partnerCompanies": { "all": "Daftar perusahaan mitra sekolah." },
+    "mous": { "all": "MoU, yaitu perjanjian kerja sama dengan perusahaan mitra." },
+    "placementProposals": { "all": "Pengajuan siswa ke perusahaan beserta hasilnya." },
+    "placements": { "all": "Penempatan PKL siswa di perusahaan." },
+    "companyBranches": {
+      "school": "Cabang perusahaan mitra yang menjadi lokasi penempatan siswa.",
+      "company": "Cabang perusahaan Anda. Cabang adalah lokasi tempat siswa PKL ditempatkan."
+    },
+    "geofences": { "all": "Area presensi di tiap cabang. Siswa hanya bisa presensi di dalam area ini." },
+    "workSchedules": {
+      "school": "Jadwal kerja yang dipakai perusahaan mitra untuk siswa PKL.",
+      "company": "Hari dan jam kerja siswa PKL di perusahaan Anda."
+    },
+    "calendarOverrides": {
+      "school": "Hari libur dan pengecualian jadwal di lokasi perusahaan mitra.",
+      "company": "Hari libur dan pengecualian jadwal untuk lokasi tertentu."
+    },
+    "studentSchedules": { "all": "Jadwal kerja tiap siswa dalam bentuk kalender." },
+    "companyQuestionnaires": {
+      "school": "Kuesioner yang dibuat perusahaan mitra untuk siswa.",
+      "company": "Kuesioner untuk siswa PKL beserta jawabannya."
+    },
+    "attendances": {
+      "school": "Data presensi siswa PKL.",
+      "company": "Presensi siswa PKL di perusahaan Anda.",
+      "student": "Riwayat presensi Anda.",
+      "guardian": "Riwayat presensi anak Anda."
+    },
+    "dailyReports": {
+      "school": "Jurnal harian yang ditulis siswa.",
+      "company": "Jurnal harian siswa PKL di perusahaan Anda.",
+      "student": "Jurnal kegiatan PKL Anda setiap hari.",
+      "guardian": "Jurnal harian anak Anda."
+    },
+    "leaves": {
+      "school": "Pengajuan izin atau cuti siswa.",
+      "company": "Pengajuan izin atau cuti siswa PKL.",
+      "student": "Pengajuan izin atau cuti Anda beserta statusnya.",
+      "guardian": "Pengajuan izin atau cuti anak Anda."
+    },
+    "reportAttendances": { "all": "Rekap presensi seluruh siswa." },
+    "reportDailyReports": { "all": "Rekap jurnal harian siswa." },
+    "reportAssessments": { "all": "Rekap nilai dan predikat siswa." },
+    "coachingMonitoring": { "all": "Catatan pembinaan ke siswa selama PKL." },
+    "schoolAssessments": { "all": "Penilaian dari sisi sekolah untuk siswa PKL." },
+    "companyAssessments": {
+      "school": "Penilaian yang diisi perusahaan untuk siswa.",
+      "company": "Penilaian siswa PKL dari sisi perusahaan."
+    },
+    "schoolFeedbacks": { "all": "Survei untuk peserta PKL beserta jawabannya." },
+    "feedbackResponses": {
+      "school": "Survei yang ditujukan untuk pembimbing sekolah.",
+      "company": "Survei yang ditujukan untuk pembimbing perusahaan."
+    },
+    "companyCertificates": {
+      "school": "Sertifikat dari perusahaan untuk siswa.",
+      "company": "Sertifikat PKL untuk siswa beserta nomornya."
+    },
+    "schoolCertificates": { "all": "Sertifikat sekolah untuk siswa yang penilaiannya sudah lengkap." },
+    "finalizePlacements": { "all": "Penempatan siswa yang PKL-nya sudah berakhir." },
+    "tracerStudy": { "all": "Data pelacakan alumni setelah lulus." },
+    "systemUsers": { "all": "Akun pengguna di sekolah, seperti pembimbing dan staf." },
+    "students": { "all": "Data siswa di sekolah." },
+    "supervisors": { "all": "Data guru pembimbing." },
+    "guardians": { "all": "Data orang tua atau wali murid." },
+    "roles": { "all": "Izin untuk tiap peran di sekolah. Perubahan berlaku untuk semua pengguna peran itu." },
+    "security": { "all": "Jejak aktivitas dan riwayat login pengguna." },
+    "imports": { "all": "Riwayat impor data dan catatan kesalahannya." },
+    "myFeedback": { "all": "Masukan atau laporan masalah tentang aplikasi ini untuk tim pengembang." },
+    "companyStaff": { "all": "Pembimbing industri, yaitu staf perusahaan yang membimbing siswa PKL." },
+    "allocations": { "all": "Pembimbing untuk tiap siswa PKL di perusahaan Anda." },
+    "companyReportAttendances": { "all": "Rekap presensi siswa PKL di perusahaan Anda." },
+    "companyReportDailyReports": { "all": "Rekap jurnal harian siswa PKL di perusahaan Anda." },
+    "myStudents": { "all": "Daftar anak Anda yang ikut PKL." },
+    "internshipSchedule": {
+      "student": "Kalender jadwal PKL Anda: hari dan jam kerja.",
+      "guardian": "Kalender jadwal PKL anak Anda."
+    },
+    "studentFeedbacks": { "all": "Survei dari sekolah yang ditujukan untuk orang tua." },
+    "studentCertificates": {
+      "student": "Sertifikat PKL Anda.",
+      "guardian": "Sertifikat PKL anak Anda."
+    },
+    "attendanceToday": { "all": "Tempat mencatat presensi masuk dan pulang Anda. Presensi hanya bisa dilakukan dari ponsel." },
+    "pairing": { "all": "Hubungkan akun Anda dengan orang tua atau wali agar mereka bisa memantau PKL Anda." },
+    "studentSurveys": { "all": "Survei dan kuesioner PKL dari sekolah dan perusahaan." },
+    "alumniPortal": { "all": "Arsip PKL Anda dan data pelacakan setelah lulus." }
+  },
+  "roles": {
+    "hubin": {
+      "welcome": {
+        "title": "Selamat datang, Hubin",
+        "description": "Panduan singkat ini mengenalkan menu dan tombol yang Anda pakai untuk mengurus PKL di sekolah."
+      }
+    },
+    "kaprog": {
+      "welcome": {
+        "title": "Selamat datang, Kaprog",
+        "description": "Panduan singkat ini mengenalkan menu dan tombol yang Anda pakai untuk mengurus PKL siswa jurusan Anda."
+      }
+    },
+    "homeroom": {
+      "welcome": {
+        "title": "Selamat datang, Wali Kelas",
+        "description": "Panduan singkat ini mengenalkan menu dan tombol yang Anda pakai untuk memantau siswa di kelas Anda."
+      }
+    },
+    "schoolSupervisor": {
+      "welcome": {
+        "title": "Selamat datang, Pembimbing Sekolah",
+        "description": "Panduan singkat ini mengenalkan menu dan tombol yang Anda pakai untuk membimbing siswa PKL."
+      }
+    },
+    "schoolAdmin": {
+      "welcome": {
+        "title": "Selamat datang, Admin Sekolah",
+        "description": "Panduan singkat ini mengenalkan menu dan tombol yang Anda pakai untuk mengelola data PKL di sekolah."
+      }
+    },
+    "principal": {
+      "welcome": {
+        "title": "Selamat datang, Kepala Sekolah",
+        "description": "Panduan singkat ini mengenalkan menu dan tombol yang Anda pakai untuk memantau PKL di sekolah."
+      }
+    },
+    "companyAdmin": {
+      "welcome": {
+        "title": "Selamat datang, Admin Perusahaan",
+        "description": "Panduan singkat ini mengenalkan menu dan tombol yang Anda pakai untuk mengelola siswa PKL di perusahaan Anda."
+      }
+    },
+    "companyMentor": {
+      "welcome": {
+        "title": "Selamat datang, Pembimbing Perusahaan",
+        "description": "Panduan singkat ini mengenalkan menu dan tombol yang Anda pakai untuk membimbing siswa PKL."
+      }
+    },
+    "guardian": {
+      "welcome": {
+        "title": "Selamat datang, Orang Tua",
+        "description": "Panduan singkat ini mengenalkan menu dan tombol yang Anda pakai untuk memantau PKL anak Anda."
+      }
+    },
+    "student": {
+      "welcome": {
+        "title": "Selamat datang di Internity",
+        "description": "Panduan singkat ini mengenalkan menu dan tombol yang Anda pakai untuk presensi, jurnal harian, dan cuti PKL."
+      }
+    }
+  }
+}

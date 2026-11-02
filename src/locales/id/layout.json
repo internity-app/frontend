@@ -63,5 +63,35 @@
     "title": "Halaman Terkunci",
     "description": "Akun Anda belum terhubung dengan perusahaan mana pun, sehingga data perusahaan tidak dapat ditampilkan. Hubungi admin sekolah atau admin perusahaan Anda untuk menautkan akun ke perusahaan.",
     "back": "Kembali ke Dashboard"
+  },
+  "requiredSetup": {
+    "progress": "Langkah {current} dari {total}",
+    "steps": {
+      "signature": {
+        "title": "Isi tanda tangan dulu",
+        "description": "Dokumen yang Anda setujui memakai tanda tangan ini, jadi isi dulu sebelum memakai menu lain.",
+        "action": "Isi tanda tangan"
+      },
+      "branches": {
+        "title": "Tambahkan cabang dulu",
+        "description": "Cabang adalah lokasi tempat siswa PKL ditempatkan. Data ini dipakai oleh geofence, jadwal kerja, dan pembimbing.",
+        "action": "Tambah cabang"
+      },
+      "geofences": {
+        "title": "Tentukan area presensi",
+        "description": "Siswa hanya bisa presensi di dalam area ini. Tentukan area untuk cabang Anda.",
+        "action": "Tambah geofence"
+      },
+      "workSchedules": {
+        "title": "Atur jadwal kerja",
+        "description": "Jadwal kerja menentukan hari dan jam siswa PKL di cabang Anda.",
+        "action": "Tambah jadwal kerja"
+      },
+      "supervisors": {
+        "title": "Tambahkan pembimbing perusahaan",
+        "description": "Pembimbing adalah staf Anda yang membimbing dan menilai siswa PKL.",
+        "action": "Tambah pembimbing"
+      }
+    }
   }
 }

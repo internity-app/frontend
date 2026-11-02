@@ -108,8 +108,6 @@ export const getMessagePreview = (message: ChatLastMessage | ChatMessage | null)
   return typeKey ? t(typeKey) : t('chat.message');
 };
 
-/* Pembaruan cache TanStack Query untuk pesan dan daftar ruang chat */
-
 type MessagesData = InfiniteData<ApiResponse<ChatMessagesPage>, unknown>;
 type RoomsData = InfiniteData<ApiResponse<ApiPaginationResponse<ChatRoom>>, unknown>;
 

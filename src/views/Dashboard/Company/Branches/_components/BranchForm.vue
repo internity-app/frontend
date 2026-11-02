@@ -58,7 +58,7 @@ const schema = computed(() => toTypedSchema(z.object({
   latitude: optionalNumber(z.number({ message: t('companyOps.branches.form.validation.latitudeNumber') }).min(-90, t('companyOps.branches.form.validation.latitudeMin')).max(90, t('companyOps.branches.form.validation.latitudeMax'))),
   longitude: optionalNumber(z.number({ message: t('companyOps.branches.form.validation.longitudeNumber') }).min(-180, t('companyOps.branches.form.validation.longitudeMin')).max(180, t('companyOps.branches.form.validation.longitudeMax'))),
   geofence_radius: optionalNumber(z.number({ message: t('companyOps.branches.form.validation.radiusNumber') }).int(t('companyOps.branches.form.validation.radiusInt')).min(1, t('companyOps.branches.form.validation.radiusMin'))),
-  holiday_policy: z.enum(['AllHolidays', 'NationalHolidaysOnly', 'NoHolidays']).nullable().optional(),
+  holiday_policy: z.enum(['AllHolidays', 'NationalHolidaysOnly', 'NoHolidays']),
 }).superRefine((data, ctx) => {
   if (needsCompanyField.value && !data.company_id) {
     ctx.addIssue({ code: 'custom', path: ['company_id'], message: t('companyOps.branches.form.validation.companyRequired') });
@@ -72,7 +72,7 @@ interface BranchFormValues {
   latitude: number | null;
   longitude: number | null;
   geofence_radius: number | null;
-  holiday_policy: HolidayPolicy | null;
+  holiday_policy: HolidayPolicy;
 }
 
 const b = props.branch;
@@ -87,7 +87,7 @@ const { handleSubmit, setFieldValue, values } = useForm<BranchFormValues>({
     latitude: toNumber(b?.latitude),
     longitude: toNumber(b?.longitude),
     geofence_radius: b?.geofence_radius ?? null,
-    holiday_policy: b?.holiday_policy ?? null,
+    holiday_policy: b?.holiday_policy ?? 'AllHolidays',
   },
 });
 
@@ -103,7 +103,7 @@ const onSubmit = handleSubmit((formValues) => {
     latitude: formValues.latitude ?? null,
     longitude: formValues.longitude ?? null,
     geofence_radius: formValues.geofence_radius ?? null,
-    holiday_policy: formValues.holiday_policy ?? null,
+    holiday_policy: formValues.holiday_policy,
   };
 
   if (!isEdit.value) {
@@ -162,20 +162,20 @@ const onSubmit = handleSubmit((formValues) => {
           <FormItem class="md:col-span-2">
             <FormLabel>{{ t('companyOps.branches.form.holidayPolicy') }}</FormLabel>
             <Select
-              :model-value="values.holiday_policy ?? 'none'"
-              @update:model-value="(val) => setFieldValue('holiday_policy', val === 'none' ? null : (String(val) as HolidayPolicy))"
+              :model-value="values.holiday_policy"
+              @update:model-value="(val) => setFieldValue('holiday_policy', String(val) as HolidayPolicy)"
             >
               <FormControl>
                 <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.branches.form.holidayPolicyPlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
-                <SelectItem value="none">{{ t('companyOps.branches.form.holidayPolicyNone') }}</SelectItem>
                 <SelectItem v-for="opt in HOLIDAY_POLICY_OPTIONS" :key="opt.value" :value="opt.value">
                   {{ policyText(opt.value, 'label') || opt.value }}
                 </SelectItem>
               </SelectContent>
             </Select>
-            <p class="text-xs text-slate-500">{{ values.holiday_policy ? policyText(values.holiday_policy, 'description') : '' }}</p>
+            <p class="text-xs text-slate-500">{{ policyText(values.holiday_policy, 'description') }}</p>
+            <p class="text-xs text-slate-500">{{ t('companyOps.branches.form.holidayPolicyNote') }}</p>
             <FormMessage />
           </FormItem>
         </FormField>

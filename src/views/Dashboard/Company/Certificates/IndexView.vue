@@ -30,7 +30,6 @@ const { t, te } = useI18n();
 const statusLabel = (value: string, fallback?: string) =>
   te(`companyAdmin.certificates.status.${value}`) ? t(`companyAdmin.certificates.status.${value}`) : (fallback ?? value);
 
-// Halaman detail, unggah, dan hapus hanya untuk pengguna perusahaan; sekolah cukup melihat daftar.
 const canCreate = computed(() => authStore.isCompanyUser && authStore.hasPermission('industry-certificates:create'));
 const canDelete = computed(() => authStore.isCompanyUser && authStore.hasPermission('industry-certificates:delete'));
 

@@ -36,7 +36,6 @@ const typeLabel = (value: string) => {
   return te(key) ? t(key) : value;
 };
 
-// Halaman tambah, ubah, dan hapus hanya untuk pengguna perusahaan; sekolah cukup melihat daftar.
 const canCreate = computed(() => authStore.isCompanyUser && authStore.hasPermission('schedules-override:create'));
 const canUpdate = computed(() => authStore.isCompanyUser && authStore.hasPermission('schedules-override:update'));
 const canDelete = computed(() => authStore.isCompanyUser && authStore.hasPermission('schedules-override:delete'));

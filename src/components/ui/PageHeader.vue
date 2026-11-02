@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { CircleHelp } from 'lucide-vue-next';
+import { Button } from '@/components/ui/button';
+import { useGuidedTour } from '@/composables/Tour/useGuidedTour';
 
 interface PageHeaderProps {
   title: string;
@@ -10,11 +14,25 @@ interface PageHeaderProps {
 
 const props = defineProps<PageHeaderProps>();
 
+const { t } = useI18n();
+const { hasPageTour, startPageTour } = useGuidedTour();
+
 const badgeText = computed(() => props.badge || props.title);
 </script>
 
 <template>
   <div class="relative flex min-h-48 w-full items-center overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 shadow-sm md:min-h-56 lg:min-h-64">
+    <Button
+      v-if="hasPageTour"
+      type="button"
+      variant="outline"
+      size="icon-sm"
+      class="absolute right-4 top-4 z-20 rounded-full bg-white"
+      :title="t('tour.ui.pageGuide')"
+      @click="startPageTour"
+    >
+      <CircleHelp class="size-4" />
+    </Button>
     <!-- Gelombang lembut di sisi kiri, mengikuti bentuk "Rectangle 1" pada Figma pageHeader-svg. -->
     <svg class="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 2170 725" preserveAspectRatio="none" fill="none" aria-hidden="true">
       <defs>

@@ -46,7 +46,6 @@ const queryFilters = computed(() => {
 const { data, isLoading } = useAssessmentsQuery(queryFilters);
 const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 
-// Periode tidak dihitung di sini: AcademicPeriodFilter memilih periode aktif otomatis dan melaporkan sendiri bila bukan periode aktif.
 const hasActiveFilters = computed(() => (filters.value.search ?? '').trim() !== '');
 
 const handleResetFilters = () => {

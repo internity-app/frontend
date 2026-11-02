@@ -5,6 +5,7 @@ import { h, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
+import { useRoleAccess } from '@/composables/Common/useRoleAccess';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
@@ -18,6 +19,7 @@ import type { Role } from '@/types/System/Roles/role';
 const router = useRouter();
 const { t, te } = useI18n();
 const authStore = useAuthStore();
+const { canManageRole } = useRoleAccess();
 
 const canCreate = computed(() => authStore.hasPermission('rbac:create'));
 const canUpdate = computed(() => authStore.hasPermission('rbac:update'));
@@ -60,13 +62,13 @@ const columns = computed<ColumnDef<Role>[]>(() => [
     id: 'actions',
     header: t('system.common.action'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      canUpdate.value && h(Button, {
+      canUpdate.value && canManageRole(row.original) && h(Button, {
         variant: 'outline',
         size: 'icon',
         title: t('system.roles.managePermissions'),
         onClick: () => router.push({ name: 'system.roles.permissions', params: { id: row.original.id } })
       }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-      canDelete.value && h(Button, {
+      canDelete.value && canManageRole(row.original) && h(Button, {
         variant: 'destructive',
         size: 'icon',
         title: t('system.roles.delete'),

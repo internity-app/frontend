@@ -96,15 +96,15 @@
     "holidayPolicy": {
       "AllHolidays": {
         "label": "Semua Hari Libur",
-        "description": "Libur nasional dan hari libur khusus lokasi."
+        "description": "Libur nasional dan cuti bersama."
       },
       "NationalHolidaysOnly": {
         "label": "Libur Nasional Saja",
-        "description": "Hanya hari libur nasional."
+        "description": "Hanya libur nasional. Cuti bersama tidak dihitung, jadi tetap masuk kerja."
       },
       "NoHolidays": {
         "label": "Tanpa Libur",
-        "description": "Tidak ada hari libur otomatis."
+        "description": "Libur nasional dan cuti bersama tidak dihitung, jadi tetap masuk kerja."
       }
     },
     "create": {
@@ -122,9 +122,9 @@
       "namePlaceholder": "Contoh: Kantor Pusat Jakarta",
       "address": "Alamat (Opsional)",
       "addressPlaceholder": "Alamat lengkap lokasi...",
-      "holidayPolicy": "Kebijakan Libur (Opsional)",
+      "holidayPolicy": "Kebijakan Libur",
       "holidayPolicyPlaceholder": "Pilih kebijakan libur",
-      "holidayPolicyNone": "Tidak diatur",
+      "holidayPolicyNote": "Libur khusus lokasi, misalnya libur internal perusahaan, tidak terpengaruh pilihan ini dan diatur di menu Libur & Pengecualian Lokasi.",
       "latitude": "Latitude (Opsional)",
       "longitude": "Longitude (Opsional)",
       "radius": "Radius Geofence, meter (Opsional)",

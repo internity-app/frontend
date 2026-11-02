@@ -96,15 +96,15 @@
     "holidayPolicy": {
       "AllHolidays": {
         "label": "All Holidays",
-        "description": "National holidays and location-specific holidays."
+        "description": "National holidays and collective leave days."
       },
       "NationalHolidaysOnly": {
         "label": "National Holidays Only",
-        "description": "National holidays only."
+        "description": "National holidays only. Collective leave days are not counted, so work continues."
       },
       "NoHolidays": {
         "label": "No Holidays",
-        "description": "No automatic holidays."
+        "description": "National holidays and collective leave days are not counted, so work continues."
       }
     },
     "create": {
@@ -122,9 +122,9 @@
       "namePlaceholder": "Example: Jakarta Head Office",
       "address": "Address (Optional)",
       "addressPlaceholder": "Full location address...",
-      "holidayPolicy": "Holiday Policy (Optional)",
+      "holidayPolicy": "Holiday Policy",
       "holidayPolicyPlaceholder": "Select holiday policy",
-      "holidayPolicyNone": "Not set",
+      "holidayPolicyNote": "Location-specific holidays, such as a company's own days off, are not affected by this choice and are set in the Location Holidays & Exceptions menu.",
       "latitude": "Latitude (Optional)",
       "longitude": "Longitude (Optional)",
       "radius": "Geofence Radius, meters (Optional)",

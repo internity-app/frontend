@@ -17,7 +17,7 @@ const ROLE_TYPE_VARIANTS: Record<string, BadgeVariants['variant']> = {
   school: 'teal',
   company: 'warning',
   student: 'success',
-  guardian: 'tealOutline',
+  guardian: 'success',
 };
 
 export const getRoleTypeVariant = (roleType: string | null | undefined): BadgeVariants['variant'] =>

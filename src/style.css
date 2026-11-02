@@ -176,7 +176,6 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* Lexend terasa padat; jarak antar huruf dilonggarkan sedikit agar mudah dibaca */
     letter-spacing: 0.03em;
   }
 }
@@ -197,4 +196,61 @@
   stroke: var(--color-teal-internity);
   fill: var(--color-teal-internity);
   fill-opacity: 0.15;
+}
+
+/* Kartu panduan (driver.js): selector berlapis agar menang atas `all: unset` bawaan library */
+.driver-popover.tour-popover {
+  @apply min-w-0 rounded-2xl bg-white p-5 shadow-2xl md:p-7;
+  width: min(22rem, calc(100vw - 2rem));
+  max-width: none;
+}
+
+@media (min-width: 768px) {
+  .driver-popover.tour-popover {
+    width: 32rem;
+  }
+}
+
+.driver-popover.tour-popover .driver-popover-title {
+  @apply block pr-10 font-sans text-lg font-bold leading-snug text-navy-internity md:text-xl;
+}
+
+.driver-popover.tour-popover .driver-popover-description {
+  @apply mt-2 block font-sans text-sm font-normal leading-relaxed text-slate-600 md:mt-3 md:text-lg;
+}
+
+.driver-popover.tour-popover .driver-popover-close-btn {
+  @apply absolute right-3 top-3 flex size-8 cursor-pointer items-center justify-center rounded-full text-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 md:right-4 md:top-4 md:size-9;
+}
+
+.driver-popover.tour-popover .driver-popover-footer {
+  @apply mt-5 flex flex-wrap items-center justify-between gap-3 md:mt-6;
+}
+
+.driver-popover.tour-popover .driver-popover-progress-text {
+  @apply font-sans text-xs font-medium text-slate-500 md:text-sm;
+}
+
+.driver-popover.tour-popover .driver-popover-navigation-btns {
+  @apply flex items-center gap-2;
+}
+
+.driver-popover.tour-popover .driver-popover-footer button {
+  @apply inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white px-4 font-sans text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-internity/50 md:h-10 md:px-5 md:text-base;
+}
+
+.driver-popover.tour-popover .driver-popover-footer .driver-popover-next-btn {
+  @apply border-transparent bg-teal-internity text-white hover:bg-teal-hover-internity;
+}
+
+.driver-popover.tour-popover .driver-popover-footer button:disabled {
+  @apply cursor-not-allowed opacity-50;
+}
+
+.driver-popover.tour-popover .tour-actions {
+  @apply mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4;
+}
+
+.driver-popover.tour-popover .tour-action {
+  @apply cursor-pointer font-sans text-sm font-medium text-slate-500 underline-offset-2 transition-colors hover:text-navy-internity hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-internity/50 md:text-base;
 }

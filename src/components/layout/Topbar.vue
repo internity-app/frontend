@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Menu, User as UserIcon, Bell, LogOut, MessageSquare, Settings, ChevronDown, ArrowRight } from 'lucide-vue-next'
+import { Menu, User as UserIcon, Bell, LogOut, MessageSquare, Settings, ChevronDown, ArrowRight, CircleHelp } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { Button } from '@/components/ui/button'
 import { useLogoutMutation } from '@/hooks/Authentication/auth.mutations'
@@ -13,6 +13,7 @@ import ChatAvatar from '@/views/Dashboard/General/Chats/_components/ChatAvatar.v
 import { resolveStorageUrl } from '@/lib/file'
 import { useSyncLocaleMutation } from '@/hooks/Authentication/settings.mutations'
 import { currentLocale, setAppLocale, SUPPORTED_LOCALES } from '@/lib/locale'
+import { useGuidedTour } from '@/composables/Tour/useGuidedTour'
 import type { AppLocale } from '@/types/Authentication/Auth'
 import LocaleSwitcher from './LocaleSwitcher.vue'
 import NotificationBell from './NotificationBell.vue'
@@ -25,6 +26,7 @@ const { t } = useI18n()
 const authStore = useAuthStore()
 const { mutate: logout } = useLogoutMutation()
 const { mutate: syncLocale } = useSyncLocaleMutation()
+const { hasLayoutTour, startLayoutTour } = useGuidedTour()
 
 // Di layar kecil pilihan bahasa pindah ke menu profil supaya header tidak penuh.
 const selectLocale = (locale: AppLocale) => {
@@ -127,11 +129,24 @@ const failedAvatarUrl = ref<string | null>(null)
     </div>
 
     <div ref="headerActionsRef" class="relative ml-auto flex items-center gap-2 sm:gap-3 shrink-0">
-      <div class="hidden sm:block">
+      <Button
+        v-if="hasLayoutTour"
+        type="button"
+        variant="outline"
+        size="icon"
+        class="rounded-full md:size-10"
+        data-tour="topbar-guide"
+        :title="t('tour.ui.guide')"
+        @click="startLayoutTour"
+      >
+        <CircleHelp class="size-4.5" />
+      </Button>
+
+      <div class="hidden sm:block" data-tour="topbar-language">
         <LocaleSwitcher variant="compact" />
       </div>
 
-      <div v-if="canAccessChat" class="relative">
+      <div v-if="canAccessChat" class="relative" data-tour="topbar-chat">
         <Button
           :variant="chatOpen ? 'tealOutline' : 'outline'"
           size="icon"
@@ -204,19 +219,21 @@ const failedAvatarUrl = ref<string | null>(null)
 
         <AnnouncementBell
           v-if="canReadAnnouncements"
+          data-tour="topbar-announcements"
           v-model:open="announcementsOpen"
           @opened="chatOpen = false; notificationsOpen = false; dropdownOpen = false"
         />
 
       <NotificationBell
         v-if="authStore.hasPermission('auth:read')"
+        data-tour="topbar-notifications"
         v-model:open="notificationsOpen"
         @opened="chatOpen = false; announcementsOpen = false; dropdownOpen = false"
       />
 
       <div class="hidden sm:block h-8 w-px bg-slate-200 mx-1"></div>
 
-      <div class="relative">
+      <div class="relative" data-tour="topbar-profile">
         <Button
           variant="ghost"
           class="relative z-30 h-auto gap-2 p-1.5 font-normal sm:gap-3 sm:p-2"

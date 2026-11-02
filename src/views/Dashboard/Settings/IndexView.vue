@@ -233,7 +233,7 @@ const roleName = computed(() => {
             <PasswordForm />
           </div>
 
-          <div v-if="activeTab === 'signature'" class="space-y-6 animate-in fade-in zoom-in-95 duration-300">
+          <div v-if="activeTab === 'signature'" data-tour="settings-signature" class="space-y-6 animate-in fade-in zoom-in-95 duration-300">
             <div class="border-b border-slate-200 pb-3 flex items-center gap-2">
               <PenTool :size="18" class="text-navy-internity" />
               <h3 class="text-sm font-bold text-navy-internity uppercase tracking-wider">

@@ -63,5 +63,35 @@
     "title": "Page Locked",
     "description": "Your account is not linked to any company, so company data cannot be displayed. Contact your school admin or company admin to link your account to a company.",
     "back": "Back to Dashboard"
+  },
+  "requiredSetup": {
+    "progress": "Step {current} of {total}",
+    "steps": {
+      "signature": {
+        "title": "Add your signature first",
+        "description": "Documents you approve carry this signature, so add it before using other menus.",
+        "action": "Add signature"
+      },
+      "branches": {
+        "title": "Add a branch first",
+        "description": "A branch is a location where interns are placed. Geofences, work schedules, and mentors all depend on it.",
+        "action": "Add branch"
+      },
+      "geofences": {
+        "title": "Set the attendance area",
+        "description": "Interns can only check in inside this area. Set one for your branch.",
+        "action": "Add geofence"
+      },
+      "workSchedules": {
+        "title": "Set the work schedule",
+        "description": "The work schedule sets the days and hours of interns at your branch.",
+        "action": "Add work schedule"
+      },
+      "supervisors": {
+        "title": "Add a company mentor",
+        "description": "A mentor is a member of your staff who guides and assesses interns.",
+        "action": "Add mentor"
+      }
+    }
   }
 }

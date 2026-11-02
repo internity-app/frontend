@@ -1,0 +1,213 @@
+{
+  "ui": {
+    "guide": "Guide",
+    "pageGuide": "Guide for this page",
+    "next": "Next",
+    "previous": "Back",
+    "done": "Done",
+    "close": "Close guide",
+    "skip": "Skip guide",
+    "disable": "Don't show again",
+    "progress": "Step {current} of {total}"
+  },
+  "steps": {
+    "sidebar": {
+      "title": "Main menu",
+      "description": "Every page you can open is here. The menu follows your role, so not everyone sees the same items."
+    },
+    "chat": {
+      "title": "Messages",
+      "description": "Message other users without leaving the page. The number shows unread messages."
+    },
+    "announcements": {
+      "title": "Announcements",
+      "description": "Announcements and vacancies from your school or the platform appear here."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "description": "Updates about your activity, such as approvals or validations."
+    },
+    "language": {
+      "title": "Language",
+      "description": "Switch the display language between Indonesian and English at any time."
+    },
+    "profile": {
+      "title": "Your account",
+      "description": "Open profile settings, change your password, or sign out."
+    },
+    "guide": {
+      "title": "Open the guide again",
+      "description": "This button restarts the guide at any time."
+    },
+    "signatureIntro": {
+      "title": "One more thing: your signature",
+      "description": "Documents you approve will carry this signature, so you need to add it first. We will open your account settings now.",
+      "next": "Go to account settings"
+    },
+    "signatureForm": {
+      "title": "Add your signature here",
+      "description": "Draw it directly or upload a photo of your signature. Then press Save Signature."
+    }
+  },
+  "menu": {
+    "schoolAnnouncements": { "all": "Announcements and vacancies for students at your school." },
+    "schoolProfile": { "all": "The school profile, including the school location used for attendance." },
+    "academicConfig": { "all": "Academic years and internship periods. The active period is used on many other pages." },
+    "classesConfig": { "all": "The list of majors and classes at the school." },
+    "categories": { "all": "Fields and skills used to group partner companies." },
+    "schoolAssessmentTemplates": { "all": "The assessment templates used to grade interns." },
+    "certificateTemplates": { "all": "The look of the internship certificates issued to students." },
+    "letterNumbering": { "all": "The automatic letter number format, for example for MoUs, internship proposals, and certificates." },
+    "gradeRules": { "all": "Grade predicates such as A, B, and C, together with their score limits." },
+    "schoolWorkSchedules": { "all": "Work days and hours for students interning at the school." },
+    "partnerCompanies": { "all": "The list of the school's partner companies." },
+    "mous": { "all": "MoUs, the cooperation agreements with partner companies." },
+    "placementProposals": { "all": "Proposals of students to companies, with their results." },
+    "placements": { "all": "Students' internship placements at companies." },
+    "companyBranches": {
+      "school": "The partner company branches where students are placed.",
+      "company": "Your company branches. A branch is a location where interns are placed."
+    },
+    "geofences": { "all": "The attendance areas of each branch. Students can only check in inside these areas." },
+    "workSchedules": {
+      "school": "The work schedules partner companies use for interns.",
+      "company": "The work days and hours of interns at your company."
+    },
+    "calendarOverrides": {
+      "school": "Holidays and schedule exceptions at partner company locations.",
+      "company": "Holidays and schedule exceptions for a specific location."
+    },
+    "studentSchedules": { "all": "Each student's work schedule as a calendar." },
+    "companyQuestionnaires": {
+      "school": "The questionnaires partner companies created for students.",
+      "company": "Questionnaires for interns, together with their answers."
+    },
+    "attendances": {
+      "school": "The attendance data of interns.",
+      "company": "The attendance of interns at your company.",
+      "student": "Your attendance history.",
+      "guardian": "Your child's attendance history."
+    },
+    "dailyReports": {
+      "school": "The daily reports students write.",
+      "company": "The daily reports of interns at your company.",
+      "student": "Your internship activity report for each day.",
+      "guardian": "Your child's daily reports."
+    },
+    "leaves": {
+      "school": "Students' leave requests.",
+      "company": "Interns' leave requests.",
+      "student": "Your leave requests and their status.",
+      "guardian": "Your child's leave requests."
+    },
+    "reportAttendances": { "all": "The attendance summary of all students." },
+    "reportDailyReports": { "all": "The daily report summary of students." },
+    "reportAssessments": { "all": "The scores and predicates of students." },
+    "coachingMonitoring": { "all": "Notes on the guidance given to students during the internship." },
+    "schoolAssessments": { "all": "The school's assessment of interns." },
+    "companyAssessments": {
+      "school": "The assessments companies filled in for students.",
+      "company": "The company's assessment of interns."
+    },
+    "schoolFeedbacks": { "all": "Surveys for internship participants, with their answers." },
+    "feedbackResponses": {
+      "school": "The survey meant for school supervisors.",
+      "company": "The survey meant for company mentors."
+    },
+    "companyCertificates": {
+      "school": "The certificates companies issued for students.",
+      "company": "Internship certificates for students, with their numbers."
+    },
+    "schoolCertificates": { "all": "School certificates for students with a complete assessment." },
+    "finalizePlacements": { "all": "Placements of students whose internship has ended." },
+    "tracerStudy": { "all": "Alumni tracking data after graduation." },
+    "systemUsers": { "all": "User accounts at the school, such as supervisors and staff." },
+    "students": { "all": "Student data at the school." },
+    "supervisors": { "all": "The data of supervising teachers." },
+    "guardians": { "all": "The data of students' parents or guardians." },
+    "roles": { "all": "The permissions of each role at the school. Changes apply to everyone with that role." },
+    "security": { "all": "The activity trail and login history of users." },
+    "imports": { "all": "The data import history and its error logs." },
+    "myFeedback": { "all": "Feedback or problem reports about this app for the development team." },
+    "companyStaff": { "all": "Industry mentors, the company staff who guide interns." },
+    "allocations": { "all": "The mentor assigned to each intern at your company." },
+    "companyReportAttendances": { "all": "The attendance summary of interns at your company." },
+    "companyReportDailyReports": { "all": "The daily report summary of interns at your company." },
+    "myStudents": { "all": "The list of your children in the internship." },
+    "internshipSchedule": {
+      "student": "Your internship schedule as a calendar: work days and hours.",
+      "guardian": "Your child's internship schedule as a calendar."
+    },
+    "studentFeedbacks": { "all": "The survey from the school meant for parents." },
+    "studentCertificates": {
+      "student": "Your internship certificate.",
+      "guardian": "Your child's internship certificate."
+    },
+    "attendanceToday": { "all": "Where you record your check-in and check-out. Attendance can only be done from a phone." },
+    "pairing": { "all": "Link your account with a parent or guardian so they can follow your internship." },
+    "studentSurveys": { "all": "Internship surveys and questionnaires from the school and the company." },
+    "alumniPortal": { "all": "Your internship archive and your tracking data after graduation." }
+  },
+  "roles": {
+    "hubin": {
+      "welcome": {
+        "title": "Welcome, Hubin",
+        "description": "This short guide introduces the menus and buttons you use to run the internship at your school."
+      }
+    },
+    "kaprog": {
+      "welcome": {
+        "title": "Welcome, Head of Program",
+        "description": "This short guide introduces the menus and buttons you use to handle the internship of students in your major."
+      }
+    },
+    "homeroom": {
+      "welcome": {
+        "title": "Welcome, Homeroom Teacher",
+        "description": "This short guide introduces the menus and buttons you use to follow the students in your class."
+      }
+    },
+    "schoolSupervisor": {
+      "welcome": {
+        "title": "Welcome, School Supervisor",
+        "description": "This short guide introduces the menus and buttons you use to guide interns."
+      }
+    },
+    "schoolAdmin": {
+      "welcome": {
+        "title": "Welcome, School Admin",
+        "description": "This short guide introduces the menus and buttons you use to manage internship data at your school."
+      }
+    },
+    "principal": {
+      "welcome": {
+        "title": "Welcome, Principal",
+        "description": "This short guide introduces the menus and buttons you use to follow the internship at your school."
+      }
+    },
+    "companyAdmin": {
+      "welcome": {
+        "title": "Welcome, Company Admin",
+        "description": "This short guide introduces the menus and buttons you use to manage the interns at your company."
+      }
+    },
+    "companyMentor": {
+      "welcome": {
+        "title": "Welcome, Company Mentor",
+        "description": "This short guide introduces the menus and buttons you use to guide interns."
+      }
+    },
+    "guardian": {
+      "welcome": {
+        "title": "Welcome, Parent",
+        "description": "This short guide introduces the menus and buttons you use to follow your child's internship."
+      }
+    },
+    "student": {
+      "welcome": {
+        "title": "Welcome to Internity",
+        "description": "This short guide introduces the menus and buttons you use for attendance, daily reports, and leave."
+      }
+    }
+  }
+}

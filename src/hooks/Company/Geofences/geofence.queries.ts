@@ -6,10 +6,11 @@ import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
 
-export const useGeofencesQuery = (filters: Ref<GeofenceFilters>) => {
+export const useGeofencesQuery = (filters: Ref<GeofenceFilters>, enabled?: Ref<boolean>) => {
   return useQuery({
     queryKey: ['company-geofences', filters],
     queryFn: () => GeofenceService.getGeofences(filters.value),
+    enabled: () => (enabled ? enabled.value : true),
     placeholderData: (previousData) => previousData,
     throwOnError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);

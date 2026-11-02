@@ -6,8 +6,6 @@ import { authClient } from '@/plugins/authClient';
 import { REFRESH_MARGIN_MS, refreshAccessToken } from '@/services/Authentication/session.service';
 import { useAuthStore } from '@/stores/auth';
 
-/* WebSocket (Laravel Reverb) untuk chat */
-
 type ChatEcho = Echo<'reverb'>;
 
 declare global {
@@ -85,8 +83,6 @@ export const disconnectEcho = (): void => {
   echoInstance.disconnect();
   echoInstance = null;
 };
-
-/* Firebase Cloud Messaging untuk notifikasi push */
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_PUBLIC_FIREBASE_API_KEY as string,

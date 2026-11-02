@@ -26,7 +26,6 @@ const router = useRouter();
 const { t } = useI18n();
 const authStore = useAuthStore();
 
-// Halaman tambah, ubah, dan hapus hanya untuk pengguna perusahaan; sekolah cukup melihat daftar.
 const canCreate = computed(() => authStore.isCompanyUser && authStore.hasPermission('geofences:create'));
 const canUpdate = computed(() => authStore.isCompanyUser && authStore.hasPermission('geofences:update'));
 const canDelete = computed(() => authStore.isCompanyUser && authStore.hasPermission('geofences:delete'));

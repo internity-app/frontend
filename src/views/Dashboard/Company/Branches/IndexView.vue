@@ -24,7 +24,6 @@ const router = useRouter();
 const { t, te } = useI18n();
 const authStore = useAuthStore();
 
-// Halaman tambah, ubah, dan hapus hanya untuk pengguna perusahaan; sekolah cukup melihat daftar.
 const canCreate = computed(() => authStore.isCompanyUser && authStore.hasPermission('company-branches:create'));
 const canUpdate = computed(() => authStore.isCompanyUser && authStore.hasPermission('company-branches:update'));
 const canDelete = computed(() => authStore.isCompanyUser && authStore.hasPermission('company-branches:delete'));

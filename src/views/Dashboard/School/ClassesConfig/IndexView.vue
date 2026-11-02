@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useTabQuery } from '@/composables/Common/useTabQuery';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import PageTabs from '@/components/ui/PageTabs.vue';
 import { GraduationCap } from 'lucide-vue-next';
@@ -8,7 +9,7 @@ import MajorsTab from './_components/MajorsTab.vue';
 import ClassesTab from './_components/ClassesTab.vue';
 
 const { t } = useI18n();
-const activeTab = ref<'majors' | 'classes'>('majors');
+const activeTab = useTabQuery<'majors' | 'classes'>(() => ['majors', 'classes']);
 const tabs = computed(() => [
   { key: 'majors' as const, label: t('schoolAcademic.classesConfig.index.tabs.majors') },
   { key: 'classes' as const, label: t('schoolAcademic.classesConfig.index.tabs.classes') },

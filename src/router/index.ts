@@ -494,6 +494,12 @@ const router = createRouter({
           meta: { permission: 'certificates:read', roleType: ['School'] }
         },
         {
+          path: 'school/certificates/generate',
+          name: 'school.certificates.generate',
+          component: () => import('@/views/Dashboard/School/Certificates/GenerateView.vue'),
+          meta: { permission: 'certificates:create', roleType: ['School'] }
+        },
+        {
           path: 'school/certificates/:id(\\d+)',
           name: 'school.certificates.detail',
           component: () => import('@/views/Dashboard/School/Certificates/DetailView.vue'),
@@ -533,13 +539,13 @@ const router = createRouter({
           path: 'company/branches/create',
           name: 'company.branches.create',
           component: () => import('@/views/Dashboard/Company/Branches/CreateView.vue'),
-          meta: { permission: 'company-branches:create', roleType: ['Company', 'School'] }
+          meta: { permission: 'company-branches:create', roleType: ['Company'] }
         },
         {
           path: 'company/branches/:id/edit',
           name: 'company.branches.edit',
           component: () => import('@/views/Dashboard/Company/Branches/EditView.vue'),
-          meta: { permission: 'company-branches:update', roleType: ['Company', 'School'] }
+          meta: { permission: 'company-branches:update', roleType: ['Company'] }
         },
         {
           path: 'company/geofences',
@@ -551,13 +557,13 @@ const router = createRouter({
           path: 'company/geofences/create',
           name: 'company.geofences.create',
           component: () => import('@/views/Dashboard/Company/Geofences/CreateView.vue'),
-          meta: { permission: 'geofences:create', roleType: ['Company', 'School'] }
+          meta: { permission: 'geofences:create', roleType: ['Company'] }
         },
         {
           path: 'company/geofences/:id/edit',
           name: 'company.geofences.edit',
           component: () => import('@/views/Dashboard/Company/Geofences/EditView.vue'),
-          meta: { permission: 'geofences:update', roleType: ['Company', 'School'] }
+          meta: { permission: 'geofences:update', roleType: ['Company'] }
         },
         {
           path: 'company/work-schedules',
@@ -569,13 +575,13 @@ const router = createRouter({
           path: 'company/work-schedules/create',
           name: 'company.work-schedules.create',
           component: () => import('@/views/Dashboard/Company/WorkSchedules/CreateView.vue'),
-          meta: { permission: 'work-schedules:create', roleType: ['Company', 'School'] }
+          meta: { permission: 'work-schedules:create', roleType: ['Company'] }
         },
         {
           path: 'company/work-schedules/:id/edit',
           name: 'company.work-schedules.edit',
           component: () => import('@/views/Dashboard/Company/WorkSchedules/EditView.vue'),
-          meta: { permission: 'work-schedules:update', roleType: ['Company', 'School'] }
+          meta: { permission: 'work-schedules:update', roleType: ['Company'] }
         },
         {
           path: 'company/calendar-overrides',
@@ -587,13 +593,13 @@ const router = createRouter({
           path: 'company/calendar-overrides/create',
           name: 'company.calendar-overrides.create',
           component: () => import('@/views/Dashboard/Company/CalendarOverrides/CreateView.vue'),
-          meta: { permission: 'schedules-override:create', roleType: ['Company', 'School'] }
+          meta: { permission: 'schedules-override:create', roleType: ['Company'] }
         },
         {
           path: 'company/calendar-overrides/:id/edit',
           name: 'company.calendar-overrides.edit',
           component: () => import('@/views/Dashboard/Company/CalendarOverrides/EditView.vue'),
-          meta: { permission: 'schedules-override:update', roleType: ['Company', 'School'] }
+          meta: { permission: 'schedules-override:update', roleType: ['Company'] }
         },
         {
           path: 'company/student-schedules',
@@ -605,7 +611,7 @@ const router = createRouter({
           path: 'company/student-schedules/:placementId/override',
           name: 'company.student-schedules.override',
           component: () => import('@/views/Dashboard/Company/StudentSchedules/OverrideView.vue'),
-          meta: { permission: 'schedules-override:create', roleType: ['Company', 'School'] }
+          meta: { permission: 'schedules-override:create', roleType: ['Company'] }
         },
         {
           path: 'company/allocations',
@@ -629,13 +635,13 @@ const router = createRouter({
           path: 'company/assessments/create',
           name: 'company.assessments.create',
           component: () => import('@/views/Dashboard/Company/Assessments/CreateView.vue'),
-          meta: { permission: 'industry-assessments:create', roleType: ['Company', 'School'] }
+          meta: { permission: 'industry-assessments:create', roleType: ['Company'] }
         },
         {
           path: 'company/assessments/:id',
           name: 'company.assessments.detail',
           component: () => import('@/views/Dashboard/Company/Assessments/DetailView.vue'),
-          meta: { permission: 'industry-assessments:read', roleType: ['Company', 'School'] }
+          meta: { permission: 'industry-assessments:read', roleType: ['Company'] }
         },
 
         {
@@ -648,25 +654,25 @@ const router = createRouter({
           path: 'company/questionnaires/create',
           name: 'company.questionnaires.create',
           component: () => import('@/views/Dashboard/Company/Questionnaires/CreateView.vue'),
-          meta: { permission: 'company-questionnaires:create', roleType: ['Company', 'School'] }
+          meta: { permission: 'company-questionnaires:create', roleType: ['Company'] }
         },
         {
           path: 'company/questionnaires/:id',
           name: 'company.questionnaires.detail',
           component: () => import('@/views/Dashboard/Company/Questionnaires/DetailView.vue'),
-          meta: { permission: 'company-questionnaires:read', roleType: ['Company', 'School'] }
+          meta: { permission: 'company-questionnaires:read', roleType: ['Company'] }
         },
         {
           path: 'company/questionnaires/:id/responses/:responseId',
           name: 'company.questionnaires.responses.detail',
           component: () => import('@/views/Dashboard/Company/Questionnaires/ResponseDetailView.vue'),
-          meta: { permission: 'company-questionnaires:read', roleType: ['Company', 'School'] }
+          meta: { permission: 'company-questionnaires:read', roleType: ['Company'] }
         },
         {
           path: 'company/questionnaires/:id/edit',
           name: 'company.questionnaires.edit',
           component: () => import('@/views/Dashboard/Company/Questionnaires/EditView.vue'),
-          meta: { permission: 'company-questionnaires:update', roleType: ['Company', 'School'] }
+          meta: { permission: 'company-questionnaires:update', roleType: ['Company'] }
         },
 
         {
@@ -828,7 +834,7 @@ const router = createRouter({
           path: 'company/supervisors/create',
           name: 'company.supervisors.create',
           component: () => import('@/views/Dashboard/Company/Supervisors/CreateView.vue'),
-          meta: { permission: 'company-staffs:create', roleType: ['Company', 'School'] }
+          meta: { permission: 'company-staffs:create', roleType: ['Company'] }
         },
         {
           path: 'company/supervisors/:id/edit',
@@ -844,10 +850,16 @@ const router = createRouter({
           meta: { permission: 'industry-certificates:read', roleType: ['Company', 'School'] }
         },
         {
+          path: 'company/certificates/upload',
+          name: 'company.certificates.upload',
+          component: () => import('@/views/Dashboard/Company/Certificates/UploadView.vue'),
+          meta: { permission: 'industry-certificates:create', roleType: ['Company'] }
+        },
+        {
           path: 'company/certificates/:id(\\d+)',
           name: 'company.certificates.detail',
           component: () => import('@/views/Dashboard/Company/Certificates/DetailView.vue'),
-          meta: { permission: 'industry-certificates:read', roleType: ['Company', 'School'] }
+          meta: { permission: 'industry-certificates:read', roleType: ['Company'] }
         },
 
         {

@@ -17,7 +17,7 @@ import { confirmThen } from '@/lib/confirm';
 import { useFeedbacksQuery } from '@/hooks/School/Feedbacks/feedback.queries';
 import { useDeleteFeedbackMutation } from '@/hooks/School/Feedbacks/feedback.mutations';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
-import { ClipboardList, Plus, Edit, Eye, Trash2, PenLine } from 'lucide-vue-next';
+import { ClipboardList, Plus, Edit, Eye, Trash2 } from 'lucide-vue-next';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { FEEDBACK_TARGET_ROLE_OPTIONS } from '@/types/School/Feedbacks/feedback';
 import type { Feedback, FeedbackFilters, FeedbackTargetRole } from '@/types/School/Feedbacks/feedback';
@@ -157,9 +157,6 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
     >
       <template #action>
         <div class="flex gap-2">
-          <Button v-if="canRead && authStore.isSchoolSupervisor" variant="outline" @click="router.push({ name: 'school.feedbacks.fill' })">
-            <PenLine class="w-4 h-4 " /> {{ t('schoolFeedback.feedbacks.index.fill') }}
-          </Button>
           <Button v-if="canManage" variant="navy" @click="router.push({ name: 'school.feedbacks.create' })">
             <Plus class="w-4 h-4 " /> {{ t('schoolFeedback.feedbacks.index.create') }}
           </Button>

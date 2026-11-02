@@ -24,7 +24,8 @@ const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
-const canCreate = computed(() => authStore.hasPermission('industry-assessments:create'));
+// Halaman detail dan tambah hanya untuk pengguna perusahaan; sekolah cukup melihat daftar.
+const canCreate = computed(() => authStore.isCompanyUser && authStore.hasPermission('industry-assessments:create'));
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const filters = ref<CompanyAssessmentFilters>({
@@ -46,9 +47,8 @@ const queryFilters = computed(() => {
 const { data, isLoading } = useCompanyAssessmentsQuery(queryFilters);
 const { data: filterOptions } = useCompanyAssessmentFilterOptionsQuery();
 
-const hasActiveFilters = computed(() => {
-  return (filters.value.search !== undefined && filters.value.search.trim() !== '') || filters.value.internship_period_id !== undefined;
-});
+// Periode tidak dihitung di sini: AcademicPeriodFilter memilih periode aktif otomatis dan melaporkan sendiri bila bukan periode aktif.
+const hasActiveFilters = computed(() => (filters.value.search ?? '').trim() !== '');
 
 const handleResetFilters = () => {
   filters.value = { search: '', internship_period_id: undefined };
@@ -94,12 +94,14 @@ const columns = computed<ColumnDef<PlacementAssessment>[]>(() => [
   {
     id: 'actions',
     header: t('assessment.common.actions'),
-    cell: ({ row }) => h(Button, {
-      variant: 'outline',
-      size: 'icon',
-      title: t('assessment.common.viewDetail'),
-      onClick: () => router.push({ name: 'company.assessments.detail', params: { id: row.original.id } })
-    }, () => h(Eye, { class: 'w-4 h-4' }))
+    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
+      authStore.isCompanyUser && h(Button, {
+        variant: 'outline',
+        size: 'icon',
+        title: t('assessment.common.viewDetail'),
+        onClick: () => router.push({ name: 'company.assessments.detail', params: { id: row.original.id } })
+      }, () => h(Eye, { class: 'w-4 h-4' }))
+    ])
   }
 ]);
 </script>

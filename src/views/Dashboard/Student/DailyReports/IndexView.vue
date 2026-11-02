@@ -218,12 +218,12 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
     >
       <template #action>
         <div class="flex flex-wrap gap-2">
-          <Button v-if="canExport" variant="outline" :disabled="isDownloadingZip" @click="downloadZip(exportFilters)">
+          <Button v-if="canExport" variant="gradientNavy" :disabled="isDownloadingZip" @click="downloadZip(exportFilters)">
             <Loader2 v-if="isDownloadingZip" class="w-4 h-4 animate-spin" />
             <FolderArchive v-else class="w-4 h-4" />
             {{ t('studentJournal.dailyReports.index.downloadZip') }}
           </Button>
-          <Button v-if="canExport" variant="outline" @click="showExport = true">
+          <Button v-if="canExport" variant="gradientTeal" @click="showExport = true">
             <Download class="w-4 h-4" /> {{ t('studentJournal.dailyReports.index.export') }}
           </Button>
           <Button v-if="canCreate && isStudent" variant="navy" @click="router.push({ name: 'student.daily-reports.create' })">

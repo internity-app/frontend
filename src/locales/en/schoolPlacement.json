@@ -563,19 +563,22 @@
     "generate": {
       "title": "Create School Certificate",
       "description": "Select the student's internship placement. A draft certificate will be created automatically if the student's assessment is complete and no certificate has been issued yet.",
-      "statusLabel": "Placement Status",
-      "statusPlaceholder": "Placement Status",
-      "field": "Student / Internship Placement",
+      "searchPlaceholder": "Search student name or ID...",
       "template": "Certificate Template",
       "useActiveTemplate": "Use the active template",
-      "numberingHint": "The certificate number is generated automatically. Make sure the Certificate numbering format is active in the Letter Numbering menu.",
-      "placementPlaceholder": "Select Student (Placement)",
-      "remove": "Remove from list",
+      "numberingHint": "The certificate number is generated automatically. Make sure the Certificate numbering format is active in the Letter Numbering menu. Only students with a complete assessment can be selected.",
+      "selectAll": "Select all on this page",
+      "selectedCount": "{count} students selected",
+      "assessmentComplete": "Complete",
+      "assessmentIncomplete": "Incomplete",
+      "columns": {
+        "student": "Student",
+        "placement": "Placement",
+        "scorePredicate": "Score / Predicate",
+        "assessment": "Assessment"
+      },
       "cancel": "Cancel",
-      "submit": "Create Certificate",
-      "validation": {
-        "placementRequired": "Internship placement is required"
-      }
+      "submit": "Create Certificate"
     }
   }
 }

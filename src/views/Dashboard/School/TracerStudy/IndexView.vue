@@ -14,6 +14,7 @@ import { useExportTracerStudyMutation } from '@/hooks/School/TracerStudy/tracerS
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { usePagination } from '@/composables/Common/usePagination';
+import { useTabQuery } from '@/composables/Common/useTabQuery';
 import { useAuthStore } from '@/stores/auth';
 import ArchiveDownloadDialog from './_components/ArchiveDownloadDialog.vue';
 import TracerSummaryPanel from './_components/TracerSummaryPanel.vue';
@@ -42,7 +43,7 @@ const canDownloadArchive = computed(() =>
   authStore.isSuperAdmin
 );
 
-const activeTab = ref<TabKey>('data');
+const activeTab = useTabQuery<TabKey>(() => ['data', 'summary']);
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 const showArchiveDialog = ref(false);
 
@@ -195,7 +196,7 @@ const columns = computed<ColumnDef<TracerStudy>[]>(() => [
           <Button v-if="canDownloadArchive" variant="outline" @click="showArchiveDialog = true">
             <Archive class="w-4 h-4 " /> {{ t('schoolPeople.tracerStudy.index.downloadArchive') }}
           </Button>
-          <Button v-if="canExport" variant="teal" :disabled="isExporting" @click="handleExport">
+          <Button v-if="canExport" variant="gradientTeal" :disabled="isExporting" @click="handleExport">
             <Loader2 v-if="isExporting" class="w-4 h-4 mr-2 animate-spin" />
             <Download v-else class="w-4 h-4 " />
             {{ t('schoolPeople.tracerStudy.index.export') }}

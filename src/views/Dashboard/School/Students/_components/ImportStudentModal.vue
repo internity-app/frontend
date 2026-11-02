@@ -102,7 +102,7 @@ const handleUpload = () => {
           <X class="w-4 h-4" />
           {{ t('schoolPeople.shared.cancel') }}
         </Button>
-        <Button type="button" variant="navy" :disabled="!selectedFile || isPending" @click="handleUpload">
+        <Button type="button" variant="gradientNavy" :disabled="!selectedFile || isPending" @click="handleUpload">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Upload v-else class="w-4 h-4" />
           {{ t('schoolPeople.students.import.process') }}

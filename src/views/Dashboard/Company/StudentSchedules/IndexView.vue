@@ -29,7 +29,8 @@ const router = useRouter();
 const authStore = useAuthStore();
 const { t } = useI18n();
 
-const canOverride = computed(() => authStore.hasPermission('schedules-override:create'));
+// Halaman ubah jadwal siswa hanya untuk pengguna perusahaan; sekolah cukup melihat kalender.
+const canOverride = computed(() => authStore.isCompanyUser && authStore.hasPermission('schedules-override:create'));
 const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.hasPermission('companies:read'));
 const canReadFilterOptions = computed(() => authStore.hasPermission('work-schedules:read'));
 

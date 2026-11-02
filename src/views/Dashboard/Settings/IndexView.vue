@@ -5,6 +5,7 @@ import { resolveStorageUrl } from '@/lib/file';
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
+import { useTabQuery } from '@/composables/Common/useTabQuery';
 import { useUploadSignatureMutation, useDeleteSignatureMutation, useLinkGoogleMutation, useUnlinkGoogleMutation } from '@/hooks/Authentication/settings.mutations';
 import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
 import { useProfileQuery } from '@/hooks/Authentication/auth.queries';
@@ -25,7 +26,10 @@ const avatarUrl = computed(() => resolveStorageUrl(authStore.user?.avatar));
 const mustChangePassword = computed(() => !!authStore.user?.must_change_password);
 const canUpdate = computed(() => authStore.hasPermission('auth:update'));
 const canChangePassword = computed(() => canUpdate.value || mustChangePassword.value);
-const activeTab = ref<'profile' | 'password' | 'signature' | 'google'>(mustChangePassword.value ? 'password' : 'profile');
+const activeTab = useTabQuery<'profile' | 'password' | 'signature' | 'google'>(
+  () => (canChangePassword.value ? ['profile', 'password', 'signature', 'google'] : ['profile', 'signature', 'google']),
+  () => (mustChangePassword.value ? 'password' : 'profile')
+);
 const tabs = computed(() => [
   { key: 'profile' as const, label: t('settings.tabs.profile') },
   ...(canChangePassword.value ? [{ key: 'password' as const, label: t('settings.tabs.password') }] : []),

@@ -267,16 +267,18 @@ const textSpanClasses = computed(() => {
           {{ t('menu.settings') }}
         </span>
       </RouterLink>
-      <button
-        @click="handleSidebarLogout"
+      <Button
+        type="button"
+        variant="destructive"
         :title="isCollapsed ? t('menu.logout') : undefined"
-        :class="['flex w-full items-center gap-3.5 px-3 py-2.5 text-sm font-semibold text-red-600 hover:bg-white/10 rounded-xl transition text-left cursor-pointer', isCollapsed ? 'md:justify-center' : '']"
+        :class="['mt-1 h-auto w-full justify-start gap-3.5 rounded-xl px-3 py-2.5 font-semibold shadow-sm', isCollapsed ? 'md:justify-center' : '']"
+        @click="handleSidebarLogout"
       >
         <LogOut :size="20" class="shrink-0" />
         <span :class="textSpanClasses">
           {{ t('menu.logout') }}
         </span>
-      </button>
+      </Button>
     </div>
   </aside>
 </template>

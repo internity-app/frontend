@@ -195,10 +195,10 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
           <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.placements.create' })">
             <Plus class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.addManual') }}
           </Button>
-          <Button v-if="canCreate" variant="tealOutline" @click="showImportModal = true">
+          <Button v-if="canCreate" variant="gradientNavy" @click="showImportModal = true">
             <FileUp class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.import') }}
           </Button>
-          <Button v-if="canExport" variant="teal" @click="showExportDialog = true">
+          <Button v-if="canExport" variant="gradientTeal" @click="showExportDialog = true">
             <Download class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.export') }}
           </Button>
         </div>

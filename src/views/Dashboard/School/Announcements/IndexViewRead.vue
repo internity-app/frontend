@@ -52,7 +52,7 @@ const openDetail = (id: number) => {
         @click="openDetail(announcement.id)"
       >
         <CardHeader class="pb-3">
-          <div class="flex justify-between items-start gap-4 mb-2">
+          <div class="flex flex-wrap justify-between items-start gap-2 mb-2">
             <Badge :variant="announcement.type === 'vacancy' ? 'teal' : 'navy'">
               {{ announcement.type === 'vacancy' ? t('schoolFeedback.announcements.type.vacancy') : t('schoolFeedback.announcements.type.announcement') }}
             </Badge>
@@ -61,13 +61,13 @@ const openDetail = (id: number) => {
               {{ formatDate(announcement.created_at) }}
             </span>
           </div>
-          <CardTitle class="line-clamp-2 text-lg">{{ announcement.title }}</CardTitle>
-          <CardDescription class="line-clamp-3 text-sm mt-2">
+          <CardTitle class="line-clamp-2 text-base wrap-break-word sm:text-lg">{{ announcement.title }}</CardTitle>
+          <CardDescription class="line-clamp-3 text-sm mt-2 wrap-break-word">
             {{ announcement.content }}
           </CardDescription>
         </CardHeader>
         
-        <CardFooter class="mt-auto pt-4 border-t text-xs text-slate-500 flex justify-between">
+        <CardFooter class="mt-auto pt-4 border-t text-xs text-slate-500 flex flex-wrap justify-between gap-2">
           <div class="flex items-center">
             <User class="w-3 h-3 mr-1" />
             {{ announcement.creator?.full_name || t('common.roleType.admin') }}
@@ -79,14 +79,15 @@ const openDetail = (id: number) => {
       </Card>
     </div>
 
-    <div v-if="data?.data?.meta && data.data.meta.last_page > 1" class="flex items-center justify-between px-2 py-4">
+    <div v-if="data?.data?.meta && data.data.meta.last_page > 1" class="flex flex-col items-center gap-3 px-2 py-4 sm:flex-row sm:justify-between">
       <div class="text-sm text-slate-500">
         {{ t('ui.table.page', { page: pageIndex, count: data.data.meta.last_page }) }}
       </div>
-      <div class="flex items-center space-x-2">
+      <div class="flex w-full items-center gap-2 sm:w-auto">
         <Button
           variant="outline"
           size="sm"
+          class="flex-1 sm:flex-none"
           :disabled="pageIndex <= 1"
           @click="handlePageChange(pageIndex - 1)"
         >
@@ -96,6 +97,7 @@ const openDetail = (id: number) => {
         <Button
           variant="outline"
           size="sm"
+          class="flex-1 sm:flex-none"
           :disabled="pageIndex >= (data.data.meta?.last_page || 1)"
           @click="handlePageChange(pageIndex + 1)"
         >
@@ -115,7 +117,7 @@ const openDetail = (id: number) => {
         
         <div v-else-if="detailData?.data">
           <DialogHeader class="mb-4">
-            <div class="flex items-center gap-2 mb-3">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
               <Badge :variant="detailData.data.type === 'vacancy' ? 'teal' : 'navy'">
                 {{ detailData.data.type === 'vacancy' ? t('schoolFeedback.announcements.type.vacancy') : t('schoolFeedback.announcements.type.announcement') }}
               </Badge>
@@ -124,14 +126,14 @@ const openDetail = (id: number) => {
                 {{ formatDate(detailData.data.created_at) }}
               </span>
             </div>
-            <h2 class="text-2xl font-semibold leading-none tracking-tight">{{ detailData.data.title }}</h2>
+            <h2 class="text-xl font-semibold leading-tight tracking-tight wrap-break-word sm:text-2xl">{{ detailData.data.title }}</h2>
             <p class="flex items-center gap-2 text-sm text-slate-500 mt-2">
               <User class="w-4 h-4" /> {{ t('schoolFeedback.announcements.board.publishedBy', { name: detailData.data.creator?.full_name || t('common.roleType.admin') }) }}
             </p>
           </DialogHeader>
           
           <div class="py-4 border-y">
-            <p class="whitespace-pre-wrap wrap-break-words text-slate-700 leading-relaxed">{{ detailData.data.content }}</p>
+            <p class="whitespace-pre-wrap wrap-break-word text-sm text-slate-700 leading-relaxed sm:text-base">{{ detailData.data.content }}</p>
           </div>
           
           <div class="mt-4" v-if="detailData.data.majors?.length">
@@ -143,23 +145,23 @@ const openDetail = (id: number) => {
             </div>
           </div>
           
-          <DialogFooter class="mt-6 flex items-center">
-            <div v-if="detailData.data.attachments.length > 0" class="flex flex-wrap gap-2">
+          <DialogFooter class="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div v-if="detailData.data.attachments.length > 0" class="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap">
               <a
                 v-for="file in detailData.data.attachments"
                 :key="file.id"
                 :href="file.file_path"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-slate-900 text-slate-50 hover:bg-slate-900/90 h-10 px-4 py-2"
+                class="inline-flex max-w-full items-center justify-center gap-2 rounded-md text-sm font-medium ring-offset-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-slate-900 text-slate-50 hover:bg-slate-900/90 h-10 px-4 py-2"
               >
-                <Download class="w-4 h-4" />
-                {{ file.file_name || t('schoolFeedback.announcements.board.downloadAttachment') }}
+                <Download class="w-4 h-4 shrink-0" />
+                <span class="truncate">{{ file.file_name || t('schoolFeedback.announcements.board.downloadAttachment') }}</span>
               </a>
             </div>
             <div v-else></div>
             
-            <Button variant="outline" @click="isDialogOpen = false">
+            <Button variant="outline" class="w-full sm:w-auto" @click="isDialogOpen = false">
               <X class="w-4 h-4" />
               {{ t('ui.dialog.close') }}
             </Button>

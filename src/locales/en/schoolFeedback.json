@@ -35,7 +35,6 @@
     "index": {
       "title": "Surveys & Feedback",
       "subtitle": "Manage internship evaluation surveys and monitor incoming responses.",
-      "fill": "Fill Survey",
       "create": "Create Survey",
       "searchPlaceholder": "Search survey title...",
       "targetPlaceholder": "Target Respondent",

@@ -8,6 +8,7 @@ import { useBatchReadMutation, useBatchDeleteMutation, useDeleteNotificationMuta
 import { useNotificationNavigation } from '@/composables/Notifications/useNotificationNavigation';
 import { useAuthStore } from '@/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
+import { useTabQuery } from '@/composables/Common/useTabQuery';
 import { Bell, Trash2, CheckCheck, Loader2, ChevronRight } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -17,7 +18,7 @@ const { t } = useI18n();
 const authStore = useAuthStore();
 const canUpdate = computed(() => authStore.hasPermission('auth:update'));
 const { handleNotificationClick: navigateToTarget } = useNotificationNavigation();
-const activeTab = ref<'all' | 'unread'>('all');
+const activeTab = useTabQuery<'all' | 'unread'>(() => ['all', 'unread']);
 const { pageIndex: currentPage, perPage, resetPage, handlePageChange: setPage } = usePagination();
 
 const filters = computed(() => ({

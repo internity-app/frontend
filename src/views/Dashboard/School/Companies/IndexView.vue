@@ -224,7 +224,7 @@ const columns = computed<ColumnDef<Company>[]>(() => [
           <MailPlus class="w-4 h-4" />
           {{ t('schoolPlacement.companies.index.invitations') }}
         </Button>
-        <Button v-if="canCreate" variant="tealOutline" @click="isImportModalOpen = true">
+        <Button v-if="canCreate" variant="gradientNavy" @click="isImportModalOpen = true">
           <FileUp class="w-4 h-4" />
           {{ t('schoolPlacement.companies.index.importExcel') }}
         </Button>

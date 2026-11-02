@@ -563,19 +563,22 @@
     "generate": {
       "title": "Buat Sertifikat Sekolah",
       "description": "Pilih penempatan PKL siswa. Sertifikat berstatus draf akan dibuat otomatis jika penilaian siswa sudah lengkap dan belum pernah dibuatkan sertifikat.",
-      "statusLabel": "Status Penempatan",
-      "statusPlaceholder": "Status Penempatan",
-      "field": "Siswa / Penempatan PKL",
+      "searchPlaceholder": "Cari nama atau NIS siswa...",
       "template": "Template Sertifikat",
       "useActiveTemplate": "Gunakan template aktif",
-      "numberingHint": "Nomor sertifikat dibuat otomatis. Pastikan format penomoran Sertifikat sudah aktif di menu Penomoran Surat.",
-      "placementPlaceholder": "Pilih Siswa (Penempatan)",
-      "remove": "Hapus dari daftar",
+      "numberingHint": "Nomor sertifikat dibuat otomatis. Pastikan format penomoran Sertifikat sudah aktif di menu Penomoran Surat. Hanya siswa dengan penilaian lengkap yang bisa dipilih.",
+      "selectAll": "Pilih semua di halaman ini",
+      "selectedCount": "{count} siswa dipilih",
+      "assessmentComplete": "Lengkap",
+      "assessmentIncomplete": "Belum lengkap",
+      "columns": {
+        "student": "Siswa",
+        "placement": "Penempatan",
+        "scorePredicate": "Nilai / Predikat",
+        "assessment": "Penilaian"
+      },
       "cancel": "Batal",
-      "submit": "Buat Sertifikat",
-      "validation": {
-        "placementRequired": "Penempatan PKL wajib dipilih"
-      }
+      "submit": "Buat Sertifikat"
     }
   }
 }

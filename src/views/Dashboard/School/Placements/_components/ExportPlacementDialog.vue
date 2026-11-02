@@ -161,7 +161,7 @@ const handleSubmit = () => {
             {{ t('schoolPlacement.placements.export.cancel') }}
           </Button>
         </DialogClose>
-        <Button variant="navy" :disabled="isPending" @click="handleSubmit">
+        <Button variant="gradientTeal" :disabled="isPending" @click="handleSubmit">
           <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
           <FileDown v-else class="w-4 h-4 " />
           {{ t('schoolPlacement.placements.export.submit') }}

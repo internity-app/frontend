@@ -18,8 +18,9 @@ export const buttonVariants = cva(
         navyOutline: "border-2 border-navy-internity text-navy-internity bg-transparent hover:bg-navy-internity hover:text-white",
         teal: "bg-teal-internity text-white hover:bg-teal-hover-internity focus-visible:ring-teal-internity/50",
         tealOutline: "border-2 border-teal-internity text-teal-internity bg-transparent hover:bg-teal-internity hover:text-white",
-        gradientTeal: "bg-linear-to-r from-teal-internity to-teal-dark-internity text-white shadow-sm hover:from-teal-hover-internity hover:to-teal-dark-hover-internity focus-visible:ring-teal-internity/50",
-        gradientNavy: "bg-linear-to-r from-navy-internity to-teal-dark-internity text-white shadow-sm hover:from-navy-hover-internity hover:to-teal-dark-hover-internity focus-visible:ring-navy-internity/50",
+        // Gradien tidak bisa dianimasikan lewat perubahan warna, jadi hover memudarkan lapisan gradien yang lebih gelap di bawah isi tombol.
+        gradientTeal: "relative isolate overflow-hidden bg-linear-to-br from-teal-internity to-teal-dark-internity text-white shadow-sm duration-300 ease-out before:absolute before:inset-0 before:-z-10 before:bg-linear-to-br before:from-teal-hover-internity before:to-teal-darker-internity before:opacity-0 before:transition-opacity before:duration-300 hover:shadow-md hover:before:opacity-100 active:scale-98 focus-visible:ring-teal-internity/50",
+        gradientNavy: "relative isolate overflow-hidden bg-linear-to-br from-navy-internity to-teal-dark-internity text-white shadow-sm duration-300 ease-out before:absolute before:inset-0 before:-z-10 before:bg-linear-to-br before:from-navy-dark-internity before:to-teal-darker-internity before:opacity-0 before:transition-opacity before:duration-300 hover:shadow-md hover:before:opacity-100 active:scale-98 focus-visible:ring-navy-internity/50",
         success: "bg-green-500 text-white hover:bg-green-600 focus-visible:ring-green-500/50",
         ghostInverse: "text-white/60 hover:bg-white/10 hover:text-white",
       },

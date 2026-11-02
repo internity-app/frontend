@@ -27,9 +27,10 @@ const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
-const canCreate = computed(() => authStore.hasPermission('company-questionnaires:create'));
-const canUpdate = computed(() => authStore.hasPermission('company-questionnaires:update'));
-const canDelete = computed(() => authStore.hasPermission('company-questionnaires:delete'));
+// Halaman detail, tambah, ubah, dan hapus hanya untuk pengguna perusahaan; sekolah cukup melihat daftar.
+const canCreate = computed(() => authStore.isCompanyUser && authStore.hasPermission('company-questionnaires:create'));
+const canUpdate = computed(() => authStore.isCompanyUser && authStore.hasPermission('company-questionnaires:update'));
+const canDelete = computed(() => authStore.isCompanyUser && authStore.hasPermission('company-questionnaires:delete'));
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.hasPermission('companies:read'));
 const companySearch = ref('');
@@ -111,7 +112,7 @@ const columns = computed<ColumnDef<Questionnaire>[]>(() => [
     id: 'actions',
     header: t('companyAssessment.questionnaires.index.columns.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      h(Button, {
+      authStore.isCompanyUser && h(Button, {
         variant: 'outline',
         size: 'icon',
         title: t('companyAssessment.questionnaires.index.detail'),

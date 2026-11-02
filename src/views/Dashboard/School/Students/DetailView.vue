@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { h, ref, computed } from 'vue';
+import { h, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
+import { useTabQuery } from '@/composables/Common/useTabQuery';
 import { confirmThen } from '@/lib/confirm';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -27,7 +28,7 @@ const canUpdate = computed(() => authStore.hasPermission('students:update'));
 const canReadGuardians = computed(() => authStore.hasPermission('guardians:read'));
 const canRevoke = computed(() => authStore.hasPermission('guardians:delete') || authStore.hasPermission('guardians:update'));
 
-const activeTab = ref<'profile' | 'guardians'>('profile');
+const activeTab = useTabQuery<'profile' | 'guardians'>(() => (canReadGuardians.value ? ['profile', 'guardians'] : ['profile']));
 
 const { data: studentData, isLoading: isLoadingStudent } = useStudentDetailQuery(studentId);
 const guardianStudentId = computed(() => (canReadGuardians.value ? studentId.value : null));

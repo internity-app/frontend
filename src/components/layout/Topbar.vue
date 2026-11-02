@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Menu, User as UserIcon, Bell, LogOut, MessageSquare, Settings, ChevronDown, ArrowRight, Search } from 'lucide-vue-next'
+import { Menu, User as UserIcon, Bell, LogOut, MessageSquare, Settings, ChevronDown, ArrowRight } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { Button } from '@/components/ui/button'
 import { useLogoutMutation } from '@/hooks/Authentication/auth.mutations'
@@ -14,8 +14,6 @@ import { resolveStorageUrl } from '@/lib/file'
 import { useSyncLocaleMutation } from '@/hooks/Authentication/settings.mutations'
 import { currentLocale, setAppLocale, SUPPORTED_LOCALES } from '@/lib/locale'
 import type { AppLocale } from '@/types/Authentication/Auth'
-import { useGlobalSearchAccess } from '@/composables/Search/useGlobalSearchAccess'
-import GlobalSearchDialog from './GlobalSearchDialog.vue'
 import LocaleSwitcher from './LocaleSwitcher.vue'
 import NotificationBell from './NotificationBell.vue'
 import AnnouncementBell from './AnnouncementBell.vue'
@@ -27,7 +25,6 @@ const { t } = useI18n()
 const authStore = useAuthStore()
 const { mutate: logout } = useLogoutMutation()
 const { mutate: syncLocale } = useSyncLocaleMutation()
-const { canSearch } = useGlobalSearchAccess()
 
 // Di layar kecil pilihan bahasa pindah ke menu profil supaya header tidak penuh.
 const selectLocale = (locale: AppLocale) => {
@@ -39,7 +36,6 @@ const selectLocale = (locale: AppLocale) => {
 const dropdownOpen = ref(false)
 const announcementsOpen = ref(false)
 const chatOpen = ref(false)
-const searchOpen = ref(false)
 const notificationsOpen = ref(false)
 
 const headerActionsRef = ref<HTMLElement | null>(null)
@@ -134,18 +130,6 @@ const failedAvatarUrl = ref<string | null>(null)
       <div class="hidden sm:block">
         <LocaleSwitcher variant="compact" />
       </div>
-
-      <Button
-        v-if="canSearch"
-        type="button"
-        variant="outline"
-        size="icon"
-        class="rounded-full md:size-10"
-        :title="t('layout.topbar.search')"
-        @click="searchOpen = true"
-      >
-        <Search class="size-4.5" />
-      </Button>
 
       <div v-if="canAccessChat" class="relative">
         <Button
@@ -322,8 +306,6 @@ const failedAvatarUrl = ref<string | null>(null)
 
     </div>
   </header>
-
-  <GlobalSearchDialog v-model:open="searchOpen" />
 </template>
 
 

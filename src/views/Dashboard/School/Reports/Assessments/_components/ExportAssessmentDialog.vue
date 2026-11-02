@@ -93,7 +93,7 @@ const onSubmit = handleSubmit((values) => {
               {{ t('schoolReports.shared.cancel') }}
             </Button>
           </DialogClose>
-          <Button type="submit" variant="navy" :disabled="isPending">
+          <Button type="submit" variant="gradientTeal" :disabled="isPending">
             <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
             <Download v-else class="w-4 h-4 " />
             {{ t('schoolReports.shared.export') }}

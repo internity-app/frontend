@@ -24,14 +24,16 @@ const api = axios.create({
 const PUBLIC_AUTH_PATHS = [
   'v1/auth/login',
   'v1/auth/refresh',
-  'v1/auth/social',
   'v1/auth/forgot-password',
   'v1/auth/company-invitations',
   'v1/auth/guardian-pairings',
 ];
 
+/** Login Google bersifat publik, tetapi `social/google/link` dan `unlink` butuh token, jadi hanya jalur persisnya yang dikecualikan. */
+const GOOGLE_LOGIN_PATH = /v1\/auth\/social\/google\/?$/;
+
 const isPublicAuthRequest = (url?: string) =>
-  !!url && PUBLIC_AUTH_PATHS.some((path) => url.includes(path));
+  !!url && (PUBLIC_AUTH_PATHS.some((path) => url.includes(path)) || GOOGLE_LOGIN_PATH.test(url));
 
 setSessionExpiredHandler((message) => {
   toast.error(message || i18n.global.t('auth.sessionExpired'));

@@ -14,7 +14,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useCertificatesQuery } from '@/hooks/School/Certificates/certificate.queries';
 import { useSignCertificateMutation, useDeleteCertificateMutation, useBatchSignCertificatesMutation } from '@/hooks/School/Certificates/certificate.mutations';
-import GenerateCertificateDialog from './_components/GenerateCertificateDialog.vue';
 import BatchCertificateResultDialog from './_components/BatchCertificateResultDialog.vue';
 import { useRouter } from 'vue-router';
 import { Award, Plus, Trash2, PenLine, Download, Eye } from 'lucide-vue-next';
@@ -35,7 +34,6 @@ const canSign = computed(() => authStore.hasPermission('certificates:approve'));
 const canDelete = computed(() => authStore.hasPermission('certificates:delete'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
-const isGenerateOpen = ref(false);
 
 const filters = ref<CertificateFilters>({
   search: '',
@@ -273,7 +271,7 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
           <Button v-if="canSign" variant="outline" :disabled="selectedIds.length === 0 || isBatchSigning" @click="handleBatchSign">
             <PenLine class="w-4 h-4" /> {{ t('schoolPlacement.certificates.batch.signSelected', { count: selectedIds.length }) }}
           </Button>
-          <Button v-if="canCreate" variant="navy" @click="isGenerateOpen = true">
+          <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.certificates.generate' })">
             <Plus class="w-4 h-4 " /> {{ t('schoolPlacement.certificates.index.create') }}
           </Button>
         </div>
@@ -331,7 +329,6 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
       @update:per-page="handlePerPageChange"
     />
 
-    <GenerateCertificateDialog v-if="canCreate" v-model:open="isGenerateOpen" @batch-done="(result) => showBatchResult('generate', result)" />
     <BatchCertificateResultDialog v-model:open="showResult" :kind="batchKind" :result="batchResult" />
   </div>
 </template>

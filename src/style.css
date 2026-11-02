@@ -30,16 +30,16 @@
   --color-teal-dark-active-internity: #073B3E;
   --color-teal-darker-internity: #052E30;
 
-  /* Lexend secara alami terlihat ~1-2px lebih besar. Skala ini menormalkan ukurannya */
-  --text-xs: 0.6875rem;    /* 11px - Badge, Metadata, Table Headers */
-  --text-sm: 0.8125rem;    /* 13px - Standar UI Dashboard (Menu, Input, Table Body) */
-  --text-base: 0.875rem;   /* 14px - Paragraf standar / Bacaan teks */
-  --text-lg: 1rem;         /* 16px - Sub Judul Section */
-  --text-xl: 1.125rem;     /* 18px - Judul Card / Modal */
-  --text-2xl: 1.25rem;     /* 20px - Page Header Utama di Dashboard */
-  --text-3xl: 1.5rem;      /* 24px - Landing page heading kecil */
-  --text-4xl: 1.875rem;    /* 30px - Landing page heading utama */
-  --text-5xl: 2.25rem;     /* 36px - Hero text besar */
+  /* Lexend lebar dan terlihat ~1-2px lebih besar dari font lain. Skala ini menormalkan ukurannya */
+  --text-xs: 0.625rem;     /* 10px - Badge, Metadata, Table Headers */
+  --text-sm: 0.75rem;      /* 12px - Standar UI Dashboard (Menu, Input, Table Body) */
+  --text-base: 0.8125rem;  /* 13px - Paragraf standar / Bacaan teks */
+  --text-lg: 0.875rem;     /* 14px - Sub Judul Section */
+  --text-xl: 1rem;         /* 16px - Judul Card / Modal */
+  --text-2xl: 1.125rem;    /* 18px - Page Header Utama di Dashboard */
+  --text-3xl: 1.25rem;     /* 20px - Landing page heading kecil */
+  --text-4xl: 1.5rem;      /* 24px - Landing page heading utama dan Page Header desktop */
+  --text-5xl: 1.875rem;    /* 30px - Hero text besar */
 
   /* Animasi dekoratif Landing dan Auth; selalu dipasangkan dengan motion-reduce:animate-none */
   --animate-float: float 7s ease-in-out infinite;
@@ -176,6 +176,8 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Lexend terasa padat; jarak antar huruf dilonggarkan sedikit agar mudah dibaca */
+    letter-spacing: 0.03em;
   }
 }
 

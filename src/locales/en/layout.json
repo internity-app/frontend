@@ -1,6 +1,5 @@
 {
   "topbar": {
-    "search": "Search",
     "chat": "Consultation Chat",
     "chatEmpty": "No conversations yet.",
     "chatOpenPage": "Open Consultation Chat Page",
@@ -22,22 +21,6 @@
     "profileSettings": "Profile Settings",
     "defaultUser": "User",
     "logout": "Log out"
-  },
-  "search": {
-    "title": "Search",
-    "description": "Search students, companies, classes, majors, announcements, or supervisors.",
-    "placeholder": "Type at least {min} characters...",
-    "hint": "Search results will appear here.",
-    "empty": "No matching results.",
-    "categories": {
-      "all": "All",
-      "students": "Students",
-      "companies": "Companies",
-      "classes": "Classes",
-      "majors": "Majors",
-      "announcements": "Announcements",
-      "supervisors": "Supervisors"
-    }
   },
   "jobs": {
     "processing": "Processing...",

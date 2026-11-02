@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useTabQuery } from '@/composables/Common/useTabQuery';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import PageTabs from '@/components/ui/PageTabs.vue';
 import { ShieldCheck } from 'lucide-vue-next';
@@ -8,7 +9,7 @@ import AuditLogsTab from './_components/AuditLogsTab.vue';
 import LoginHistoriesTab from './_components/LoginHistoriesTab.vue';
 
 const { t } = useI18n();
-const activeTab = ref<'audit_logs' | 'login_histories'>('audit_logs');
+const activeTab = useTabQuery<'audit_logs' | 'login_histories'>(() => ['audit_logs', 'login_histories']);
 const tabs = computed(() => [
   { key: 'audit_logs' as const, label: t('system.security.tabs.auditLogs') },
   { key: 'login_histories' as const, label: t('system.security.tabs.loginHistories') },

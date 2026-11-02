@@ -1,6 +1,5 @@
 {
   "topbar": {
-    "search": "Pencarian",
     "chat": "Konsultasi Chat",
     "chatEmpty": "Belum ada percakapan.",
     "chatOpenPage": "Buka Halaman Chat Konsultasi",
@@ -22,22 +21,6 @@
     "profileSettings": "Pengaturan Profil",
     "defaultUser": "Pengguna",
     "logout": "Keluar"
-  },
-  "search": {
-    "title": "Pencarian",
-    "description": "Cari siswa, perusahaan, kelas, jurusan, pengumuman, atau pembimbing.",
-    "placeholder": "Ketik minimal {min} karakter...",
-    "hint": "Hasil pencarian akan muncul di sini.",
-    "empty": "Tidak ada hasil yang cocok.",
-    "categories": {
-      "all": "Semua",
-      "students": "Siswa",
-      "companies": "Perusahaan",
-      "classes": "Kelas",
-      "majors": "Jurusan",
-      "announcements": "Pengumuman",
-      "supervisors": "Pembimbing"
-    }
   },
   "jobs": {
     "processing": "Sedang memproses...",

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useTabQuery } from '@/composables/Common/useTabQuery';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import PageTabs from '@/components/ui/PageTabs.vue';
 import { Calendar } from 'lucide-vue-next';
@@ -8,7 +9,7 @@ import AcademicYearsTab from './_components/AcademicYearsTab.vue';
 import InternshipPeriodsTab from './_components/InternshipPeriodsTab.vue';
 
 const { t } = useI18n();
-const activeTab = ref<'academic_years' | 'internship_periods'>('academic_years');
+const activeTab = useTabQuery<'academic_years' | 'internship_periods'>(() => ['academic_years', 'internship_periods']);
 const tabs = computed(() => [
   { key: 'academic_years' as const, label: t('schoolAcademic.academic.index.tabs.academicYears') },
   { key: 'internship_periods' as const, label: t('schoolAcademic.academic.index.tabs.internshipPeriods') },

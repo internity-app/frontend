@@ -75,7 +75,7 @@ const goToAll = () => {
             >
               <div class="flex justify-between items-center mb-0.5">
                 <h5 class="text-xs font-bold text-navy-internity line-clamp-1 pr-2">{{ ann.title }}</h5>
-                <Badge variant="secondary" class="whitespace-nowrap">
+                <Badge :variant="ann.type === 'vacancy' ? 'teal' : 'navy'" class="whitespace-nowrap">
                   {{ ann.type === 'vacancy' ? t('layout.topbar.announcementTypeVacancy') : t('layout.topbar.announcementTypeAnnouncement') }}
                 </Badge>
               </div>

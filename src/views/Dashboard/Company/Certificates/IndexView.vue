@@ -12,7 +12,6 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCompanyCertificatesQuery, useCompanyCertificateFilterOptionsQuery } from '@/hooks/Company/Certificates/certificate.queries';
 import { useDeleteCompanyCertificateMutation } from '@/hooks/Company/Certificates/certificate.mutations';
-import UploadCertificateDialog from './_components/UploadCertificateDialog.vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Award, Upload, Trash2, Download, Eye } from 'lucide-vue-next';
@@ -31,11 +30,11 @@ const { t, te } = useI18n();
 const statusLabel = (value: string, fallback?: string) =>
   te(`companyAdmin.certificates.status.${value}`) ? t(`companyAdmin.certificates.status.${value}`) : (fallback ?? value);
 
-const canCreate = computed(() => authStore.hasPermission('industry-certificates:create'));
-const canDelete = computed(() => authStore.hasPermission('industry-certificates:delete'));
+// Halaman detail, unggah, dan hapus hanya untuk pengguna perusahaan; sekolah cukup melihat daftar.
+const canCreate = computed(() => authStore.isCompanyUser && authStore.hasPermission('industry-certificates:create'));
+const canDelete = computed(() => authStore.isCompanyUser && authStore.hasPermission('industry-certificates:delete'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
-const isUploadOpen = ref(false);
 
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
@@ -125,7 +124,7 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
     id: 'actions',
     header: t('companyAdmin.certificates.index.columns.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      h(Button, {
+      authStore.isCompanyUser && h(Button, {
         variant: 'outline',
         size: 'icon',
         title: t('companyAdmin.certificates.index.actions.detail'),
@@ -157,7 +156,7 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
       :icon="Award"
     >
       <template #action>
-        <Button v-if="canCreate" variant="navy" @click="isUploadOpen = true">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'company.certificates.upload' })">
           <Upload class="w-4 h-4" /> {{ t('companyAdmin.certificates.index.upload') }}
         </Button>
       </template>
@@ -204,7 +203,5 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
-
-    <UploadCertificateDialog v-if="canCreate" v-model:open="isUploadOpen" />
   </div>
 </template>

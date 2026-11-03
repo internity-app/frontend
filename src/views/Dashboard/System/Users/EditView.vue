@@ -29,6 +29,7 @@ const { t } = useI18n();
 const userId = route.params.id as string;
 
 const auth = useAuthStore();
+const isSelf = Number(userId) === auth.user?.id;
 const canReadUser = auth.hasPermission('school-users:read') || auth.hasPermission('rbac:read') || auth.hasPermission('companies:read');
 const canLoadFormOptions = auth.hasPermission('school-users:create') || auth.hasPermission('rbac:create') || auth.hasPermission('companies:create');
 
@@ -290,7 +291,7 @@ const onSubmit = form.handleSubmit((values) => {
                 </FormItem>
               </FormField>
 
-              <FormField v-slot="{ componentField }" name="password">
+              <FormField v-if="!isSelf" v-slot="{ componentField }" name="password">
                 <FormItem class="space-y-2 md:col-span-2">
                   <FormLabel>{{ t('system.users.form.passwordOptional') }}</FormLabel>
                   <FormControl>

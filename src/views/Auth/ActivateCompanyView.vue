@@ -18,6 +18,7 @@ import { useActivateCompanyMutation } from '@/hooks/Authentication/companyActiva
 import type { ActivateCompanyPayload } from '@/types/Authentication/companyActivation'
 import type { AxiosError } from 'axios'
 import type { ApiErrorResponse } from '@/types/api'
+import { toast } from '@/lib/toast'
 
 const route = useRoute()
 const { t } = useI18n()
@@ -65,11 +66,14 @@ const onSubmit = form.handleSubmit((values) => {
 
   activate({ token: token.value, payload }, {
     onError: (err: AxiosError<ApiErrorResponse>) => {
-      const backendErrors = err.response?.data?.errors
-      if (err.response?.status === 422 && backendErrors) {
-        for (const field in backendErrors) {
-          if (isFormField(field)) form.setFieldError(field, backendErrors[field][0])
-        }
+      if (err.response?.status !== 422) return
+      const backendErrors = err.response.data?.errors
+      if (!backendErrors) {
+        toast.error(err.response.data?.message as string)
+        return
+      }
+      for (const field in backendErrors) {
+        if (isFormField(field)) form.setFieldError(field, backendErrors[field][0])
       }
     },
   })

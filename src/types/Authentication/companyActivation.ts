@@ -16,11 +16,14 @@ export interface ActivateCompanyPayload {
 }
 
 /**
- * `token` adalah token Sanctum sekali pakai; sesi web tetap dimulai lewat login.
+ * Backend menerbitkan sesi lengkap, tetapi sesi web tetap dimulai lewat login.
  */
 export interface ActivateCompanyResult {
   user: { id: number; username: string; full_name: string; email: string };
   company: { id: number; name: string; status: string | null };
   token: string;
   access_token: string;
+  refresh_token: string;
+  token_type: string;
+  expires_in: number;
 }

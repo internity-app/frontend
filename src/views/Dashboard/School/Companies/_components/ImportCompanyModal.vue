@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import ImportFileField from '@/components/ui/ImportFileField.vue';
 import ImportProgressPanel from '@/views/Dashboard/School/Imports/_components/ImportProgressPanel.vue';
-import { Download, Upload, Loader2, FileSpreadsheet, X, Tags } from 'lucide-vue-next';
+import { Download, Upload, Loader2, FileSpreadsheet, X, Info } from 'lucide-vue-next';
 import { useImportCompanyMutation, useDownloadCompanyImportTemplateMutation } from '@/hooks/School/Companies/company.mutations';
 import { useAuthStore } from '@/stores/auth';
 import type { DuplicateStrategy } from '@/types/School/Companies/company';
@@ -23,7 +23,6 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const router = useRouter();
 const canMapCategories = useAuthStore().hasPermission('categories:update');
 
 const DUPLICATE_OPTIONS = computed<Array<{ value: DuplicateStrategy; label: string; description: string }>>(() => [
@@ -67,17 +66,8 @@ const handleReset = () => {
   finishedBatch.value = null;
 };
 
-const goToCategoryMapping = () => {
-  emit('update:open', false);
-  router.push({ name: 'school.categories.map-companies' });
-};
-
-/** Impor tanpa baris gagal langsung diarahkan ke pemetaan kategori; bila ada yang gagal, hasilnya tetap tampil dan tombol pemetaan tersedia. */
 const handleCompleted = (batch: ImportBatch | null) => {
   finishedBatch.value = batch;
-  if (canMapCategories && batch?.status === 'completed' && batch.success_count > 0 && batch.failed_count === 0) {
-    goToCategoryMapping();
-  }
 };
 
 const handleImport = () => {
@@ -120,10 +110,15 @@ const handleImport = () => {
         @close="emit('update:open', false)"
       />
 
-      <Button v-if="batchId && canMapCategories && hasImportedCompanies" type="button" variant="teal" class="w-full" @click="goToCategoryMapping">
-        <Tags class="w-4 h-4" />
-        {{ t('schoolPlacement.companies.import.mapCategories') }}
-      </Button>
+      <div v-if="batchId && canMapCategories && hasImportedCompanies" class="flex items-start gap-3 rounded-lg border border-teal-internity/20 bg-teal-internity/5 p-4">
+        <Info class="w-4 h-4 mt-0.5 shrink-0 text-teal-internity" />
+        <p class="text-xs leading-relaxed text-navy-internity">
+          {{ t('schoolPlacement.companies.import.mapCategoriesNote') }}
+          <RouterLink :to="{ name: 'school.categories.map-companies' }" class="font-semibold text-teal-internity hover:underline" @click="emit('update:open', false)">
+            {{ t('schoolPlacement.companies.import.mapCategories') }}
+          </RouterLink>
+        </p>
+      </div>
 
       <div v-else class="space-y-4">
         <div class="flex flex-col gap-3 rounded-lg border bg-slate-50 p-4 md:flex-row md:items-center md:justify-between">

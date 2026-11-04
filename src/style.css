@@ -20,6 +20,9 @@
   --color-navy-dark-active-internity: #030B13;
   --color-navy-darker-internity: #02080F;
 
+  --color-navy-soft-internity: #B3CEEF;
+  --color-navy-soft-hover-internity: #9CBFEA;
+
   /* Teal Internity Colors */
   --color-teal-internity: #0F8389;
   --color-teal-hover-internity: #0E767B;
@@ -29,6 +32,9 @@
   --color-teal-dark-hover-internity: #094F52;
   --color-teal-dark-active-internity: #073B3E;
   --color-teal-darker-internity: #052E30;
+
+  --color-teal-soft-internity: #BFE6E8;
+  --color-teal-soft-hover-internity: #A9DBDE;
 
   /* Lexend lebar dan terlihat ~1-2px lebih besar dari font lain. Skala ini menormalkan ukurannya */
   --text-xs: 0.625rem;     /* 10px - Badge, Metadata, Table Headers */
@@ -40,6 +46,8 @@
   --text-3xl: 1.25rem;     /* 20px - Landing page heading kecil */
   --text-4xl: 1.5rem;      /* 24px - Landing page heading utama dan Page Header desktop */
   --text-5xl: 1.875rem;    /* 30px - Hero text besar */
+  --text-6xl: 2rem;    /* 34px - Hero text besar */
+  --text-7xl: 2.150rem;    /* 38px - Hero text besar */
 
   /* Animasi dekoratif Landing dan Auth; selalu dipasangkan dengan motion-reduce:animate-none */
   --animate-float: float 7s ease-in-out infinite;

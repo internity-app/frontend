@@ -141,7 +141,7 @@ const columns = computed<ColumnDef<PlacementProposal>[]>(() => [
       :icon="FileText"
     >
       <template #action>
-        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.placement-proposals.create' })">
+        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.placement-proposals.create' })">
           <Plus class="w-4 h-4" /> {{ t('schoolPlacement.proposals.index.create') }}
         </Button>
       </template>

@@ -214,7 +214,7 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
       :icon="CalendarOff"
     >
       <template #action>
-        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'student.leaves.create' })">
+        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'student.leaves.create' })">
           <Plus class="w-4 h-4" /> {{ t('studentServices.leaves.index.create') }}
         </Button>
       </template>

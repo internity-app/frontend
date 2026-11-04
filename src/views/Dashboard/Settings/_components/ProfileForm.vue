@@ -25,6 +25,14 @@ const canUpdate = computed(() => authStore.hasPermission('auth:update'));
 
 const fullName = computed(() => authStore.user?.full_name || '');
 const email = computed(() => authStore.user?.email || '');
+const username = computed(() => authStore.user?.username || '');
+
+const identityNumber = computed(() => {
+  const profile = authStore.user?.profile;
+  if (profile?.type === 'student' && profile.nis) return { label: t('settings.profile.studentNumber'), value: profile.nis };
+  if (profile?.type === 'school' && profile.nip) return { label: t('settings.profile.employeeNumber'), value: profile.nip };
+  return null;
+});
 
 const formSchema = computed(() => toTypedSchema(z.object({
   phone_number: z.string().trim().max(20, t('settings.profile.validation.phoneMax')),
@@ -102,6 +110,16 @@ const onSubmit = form.handleSubmit((values) => {
       <div class="space-y-2">
         <label class="text-sm font-medium leading-none">{{ t('settings.profile.fullName') }}</label>
         <Input :model-value="fullName" disabled />
+      </div>
+
+      <div v-if="username" class="space-y-2">
+        <label class="text-sm font-medium leading-none">{{ t('settings.profile.username') }}</label>
+        <Input :model-value="username" disabled class="font-mono" />
+      </div>
+
+      <div v-if="identityNumber" class="space-y-2">
+        <label class="text-sm font-medium leading-none">{{ identityNumber.label }}</label>
+        <Input :model-value="identityNumber.value" disabled class="font-mono" />
       </div>
 
       <FormField v-slot="{ componentField }" name="phone_number">

@@ -157,7 +157,7 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
     >
       <template #action>
         <div class="flex gap-2">
-          <Button v-if="canManage" variant="navy" @click="router.push({ name: 'school.feedbacks.create' })">
+          <Button v-if="canManage" variant="teal" @click="router.push({ name: 'school.feedbacks.create' })">
             <Plus class="w-4 h-4 " /> {{ t('schoolFeedback.feedbacks.index.create') }}
           </Button>
         </div>

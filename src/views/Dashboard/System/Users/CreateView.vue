@@ -280,18 +280,19 @@ const onSubmit = form.handleSubmit((values) => {
                 </FormItem>
               </FormField>
 
-              <FormField v-if="isSchool" name="class_id">
-                <FormItem class="space-y-2">
+              <FormField name="class_id">
+                <FormItem class="space-y-2" :class="{ 'md:col-span-2': !isHeadOfMajor }">
                   <FormLabel>{{ t('system.users.form.homeroomClass') }}</FormLabel>
                   <Select :model-value="form.values.class_id?.toString()" @update:model-value="form.setFieldValue('class_id', parseInt($event as string))">
-                    <FormControl><SelectTrigger><SelectValue :placeholder="t('system.users.form.classPlaceholder')" /></SelectTrigger></FormControl>
+                    <FormControl><SelectTrigger class="w-full"><SelectValue :placeholder="t('system.users.form.classPlaceholder')" /></SelectTrigger></FormControl>
                     <SelectContent>
                       <SelectItem v-for="c in formOptions?.data?.classes || []" :key="c.id" :value="c.id.toString()">
                         {{ c.level }} - {{ c.name }}
                       </SelectItem>
                     </SelectContent>
                   </Select>
-                  <p class="text-xs text-slate-500">{{ t('system.users.form.majorFollowsClass', { major: classMajorName }) }}</p>
+                  <p class="text-xs text-slate-500">{{ t('system.users.form.homeroomClassHint') }}</p>
+                  <p v-if="form.values.class_id" class="text-xs text-slate-500">{{ t('system.users.form.majorFollowsClass', { major: classMajorName }) }}</p>
                   <FormMessage />
                 </FormItem>
               </FormField>
@@ -300,13 +301,14 @@ const onSubmit = form.handleSubmit((values) => {
                 <FormItem class="space-y-2">
                   <FormLabel>{{ t('system.users.form.headMajor') }} <span class="text-red-500">*</span></FormLabel>
                   <Select :model-value="form.values.major_id?.toString()" @update:model-value="form.setFieldValue('major_id', parseInt($event as string))">
-                    <FormControl><SelectTrigger><SelectValue :placeholder="t('system.users.form.majorPlaceholder')" /></SelectTrigger></FormControl>
+                    <FormControl><SelectTrigger class="w-full"><SelectValue :placeholder="t('system.users.form.majorPlaceholder')" /></SelectTrigger></FormControl>
                     <SelectContent>
                       <SelectItem v-for="m in formOptions?.data?.majors || []" :key="m.id" :value="m.id.toString()">
                         {{ m.name }}
                       </SelectItem>
                     </SelectContent>
                   </Select>
+                  <p class="text-xs text-slate-500">{{ t('system.users.form.headMajorHint') }}</p>
                   <FormMessage />
                 </FormItem>
               </FormField>

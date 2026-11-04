@@ -298,7 +298,7 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
       :icon="ClipboardCheck"
     >
       <template #action>
-        <Button v-if="canExport" variant="gradientTeal" :disabled="!!scoreError" @click="showExportDialog = true">
+        <Button v-if="canExport" variant="tealOutline" :disabled="!!scoreError" @click="showExportDialog = true">
           <Download class="w-4 h-4 " /> {{ t('schoolReports.shared.export') }}
         </Button>
       </template>

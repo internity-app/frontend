@@ -138,7 +138,7 @@ const columns = computed<ColumnDef<AppVersion>[]>(() => [
           <Button variant="outline" @click="isCheckOpen = true">
             <FlaskConical class="w-4 h-4" /> {{ t('platform.appVersions.index.checkVersion') }}
           </Button>
-          <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'platform.app-versions.create' })">
+          <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'platform.app-versions.create' })">
             <Plus class="w-4 h-4" /> {{ t('platform.appVersions.index.add') }}
           </Button>
         </div>

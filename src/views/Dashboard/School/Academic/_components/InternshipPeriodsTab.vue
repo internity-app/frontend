@@ -202,7 +202,7 @@ const columns = computed<ColumnDef<InternshipPeriod>[]>(() => [
   <div class="space-y-4">
     <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
       <h3 class="text-base font-bold text-navy-internity">{{ t('schoolAcademic.academic.periods.heading') }}</h3>
-      <Button v-if="canCreate" variant="navy" @click="openCreate">
+      <Button v-if="canCreate" variant="teal" @click="openCreate">
         <Plus class="w-4 h-4" />
         {{ t('schoolAcademic.academic.periods.add') }}
       </Button>

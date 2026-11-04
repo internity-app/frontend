@@ -109,7 +109,7 @@ const columns = computed<ColumnDef<AppFeedback>[]>(() => [
       :icon="MessageSquare"
     >
       <template #action>
-        <Button variant="navy" @click="router.push({ name: 'app-feedbacks.create' })">
+        <Button variant="teal" @click="router.push({ name: 'app-feedbacks.create' })">
           <Plus class="w-4 h-4" />
           {{ t('feedback.index.create') }}
         </Button>

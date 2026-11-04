@@ -166,7 +166,7 @@ const columns = computed<ColumnDef<LegalDocument>[]>(() => [
       :icon="FileText"
     >
       <template #action>
-        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'platform.legal-documents.create' })">
+        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'platform.legal-documents.create' })">
           <Plus class="w-4 h-4" />
           {{ t('platform.legalDocuments.index.create') }}
         </Button>

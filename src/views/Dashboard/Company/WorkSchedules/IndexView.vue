@@ -162,7 +162,7 @@ const columns = computed<ColumnDef<WorkSchedule>[]>(() => [
       :icon="CalendarClock"
     >
       <template #action>
-        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'company.work-schedules.create' })">
+        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'company.work-schedules.create' })">
           <Plus class="w-4 h-4 " /> {{ t('companyOps.workSchedules.index.add') }}
         </Button>
       </template>

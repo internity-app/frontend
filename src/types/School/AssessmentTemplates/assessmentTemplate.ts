@@ -69,9 +69,9 @@ export interface AssessmentTemplatePayload {
   internship_period_id: number;
   assessor_mode: AssessorMode;
   is_all_majors: boolean;
-  major_ids: number[];
+  major_ids?: number[];
   is_all_companies: boolean;
-  company_ids: number[];
+  company_ids?: number[];
   is_active: boolean;
   components: AssessmentTemplateComponentPayload[];
 }

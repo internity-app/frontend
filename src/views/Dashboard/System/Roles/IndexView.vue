@@ -88,7 +88,7 @@ const columns = computed<ColumnDef<Role>[]>(() => [
       :icon="Shield"
     >
       <template #action>
-        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'system.roles.create' })">
+        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'system.roles.create' })">
           <Plus class="w-4 h-4" />
           {{ t('system.roles.index.create') }}
         </Button>

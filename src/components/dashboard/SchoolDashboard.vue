@@ -110,7 +110,11 @@ const trendChartOption = computed(() => {
         {{ t('dashboard.school.trend') }}
       </h3>
       <div class="h-72 w-full">
-        <BaseChart :option="trendChartOption" />
+        <BaseChart
+          :option="trendChartOption"
+          :empty="trendTotals.present + trendTotals.late + trendTotals.absent === 0"
+          :empty-text="t('dashboard.trendEmpty')"
+        />
       </div>
     </div>
 

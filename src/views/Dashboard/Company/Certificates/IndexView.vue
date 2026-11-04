@@ -155,7 +155,7 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
       :icon="Award"
     >
       <template #action>
-        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'company.certificates.upload' })">
+        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'company.certificates.upload' })">
           <Upload class="w-4 h-4" /> {{ t('companyAdmin.certificates.index.upload') }}
         </Button>
       </template>

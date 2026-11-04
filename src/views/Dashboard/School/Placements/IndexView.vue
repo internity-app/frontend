@@ -17,7 +17,7 @@ import { usePlacementsQuery, usePlacementFilterOptionsQuery } from '@/hooks/Scho
 import { useDeletePlacementMutation } from '@/hooks/School/Placements/placement.mutations';
 import ImportPlacementModal from './_components/ImportPlacementModal.vue';
 import ExportPlacementDialog from './_components/ExportPlacementDialog.vue';
-import { MapPin, Plus, Eye, Edit, Trash2, Download, GraduationCap, FileUp } from 'lucide-vue-next';
+import { MapPin, Plus, Eye, Edit, Trash2, Download, FileUp } from 'lucide-vue-next';
 import { usePagination } from '@/composables/Common/usePagination';
 import { confirmThen } from '@/lib/confirm';
 import { getDurationDays, getPlacementLocation, getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/display';
@@ -33,11 +33,6 @@ const authStore = useAuthStore();
 const canCreate = computed(() => authStore.hasPermission('placements:create'));
 const canUpdate = computed(() => authStore.hasPermission('placements:update'));
 const canDelete = computed(() => authStore.hasPermission('placements:delete'));
-const canFinalize = computed(() =>
-  authStore.hasPermission('alumni-archive:update') ||
-  authStore.hasPermission('alumni-archive:approve') ||
-  authStore.hasPermission('placements:update')
-);
 const canExport = computed(() => authStore.hasPermission('placements:export'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
@@ -189,16 +184,13 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
     >
       <template #action>
         <div class="flex flex-wrap gap-2">
-          <Button v-if="canFinalize" variant="navyOutline" @click="router.push({ name: 'school.placements.finalize' })">
-            <GraduationCap class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.finalize') }}
-          </Button>
-          <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.placements.create' })">
+          <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.placements.create' })">
             <Plus class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.addManual') }}
           </Button>
-          <Button v-if="canCreate" variant="gradientNavy" @click="showImportModal = true">
+          <Button v-if="canCreate" variant="navyOutline" @click="showImportModal = true">
             <FileUp class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.import') }}
           </Button>
-          <Button v-if="canExport" variant="gradientTeal" @click="showExportDialog = true">
+          <Button v-if="canExport" variant="tealOutline" @click="showExportDialog = true">
             <Download class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.export') }}
           </Button>
         </div>

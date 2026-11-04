@@ -59,7 +59,7 @@ const targetRoleLabel = (role: string) => {
 
         <Button
           v-if="canFill"
-          variant="navy"
+          variant="gradientTeal"
           class="w-full"
           @click="router.push({ name: 'company.feedback-responses.fill', params: { id: feedback.id } })"
         >

@@ -232,8 +232,6 @@
       "periodPlaceholder": "Pilih periode",
       "company": "Perusahaan",
       "companyPlaceholder": "Pilih perusahaan",
-      "branch": "Cabang Perusahaan (Opsional)",
-      "branchNone": "Tanpa cabang",
       "major": "Jurusan (Opsional)",
       "majorNone": "Tanpa jurusan",
       "number": "Nomor Pengajuan (Opsional)",
@@ -472,7 +470,8 @@
     "import": {
       "title": "Impor Data Perusahaan",
       "description": "Unggah file Excel/CSV untuk menambahkan perusahaan secara massal. Proses berjalan di latar belakang dan progresnya dapat dipantau.",
-      "mapCategories": "Petakan Kategori Perusahaan",
+      "mapCategoriesNote": "Perusahaan yang baru diimpor belum dipetakan ke kategori.",
+      "mapCategories": "Buka Pemetaan Perusahaan",
       "step1": "1. Unduh template",
       "step1Hint": "Isi data sesuai kolom pada template.",
       "downloadTemplate": "Unduh Template",

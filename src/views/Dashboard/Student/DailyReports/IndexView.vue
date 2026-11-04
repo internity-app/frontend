@@ -223,10 +223,10 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
             <FolderArchive v-else class="w-4 h-4" />
             {{ t('studentJournal.dailyReports.index.downloadZip') }}
           </Button>
-          <Button v-if="canExport" variant="gradientTeal" @click="showExport = true">
+          <Button v-if="canExport" variant="tealOutline" @click="showExport = true">
             <Download class="w-4 h-4" /> {{ t('studentJournal.dailyReports.index.export') }}
           </Button>
-          <Button v-if="canCreate && isStudent" variant="navy" @click="router.push({ name: 'student.daily-reports.create' })">
+          <Button v-if="canCreate && isStudent" variant="teal" @click="router.push({ name: 'student.daily-reports.create' })">
             <Plus class="w-4 h-4" /> {{ t('studentJournal.dailyReports.index.write') }}
           </Button>
         </div>

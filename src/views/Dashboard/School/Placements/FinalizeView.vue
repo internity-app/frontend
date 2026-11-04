@@ -295,7 +295,7 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
         <div class="flex gap-2">
           <Button
             v-if="canFinalize"
-            variant="navy"
+            variant="gradientNavy"
             :disabled="selectedIds.length === 0 || isProcessing"
             @click="handleFinalizeSelected"
           >

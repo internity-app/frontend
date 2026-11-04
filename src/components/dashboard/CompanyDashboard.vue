@@ -19,6 +19,10 @@ const props = defineProps<{
 const { t, te } = useI18n();
 const authStore = useAuthStore();
 
+const isTrendEmpty = computed(() =>
+  (props.data.attendance_trend ?? []).every((day) => day.present + day.late + day.absent === 0)
+);
+
 const trendChartOption = computed(() => {
   const trends = props.data.attendance_trend || [];
   return lineOption({
@@ -78,7 +82,7 @@ const trendChartOption = computed(() => {
         {{ t('dashboard.company.trend') }}
       </h3>
       <div class="h-72 w-full">
-        <BaseChart :option="trendChartOption" />
+        <BaseChart :option="trendChartOption" :empty="isTrendEmpty" :empty-text="t('dashboard.trendEmpty')" />
       </div>
     </div>
 

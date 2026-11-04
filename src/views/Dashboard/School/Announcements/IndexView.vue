@@ -150,7 +150,7 @@ const columns = computed<ColumnDef<SchoolAnnouncement>[]>(() => [
       :icon="Megaphone"
     >
       <template #action>
-        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.announcements.create' })">
+        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.announcements.create' })">
           <Plus class="w-4 h-4" />
           {{ t('schoolFeedback.announcements.index.create') }}
         </Button>

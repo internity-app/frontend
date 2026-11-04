@@ -199,11 +199,11 @@ const columns = computed<ColumnDef<Student>[]>(() => [
     >
       <template #action>
         <div class="flex gap-2">
-          <Button v-if="canCreate" variant="gradientNavy" @click="showImportModal = true">
-            <FileUp class="w-4 h-4 " /> {{ t('schoolPeople.students.index.import') }}
-          </Button>
-          <Button v-if="canCreate && authStore.hasPermission('classes:read')" variant="navy" @click="router.push({ name: 'school.students.create' })">
+          <Button v-if="canCreate && authStore.hasPermission('classes:read')" variant="teal" @click="router.push({ name: 'school.students.create' })">
             <Plus class="w-4 h-4 " /> {{ t('schoolPeople.students.index.add') }}
+          </Button>
+          <Button v-if="canCreate" variant="navyOutline" @click="showImportModal = true">
+            <FileUp class="w-4 h-4 " /> {{ t('schoolPeople.students.index.import') }}
           </Button>
         </div>
       </template>

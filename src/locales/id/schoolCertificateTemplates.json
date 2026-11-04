@@ -39,8 +39,8 @@
       "portrait": "Potret",
       "landscape": "Lanskap"
     },
-    "canvasHint": "Ukuran desain mengikuti kertas yang dipilih, dan isiannya ikut diskalakan saat kertas atau orientasi diganti. Gambar latar sebaiknya berperbandingan sama dengan kertas supaya tidak melar.",
-    "canvasRatioWarning": "Perbandingan lebar dan tinggi desain berbeda dari kertas yang dipilih, sehingga latar bisa melar dan posisi di PDF bergeser dari pratinjau.",
+    "canvasHint": "Ukuran desain dihitung otomatis dari kertas dan orientasi, dan isiannya ikut diskalakan saat keduanya diganti. Gambar latar sebaiknya berperbandingan sama dengan kertas supaya tidak melar.",
+    "canvasRatioWarning": "Perbandingan lebar dan tinggi desain berbeda dari kertas yang dipilih, sehingga latar bisa melar di PDF. Ganti kertas atau orientasi untuk menghitung ulang ukuran desain.",
     "background": "Gambar latar",
     "backgroundHint": "PNG atau JPG, maksimal 10 MB.",
     "backgroundCurrent": "Gambar latar saat ini: {name}. Pilih berkas baru untuk menggantinya.",

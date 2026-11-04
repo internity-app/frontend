@@ -163,7 +163,7 @@ const columns = computed<ColumnDef<AssessmentTemplate>[]>(() => [
       :icon="ClipboardList"
     >
       <template #action>
-        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.assessment-templates.create' })">
+        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.assessment-templates.create' })">
           <Plus class="w-4 h-4" /> {{ t('assessment.templates.index.create') }}
         </Button>
       </template>

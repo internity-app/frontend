@@ -18,6 +18,11 @@ export const badgeVariants = cva(
         tealOutline: "text-teal-internity border-teal-internity",
         success: "border-transparent bg-green-500 text-white",
         warning: "border-transparent bg-amber-500 text-white",
+        neutralSoft: "border-transparent bg-slate-100 text-slate-700",
+        tealSoft: "border-transparent bg-teal-soft-internity text-teal-dark-hover-internity",
+        successSoft: "border-transparent bg-green-100 text-green-800",
+        warningSoft: "border-transparent bg-amber-100 text-amber-800",
+        destructiveSoft: "border-transparent bg-red-100 text-red-800",
       },
     },
     defaultVariants: {

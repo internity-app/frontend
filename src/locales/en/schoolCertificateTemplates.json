@@ -39,8 +39,8 @@
       "portrait": "Portrait",
       "landscape": "Landscape"
     },
-    "canvasHint": "The design size follows the selected paper, and the items are scaled along when the paper or orientation changes. The background image should have the same ratio as the paper so it is not stretched.",
-    "canvasRatioWarning": "The design width to height ratio differs from the selected paper, so the background may be stretched and positions in the PDF may shift from the preview.",
+    "canvasHint": "The design size is calculated automatically from the paper and orientation, and the items are scaled along when either changes. The background image should have the same ratio as the paper so it is not stretched.",
+    "canvasRatioWarning": "The design width to height ratio differs from the selected paper, so the background may be stretched in the PDF. Change the paper or orientation to recalculate the design size.",
     "background": "Background image",
     "backgroundHint": "PNG or JPG, maximum 10 MB.",
     "backgroundCurrent": "Current background: {name}. Choose a new file to replace it.",

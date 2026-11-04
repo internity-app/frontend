@@ -98,13 +98,17 @@ const statusLabel = (status: CompanyInvitationStatus) => {
   return te(key) ? t(key) : status;
 };
 
+/** Undangan yang belum diterima dan tautannya lewat masa berlaku ditampilkan sebagai kedaluwarsa, walau status di server masih Pending atau Sent. */
+const effectiveStatus = (invitation: CompanyInvitation): CompanyInvitationStatus =>
+  invitation.is_expired && (invitation.status === 'Pending' || invitation.status === 'Sent') ? 'Expired' : invitation.status;
+
 const statusVariant = (status: CompanyInvitationStatus): BadgeVariants['variant'] => {
   switch (status) {
-    case 'Accepted': return 'success';
-    case 'Sent': return 'teal';
-    case 'Pending': return 'secondary';
-    case 'Expired': return 'warning';
-    case 'Cancelled': return 'destructive';
+    case 'Accepted': return 'successSoft';
+    case 'Sent': return 'tealSoft';
+    case 'Pending': return 'neutralSoft';
+    case 'Expired': return 'warningSoft';
+    case 'Cancelled': return 'destructiveSoft';
     default: return 'outline';
   }
 };
@@ -132,12 +136,10 @@ const columns = computed<ColumnDef<CompanyInvitation>[]>(() => [
   {
     accessorKey: 'status',
     header: t('schoolPeople.shared.status'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col gap-1 items-start' }, [
-      h(Badge, { variant: statusVariant(row.original.status) }, () => statusLabel(row.original.status)),
-      row.original.is_expired && row.original.status !== 'Accepted'
-        ? h('span', { class: 'text-xs text-amber-600' }, t('schoolPeople.companyInvitations.linkExpired'))
-        : null
-    ])
+    cell: ({ row }) => {
+      const status = effectiveStatus(row.original);
+      return h(Badge, { variant: statusVariant(status) }, () => statusLabel(status));
+    }
   },
   {
     accessorKey: 'sent_at',
@@ -191,7 +193,7 @@ const columns = computed<ColumnDef<CompanyInvitation>[]>(() => [
           <ArrowLeft class="w-4 h-4" />
           {{ t('schoolPeople.companyInvitations.backToCompanies') }}
         </Button>
-        <Button v-if="canDispatch" variant="navy" :disabled="isDispatching" @click="handleDispatchAll">
+        <Button v-if="canDispatch" variant="teal" :disabled="isDispatching" @click="handleDispatchAll">
           <Send class="w-4 h-4" />
           {{ t('schoolPeople.companyInvitations.dispatchAll') }}
         </Button>

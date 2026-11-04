@@ -259,7 +259,6 @@
     "dispatchAll": "Send All Invitations",
     "searchPlaceholder": "Search by email or company name...",
     "allStatuses": "All Statuses",
-    "linkExpired": "Link expired",
     "status": {
       "Pending": "Pending",
       "Sent": "Sent",

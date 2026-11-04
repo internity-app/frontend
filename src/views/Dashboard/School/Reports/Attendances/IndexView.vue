@@ -202,7 +202,7 @@ const columns = computed<ColumnDef<AttendanceReport>[]>(() => [
       :icon="CalendarCheck"
     >
       <template #action>
-        <Button v-if="canExport" variant="gradientTeal" @click="showExportDialog = true">
+        <Button v-if="canExport" variant="tealOutline" @click="showExportDialog = true">
           <Download class="w-4 h-4 " /> {{ t('schoolReports.shared.export') }}
         </Button>
       </template>

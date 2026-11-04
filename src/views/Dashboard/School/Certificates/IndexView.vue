@@ -268,10 +268,10 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
     >
       <template #action>
         <div class="flex flex-wrap gap-2">
-          <Button v-if="canSign" variant="outline" :disabled="selectedIds.length === 0 || isBatchSigning" @click="handleBatchSign">
+          <Button v-if="canSign" variant="gradientNavy" :disabled="selectedIds.length === 0 || isBatchSigning" @click="handleBatchSign">
             <PenLine class="w-4 h-4" /> {{ t('schoolPlacement.certificates.batch.signSelected', { count: selectedIds.length }) }}
           </Button>
-          <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.certificates.generate' })">
+          <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.certificates.generate' })">
             <Plus class="w-4 h-4 " /> {{ t('schoolPlacement.certificates.index.create') }}
           </Button>
         </div>

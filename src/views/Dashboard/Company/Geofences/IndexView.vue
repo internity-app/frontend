@@ -149,7 +149,7 @@ const columns = computed<ColumnDef<Geofence>[]>(() => [
       <template #action>
         <Button
           v-if="canCreate"
-          variant="navy"
+          variant="teal"
           @click="router.push({ name: 'company.geofences.create', query: branchId ? { branch: String(branchId) } : undefined })"
         >
           <Plus class="w-4 h-4 " /> {{ t('companyOps.geofences.index.add') }}

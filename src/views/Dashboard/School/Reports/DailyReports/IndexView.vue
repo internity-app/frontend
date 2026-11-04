@@ -263,7 +263,7 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
           <FolderArchive v-else class="w-4 h-4" />
           {{ t('schoolReports.dailyReports.downloadZip') }}
         </Button>
-        <Button v-if="canExport" variant="gradientTeal" @click="showExportDialog = true">
+        <Button v-if="canExport" variant="tealOutline" @click="showExportDialog = true">
           <Download class="w-4 h-4 " /> {{ t('schoolReports.shared.export') }}
         </Button>
       </template>

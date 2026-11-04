@@ -17,6 +17,7 @@ export interface UserProfile {
   company_name?: string | null;
   position?: string | null;
   nip?: string | null;
+  major_id?: number | null;
   head_of_major_ids?: number[];
 }
 

@@ -2,6 +2,7 @@
   "welcome": "Welcome, {name}!",
   "loadFailed": "Failed to load Dashboard data.",
   "noData": "No data available",
+  "trendEmpty": "No attendance data in the last 7 days yet.",
   "present": "Present",
   "late": "Late",
   "absent": "Absent",

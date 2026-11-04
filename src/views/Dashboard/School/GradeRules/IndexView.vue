@@ -110,7 +110,7 @@ const columns = computed<ColumnDef<GradeRule>[]>(() => [
       :icon="FileSignature"
     >
       <template #action>
-        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.grade-rules.create' })">
+        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.grade-rules.create' })">
           <Plus class="w-4 h-4 " /> {{ t('schoolAcademic.gradeRules.index.add') }}
         </Button>
       </template>

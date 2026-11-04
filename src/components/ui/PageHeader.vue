@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { CircleHelp } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { useGuidedTour } from '@/composables/Tour/useGuidedTour';
+import { Badge } from './badge';
 
 interface PageHeaderProps {
   title: string;
@@ -77,17 +78,17 @@ const badgeText = computed(() => props.badge || props.title);
 
     <!-- Konten: di mobile teks di atas pita dekorasi, di desktop dibatasi setengah kiri agar tidak menimpa ilustrasi. -->
     <div class="relative z-10 flex w-full flex-col justify-center px-6 pb-24 pt-6 md:px-8 md:py-8">
-      <div class="flex w-full flex-col items-start justify-center gap-1 md:w-1/2 md:gap-2">
-        <span class="inline-flex items-center rounded-lg bg-sky-100 px-3 py-1.5 text-xs font-bold text-teal-internity shadow-sm">
+      <div class="flex w-full flex-col items-start justify-center gap-1 md:w-1/2 md:gap-3">
+        <Badge variant="teal" class="px-4 py-1 text-xs md:text-sm">
           {{ badgeText }}
-        </span>
+        </Badge>
 
-        <h1 class="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-navy-internity md:text-4xl">
+        <h1 class="flex items-center gap-2 text-4xl font-extrabold tracking-tight text-navy-internity md:text-6xl">
           <component :is="icon" v-if="icon" :size="32" class="shrink-0 text-navy-internity" />
           {{ title }}
         </h1>
 
-        <p v-if="subtitle" class="mt-1 text-sm font-semibold leading-relaxed text-slate-600 md:text-base">
+        <p v-if="subtitle" class="mt-1 text-base font-semibold leading-relaxed text-slate-600 md:text-lg">
           {{ subtitle }}
         </p>
 

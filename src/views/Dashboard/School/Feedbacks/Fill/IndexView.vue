@@ -60,7 +60,7 @@ const rows = computed(() => data.value?.data ?? []);
 
         <Button
           v-if="canFill"
-          variant="navy"
+          variant="gradientTeal"
           class="w-full"
           @click="router.push({ name: 'school.feedbacks.fill.form', params: { id: feedback.id } })"
         >

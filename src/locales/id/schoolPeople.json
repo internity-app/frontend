@@ -259,7 +259,6 @@
     "dispatchAll": "Kirim Semua Undangan",
     "searchPlaceholder": "Cari email atau nama perusahaan...",
     "allStatuses": "Semua Status",
-    "linkExpired": "Tautan kedaluwarsa",
     "status": {
       "Pending": "Menunggu Dikirim",
       "Sent": "Terkirim",

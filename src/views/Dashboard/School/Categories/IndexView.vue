@@ -194,15 +194,15 @@ const columns = computed<ColumnDef<Category>[]>(() => [
   <div class="space-y-6">
     <PageHeader :title="t('schoolAcademic.categories.index.title')" :subtitle="t('schoolAcademic.categories.index.subtitle')">
       <template #action>
-        <Button v-if="canUpdate" variant="outline" @click="$router.push({ name: 'school.categories.map-majors' })">
+        <Button v-if="canUpdate" variant="gradientTeal" @click="$router.push({ name: 'school.categories.map-majors' })">
             <GitFork class="w-4 h-4" />
             {{ t('schoolAcademic.categories.index.mapMajors') }}
           </Button>
-          <Button v-if="canUpdate && canReadCompanies" variant="outline" @click="$router.push({ name: 'school.categories.map-companies' })">
+          <Button v-if="canUpdate && canReadCompanies" variant="gradientNavy" @click="$router.push({ name: 'school.categories.map-companies' })">
             <Building2 class="w-4 h-4" />
             {{ t('schoolAcademic.categories.index.mapCompanies') }}
           </Button>
-          <Button v-if="canCreate" variant="navy" @click="openCreate">
+          <Button v-if="canCreate" variant="teal" @click="openCreate">
             <Plus class="w-4 h-4" />
             {{ t('schoolAcademic.categories.index.add') }}
           </Button>

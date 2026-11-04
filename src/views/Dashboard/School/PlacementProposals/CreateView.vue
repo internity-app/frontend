@@ -16,7 +16,6 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { usePlacementFormOptionsQuery } from '@/hooks/School/Placements/placement.queries';
-import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useAuthStore } from '@/stores/auth';
 import { useCreatePlacementProposalMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
@@ -28,11 +27,11 @@ const MAX_LETTER_SIZE = 10 * 1024 * 1024;
 
 const router = useRouter();
 const { t } = useI18n();
+const authStore = useAuthStore();
 
 const schema = computed(() => toTypedSchema(z.object({
   internship_period_id: z.number({ message: t('schoolPlacement.proposals.form.validation.periodRequired') }).min(1, t('schoolPlacement.proposals.form.validation.periodRequired')),
   company_id: z.number({ message: t('schoolPlacement.proposals.form.validation.companyRequired') }).min(1, t('schoolPlacement.proposals.form.validation.companyRequired')),
-  company_branch_id: z.number().nullable(),
   major_id: z.number().nullable(),
   student_ids: z.array(z.number()).min(1, t('schoolPlacement.proposals.form.validation.studentsRequired')),
   proposal_number: z.string().max(100, t('schoolPlacement.proposals.form.validation.numberMax')).nullable().optional(),
@@ -42,7 +41,6 @@ const schema = computed(() => toTypedSchema(z.object({
 interface ProposalFormValues {
   internship_period_id: number;
   company_id: number;
-  company_branch_id: number | null;
   major_id: number | null;
   student_ids: number[];
   proposal_number: string | null;
@@ -51,27 +49,16 @@ interface ProposalFormValues {
 
 const { handleSubmit, setFieldValue, values } = useForm<ProposalFormValues>({
   validationSchema: schema,
-  initialValues: { internship_period_id: 0, company_id: 0, company_branch_id: null, major_id: null, student_ids: [], proposal_number: null, notes: null },
+  initialValues: { internship_period_id: 0, company_id: 0, major_id: authStore.user?.profile?.major_id ?? null, student_ids: [], proposal_number: null, notes: null },
 });
 
 const NONE = 'none';
-const authStore = useAuthStore();
 
 /**
- * Cabang dari `company/branches` (company-branches:read) dan jurusan dari daftar jurusan (classes:read).
+ * Jurusan dari daftar jurusan (classes:read); terisi otomatis dari profil pengguna yang sedang login.
  */
-const canReadBranches = computed(() => authStore.hasPermission('company-branches:read'));
-const branchFilters = computed(() => ({ company_id: values.company_id, per_page: 100 }));
-const hasCompany = computed(() => values.company_id > 0);
-const { data: branchesData } = canReadBranches.value ? useBranchesQuery(branchFilters, hasCompany) : { data: ref(undefined) };
-const branchOptions = computed(() => branchesData.value?.data?.data ?? []);
 const { data: majorsData } = authStore.hasPermission('classes:read') ? useSchoolMajorsListQuery() : { data: ref(undefined) };
 const majorOptions = computed(() => majorsData.value?.data?.data ?? []);
-
-const onCompanyChange = (val: unknown) => {
-  setFieldValue('company_id', Number(val));
-  setFieldValue('company_branch_id', null);
-};
 
 const studentSearch = ref('');
 const companySearch = ref('');
@@ -140,7 +127,6 @@ const onSubmit = handleSubmit((formValues) => {
   const payload: CreatePlacementProposalPayload = {
     internship_period_id: formValues.internship_period_id,
     company_id: formValues.company_id,
-    company_branch_id: formValues.company_branch_id,
     major_id: formValues.major_id,
     student_ids: formValues.student_ids,
     proposal_number: formValues.proposal_number?.trim() || null,
@@ -193,28 +179,8 @@ const onSubmit = handleSubmit((formValues) => {
               :selected-label="companyLabel"
               :loading="isFetchingOptions"
               :placeholder="t('schoolPlacement.proposals.form.companyPlaceholder')"
-              @update:model-value="(val) => { companyLabel = companyOptions.find((o) => o.value === val)?.label ?? ''; onCompanyChange(val ?? 0); }"
+              @update:model-value="(val) => { companyLabel = companyOptions.find((o) => o.value === val)?.label ?? ''; setFieldValue('company_id', Number(val ?? 0)); }"
             />
-            <FormMessage />
-          </FormItem>
-        </FormField>
-
-        <FormField v-if="canReadBranches" name="company_branch_id">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.proposals.form.branch') }}</FormLabel>
-            <Select
-              :model-value="values.company_branch_id ? toStr(values.company_branch_id) : NONE"
-              :disabled="branchOptions.length === 0"
-              @update:model-value="(val) => setFieldValue('company_branch_id', val === NONE ? null : Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem :value="NONE">{{ t('schoolPlacement.proposals.form.branchNone') }}</SelectItem>
-                <SelectItem v-for="opt in branchOptions" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
-              </SelectContent>
-            </Select>
             <FormMessage />
           </FormItem>
         </FormField>

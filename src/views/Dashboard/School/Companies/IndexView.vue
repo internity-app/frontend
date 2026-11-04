@@ -216,19 +216,19 @@ const columns = computed<ColumnDef<Company>[]>(() => [
   <div class="space-y-6">
     <PageHeader :title="t('schoolPlacement.companies.index.title')" :subtitle="t('schoolPlacement.companies.index.subtitle')">
       <template #action>
-        <Button v-if="canCreate" variant="navy" @click="openCreate">
+        <Button v-if="canCreate" variant="teal" @click="openCreate">
           <Plus class="w-4 h-4" />
           {{ t('schoolPlacement.companies.index.add') }}
         </Button>
-        <Button variant="navyOutline" @click="$router.push({ name: 'school.companies.invitations' })">
+        <Button variant="gradientNavy" @click="$router.push({ name: 'school.companies.invitations' })">
           <MailPlus class="w-4 h-4" />
           {{ t('schoolPlacement.companies.index.invitations') }}
         </Button>
-        <Button v-if="canCreate" variant="gradientNavy" @click="isImportModalOpen = true">
+        <Button v-if="canCreate" variant="navyOutline" @click="isImportModalOpen = true">
           <FileUp class="w-4 h-4" />
           {{ t('schoolPlacement.companies.index.importExcel') }}
         </Button>
-        <Button v-if="canConnect" variant="teal" @click="$router.push({ name: 'school.companies.connect' })">
+        <Button v-if="canConnect" variant="outline" @click="$router.push({ name: 'school.companies.connect' })">
           <Search class="w-4 h-4" />
           {{ t('schoolPlacement.companies.index.searchDirectory') }}
         </Button>

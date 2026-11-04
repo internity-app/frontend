@@ -205,9 +205,9 @@ const onSubmit = handleSubmit((formValues) => {
     internship_period_id: formValues.internship_period_id,
     assessor_mode: mode,
     is_all_majors: allMajors,
-    major_ids: allMajors ? [] : formValues.major_ids,
+    major_ids: allMajors ? undefined : formValues.major_ids,
     is_all_companies: allCompanies,
-    company_ids: allCompanies ? [] : formValues.company_ids,
+    company_ids: allCompanies ? undefined : formValues.company_ids,
     is_active: formValues.is_active,
     components: toPayloadComponents(formValues.components, mode === 'all'),
   });

@@ -143,7 +143,7 @@ const columns = computed<ColumnDef<Questionnaire>[]>(() => [
       :icon="ClipboardList"
     >
       <template #action>
-        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'company.questionnaires.create' })">
+        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'company.questionnaires.create' })">
           <Plus class="w-4 h-4 mr-2" /> {{ t('companyAssessment.questionnaires.index.create') }}
         </Button>
       </template>

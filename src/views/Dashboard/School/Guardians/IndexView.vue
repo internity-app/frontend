@@ -139,11 +139,11 @@ const columns = computed<ColumnDef<Guardian>[]>(() => [
       :icon="UserCheck"
     >
       <template #action>
-        <Button v-if="authStore.hasPermission('classes:read')" variant="outline" @click="router.push({ name: 'school.guardians.pairing' })">
-          <Link2 class="w-4 h-4 " /> {{ t('schoolPeople.guardians.index.pairingStatus') }}
-        </Button>
-        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.guardians.create' })">
+        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.guardians.create' })">
           <Plus class="w-4 h-4 " /> {{ t('schoolPeople.guardians.index.add') }}
+        </Button>
+        <Button v-if="authStore.hasPermission('classes:read')" variant="gradientTeal" @click="router.push({ name: 'school.guardians.pairing' })">
+          <Link2 class="w-4 h-4 " /> {{ t('schoolPeople.guardians.index.pairingStatus') }}
         </Button>
       </template>
     </PageHeader>

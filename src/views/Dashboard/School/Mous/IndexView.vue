@@ -105,7 +105,7 @@ const columns = computed<ColumnDef<Mou>[]>(() => [
       :icon="FileSignature"
     >
       <template #action>
-        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.mous.create' })">
+        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.mous.create' })">
           <Plus class="w-4 h-4" />
           {{ t('schoolMous.index.create') }}
         </Button>

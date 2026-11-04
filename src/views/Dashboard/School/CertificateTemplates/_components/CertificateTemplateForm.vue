@@ -251,7 +251,7 @@ const onSubmit = handleSubmit((formValues) => {
         <FormItem>
           <FormLabel>{{ t('schoolCertificateTemplates.form.canvasWidth') }}</FormLabel>
           <FormControl>
-            <Input type="number" min="600" max="4000" v-bind="componentField" @update:model-value="(v) => componentField.onInput(Number(v))" />
+            <Input type="number" v-bind="componentField" disabled />
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -261,7 +261,7 @@ const onSubmit = handleSubmit((formValues) => {
         <FormItem>
           <FormLabel>{{ t('schoolCertificateTemplates.form.canvasHeight') }}</FormLabel>
           <FormControl>
-            <Input type="number" min="400" max="3000" v-bind="componentField" @update:model-value="(v) => componentField.onInput(Number(v))" />
+            <Input type="number" v-bind="componentField" disabled />
           </FormControl>
           <FormMessage />
         </FormItem>

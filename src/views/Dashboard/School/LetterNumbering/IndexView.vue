@@ -133,7 +133,7 @@ const columns = computed<ColumnDef<LetterNumberingFormat>[]>(() => [
       :icon="Hash"
     >
       <template #action>
-        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.letter-numbering-formats.create' })">
+        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.letter-numbering-formats.create' })">
           <Plus class="w-4 h-4" />
           {{ t('schoolLetterNumbering.index.add') }}
         </Button>

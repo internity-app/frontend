@@ -249,13 +249,13 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
     >
       <template #action>
         <div class="flex flex-wrap gap-2">
-          <Button v-if="canExport" variant="gradientTeal" @click="showExport = true">
+          <Button v-if="canExport" variant="tealOutline" @click="showExport = true">
             <Download class="w-4 h-4" /> {{ t('studentAttendance.attendances.index.export') }}
           </Button>
-          <Button v-if="canCheckIn" variant="navy" @click="router.push({ name: 'student.attendances.today' })">
+          <Button v-if="canCheckIn" variant="teal" @click="router.push({ name: 'student.attendances.today' })">
             <Camera class="w-4 h-4" /> {{ t('studentAttendance.attendances.index.checkInToday') }}
           </Button>
-          <Button v-if="canManualInput" variant="navy" @click="showManualDialog = true">
+          <Button v-if="canManualInput" variant="teal" @click="showManualDialog = true">
             <Plus class="w-4 h-4" /> {{ t('studentAttendance.attendances.index.manualInput') }}
           </Button>
         </div>

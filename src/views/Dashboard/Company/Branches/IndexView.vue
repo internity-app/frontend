@@ -163,7 +163,7 @@ const columns = computed<ColumnDef<Branch>[]>(() => [
       :icon="Store"
     >
       <template #action>
-        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'company.branches.create' })">
+        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'company.branches.create' })">
           <Plus class="w-4 h-4 " /> {{ t('companyOps.branches.index.add') }}
         </Button>
       </template>

@@ -128,7 +128,7 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
       :icon="UserCog"
     >
       <template #action>
-        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'company.supervisors.create' })">
+        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'company.supervisors.create' })">
           <Plus class="w-4 h-4" /> {{ t('companyAdmin.supervisors.index.add') }}
         </Button>
       </template>

@@ -4,7 +4,7 @@ import { cva } from "class-variance-authority"
 export { default as Button } from "./Button.vue"
 
 export const buttonVariants = cva(
-  "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "inline-flex cursor-pointer items-center justify-center gap-1.5 md:gap-2 whitespace-nowrap rounded-md text-xs md:text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
   {
     variants: {
       variant: {
@@ -23,15 +23,16 @@ export const buttonVariants = cva(
         success: "bg-green-500 text-white hover:bg-green-600 focus-visible:ring-green-500/50",
         ghostInverse: "text-white/60 hover:bg-white/10 hover:text-white",
       },
+      /** Ukuran dasar untuk mobile; `md:` menaikkannya ke ukuran desktop. */
       size: {
-        "default": "h-9 px-4 py-2 has-[>svg]:px-3",
+        "default": "h-8 px-3 py-1.5 md:h-9 md:px-4 md:py-2 has-[>svg]:px-3",
         "xs": "h-6 gap-1 rounded-md px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-        "sm": "h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5",
-        "lg": "h-10 rounded-md px-6 has-[>svg]:px-4",
-        "icon": "size-9",
+        "sm": "h-7 rounded-md gap-1.5 px-2.5 md:h-8 md:px-3 has-[>svg]:px-2.5",
+        "lg": "h-9 rounded-md px-4 md:h-10 md:px-6 has-[>svg]:px-4",
+        "icon": "size-8 md:size-9",
         "icon-xs": "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-8",
-        "icon-lg": "size-10",
+        "icon-sm": "size-7 md:size-8",
+        "icon-lg": "size-9 md:size-10",
       },
     },
     defaultVariants: {

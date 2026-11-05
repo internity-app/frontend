@@ -8,7 +8,8 @@ import { useStudentQuestionnaireDetailQuery } from '@/hooks/Student/Questionnair
 import { useSubmitStudentQuestionnaireMutation } from '@/hooks/Student/Questionnaires/questionnaire.mutations';
 import { useOwnPlacementOptionsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
 import { useAuthStore } from '@/stores/auth';
-import { CheckCircle2, ClipboardList, Loader2 } from 'lucide-vue-next';
+import SubmittedNotice from '@/components/ui/question/SubmittedNotice.vue';
+import { ClipboardList, Loader2 } from 'lucide-vue-next';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -57,10 +58,7 @@ const handleSubmit = (answers: AnswerPayload[]) => {
     </div>
 
     <template v-else>
-      <div v-if="questionnaire.is_submitted" class="flex items-center gap-3 rounded-md border border-teal-internity bg-white p-4 text-sm text-navy-internity">
-        <CheckCircle2 class="w-5 h-5 text-teal-internity" />
-        <span>{{ t('studentServices.questionnaires.fill.alreadySubmitted') }}</span>
-      </div>
+      <SubmittedNotice v-if="questionnaire.is_submitted" :message="t('studentServices.questionnaires.fill.alreadySubmitted')" />
 
       <QuestionAnswerForm
         :questions="questionnaire.questions"

@@ -17,7 +17,8 @@ import { useFillableFeedbackDetailQuery } from '@/hooks/School/Feedbacks/feedbac
 import { useSubmitFeedbackResponseMutation } from '@/hooks/School/Feedbacks/feedback.mutations';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useAuthStore } from '@/stores/auth';
-import { PenLine, Loader2, Save, X, CheckCircle2 } from 'lucide-vue-next';
+import SubmittedNotice from '@/components/ui/question/SubmittedNotice.vue';
+import { PenLine, Loader2, Save, X } from 'lucide-vue-next';
 import type { FeedbackQuestion } from '@/types/School/Feedbacks/feedback';
 import { getPlacementLocation } from '@/lib/display';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
@@ -162,10 +163,7 @@ const setAnswer = (questionId: number, val: unknown) => {
       </div>
 
       <template v-else>
-      <div v-if="isSubmitted" class="flex items-center gap-3 rounded-md border border-teal-internity bg-white p-4 text-sm text-navy-internity">
-        <CheckCircle2 class="w-5 h-5 text-teal-internity" />
-        <span>{{ t('schoolFeedback.feedbacks.fill.form.submittedNotice') }}</span>
-      </div>
+      <SubmittedNotice v-if="isSubmitted" :message="t('schoolFeedback.feedbacks.fill.form.submittedNotice')" />
 
       <div v-for="(q, idx) in questions" :key="q.id" class="bg-white rounded-md border shadow-sm p-5 space-y-3">
         <div class="flex items-start justify-between gap-3">

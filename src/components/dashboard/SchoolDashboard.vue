@@ -94,38 +94,44 @@ const trendChartOption = computed(() => {
       />
     </div>
 
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-      <h3 class="text-lg font-bold text-navy-internity mb-6 flex items-center gap-2">
-        <Building2 :size="20" class="text-teal-internity" />
-        {{ t('dashboard.school.byMajor') }}
-      </h3>
-      <div class="h-72 w-full">
-        <BaseChart :option="placementChartOption" />
+    <!-- Kartu samping di layar lebar mengikuti tinggi kartu grafik; isinya menggulir sendiri. -->
+    <div class="grid gap-6 lg:grid-cols-3">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2">
+        <h3 class="text-lg font-bold text-navy-internity mb-6 flex items-center gap-2">
+          <Activity :size="20" class="text-teal-internity" />
+          {{ t('dashboard.school.trend') }}
+        </h3>
+        <div class="h-72 w-full">
+          <BaseChart
+            :option="trendChartOption"
+            :empty="trendTotals.present + trendTotals.late + trendTotals.absent === 0"
+            :empty-text="t('dashboard.trendEmpty')"
+          />
+        </div>
       </div>
-    </div>
 
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-      <h3 class="text-lg font-bold text-navy-internity mb-6 flex items-center gap-2">
-        <Activity :size="20" class="text-teal-internity" />
-        {{ t('dashboard.school.trend') }}
-      </h3>
-      <div class="h-72 w-full">
-        <BaseChart
-          :option="trendChartOption"
-          :empty="trendTotals.present + trendTotals.late + trendTotals.absent === 0"
-          :empty-text="t('dashboard.trendEmpty')"
+      <div class="relative">
+        <DashboardAnnouncements class="lg:absolute lg:inset-0" :announcements="data.announcements" />
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2">
+        <h3 class="text-lg font-bold text-navy-internity mb-6 flex items-center gap-2">
+          <Building2 :size="20" class="text-teal-internity" />
+          {{ t('dashboard.school.byMajor') }}
+        </h3>
+        <div class="h-72 w-full">
+          <BaseChart :option="placementChartOption" />
+        </div>
+      </div>
+
+      <div class="relative">
+        <DashboardActivities
+          class="lg:absolute lg:inset-0"
+          :title="t('dashboard.school.recentTitle')"
+          :empty-text="t('dashboard.school.recentEmpty')"
+          :activities="data.recent_activities"
         />
       </div>
-    </div>
-
-    <div class="grid lg:grid-cols-2 gap-6 items-start">
-      <DashboardActivities
-        :title="t('dashboard.school.recentTitle')"
-        :empty-text="t('dashboard.school.recentEmpty')"
-        :activities="data.recent_activities"
-      />
-
-      <DashboardAnnouncements :announcements="data.announcements" />
     </div>
   </div>
 </template>

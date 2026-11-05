@@ -138,14 +138,14 @@ const textSpanClasses = computed(() => {
 <template>
   <div v-if="isOpen" @click="$emit('close')" class="fixed inset-0 z-40 bg-navy-internity/40 backdrop-blur-sm md:hidden"></div>
 
-  <div :class="['hidden md:block shrink-0 transition-all duration-300 ease-in-out', isCollapsed ? 'w-20' : 'w-72']"></div>
+  <div :class="['hidden md:block shrink-0 transition-all duration-300 ease-in-out', isCollapsed ? 'w-20' : 'w-68']"></div>
 
   <aside
     data-tour="sidebar"
     :class="[
       'fixed inset-y-0 left-0 flex flex-col bg-slate-950 transition-all duration-300 ease-in-out h-dvh',
       isOpen ? 'translate-x-0 z-50' : '-translate-x-full z-50 md:translate-x-0',
-      isCollapsed ? 'w-72 md:w-20' : 'w-72',
+      isCollapsed ? 'w-68 md:w-20' : 'w-68',
       'md:z-40 md:fixed md:left-0 md:top-0 md:bottom-0 md:overflow-x-hidden md:overflow-y-auto'
     ]"
   >
@@ -153,13 +153,13 @@ const textSpanClasses = computed(() => {
       <img src="/background-sidebar.svg" :alt="t('menu.sidebar.backgroundAlt')" class="w-full h-full object-cover object-bottom" />
     </div>
 
-    <div :class="['relative z-10 flex flex-col items-center justify-center border-b border-white/5 px-4 transition-all duration-300 shrink-0', isCollapsed ? 'py-4 md:py-6' : 'py-6']">
+    <div :class="['relative z-10 flex flex-col items-center justify-center border-b border-white/5 px-4 transition-all duration-300 shrink-0 py-4']">
       <img
         src="/InternityLogoWhiteBG.svg"
         :alt="t('menu.sidebar.logoAlt')"
-        :class="['w-auto transition-all duration-300 drop-shadow-md rounded', isCollapsed ? 'h-10 md:h-8' : 'h-16']"
+        :class="['w-auto transition-all duration-300 drop-shadow-md rounded', isCollapsed ? 'h-10 md:h-8' : 'h-12']"
       />
-      <span :class="['text-xl font-extrabold text-white tracking-tight mt-3 transition-opacity duration-200 drop-shadow-md', isCollapsed ? 'opacity-100 md:hidden' : 'opacity-100 block']">
+      <span :class="['text-lg font-extrabold text-white tracking-tight mt-2 transition-opacity duration-200 drop-shadow-md', isCollapsed ? 'opacity-100 md:hidden' : 'opacity-100 block']">
         Internity
       </span>
 
@@ -184,7 +184,7 @@ const textSpanClasses = computed(() => {
       </Button>
     </div>
 
-    <nav class="relative z-10 flex-1 px-4 py-6 overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col gap-2">
+    <nav class="relative z-10 flex-1 px-3 py-4 overflow-y-auto overflow-x-hidden flex flex-col gap-2">
       <template v-for="item in visibleMenuItems" :key="item.name">
         <div v-if="item.isTitle" class="pt-2 pb-1">
           <span :class="['px-2 text-xs font-bold text-white/50 uppercase tracking-wider', isCollapsed ? 'block md:hidden' : 'block']">
@@ -300,13 +300,3 @@ const textSpanClasses = computed(() => {
     </div>
   </aside>
 </template>
-
-<style scoped>
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-</style>

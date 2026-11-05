@@ -121,6 +121,7 @@
     "remove": "Remove item"
   },
   "question": {
+    "submittedTitle": "Answers submitted",
     "optionPlaceholder": "Option {letter}",
     "addOption": "Add Option",
     "removeOption": "Remove option",

@@ -121,6 +121,7 @@
     "remove": "Hapus butir"
   },
   "question": {
+    "submittedTitle": "Jawaban sudah dikirim",
     "optionPlaceholder": "Opsi {letter}",
     "addOption": "Tambah Opsi",
     "removeOption": "Hapus opsi",

@@ -47,19 +47,19 @@ const v = computed(() => variantStyles[props.variant] || variantStyles["teal-int
 </script>
 
 <template>
-  <div :class="cn('relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 h-35 md:h-37.5 lg:h-40', v.hover, props.class)">
-    <div class="relative z-10 flex h-full items-center gap-4 md:gap-5 px-5 md:px-6">
-      <div v-if="icon" :class="['flex h-15 w-15 md:h-18 md:w-18 shrink-0 items-center justify-center rounded-full', v.iconBg]">
-        <component :is="icon" class="h-7 w-7 md:h-8 md:w-8" :stroke-width="2.5" />
+  <div :class="cn('relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 h-24 md:h-28', v.hover, props.class)">
+    <div class="relative z-10 flex h-full items-center gap-3 md:gap-4 px-4 md:px-5">
+      <div v-if="icon" :class="['flex size-11 md:size-12 shrink-0 items-center justify-center rounded-full', v.iconBg]">
+        <component :is="icon" class="size-5 md:size-6" :stroke-width="2.5" />
       </div>
-      <div class="flex flex-col justify-center">
-        <span class="text-xs md:text-sm font-bold uppercase tracking-wider text-navy-internity/90">
+      <div class="flex min-w-0 flex-col justify-center">
+        <span class="truncate text-xs font-bold uppercase tracking-wider text-navy-internity/90">
           {{ title }}
         </span>
-        <div class="mt-0.5 md:mt-1 text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-navy-internity">
+        <div class="text-2xl md:text-3xl font-extrabold tracking-tight text-navy-internity">
           {{ value }}
         </div>
-        <p v-if="scopeNote" class="mt-0.5 md:mt-1 text-xs md:text-sm font-medium text-slate-400">
+        <p v-if="scopeNote" class="truncate text-xs font-medium text-slate-400">
           {{ scopeNote }}
         </p>
       </div>

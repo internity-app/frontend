@@ -39,18 +39,10 @@
       "journal": "Jurnal",
       "attendance": "Presensi",
       "leave": "Izin"
-    },
-    "number": "No",
-    "type": "Jenis",
-    "student": "Siswa",
-    "activity": "Aktivitas",
-    "time": "Waktu"
+    }
   },
   "announcements": {
     "title": "Pengumuman",
-    "headingTitle": "JUDUL",
-    "headingContent": "ISI",
-    "headingDate": "TANGGAL",
     "empty": "Tidak ada pengumuman"
   },
   "student": {

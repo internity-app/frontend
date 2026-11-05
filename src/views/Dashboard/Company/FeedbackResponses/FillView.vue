@@ -17,7 +17,8 @@ import { useCompanyFeedbackDetailQuery } from '@/hooks/Company/FeedbackResponses
 import { useSubmitCompanyFeedbackResponseMutation } from '@/hooks/Company/FeedbackResponses/feedbackResponse.mutations';
 import { useAllocationsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { useAuthStore } from '@/stores/auth';
-import { PenLine, Loader2, Save, X, CheckCircle2 } from 'lucide-vue-next';
+import SubmittedNotice from '@/components/ui/question/SubmittedNotice.vue';
+import { PenLine, Loader2, Save, X } from 'lucide-vue-next';
 import type { FeedbackQuestion } from '@/types/School/Feedbacks/feedback';
 import type { AllocationFilters } from '@/types/Company/Allocations/allocation';
 
@@ -155,10 +156,7 @@ const setAnswer = (questionId: number, val: unknown) => {
         <p class="text-xs text-slate-500">{{ t('companyAssessment.feedbackResponses.fill.studentHint') }}</p>
       </div>
 
-      <div v-if="isSubmitted" class="flex items-center gap-3 rounded-md border border-teal-internity bg-white p-4 text-sm text-navy-internity">
-        <CheckCircle2 class="w-5 h-5 text-teal-internity" />
-        <span>{{ t('companyAssessment.feedbackResponses.fill.submittedNotice') }}</span>
-      </div>
+      <SubmittedNotice v-if="isSubmitted" :message="t('companyAssessment.feedbackResponses.fill.submittedNotice')" />
 
       <div v-for="(q, idx) in questions" :key="q.id" class="bg-white rounded-md border shadow-sm p-5 space-y-3">
         <div class="flex items-start justify-between gap-3">

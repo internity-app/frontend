@@ -39,18 +39,10 @@
       "journal": "Journal",
       "attendance": "Attendance",
       "leave": "Leave"
-    },
-    "number": "No",
-    "type": "Type",
-    "student": "Student",
-    "activity": "Activity",
-    "time": "Time"
+    }
   },
   "announcements": {
     "title": "Announcements",
-    "headingTitle": "TITLE",
-    "headingContent": "CONTENT",
-    "headingDate": "DATE",
     "empty": "No announcements"
   },
   "student": {

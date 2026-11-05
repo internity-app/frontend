@@ -22,7 +22,7 @@ const badgeText = computed(() => props.badge || props.title);
 </script>
 
 <template>
-  <div class="relative flex min-h-48 w-full items-center overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 shadow-sm md:min-h-56 lg:min-h-64">
+  <div class="relative flex min-h-40 w-full items-center overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 shadow-sm md:min-h-44 lg:min-h-48">
     <Button
       v-if="hasPageTour"
       type="button"
@@ -50,9 +50,12 @@ const badgeText = computed(() => props.badge || props.title);
       />
     </svg>
 
-    <!-- Lapisan elips dan bintang: di mobile menjadi pita bawah, di desktop menempati setengah kanan. -->
+    <!--
+      Lapisan elips dan bintang: di mobile menjadi latar besar di belakang tombol, di desktop menempati dua pertiga kanan.
+      Di layar sangat lebar lebarnya dikunci 4:1 terhadap tinggi header, karena dua pertiga lebar membuat gambar terlalu besar sehingga puncak elips terpotong.
+    -->
     <svg
-      class="pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full md:inset-y-0 md:left-auto md:right-0 md:h-full md:w-2/3"
+      class="pointer-events-none absolute inset-x-0 bottom-0 h-52 w-full md:inset-y-0 md:left-auto md:right-0 md:h-full md:w-2/3 2xl:w-auto 2xl:aspect-4/1"
       viewBox="0 0 2170 725"
       preserveAspectRatio="xMaxYMax slice"
       fill="none"
@@ -73,28 +76,28 @@ const badgeText = computed(() => props.badge || props.title);
     <img
       src="/ava-internity.png"
       alt=""
-      class="pointer-events-none absolute bottom-0 right-2 h-24 translate-y-2 object-contain object-bottom md:right-8 md:h-52 md:translate-y-4 lg:right-12 lg:h-60"
+      class="pointer-events-none absolute bottom-0 hidden object-contain object-bottom md:right-8 md:block md:h-40 md:translate-y-3 lg:right-12 lg:h-44"
     />
 
     <!-- Konten: di mobile teks di atas pita dekorasi, di desktop dibatasi setengah kiri agar tidak menimpa ilustrasi. -->
-    <div class="relative z-10 flex w-full flex-col justify-center px-6 pb-24 pt-6 md:px-8 md:py-8">
-      <div class="flex w-full flex-col items-start justify-center gap-1 md:w-1/2 md:gap-3">
-        <Badge variant="teal" class="px-4 py-1 text-xs md:text-sm">
+    <div class="relative z-10 flex w-full flex-col justify-center px-6 pb-6 pt-5 md:px-8 md:py-6">
+      <div class="flex w-full flex-col items-start justify-center gap-1 md:w-1/2 md:gap-2">
+        <Badge variant="teal" class="px-3 py-0.5 text-xs">
           {{ badgeText }}
         </Badge>
 
-        <h1 class="flex items-center gap-2 text-4xl font-extrabold tracking-tight text-navy-internity md:text-6xl">
-          <component :is="icon" v-if="icon" :size="32" class="shrink-0 text-navy-internity" />
+        <h1 class="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-navy-internity md:text-3xl">
+          <component :is="icon" v-if="icon" :size="26" class="shrink-0 text-navy-internity" />
           {{ title }}
         </h1>
 
-        <p v-if="subtitle" class="mt-1 text-base font-semibold leading-relaxed text-slate-600 md:text-lg">
+        <p v-if="subtitle" class="text-sm font-semibold leading-relaxed text-slate-600 md:text-base">
           {{ subtitle }}
         </p>
 
         <div
           v-if="$slots.action"
-          class="mt-4 grid w-full grid-cols-2 gap-2 *:h-auto *:min-h-9 *:w-full *:whitespace-normal *:text-center *:odd:last:col-span-2 md:flex md:*:whitespace-nowrap md:w-auto md:flex-wrap md:items-center md:gap-3 md:*:w-auto md:*:odd:last:col-span-1"
+          class="mt-3 grid w-full grid-cols-2 gap-2 *:h-auto *:min-h-9 *:w-full *:whitespace-normal *:text-center *:odd:last:col-span-2 md:flex md:*:whitespace-nowrap md:w-auto md:flex-wrap md:items-center md:gap-3 md:*:w-auto md:*:odd:last:col-span-1"
         >
           <slot name="action"></slot>
         </div>

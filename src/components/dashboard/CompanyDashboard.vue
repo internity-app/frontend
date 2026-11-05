@@ -76,24 +76,26 @@ const trendChartOption = computed(() => {
       />
     </div>
 
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-      <h3 class="text-lg font-bold text-navy-internity mb-6 flex items-center gap-2">
-        <Activity :size="20" class="text-teal-internity" />
-        {{ t('dashboard.company.trend') }}
-      </h3>
-      <div class="h-72 w-full">
-        <BaseChart :option="trendChartOption" :empty="isTrendEmpty" :empty-text="t('dashboard.trendEmpty')" />
+    <div class="grid gap-6 lg:grid-cols-3">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2">
+        <h3 class="text-lg font-bold text-navy-internity mb-6 flex items-center gap-2">
+          <Activity :size="20" class="text-teal-internity" />
+          {{ t('dashboard.company.trend') }}
+        </h3>
+        <div class="h-72 w-full">
+          <BaseChart :option="trendChartOption" :empty="isTrendEmpty" :empty-text="t('dashboard.trendEmpty')" />
+        </div>
+      </div>
+
+      <div class="relative">
+        <DashboardAnnouncements class="lg:absolute lg:inset-0" :announcements="data.announcements" />
       </div>
     </div>
 
-    <div class="grid lg:grid-cols-2 gap-6 items-start">
-      <DashboardActivities
-        :title="t('dashboard.company.pendingTitle')"
-        :empty-text="t('dashboard.company.pendingEmpty')"
-        :activities="data.recent_activities"
-      />
-
-      <DashboardAnnouncements :announcements="data.announcements" />
-    </div>
+    <DashboardActivities
+      :title="t('dashboard.company.pendingTitle')"
+      :empty-text="t('dashboard.company.pendingEmpty')"
+      :activities="data.recent_activities"
+    />
   </div>
 </template>

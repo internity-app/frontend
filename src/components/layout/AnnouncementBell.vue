@@ -48,7 +48,7 @@ const goToAll = () => {
       leave-from-class="transform opacity-100 scale-100 translate-y-0"
       leave-to-class="transform opacity-0 scale-95 -translate-y-2"
     >
-      <div v-if="open" class="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-20 sm:top-full mt-2 sm:w-80 md:w-96 origin-top-right rounded-xl border border-slate-200 bg-white p-4 shadow-xl z-50">
+      <div v-if="open" class="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-18 sm:top-full mt-2 sm:w-80 md:w-96 origin-top-right rounded-xl border border-slate-200 bg-white p-4 shadow-xl z-50">
         <div class="flex items-center justify-between pb-3 border-b border-slate-200">
           <div class="flex items-center gap-2">
             <div class="p-1.5 rounded-lg bg-slate-50 text-amber-600">

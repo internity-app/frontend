@@ -18,7 +18,7 @@ import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useAuthStore } from '@/stores/auth';
 import { formatDate } from '@/lib/date';
-import { FileText, Plus, Eye } from '@lucide/vue';
+import { FileText, Plus, Eye, Layers } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { PROPOSAL_STATUS_OPTIONS, PROPOSAL_STATUS_VARIANTS } from '@/types/School/PlacementProposals/placementProposal';
 import type { PlacementProposal, PlacementProposalFilters, ProposalStatus } from '@/types/School/PlacementProposals/placementProposal';
@@ -141,9 +141,14 @@ const columns = computed<ColumnDef<PlacementProposal>[]>(() => [
       :icon="FileText"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.placement-proposals.create' })">
-          <Plus class="w-4 h-4" /> {{ t('schoolPlacement.proposals.index.create') }}
-        </Button>
+        <div class="flex flex-wrap gap-2">
+          <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.placement-proposals.create' })">
+            <Plus class="w-4 h-4" /> {{ t('schoolPlacement.proposals.index.create') }}
+          </Button>
+          <Button v-if="canCreate" variant="navyOutline" @click="router.push({ name: 'school.placement-proposals.bulk' })">
+            <Layers class="w-4 h-4" /> {{ t('schoolPlacement.bulk.entry') }}
+          </Button>
+        </div>
       </template>
     </PageHeader>
 

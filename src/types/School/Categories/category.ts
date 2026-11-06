@@ -1,5 +1,6 @@
 export interface Category {
   id: number;
+  school_id?: number | null;
   name: string;
   description: string | null;
   created_at: string;

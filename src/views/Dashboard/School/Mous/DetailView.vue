@@ -32,7 +32,9 @@ const rejectOpen = ref(false);
 const isEditable = computed(() => mou.value?.status === 'draft' || mou.value?.status === 'rejected');
 const canEdit = computed(() => isEditable.value && authStore.hasPermission('mous:update'));
 const canSubmit = computed(() => isEditable.value && (authStore.hasPermission('mous:update') || authStore.hasPermission('mous:create')));
-const canApprove = computed(() => (mou.value?.status === 'draft' || mou.value?.status === 'in_review') && authStore.hasPermission('mous:approve'));
+const canApprove = computed(() => mou.value?.status === 'in_review'
+  && authStore.hasPermission('mous:approve')
+  && mou.value.drafted_by_user?.id !== authStore.user?.id);
 const canReject = computed(() => mou.value?.status === 'in_review' && authStore.hasPermission('mous:approve'));
 const canDelete = computed(() => authStore.hasPermission('mous:delete'));
 

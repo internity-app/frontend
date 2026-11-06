@@ -161,6 +161,7 @@
       "noCertificates": "No certificates yet."
     },
     "form": {
+      "yearlyHint": "The tracer study is filled in once a year. Submitting again in {year} replaces your earlier answers.",
       "currentActivity": "Your Current Activity",
       "institution": {
         "Employed": "Company / Organization Name",

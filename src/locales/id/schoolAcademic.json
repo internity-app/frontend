@@ -236,7 +236,9 @@
       "latitude": "Latitude (Opsional)",
       "longitude": "Longitude (Opsional)",
       "radius": "Radius Geofence (meter)",
-      "radiusHint": "Radius batas aman presensi siswa (10 - 1000 meter)."
+      "radiusHint": "Radius batas aman presensi siswa (10 - 1000 meter).",
+      "timezone": "Zona Waktu",
+      "timezoneHint": "Dipakai untuk jam presensi, shift, dan kalender sekolah."
     },
     "submit": "Simpan Pembaruan",
     "validation": {
@@ -250,6 +252,7 @@
       "longitudeNumber": "Longitude harus berupa angka",
       "longitudeMin": "Longitude minimal -180",
       "longitudeMax": "Longitude maksimal 180",
+      "timezoneRequired": "Zona waktu wajib dipilih",
       "radiusRequired": "Radius geofence wajib diisi",
       "radiusNumber": "Radius geofence harus berupa angka",
       "radiusInt": "Radius geofence harus bilangan bulat",
@@ -268,7 +271,7 @@
       "viewLog": "Lihat Log",
       "perfect": "Sempurna",
       "filters": { "allTypes": "Semua Jenis", "allStatuses": "Semua Status" },
-      "types": { "students": "Siswa", "placements": "Penempatan", "companies": "Perusahaan" },
+      "types": { "students": "Siswa", "schoolUsers": "Pengguna Sekolah", "companies": "Perusahaan" },
       "statuses": { "pending": "Menunggu", "processing": "Diproses", "completed": "Selesai", "failed": "Gagal" }
     },
     "errorLog": {

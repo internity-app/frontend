@@ -110,6 +110,8 @@ const onSubmit = handleSubmit((formValues) => {
 <template>
   <form class="space-y-6" @submit.prevent="onSubmit">
     <fieldset :disabled="disabled" class="space-y-6 disabled:opacity-60">
+      <p class="text-xs text-slate-500">{{ t('studentServices.alumni.form.yearlyHint', { year: new Date().getFullYear() }) }}</p>
+
       <FormField name="career_status">
         <FormItem>
           <FormLabel>{{ t('studentServices.alumni.form.currentActivity') }}</FormLabel>

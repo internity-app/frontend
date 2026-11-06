@@ -165,6 +165,7 @@ watch(() => props.template, (template) => {
 const { data: formOptions } = useAssessmentTemplateFormOptionsQuery();
 const periodOptions = computed(() => formOptions.value?.data?.internship_periods ?? []);
 const majorOptions = computed(() => formOptions.value?.data?.majors ?? []);
+/** Backend hanya menerima mitra aktif sekolah; perusahaan lama yang sudah tidak aktif dibuang saat simpan. */
 const companyOptions = computed(() => formOptions.value?.data?.companies ?? []);
 
 watch(periodOptions, (options) => {
@@ -206,7 +207,7 @@ const onSubmit = handleSubmit((formValues) => {
     is_all_majors: allMajors,
     major_ids: allMajors ? undefined : formValues.major_ids,
     is_all_companies: allCompanies,
-    company_ids: allCompanies ? undefined : formValues.company_ids,
+    company_ids: allCompanies ? undefined : formValues.company_ids.filter((id) => companyOptions.value.some((company) => company.id === id)),
     is_active: formValues.is_active,
     components: toPayloadComponents(formValues.components, mode === 'all'),
   });

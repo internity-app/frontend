@@ -362,6 +362,7 @@
       "latitudeLabel": "Latitude (Opsional)",
       "longitudeLabel": "Longitude (Opsional)",
       "radiusLabel": "Radius Geofence, meter (Opsional)",
+      "timezoneLabel": "Zona Waktu",
       "fullNameLabel": "Nama Lengkap",
       "usernameLabel": "Username",
       "usernamePlaceholder": "Minimal 3 karakter",

@@ -46,7 +46,7 @@ const schema = computed(() =>
     partnership_status: z.enum(['Active', 'Pending', 'Expired', 'Suspended']).nullable().optional(),
     student_quota: z.number({ invalid_type_error: t('schoolPlacement.companies.form.validation.quotaNumber') })
       .int(t('schoolPlacement.companies.form.validation.quotaInt'))
-      .min(0, t('schoolPlacement.companies.form.validation.quotaMin'))
+      .min(1, t('schoolPlacement.companies.form.validation.quotaMin'))
       .nullable()
       .optional(),
     mou_number: z.string().max(100, t('schoolPlacement.companies.form.validation.mouNumberMax')).nullable().optional(),
@@ -224,7 +224,7 @@ const onSubmit = handleSubmit(async (formValues) => {
 
               <div class="space-y-1.5">
                 <Label for="quota">{{ t('schoolPlacement.companies.connect.quota') }}</Label>
-                <Input id="quota" type="number" min="0" :model-value="values.student_quota" @update:model-value="(val) => setFieldValue('student_quota', val === '' ? null : Number(val))" :placeholder="t('schoolPlacement.companies.connect.quotaPlaceholder')" />
+                <Input id="quota" type="number" min="1" :model-value="values.student_quota" @update:model-value="(val) => setFieldValue('student_quota', val === '' ? null : Number(val))" :placeholder="t('schoolPlacement.companies.connect.quotaPlaceholder')" />
                 <p v-if="errors.student_quota" class="text-xs text-red-500">{{ errors.student_quota }}</p>
               </div>
             </div>

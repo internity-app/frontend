@@ -6,6 +6,7 @@ export interface MajorHeadOf {
 
 export interface Major {
   id: number;
+  school_id?: number | null;
   code: string;
   name: string;
   description: string | null;

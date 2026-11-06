@@ -106,6 +106,12 @@
     "remove": "Remove file",
     "count": "{count} of {max} files selected"
   },
+  "timezone": {
+    "placeholder": "Select a time zone",
+    "wib": "WIB (Asia/Jakarta)",
+    "wita": "WITA (Asia/Makassar)",
+    "wit": "WIT (Asia/Jayapura)"
+  },
   "importFile": {
     "required": "Please choose a file first.",
     "invalidFormat": "The file must be .xlsx, .xls, or .csv.",

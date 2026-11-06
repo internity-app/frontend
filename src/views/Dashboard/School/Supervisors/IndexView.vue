@@ -13,7 +13,8 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { useSupervisorsQuery } from '@/hooks/School/Supervisors/supervisor.queries';
 import { useDeleteSupervisorMutation } from '@/hooks/School/Supervisors/supervisor.mutations';
-import { UsersRound, Plus, Edit, Trash2 } from '@lucide/vue';
+import ImportSupervisorModal from './_components/ImportSupervisorModal.vue';
+import { UsersRound, Plus, Edit, Trash2, FileUp } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Supervisor, SupervisorFilters } from '@/types/School/Supervisors/supervisor';
@@ -26,6 +27,7 @@ const canCreate = computed(() => authStore.hasPermission('school-users:create'))
 const canUpdate = computed(() => authStore.hasPermission('school-users:update'));
 const canDelete = computed(() => authStore.hasPermission('school-users:delete'));
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
+const showImportModal = ref(false);
 
 const filters = ref<SupervisorFilters>({
   search: ''
@@ -131,9 +133,14 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
       :icon="UsersRound"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.supervisors.create' })">
-          <Plus class="w-4 h-4 " /> {{ t('schoolPeople.supervisors.index.add') }}
-        </Button>
+        <div class="flex flex-wrap gap-2">
+          <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.supervisors.create' })">
+            <Plus class="w-4 h-4 " /> {{ t('schoolPeople.supervisors.index.add') }}
+          </Button>
+          <Button v-if="canCreate" variant="navyOutline" @click="showImportModal = true">
+            <FileUp class="w-4 h-4 " /> {{ t('schoolPeople.supervisors.index.import') }}
+          </Button>
+        </div>
       </template>
     </PageHeader>
 
@@ -162,5 +169,7 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
     />
+
+    <ImportSupervisorModal v-if="canCreate" v-model:open="showImportModal" />
   </div>
 </template>

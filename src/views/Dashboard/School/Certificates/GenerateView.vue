@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, h, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { RouterLink, useRouter } from 'vue-router';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
@@ -49,6 +49,11 @@ const { data: templatesData } = canReadTemplates
   ? useCertificateTemplatesQuery(computed(() => ({ per_page: 100 })))
   : { data: ref(undefined) };
 const templates = computed(() => templatesData.value?.data?.data ?? []);
+
+/** Backend menolak penerbitan tanpa template aktif sekolah (422), jadi tombol ditahan sampai ada. */
+const lacksActiveTemplate = computed(() => templatesData.value !== undefined
+  && templateChoice.value === USE_ACTIVE_TEMPLATE
+  && !templates.value.some((tpl) => tpl.is_active));
 
 const { mutate: generateCertificate, isPending: isGenerating } = useGenerateCertificateMutation();
 const { mutate: batchGenerate, isPending: isBatchGenerating } = useBatchGenerateCertificatesMutation();
@@ -190,13 +195,20 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
         </Select>
       </div>
 
+      <p v-if="lacksActiveTemplate" class="text-sm font-medium text-amber-600">
+        {{ t('schoolPlacement.certificates.generate.noActiveTemplate') }}
+        <RouterLink :to="{ name: 'school.certificate-templates' }" class="font-semibold text-teal-internity hover:underline">
+          {{ t('schoolPlacement.certificates.generate.openTemplates') }}
+        </RouterLink>
+      </p>
+
       <p class="text-xs text-slate-500">{{ t('schoolPlacement.certificates.generate.numberingHint') }}</p>
 
       <div class="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
         <span class="text-sm font-semibold text-navy-internity">{{ t('schoolPlacement.certificates.generate.selectedCount', { count: selectedIds.length }) }}</span>
         <div class="flex flex-wrap gap-3">
           <Button type="button" variant="outline" @click="goToList">{{ t('schoolPlacement.certificates.generate.cancel') }}</Button>
-          <Button type="button" variant="navy" :disabled="selectedIds.length === 0 || isPending" @click="onSubmit">
+          <Button type="button" variant="navy" :disabled="selectedIds.length === 0 || isPending || lacksActiveTemplate" @click="onSubmit">
             <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
             <FilePlus2 v-else class="w-4 h-4" />
             {{ t('schoolPlacement.certificates.generate.submit') }}

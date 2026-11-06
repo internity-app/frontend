@@ -11,6 +11,8 @@ import MapPicker from '@/components/ui/MapPicker.vue';
 import { Textarea } from '@/components/ui/textarea';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Loader2, Save, X } from '@lucide/vue';
+import TimezoneSelect from '@/components/ui/TimezoneSelect.vue';
+import { SCHOOL_DEFAULT_TIMEZONE } from '@/types/School/Profile/schoolProfile';
 import type { ProvisionSchoolPayload } from '@/types/Platform/TenantProvisioning/tenantProvisioning';
 import type { ApiErrorResponse } from '@/types/api';
 import type { MapCoordinate } from '@/types/map';
@@ -39,6 +41,7 @@ const schema = computed(() => z.object({
   latitude: optionalNumber(z.number({ message: t('platform.tenantProvisioning.common.validation.latitudeNumber') }).min(-90, t('platform.tenantProvisioning.common.validation.latitudeMin')).max(90, t('platform.tenantProvisioning.common.validation.latitudeMax'))),
   longitude: optionalNumber(z.number({ message: t('platform.tenantProvisioning.common.validation.longitudeNumber') }).min(-180, t('platform.tenantProvisioning.common.validation.longitudeMin')).max(180, t('platform.tenantProvisioning.common.validation.longitudeMax'))),
   geofence_radius: optionalNumber(z.number({ message: t('platform.tenantProvisioning.common.validation.radiusNumber') }).int(t('platform.tenantProvisioning.common.validation.radiusInteger')).min(10, t('platform.tenantProvisioning.common.validation.radiusMin')).max(1000, t('platform.tenantProvisioning.common.validation.radiusMax'))),
+  timezone: z.string().min(1),
   admin: z.object({
     username: z.string().trim().min(3, t('platform.tenantProvisioning.common.validation.usernameMin')).max(50, t('platform.tenantProvisioning.common.validation.usernameMax')),
     full_name: z.string().trim().min(1, t('platform.tenantProvisioning.common.validation.fullNameRequired')).max(150, t('platform.tenantProvisioning.common.validation.fullNameMax')),
@@ -55,6 +58,7 @@ interface SchoolProvisionValues {
   latitude: number | null;
   longitude: number | null;
   geofence_radius: number | null;
+  timezone: string;
   admin: {
     username: string;
     full_name: string;
@@ -73,6 +77,7 @@ const { handleSubmit, setFieldValue, setFieldError, values } = useForm<SchoolPro
     latitude: null,
     longitude: null,
     geofence_radius: null,
+    timezone: SCHOOL_DEFAULT_TIMEZONE,
     admin: { username: '', full_name: '', email: '', password: '', phone_number: null },
   },
 });
@@ -84,7 +89,7 @@ const onMapSelect = ({ latitude, longitude }: MapCoordinate) => {
 
 const applyBackendErrors = (errors: ApiErrorResponse['errors']) => {
   if (!errors) return;
-  const paths = ['name', 'npsn', 'address', 'latitude', 'longitude', 'geofence_radius', 'admin.username', 'admin.full_name', 'admin.email', 'admin.password', 'admin.phone_number'] as const;
+  const paths = ['name', 'npsn', 'address', 'latitude', 'longitude', 'geofence_radius', 'timezone', 'admin.username', 'admin.full_name', 'admin.email', 'admin.password', 'admin.phone_number'] as const;
   for (const path of paths) {
     const message = errors[path]?.[0];
     if (message) setFieldError(path, message);
@@ -99,6 +104,7 @@ const onSubmit = handleSubmit((formValues) => {
     latitude: formValues.latitude ?? null,
     longitude: formValues.longitude ?? null,
     geofence_radius: formValues.geofence_radius ?? null,
+    timezone: formValues.timezone,
     admin: {
       username: formValues.admin.username.trim(),
       full_name: formValues.admin.full_name.trim(),
@@ -185,6 +191,16 @@ const onSubmit = handleSubmit((formValues) => {
             <FormLabel>{{ t('platform.tenantProvisioning.common.radiusLabel') }}</FormLabel>
             <FormControl>
               <Input type="number" min="10" max="1000" step="1" placeholder="100" class="w-full" v-bind="componentField" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+
+        <FormField v-slot="{ componentField }" name="timezone">
+          <FormItem>
+            <FormLabel>{{ t('platform.tenantProvisioning.common.timezoneLabel') }}</FormLabel>
+            <FormControl>
+              <TimezoneSelect v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>

@@ -78,6 +78,19 @@ export interface CreatePlacementProposalPayload {
   letter_file?: File | null;
 }
 
+export interface BulkPlacementProposalMapping {
+  company_id: number;
+  major_id?: number | null;
+  notes?: string | null;
+  student_ids: number[];
+}
+
+export interface BulkPlacementProposalPayload {
+  internship_period_id: number;
+  notes?: string | null;
+  mappings: BulkPlacementProposalMapping[];
+}
+
 export interface ProposalDispositionPayload {
   status: ProposalDecision;
   notes?: string | null;

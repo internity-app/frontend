@@ -35,10 +35,10 @@ const schema = computed(() =>
     website: z.string().max(255, t('schoolPlacement.companies.form.validation.websiteMax')).nullable().optional(),
     partnership_status: z.enum(['Active', 'Pending', 'Expired', 'Suspended']).nullable().optional(),
     student_quota: z.preprocess(
-      (val) => (val === '' || val === undefined ? null : val),
+      (val) => (val === '' || val === null || val === undefined ? null : Number(val)),
       z.number({ invalid_type_error: t('schoolPlacement.companies.form.validation.quotaNumber') })
         .int(t('schoolPlacement.companies.form.validation.quotaInt'))
-        .min(0, t('schoolPlacement.companies.form.validation.quotaMin'))
+        .min(1, t('schoolPlacement.companies.form.validation.quotaMin'))
         .nullable(),
     ).optional(),
     mou_number: z.string().max(100, t('schoolPlacement.companies.form.validation.mouNumberMax')).nullable().optional(),

@@ -21,7 +21,8 @@ const toFormData = (payload: CertificateTemplatePayload) => {
   if (payload.background_file) formData.append('background_file', payload.background_file);
   payload.layout_elements.forEach((element, index) => {
     Object.entries(element).forEach(([key, value]) => {
-      if (value !== null && value !== undefined && value !== '') formData.append(`layout_elements[${index}][${key}]`, String(value));
+      if (key === 'image_preview' || value === null || value === undefined || value === '') return;
+      formData.append(`layout_elements[${index}][${key}]`, value instanceof File ? value : String(value));
     });
   });
   return formData;

@@ -97,6 +97,27 @@ export interface PlacementPayload {
   continued_from_placement_id?: number | null;
 }
 
+export interface PlacementBulkMapping {
+  placement_type: PlacementType;
+  company_id?: number | null;
+  school_supervisor_id: number;
+  default_work_schedule_id?: number | null;
+  student_ids: number[];
+}
+
+export interface PlacementBulkPayload {
+  internship_period_id: number;
+  start_date: string;
+  end_date: string;
+  notes?: string | null;
+  mappings: PlacementBulkMapping[];
+}
+
+export interface PickedStudent {
+  id: number;
+  label: string;
+}
+
 export interface FormOptions {
   internship_periods: Array<{ id: number; academic_year_id: number; name: string; start_date: string; end_date: string; is_active: boolean }>;
   available_students: Array<{ id: number; name: string | null; student_number: string | null; class_name: string | null; major_id: number | null }>;
@@ -152,4 +173,3 @@ export interface PlacementExportParams {
 
 export type RecommendedCompany = Company;
 
-export type { ImportBatch as PlacementImportResult } from '@/types/School/Imports/importBatch';

@@ -60,12 +60,14 @@ export const CERTIFICATE_DEFAULT_ORIENTATION: CertificateOrientation = 'landscap
 export const CERTIFICATE_BACKGROUND_EXTENSIONS = ['png', 'jpg', 'jpeg'];
 export const CERTIFICATE_BACKGROUND_MAX_SIZE = 10240 * 1024;
 export const CERTIFICATE_ROTATION_LIMIT = 360;
+export const CERTIFICATE_IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg'];
+export const CERTIFICATE_IMAGE_MAX_SIZE = 10240 * 1024;
 
 export type CertificateTemplateField = typeof CERTIFICATE_TEMPLATE_FIELDS[number];
 type CertificateElementType = typeof CERTIFICATE_ELEMENT_TYPES[number];
 
 export interface LayoutElement {
-  /** Wajib bila `text` dan `image_url` kosong; `text` (maks 500) didahulukan oleh backend saat PDF dibuat. */
+  /** Wajib bila `text` dan gambar kosong; `text` (maks 500) didahulukan oleh backend saat PDF dibuat. */
   field?: CertificateTemplateField | null;
   text?: string | null;
   x: number;
@@ -81,8 +83,15 @@ export interface LayoutElement {
   rotation?: number | null;
   /** Backend menggambar QR hanya untuk `qr_code` dan gambar hanya untuk `image`; selain itu dianggap teks. */
   type?: CertificateElementType | null;
-  image_url?: string | null;
+  /** Unggahan baru (png/jpg, maks 10 MB). */
+  image_file?: File | null;
+  /** Gambar yang sudah tersimpan; respons backend tidak menyertakan URL pratinjaunya. */
+  image_file_id?: number | null;
+  /** Hanya untuk pratinjau di editor, tidak dikirim ke backend. */
+  image_preview?: string | null;
 }
+
+export const hasElementImage = (element: Pick<LayoutElement, 'image_file' | 'image_file_id'>) => !!element.image_file || !!element.image_file_id;
 
 /** Jenis elemen bagi `field`: QR verifikasi memakai `qr_code`, data lain berupa teks. */
 export const elementTypeForField = (field: CertificateTemplateField | null | undefined): CertificateElementType => (field === 'verification_qr' ? 'qr_code' : 'text');
@@ -90,7 +99,7 @@ export const elementTypeForField = (field: CertificateTemplateField | null | und
 /** Template lama tidak menyimpan `type`, padahal backend kini mengenali QR dan gambar dari tipe itu. */
 export const normalizeElement = (element: LayoutElement): LayoutElement => {
   if (element.type) return element;
-  if (element.image_url) return { ...element, type: 'image' };
+  if (hasElementImage(element)) return { ...element, type: 'image' };
   return { ...element, type: element.text ? 'text' : elementTypeForField(element.field) };
 };
 

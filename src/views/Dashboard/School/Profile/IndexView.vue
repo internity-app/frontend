@@ -18,6 +18,8 @@ import {
 import { MapPin, Save, Loader2 } from '@lucide/vue';
 import { useSchoolProfileQuery } from '@/hooks/School/Profile/schoolProfile.queries';
 import { useUpdateSchoolProfileMutation } from '@/hooks/School/Profile/schoolProfile.mutations';
+import TimezoneSelect from '@/components/ui/TimezoneSelect.vue';
+import { SCHOOL_DEFAULT_TIMEZONE } from '@/types/School/Profile/schoolProfile';
 import type { UpdateSchoolProfilePayload } from '@/types/School/Profile/schoolProfile';
 import type { MapCoordinate } from '@/types/map';
 
@@ -49,6 +51,7 @@ const schema = computed(() => z.object({
       .min(10, t('schoolAcademic.profile.validation.radiusMin'))
       .max(1000, t('schoolAcademic.profile.validation.radiusMax'))
   ),
+  timezone: z.string({ required_error: t('schoolAcademic.profile.validation.timezoneRequired') }).min(1, t('schoolAcademic.profile.validation.timezoneRequired')),
 }));
 
 const { handleSubmit, resetForm, setFieldValue, values } = useForm({
@@ -59,7 +62,8 @@ const { handleSubmit, resetForm, setFieldValue, values } = useForm({
     address: '',
     latitude: null,
     longitude: null,
-    geofence_radius: 50
+    geofence_radius: 50,
+    timezone: SCHOOL_DEFAULT_TIMEZONE
   }
 });
 
@@ -72,7 +76,8 @@ watch(() => data.value?.data, (profile) => {
         address: profile.address || '',
         latitude: profile.latitude,
         longitude: profile.longitude,
-        geofence_radius: profile.geofence_radius ?? 50
+        geofence_radius: profile.geofence_radius ?? 50,
+        timezone: profile.timezone ?? SCHOOL_DEFAULT_TIMEZONE
       }
     });
   }
@@ -172,16 +177,29 @@ const onSubmit = handleSubmit((formValues) => {
           </FormField>
         </div>
 
-        <FormField v-slot="{ componentField }" name="geofence_radius">
-          <FormItem>
-            <FormLabel>{{ t('schoolAcademic.profile.form.radius') }} <span class="text-red-500">*</span></FormLabel>
-            <FormControl>
-              <Input type="number" min="10" max="1000" placeholder="50" :disabled="!canUpdate" v-bind="componentField" />
-            </FormControl>
-            <p class="text-xs text-slate-500">{{ t('schoolAcademic.profile.form.radiusHint') }}</p>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <FormField v-slot="{ componentField }" name="geofence_radius">
+            <FormItem>
+              <FormLabel>{{ t('schoolAcademic.profile.form.radius') }} <span class="text-red-500">*</span></FormLabel>
+              <FormControl>
+                <Input type="number" min="10" max="1000" placeholder="50" :disabled="!canUpdate" v-bind="componentField" />
+              </FormControl>
+              <p class="text-xs text-slate-500">{{ t('schoolAcademic.profile.form.radiusHint') }}</p>
+              <FormMessage />
+            </FormItem>
+          </FormField>
+
+          <FormField v-slot="{ componentField }" name="timezone">
+            <FormItem>
+              <FormLabel>{{ t('schoolAcademic.profile.form.timezone') }} <span class="text-red-500">*</span></FormLabel>
+              <FormControl>
+                <TimezoneSelect :disabled="!canUpdate" v-bind="componentField" />
+              </FormControl>
+              <p class="text-xs text-slate-500">{{ t('schoolAcademic.profile.form.timezoneHint') }}</p>
+              <FormMessage />
+            </FormItem>
+          </FormField>
+        </div>
       </div>
 
       <div v-if="canUpdate" class="flex justify-end">

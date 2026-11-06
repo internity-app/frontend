@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { PlacementService } from '@/services/School/Placements/placement.service';
-import { saveDownloadedFile } from '@/lib/file';
-import type { PlacementPayload, PlacementExportParams } from '@/types/School/Placements/placement';
+import type { PlacementBulkPayload, PlacementPayload, PlacementExportParams } from '@/types/School/Placements/placement';
 import { useJobTrackerStore } from '@/stores/jobTracker';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
@@ -13,6 +12,21 @@ export const useCreatePlacementMutation = () => {
   
   return useMutation({
     mutationFn: (payload: PlacementPayload) => PlacementService.createPlacement(payload),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.invalidateQueries({ queryKey: ['school-placements'] });
+    },
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+    }
+  });
+};
+
+export const useCreateBulkPlacementMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: PlacementBulkPayload) => PlacementService.createBulkPlacements(payload),
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['school-placements'] });
@@ -96,34 +110,6 @@ export const useExportPlacementsMutation = () => {
       if (res.data?.id) {
         jobStore.addJob(res.data.id, 'export', i18n.global.t('layout.jobs.titles.placementsExport'));
       }
-    },
-    onError: (error: AxiosError<ApiErrorResponse>) => {
-      toast.error(error.response?.data?.message as string);
-    }
-  });
-};
-
-export const useImportPlacementMutation = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ file }: { file: File }) => PlacementService.importPlacements(file),
-    onSuccess: (res) => {
-      toast.success(res.message);
-      queryClient.invalidateQueries({ queryKey: ['importBatches'] });
-      queryClient.invalidateQueries({ queryKey: ['school-placements'] });
-    },
-    onError: (error: AxiosError<ApiErrorResponse>) => {
-      toast.error(error.response?.data?.message as string);
-    }
-  });
-};
-
-export const useDownloadPlacementImportTemplateMutation = () => {
-  return useMutation({
-    mutationFn: () => PlacementService.downloadImportTemplate(),
-    onSuccess: (file) => {
-      saveDownloadedFile(file);
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);

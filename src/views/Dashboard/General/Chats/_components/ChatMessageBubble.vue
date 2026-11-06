@@ -12,6 +12,8 @@ import ChatAttachmentDialog from './ChatAttachmentDialog.vue';
 const props = defineProps<{
   message: ChatMessage;
   isOwn: boolean;
+  /** Admin ruang boleh menghapus pesan anggota lain, tetapi tidak mengubahnya. */
+  isRoomAdmin?: boolean;
   showSender: boolean;
   showStatus: boolean;
   selecting?: boolean;
@@ -30,14 +32,15 @@ const { t } = useI18n();
 
 const isPreviewOpen = ref(false);
 const attachmentUrl = computed(() => resolveStorageUrl(props.message.attachment?.file_path));
-const canManage = computed(
-  () => props.isOwn && !props.message.is_deleted && !props.message.isPending && !props.message.isFailed && props.message.id > 0
+const isSettled = computed(
+  () => !props.message.is_deleted && !props.message.isPending && !props.message.isFailed && props.message.id > 0
 );
+const canManage = computed(() => (props.isOwn || props.isRoomAdmin) && isSettled.value);
 const isSelectable = computed(() => canManage.value);
 const handleRowClick = () => {
   if (props.selecting && isSelectable.value) emit('toggle-select', props.message);
 };
-const canEdit = computed(() => canManage.value);
+const canEdit = computed(() => props.isOwn && isSettled.value);
 const isVoiceNote = computed(() => !!props.message.metadata?.is_voice_note);
 </script>
 

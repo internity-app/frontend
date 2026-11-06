@@ -133,7 +133,7 @@ const columns = computed<ColumnDef<ImportBatch>[]>(() => [
             <SelectContent>
               <SelectItem value="all">{{ t('schoolAcademic.imports.index.filters.allTypes') }}</SelectItem>
               <SelectItem value="students">{{ t('schoolAcademic.imports.index.types.students') }}</SelectItem>
-              <SelectItem value="placements">{{ t('schoolAcademic.imports.index.types.placements') }}</SelectItem>
+              <SelectItem value="school_users">{{ t('schoolAcademic.imports.index.types.schoolUsers') }}</SelectItem>
               <SelectItem value="companies">{{ t('schoolAcademic.imports.index.types.companies') }}</SelectItem>
             </SelectContent>
           </Select>

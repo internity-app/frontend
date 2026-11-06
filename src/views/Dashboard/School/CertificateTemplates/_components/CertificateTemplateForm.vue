@@ -17,7 +17,7 @@ import {
   CERTIFICATE_BACKGROUND_EXTENSIONS, CERTIFICATE_BACKGROUND_MAX_SIZE, CERTIFICATE_DEFAULT_ORIENTATION, CERTIFICATE_DEFAULT_PAPER,
   CERTIFICATE_ELEMENT_TYPES, CERTIFICATE_FONT_FAMILIES, CERTIFICATE_FONT_WEIGHTS, CERTIFICATE_ORIENTATIONS,
   CERTIFICATE_PAPER_SIZES, CERTIFICATE_ROTATION_LIMIT, CERTIFICATE_TEMPLATE_FIELDS, CERTIFICATE_TEXT_ALIGNS,
-  canvasForPaper, normalizeElement, paperRatio,
+  canvasForPaper, hasElementImage, normalizeElement, paperRatio,
 } from '@/types/School/CertificateTemplates/certificateTemplate';
 import type {
   CertificateOrientation, CertificatePaperSize, CertificateTemplate, CertificateTemplatePayload, LayoutElement,
@@ -58,13 +58,14 @@ const elementSchema = computed(() => z.object({
     .max(CERTIFICATE_ROTATION_LIMIT, t('schoolCertificateTemplates.validation.rotationRange'))
     .nullable().optional(),
   type: z.enum(CERTIFICATE_ELEMENT_TYPES).nullable().optional(),
-  image_url: z.string().url(t('schoolCertificateTemplates.validation.imageUrlInvalid')).nullable().optional(),
-}).refine((element) => !!element.field || !!element.text?.trim() || !!element.image_url, {
+  image_file: z.custom<File>((value) => value instanceof File).nullable().optional(),
+  image_file_id: z.number().nullable().optional(),
+}).refine((element) => !!element.field || !!element.text?.trim() || hasElementImage(element), {
   message: t('schoolCertificateTemplates.validation.fieldOrTextRequired'),
   path: ['text'],
-}).refine((element) => element.type !== 'image' || !!element.image_url, {
+}).refine((element) => element.type !== 'image' || hasElementImage(element), {
   message: t('schoolCertificateTemplates.validation.imageRequired'),
-  path: ['image_url'],
+  path: ['image_file'],
 }));
 
 const schema = computed(() => z.object({

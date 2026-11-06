@@ -1,5 +1,8 @@
 import api from '@/plugins/axios';
-import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
+import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
+import type { ApiResponse, ApiPaginationResponse, DownloadedFile } from '@/types/api';
+import type { DuplicateStrategy } from '@/types/School/Companies/company';
+import type { ImportBatch } from '@/types/School/Imports/importBatch';
 import type { Supervisor, SupervisorFilters, SupervisorPayload } from '@/types/School/Supervisors/supervisor';
 
 export const SupervisorService = {
@@ -25,6 +28,25 @@ export const SupervisorService = {
 
   deleteSupervisor: async (id: number) => {
     const response = await api.delete<ApiResponse<null>>(`v1/school/supervisors/${id}`);
+    return response.data;
+  },
+
+  downloadImportTemplate: async (): Promise<DownloadedFile> => {
+    try {
+      const response = await api.get<Blob>('v1/school/supervisors/import-template', { responseType: 'blob' });
+      return toDownloadedFile(response, 'Template_Import_Pengguna_Sekolah.csv');
+    } catch (error) {
+      return unwrapBlobError(error);
+    }
+  },
+
+  importSupervisors: async (file: File, duplicateStrategy: DuplicateStrategy) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('duplicate_strategy', duplicateStrategy);
+    const response = await api.post<ApiResponse<ImportBatch>>('v1/school/supervisors/import', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
     return response.data;
   }
 };

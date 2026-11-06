@@ -1,6 +1,7 @@
 import api from '@/plugins/axios';
 import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
 import type {
+  BulkPlacementProposalPayload,
   CreatePlacementProposalPayload,
   PlacementProposal,
   PlacementProposalFilters,
@@ -32,6 +33,11 @@ export const PlacementProposalService = {
     const response = await api.post<ApiResponse<PlacementProposal>>('v1/school/placement-proposals', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
+    return response.data;
+  },
+
+  createBulkProposals: async (payload: BulkPlacementProposalPayload) => {
+    const response = await api.post<ApiResponse<PlacementProposal[]>>('v1/school/placement-proposals/bulk', payload);
     return response.data;
   },
 

@@ -1,8 +1,7 @@
 import api from '@/plugins/axios';
-import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
-import type { ApiResponse, ApiPaginationResponse, DownloadedFile } from '@/types/api';
+import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
 import type { ExportBatch } from '@/types/System/BackgroundJobs/job';
-import type { Placement, PlacementFilters, PlacementPayload, FormOptions, FormOptionsParams, FilterOptions, FilterOptionsParams, PlacementImportResult, BatchFinalizePlacementResult, PlacementExportParams, RecommendedCompany } from '@/types/School/Placements/placement';
+import type { Placement, PlacementBulkPayload, PlacementFilters, PlacementPayload, FormOptions, FormOptionsParams, FilterOptions, FilterOptionsParams,BatchFinalizePlacementResult, PlacementExportParams, RecommendedCompany } from '@/types/School/Placements/placement';
 
 export const PlacementService = {
   getPlacements: async (params?: PlacementFilters) => {
@@ -17,6 +16,11 @@ export const PlacementService = {
 
   createPlacement: async (payload: PlacementPayload) => {
     const response = await api.post<ApiResponse<Placement>>('v1/school/placements', payload);
+    return response.data;
+  },
+
+  createBulkPlacements: async (payload: PlacementBulkPayload) => {
+    const response = await api.post<ApiResponse<Placement[]>>('v1/school/placements/bulk', payload);
     return response.data;
   },
 
@@ -53,15 +57,6 @@ export const PlacementService = {
     return response.data;
   },
 
-  importPlacements: async (file: File) => {
-    const formData = new FormData();
-    formData.append('file', file);
-    const response = await api.post<ApiResponse<PlacementImportResult>>('v1/school/placements/import', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
-    });
-    return response.data;
-  },
-
   exportPlacements: async (params: PlacementExportParams) => {
     const response = await api.get<ApiResponse<ExportBatch>>('v1/school/reports/placements/export', { params });
     return response.data;
@@ -72,14 +67,5 @@ export const PlacementService = {
       params: { major_id: majorId }
     });
     return response.data;
-  },
-
-  downloadImportTemplate: async (): Promise<DownloadedFile> => {
-    try {
-      const response = await api.get<Blob>('v1/school/placements/import-template', { responseType: 'blob' });
-      return toDownloadedFile(response, 'Template_Import_Penempatan.xlsx');
-    } catch (error) {
-      return unwrapBlobError(error);
-    }
   }
 };

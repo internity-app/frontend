@@ -1,5 +1,6 @@
 export interface GradeRule {
   id: number;
+  school_id?: number | null;
   min_score: number;
   max_score: number;
   predicate: string;

@@ -1,4 +1,26 @@
 {
+  "bulk": {
+    "entry": "Input Massal",
+    "mappingTitle": "Kelompok {number}",
+    "mappingNotes": "Catatan kelompok",
+    "addMapping": "Tambah Kelompok",
+    "addCompany": "Tambah Perusahaan",
+    "removeMapping": "Hapus kelompok",
+    "studentsSelected": "{count} siswa dipilih. Satu siswa hanya boleh ada di satu kelompok.",
+    "validation": {
+      "mappingsMin": "Tambahkan minimal satu kelompok"
+    },
+    "placements": {
+      "title": "Penempatan Massal",
+      "subtitle": "Tempatkan banyak siswa sekaligus. Tiap kelompok punya perusahaan atau jadwal sekolah, pembimbing, dan daftar siswanya sendiri.",
+      "submit": "Simpan Penempatan"
+    },
+    "proposals": {
+      "title": "Pengajuan PKL Massal",
+      "subtitle": "Ajukan siswa ke beberapa perusahaan sekaligus. Tiap perusahaan menjadi satu pengajuan.",
+      "submit": "Ajukan Semua"
+    }
+  },
   "placements": {
     "columns": {
       "no": "No",
@@ -41,7 +63,6 @@
       "subtitle": "Kelola ploting siswa ke mitra perusahaan dan awasi statusnya.",
       "finalize": "Finalisasi",
       "export": "Ekspor",
-      "import": "Impor Data",
       "addManual": "Tambah Manual",
       "searchPlaceholder": "Cari nama siswa atau NIS...",
       "statusPlaceholder": "Status",
@@ -177,16 +198,6 @@
       "reportHint": "Filter perusahaan, tahun ajaran, dan kata kunci pencarian pada tabel ikut diterapkan. Filter periode dan status tidak didukung oleh ekspor ini.",
       "cancel": "Batal",
       "submit": "Proses Ekspor"
-    },
-    "import": {
-      "title": "Impor Data Penempatan",
-      "description": "Unggah file Excel/CSV untuk memplot penempatan PKL secara massal. Proses berjalan di latar belakang dan progresnya dapat dipantau.",
-      "step1": "1. Unduh template",
-      "step1Hint": "Isi data siswa dan relasinya sesuai kolom pada template.",
-      "downloadTemplate": "Unduh Template",
-      "step2": "2. Pilih file impor",
-      "cancel": "Batal",
-      "submit": "Proses Impor"
     }
   },
   "proposals": {
@@ -360,7 +371,7 @@
       },
       "mouExpiring": "MoU berakhir {days} hari lagi",
       "activeStudents": "{count} siswa aktif",
-      "quotaUnset": "Kuota belum diatur",
+      "quotaUnlimited": "Tanpa batas kuota",
       "full": "Penuh",
       "actionDetail": "Detail Perusahaan",
       "actionEdit": "Edit Perusahaan",
@@ -381,7 +392,7 @@
       "mouFile": "Dokumen MoU",
       "noMouFile": "Belum ada dokumen MoU",
       "studentQuota": "Kuota Siswa PKL",
-      "quotaUnset": "Kuota belum diatur",
+      "quotaUnlimited": "Tanpa batas kuota",
       "quotaSummary": "{available} tersedia dari total {total}",
       "admin": "Admin Perusahaan",
       "noAdmin": "Belum ada admin",
@@ -436,7 +447,7 @@
         "websiteMax": "Website maksimal 255 karakter",
         "quotaNumber": "Kuota siswa harus berupa angka",
         "quotaInt": "Kuota siswa harus bilangan bulat",
-        "quotaMin": "Kuota siswa minimal 0",
+        "quotaMin": "Kuota siswa minimal 1. Kosongkan jika tanpa batas",
         "mouNumberMax": "Nomor MoU maksimal 100 karakter",
         "notesMax": "Catatan maksimal 1000 karakter",
         "mouEndBeforeStart": "Tanggal selesai MoU tidak boleh sebelum tanggal mulai"
@@ -572,6 +583,8 @@
       "searchPlaceholder": "Cari nama atau NIS siswa...",
       "template": "Template Sertifikat",
       "useActiveTemplate": "Gunakan template aktif",
+      "noActiveTemplate": "Sekolah belum punya template sertifikat aktif, sehingga sertifikat tidak bisa diterbitkan.",
+      "openTemplates": "Buka Template Sertifikat",
       "numberingHint": "Nomor sertifikat dibuat otomatis. Pastikan format penomoran Sertifikat sudah aktif di menu Penomoran Surat. Hanya siswa dengan penilaian lengkap yang bisa dipilih.",
       "selectAll": "Pilih semua di halaman ini",
       "selectedCount": "{count} siswa dipilih",

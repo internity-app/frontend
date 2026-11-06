@@ -8,10 +8,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ClipboardPaste, Copy, CopyPlus, ImageIcon, Plus, QrCode, RotateCw, Trash2 } from '@lucide/vue';
+import { toast } from '@/lib/toast';
 import { computeSnap } from './canvasSnap';
 import type { SnapBox, SnapGap, SnapGuide } from './canvasSnap';
 import {
-  CERTIFICATE_DEFAULTS, CERTIFICATE_FONT_FAMILIES, CERTIFICATE_FONT_WEIGHTS, CERTIFICATE_LEGACY_FONT_FAMILIES,
+  CERTIFICATE_DEFAULTS, CERTIFICATE_FONT_FAMILIES, CERTIFICATE_FONT_WEIGHTS, CERTIFICATE_IMAGE_EXTENSIONS, CERTIFICATE_IMAGE_MAX_SIZE, CERTIFICATE_LEGACY_FONT_FAMILIES,
   CERTIFICATE_ROTATION_LIMIT, CERTIFICATE_TEMPLATE_FIELDS, CERTIFICATE_TEXT_ALIGNS, elementTypeForField, normalizeElement,
 } from '@/types/School/CertificateTemplates/certificateTemplate';
 import type { LayoutElement } from '@/types/School/CertificateTemplates/certificateTemplate';
@@ -310,9 +311,24 @@ const contentKind = (element: LayoutElement) => {
 const setContentKind = (kind: string) => {
   const previous = kindOf(current.value);
   const resetSize = previous === 'text' ? {} : { width: null, height: null };
-  if (kind === 'text') update(selected.value, { field: null, text: current.value?.text ?? '', type: 'text', image_url: null, ...resetSize });
+  if (kind === 'text') update(selected.value, { field: null, text: current.value?.text ?? '', type: 'text', ...NO_IMAGE, ...resetSize });
   else if (kind === 'image') update(selected.value, { field: null, text: null, type: 'image', width: current.value?.width ?? IMAGE_DEFAULT_SIZE, height: current.value?.height ?? IMAGE_DEFAULT_SIZE });
-  else update(selected.value, { field: 'student_name', text: null, type: 'text', image_url: null, ...resetSize });
+  else update(selected.value, { field: 'student_name', text: null, type: 'text', ...NO_IMAGE, ...resetSize });
+};
+
+const NO_IMAGE = { image_file: null, image_file_id: null, image_preview: null };
+
+const onImagePicked = (event: Event) => {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  const extension = (file.name.split('.').pop() || '').toLowerCase();
+  if (!CERTIFICATE_IMAGE_EXTENSIONS.includes(extension)) return toast.error(label('image.formatError'));
+  if (file.size > CERTIFICATE_IMAGE_MAX_SIZE) return toast.error(label('image.sizeError'));
+  const previous = current.value?.image_preview;
+  if (previous) URL.revokeObjectURL(previous);
+  update(selected.value, { image_file: file, image_file_id: null, image_preview: URL.createObjectURL(file) });
 };
 
 const setField = (field: LayoutElement['field']) => {
@@ -416,7 +432,7 @@ const qrStyle = (element: LayoutElement) => ({
             <QrCode class="w-3/4 h-3/4" />
           </span>
           <template v-else-if="kindOf(element) === 'image'">
-            <img v-if="element.image_url" :src="element.image_url" alt="" class="size-full object-contain" draggable="false" />
+            <img v-if="element.image_preview" :src="element.image_preview" alt="" class="size-full object-contain" draggable="false" />
             <span v-else class="flex size-full items-center justify-center bg-white text-slate-400"><ImageIcon class="w-1/2 h-1/2" /></span>
           </template>
           <template v-else>{{ elementPreview(element) }}</template>
@@ -521,9 +537,11 @@ const qrStyle = (element: LayoutElement) => ({
           </div>
 
           <div v-if="isImage" class="col-span-2 space-y-2">
-            <Label>{{ label('image.url') }}</Label>
-            <Input type="url" :placeholder="label('image.urlPlaceholder')" :model-value="current.image_url ?? ''" @update:model-value="(v) => update(selected, { image_url: String(v).trim() || null })" />
+            <Label>{{ label('image.file') }}</Label>
+            <Input type="file" accept=".png,.jpg,.jpeg" @change="onImagePicked" />
             <p class="text-xs text-slate-500">{{ label('image.hint') }}</p>
+            <p v-if="current.image_file" class="text-xs text-slate-500">{{ label('image.selected') }}: {{ current.image_file.name }}</p>
+            <p v-else-if="current.image_file_id" class="text-xs text-slate-500">{{ label('image.saved') }}</p>
           </div>
           <div v-else-if="isTextElement(current)" class="col-span-2 space-y-2">
             <Label>{{ label('text') }}</Label>

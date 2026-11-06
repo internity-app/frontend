@@ -48,7 +48,7 @@ const partnershipBadge = computed(() => {
 
 const quotaText = computed(() => {
   const c = company.value;
-  if (!c || !c.student_quota) return t('schoolPlacement.companies.detail.quotaUnset');
+  if (!c || c.student_quota === null) return t('schoolPlacement.companies.detail.quotaUnlimited');
   return t('schoolPlacement.companies.detail.quotaSummary', { available: c.available_quota ?? c.student_quota, total: c.student_quota });
 });
 </script>

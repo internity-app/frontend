@@ -356,6 +356,12 @@ const router = createRouter({
           meta: { permission: 'placements:create', roleType: ['School'] }
         },
         {
+          path: 'school/placement-proposals/bulk',
+          name: 'school.placement-proposals.bulk',
+          component: () => import('@/views/Dashboard/School/PlacementProposals/BulkCreateView.vue'),
+          meta: { permission: 'placements:create', roleType: ['School'] }
+        },
+        {
           path: 'school/placement-proposals/:id',
           name: 'school.placement-proposals.detail',
           component: () => import('@/views/Dashboard/School/PlacementProposals/DetailView.vue'),
@@ -371,6 +377,12 @@ const router = createRouter({
           path: 'school/placements/create',
           name: 'school.placements.create',
           component: () => import('@/views/Dashboard/School/Placements/CreateView.vue'),
+          meta: { permission: 'placements:create', roleType: ['School'] }
+        },
+        {
+          path: 'school/placements/bulk',
+          name: 'school.placements.bulk',
+          component: () => import('@/views/Dashboard/School/Placements/BulkCreateView.vue'),
           meta: { permission: 'placements:create', roleType: ['School'] }
         },
         {

@@ -25,6 +25,7 @@ export interface TracerStudy {
   school_id: number;
   student_id: number;
   academic_year_id: number | null;
+  tracer_year: number;
   career_status: AlumniCareerStatus | null;
   institution_name: string | null;
   position_or_major: string | null;
@@ -44,6 +45,8 @@ export interface TracerStudyFilters {
   per_page?: number;
   search?: string;
   academic_year_id?: number;
+  /** Tanpa tahun, backend mengembalikan snapshot terbaru tiap alumni. */
+  tracer_year?: number;
   major_id?: number;
   career_status?: AlumniCareerStatus;
   /**
@@ -54,6 +57,7 @@ export interface TracerStudyFilters {
 
 export interface TracerStudySummaryFilters {
   academic_year_id?: number;
+  tracer_year?: number;
 }
 
 export interface TracerStudySummaryCounts {

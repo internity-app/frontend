@@ -236,7 +236,9 @@
       "latitude": "Latitude (Optional)",
       "longitude": "Longitude (Optional)",
       "radius": "Geofence Radius (meters)",
-      "radiusHint": "Safe attendance radius for students (10 - 1000 meters)."
+      "radiusHint": "Safe attendance radius for students (10 - 1000 meters).",
+      "timezone": "Time Zone",
+      "timezoneHint": "Used for attendance hours, shifts, and the school calendar."
     },
     "submit": "Save Changes",
     "validation": {
@@ -250,6 +252,7 @@
       "longitudeNumber": "Longitude must be a number",
       "longitudeMin": "Longitude must be at least -180",
       "longitudeMax": "Longitude must be at most 180",
+      "timezoneRequired": "Time zone is required",
       "radiusRequired": "Geofence radius is required",
       "radiusNumber": "Geofence radius must be a number",
       "radiusInt": "Geofence radius must be a whole number",
@@ -268,7 +271,7 @@
       "viewLog": "View Log",
       "perfect": "Perfect",
       "filters": { "allTypes": "All Types", "allStatuses": "All Statuses" },
-      "types": { "students": "Students", "placements": "Placements", "companies": "Companies" },
+      "types": { "students": "Students", "schoolUsers": "School Users", "companies": "Companies" },
       "statuses": { "pending": "Pending", "processing": "Processing", "completed": "Completed", "failed": "Failed" }
     },
     "errorLog": {

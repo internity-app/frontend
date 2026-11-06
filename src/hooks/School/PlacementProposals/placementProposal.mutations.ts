@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { PlacementProposalService } from '@/services/School/PlacementProposals/placementProposal.service';
-import type { CreatePlacementProposalPayload, ProposalDispositionPayload } from '@/types/School/PlacementProposals/placementProposal';
+import type { BulkPlacementProposalPayload, CreatePlacementProposalPayload, ProposalDispositionPayload } from '@/types/School/PlacementProposals/placementProposal';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
@@ -10,6 +10,21 @@ export const useCreatePlacementProposalMutation = () => {
 
   return useMutation({
     mutationFn: (payload: CreatePlacementProposalPayload) => PlacementProposalService.createProposal(payload),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.invalidateQueries({ queryKey: ['school-placement-proposals'] });
+    },
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+    }
+  });
+};
+
+export const useCreateBulkPlacementProposalMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: BulkPlacementProposalPayload) => PlacementProposalService.createBulkProposals(payload),
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['school-placement-proposals'] });

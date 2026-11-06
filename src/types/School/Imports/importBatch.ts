@@ -21,7 +21,7 @@ export interface ImportBatchSkipped {
 
 export type ImportErrorFormat = 'csv' | 'xlsx';
 
-export type ImportBatchType ='students' | 'placements' | 'companies';
+export type ImportBatchType ='students' | 'school_users' | 'companies';
 
 export interface ImportBatch {
   id: number;

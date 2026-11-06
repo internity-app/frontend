@@ -161,6 +161,7 @@
       "noCertificates": "Belum ada sertifikat."
     },
     "form": {
+      "yearlyHint": "Tracer study diisi sekali per tahun. Mengisi ulang di tahun {year} menggantikan jawaban Anda sebelumnya.",
       "currentActivity": "Kegiatan Anda Saat Ini",
       "institution": {
         "Employed": "Nama Perusahaan / Instansi",

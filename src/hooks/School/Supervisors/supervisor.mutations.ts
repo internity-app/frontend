@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { SupervisorService } from '@/services/School/Supervisors/supervisor.service';
+import { saveDownloadedFile } from '@/lib/file';
+import type { DuplicateStrategy } from '@/types/School/Companies/company';
 import type { SupervisorPayload } from '@/types/School/Supervisors/supervisor';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
@@ -45,6 +47,35 @@ export const useDeleteSupervisorMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['school-supervisors'] });
+    },
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+    }
+  });
+};
+
+export const useImportSupervisorMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ file, duplicate_strategy }: { file: File; duplicate_strategy: DuplicateStrategy }) =>
+      SupervisorService.importSupervisors(file, duplicate_strategy),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.invalidateQueries({ queryKey: ['importBatches'] });
+      queryClient.invalidateQueries({ queryKey: ['school-supervisors'] });
+    },
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+    }
+  });
+};
+
+export const useDownloadSupervisorImportTemplateMutation = () => {
+  return useMutation({
+    mutationFn: () => SupervisorService.downloadImportTemplate(),
+    onSuccess: (file) => {
+      saveDownloadedFile(file);
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);

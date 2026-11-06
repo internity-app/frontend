@@ -1,4 +1,26 @@
 {
+  "bulk": {
+    "entry": "Bulk Entry",
+    "mappingTitle": "Group {number}",
+    "mappingNotes": "Group notes",
+    "addMapping": "Add Group",
+    "addCompany": "Add Company",
+    "removeMapping": "Remove group",
+    "studentsSelected": "{count} students selected. A student can only be in one group.",
+    "validation": {
+      "mappingsMin": "Add at least one group"
+    },
+    "placements": {
+      "title": "Bulk Placements",
+      "subtitle": "Place many students at once. Each group has its own company or school schedule, supervisor, and student list.",
+      "submit": "Save Placements"
+    },
+    "proposals": {
+      "title": "Bulk Internship Proposals",
+      "subtitle": "Propose students to several companies at once. Each company becomes one proposal.",
+      "submit": "Submit All"
+    }
+  },
   "placements": {
     "columns": {
       "no": "No",
@@ -41,7 +63,6 @@
       "subtitle": "Manage student placements at partner companies and monitor their status.",
       "finalize": "Finalize",
       "export": "Export",
-      "import": "Import Data",
       "addManual": "Add Manually",
       "searchPlaceholder": "Search student name or student ID...",
       "statusPlaceholder": "Status",
@@ -177,16 +198,6 @@
       "reportHint": "The company, academic year, and search keyword filters on the table are applied. Period and status filters are not supported by this export.",
       "cancel": "Cancel",
       "submit": "Start Export"
-    },
-    "import": {
-      "title": "Import Placement Data",
-      "description": "Upload an Excel/CSV file to assign internship placements in bulk. The process runs in the background and its progress can be monitored.",
-      "step1": "1. Download the template",
-      "step1Hint": "Fill in the student data and related information according to the template columns.",
-      "downloadTemplate": "Download Template",
-      "step2": "2. Select the import file",
-      "cancel": "Cancel",
-      "submit": "Start Import"
     }
   },
   "proposals": {
@@ -360,7 +371,7 @@
       },
       "mouExpiring": "MoU ends in {days} days",
       "activeStudents": "{count} active students",
-      "quotaUnset": "Quota not set",
+      "quotaUnlimited": "No quota limit",
       "full": "Full",
       "actionDetail": "Company Details",
       "actionEdit": "Edit Company",
@@ -381,7 +392,7 @@
       "mouFile": "MoU Document",
       "noMouFile": "No MoU document yet",
       "studentQuota": "Internship Student Quota",
-      "quotaUnset": "Quota not set",
+      "quotaUnlimited": "No quota limit",
       "quotaSummary": "{available} available out of {total} total",
       "admin": "Company Admin",
       "noAdmin": "No admin yet",
@@ -436,7 +447,7 @@
         "websiteMax": "Website must be at most 255 characters",
         "quotaNumber": "Student quota must be a number",
         "quotaInt": "Student quota must be a whole number",
-        "quotaMin": "Student quota must be at least 0",
+        "quotaMin": "Student quota must be at least 1. Leave empty for no limit",
         "mouNumberMax": "MoU number must be at most 100 characters",
         "notesMax": "Notes must be at most 1000 characters",
         "mouEndBeforeStart": "MoU end date cannot be before the start date"
@@ -572,6 +583,8 @@
       "searchPlaceholder": "Search student name or ID...",
       "template": "Certificate Template",
       "useActiveTemplate": "Use the active template",
+      "noActiveTemplate": "The school has no active certificate template, so certificates cannot be issued.",
+      "openTemplates": "Open Certificate Templates",
       "numberingHint": "The certificate number is generated automatically. Make sure the Certificate numbering format is active in the Letter Numbering menu. Only students with a complete assessment can be selected.",
       "selectAll": "Select all on this page",
       "selectedCount": "{count} students selected",

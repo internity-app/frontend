@@ -55,6 +55,7 @@ const discardFailedMessage = useDiscardFailedChatMessage();
 
 const room = computed(() => detailData.value?.data ?? null);
 const isGroup = computed(() => room.value?.type === 'group');
+const isRoomAdmin = computed(() => room.value?.members.some((member) => member.id === currentUserId.value && member.is_admin) ?? false);
 const messages = computed(() => flattenChatMessages(messagesData.value));
 const isLeft = computed(() => !!messagesData.value?.pages[0]?.data.meta.is_left);
 
@@ -299,6 +300,7 @@ const closeSearch = () => {
             :key="message.id"
             :message="message"
             :is-own="message.sender?.id === currentUserId"
+            :is-room-admin="isRoomAdmin"
             :show-sender="isGroup"
             :show-status="!isGroup"
             :selecting="isSelecting"

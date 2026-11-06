@@ -201,10 +201,10 @@ const columns = computed<ColumnDef<Company>[]>(() => [
     header: t('schoolPlacement.companies.index.columns.quota'),
     cell: ({ row }) => {
       const { student_quota: quota, active_placements_count: used } = row.original;
-      if (quota === null || quota === 0) {
+      if (quota === null) {
         return h('div', { class: 'flex flex-col' }, [
           h('span', { class: 'text-sm text-slate-600' }, t('schoolPlacement.companies.index.activeStudents', { count: used })),
-          h('span', { class: 'text-xs text-slate-400' }, t('schoolPlacement.companies.index.quotaUnset'))
+          h('span', { class: 'text-xs text-slate-400' }, t('schoolPlacement.companies.index.quotaUnlimited'))
         ]);
       }
 

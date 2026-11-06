@@ -22,6 +22,7 @@ export interface ProvisionSchoolPayload {
   latitude?: number | null;
   longitude?: number | null;
   geofence_radius?: number | null;
+  timezone?: string;
   admin: ProvisionSchoolAdminPayload;
 }
 
@@ -50,6 +51,7 @@ export interface ProvisionedSchool {
   latitude: number | null;
   longitude: number | null;
   geofence_radius: number | null;
+  timezone: string | null;
   admin_user: { id: number; username: string; full_name: string; email: string } | null;
   created_at: string;
   updated_at: string;

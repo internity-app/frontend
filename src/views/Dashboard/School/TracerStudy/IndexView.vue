@@ -149,6 +149,11 @@ const columns = computed<ColumnDef<TracerStudy>[]>(() => [
     cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, row.original.academic_year_name || '-')
   },
   {
+    accessorKey: 'tracer_year',
+    header: t('schoolPeople.tracerStudy.index.columns.tracerYear'),
+    cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, row.original.tracer_year)
+  },
+  {
     accessorKey: 'career_status',
     header: t('schoolPeople.tracerStudy.index.columns.careerStatus'),
     cell: ({ row }) => h(Badge, {

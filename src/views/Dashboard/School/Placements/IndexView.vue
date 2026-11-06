@@ -15,9 +15,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import PlacementOptionSelect from '@/components/ui/async-select/PlacementOptionSelect.vue';
 import { usePlacementsQuery, usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useDeletePlacementMutation } from '@/hooks/School/Placements/placement.mutations';
-import ImportPlacementModal from './_components/ImportPlacementModal.vue';
 import ExportPlacementDialog from './_components/ExportPlacementDialog.vue';
-import { MapPin, Plus, Eye, Edit, Trash2, Download, FileUp } from '@lucide/vue';
+import { MapPin, Plus, Eye, Edit, Trash2, Download, Layers } from '@lucide/vue';
 import { usePagination } from '@/composables/Common/usePagination';
 import { confirmThen } from '@/lib/confirm';
 import { getDurationDays, getPlacementLocation, getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/display';
@@ -36,7 +35,6 @@ const canDelete = computed(() => authStore.hasPermission('placements:delete'));
 const canExport = computed(() => authStore.hasPermission('placements:export'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
-const showImportModal = ref(false);
 const showExportDialog = ref(false);
 
 const filters = ref<PlacementFilters>({
@@ -187,8 +185,8 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
           <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.placements.create' })">
             <Plus class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.addManual') }}
           </Button>
-          <Button v-if="canCreate" variant="navyOutline" @click="showImportModal = true">
-            <FileUp class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.import') }}
+          <Button v-if="canCreate" variant="navyOutline" @click="router.push({ name: 'school.placements.bulk' })">
+            <Layers class="w-4 h-4 " /> {{ t('schoolPlacement.bulk.entry') }}
           </Button>
           <Button v-if="canExport" variant="tealOutline" @click="showExportDialog = true">
             <Download class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.export') }}
@@ -270,11 +268,6 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
       v-if="canExport"
       v-model:open="showExportDialog"
       :company-id="filters.company_id"
-    />
-
-    <ImportPlacementModal
-      v-model:open="showImportModal"
-      @imported="handleResetFilters" 
     />
   </div>
 </template>

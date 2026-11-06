@@ -362,6 +362,7 @@
       "latitudeLabel": "Latitude (Optional)",
       "longitudeLabel": "Longitude (Optional)",
       "radiusLabel": "Geofence Radius, meters (Optional)",
+      "timezoneLabel": "Time Zone",
       "fullNameLabel": "Full Name",
       "usernameLabel": "Username",
       "usernamePlaceholder": "At least 3 characters",

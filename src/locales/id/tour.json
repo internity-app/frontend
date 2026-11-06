@@ -103,7 +103,7 @@
     "reportAttendances": { "all": "Rekap presensi seluruh siswa." },
     "reportDailyReports": { "all": "Rekap jurnal harian siswa." },
     "reportAssessments": { "all": "Rekap nilai dan predikat siswa." },
-    "coachingMonitoring": { "all": "Catatan pembinaan ke siswa selama PKL." },
+    "coachingMonitoring": { "all": "Dokumentasi pengantaran, monitoring, pembinaan, dan penjemputan siswa PKL." },
     "schoolAssessments": { "all": "Penilaian dari sisi sekolah untuk siswa PKL." },
     "companyAssessments": {
       "school": "Penilaian yang diisi perusahaan untuk siswa.",
@@ -138,14 +138,16 @@
       "student": "Kalender jadwal PKL Anda: hari dan jam kerja.",
       "guardian": "Kalender jadwal PKL anak Anda."
     },
-    "studentFeedbacks": { "all": "Survei dari sekolah yang ditujukan untuk orang tua." },
     "studentCertificates": {
       "student": "Sertifikat PKL Anda.",
       "guardian": "Sertifikat PKL anak Anda."
     },
     "attendanceToday": { "all": "Tempat mencatat presensi masuk dan pulang Anda. Presensi hanya bisa dilakukan dari ponsel." },
     "pairing": { "all": "Hubungkan akun Anda dengan orang tua atau wali agar mereka bisa memantau PKL Anda." },
-    "studentSurveys": { "all": "Survei dan kuesioner PKL dari sekolah dan perusahaan." },
+    "studentSurveys": {
+      "student": "Survei dan kuesioner PKL dari sekolah dan perusahaan.",
+      "guardian": "Survei dari sekolah yang ditujukan untuk orang tua."
+    },
     "alumniPortal": { "all": "Arsip PKL Anda dan data pelacakan setelah lulus." }
   },
   "roles": {

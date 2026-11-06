@@ -176,8 +176,8 @@
       "Penjemputan": "Penjemputan"
     },
     "index": {
-      "title": "Pembinaan & Monitoring",
-      "subtitle": "Kelola catatan pembinaan dan monitoring siswa PKL beserta tindak lanjutnya.",
+      "title": "Dokumentasi Siswa PKL",
+      "subtitle": "Catatan kegiatan sekolah terhadap siswa PKL beserta tindak lanjutnya: Pengantaran (siswa diantar ke tempat PKL), Monitoring (pemantauan di tempat PKL), Pembinaan (bimbingan kepada siswa), dan Penjemputan (siswa dijemput saat PKL berakhir).",
       "create": "Tambah Catatan",
       "searchPlaceholder": "Cari nama siswa atau perusahaan...",
       "categoryPlaceholder": "Kategori",
@@ -190,26 +190,26 @@
         "photos": "Foto"
       },
       "photoCount": "{count} foto",
-      "photoAlt": "Foto pembinaan dan monitoring",
+      "photoAlt": "Foto dokumentasi siswa PKL",
       "deleteTitle": "Hapus Catatan",
-      "deleteMessage": "Apakah Anda yakin ingin menghapus catatan pembinaan dan monitoring ini?"
+      "deleteMessage": "Apakah Anda yakin ingin menghapus dokumentasi ini?"
     },
     "create": {
-      "title": "Tambah Catatan Pembinaan & Monitoring",
-      "subtitle": "Catat hasil pembinaan atau monitoring siswa beserta tindak lanjutnya.",
+      "title": "Tambah Dokumentasi Siswa PKL",
+      "subtitle": "Catat hasil pengantaran, monitoring, pembinaan, atau penjemputan siswa beserta tindak lanjutnya.",
       "submit": "Simpan Catatan"
     },
     "edit": {
-      "title": "Edit Catatan Pembinaan & Monitoring",
+      "title": "Edit Dokumentasi Siswa PKL",
       "subtitle": "Perbarui catatan, tindak lanjut, atau foto.",
       "submit": "Simpan Perubahan",
-      "loadError": "Catatan pembinaan dan monitoring gagal dimuat atau tidak ditemukan."
+      "loadError": "Dokumentasi siswa PKL gagal dimuat atau tidak ditemukan."
     },
     "form": {
       "category": "Kategori",
       "categoryPlaceholder": "Pilih kategori",
       "content": "Catatan",
-      "contentPlaceholder": "Tulis hasil pembinaan atau monitoring...",
+      "contentPlaceholder": "Tulis hasil kegiatan di tempat PKL...",
       "followUp": "Tindak Lanjut (Opsional)",
       "followUpPlaceholder": "Tulis langkah tindak lanjut yang akan dilakukan...",
       "photoSection": "Foto",

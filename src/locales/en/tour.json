@@ -103,7 +103,7 @@
     "reportAttendances": { "all": "The attendance summary of all students." },
     "reportDailyReports": { "all": "The daily report summary of students." },
     "reportAssessments": { "all": "The scores and predicates of students." },
-    "coachingMonitoring": { "all": "Notes on the guidance given to students during the internship." },
+    "coachingMonitoring": { "all": "Documentation of student drop-off, monitoring, coaching, and pick-up during the internship." },
     "schoolAssessments": { "all": "The school's assessment of interns." },
     "companyAssessments": {
       "school": "The assessments companies filled in for students.",
@@ -138,14 +138,16 @@
       "student": "Your internship schedule as a calendar: work days and hours.",
       "guardian": "Your child's internship schedule as a calendar."
     },
-    "studentFeedbacks": { "all": "The survey from the school meant for parents." },
     "studentCertificates": {
       "student": "Your internship certificate.",
       "guardian": "Your child's internship certificate."
     },
     "attendanceToday": { "all": "Where you record your check-in and check-out. Attendance can only be done from a phone." },
     "pairing": { "all": "Link your account with a parent or guardian so they can follow your internship." },
-    "studentSurveys": { "all": "Internship surveys and questionnaires from the school and the company." },
+    "studentSurveys": {
+      "student": "Internship surveys and questionnaires from the school and the company.",
+      "guardian": "The survey from the school meant for parents."
+    },
     "alumniPortal": { "all": "Your internship archive and your tracking data after graduation." }
   },
   "roles": {

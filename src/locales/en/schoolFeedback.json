@@ -176,8 +176,8 @@
       "Penjemputan": "Pick-up"
     },
     "index": {
-      "title": "Coaching & Monitoring",
-      "subtitle": "Manage coaching and monitoring notes for internship students, with their follow-ups.",
+      "title": "Internship Student Documentation",
+      "subtitle": "Records of the school's activities with internship students and their follow-ups: Drop-off (taking the student to the placement), Monitoring (checking on the student at the placement), Coaching (guidance for the student), and Pick-up (collecting the student when the internship ends).",
       "create": "Add Note",
       "searchPlaceholder": "Search student or company name...",
       "categoryPlaceholder": "Category",
@@ -190,26 +190,26 @@
         "photos": "Photos"
       },
       "photoCount": "{count} photos",
-      "photoAlt": "Coaching and monitoring photo",
+      "photoAlt": "Internship student documentation photo",
       "deleteTitle": "Delete Note",
-      "deleteMessage": "Are you sure you want to delete this coaching and monitoring note?"
+      "deleteMessage": "Are you sure you want to delete this documentation?"
     },
     "create": {
-      "title": "Add Coaching & Monitoring Note",
-      "subtitle": "Record the result of coaching or monitoring a student, with the follow-up.",
+      "title": "Add Internship Student Documentation",
+      "subtitle": "Record the result of a drop-off, monitoring, coaching, or pick-up of a student, with the follow-up.",
       "submit": "Save Note"
     },
     "edit": {
-      "title": "Edit Coaching & Monitoring Note",
+      "title": "Edit Internship Student Documentation",
       "subtitle": "Update the note, follow-up, or photos.",
       "submit": "Save Changes",
-      "loadError": "The coaching and monitoring note failed to load or was not found."
+      "loadError": "The internship student documentation failed to load or was not found."
     },
     "form": {
       "category": "Category",
       "categoryPlaceholder": "Select category",
       "content": "Notes",
-      "contentPlaceholder": "Write the result of the coaching or monitoring...",
+      "contentPlaceholder": "Write the result of the activity at the placement...",
       "followUp": "Follow-up (Optional)",
       "followUpPlaceholder": "Write the follow-up steps to take...",
       "photoSection": "Photos",

@@ -208,17 +208,15 @@ const columns = computed<ColumnDef<InternshipPeriod>[]>(() => [
     </div>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Input v-model="filters.search" :placeholder="t('schoolAcademic.academic.periods.searchPlaceholder')" class="w-full" />
-        <AsyncSelect
-          v-model="filters.academic_year_id"
-          v-model:search="academicYearSearch"
-          :options="academicYearOptions"
-          :loading="isFetchingAcademicYears"
-          :placeholder="t('ui.filters.academicYear')"
-          clearable
-        />
-      </div>
+      <Input v-model="filters.search" :placeholder="t('schoolAcademic.academic.periods.searchPlaceholder')" />
+      <AsyncSelect
+        v-model="filters.academic_year_id"
+        v-model:search="academicYearSearch"
+        :options="academicYearOptions"
+        :loading="isFetchingAcademicYears"
+        :placeholder="t('ui.filters.academicYear')"
+        clearable
+      />
     </FilterContainer>
 
     <BaseTable

@@ -95,13 +95,13 @@ const journalChartOption = computed(() => {
 
 <template>
   <div class="space-y-6 animate-in fade-in zoom-in-95 duration-500">
+    <slot name="filters" />
+
     <PageHeader
       :title="t('dashboard.welcome', { name: data.student_name ?? '' })"
       :subtitle="t('dashboard.student.subtitle')"
       :badge="t('dashboard.student.badge')"
     />
-
-    <slot name="filters" />
 
     <div class="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard

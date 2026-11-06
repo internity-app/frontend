@@ -117,13 +117,10 @@ const columns = computed<ColumnDef<GradeRule>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Input
-          v-model="search"
-          :placeholder="t('schoolAcademic.gradeRules.index.searchPlaceholder')"
-          class="w-full"
-        />
-      </div>
+      <Input
+        v-model="search"
+        :placeholder="t('schoolAcademic.gradeRules.index.searchPlaceholder')"
+      />
     </FilterContainer>
 
     <BaseTable

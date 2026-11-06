@@ -161,50 +161,41 @@ const columns = computed<ColumnDef<PlacementProposal>[]>(() => [
         @update:period-id="resetPage"
       />
 
-      <div class="flex flex-col sm:flex-row gap-4 flex-wrap">
-        <div class="flex-1 min-w-64">
-          <Input v-model="filters.search" :placeholder="t('schoolPlacement.proposals.index.searchPlaceholder')" class="w-full" />
-        </div>
+      <Input v-model="filters.search" :placeholder="t('schoolPlacement.proposals.index.searchPlaceholder')" />
 
-        <div class="w-full sm:w-48">
-          <Select
-            :model-value="filters.status ?? 'all'"
-            @update:model-value="(v) => { filters.status = v === 'all' ? undefined : (String(v) as ProposalStatus); resetPage(); }"
-          >
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('schoolPlacement.proposals.index.statusPlaceholder')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolPlacement.proposals.index.allStatuses') }}</SelectItem>
-              <SelectItem v-for="st in PROPOSAL_STATUS_OPTIONS" :key="st" :value="st">{{ statusLabel(st) }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+      <Select
+        :model-value="filters.status ?? 'all'"
+        @update:model-value="(v) => { filters.status = v === 'all' ? undefined : (String(v) as ProposalStatus); resetPage(); }"
+      >
+        <SelectTrigger>
+          <SelectValue :placeholder="t('schoolPlacement.proposals.index.statusPlaceholder')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolPlacement.proposals.index.allStatuses') }}</SelectItem>
+          <SelectItem v-for="st in PROPOSAL_STATUS_OPTIONS" :key="st" :value="st">{{ statusLabel(st) }}</SelectItem>
+        </SelectContent>
+      </Select>
 
-        <div class="w-full sm:w-56">
-          <PlacementOptionSelect
-            v-model="filters.company_id"
-            kind="company"
-            :placeholder="t('schoolPlacement.proposals.index.companyPlaceholder')"
-            @update:model-value="resetPage"
-          />
-        </div>
+      <PlacementOptionSelect
+        v-model="filters.company_id"
+        kind="company"
+        :placeholder="t('schoolPlacement.proposals.index.companyPlaceholder')"
+        @update:model-value="resetPage"
+      />
 
-        <div v-if="canReadClasses" class="w-full sm:w-56">
-          <Select
-            :model-value="filters.major_id ? String(filters.major_id) : 'all'"
-            @update:model-value="(v) => { filters.major_id = v === 'all' ? undefined : Number(v); resetPage(); }"
-          >
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('schoolPlacement.proposals.index.majorPlaceholder')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolPlacement.proposals.index.allMajors') }}</SelectItem>
-              <SelectItem v-for="major in majorsData?.data?.data || []" :key="major.id" :value="String(major.id)">{{ major.name }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <Select
+        v-if="canReadClasses"
+        :model-value="filters.major_id ? String(filters.major_id) : 'all'"
+        @update:model-value="(v) => { filters.major_id = v === 'all' ? undefined : Number(v); resetPage(); }"
+      >
+        <SelectTrigger>
+          <SelectValue :placeholder="t('schoolPlacement.proposals.index.majorPlaceholder')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolPlacement.proposals.index.allMajors') }}</SelectItem>
+          <SelectItem v-for="major in majorsData?.data?.data || []" :key="major.id" :value="String(major.id)">{{ major.name }}</SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

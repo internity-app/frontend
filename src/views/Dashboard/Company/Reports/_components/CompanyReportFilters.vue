@@ -86,35 +86,33 @@ const handleReset = () => {
       @update:period-id="emit('change')"
     />
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-      <div class="w-full" :class="showStatus ? '' : 'md:col-span-2'">
-        <Input v-model="search" :placeholder="searchPlaceholder" class="w-full" @update:model-value="emit('change')" />
-      </div>
+    <Input v-model="search" :placeholder="searchPlaceholder" @update:model-value="emit('change')" />
 
-      <div v-if="showStatus" class="w-full">
-        <Select
-          :model-value="reportStatus ?? 'all'"
-          @update:model-value="(v) => { reportStatus = v === 'all' ? undefined : (v as DailyReportStatus); emit('change'); }"
-        >
-          <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyAdmin.reports.filters.statusPlaceholder')" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{{ t('companyAdmin.reports.filters.allStatuses') }}</SelectItem>
-            <SelectItem v-for="st in DAILY_REPORT_STATUS_OPTIONS" :key="st" :value="st">
-              {{ statusLabel(st) }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+    <Select
+      v-if="showStatus"
+      :model-value="reportStatus ?? 'all'"
+      @update:model-value="(v) => { reportStatus = v === 'all' ? undefined : (v as DailyReportStatus); emit('change'); }"
+    >
+      <SelectTrigger><SelectValue :placeholder="t('companyAdmin.reports.filters.statusPlaceholder')" /></SelectTrigger>
+      <SelectContent>
+        <SelectItem value="all">{{ t('companyAdmin.reports.filters.allStatuses') }}</SelectItem>
+        <SelectItem v-for="st in DAILY_REPORT_STATUS_OPTIONS" :key="st" :value="st">
+          {{ statusLabel(st) }}
+        </SelectItem>
+      </SelectContent>
+    </Select>
 
-      <div class="w-full">
-        <label class="text-xs font-medium text-slate-600" for="company-report-start-date">{{ t('companyAdmin.reports.filters.startDate') }}</label>
-        <DateInput id="company-report-start-date" v-model="startDate" class="w-full" @update:model-value="emit('change')" />
-      </div>
-      <div class="w-full">
-        <label class="text-xs font-medium text-slate-600" for="company-report-end-date">{{ t('companyAdmin.reports.filters.endDate') }}</label>
-        <DateInput id="company-report-end-date" v-model="endDate" :min="startDate || undefined" class="w-full" @update:model-value="emit('change')" />
-        <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
-      </div>
+    <div>
+      <label class="text-xs font-medium text-slate-600" for="company-report-start-date">{{ t('companyAdmin.reports.filters.startDate') }}</label>
+      <DateInput id="company-report-start-date" v-model="startDate" @update:model-value="emit('change')" />
     </div>
+    <div>
+      <label class="text-xs font-medium text-slate-600" for="company-report-end-date">{{ t('companyAdmin.reports.filters.endDate') }}</label>
+      <DateInput id="company-report-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="emit('change')" />
+    </div>
+
+    <template #messages>
+      <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
+    </template>
   </FilterContainer>
 </template>

@@ -287,32 +287,24 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
         @update:period-id="resetPage"
       />
 
-      <div class="flex flex-col sm:flex-row gap-4 flex-wrap">
-        <div class="flex-1 min-w-64">
-          <Input
-            v-model="filters.search"
-            :placeholder="t('schoolPlacement.certificates.index.searchPlaceholder')"
-            class="w-full"
-          />
-        </div>
-
-        <div class="w-full sm:w-64">
-          <Select
-            :model-value="filters.status ?? 'all'"
-            @update:model-value="(v) => { filters.status = v === 'all' ? undefined : String(v); resetPage(); }"
-          >
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('schoolPlacement.certificates.index.statusPlaceholder')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolPlacement.certificates.index.allStatuses') }}</SelectItem>
-              <SelectItem v-for="st in CERTIFICATE_STATUS_OPTIONS" :key="st" :value="st">
-                {{ getStatusLabel(st) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <Input
+        v-model="filters.search"
+        :placeholder="t('schoolPlacement.certificates.index.searchPlaceholder')"
+      />
+      <Select
+        :model-value="filters.status ?? 'all'"
+        @update:model-value="(v) => { filters.status = v === 'all' ? undefined : String(v); resetPage(); }"
+      >
+        <SelectTrigger>
+          <SelectValue :placeholder="t('schoolPlacement.certificates.index.statusPlaceholder')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolPlacement.certificates.index.allStatuses') }}</SelectItem>
+          <SelectItem v-for="st in CERTIFICATE_STATUS_OPTIONS" :key="st" :value="st">
+            {{ getStatusLabel(st) }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

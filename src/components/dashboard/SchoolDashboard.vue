@@ -52,13 +52,13 @@ const trendChartOption = computed(() => {
 
 <template>
   <div class="space-y-6 animate-in fade-in zoom-in-95 duration-500">
+    <slot name="filters" />
+
     <PageHeader
       :title="t('dashboard.welcome', { name: authStore.user?.full_name || t('dashboard.school.defaultName') })"
       :subtitle="t('dashboard.school.subtitle')"
       :badge="isAdmin ? t('dashboard.school.badgeAdmin') : t('dashboard.school.badgeSchool')"
     />
-
-    <slot name="filters" />
 
     <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       <StatCard

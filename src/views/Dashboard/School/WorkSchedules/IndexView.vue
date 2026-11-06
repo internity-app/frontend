@@ -125,7 +125,7 @@ const columns = computed<ColumnDef<SchoolWorkSchedule>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input v-model="search" :placeholder="t('companyOps.workSchedules.index.searchPlaceholder')" class="w-full" @update:model-value="resetPage" />
+      <Input v-model="search" :placeholder="t('companyOps.workSchedules.index.searchPlaceholder')" @update:model-value="resetPage" />
     </FilterContainer>
 
     <BaseTable

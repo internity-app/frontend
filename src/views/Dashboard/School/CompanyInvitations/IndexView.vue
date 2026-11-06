@@ -201,24 +201,18 @@ const columns = computed<ColumnDef<CompanyInvitation>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="flex flex-col sm:flex-row gap-4">
-        <div class="flex-1">
-          <Input v-model="filters.search" :placeholder="t('schoolPeople.companyInvitations.searchPlaceholder')" class="w-full" />
-        </div>
-        <div class="w-full sm:w-56">
-          <Select v-model="filters.status">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('schoolPeople.companyInvitations.allStatuses')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolPeople.companyInvitations.allStatuses') }}</SelectItem>
-              <SelectItem v-for="st in COMPANY_INVITATION_STATUS_OPTIONS" :key="st.value" :value="st.value">
-                {{ statusLabel(st.value) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <Input v-model="filters.search" :placeholder="t('schoolPeople.companyInvitations.searchPlaceholder')" />
+      <Select v-model="filters.status">
+        <SelectTrigger>
+          <SelectValue :placeholder="t('schoolPeople.companyInvitations.allStatuses')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolPeople.companyInvitations.allStatuses') }}</SelectItem>
+          <SelectItem v-for="st in COMPANY_INVITATION_STATUS_OPTIONS" :key="st.value" :value="st.value">
+            {{ statusLabel(st.value) }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

@@ -216,70 +216,61 @@ const columns = computed<ColumnDef<TracerStudy>[]>(() => [
     </div>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div v-if="canReadPlacements" class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+      <Select
+        v-if="canReadPlacements"
+        :model-value="filters.academic_year_id ? String(filters.academic_year_id) : undefined"
+        @update:model-value="(v) => { filters.academic_year_id = Number(v); resetPage(); }"
+      >
+        <SelectTrigger><SelectValue :placeholder="t('schoolPeople.tracerStudy.index.academicYear')" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem v-for="ay in filterOptions?.data?.academic_years || []" :key="ay.id" :value="String(ay.id)">
+            {{ ay.name }}{{ ay.is_active ? ` ${t('schoolPeople.tracerStudy.index.activeSuffix')}` : '' }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+
+      <template v-if="activeTab === 'data'">
+        <Input
+          v-model="filters.search"
+          :placeholder="t('schoolPeople.tracerStudy.index.searchPlaceholder')"
+          @update:model-value="resetPage"
+        />
+
         <Select
-          :model-value="filters.academic_year_id ? String(filters.academic_year_id) : undefined"
-          @update:model-value="(v) => { filters.academic_year_id = Number(v); resetPage(); }"
+          v-if="canReadClasses"
+          :model-value="filters.major_id ? String(filters.major_id) : 'all'"
+          @update:model-value="(v) => { filters.major_id = v === 'all' ? undefined : Number(v); resetPage(); }"
         >
-          <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPeople.tracerStudy.index.academicYear')" /></SelectTrigger>
+          <SelectTrigger><SelectValue :placeholder="t('schoolPeople.tracerStudy.index.major')" /></SelectTrigger>
           <SelectContent>
-            <SelectItem v-for="ay in filterOptions?.data?.academic_years || []" :key="ay.id" :value="String(ay.id)">
-              {{ ay.name }}{{ ay.is_active ? ` ${t('schoolPeople.tracerStudy.index.activeSuffix')}` : '' }}
-            </SelectItem>
+            <SelectItem value="all">{{ t('schoolPeople.tracerStudy.index.allMajors') }}</SelectItem>
+            <SelectItem v-for="m in majorOptions" :key="m.id" :value="String(m.id)">{{ m.name }}</SelectItem>
           </SelectContent>
         </Select>
-      </div>
 
-      <div v-if="activeTab === 'data'" class="flex flex-col sm:flex-row gap-4 flex-wrap">
-        <div class="flex-1 min-w-64">
-          <Input
-            v-model="filters.search"
-            :placeholder="t('schoolPeople.tracerStudy.index.searchPlaceholder')"
-            class="w-full"
-            @update:model-value="resetPage"
-          />
-        </div>
+        <Select
+          :model-value="filters.career_status ?? 'all'"
+          @update:model-value="(v) => { filters.career_status = v === 'all' ? undefined : (v as AlumniCareerStatus); resetPage(); }"
+        >
+          <SelectTrigger><SelectValue :placeholder="t('schoolPeople.tracerStudy.index.careerStatus')" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{{ t('schoolPeople.tracerStudy.index.allCareerStatuses') }}</SelectItem>
+            <SelectItem v-for="st in CAREER_STATUS_OPTIONS" :key="st" :value="st">{{ careerLabel(st) }}</SelectItem>
+          </SelectContent>
+        </Select>
 
-        <div v-if="canReadClasses" class="w-full sm:w-56">
-          <Select
-            :model-value="filters.major_id ? String(filters.major_id) : 'all'"
-            @update:model-value="(v) => { filters.major_id = v === 'all' ? undefined : Number(v); resetPage(); }"
-          >
-            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPeople.tracerStudy.index.major')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolPeople.tracerStudy.index.allMajors') }}</SelectItem>
-              <SelectItem v-for="m in majorOptions" :key="m.id" :value="String(m.id)">{{ m.name }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div class="w-full sm:w-56">
-          <Select
-            :model-value="filters.career_status ?? 'all'"
-            @update:model-value="(v) => { filters.career_status = v === 'all' ? undefined : (v as AlumniCareerStatus); resetPage(); }"
-          >
-            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPeople.tracerStudy.index.careerStatus')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolPeople.tracerStudy.index.allCareerStatuses') }}</SelectItem>
-              <SelectItem v-for="st in CAREER_STATUS_OPTIONS" :key="st" :value="st">{{ careerLabel(st) }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div class="w-full sm:w-56">
-          <Select
-            :model-value="filters.is_major_aligned ?? 'all'"
-            @update:model-value="(v) => { filters.is_major_aligned = v === 'all' ? undefined : (v === 'true' ? 'true' : 'false'); resetPage(); }"
-          >
-            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPeople.tracerStudy.index.alignment')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolPeople.tracerStudy.index.allAlignments') }}</SelectItem>
-              <SelectItem value="true">{{ t('schoolPeople.tracerStudy.index.aligned') }}</SelectItem>
-              <SelectItem value="false">{{ t('schoolPeople.tracerStudy.index.notAligned') }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+        <Select
+          :model-value="filters.is_major_aligned ?? 'all'"
+          @update:model-value="(v) => { filters.is_major_aligned = v === 'all' ? undefined : (v === 'true' ? 'true' : 'false'); resetPage(); }"
+        >
+          <SelectTrigger><SelectValue :placeholder="t('schoolPeople.tracerStudy.index.alignment')" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{{ t('schoolPeople.tracerStudy.index.allAlignments') }}</SelectItem>
+            <SelectItem value="true">{{ t('schoolPeople.tracerStudy.index.aligned') }}</SelectItem>
+            <SelectItem value="false">{{ t('schoolPeople.tracerStudy.index.notAligned') }}</SelectItem>
+          </SelectContent>
+        </Select>
+      </template>
     </FilterContainer>
 
     <BaseTable

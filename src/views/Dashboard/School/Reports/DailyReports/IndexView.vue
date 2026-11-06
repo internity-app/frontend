@@ -278,86 +278,74 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
         @update:period-id="resetPage"
       />
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-        <div class="w-full">
-          <Input v-model="filters.search" :placeholder="t('schoolReports.dailyReports.searchPlaceholder')" class="w-full" />
-        </div>
+      <Input v-model="filters.search" :placeholder="t('schoolReports.dailyReports.searchPlaceholder')" />
 
-        <div class="w-full">
-          <Select
-            :model-value="filters.major_id ? String(filters.major_id) : 'all'"
-            @update:model-value="(v) => { filters.major_id = v === 'all' ? undefined : Number(v); filters.class_id = undefined; resetPage(); }"
-          >
-            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.shared.major')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolReports.shared.allMajors') }}</SelectItem>
-              <SelectItem v-for="m in filterOptions?.data?.majors || []" :key="m.id" :value="String(m.id)">
-                {{ m.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+      <Select
+        :model-value="filters.major_id ? String(filters.major_id) : 'all'"
+        @update:model-value="(v) => { filters.major_id = v === 'all' ? undefined : Number(v); filters.class_id = undefined; resetPage(); }"
+      >
+        <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.shared.major')" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolReports.shared.allMajors') }}</SelectItem>
+          <SelectItem v-for="m in filterOptions?.data?.majors || []" :key="m.id" :value="String(m.id)">
+            {{ m.name }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
 
-        <div class="w-full">
-          <Select
-            :model-value="filters.class_id ? String(filters.class_id) : 'all'"
-            @update:model-value="(v) => { filters.class_id = v === 'all' ? undefined : Number(v); resetPage(); }"
-          >
-            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.shared.class')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolReports.shared.allClasses') }}</SelectItem>
-              <SelectItem v-for="c in visibleClasses" :key="c.id" :value="String(c.id)">
-                {{ c.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+      <Select
+        :model-value="filters.class_id ? String(filters.class_id) : 'all'"
+        @update:model-value="(v) => { filters.class_id = v === 'all' ? undefined : Number(v); resetPage(); }"
+      >
+        <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.shared.class')" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolReports.shared.allClasses') }}</SelectItem>
+          <SelectItem v-for="c in visibleClasses" :key="c.id" :value="String(c.id)">
+            {{ c.name }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
 
-        <div class="w-full">
-          <PlacementOptionSelect
-            v-model="filters.company_id"
-            kind="company"
-            :placeholder="t('schoolReports.shared.company')"
-            @update:model-value="resetPage"
-          />
-        </div>
+      <PlacementOptionSelect
+        v-model="filters.school_supervisor_id"
+        kind="supervisor"
+        :placeholder="t('schoolReports.shared.supervisor')"
+        @update:model-value="resetPage"
+      />
 
-        <div class="w-full">
-          <PlacementOptionSelect
-            v-model="filters.school_supervisor_id"
-            kind="supervisor"
-            :placeholder="t('schoolReports.shared.supervisor')"
-            @update:model-value="resetPage"
-          />
-        </div>
+      <PlacementOptionSelect
+        v-model="filters.company_id"
+        kind="company"
+        :placeholder="t('schoolReports.shared.company')"
+        @update:model-value="resetPage"
+      />
 
-        <div class="w-full">
-          <Select
-            :model-value="filters.report_status ?? 'all'"
-            @update:model-value="(v) => { filters.report_status = v === 'all' ? undefined : (String(v) as DailyReportStatus); resetPage(); }"
-          >
-            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.dailyReports.statusFilter')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolReports.dailyReports.allStatus') }}</SelectItem>
-              <SelectItem v-for="st in DAILY_REPORT_STATUS_OPTIONS" :key="st" :value="st">
-                {{ statusLabel(st) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+      <div>
+        <label class="text-xs font-medium text-slate-600" for="daily-report-start-date">{{ t('schoolReports.dailyReports.startDate') }}</label>
+        <DateInput id="daily-report-start-date" v-model="startDate" />
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-        <div class="w-full">
-          <DateInput v-model="startDate" class="w-full" :aria-label="t('schoolReports.dailyReports.startDate')" />
-          <p class="text-xs text-slate-500">{{ t('schoolReports.dailyReports.startDate') }}</p>
-        </div>
-        <div class="w-full">
-          <DateInput v-model="endDate" class="w-full" :aria-label="t('schoolReports.dailyReports.endDate')" :min="startDate || undefined" />
-          <p class="text-xs text-slate-500">{{ t('schoolReports.dailyReports.endDate') }}</p>
-          <p v-if="dateForm.errors.value.end_date" class="text-xs text-red-600">{{ dateForm.errors.value.end_date }}</p>
-        </div>
+      <div>
+        <label class="text-xs font-medium text-slate-600" for="daily-report-end-date">{{ t('schoolReports.dailyReports.endDate') }}</label>
+        <DateInput id="daily-report-end-date" v-model="endDate" :min="startDate || undefined" />
       </div>
+
+      <Select
+        :model-value="filters.report_status ?? 'all'"
+        @update:model-value="(v) => { filters.report_status = v === 'all' ? undefined : (String(v) as DailyReportStatus); resetPage(); }"
+      >
+        <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.dailyReports.statusFilter')" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolReports.dailyReports.allStatus') }}</SelectItem>
+          <SelectItem v-for="st in DAILY_REPORT_STATUS_OPTIONS" :key="st" :value="st">
+            {{ statusLabel(st) }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+
+      <template #messages>
+        <p v-if="dateForm.errors.value.end_date" class="text-xs text-red-600">{{ dateForm.errors.value.end_date }}</p>
+      </template>
     </FilterContainer>
 
     <BaseTable

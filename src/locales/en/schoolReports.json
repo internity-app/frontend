@@ -54,8 +54,6 @@
     "assessments": {
       "title": "Assessment Report",
       "subtitle": "Summary of school and company scores along with each student's final score.",
-      "placementStatus": "Placement Status",
-      "allPlacementStatus": "All Placement Statuses",
       "evaluationStatus": "Evaluation Status",
       "allEvaluationStatus": "All Evaluation Statuses",
       "minScore": "Min score",
@@ -75,14 +73,6 @@
       "downloadSummary": "Download PDF Summary",
       "scoreRange": "Score must be between 0 and 100.",
       "scoreMinMax": "Minimum score cannot be greater than maximum score.",
-      "placementStatusLabels": {
-        "Draft": "Draft",
-        "Pending": "Pending",
-        "Active": "Active",
-        "Completed": "Completed",
-        "Cancelled": "Cancelled",
-        "Dropped": "Withdrawn"
-      },
       "evaluationStatusLabels": {
         "all": "All",
         "completed": "Complete",

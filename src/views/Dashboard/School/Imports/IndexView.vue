@@ -124,35 +124,29 @@ const columns = computed<ColumnDef<ImportBatch>[]>(() => [
     />
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="flex flex-col sm:flex-row gap-4">
-        <div class="w-full sm:w-48">
-          <Select v-model="filters.type">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('schoolAcademic.imports.index.filters.allTypes')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolAcademic.imports.index.filters.allTypes') }}</SelectItem>
-              <SelectItem value="students">{{ t('schoolAcademic.imports.index.types.students') }}</SelectItem>
-              <SelectItem value="school_users">{{ t('schoolAcademic.imports.index.types.schoolUsers') }}</SelectItem>
-              <SelectItem value="companies">{{ t('schoolAcademic.imports.index.types.companies') }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div class="w-full sm:w-48">
-          <Select v-model="filters.status">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('schoolAcademic.imports.index.filters.allStatuses')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolAcademic.imports.index.filters.allStatuses') }}</SelectItem>
-              <SelectItem value="pending">{{ t('schoolAcademic.imports.index.statuses.pending') }}</SelectItem>
-              <SelectItem value="processing">{{ t('schoolAcademic.imports.index.statuses.processing') }}</SelectItem>
-              <SelectItem value="completed">{{ t('schoolAcademic.imports.index.statuses.completed') }}</SelectItem>
-              <SelectItem value="failed">{{ t('schoolAcademic.imports.index.statuses.failed') }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <Select v-model="filters.type">
+        <SelectTrigger>
+          <SelectValue :placeholder="t('schoolAcademic.imports.index.filters.allTypes')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolAcademic.imports.index.filters.allTypes') }}</SelectItem>
+          <SelectItem value="students">{{ t('schoolAcademic.imports.index.types.students') }}</SelectItem>
+          <SelectItem value="school_users">{{ t('schoolAcademic.imports.index.types.schoolUsers') }}</SelectItem>
+          <SelectItem value="companies">{{ t('schoolAcademic.imports.index.types.companies') }}</SelectItem>
+        </SelectContent>
+      </Select>
+      <Select v-model="filters.status">
+        <SelectTrigger>
+          <SelectValue :placeholder="t('schoolAcademic.imports.index.filters.allStatuses')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolAcademic.imports.index.filters.allStatuses') }}</SelectItem>
+          <SelectItem value="pending">{{ t('schoolAcademic.imports.index.statuses.pending') }}</SelectItem>
+          <SelectItem value="processing">{{ t('schoolAcademic.imports.index.statuses.processing') }}</SelectItem>
+          <SelectItem value="completed">{{ t('schoolAcademic.imports.index.statuses.completed') }}</SelectItem>
+          <SelectItem value="failed">{{ t('schoolAcademic.imports.index.statuses.failed') }}</SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

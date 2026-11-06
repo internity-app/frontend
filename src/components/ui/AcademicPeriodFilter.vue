@@ -25,6 +25,8 @@ const props = defineProps<{
   academicYearId?: number;
   periodId?: number;
   disabled?: boolean;
+  /** Kedua pilihan selebar isinya, untuk bilah rata kanan di atas dashboard. */
+  compact?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -92,28 +94,27 @@ watch(
 );
 </script>
 
+<!-- Dua sel tanpa pembungkus: di FilterContainer keduanya langsung menjadi item grid, di bilah dashboard menjadi item flex. -->
 <template>
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-    <div class="w-full">
-      <Select :model-value="toModel(yearValue)" :disabled="disabled" @update:model-value="onYearChange">
-        <SelectTrigger class="w-full"><SelectValue :placeholder="t('ui.filters.academicYear')" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem v-for="ay in visibleYears" :key="ay.id" :value="String(ay.id)">
-            {{ ay.name }}{{ ay.is_active ? ` ${t('ui.filters.active')}` : '' }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-    </div>
+  <div :class="compact ? 'w-full sm:w-52' : 'w-full'">
+    <Select :model-value="toModel(yearValue)" :disabled="disabled" @update:model-value="onYearChange">
+      <SelectTrigger class="w-full"><SelectValue :placeholder="t('ui.filters.academicYear')" /></SelectTrigger>
+      <SelectContent>
+        <SelectItem v-for="ay in visibleYears" :key="ay.id" :value="String(ay.id)">
+          {{ ay.name }}{{ ay.is_active ? ` ${t('ui.filters.active')}` : '' }}
+        </SelectItem>
+      </SelectContent>
+    </Select>
+  </div>
 
-    <div class="w-full">
-      <Select :model-value="toModel(periodId)" :disabled="disabled" @update:model-value="onPeriodChange">
-        <SelectTrigger class="w-full"><SelectValue :placeholder="t('ui.filters.period')" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem v-for="p in visiblePeriods" :key="p.id" :value="String(p.id)">
-            {{ p.name }}{{ p.is_active ? ` ${t('ui.filters.active')}` : '' }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-    </div>
+  <div :class="compact ? 'w-full sm:w-52' : 'w-full'">
+    <Select :model-value="toModel(periodId)" :disabled="disabled" @update:model-value="onPeriodChange">
+      <SelectTrigger class="w-full"><SelectValue :placeholder="t('ui.filters.period')" /></SelectTrigger>
+      <SelectContent>
+        <SelectItem v-for="p in visiblePeriods" :key="p.id" :value="String(p.id)">
+          {{ p.name }}{{ p.is_active ? ` ${t('ui.filters.active')}` : '' }}
+        </SelectItem>
+      </SelectContent>
+    </Select>
   </div>
 </template>

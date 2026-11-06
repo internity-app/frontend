@@ -171,22 +171,20 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
         @update:period-id="resetPage"
       />
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-        <Input v-model="search" :placeholder="t('companyAdmin.certificates.index.searchPlaceholder')" class="w-full" />
+      <Input v-model="search" :placeholder="t('companyAdmin.certificates.index.searchPlaceholder')" />
 
-        <Select
-          :model-value="status ?? 'all'"
-          @update:model-value="(v) => { status = v === 'all' ? undefined : String(v); resetPage(); }"
-        >
-          <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyAdmin.certificates.index.statusPlaceholder')" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{{ t('companyAdmin.certificates.index.allStatuses') }}</SelectItem>
-            <SelectItem v-for="st in statuses" :key="st.value" :value="st.value">
-              {{ statusLabel(st.value, st.label) }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <Select
+        :model-value="status ?? 'all'"
+        @update:model-value="(v) => { status = v === 'all' ? undefined : String(v); resetPage(); }"
+      >
+        <SelectTrigger><SelectValue :placeholder="t('companyAdmin.certificates.index.statusPlaceholder')" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('companyAdmin.certificates.index.allStatuses') }}</SelectItem>
+          <SelectItem v-for="st in statuses" :key="st.value" :value="st.value">
+            {{ statusLabel(st.value, st.label) }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

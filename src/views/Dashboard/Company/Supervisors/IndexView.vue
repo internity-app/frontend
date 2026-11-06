@@ -135,7 +135,7 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input v-model="search" :placeholder="t('companyAdmin.supervisors.index.searchPlaceholder')" class="w-full" @update:model-value="resetPage" />
+      <Input v-model="search" :placeholder="t('companyAdmin.supervisors.index.searchPlaceholder')" @update:model-value="resetPage" />
     </FilterContainer>
 
     <BaseTable

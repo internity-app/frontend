@@ -217,68 +217,59 @@ const columns = computed<ColumnDef<AttendanceReport>[]>(() => [
         @update:period-id="resetPage"
       />
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-        <div class="w-full">
-          <Input v-model="search" :placeholder="t('schoolReports.shared.searchStudentNis')" class="w-full" @update:model-value="resetPage" />
-        </div>
+      <Input v-model="search" :placeholder="t('schoolReports.shared.searchStudentNis')" @update:model-value="resetPage" />
 
-        <div v-if="majors.length" class="w-full">
-          <Select :model-value="majorId ? String(majorId) : 'all'" @update:model-value="handleMajorChange">
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('schoolReports.shared.major')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolReports.shared.allMajors') }}</SelectItem>
-              <SelectItem v-for="mj in majors" :key="mj.id" :value="String(mj.id)">{{ mj.name }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+      <Select v-if="majors.length" :model-value="majorId ? String(majorId) : 'all'" @update:model-value="handleMajorChange">
+        <SelectTrigger class="w-full">
+          <SelectValue :placeholder="t('schoolReports.shared.major')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolReports.shared.allMajors') }}</SelectItem>
+          <SelectItem v-for="mj in majors" :key="mj.id" :value="String(mj.id)">{{ mj.name }}</SelectItem>
+        </SelectContent>
+      </Select>
 
-        <div v-if="classes.length" class="w-full">
-          <Select
-            :model-value="classId ? String(classId) : 'all'"
-            @update:model-value="(v) => { classId = v === 'all' ? undefined : Number(v); resetPage(); }"
-          >
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('schoolReports.shared.class')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolReports.shared.allClasses') }}</SelectItem>
-              <SelectItem v-for="cl in classes" :key="cl.id" :value="String(cl.id)">{{ cl.name }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+      <Select
+        v-if="classes.length"
+        :model-value="classId ? String(classId) : 'all'"
+        @update:model-value="(v) => { classId = v === 'all' ? undefined : Number(v); resetPage(); }"
+      >
+        <SelectTrigger class="w-full">
+          <SelectValue :placeholder="t('schoolReports.shared.class')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolReports.shared.allClasses') }}</SelectItem>
+          <SelectItem v-for="cl in classes" :key="cl.id" :value="String(cl.id)">{{ cl.name }}</SelectItem>
+        </SelectContent>
+      </Select>
 
-        <div class="w-full">
-          <PlacementOptionSelect
-            v-model="companyId"
-            kind="company"
-            :placeholder="t('schoolReports.shared.company')"
-            @update:model-value="resetPage"
-          />
-        </div>
+      <PlacementOptionSelect
+        v-model="supervisorId"
+        kind="supervisor"
+        :placeholder="t('schoolReports.shared.supervisor')"
+        @update:model-value="resetPage"
+      />
 
-        <div class="w-full md:col-span-2">
-          <PlacementOptionSelect
-            v-model="supervisorId"
-            kind="supervisor"
-            :placeholder="t('schoolReports.shared.supervisor')"
-            @update:model-value="resetPage"
-          />
-        </div>
+      <PlacementOptionSelect
+        v-model="companyId"
+        kind="company"
+        :placeholder="t('schoolReports.shared.company')"
+        @update:model-value="resetPage"
+      />
+
+      <div>
+        <label class="text-xs font-medium text-slate-600" for="attendance-start-date">{{ t('schoolReports.reports.attendances.startDate') }}</label>
+        <DateInput id="attendance-start-date" v-model="startDate" @update:model-value="resetPage" />
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-        <div class="w-full">
-          <label class="text-xs font-medium text-slate-600" for="attendance-start-date">{{ t('schoolReports.reports.attendances.startDate') }}</label>
-          <DateInput id="attendance-start-date" v-model="startDate" class="w-full" @update:model-value="resetPage" />
-        </div>
-        <div class="w-full">
-          <label class="text-xs font-medium text-slate-600" for="attendance-end-date">{{ t('schoolReports.reports.attendances.endDate') }}</label>
-          <DateInput id="attendance-end-date" v-model="endDate" :min="startDate || undefined" class="w-full" @update:model-value="resetPage" />
-          <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
-        </div>
+      <div>
+        <label class="text-xs font-medium text-slate-600" for="attendance-end-date">{{ t('schoolReports.reports.attendances.endDate') }}</label>
+        <DateInput id="attendance-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
       </div>
+
+      <template #messages>
+        <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
+      </template>
     </FilterContainer>
 
     <BaseTable

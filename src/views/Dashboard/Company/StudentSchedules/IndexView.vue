@@ -148,31 +148,26 @@ const handleSelectDay = (day: StudentScheduleDay) => {
         v-model:period-id="periodId"
       />
 
-      <div class="flex flex-col md:flex-row gap-4">
-        <div v-if="showCompanyFilter" class="w-full md:w-64">
-          <AsyncSelect
-            v-model:search="companySearch"
-            :model-value="companyId ?? null"
-            :options="companyOptions"
-            :loading="isFetchingCompanies"
-            :placeholder="t('companyAdmin.studentSchedules.index.companyPlaceholder')"
-            clearable
-            @update:model-value="handleCompanyChange"
-          />
-        </div>
+      <AsyncSelect
+        v-if="showCompanyFilter"
+        v-model:search="companySearch"
+        :model-value="companyId ?? null"
+        :options="companyOptions"
+        :loading="isFetchingCompanies"
+        :placeholder="t('companyAdmin.studentSchedules.index.companyPlaceholder')"
+        clearable
+        @update:model-value="handleCompanyChange"
+      />
 
-        <div class="flex-1">
-          <AsyncSelect
-            v-model:search="placementSearch"
-            :model-value="selectedPlacementId"
-            :options="placementOptions"
-            :selected-label="selectedPlacement?.student?.full_name"
-            :loading="isFetchingPlacements"
-            :placeholder="t('companyAdmin.studentSchedules.index.selectStudent')"
-            @update:model-value="handleSelectPlacement"
-          />
-        </div>
-      </div>
+      <AsyncSelect
+        v-model:search="placementSearch"
+        :model-value="selectedPlacementId"
+        :options="placementOptions"
+        :selected-label="selectedPlacement?.student?.full_name"
+        :loading="isFetchingPlacements"
+        :placeholder="t('companyAdmin.studentSchedules.index.selectStudent')"
+        @update:model-value="handleSelectPlacement"
+      />
     </FilterContainer>
 
     <div v-if="!selectedPlacementId" class="bg-white rounded-lg border border-slate-200 shadow-sm flex flex-col items-center justify-center text-center py-20 px-6">

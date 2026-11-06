@@ -150,35 +150,30 @@ const columns = computed<ColumnDef<Questionnaire>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-        <Input v-model="search" :placeholder="t('companyAssessment.questionnaires.index.searchPlaceholder')" class="w-full md:col-span-2" @update:model-value="resetPage" />
+      <Input v-model="search" :placeholder="t('companyAssessment.questionnaires.index.searchPlaceholder')" @update:model-value="resetPage" />
 
-        <div v-if="showCompanyFilter" class="w-full">
-          <AsyncSelect
-            v-model:search="companySearch"
-            :model-value="companyId ?? null"
-            :options="companyOptions"
-            :loading="isFetchingCompanies"
-            :placeholder="t('companyAssessment.questionnaires.index.companyPlaceholder')"
-            clearable
-            @update:model-value="(v) => { companyId = v === null ? undefined : Number(v); resetPage(); }"
-          />
-        </div>
+      <AsyncSelect
+        v-if="showCompanyFilter"
+        v-model:search="companySearch"
+        :model-value="companyId ?? null"
+        :options="companyOptions"
+        :loading="isFetchingCompanies"
+        :placeholder="t('companyAssessment.questionnaires.index.companyPlaceholder')"
+        clearable
+        @update:model-value="(v) => { companyId = v === null ? undefined : Number(v); resetPage(); }"
+      />
 
-        <div class="w-full">
-          <Select
-            :model-value="status"
-            @update:model-value="(v) => { status = String(v) as 'all' | 'active' | 'inactive'; resetPage(); }"
-          >
-            <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyAssessment.questionnaires.index.statusPlaceholder')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('companyAssessment.questionnaires.index.allStatuses') }}</SelectItem>
-              <SelectItem value="active">{{ t('companyAssessment.questionnaires.index.active') }}</SelectItem>
-              <SelectItem value="inactive">{{ t('companyAssessment.questionnaires.index.inactive') }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <Select
+        :model-value="status"
+        @update:model-value="(v) => { status = String(v) as 'all' | 'active' | 'inactive'; resetPage(); }"
+      >
+        <SelectTrigger><SelectValue :placeholder="t('companyAssessment.questionnaires.index.statusPlaceholder')" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('companyAssessment.questionnaires.index.allStatuses') }}</SelectItem>
+          <SelectItem value="active">{{ t('companyAssessment.questionnaires.index.active') }}</SelectItem>
+          <SelectItem value="inactive">{{ t('companyAssessment.questionnaires.index.inactive') }}</SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

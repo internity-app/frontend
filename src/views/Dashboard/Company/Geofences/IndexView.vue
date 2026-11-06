@@ -158,21 +158,17 @@ const columns = computed<ColumnDef<Geofence>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="flex flex-col sm:flex-row gap-4">
-        <Input v-model="search" :placeholder="t('companyOps.geofences.index.searchPlaceholder')" class="flex-1" @update:model-value="resetPage" />
+      <Input v-model="search" :placeholder="t('companyOps.geofences.index.searchPlaceholder')" @update:model-value="resetPage" />
 
-        <div class="w-full sm:w-64">
-          <AsyncSelect
-            v-model:search="branchSearch"
-            :model-value="branchId ?? null"
-            :options="branchOptions"
-            :loading="isFetchingBranches"
-            :placeholder="t('companyOps.shared.branch')"
-            clearable
-            @update:model-value="handleBranchChange"
-          />
-        </div>
-      </div>
+      <AsyncSelect
+        v-model:search="branchSearch"
+        :model-value="branchId ?? null"
+        :options="branchOptions"
+        :loading="isFetchingBranches"
+        :placeholder="t('companyOps.shared.branch')"
+        clearable
+        @update:model-value="handleBranchChange"
+      />
     </FilterContainer>
 
     <BaseTable

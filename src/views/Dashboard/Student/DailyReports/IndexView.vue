@@ -250,30 +250,30 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
         @update:placement-id="resetPage"
       />
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-        <Input v-model="search" :placeholder="isStudent ? t('studentJournal.dailyReports.index.searchStudent') : t('studentJournal.dailyReports.index.searchStaff')" class="w-full" />
+      <Input v-model="search" :placeholder="isStudent ? t('studentJournal.dailyReports.index.searchStudent') : t('studentJournal.dailyReports.index.searchStaff')" />
 
-        <Select
-          :model-value="status ?? 'all'"
-          @update:model-value="(v) => { status = v === 'all' ? undefined : (v as DailyReportStatus); resetPage(); }"
-        >
-          <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentJournal.dailyReports.index.statusPlaceholder')" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{{ t('studentJournal.dailyReports.index.allStatuses') }}</SelectItem>
-            <SelectItem v-for="st in DAILY_REPORT_STATUS_OPTIONS" :key="st" :value="st">{{ t(`studentJournal.dailyReports.status.${st}`) }}</SelectItem>
-          </SelectContent>
-        </Select>
+      <Select
+        :model-value="status ?? 'all'"
+        @update:model-value="(v) => { status = v === 'all' ? undefined : (v as DailyReportStatus); resetPage(); }"
+      >
+        <SelectTrigger><SelectValue :placeholder="t('studentJournal.dailyReports.index.statusPlaceholder')" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('studentJournal.dailyReports.index.allStatuses') }}</SelectItem>
+          <SelectItem v-for="st in DAILY_REPORT_STATUS_OPTIONS" :key="st" :value="st">{{ t(`studentJournal.dailyReports.status.${st}`) }}</SelectItem>
+        </SelectContent>
+      </Select>
 
-        <div class="w-full">
-          <label class="text-xs font-medium text-slate-600" for="daily-report-start-date">{{ t('studentJournal.dailyReports.index.startDate') }}</label>
-          <DateInput id="daily-report-start-date" v-model="startDate" class="w-full" @update:model-value="resetPage" />
-        </div>
-        <div class="w-full">
-          <label class="text-xs font-medium text-slate-600" for="daily-report-end-date">{{ t('studentJournal.dailyReports.index.endDate') }}</label>
-          <DateInput id="daily-report-end-date" v-model="endDate" :min="startDate || undefined" class="w-full" @update:model-value="resetPage" />
-          <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
-        </div>
+      <div>
+        <label class="text-xs font-medium text-slate-600" for="daily-report-start-date">{{ t('studentJournal.dailyReports.index.startDate') }}</label>
+        <DateInput id="daily-report-start-date" v-model="startDate" @update:model-value="resetPage" />
       </div>
+      <div>
+        <label class="text-xs font-medium text-slate-600" for="daily-report-end-date">{{ t('studentJournal.dailyReports.index.endDate') }}</label>
+        <DateInput id="daily-report-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
+      </div>
+      <template #messages>
+        <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
+      </template>
     </FilterContainer>
 
     <BaseTable

@@ -302,40 +302,33 @@ const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
           disabled
         />
 
-        <div class="flex flex-col sm:flex-row gap-4 flex-wrap">
-          <div class="flex-1 min-w-64">
-            <Input
-              v-model="filters.search"
-              :placeholder="t('schoolFeedback.feedbacks.detail.searchPlaceholder')"
-              class="w-full"
-              @update:model-value="resetPage"
-            />
-          </div>
+        <Input
+          v-model="filters.search"
+          :placeholder="t('schoolFeedback.feedbacks.detail.searchPlaceholder')"
+          @update:model-value="resetPage"
+        />
 
-          <div v-if="canReadClasses" class="w-full sm:w-56">
-            <AsyncSelect
-              v-model:search="majorSearch"
-              :model-value="filters.major_id ?? null"
-              :options="majorOptions"
-              :loading="isFetchingMajors"
-              :placeholder="t('schoolFeedback.feedbacks.detail.majorPlaceholder')"
-              clearable
-              @update:model-value="(v) => { filters.major_id = v === null ? undefined : Number(v); resetPage(); }"
-            />
-          </div>
+        <AsyncSelect
+          v-if="canReadClasses"
+          v-model:search="majorSearch"
+          :model-value="filters.major_id ?? null"
+          :options="majorOptions"
+          :loading="isFetchingMajors"
+          :placeholder="t('schoolFeedback.feedbacks.detail.majorPlaceholder')"
+          clearable
+          @update:model-value="(v) => { filters.major_id = v === null ? undefined : Number(v); resetPage(); }"
+        />
 
-          <div v-if="canReadClasses" class="w-full sm:w-56">
-            <AsyncSelect
-              v-model:search="classSearch"
-              :model-value="filters.class_id ?? null"
-              :options="classOptions"
-              :loading="isFetchingClasses"
-              :placeholder="t('schoolFeedback.feedbacks.detail.classPlaceholder')"
-              clearable
-              @update:model-value="(v) => { filters.class_id = v === null ? undefined : Number(v); resetPage(); }"
-            />
-          </div>
-        </div>
+        <AsyncSelect
+          v-if="canReadClasses"
+          v-model:search="classSearch"
+          :model-value="filters.class_id ?? null"
+          :options="classOptions"
+          :loading="isFetchingClasses"
+          :placeholder="t('schoolFeedback.feedbacks.detail.classPlaceholder')"
+          clearable
+          @update:model-value="(v) => { filters.class_id = v === null ? undefined : Number(v); resetPage(); }"
+        />
       </FilterContainer>
 
       <BaseTable

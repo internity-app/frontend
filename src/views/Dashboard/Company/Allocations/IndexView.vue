@@ -166,29 +166,26 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
         @update:period-id="resetPage"
       />
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Input
-          v-model="search"
-          :placeholder="t('companyOps.allocations.index.searchPlaceholder')"
-          class="w-full"
-          @update:model-value="resetPage"
-        />
+      <Input
+        v-model="search"
+        :placeholder="t('companyOps.allocations.index.searchPlaceholder')"
+        @update:model-value="resetPage"
+      />
 
-        <Select
-          :model-value="status ?? 'all'"
-          @update:model-value="(v) => { status = v === 'all' ? undefined : String(v); resetPage(); }"
-        >
-          <SelectTrigger class="w-full">
-            <SelectValue :placeholder="t('companyOps.allocations.index.statusPlaceholder')" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{{ t('companyOps.allocations.index.allStatuses') }}</SelectItem>
-            <SelectItem v-for="st in statusOptions" :key="st.value" :value="st.value">
-              {{ st.label }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <Select
+        :model-value="status ?? 'all'"
+        @update:model-value="(v) => { status = v === 'all' ? undefined : String(v); resetPage(); }"
+      >
+        <SelectTrigger>
+          <SelectValue :placeholder="t('companyOps.allocations.index.statusPlaceholder')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('companyOps.allocations.index.allStatuses') }}</SelectItem>
+          <SelectItem v-for="st in statusOptions" :key="st.value" :value="st.value">
+            {{ st.label }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

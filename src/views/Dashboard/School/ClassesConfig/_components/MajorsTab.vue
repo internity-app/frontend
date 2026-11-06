@@ -205,9 +205,7 @@ const columns = computed<ColumnDef<Major>[]>(() => [
     </div>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="flex-1">
-        <Input v-model="filters.search" :placeholder="t('schoolAcademic.classesConfig.majors.searchPlaceholder')" class="w-full" />
-      </div>
+      <Input v-model="filters.search" :placeholder="t('schoolAcademic.classesConfig.majors.searchPlaceholder')" />
     </FilterContainer>
 
     <BaseTable

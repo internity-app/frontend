@@ -189,22 +189,18 @@ const columns = computed<ColumnDef<QuestionnaireRespondent>[]>(() => [
       <h3 class="text-lg font-bold text-slate-800">{{ t('companyAssessment.questionnaires.detail.respondentsTitle') }}</h3>
 
       <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-        <div class="flex flex-col sm:flex-row gap-4">
-          <Input v-model="search" :placeholder="t('companyAssessment.questionnaires.detail.searchPlaceholder')" class="flex-1" @update:model-value="resetPage" />
-          <div class="w-full sm:w-64">
-            <Select
-              :model-value="status"
-              @update:model-value="(v) => { status = String(v) as 'all' | QuestionnaireRespondentStatus; resetPage(); }"
-            >
-              <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyAssessment.questionnaires.index.statusPlaceholder')" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{{ t('companyAssessment.questionnaires.index.allStatuses') }}</SelectItem>
-                <SelectItem value="answered">{{ t('companyAssessment.questionnaires.detail.status.answered') }}</SelectItem>
-                <SelectItem value="unanswered">{{ t('companyAssessment.questionnaires.detail.status.unanswered') }}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
+        <Input v-model="search" :placeholder="t('companyAssessment.questionnaires.detail.searchPlaceholder')" @update:model-value="resetPage" />
+        <Select
+          :model-value="status"
+          @update:model-value="(v) => { status = String(v) as 'all' | QuestionnaireRespondentStatus; resetPage(); }"
+        >
+          <SelectTrigger><SelectValue :placeholder="t('companyAssessment.questionnaires.index.statusPlaceholder')" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{{ t('companyAssessment.questionnaires.index.allStatuses') }}</SelectItem>
+            <SelectItem value="answered">{{ t('companyAssessment.questionnaires.detail.status.answered') }}</SelectItem>
+            <SelectItem value="unanswered">{{ t('companyAssessment.questionnaires.detail.status.unanswered') }}</SelectItem>
+          </SelectContent>
+        </Select>
       </FilterContainer>
 
       <BaseTable

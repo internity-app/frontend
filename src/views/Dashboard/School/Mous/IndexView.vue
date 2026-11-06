@@ -113,33 +113,25 @@ const columns = computed<ColumnDef<Mou>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="flex flex-col sm:flex-row gap-4">
-        <div class="flex-1">
-          <Input v-model="search" :placeholder="t('schoolMous.index.searchPlaceholder')" class="w-full" />
-        </div>
-        <div class="w-full sm:w-48">
-          <Select v-model="filterStatus">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('schoolMous.index.statusPlaceholder')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolMous.index.allStatuses') }}</SelectItem>
-              <SelectItem v-for="status in MOU_STATUS_OPTIONS" :key="status" :value="status">{{ statusLabel(status) }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div class="w-full sm:w-64">
-          <AsyncSelect
-            v-model:search="companySearch"
-            :model-value="companyId"
-            :options="companyOptions"
-            :loading="isFetchingCompanies"
-            :placeholder="t('schoolMous.index.companyPlaceholder')"
-            clearable
-            @update:model-value="(val) => companyId = val === null ? null : Number(val)"
-          />
-        </div>
-      </div>
+      <Input v-model="search" :placeholder="t('schoolMous.index.searchPlaceholder')" />
+      <Select v-model="filterStatus">
+        <SelectTrigger>
+          <SelectValue :placeholder="t('schoolMous.index.statusPlaceholder')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolMous.index.allStatuses') }}</SelectItem>
+          <SelectItem v-for="status in MOU_STATUS_OPTIONS" :key="status" :value="status">{{ statusLabel(status) }}</SelectItem>
+        </SelectContent>
+      </Select>
+      <AsyncSelect
+        v-model:search="companySearch"
+        :model-value="companyId"
+        :options="companyOptions"
+        :loading="isFetchingCompanies"
+        :placeholder="t('schoolMous.index.companyPlaceholder')"
+        clearable
+        @update:model-value="(val) => companyId = val === null ? null : Number(val)"
+      />
     </FilterContainer>
 
     <BaseTable

@@ -120,15 +120,10 @@ const columns = computed<ColumnDef<AuditLog>[]>(() => [
     </div>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="flex flex-col sm:flex-row gap-4">
-        <div class="flex-1">
-          <Input 
-            v-model="filters.search" 
-            :placeholder="t('system.security.audit.searchPlaceholder')"
-            class="w-full"
-          />
-        </div>
-      </div>
+      <Input
+        v-model="filters.search"
+        :placeholder="t('system.security.audit.searchPlaceholder')"
+      />
     </FilterContainer>
 
     <BaseTable

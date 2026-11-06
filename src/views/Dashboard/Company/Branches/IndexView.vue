@@ -170,21 +170,18 @@ const columns = computed<ColumnDef<Branch>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="flex flex-col sm:flex-row gap-4">
-        <Input v-model="search" :placeholder="t('companyOps.branches.index.searchPlaceholder')" class="flex-1" @update:model-value="resetPage" />
+      <Input v-model="search" :placeholder="t('companyOps.branches.index.searchPlaceholder')" @update:model-value="resetPage" />
 
-        <div v-if="showCompanyFilter" class="w-full sm:w-64">
-          <AsyncSelect
-            v-model:search="companySearch"
-            :model-value="companyId ?? null"
-            :options="companyOptions"
-            :loading="isFetchingCompanies"
-            :placeholder="t('companyOps.shared.company')"
-            clearable
-            @update:model-value="handleCompanyChange"
-          />
-        </div>
-      </div>
+      <AsyncSelect
+        v-if="showCompanyFilter"
+        v-model:search="companySearch"
+        :model-value="companyId ?? null"
+        :options="companyOptions"
+        :loading="isFetchingCompanies"
+        :placeholder="t('companyOps.shared.company')"
+        clearable
+        @update:model-value="handleCompanyChange"
+      />
     </FilterContainer>
 
     <BaseTable

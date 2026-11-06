@@ -29,12 +29,18 @@ provide('filter-active', (active: boolean) => {
 </script>
 
 <template>
-  <div :class="cn('rounded-lg border border-slate-200 bg-white p-4 shadow-sm space-y-3 flex flex-col', props.class)">
-    <div class="w-full flex flex-col gap-3">
+  <div :class="cn('flex flex-col gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm', props.class)">
+    <!-- Setiap anak langsung slot default adalah satu filter; susunan kolomnya diatur di sini (lihat .filter-grid di style.css). -->
+    <div class="filter-grid">
       <slot />
     </div>
 
-    <div v-if="hasActiveFilters || childFilterActive" :class="cn('w-full pt-1 animate-in fade-in duration-200', props.footerClass)">
+    <!-- Pesan di bawah filter, misalnya galat rentang tanggal. -->
+    <div v-if="$slots.messages" class="flex flex-col gap-1">
+      <slot name="messages" />
+    </div>
+
+    <div v-if="hasActiveFilters || childFilterActive" :class="cn('w-full animate-in fade-in duration-200', props.footerClass)">
       <Button
         variant="outline"
         type="button"

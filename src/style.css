@@ -197,6 +197,50 @@
   }
 }
 
+/*
+  Susunan filter di FilterContainer. Enam kolom dasar supaya satu baris bisa dibagi dua atau tiga:
+  mobile satu per baris, tablet dua, desktop tiga. Sisa filter di baris terakhir melebar mengisi baris,
+  jadi tidak ada ruang kosong. Halaman cukup menaruh tiap filter sebagai anak langsung FilterContainer.
+*/
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: end;
+  gap: 1rem;
+}
+
+.filter-grid > * {
+  grid-column: span 6;
+  min-width: 0;
+}
+
+@media (min-width: 40rem) {
+  .filter-grid > * {
+    grid-column: span 3;
+  }
+}
+
+@media (min-width: 40rem) and (max-width: 63.999rem) {
+  .filter-grid > :last-child:nth-child(odd) {
+    grid-column: span 6;
+  }
+}
+
+@media (min-width: 64rem) {
+  .filter-grid > * {
+    grid-column: span 2;
+  }
+
+  .filter-grid > :last-child:nth-child(3n + 1) {
+    grid-column: span 6;
+  }
+
+  .filter-grid > :last-child:nth-child(3n + 2),
+  .filter-grid > :nth-last-child(2):nth-child(3n + 1) {
+    grid-column: span 3;
+  }
+}
+
 /* Pola titik dekoratif untuk latar gelap (Landing dan Auth) dan latar terang, memakai token tema */
 .bg-grid-dots {
   background-image: radial-gradient(color-mix(in oklab, var(--color-teal-internity) 45%, transparent) 1px, transparent 1px);

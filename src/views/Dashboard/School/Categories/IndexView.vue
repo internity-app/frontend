@@ -209,31 +209,25 @@ const columns = computed<ColumnDef<Category>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="search.length > 0 || !!selectedMajor || !!selectedCompany" @reset="resetFilters">
-      <div class="flex flex-col sm:flex-row gap-4 flex-wrap w-full">
-        <div class="flex-1 min-w-48">
-          <Input v-model="search" :placeholder="t('schoolAcademic.categories.index.searchPlaceholder')" class="w-full" />
-        </div>
-        <div v-if="canReadMajors" class="w-full sm:w-48">
-          <AsyncSelect
-            v-model="selectedMajor"
-            v-model:search="majorSearch"
-            :options="majorOptions"
-            :loading="isFetchingMajors"
-            :placeholder="t('schoolAcademic.categories.index.allMajors')"
-            clearable
-          />
-        </div>
-        <div v-if="canReadCompanies" class="w-full sm:w-48">
-          <AsyncSelect
-            v-model="selectedCompany"
-            v-model:search="companySearch"
-            :options="companyOptions"
-            :loading="isFetchingCompanies"
-            :placeholder="t('schoolAcademic.categories.index.allCompanies')"
-            clearable
-          />
-        </div>
-      </div>
+      <Input v-model="search" :placeholder="t('schoolAcademic.categories.index.searchPlaceholder')" />
+      <AsyncSelect
+        v-if="canReadMajors"
+        v-model="selectedMajor"
+        v-model:search="majorSearch"
+        :options="majorOptions"
+        :loading="isFetchingMajors"
+        :placeholder="t('schoolAcademic.categories.index.allMajors')"
+        clearable
+      />
+      <AsyncSelect
+        v-if="canReadCompanies"
+        v-model="selectedCompany"
+        v-model:search="companySearch"
+        :options="companyOptions"
+        :loading="isFetchingCompanies"
+        :placeholder="t('schoolAcademic.categories.index.allCompanies')"
+        clearable
+      />
     </FilterContainer>
 
     <BaseTable

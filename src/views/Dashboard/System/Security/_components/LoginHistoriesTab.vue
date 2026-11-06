@@ -116,15 +116,10 @@ const columns = computed<ColumnDef<LoginHistory>[]>(() => [
     </div>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="flex flex-col sm:flex-row gap-4">
-        <div class="flex-1 max-w-md">
-          <Input 
-            v-model="filters.search" 
-            :placeholder="t('system.security.login.searchPlaceholder')"
-            class="w-full"
-          />
-        </div>
-      </div>
+      <Input
+        v-model="filters.search"
+        :placeholder="t('system.security.login.searchPlaceholder')"
+      />
     </FilterContainer>
 
     <BaseTable

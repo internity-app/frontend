@@ -218,7 +218,7 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
     </section>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input v-model="search" :placeholder="t('schoolPlacement.certificates.generate.searchPlaceholder')" class="w-full" />
+      <Input v-model="search" :placeholder="t('schoolPlacement.certificates.generate.searchPlaceholder')" />
     </FilterContainer>
 
     <BaseTable

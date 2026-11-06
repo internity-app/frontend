@@ -193,43 +193,37 @@ const columns = computed<ColumnDef<CalendarOverride>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="flex flex-col sm:flex-row gap-4">
-        <div v-if="showCompanyFilter" class="w-full sm:w-64">
-          <AsyncSelect
-            v-model:search="companySearch"
-            :model-value="companyId ?? null"
-            :options="companyOptions"
-            :loading="isFetchingCompanies"
-            :placeholder="t('companyOps.shared.company')"
-            clearable
-            @update:model-value="handleCompanyChange"
-          />
-        </div>
+      <AsyncSelect
+        v-if="showCompanyFilter"
+        v-model:search="companySearch"
+        :model-value="companyId ?? null"
+        :options="companyOptions"
+        :loading="isFetchingCompanies"
+        :placeholder="t('companyOps.shared.company')"
+        clearable
+        @update:model-value="handleCompanyChange"
+      />
 
-        <div v-if="showBranchFilter" class="w-full">
-          <AsyncSelect
-            v-model:search="branchSearch"
-            :model-value="branchId ?? null"
-            :options="branchOptions"
-            :loading="isFetchingBranches"
-            :placeholder="t('companyOps.shared.branch')"
-            clearable
-            @update:model-value="handleBranchChange"
-          />
-        </div>
+      <AsyncSelect
+        v-if="showBranchFilter"
+        v-model:search="branchSearch"
+        :model-value="branchId ?? null"
+        :options="branchOptions"
+        :loading="isFetchingBranches"
+        :placeholder="t('companyOps.shared.branch')"
+        clearable
+        @update:model-value="handleBranchChange"
+      />
 
-        <div class="w-full">
-          <Select :model-value="overrideType ?? 'all'" @update:model-value="handleTypeChange">
-            <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.calendarOverrides.index.typePlaceholder')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('companyOps.calendarOverrides.index.allTypes') }}</SelectItem>
-              <SelectItem v-for="opt in OVERRIDE_TYPE_OPTIONS" :key="opt.value" :value="opt.value">
-                {{ typeLabel(opt.value) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <Select :model-value="overrideType ?? 'all'" @update:model-value="handleTypeChange">
+        <SelectTrigger><SelectValue :placeholder="t('companyOps.calendarOverrides.index.typePlaceholder')" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('companyOps.calendarOverrides.index.allTypes') }}</SelectItem>
+          <SelectItem v-for="opt in OVERRIDE_TYPE_OPTIONS" :key="opt.value" :value="opt.value">
+            {{ typeLabel(opt.value) }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

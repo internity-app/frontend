@@ -183,13 +183,9 @@ const onSubmit = handleSubmit(async (formValues) => {
           </div>
 
           <FilterContainer v-if="values.company_id && allCategories.length > 6" :has-active-filters="inPageSearch.length > 0" @reset="inPageSearch = ''">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-              <div class="sm:col-span-2">
-                <div class="relative w-full items-center">
-                  <Search class="absolute left-2.5 top-2.5 h-4 w-4 text-slate-500" />
-                  <Input v-model="inPageSearch" :placeholder="t('schoolAcademic.categories.mapCompanies.searchPlaceholder')" class="pl-9" />
-                </div>
-              </div>
+            <div class="relative items-center">
+              <Search class="absolute left-2.5 top-2.5 h-4 w-4 text-slate-500" />
+              <Input v-model="inPageSearch" :placeholder="t('schoolAcademic.categories.mapCompanies.searchPlaceholder')" class="pl-9" />
             </div>
           </FilterContainer>
 

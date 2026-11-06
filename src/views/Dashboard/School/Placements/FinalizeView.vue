@@ -314,75 +314,60 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
         @update:period-id="resetPage"
       />
 
-      <div class="flex flex-col sm:flex-row gap-4 flex-wrap">
-        <div class="flex-1 min-w-64">
-          <Input
-            v-model="filters.search"
-            :placeholder="t('schoolPlacement.placements.finalize.searchPlaceholder')"
-            class="w-full"
-            @update:model-value="resetPage"
-          />
-        </div>
+      <Input
+        v-model="filters.search"
+        :placeholder="t('schoolPlacement.placements.finalize.searchPlaceholder')"
+        @update:model-value="resetPage"
+      />
 
-        <div class="w-full sm:w-48">
-          <Select
-            :model-value="filters.status ?? 'all'"
-            @update:model-value="(v) => { filters.status = v === 'all' ? undefined : String(v); resetPage(); }"
-          >
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('schoolPlacement.placements.finalize.statusPlaceholder')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolPlacement.placements.finalize.allStatuses') }}</SelectItem>
-              <SelectItem v-for="st in FINALIZABLE_STATUS_OPTIONS" :key="st" :value="st">
-                {{ getPlacementStatusLabel(st) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+      <Select
+        :model-value="filters.status ?? 'all'"
+        @update:model-value="(v) => { filters.status = v === 'all' ? undefined : String(v); resetPage(); }"
+      >
+        <SelectTrigger>
+          <SelectValue :placeholder="t('schoolPlacement.placements.finalize.statusPlaceholder')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolPlacement.placements.finalize.allStatuses') }}</SelectItem>
+          <SelectItem v-for="st in FINALIZABLE_STATUS_OPTIONS" :key="st" :value="st">
+            {{ getPlacementStatusLabel(st) }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
 
-        <div class="w-full sm:w-56">
-          <PlacementOptionSelect
-            v-model="filters.company_id"
-            kind="company"
-            :placeholder="t('schoolPlacement.placements.finalize.companyPlaceholder')"
-            @update:model-value="resetPage"
-          />
-        </div>
+      <PlacementOptionSelect
+        v-model="filters.company_id"
+        kind="company"
+        :placeholder="t('schoolPlacement.placements.finalize.companyPlaceholder')"
+        @update:model-value="resetPage"
+      />
 
-        <div class="w-full sm:w-56">
-          <PlacementOptionSelect
-            v-model="filters.school_supervisor_id"
-            kind="supervisor"
-            :placeholder="t('schoolPlacement.placements.finalize.supervisorPlaceholder')"
-            @update:model-value="resetPage"
-          />
-        </div>
+      <PlacementOptionSelect
+        v-model="filters.school_supervisor_id"
+        kind="supervisor"
+        :placeholder="t('schoolPlacement.placements.finalize.supervisorPlaceholder')"
+        @update:model-value="resetPage"
+      />
 
-        <div class="w-full sm:w-56">
-          <AsyncSelect
-            v-model:search="majorSearch"
-            :model-value="filters.major_id ?? null"
-            :options="majorOptions"
-            :loading="isFetchingMajors"
-            :placeholder="t('schoolPlacement.placements.finalize.majorPlaceholder')"
-            clearable
-            @update:model-value="handleMajorChange"
-          />
-        </div>
+      <AsyncSelect
+        v-model:search="majorSearch"
+        :model-value="filters.major_id ?? null"
+        :options="majorOptions"
+        :loading="isFetchingMajors"
+        :placeholder="t('schoolPlacement.placements.finalize.majorPlaceholder')"
+        clearable
+        @update:model-value="handleMajorChange"
+      />
 
-        <div class="w-full sm:w-56">
-          <AsyncSelect
-            v-model:search="classSearch"
-            :model-value="filters.class_id ?? null"
-            :options="classOptions"
-            :loading="isFetchingClasses"
-            :placeholder="t('schoolPlacement.placements.finalize.classPlaceholder')"
-            clearable
-            @update:model-value="(v) => { filters.class_id = v === null ? undefined : Number(v); resetPage(); }"
-          />
-        </div>
-      </div>
+      <AsyncSelect
+        v-model:search="classSearch"
+        :model-value="filters.class_id ?? null"
+        :options="classOptions"
+        :loading="isFetchingClasses"
+        :placeholder="t('schoolPlacement.placements.finalize.classPlaceholder')"
+        clearable
+        @update:model-value="(v) => { filters.class_id = v === null ? undefined : Number(v); resetPage(); }"
+      />
     </FilterContainer>
 
     <BaseTable

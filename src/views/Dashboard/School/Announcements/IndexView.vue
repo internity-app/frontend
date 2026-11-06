@@ -158,38 +158,29 @@ const columns = computed<ColumnDef<SchoolAnnouncement>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="flex flex-col sm:flex-row gap-4">
-        <div class="flex-1">
-          <Input 
-            v-model="search" 
-            :placeholder="t('schoolFeedback.announcements.index.searchPlaceholder')"
-            class="w-full"
-          />
-        </div>
-        <div class="w-full sm:w-48">
-          <Select v-model="filterType">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('schoolFeedback.announcements.index.allTypes')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolFeedback.announcements.index.allTypes') }}</SelectItem>
-              <SelectItem value="announcement">{{ t('schoolFeedback.announcements.type.announcement') }}</SelectItem>
-              <SelectItem value="vacancy">{{ t('schoolFeedback.announcements.type.vacancy') }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div class="w-full sm:w-48">
-          <Select v-model="filterStatus">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('schoolFeedback.announcements.index.allStatuses')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolFeedback.announcements.index.allStatuses') }}</SelectItem>
-              <SelectItem v-for="opt in statusOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <Input
+        v-model="search"
+        :placeholder="t('schoolFeedback.announcements.index.searchPlaceholder')"
+      />
+      <Select v-model="filterType">
+        <SelectTrigger>
+          <SelectValue :placeholder="t('schoolFeedback.announcements.index.allTypes')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolFeedback.announcements.index.allTypes') }}</SelectItem>
+          <SelectItem value="announcement">{{ t('schoolFeedback.announcements.type.announcement') }}</SelectItem>
+          <SelectItem value="vacancy">{{ t('schoolFeedback.announcements.type.vacancy') }}</SelectItem>
+        </SelectContent>
+      </Select>
+      <Select v-model="filterStatus">
+        <SelectTrigger>
+          <SelectValue :placeholder="t('schoolFeedback.announcements.index.allStatuses')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolFeedback.announcements.index.allStatuses') }}</SelectItem>
+          <SelectItem v-for="opt in statusOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

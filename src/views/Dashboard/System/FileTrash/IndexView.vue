@@ -152,37 +152,28 @@ const columns = computed<ColumnDef<TrashedFile>[]>(() => [
     </div>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="flex flex-col sm:flex-row gap-4">
-        <div class="flex-1 max-w-md">
-          <Input 
-            v-model="filters.search" 
-            :placeholder="t('system.fileTrash.searchPlaceholder')"
-            class="w-full"
-          />
-        </div>
-        <div class="w-full sm:w-48">
-          <Select v-model="filters.category">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('system.fileTrash.allCategories')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('system.fileTrash.allCategories') }}</SelectItem>
-              <SelectItem v-for="c in CATEGORY_OPTIONS" :key="c" :value="c">{{ t(`system.fileTrash.category.${c}`) }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div class="w-full sm:w-48">
-          <Select v-model="filters.document_type">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('system.fileTrash.allTypes')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('system.fileTrash.allTypes') }}</SelectItem>
-              <SelectItem v-for="dt in DOCUMENT_TYPE_OPTIONS" :key="dt" :value="dt">{{ t(`system.fileTrash.documentType.${dt}`) }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <Input
+        v-model="filters.search"
+        :placeholder="t('system.fileTrash.searchPlaceholder')"
+      />
+      <Select v-model="filters.category">
+        <SelectTrigger>
+          <SelectValue :placeholder="t('system.fileTrash.allCategories')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('system.fileTrash.allCategories') }}</SelectItem>
+          <SelectItem v-for="c in CATEGORY_OPTIONS" :key="c" :value="c">{{ t(`system.fileTrash.category.${c}`) }}</SelectItem>
+        </SelectContent>
+      </Select>
+      <Select v-model="filters.document_type">
+        <SelectTrigger>
+          <SelectValue :placeholder="t('system.fileTrash.allTypes')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('system.fileTrash.allTypes') }}</SelectItem>
+          <SelectItem v-for="dt in DOCUMENT_TYPE_OPTIONS" :key="dt" :value="dt">{{ t(`system.fileTrash.documentType.${dt}`) }}</SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

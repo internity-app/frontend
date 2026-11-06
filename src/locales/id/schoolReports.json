@@ -54,8 +54,6 @@
     "assessments": {
       "title": "Laporan Penilaian",
       "subtitle": "Rekap nilai sekolah dan perusahaan beserta nilai akhir setiap siswa.",
-      "placementStatus": "Status Penempatan",
-      "allPlacementStatus": "Semua Status Penempatan",
       "evaluationStatus": "Status Evaluasi",
       "allEvaluationStatus": "Semua Status Evaluasi",
       "minScore": "Nilai min",
@@ -75,14 +73,6 @@
       "downloadSummary": "Unduh Ringkasan PDF",
       "scoreRange": "Nilai harus antara 0 sampai 100.",
       "scoreMinMax": "Nilai minimum tidak boleh lebih besar dari nilai maksimum.",
-      "placementStatusLabels": {
-        "Draft": "Draf",
-        "Pending": "Menunggu",
-        "Active": "Aktif",
-        "Completed": "Selesai",
-        "Cancelled": "Dibatalkan",
-        "Dropped": "Mengundurkan Diri"
-      },
       "evaluationStatusLabels": {
         "all": "Semua",
         "completed": "Lengkap",

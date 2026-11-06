@@ -191,26 +191,23 @@ const columns = computed<ColumnDef<CoachingMonitoring>[]>(() => [
         v-model:period-id="filters.internship_period_id"
       />
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Input
-          v-model="filters.search"
-          :placeholder="t('schoolFeedback.coachingMonitoring.index.searchPlaceholder')"
-          class="w-full"
-        />
+      <Input
+        v-model="filters.search"
+        :placeholder="t('schoolFeedback.coachingMonitoring.index.searchPlaceholder')"
+      />
 
-        <Select
-          :model-value="filters.category ?? 'all'"
-          @update:model-value="(v) => { filters.category = v === 'all' ? undefined : String(v); }"
-        >
-          <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.coachingMonitoring.index.categoryPlaceholder')" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{{ t('schoolFeedback.coachingMonitoring.index.allCategories') }}</SelectItem>
-            <SelectItem v-for="cat in filterOptions?.data?.categories || []" :key="cat.value" :value="cat.value">
-              {{ categoryLabel(cat.value, cat.label) }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <Select
+        :model-value="filters.category ?? 'all'"
+        @update:model-value="(v) => { filters.category = v === 'all' ? undefined : String(v); }"
+      >
+        <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.coachingMonitoring.index.categoryPlaceholder')" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolFeedback.coachingMonitoring.index.allCategories') }}</SelectItem>
+          <SelectItem v-for="cat in filterOptions?.data?.categories || []" :key="cat.value" :value="cat.value">
+            {{ categoryLabel(cat.value, cat.label) }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

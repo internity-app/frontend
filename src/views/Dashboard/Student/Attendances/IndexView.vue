@@ -279,20 +279,18 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
         @update:placement-id="resetPage"
       />
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-        <div class="w-full md:col-span-2">
-          <Input v-model="search" :placeholder="t('studentAttendance.attendances.index.searchPlaceholder')" class="w-full" />
-        </div>
-        <div class="w-full">
-          <label class="text-xs font-medium text-slate-600" for="attendance-history-start">{{ t('studentAttendance.attendances.index.startDate') }}</label>
-          <DateInput id="attendance-history-start" v-model="startDate" class="w-full" @update:model-value="resetPage" />
-        </div>
-        <div class="w-full">
-          <label class="text-xs font-medium text-slate-600" for="attendance-history-end">{{ t('studentAttendance.attendances.index.endDate') }}</label>
-          <DateInput id="attendance-history-end" v-model="endDate" :min="startDate || undefined" class="w-full" @update:model-value="resetPage" />
-          <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
-        </div>
+      <Input v-model="search" :placeholder="t('studentAttendance.attendances.index.searchPlaceholder')" />
+      <div>
+        <label class="text-xs font-medium text-slate-600" for="attendance-history-start">{{ t('studentAttendance.attendances.index.startDate') }}</label>
+        <DateInput id="attendance-history-start" v-model="startDate" @update:model-value="resetPage" />
       </div>
+      <div>
+        <label class="text-xs font-medium text-slate-600" for="attendance-history-end">{{ t('studentAttendance.attendances.index.endDate') }}</label>
+        <DateInput id="attendance-history-end" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
+      </div>
+      <template #messages>
+        <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
+      </template>
     </FilterContainer>
 
     <BaseTable

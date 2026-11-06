@@ -158,28 +158,26 @@ const columns = computed<ColumnDef<ClassPairingStatus>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-        <AsyncSelect
-          v-model:search="classSearch"
-          :model-value="classId"
-          :options="classOptions"
-          :loading="isFetchingClasses"
-          :placeholder="t('schoolPeople.guardians.pairing.classPlaceholder')"
-          clearable
-          @update:model-value="(v) => { classId = v === null ? null : Number(v); handleResetFilters(); }"
-        />
+      <AsyncSelect
+        v-model:search="classSearch"
+        :model-value="classId"
+        :options="classOptions"
+        :loading="isFetchingClasses"
+        :placeholder="t('schoolPeople.guardians.pairing.classPlaceholder')"
+        clearable
+        @update:model-value="(v) => { classId = v === null ? null : Number(v); handleResetFilters(); }"
+      />
 
-        <Select v-model="linkFilter">
-          <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPeople.guardians.pairing.statusPlaceholder')" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{{ t('schoolPeople.guardians.pairing.allStatuses') }}</SelectItem>
-            <SelectItem value="linked">{{ t('schoolPeople.guardians.pairing.linked') }}</SelectItem>
-            <SelectItem value="unlinked">{{ t('schoolPeople.guardians.pairing.unlinked') }}</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <Select v-model="linkFilter">
+        <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPeople.guardians.pairing.statusPlaceholder')" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolPeople.guardians.pairing.allStatuses') }}</SelectItem>
+          <SelectItem value="linked">{{ t('schoolPeople.guardians.pairing.linked') }}</SelectItem>
+          <SelectItem value="unlinked">{{ t('schoolPeople.guardians.pairing.unlinked') }}</SelectItem>
+        </SelectContent>
+      </Select>
 
-      <Input v-model="search" :placeholder="t('schoolPeople.guardians.pairing.searchPlaceholder')" class="w-full" />
+      <Input v-model="search" :placeholder="t('schoolPeople.guardians.pairing.searchPlaceholder')" />
     </FilterContainer>
 
     <div v-if="!classId" class="bg-white rounded-md border shadow-sm p-8 text-center text-sm text-slate-500">

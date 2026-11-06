@@ -149,23 +149,17 @@ const columns = computed<ColumnDef<CertificateTemplate>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="flex flex-col sm:flex-row gap-4">
-        <div class="flex-1">
-          <Input v-model="search" :placeholder="t('schoolCertificateTemplates.index.searchPlaceholder')" class="w-full" />
-        </div>
-        <div class="w-full sm:w-48">
-          <Select v-model="filterStatus">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('schoolCertificateTemplates.index.statusPlaceholder')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolCertificateTemplates.index.allStatuses') }}</SelectItem>
-              <SelectItem value="active">{{ t('schoolCertificateTemplates.status.active') }}</SelectItem>
-              <SelectItem value="inactive">{{ t('schoolCertificateTemplates.status.inactive') }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <Input v-model="search" :placeholder="t('schoolCertificateTemplates.index.searchPlaceholder')" />
+      <Select v-model="filterStatus">
+        <SelectTrigger>
+          <SelectValue :placeholder="t('schoolCertificateTemplates.index.statusPlaceholder')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolCertificateTemplates.index.allStatuses') }}</SelectItem>
+          <SelectItem value="active">{{ t('schoolCertificateTemplates.status.active') }}</SelectItem>
+          <SelectItem value="inactive">{{ t('schoolCertificateTemplates.status.inactive') }}</SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

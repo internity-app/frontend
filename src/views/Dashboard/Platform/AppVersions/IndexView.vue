@@ -146,30 +146,27 @@ const columns = computed<ColumnDef<AppVersion>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-        <Select
-          :model-value="platform ?? 'all'"
-          @update:model-value="(v) => { platform = v === 'all' ? undefined : (String(v) as AppVersionPlatform); resetPage(); }"
-        >
-          <SelectTrigger class="w-full"><SelectValue :placeholder="t('platform.appVersions.index.columns.platform')" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{{ t('platform.appVersions.index.allPlatforms') }}</SelectItem>
-            <SelectItem v-for="p in APP_VERSION_PLATFORM_OPTIONS" :key="p" :value="p">{{ APP_VERSION_PLATFORM_LABELS[p] }}</SelectItem>
-          </SelectContent>
-        </Select>
-
-        <Select
-          :model-value="status"
-          @update:model-value="(v) => { status = String(v) as 'all' | 'active' | 'inactive'; resetPage(); }"
-        >
-          <SelectTrigger class="w-full"><SelectValue :placeholder="t('platform.appVersions.index.columns.status')" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{{ t('platform.appVersions.index.allStatuses') }}</SelectItem>
-            <SelectItem value="active">{{ t('platform.appVersions.index.active') }}</SelectItem>
-            <SelectItem value="inactive">{{ t('platform.appVersions.index.inactive') }}</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <Select
+        :model-value="platform ?? 'all'"
+        @update:model-value="(v) => { platform = v === 'all' ? undefined : (String(v) as AppVersionPlatform); resetPage(); }"
+      >
+        <SelectTrigger><SelectValue :placeholder="t('platform.appVersions.index.columns.platform')" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('platform.appVersions.index.allPlatforms') }}</SelectItem>
+          <SelectItem v-for="p in APP_VERSION_PLATFORM_OPTIONS" :key="p" :value="p">{{ APP_VERSION_PLATFORM_LABELS[p] }}</SelectItem>
+        </SelectContent>
+      </Select>
+      <Select
+        :model-value="status"
+        @update:model-value="(v) => { status = String(v) as 'all' | 'active' | 'inactive'; resetPage(); }"
+      >
+        <SelectTrigger><SelectValue :placeholder="t('platform.appVersions.index.columns.status')" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('platform.appVersions.index.allStatuses') }}</SelectItem>
+          <SelectItem value="active">{{ t('platform.appVersions.index.active') }}</SelectItem>
+          <SelectItem value="inactive">{{ t('platform.appVersions.index.inactive') }}</SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

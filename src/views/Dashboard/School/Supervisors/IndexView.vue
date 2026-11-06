@@ -145,15 +145,10 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="flex flex-col sm:flex-row gap-4">
-        <div class="flex-1 max-w-md">
-          <Input
-            v-model="filters.search"
-            :placeholder="t('schoolPeople.supervisors.index.searchPlaceholder')"
-            class="w-full"
-          />
-        </div>
-      </div>
+      <Input
+        v-model="filters.search"
+        :placeholder="t('schoolPeople.supervisors.index.searchPlaceholder')"
+      />
     </FilterContainer>
 
     <BaseTable

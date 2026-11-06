@@ -210,57 +210,48 @@ const columns = computed<ColumnDef<Student>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="flex flex-col sm:flex-row gap-4 flex-wrap">
-        <div class="flex-1 min-w-64">
-          <Input
-            v-model="filters.search"
-            :placeholder="t('schoolPeople.students.index.searchPlaceholder')"
-            class="w-full"
-            @update:model-value="resetPage"
-          />
-        </div>
+      <Input
+        v-model="filters.search"
+        :placeholder="t('schoolPeople.students.index.searchPlaceholder')"
+        @update:model-value="resetPage"
+      />
 
-        <div v-if="canReadClasses" class="w-full sm:w-56">
-          <AsyncSelect
-            v-model:search="majorSearch"
-            :model-value="filters.major_id ?? null"
-            :options="majorOptions"
-            :loading="isFetchingMajors"
-            :placeholder="t('schoolPeople.shared.major')"
-            clearable
-            @update:model-value="handleMajorChange"
-          />
-        </div>
+      <AsyncSelect
+        v-if="canReadClasses"
+        v-model:search="majorSearch"
+        :model-value="filters.major_id ?? null"
+        :options="majorOptions"
+        :loading="isFetchingMajors"
+        :placeholder="t('schoolPeople.shared.major')"
+        clearable
+        @update:model-value="handleMajorChange"
+      />
 
-        <div v-if="canReadClasses" class="w-full sm:w-48">
-          <AsyncSelect
-            v-model:search="classSearch"
-            :model-value="filters.class_id ?? null"
-            :options="classOptions"
-            :loading="isFetchingClasses"
-            :placeholder="t('schoolPeople.shared.class')"
-            clearable
-            @update:model-value="handleClassChange"
-          />
-        </div>
+      <AsyncSelect
+        v-if="canReadClasses"
+        v-model:search="classSearch"
+        :model-value="filters.class_id ?? null"
+        :options="classOptions"
+        :loading="isFetchingClasses"
+        :placeholder="t('schoolPeople.shared.class')"
+        clearable
+        @update:model-value="handleClassChange"
+      />
 
-        <div class="w-full sm:w-48">
-          <Select
-            :model-value="filters.status ?? 'all'"
-            @update:model-value="handleStatusChange"
-          >
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('schoolPeople.shared.status')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolPeople.students.index.allStatuses') }}</SelectItem>
-              <SelectItem v-for="st in STUDENT_STATUS_OPTIONS" :key="st" :value="st">
-                {{ statusLabel(st) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <Select
+        :model-value="filters.status ?? 'all'"
+        @update:model-value="handleStatusChange"
+      >
+        <SelectTrigger>
+          <SelectValue :placeholder="t('schoolPeople.shared.status')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolPeople.students.index.allStatuses') }}</SelectItem>
+          <SelectItem v-for="st in STUDENT_STATUS_OPTIONS" :key="st" :value="st">
+            {{ statusLabel(st) }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

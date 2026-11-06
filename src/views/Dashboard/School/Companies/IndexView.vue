@@ -281,46 +281,38 @@ const columns = computed<ColumnDef<Company>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="flex flex-col sm:flex-row gap-4">
-        <Input v-model="search" :placeholder="t('schoolPlacement.companies.index.searchPlaceholder')" class="flex-1" @update:model-value="resetPage" />
-        <div class="w-full sm:w-56">
-          <Select :model-value="filterStatus" @update:model-value="handleStatusChange">
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('schoolPlacement.companies.index.statusPlaceholder')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolPlacement.companies.index.allStatuses') }}</SelectItem>
-              <SelectItem v-for="(_badge, status) in PARTNERSHIP_STATUS_BADGE" :key="status" :value="status">
-                {{ getPartnershipLabel(status) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div v-if="canReadCategories" class="w-full sm:w-56">
-          <Select :model-value="filterCategory" @update:model-value="handleCategoryChange">
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('schoolPlacement.companies.index.categoryPlaceholder')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolPlacement.companies.index.allCategories') }}</SelectItem>
-              <SelectItem v-for="category in categoryOptions" :key="category.id" :value="String(category.id)">
-                {{ category.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div v-if="isMajorScoped" class="w-full sm:w-56">
-          <Select :model-value="filterScope" @update:model-value="handleScopeChange">
-            <SelectTrigger class="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="majors">{{ t('schoolPlacement.companies.index.scopeMajors') }}</SelectItem>
-              <SelectItem value="all">{{ t('schoolPlacement.companies.index.scopeAll') }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <Input v-model="search" :placeholder="t('schoolPlacement.companies.index.searchPlaceholder')" @update:model-value="resetPage" />
+      <Select :model-value="filterStatus" @update:model-value="handleStatusChange">
+        <SelectTrigger class="w-full">
+          <SelectValue :placeholder="t('schoolPlacement.companies.index.statusPlaceholder')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolPlacement.companies.index.allStatuses') }}</SelectItem>
+          <SelectItem v-for="(_badge, status) in PARTNERSHIP_STATUS_BADGE" :key="status" :value="status">
+            {{ getPartnershipLabel(status) }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+      <Select v-if="canReadCategories" :model-value="filterCategory" @update:model-value="handleCategoryChange">
+        <SelectTrigger class="w-full">
+          <SelectValue :placeholder="t('schoolPlacement.companies.index.categoryPlaceholder')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolPlacement.companies.index.allCategories') }}</SelectItem>
+          <SelectItem v-for="category in categoryOptions" :key="category.id" :value="String(category.id)">
+            {{ category.name }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+      <Select v-if="isMajorScoped" :model-value="filterScope" @update:model-value="handleScopeChange">
+        <SelectTrigger class="w-full">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="majors">{{ t('schoolPlacement.companies.index.scopeMajors') }}</SelectItem>
+          <SelectItem value="all">{{ t('schoolPlacement.companies.index.scopeAll') }}</SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

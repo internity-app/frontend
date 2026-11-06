@@ -15,14 +15,14 @@ const authStore = useAuthStore();
 
 <template>
   <div class="space-y-6 animate-in fade-in zoom-in-95 duration-500">
+    <slot name="filters" />
+
     <PageHeader
       :title="t('dashboard.welcome', { name: authStore.user?.full_name || t('dashboard.generic.defaultName') })"
       :subtitle="t('dashboard.generic.subtitle')"
       :icon="ShieldCheck"
       :badge="t('dashboard.generic.badge')"
     />
-
-    <slot name="filters" />
 
     <div class="grid gap-6 md:grid-cols-3">
       <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col items-center justify-center text-center hover:border-teal-internity transition-colors cursor-pointer group">

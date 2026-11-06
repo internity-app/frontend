@@ -230,43 +230,41 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
         @update:period-id="resetPage"
       />
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-        <div class="w-full md:col-span-2">
-          <Input v-model="search" :placeholder="t('studentServices.leaves.index.searchPlaceholder')" class="w-full" />
-        </div>
+      <Input v-model="search" :placeholder="t('studentServices.leaves.index.searchPlaceholder')" />
 
-        <Select
-          :model-value="schoolStatus ?? 'all'"
-          @update:model-value="(v) => { schoolStatus = v === 'all' ? undefined : (v as LeaveApprovalStatus); resetPage(); }"
-        >
-          <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentServices.leaves.index.schoolApproval')" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{{ t('studentServices.leaves.index.allSchoolApproval') }}</SelectItem>
-            <SelectItem v-for="st in LEAVE_APPROVAL_STATUS_OPTIONS" :key="st" :value="st">{{ statusLabel(st) }}</SelectItem>
-          </SelectContent>
-        </Select>
+      <Select
+        :model-value="schoolStatus ?? 'all'"
+        @update:model-value="(v) => { schoolStatus = v === 'all' ? undefined : (v as LeaveApprovalStatus); resetPage(); }"
+      >
+        <SelectTrigger><SelectValue :placeholder="t('studentServices.leaves.index.schoolApproval')" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('studentServices.leaves.index.allSchoolApproval') }}</SelectItem>
+          <SelectItem v-for="st in LEAVE_APPROVAL_STATUS_OPTIONS" :key="st" :value="st">{{ statusLabel(st) }}</SelectItem>
+        </SelectContent>
+      </Select>
 
-        <Select
-          :model-value="companyStatus ?? 'all'"
-          @update:model-value="(v) => { companyStatus = v === 'all' ? undefined : (v as LeaveApprovalStatus); resetPage(); }"
-        >
-          <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentServices.leaves.index.companyApproval')" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{{ t('studentServices.leaves.index.allCompanyApproval') }}</SelectItem>
-            <SelectItem v-for="st in LEAVE_APPROVAL_STATUS_OPTIONS" :key="st" :value="st">{{ statusLabel(st) }}</SelectItem>
-          </SelectContent>
-        </Select>
+      <Select
+        :model-value="companyStatus ?? 'all'"
+        @update:model-value="(v) => { companyStatus = v === 'all' ? undefined : (v as LeaveApprovalStatus); resetPage(); }"
+      >
+        <SelectTrigger><SelectValue :placeholder="t('studentServices.leaves.index.companyApproval')" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('studentServices.leaves.index.allCompanyApproval') }}</SelectItem>
+          <SelectItem v-for="st in LEAVE_APPROVAL_STATUS_OPTIONS" :key="st" :value="st">{{ statusLabel(st) }}</SelectItem>
+        </SelectContent>
+      </Select>
 
-        <div class="w-full">
-          <label class="text-xs font-medium text-slate-600" for="leave-start-date">{{ t('studentServices.leaves.index.startDate') }}</label>
-          <DateInput id="leave-start-date" v-model="startDate" class="w-full" @update:model-value="resetPage" />
-        </div>
-        <div class="w-full">
-          <label class="text-xs font-medium text-slate-600" for="leave-end-date">{{ t('studentServices.leaves.index.endDate') }}</label>
-          <DateInput id="leave-end-date" v-model="endDate" :min="startDate || undefined" class="w-full" @update:model-value="resetPage" />
-          <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
-        </div>
+      <div>
+        <label class="text-xs font-medium text-slate-600" for="leave-start-date">{{ t('studentServices.leaves.index.startDate') }}</label>
+        <DateInput id="leave-start-date" v-model="startDate" @update:model-value="resetPage" />
       </div>
+      <div>
+        <label class="text-xs font-medium text-slate-600" for="leave-end-date">{{ t('studentServices.leaves.index.endDate') }}</label>
+        <DateInput id="leave-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
+      </div>
+      <template #messages>
+        <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
+      </template>
     </FilterContainer>
 
     <BaseTable

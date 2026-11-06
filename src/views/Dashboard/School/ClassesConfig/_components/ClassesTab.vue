@@ -223,26 +223,24 @@ const columns = computed<ColumnDef<SchoolClass>[]>(() => [
     </div>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Input v-model="filters.search" :placeholder="t('schoolAcademic.classesConfig.classes.searchPlaceholder')" class="w-full" />
-        <AsyncSelect
-          v-model="filters.major_id"
-          v-model:search="majorSearch"
-          :options="majorOptions"
-          :loading="isFetchingMajors"
-          :placeholder="t('schoolAcademic.classesConfig.classes.filters.major')"
-          clearable
-        />
-        <Select v-model="filters.level">
-          <SelectTrigger class="w-full">
-            <SelectValue :placeholder="t('schoolAcademic.classesConfig.classes.filters.level')" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{{ t('schoolAcademic.classesConfig.classes.filters.allLevels') }}</SelectItem>
-            <SelectItem v-for="lvl in LEVEL_OPTIONS" :key="lvl" :value="lvl">{{ t('schoolAcademic.classesConfig.classes.levelLabel', { level: lvl }) }}</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <Input v-model="filters.search" :placeholder="t('schoolAcademic.classesConfig.classes.searchPlaceholder')" />
+      <AsyncSelect
+        v-model="filters.major_id"
+        v-model:search="majorSearch"
+        :options="majorOptions"
+        :loading="isFetchingMajors"
+        :placeholder="t('schoolAcademic.classesConfig.classes.filters.major')"
+        clearable
+      />
+      <Select v-model="filters.level">
+        <SelectTrigger class="w-full">
+          <SelectValue :placeholder="t('schoolAcademic.classesConfig.classes.filters.level')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolAcademic.classesConfig.classes.filters.allLevels') }}</SelectItem>
+          <SelectItem v-for="lvl in LEVEL_OPTIONS" :key="lvl" :value="lvl">{{ t('schoolAcademic.classesConfig.classes.levelLabel', { level: lvl }) }}</SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

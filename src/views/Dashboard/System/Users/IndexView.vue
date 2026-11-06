@@ -184,52 +184,43 @@ const columns = computed<ColumnDef<User>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="flex flex-col sm:flex-row gap-4">
-        <div class="flex-1">
-          <Input 
-            v-model="filters.search" 
-            :placeholder="t('system.users.index.searchPlaceholder')"
-            class="w-full"
-          />
-        </div>
-        
-        <div class="w-full sm:w-48">
-          <Select v-model="filters.role_type">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('system.users.index.allTypes')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('system.users.index.allTypes') }}</SelectItem>
-              <SelectItem 
-                v-for="rt in filterOptions?.data?.role_types || []" 
-                :key="rt.value" 
-                :value="rt.value"
-                class="capitalize"
-              >
-                {{ rt.label }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+      <Input
+        v-model="filters.search"
+        :placeholder="t('system.users.index.searchPlaceholder')"
+      />
 
-        <div class="w-full sm:w-48">
-          <Select v-model="filters.role_id">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('system.users.index.allRoles')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('system.users.index.allRoles') }}</SelectItem>
-              <SelectItem 
-                v-for="role in filterOptions?.data?.roles || []" 
-                :key="role.id.toString()" 
-                :value="role.id.toString()"
-              >
-                {{ role.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <Select v-model="filters.role_type">
+        <SelectTrigger>
+          <SelectValue :placeholder="t('system.users.index.allTypes')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('system.users.index.allTypes') }}</SelectItem>
+          <SelectItem
+            v-for="rt in filterOptions?.data?.role_types || []"
+            :key="rt.value"
+            :value="rt.value"
+            class="capitalize"
+          >
+            {{ rt.label }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+
+      <Select v-model="filters.role_id">
+        <SelectTrigger>
+          <SelectValue :placeholder="t('system.users.index.allRoles')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('system.users.index.allRoles') }}</SelectItem>
+          <SelectItem
+            v-for="role in filterOptions?.data?.roles || []"
+            :key="role.id.toString()"
+            :value="role.id.toString()"
+          >
+            {{ role.name }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

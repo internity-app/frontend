@@ -173,49 +173,40 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
         @update:period-id="resetPage"
       />
 
-      <div class="flex flex-col sm:flex-row gap-4 flex-wrap">
-        <div class="flex-1 min-w-64">
-          <Input
-            v-model="filters.search"
-            :placeholder="t('schoolFeedback.feedbacks.index.searchPlaceholder')"
-            class="w-full"
-            @update:model-value="resetPage"
-          />
-        </div>
+      <Input
+        v-model="filters.search"
+        :placeholder="t('schoolFeedback.feedbacks.index.searchPlaceholder')"
+        @update:model-value="resetPage"
+      />
 
-        <div class="w-full sm:w-56">
-          <Select
-            :model-value="filters.target_role ?? 'all'"
-            @update:model-value="(v) => { filters.target_role = v === 'all' ? undefined : (String(v) as FeedbackTargetRole); resetPage(); }"
-          >
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('schoolFeedback.feedbacks.index.targetPlaceholder')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolFeedback.feedbacks.index.allTargets') }}</SelectItem>
-              <SelectItem v-for="role in FEEDBACK_TARGET_ROLE_OPTIONS" :key="role" :value="role">
-                {{ targetRoleLabel(role) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+      <Select
+        :model-value="filters.target_role ?? 'all'"
+        @update:model-value="(v) => { filters.target_role = v === 'all' ? undefined : (String(v) as FeedbackTargetRole); resetPage(); }"
+      >
+        <SelectTrigger class="w-full">
+          <SelectValue :placeholder="t('schoolFeedback.feedbacks.index.targetPlaceholder')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolFeedback.feedbacks.index.allTargets') }}</SelectItem>
+          <SelectItem v-for="role in FEEDBACK_TARGET_ROLE_OPTIONS" :key="role" :value="role">
+            {{ targetRoleLabel(role) }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
 
-        <div class="w-full sm:w-48">
-          <Select
-            :model-value="filters.is_active === undefined ? 'all' : String(filters.is_active)"
-            @update:model-value="(v) => { filters.is_active = v === 'all' ? undefined : (Number(v) === 1 ? 1 : 0); resetPage(); }"
-          >
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('schoolFeedback.feedbacks.index.statusPlaceholder')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolFeedback.feedbacks.index.allStatuses') }}</SelectItem>
-              <SelectItem value="1">{{ t('schoolFeedback.common.active') }}</SelectItem>
-              <SelectItem value="0">{{ t('schoolFeedback.common.inactive') }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <Select
+        :model-value="filters.is_active === undefined ? 'all' : String(filters.is_active)"
+        @update:model-value="(v) => { filters.is_active = v === 'all' ? undefined : (Number(v) === 1 ? 1 : 0); resetPage(); }"
+      >
+        <SelectTrigger class="w-full">
+          <SelectValue :placeholder="t('schoolFeedback.feedbacks.index.statusPlaceholder')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolFeedback.feedbacks.index.allStatuses') }}</SelectItem>
+          <SelectItem value="1">{{ t('schoolFeedback.common.active') }}</SelectItem>
+          <SelectItem value="0">{{ t('schoolFeedback.common.inactive') }}</SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

@@ -37,14 +37,14 @@ const shownDisplay = (student: GuardianStudent) => {
 
 <template>
   <div class="space-y-6 animate-in fade-in zoom-in-95 duration-500">
+    <slot name="filters" />
+
     <PageHeader
       :title="t('dashboard.welcome', { name: authStore.user?.full_name || t('dashboard.guardian.defaultName') })"
       :subtitle="t('dashboard.guardian.subtitle', { count: props.data.students?.length || 0 })"
       :icon="Users"
       :badge="t('dashboard.guardian.badge')"
     />
-
-    <slot name="filters" />
 
     <div v-if="!data.students || data.students.length === 0" class="text-center py-10 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col items-center">
       <div class="h-20 w-20 bg-slate-50 rounded-full flex items-center justify-center mb-4">

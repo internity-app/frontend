@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Menu, User as UserIcon, Bell, LogOut, MessageSquare, Settings, ChevronDown, ArrowRight, CircleHelp } from '@lucide/vue'
@@ -18,6 +18,7 @@ import type { AppLocale } from '@/types/Authentication/Auth'
 import LocaleSwitcher from './LocaleSwitcher.vue'
 import NotificationBell from './NotificationBell.vue'
 import AnnouncementBell from './AnnouncementBell.vue'
+import TopbarPanel from './TopbarPanel.vue'
 
 defineEmits(['toggle-sidebar'])
 
@@ -35,28 +36,50 @@ const selectLocale = (locale: AppLocale) => {
   if (authStore.hasPermission('auth:update')) syncLocale(locale)
 }
 
-const dropdownOpen = ref(false)
-const announcementsOpen = ref(false)
-const chatOpen = ref(false)
-const notificationsOpen = ref(false)
+type MenuKey = 'language' | 'chat' | 'announcements' | 'notifications' | 'profile'
+
+/** Hanya satu dropdown header yang boleh terbuka: membuka satu otomatis menutup yang lain. */
+const openMenu = ref<MenuKey | null>(null)
+
+const menuState = (key: MenuKey) => computed({
+  get: () => openMenu.value === key,
+  set: (value: boolean) => {
+    if (value) openMenu.value = key
+    else if (openMenu.value === key) openMenu.value = null
+  },
+})
+
+const languageOpen = menuState('language')
+const chatOpen = menuState('chat')
+const announcementsOpen = menuState('announcements')
+const notificationsOpen = menuState('notifications')
+const dropdownOpen = menuState('profile')
 
 const headerActionsRef = ref<HTMLElement | null>(null)
 
+/** Isi menu bahasa dirender di luar header (portal), jadi klik di dalamnya tidak dianggap klik luar. */
 const handleClickOutside = (event: MouseEvent) => {
-  if (headerActionsRef.value && !headerActionsRef.value.contains(event.target as Node)) {
-    dropdownOpen.value = false
-    announcementsOpen.value = false
-    chatOpen.value = false
-    notificationsOpen.value = false
-  }
+  const target = event.target as Element
+  if (headerActionsRef.value?.contains(target) || target.closest('[role="menu"]')) return
+  openMenu.value = null
+}
+
+const handleKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Escape') openMenu.value = null
 }
 
 onMounted(() => {
   document.addEventListener('mousedown', handleClickOutside)
+  document.addEventListener('keydown', handleKeydown)
 })
 
 onUnmounted(() => {
   document.removeEventListener('mousedown', handleClickOutside)
+  document.removeEventListener('keydown', handleKeydown)
+})
+
+watch(() => route.fullPath, () => {
+  openMenu.value = null
 })
 
 const roleName = computed(() => {
@@ -132,103 +155,83 @@ const failedAvatarUrl = ref<string | null>(null)
       <Button
         v-if="hasLayoutTour"
         type="button"
-        variant="outline"
+        variant="ghost"
         size="icon"
         class="rounded-full md:size-10"
         data-tour="topbar-guide"
         :title="t('tour.ui.guide')"
-        @click="startLayoutTour"
+        @click="openMenu = null; startLayoutTour()"
       >
         <CircleHelp class="size-4.5" />
       </Button>
 
       <div class="hidden sm:block" data-tour="topbar-language">
-        <LocaleSwitcher variant="compact" />
+        <LocaleSwitcher v-model:open="languageOpen" variant="compact" />
       </div>
 
       <div v-if="canAccessChat" class="relative" data-tour="topbar-chat">
         <Button
-          :variant="chatOpen ? 'tealOutline' : 'outline'"
+          :variant="chatOpen ? 'tealOutline' : 'ghost'"
           size="icon"
           class="relative rounded-full md:size-10"
           :title="t('layout.topbar.chat')"
-          @click="chatOpen = !chatOpen; announcementsOpen = false; notificationsOpen = false; dropdownOpen = false"
+          :aria-expanded="chatOpen"
+          @click="chatOpen = !chatOpen"
         >
           <MessageSquare class="size-4.5" />
           <span
             v-if="chatUnreadCount > 0"
-            class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-teal-internity px-1 text-xs font-bold text-white"
+            class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-teal-internity px-1 text-xs font-bold text-white ring-2 ring-white"
           >
             {{ chatUnreadCount > 99 ? '99+' : chatUnreadCount }}
           </span>
         </Button>
 
-        <transition
-          enter-active-class="transition ease-out duration-200"
-          enter-from-class="transform opacity-0 scale-95 -translate-y-2"
-          enter-to-class="transform opacity-100 scale-100 translate-y-0"
-          leave-active-class="transition ease-in duration-150"
-          leave-from-class="transform opacity-100 scale-100 translate-y-0"
-          leave-to-class="transform opacity-0 scale-95 -translate-y-2"
-        >
-          <div v-if="chatOpen" class="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-18 sm:top-full mt-2 sm:w-80 md:w-96 origin-top-right rounded-xl border border-slate-200 bg-white p-4 shadow-xl z-50">
-              <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-                <div class="flex items-center gap-2">
-                  <div class="p-1.5 rounded-lg bg-slate-50 text-teal-internity">
-                    <MessageSquare :size="16" />
-                  </div>
-                  <div>
-                    <h4 class="font-bold text-navy-internity text-sm">{{ t('layout.topbar.chat') }}</h4>
-                  </div>
-                </div>
-              </div>
-              <div v-if="recentChatRooms.length === 0" class="py-6 text-center text-xs text-slate-500 italic">
-                {{ t('layout.topbar.chatEmpty') }}
-              </div>
-              <div v-else class="max-h-72 divide-y divide-slate-100 overflow-y-auto">
-                <Button
-                  v-for="room in recentChatRooms"
-                  :key="room.id"
-                  type="button"
-                  variant="ghost"
-                  class="h-auto w-full justify-start gap-3 rounded-none px-1 py-2.5 font-normal"
-                  @click="chatOpen = false; $router.push({ name: 'general.chats', params: { roomId: room.id } })"
-                >
-                  <ChatAvatar :name="room.name" :src="room.avatar" :is-group="room.type === 'group'" size="sm" />
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-center justify-between gap-2">
-                      <p class="truncate text-xs font-semibold text-navy-internity">{{ room.name }}</p>
-                      <span class="shrink-0 text-xs text-slate-400">{{ formatChatListTime(room.last_message?.created_at) }}</span>
-                    </div>
-                    <div class="flex items-center justify-between gap-2">
-                      <p class="truncate text-xs text-slate-500">{{ getMessagePreview(room.last_message) }}</p>
-                      <span v-if="room.unread_count > 0" class="shrink-0 rounded-full bg-teal-internity px-1.5 text-xs font-bold text-white">{{ room.unread_count }}</span>
-                    </div>
-                  </div>
-                </Button>
-              </div>
-              <div class="pt-2 border-t border-slate-200">
-                <Button variant="navy" class="w-full" @click="chatOpen = false; $router.push('/dashboard/general/chats')">
-                  {{ t('layout.topbar.chatOpenPage') }}
-                  <ArrowRight class="size-3.5" />
-                </Button>
-              </div>
-            </div>
-          </transition>
-        </div>
+        <TopbarPanel :open="chatOpen" :icon="MessageSquare" :title="t('layout.topbar.chat')">
+          <div v-if="recentChatRooms.length === 0" class="py-8 text-center text-xs text-slate-500">
+            {{ t('layout.topbar.chatEmpty') }}
+          </div>
+          <ul v-else class="divide-y divide-slate-100">
+            <li v-for="room in recentChatRooms" :key="room.id">
+              <button
+                type="button"
+                class="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-50"
+                @click="chatOpen = false; $router.push({ name: 'general.chats', params: { roomId: room.id } })"
+              >
+                <ChatAvatar :name="room.name" :src="room.avatar" :is-group="room.type === 'group'" size="sm" />
+                <span class="min-w-0 flex-1">
+                  <span class="flex items-center justify-between gap-2">
+                    <span class="truncate text-xs font-semibold text-navy-internity">{{ room.name }}</span>
+                    <span class="shrink-0 text-xs text-slate-400">{{ formatChatListTime(room.last_message?.created_at) }}</span>
+                  </span>
+                  <span class="flex items-center justify-between gap-2">
+                    <span class="truncate text-xs text-slate-500">{{ getMessagePreview(room.last_message) }}</span>
+                    <span v-if="room.unread_count > 0" class="shrink-0 rounded-full bg-teal-internity px-1.5 text-xs font-bold text-white">{{ room.unread_count }}</span>
+                  </span>
+                </span>
+              </button>
+            </li>
+          </ul>
 
-        <AnnouncementBell
-          v-if="canReadAnnouncements"
-          data-tour="topbar-announcements"
-          v-model:open="announcementsOpen"
-          @opened="chatOpen = false; notificationsOpen = false; dropdownOpen = false"
-        />
+          <template #footer>
+            <Button variant="tealOutline" class="w-full" @click="chatOpen = false; $router.push('/dashboard/general/chats')">
+              {{ t('layout.topbar.chatOpenPage') }}
+              <ArrowRight class="size-3.5" />
+            </Button>
+          </template>
+        </TopbarPanel>
+      </div>
+
+      <AnnouncementBell
+        v-if="canReadAnnouncements"
+        data-tour="topbar-announcements"
+        v-model:open="announcementsOpen"
+      />
 
       <NotificationBell
         v-if="authStore.hasPermission('auth:read')"
         data-tour="topbar-notifications"
         v-model:open="notificationsOpen"
-        @opened="chatOpen = false; announcementsOpen = false; dropdownOpen = false"
       />
 
       <div class="hidden sm:block h-8 w-px bg-slate-200 mx-1"></div>
@@ -237,7 +240,7 @@ const failedAvatarUrl = ref<string | null>(null)
         <Button
           variant="ghost"
           class="relative z-30 h-auto gap-2 p-1.5 font-normal sm:gap-3 sm:p-2"
-          @click="dropdownOpen = !dropdownOpen; chatOpen = false; announcementsOpen = false; notificationsOpen = false"
+          @click="dropdownOpen = !dropdownOpen"
         >
           <div class="flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-500 shrink-0 overflow-hidden">
             <img

@@ -204,50 +204,39 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
         @update:period-id="resetPage"
       />
 
-      <div class="flex flex-col sm:flex-row gap-4 flex-wrap">
-        <div class="flex-1 min-w-64">
-          <Input
-            v-model="filters.search"
-            :placeholder="t('schoolPlacement.placements.index.searchPlaceholder')"
-            class="w-full"
-          />
-        </div>
+      <Input
+        v-model="filters.search"
+        :placeholder="t('schoolPlacement.placements.index.searchPlaceholder')"
+      />
 
-        <div class="w-full sm:w-48">
-          <Select
-            :model-value="filters.status ?? 'all'"
-            @update:model-value="(v) => { filters.status = v === 'all' ? undefined : String(v); resetPage(); }"
-          >
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('schoolPlacement.placements.index.statusPlaceholder')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolPlacement.placements.index.allStatuses') }}</SelectItem>
-              <SelectItem v-for="st in PLACEMENT_STATUS_OPTIONS" :key="st" :value="st">
-                {{ getPlacementStatusLabel(st) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+      <Select
+        :model-value="filters.status ?? 'all'"
+        @update:model-value="(v) => { filters.status = v === 'all' ? undefined : String(v); resetPage(); }"
+      >
+        <SelectTrigger>
+          <SelectValue :placeholder="t('schoolPlacement.placements.index.statusPlaceholder')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolPlacement.placements.index.allStatuses') }}</SelectItem>
+          <SelectItem v-for="st in PLACEMENT_STATUS_OPTIONS" :key="st" :value="st">
+            {{ getPlacementStatusLabel(st) }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
 
-        <div class="w-full sm:w-56">
-          <PlacementOptionSelect
-            v-model="filters.company_id"
-            kind="company"
-            :placeholder="t('schoolPlacement.placements.index.companyPlaceholder')"
-            @update:model-value="resetPage"
-          />
-        </div>
+      <PlacementOptionSelect
+        v-model="filters.company_id"
+        kind="company"
+        :placeholder="t('schoolPlacement.placements.index.companyPlaceholder')"
+        @update:model-value="resetPage"
+      />
 
-        <div class="w-full sm:w-56">
-          <PlacementOptionSelect
-            v-model="filters.school_supervisor_id"
-            kind="supervisor"
-            :placeholder="t('schoolPlacement.placements.index.supervisorPlaceholder')"
-            @update:model-value="resetPage"
-          />
-        </div>
-      </div>
+      <PlacementOptionSelect
+        v-model="filters.school_supervisor_id"
+        kind="supervisor"
+        :placeholder="t('schoolPlacement.placements.index.supervisorPlaceholder')"
+        @update:model-value="resetPage"
+      />
     </FilterContainer>
 
     <BaseTable

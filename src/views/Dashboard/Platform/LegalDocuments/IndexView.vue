@@ -182,32 +182,26 @@ const columns = computed<ColumnDef<LegalDocument>[]>(() => [
     </div>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="flex flex-col sm:flex-row gap-4">
-        <div class="w-full sm:w-48">
-          <Select v-model="filters.type">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('platform.legalDocuments.index.allTypes')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('platform.legalDocuments.index.allTypes') }}</SelectItem>
-              <SelectItem value="terms_and_conditions">{{ t('platform.legalDocuments.type.terms_and_conditions') }}</SelectItem>
-              <SelectItem value="privacy_policy">{{ t('platform.legalDocuments.type.privacy_policy') }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div class="w-full sm:w-48">
-          <Select v-model="filters.is_published">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('platform.legalDocuments.index.allStatuses')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('platform.legalDocuments.index.allStatuses') }}</SelectItem>
-              <SelectItem value="1">{{ t('platform.legalDocuments.index.activePublished') }}</SelectItem>
-              <SelectItem value="0">{{ t('platform.legalDocuments.index.draft') }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <Select v-model="filters.type">
+        <SelectTrigger>
+          <SelectValue :placeholder="t('platform.legalDocuments.index.allTypes')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('platform.legalDocuments.index.allTypes') }}</SelectItem>
+          <SelectItem value="terms_and_conditions">{{ t('platform.legalDocuments.type.terms_and_conditions') }}</SelectItem>
+          <SelectItem value="privacy_policy">{{ t('platform.legalDocuments.type.privacy_policy') }}</SelectItem>
+        </SelectContent>
+      </Select>
+      <Select v-model="filters.is_published">
+        <SelectTrigger>
+          <SelectValue :placeholder="t('platform.legalDocuments.index.allStatuses')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('platform.legalDocuments.index.allStatuses') }}</SelectItem>
+          <SelectItem value="1">{{ t('platform.legalDocuments.index.activePublished') }}</SelectItem>
+          <SelectItem value="0">{{ t('platform.legalDocuments.index.draft') }}</SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

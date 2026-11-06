@@ -141,34 +141,26 @@ const columns = computed<ColumnDef<LetterNumberingFormat>[]>(() => [
     </PageHeader>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <div class="flex flex-col sm:flex-row gap-4">
-        <div class="flex-1">
-          <Input v-model="search" :placeholder="t('schoolLetterNumbering.index.searchPlaceholder')" class="w-full" />
-        </div>
-        <div class="w-full sm:w-48">
-          <Select v-model="filterType">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('schoolLetterNumbering.index.typePlaceholder')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolLetterNumbering.index.allTypes') }}</SelectItem>
-              <SelectItem v-for="type in LETTER_DOCUMENT_TYPES" :key="type" :value="type">{{ typeLabel(type) }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div class="w-full sm:w-48">
-          <Select v-model="filterStatus">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('schoolLetterNumbering.index.statusPlaceholder')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolLetterNumbering.index.allStatuses') }}</SelectItem>
-              <SelectItem value="active">{{ t('schoolLetterNumbering.status.active') }}</SelectItem>
-              <SelectItem value="inactive">{{ t('schoolLetterNumbering.status.inactive') }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <Input v-model="search" :placeholder="t('schoolLetterNumbering.index.searchPlaceholder')" />
+      <Select v-model="filterType">
+        <SelectTrigger>
+          <SelectValue :placeholder="t('schoolLetterNumbering.index.typePlaceholder')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolLetterNumbering.index.allTypes') }}</SelectItem>
+          <SelectItem v-for="type in LETTER_DOCUMENT_TYPES" :key="type" :value="type">{{ typeLabel(type) }}</SelectItem>
+        </SelectContent>
+      </Select>
+      <Select v-model="filterStatus">
+        <SelectTrigger>
+          <SelectValue :placeholder="t('schoolLetterNumbering.index.statusPlaceholder')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolLetterNumbering.index.allStatuses') }}</SelectItem>
+          <SelectItem value="active">{{ t('schoolLetterNumbering.status.active') }}</SelectItem>
+          <SelectItem value="inactive">{{ t('schoolLetterNumbering.status.inactive') }}</SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

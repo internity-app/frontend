@@ -53,7 +53,7 @@ const openFill = (feedback: Feedback) => {
         :model-value="placementId ? String(placementId) : undefined"
         @update:model-value="(v) => { selectedPlacementId = Number(v); }"
       >
-        <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentServices.feedbacks.index.selectStudent')" /></SelectTrigger>
+        <SelectTrigger><SelectValue :placeholder="t('studentServices.feedbacks.index.selectStudent')" /></SelectTrigger>
         <SelectContent>
           <SelectItem v-for="opt in placementOptions" :key="opt.placementId" :value="String(opt.placementId)">
             {{ opt.studentName }} - {{ opt.companyName }}<template v-if="opt.periodName"> ({{ opt.periodName }})</template>

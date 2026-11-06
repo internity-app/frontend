@@ -127,15 +127,10 @@ const columns = computed<ColumnDef<PlacementAssessment>[]>(() => [
         @update:period-id="resetPage"
       />
 
-      <div class="flex flex-col sm:flex-row gap-4 flex-wrap">
-        <div class="flex-1 min-w-64">
-          <Input
-            v-model="filters.search"
-            :placeholder="t('assessment.company.index.searchPlaceholder')"
-            class="w-full"
-          />
-        </div>
-      </div>
+      <Input
+        v-model="filters.search"
+        :placeholder="t('assessment.company.index.searchPlaceholder')"
+      />
     </FilterContainer>
 
     <BaseTable

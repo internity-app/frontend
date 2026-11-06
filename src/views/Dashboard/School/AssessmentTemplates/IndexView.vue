@@ -178,24 +178,22 @@ const columns = computed<ColumnDef<AssessmentTemplate>[]>(() => [
         @update:period-id="resetPage"
       />
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Input v-model="search" :placeholder="t('assessment.templates.index.searchPlaceholder')" class="w-full" />
-        <Select v-model="modeFilter">
-          <SelectTrigger class="w-full"><SelectValue :placeholder="t('assessment.templates.index.allModes')" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{{ t('assessment.templates.index.allModes') }}</SelectItem>
-            <SelectItem v-for="mode in ASSESSOR_MODES" :key="mode" :value="mode">{{ t(`assessment.mode.${mode}`) }}</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select v-model="statusFilter">
-          <SelectTrigger class="w-full"><SelectValue :placeholder="t('assessment.templates.index.allStatuses')" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{{ t('assessment.templates.index.allStatuses') }}</SelectItem>
-            <SelectItem value="active">{{ t('assessment.templates.status.active') }}</SelectItem>
-            <SelectItem value="inactive">{{ t('assessment.templates.status.inactive') }}</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <Input v-model="search" :placeholder="t('assessment.templates.index.searchPlaceholder')" />
+      <Select v-model="modeFilter">
+        <SelectTrigger><SelectValue :placeholder="t('assessment.templates.index.allModes')" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('assessment.templates.index.allModes') }}</SelectItem>
+          <SelectItem v-for="mode in ASSESSOR_MODES" :key="mode" :value="mode">{{ t(`assessment.mode.${mode}`) }}</SelectItem>
+        </SelectContent>
+      </Select>
+      <Select v-model="statusFilter">
+        <SelectTrigger><SelectValue :placeholder="t('assessment.templates.index.allStatuses')" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('assessment.templates.index.allStatuses') }}</SelectItem>
+          <SelectItem value="active">{{ t('assessment.templates.status.active') }}</SelectItem>
+          <SelectItem value="inactive">{{ t('assessment.templates.status.inactive') }}</SelectItem>
+        </SelectContent>
+      </Select>
     </FilterContainer>
 
     <BaseTable

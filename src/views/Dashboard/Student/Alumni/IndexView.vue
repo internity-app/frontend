@@ -8,7 +8,7 @@ import TracerStudyForm from './_components/TracerStudyForm.vue';
 import CertificateCard from '@/views/Dashboard/Student/Certificates/_components/CertificateCard.vue';
 import { useAlumniCertificatesQuery, useAlumniProfileQuery, useLatestTracerQuery } from '@/hooks/Student/Alumni/alumni.queries';
 import { useSubmitAlumniTracerMutation } from '@/hooks/Student/Alumni/alumni.mutations';
-import { Award, GraduationCap, Info, Loader2, CheckCircle2 } from 'lucide-vue-next';
+import { Award, GraduationCap, Info, Loader2, CheckCircle2 } from '@lucide/vue';
 import { formatDateLong } from '@/lib/date';
 import type { AlumniCareerStatus, StoreAlumniTracerPayload } from '@/types/Student/Alumni/alumni';
 

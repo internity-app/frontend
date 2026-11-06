@@ -2,7 +2,6 @@
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -13,7 +12,7 @@ import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessa
 import { usePlacementFormOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useUpdateProposalDispositionMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
 import { useAuthStore } from '@/stores/auth';
-import { Check, Loader2, X } from 'lucide-vue-next';
+import { Check, Loader2, X } from '@lucide/vue';
 import type { ProposalDecision, ProposalStudent } from '@/types/School/PlacementProposals/placementProposal';
 
 const props = defineProps<{
@@ -31,7 +30,7 @@ const authStore = useAuthStore();
 
 const isAccept = computed(() => props.decision === 'Accepted');
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   notes: z.string().max(2000, t('schoolPlacement.proposals.disposition.validation.notesMax')),
   school_supervisor_id: z.number().nullable(),
   start_date: z.string(),
@@ -39,7 +38,7 @@ const schema = computed(() => toTypedSchema(z.object({
 }).refine(
   (v) => !v.start_date || !v.end_date || v.end_date >= v.start_date,
   { message: t('schoolPlacement.proposals.disposition.validation.endBeforeStart'), path: ['end_date'] },
-)));
+));
 
 interface DispositionFormValues {
   notes: string;

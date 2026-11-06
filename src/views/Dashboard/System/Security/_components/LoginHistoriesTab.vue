@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
 } from '@/components/ui/dialog';
-import { Eye, Key } from 'lucide-vue-next';
+import { Eye, Key } from '@lucide/vue';
 import { useLoginHistoriesQuery, useLoginHistoryDetailQuery } from '@/hooks/System/LoginHistories/loginHistory.queries';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { LoginHistory, LoginHistoryFilters } from '@/types/System/LoginHistories/loginHistory';

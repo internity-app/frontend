@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ImagePlus, X } from 'lucide-vue-next';
+import { ImagePlus, X } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 
 const props = withDefaults(defineProps<{

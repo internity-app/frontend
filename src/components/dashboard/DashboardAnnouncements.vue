@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { Bell, Megaphone } from 'lucide-vue-next';
+import { Bell, Megaphone } from '@lucide/vue';
 import { formatDate } from '@/lib/date';
 import type { Announcement } from '@/types/Dashboard/Dashboard';
 

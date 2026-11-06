@@ -6,7 +6,7 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import WorkScheduleForm from './_components/WorkScheduleForm.vue';
 import { useWorkScheduleDetailQuery } from '@/hooks/Company/WorkSchedules/workSchedule.queries';
 import { useUpdateWorkScheduleMutation } from '@/hooks/Company/WorkSchedules/workSchedule.mutations';
-import { CalendarClock, Loader2 } from 'lucide-vue-next';
+import { CalendarClock, Loader2 } from '@lucide/vue';
 import type { WorkSchedulePayload } from '@/types/Company/WorkSchedules/workSchedule';
 
 const route = useRoute();

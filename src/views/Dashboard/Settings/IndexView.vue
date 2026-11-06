@@ -9,7 +9,7 @@ import { useTabQuery } from '@/composables/Common/useTabQuery';
 import { useUploadSignatureMutation, useDeleteSignatureMutation, useLinkGoogleMutation, useUnlinkGoogleMutation } from '@/hooks/Authentication/settings.mutations';
 import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
 import { useProfileQuery } from '@/hooks/Authentication/auth.queries';
-import { Settings, Lock, Shield, Save, Phone, Mail, UserCheck, Trash2, PenTool, RefreshCw, Link2, Ban, Loader2, Upload } from 'lucide-vue-next';
+import { Settings, Lock, Shield, Save, Phone, Mail, UserCheck, Trash2, PenTool, RefreshCw, Link2, Ban, Loader2, Upload } from '@lucide/vue';
 import type { CallbackTypes } from 'vue3-google-login';
 import ProfileForm from './_components/ProfileForm.vue';
 import PasswordForm from './_components/PasswordForm.vue';

@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useLetterNumberingFormatsQuery } from '@/hooks/School/LetterNumbering/letterNumbering.queries';
 import { useDeleteLetterNumberingFormatMutation } from '@/hooks/School/LetterNumbering/letterNumbering.mutations';
 import { LETTER_DOCUMENT_TYPES } from '@/types/School/LetterNumbering/letterNumbering';
-import { Hash, Plus, Trash2, Edit } from 'lucide-vue-next';
+import { Hash, Plus, Trash2, Edit } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { LetterDocumentType, LetterNumberingFormat, LetterNumberingFormatFilters } from '@/types/School/LetterNumbering/letterNumbering';
 

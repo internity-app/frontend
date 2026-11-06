@@ -15,7 +15,7 @@ import {
 } from '@/views/Dashboard/School/Reports/DailyReports/_components/dailyReportHelpers';
 import { formatClock, formatDateLong } from '@/lib/date';
 import { useCompanyDailyReportsQuery } from '@/hooks/Company/Reports/DailyReports/dailyReport.queries';
-import { BookOpen, Eye } from 'lucide-vue-next';
+import { BookOpen, Eye } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { DailyReport, DailyReportStatus, CompanyDailyReportFilters } from '@/types/Company/Reports/DailyReports/dailyReport';
 

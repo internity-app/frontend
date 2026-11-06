@@ -3,7 +3,6 @@ import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm, useFieldArray } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,7 +13,7 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescripti
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useAuthStore } from '@/stores/auth';
 import { toStr } from '@/lib/utils';
-import { Loader2, Save, X, Plus, Trash2 } from 'lucide-vue-next';
+import { Loader2, Save, X, Plus, Trash2 } from '@lucide/vue';
 import { FEEDBACK_QUESTION_TYPE_OPTIONS, FEEDBACK_TARGET_ROLE_OPTIONS } from '@/types/School/Feedbacks/feedback';
 import type {
   Feedback,
@@ -65,7 +64,7 @@ const schema = computed(() => {
       }
     });
 
-  return toTypedSchema(
+  return (
     z.object({
       internship_period_id: z.number({ required_error: t('schoolFeedback.feedbacks.validation.periodRequired'), invalid_type_error: t('schoolFeedback.feedbacks.validation.periodRequired') }).min(1, t('schoolFeedback.feedbacks.validation.periodRequired')),
       title: z.string({ required_error: t('schoolFeedback.feedbacks.validation.titleRequired') }).trim().min(1, t('schoolFeedback.feedbacks.validation.titleRequired')).max(200, t('schoolFeedback.feedbacks.validation.titleMax')),
@@ -75,7 +74,7 @@ const schema = computed(() => {
       }),
       is_active: z.boolean(),
       questions: z.array(questionSchema).min(1, t('schoolFeedback.feedbacks.validation.questionsMin')),
-    }),
+    })
   );
 });
 

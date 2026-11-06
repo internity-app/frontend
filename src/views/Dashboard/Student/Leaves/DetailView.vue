@@ -12,7 +12,7 @@ import { useStudentLeaveDetailQuery } from '@/hooks/Student/Leaves/leave.queries
 import VerifyLeaveDialog from './_components/VerifyLeaveDialog.vue';
 import { formatDate, formatDateTimeShort } from '@/lib/date';
 import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getLeaveStatusVariant, isLeaveAwaitingVerification, needsCompanyApproval } from './_components/leaveHelpers';
-import { CalendarOff, Loader2, Paperclip, ShieldCheck } from 'lucide-vue-next';
+import { CalendarOff, Loader2, Paperclip, ShieldCheck } from '@lucide/vue';
 import type { LeaveApprovalStatus, LeaveType } from '@/types/Student/Leaves/leave';
 
 const { t, te } = useI18n();

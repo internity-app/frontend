@@ -10,7 +10,7 @@ import { useSubmitCompanyAssessmentMutation } from '@/hooks/Company/Assessments/
 import { useCompanyAssessmentFormOptionsQuery } from '@/hooks/Company/Assessments/assessment.queries';
 import { usePlacementOptionsQuery } from '@/hooks/Company/StudentSchedules/studentSchedule.queries';
 import { useAuthStore } from '@/stores/auth';
-import { ClipboardCheck } from 'lucide-vue-next';
+import { ClipboardCheck } from '@lucide/vue';
 import type { PlacementOptionFilters } from '@/types/Company/StudentSchedules/studentSchedule';
 
 const { t } = useI18n();

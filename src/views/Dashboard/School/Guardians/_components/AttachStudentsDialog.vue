@@ -11,7 +11,7 @@ import { usePagination } from '@/composables/Common/usePagination';
 import { useStudentsQuery } from '@/hooks/School/Students/student.queries';
 import { useAuthStore } from '@/stores/auth';
 import { useAttachGuardianStudentsMutation } from '@/hooks/School/Guardians/guardian.mutations';
-import { Loader2, Link2, X } from 'lucide-vue-next';
+import { Loader2, Link2, X } from '@lucide/vue';
 import { MAX_GUARDIANS_PER_STUDENT } from '@/types/School/Guardians/guardian';
 import type { StudentFilters } from '@/types/School/Students/student';
 

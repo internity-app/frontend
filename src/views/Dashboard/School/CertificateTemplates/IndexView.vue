@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCertificateTemplatesQuery } from '@/hooks/School/CertificateTemplates/certificateTemplate.queries';
 import { useDeleteCertificateTemplateMutation, useActivateCertificateTemplateMutation, useDuplicateCertificateTemplateMutation } from '@/hooks/School/CertificateTemplates/certificateTemplate.mutations';
-import { Award, CheckCircle2, CopyPlus, Edit, Plus, Trash2 } from 'lucide-vue-next';
+import { Award, CheckCircle2, CopyPlus, Edit, Plus, Trash2 } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { CertificateTemplate, CertificateTemplateFilters } from '@/types/School/CertificateTemplates/certificateTemplate';
 

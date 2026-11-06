@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { AlignLeft, ListChecks, Star } from 'lucide-vue-next';
+import { AlignLeft, ListChecks, Star } from '@lucide/vue';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 type QuestionKind = 'Essay' | 'Options' | 'Scale';

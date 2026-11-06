@@ -3,7 +3,6 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -19,13 +18,13 @@ import {
 } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCreateGuardianMutation } from '@/hooks/School/Guardians/guardian.mutations';
-import { UserCheck, Loader2, Save, X } from 'lucide-vue-next';
+import { UserCheck, Loader2, Save, X } from '@lucide/vue';
 import type { GuardianPayload } from '@/types/School/Guardians/guardian';
 
 const { t } = useI18n();
 const router = useRouter();
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   username: z.string().min(1, t('schoolPeople.shared.validation.usernameRequired')).max(100, t('schoolPeople.shared.validation.usernameMax')),
   full_name: z.string().min(1, t('schoolPeople.shared.validation.fullNameRequired')).max(150, t('schoolPeople.shared.validation.fullNameMax')),
   email: z.string().min(1, t('schoolPeople.shared.validation.emailRequired')).email(t('schoolPeople.shared.validation.emailInvalid')).max(150, t('schoolPeople.shared.validation.emailMax')),
@@ -33,7 +32,7 @@ const schema = computed(() => toTypedSchema(z.object({
   password: z.string().min(1, t('schoolPeople.shared.validation.passwordRequired')).min(8, t('schoolPeople.shared.validation.passwordMin')),
   relationship: z.string().max(50, t('schoolPeople.guardians.form.validation.relationshipMax')).nullable().optional(),
   address: z.string().max(500, t('schoolPeople.guardians.form.validation.addressMax')).nullable().optional(),
-})));
+}));
 
 const { handleSubmit, setFieldValue } = useForm({
   validationSchema: schema,

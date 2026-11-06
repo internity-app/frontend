@@ -3,7 +3,6 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -17,20 +16,20 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { useCreateSupervisorMutation } from '@/hooks/School/Supervisors/supervisor.mutations';
-import { UsersRound, Loader2, Save, X } from 'lucide-vue-next';
+import { UsersRound, Loader2, Save, X } from '@lucide/vue';
 import type { SupervisorPayload } from '@/types/School/Supervisors/supervisor';
 
 const { t } = useI18n();
 const router = useRouter();
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   employee_number: z.string().min(1, t('schoolPeople.supervisors.form.validation.nipRequired')).max(50, t('schoolPeople.supervisors.form.validation.nipMax')),
   full_name: z.string().min(1, t('schoolPeople.shared.validation.fullNameRequired')).max(150, t('schoolPeople.shared.validation.fullNameMax')),
   username: z.string().min(1, t('schoolPeople.shared.validation.usernameRequired')).max(100, t('schoolPeople.shared.validation.usernameMax')),
   email: z.string().min(1, t('schoolPeople.shared.validation.emailRequired')).email(t('schoolPeople.shared.validation.emailInvalid')).max(150, t('schoolPeople.shared.validation.emailMax')),
   phone_number: z.string().max(30, t('schoolPeople.shared.validation.phoneMax')).nullable().optional(),
   password: z.string().min(1, t('schoolPeople.shared.validation.passwordRequired')).min(8, t('schoolPeople.shared.validation.passwordMin')),
-})));
+}));
 
 const { handleSubmit } = useForm({
   validationSchema: schema,

@@ -7,7 +7,7 @@ import PageHeader from '@/components/ui/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import CertificateCard from './_components/CertificateCard.vue';
 import { useStudentCertificatesQuery } from '@/hooks/Student/Certificates/certificate.queries';
-import { Award, ChevronLeft, ChevronRight, Loader2 } from 'lucide-vue-next';
+import { Award, ChevronLeft, ChevronRight, Loader2 } from '@lucide/vue';
 import type { StudentCertificateFilters } from '@/types/Student/Certificates/certificate';
 
 const { t } = useI18n();

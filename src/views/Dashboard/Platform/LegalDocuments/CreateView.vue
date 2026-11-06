@@ -13,21 +13,20 @@ import {
   FormControl, FormField, FormItem, FormLabel, FormMessage 
 } from '@/components/ui/form';
 import { useCreateLegalDocumentMutation } from '@/hooks/Platform/LegalDocuments/legalDocument.mutations';
-import { FileText, Loader2, Save, X } from 'lucide-vue-next';
+import { FileText, Loader2, Save, X } from '@lucide/vue';
 import type { StoreLegalDocumentPayload, LegalDocumentType } from '@/types/Platform/LegalDocuments/legalDocument';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 
 const router = useRouter();
 const { t } = useI18n();
 
-const formSchema = computed(() => toTypedSchema(z.object({
+const formSchema = computed(() => z.object({
   title: z.string({ required_error: t('platform.legalDocuments.create.validation.titleRequired') }).trim().min(1, t('platform.legalDocuments.create.validation.titleRequired')).max(255, t('platform.legalDocuments.create.validation.titleMax')),
   version: z.string({ required_error: t('platform.legalDocuments.create.validation.versionRequired') }).trim().min(1, t('platform.legalDocuments.create.validation.versionRequired')).max(32, t('platform.legalDocuments.create.validation.versionMax')),
   type: z.enum(['terms_and_conditions', 'privacy_policy'], { required_error: t('platform.legalDocuments.create.validation.typeRequired'), invalid_type_error: t('platform.legalDocuments.create.validation.typeInvalid') }),
   content: z.string({ required_error: t('platform.legalDocuments.create.validation.contentRequired') }).trim().min(1, t('platform.legalDocuments.create.validation.contentRequired')),
-})));
+}));
 
 const form = useForm({
   validationSchema: formSchema,

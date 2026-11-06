@@ -2,14 +2,13 @@
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useSuspendUserMutation } from '@/hooks/System/Users/user.mutations';
-import { Loader2, Ban, X } from 'lucide-vue-next';
+import { Loader2, Ban, X } from '@lucide/vue';
 import type { User } from '@/types/System/Users/user';
 
 const props = defineProps<{
@@ -23,12 +22,12 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const formSchema = computed(() => toTypedSchema(z.object({
+const formSchema = computed(() => z.object({
   reason: z.string({ required_error: t('system.users.suspend.reasonRequired') })
     .trim()
     .min(5, t('system.users.suspend.reasonMin'))
     .max(500, t('system.users.suspend.reasonMax')),
-})));
+}));
 
 const form = useForm({
   validationSchema: formSchema,

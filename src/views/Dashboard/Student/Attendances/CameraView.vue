@@ -3,7 +3,6 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import SmartCamera, { type SmartCameraCapture } from '@/components/ui/SmartCamera.vue';
@@ -16,7 +15,7 @@ import { useTodayAttendanceQuery } from '@/hooks/Student/Attendances/attendance.
 import { useCheckInMutation, useCheckOutMutation } from '@/hooks/Student/Attendances/attendance.mutations';
 import { isMobileDevice } from '@/lib/device';
 import { findNearestArea } from './_components/geo';
-import { Camera, Loader2, MapPin, RotateCcw, Send, TriangleAlert, CheckCircle2 } from 'lucide-vue-next';
+import { Camera, Loader2, MapPin, RotateCcw, Send, TriangleAlert, CheckCircle2 } from '@lucide/vue';
 import { ATTENDANCE_LOCATION_OPTIONS } from '@/types/Student/Attendances/attendance';
 import type { AttendanceLocation } from '@/types/Student/Attendances/attendance';
 
@@ -121,7 +120,7 @@ const noteReasons = computed(() => {
 });
 const notesRequired = computed(() => noteReasons.value.length > 0);
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   notes: z.string().max(1000, t('studentAttendance.attendances.camera.validation.notesMax')),
   is_overtime_declared: z.boolean(),
   overtime_notes: z.string().max(500, t('studentAttendance.attendances.camera.validation.overtimeNotesMax')),
@@ -129,7 +128,7 @@ const schema = computed(() => toTypedSchema(z.object({
   if (notesRequired.value && !data.notes.trim()) {
     ctx.addIssue({ code: 'custom', path: ['notes'], message: t('studentAttendance.attendances.camera.validation.notesRequired') });
   }
-})));
+}));
 
 const { handleSubmit, setFieldValue, values } = useForm({
   validationSchema: schema,

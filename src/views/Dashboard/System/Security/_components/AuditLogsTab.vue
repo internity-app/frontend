@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
 } from '@/components/ui/dialog';
-import { Eye, Activity } from 'lucide-vue-next';
+import { Eye, Activity } from '@lucide/vue';
 import { useAuditLogsQuery, useAuditLogDetailQuery } from '@/hooks/System/AuditLogs/auditLog.queries';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { AuditLog, AuditLogFilters } from '@/types/System/AuditLogs/auditLog';

@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import LetterNumberingForm from './_components/LetterNumberingForm.vue';
 import { useCreateLetterNumberingFormatMutation } from '@/hooks/School/LetterNumbering/letterNumbering.mutations';
-import { Hash } from 'lucide-vue-next';
+import { Hash } from '@lucide/vue';
 import type { LetterNumberingFormatPayload } from '@/types/School/LetterNumbering/letterNumbering';
 
 const { t } = useI18n();

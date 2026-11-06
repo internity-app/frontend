@@ -6,7 +6,7 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import QuestionnaireForm from './_components/QuestionnaireForm.vue';
 import { useQuestionnaireDetailQuery } from '@/hooks/Company/Questionnaires/questionnaire.queries';
 import { useUpdateQuestionnaireMutation } from '@/hooks/Company/Questionnaires/questionnaire.mutations';
-import { ClipboardList, Loader2 } from 'lucide-vue-next';
+import { ClipboardList, Loader2 } from '@lucide/vue';
 import type { QuestionnairePayload } from '@/types/Company/Questionnaires/questionnaire';
 
 const { t } = useI18n();

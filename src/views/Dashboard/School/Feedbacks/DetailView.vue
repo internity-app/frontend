@@ -24,7 +24,7 @@ import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placem
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { ClipboardList, Edit, Eye, Loader2, Download, MessageSquareText } from 'lucide-vue-next';
+import { ClipboardList, Edit, Eye, Loader2, Download, MessageSquareText } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { MajorFilters } from '@/types/School/Majors/major';
 import type {

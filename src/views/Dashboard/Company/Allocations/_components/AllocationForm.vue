@@ -3,7 +3,6 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { toStr } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -12,7 +11,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useAllocationFormOptionsQuery } from '@/hooks/Company/Allocations/allocation.queries';
-import { Loader2, Save, X } from 'lucide-vue-next';
+import { Loader2, Save, X } from '@lucide/vue';
 import type { PlacementStatus } from '@/types/School/Placements/placement';
 import { ALLOCATION_STATUS_OPTIONS, type Allocation, type AllocationPayload } from '@/types/Company/Allocations/allocation';
 
@@ -33,13 +32,13 @@ const a = props.allocation;
 const statusLabel = (value: string) =>
   te(`companyOps.allocations.status.${value}`) ? t(`companyOps.allocations.status.${value}`) : value;
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   company_branch_id: z.number({ message: t('companyOps.allocations.form.validation.branchRequired') }).nullable().refine((val) => val !== null, t('companyOps.allocations.form.validation.branchRequired')),
   company_supervisor_id: z.number({ message: t('companyOps.allocations.form.validation.supervisorRequired') }).nullable().refine((val) => val !== null, t('companyOps.allocations.form.validation.supervisorRequired')),
   default_work_schedule_id: z.number({ message: t('companyOps.allocations.form.validation.scheduleRequired') }).nullable().refine((val) => val !== null, t('companyOps.allocations.form.validation.scheduleRequired')),
   status: z.enum(['Draft', 'Pending', 'Active', 'Completed', 'Cancelled', 'Dropped']),
   status_reason: z.string().trim().max(255, t('companyOps.allocations.form.validation.reasonMax')),
-})));
+}));
 
 interface AllocationFormValues {
   company_branch_id: number | null;

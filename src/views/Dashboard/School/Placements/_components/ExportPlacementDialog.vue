@@ -10,7 +10,7 @@ import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useExportPlacementsMutation } from '@/hooks/School/Placements/placement.mutations';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
-import { FileDown, Loader2, X } from 'lucide-vue-next';
+import { FileDown, Loader2, X } from '@lucide/vue';
 import type { MajorFilters } from '@/types/School/Majors/major';
 import {
   PLACEMENT_GROUP_OPTIONS,

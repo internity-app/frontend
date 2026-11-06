@@ -2,14 +2,13 @@
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useRejectMouMutation } from '@/hooks/School/Mous/mou.mutations';
-import { Loader2, X } from 'lucide-vue-next';
+import { Loader2, X } from '@lucide/vue';
 
 const props = defineProps<{
   open: boolean;
@@ -22,9 +21,9 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   rejection_reason: z.string().trim().min(1, t('schoolMous.validation.rejectionReasonRequired')).max(1000, t('schoolMous.validation.rejectionReasonMax')),
-})));
+}));
 
 const { handleSubmit, resetForm } = useForm({
   validationSchema: schema,

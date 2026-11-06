@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
@@ -13,14 +12,14 @@ import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessa
 import { useAllocationsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { useUploadCompanyCertificateMutation } from '@/hooks/Company/Certificates/certificate.mutations';
 import { useAuthStore } from '@/stores/auth';
-import { Award, Loader2, Upload, X } from 'lucide-vue-next';
+import { Award, Loader2, Upload, X } from '@lucide/vue';
 import { COMPANY_CERTIFICATE_MAX_SIZE } from '@/types/Company/Certificates/certificate';
 import type { AllocationFilters } from '@/types/Company/Allocations/allocation';
 
 const { t } = useI18n();
 const router = useRouter();
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   internship_placement_id: z
     .number({ required_error: t('companyAdmin.certificates.upload.validation.studentRequired'), invalid_type_error: t('companyAdmin.certificates.upload.validation.studentRequired') })
     .int()
@@ -34,9 +33,9 @@ const schema = computed(() => toTypedSchema(z.object({
     .instanceof(File, { message: t('companyAdmin.certificates.upload.validation.fileRequired') })
     .refine((file) => file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'), t('companyAdmin.certificates.upload.validation.fileMustBePdf'))
     .refine((file) => file.size <= COMPANY_CERTIFICATE_MAX_SIZE, t('companyAdmin.certificates.upload.validation.fileTooLarge')),
-})));
+}));
 
-const { handleSubmit, setFieldValue } = useForm({
+const { handleSubmit, setFieldValue, setValues } = useForm({
   validationSchema: schema
 });
 
@@ -90,7 +89,7 @@ const onSubmit = handleSubmit((values) => {
                 :options="placementOptions"
                 :loading="isFetchingPlacements"
                 :placeholder="t('companyAdmin.certificates.upload.selectStudent')"
-                @update:model-value="(val) => setFieldValue('internship_placement_id', val === null ? undefined : Number(val))"
+                @update:model-value="(val) => setValues({ internship_placement_id: val === null ? undefined : Number(val) })"
               />
             </FormControl>
             <FormMessage />

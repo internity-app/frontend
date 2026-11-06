@@ -8,7 +8,7 @@ import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { useUserAppFeedbackDetailQuery } from '@/hooks/AppFeedbacks/appFeedback.queries';
 import { formatDate, formatDateLong } from '@/lib/date';
 import { APP_FEEDBACK_STATUS_VARIANTS } from '@/types/AppFeedbacks/appFeedback';
-import { MessageSquare } from 'lucide-vue-next';
+import { MessageSquare } from '@lucide/vue';
 
 const route = useRoute();
 const { t, te } = useI18n();

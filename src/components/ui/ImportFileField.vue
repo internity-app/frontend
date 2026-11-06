@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
-import { FileSpreadsheet, UploadCloud, X } from 'lucide-vue-next';
+import { FileSpreadsheet, UploadCloud, X } from '@lucide/vue';
 
 /** Mengikuti aturan Import*Request di backend: mimes:xlsx,xls,csv, max:10240 (KB). */
 const MAX_FILE_SIZE = 10 * 1024 * 1024;

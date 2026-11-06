@@ -6,7 +6,7 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { useCoachingMonitoringDetailQuery } from '@/hooks/School/CoachingMonitoring/coachingMonitoring.queries';
 import { useUpdateCoachingMonitoringMutation } from '@/hooks/School/CoachingMonitoring/coachingMonitoring.mutations';
-import { MessageSquareText, Loader2, AlertCircle } from 'lucide-vue-next';
+import { MessageSquareText, Loader2, AlertCircle } from '@lucide/vue';
 import CoachingMonitoringForm from './_components/CoachingMonitoringForm.vue';
 import type { CoachingMonitoringUpdatePayload } from '@/types/School/CoachingMonitoring/coachingMonitoring';
 

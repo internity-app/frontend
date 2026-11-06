@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import PageTabs from '@/components/ui/PageTabs.vue';
-import { ClipboardCheck } from 'lucide-vue-next';
+import { ClipboardCheck } from '@lucide/vue';
 import { useAuthStore } from '@/stores/auth';
 import FeedbacksTab from './_components/FeedbacksTab.vue';
 import QuestionnairesTab from './_components/QuestionnairesTab.vue';

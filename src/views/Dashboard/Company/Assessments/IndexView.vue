@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { getScoreVariant } from '@/lib/display';
 import { useCompanyAssessmentsQuery, useCompanyAssessmentFilterOptionsQuery } from '@/hooks/Company/Assessments/assessment.queries';
-import { ClipboardCheck, Plus, Eye } from 'lucide-vue-next';
+import { ClipboardCheck, Plus, Eye } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { PlacementAssessment } from '@/types/School/Assessments/assessment';
 import type { CompanyAssessmentFilters } from '@/types/Company/Assessments/assessment';

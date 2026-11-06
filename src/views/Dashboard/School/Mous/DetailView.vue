@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { useMouDetailQuery } from '@/hooks/School/Mous/mou.queries';
 import { useSubmitMouMutation, useApproveMouMutation, useDeleteMouMutation } from '@/hooks/School/Mous/mou.mutations';
 import { MOU_STATUS_VARIANTS } from '@/types/School/Mous/mou';
-import { Check, Edit, FileSignature, Loader2, Send, Trash2, X } from 'lucide-vue-next';
+import { Check, Edit, FileSignature, Loader2, Send, Trash2, X } from '@lucide/vue';
 
 const { t, te } = useI18n();
 const route = useRoute();

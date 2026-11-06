@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useBranchesQuery, useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useDeleteBranchMutation } from '@/hooks/Company/Branches/branch.mutations';
-import { Store, Plus, Edit, Trash2, MapPin, ExternalLink } from 'lucide-vue-next';
+import { Store, Plus, Edit, Trash2, MapPin, ExternalLink } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { HOLIDAY_POLICY_OPTIONS, type Branch, type BranchFilters } from '@/types/Company/Branches/branch';
 import type { CompanyFilters } from '@/types/School/Companies/company';

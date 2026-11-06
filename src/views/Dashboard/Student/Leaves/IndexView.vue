@@ -20,7 +20,7 @@ import { useDeleteStudentLeaveMutation } from '@/hooks/Student/Leaves/leave.muta
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import VerifyLeaveDialog from './_components/VerifyLeaveDialog.vue';
 import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getLeaveStatusVariant, isLeaveAwaitingVerification, isLeaveEditable, isLeaveFullyApproved, needsCompanyApproval } from './_components/leaveHelpers';
-import { CalendarOff, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from 'lucide-vue-next';
+import { CalendarOff, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { LEAVE_APPROVAL_STATUS_OPTIONS } from '@/types/Student/Leaves/leave';
 import type { Leave, LeaveApprovalStatus, LeaveFilters, LeaveType } from '@/types/Student/Leaves/leave';

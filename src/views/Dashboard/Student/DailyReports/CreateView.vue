@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import DailyReportForm from './_components/DailyReportForm.vue';
 import { useCreateStudentDailyReportMutation } from '@/hooks/Student/DailyReports/dailyReport.mutations';
-import { BookPlus } from 'lucide-vue-next';
+import { BookPlus } from '@lucide/vue';
 import type { DailyReportPayload } from '@/types/Student/DailyReports/dailyReport';
 
 const { t } = useI18n();

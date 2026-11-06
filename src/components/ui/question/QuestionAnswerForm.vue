@@ -2,7 +2,6 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -10,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import QuestionOptionsAnswer from '@/components/ui/question/QuestionOptionsAnswer.vue';
 import QuestionScaleAnswer from '@/components/ui/question/QuestionScaleAnswer.vue';
-import { Loader2, Save, X } from 'lucide-vue-next';
+import { Loader2, Save, X } from '@lucide/vue';
 
 type QuestionKind = 'Options' | 'Essay' | 'Scale';
 
@@ -46,7 +45,7 @@ const isReadonly = computed(() => !!props.submittedAnswers);
 /** Kunci jawaban `q<id>` agar aman sebagai nama field vee-validate. */
 const answerKey = (id: number) => `q${id}`;
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   answers: z.object(
     Object.fromEntries(
       props.questions.map((q) => [
@@ -57,7 +56,7 @@ const schema = computed(() => toTypedSchema(z.object({
       ])
     )
   ),
-})));
+}));
 
 const { handleSubmit, setFieldValue, values } = useForm({
   validationSchema: schema,

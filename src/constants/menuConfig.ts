@@ -1,4 +1,4 @@
-import { LayoutDashboard, Megaphone, MessageSquare, FileText, ShieldCheck, Users, Building2, ClipboardCheck, BarChart3, Factory, BookOpen } from "lucide-vue-next";
+import { LayoutDashboard, Megaphone, MessageSquare, FileText, ShieldCheck, Users, Building2, ClipboardCheck, BarChart3, Factory, BookOpen } from "@lucide/vue";
 import type { Component } from "vue";
 
 export interface SubMenuItem {

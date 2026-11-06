@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import CertificateTemplateForm from './_components/CertificateTemplateForm.vue';
 import { useCreateCertificateTemplateMutation } from '@/hooks/School/CertificateTemplates/certificateTemplate.mutations';
-import { Award } from 'lucide-vue-next';
+import { Award } from '@lucide/vue';
 import type { CertificateTemplatePayload } from '@/types/School/CertificateTemplates/certificateTemplate';
 
 const { t } = useI18n();

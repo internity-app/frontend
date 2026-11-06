@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { SearchX } from 'lucide-vue-next';
+import { SearchX } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 
 const { t } = useI18n();

@@ -1,4 +1,5 @@
 import type { FileAttachment } from '@/types/api';
+import type { Category } from '@/types/School/Categories/category';
 
 export type PartnershipStatus = 'Active' | 'Pending' | 'Expired' | 'Suspended';
 
@@ -14,6 +15,7 @@ export interface Company {
   name: string;
   email: string | null;
   website: string | null;
+  categories?: Category[];
   student_quota: number | null;
   available_quota: number | null;
   active_placements_count: number;

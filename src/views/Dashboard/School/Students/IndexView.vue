@@ -18,7 +18,7 @@ import { confirmThen } from '@/lib/confirm';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import ImportStudentModal from './_components/ImportStudentModal.vue';
-import { Users, Plus, Edit, FileUp, Eye, Trash2 } from 'lucide-vue-next';
+import { Users, Plus, Edit, FileUp, Eye, Trash2 } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { STUDENT_STATUS_OPTIONS } from '@/types/School/Students/student';
 import type { Student, StudentFilters, StudentStatus } from '@/types/School/Students/student';

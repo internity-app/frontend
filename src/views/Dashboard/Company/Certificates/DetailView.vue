@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { Award, Loader2 } from 'lucide-vue-next';
+import { Award, Loader2 } from '@lucide/vue';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import CertificateDetailPanel from '@/components/ui/certificate/CertificateDetailPanel.vue';
 import { useCompanyCertificateDetailQuery } from '@/hooks/Company/Certificates/certificate.queries';

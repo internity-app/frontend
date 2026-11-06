@@ -2,7 +2,6 @@
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
@@ -11,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useExportAttendanceReportMutation } from '@/hooks/School/Reports/Attendances/attendanceReport.mutations';
-import { Loader2, Download, X } from 'lucide-vue-next';
+import { Loader2, Download, X } from '@lucide/vue';
 import { ATTENDANCE_REPORT_EXPORT_FORMAT_OPTIONS, ATTENDANCE_REPORT_EXPORT_LAYOUTS } from '@/types/School/Reports/Attendances/attendanceReport';
 import type {
   AttendanceReportExportFormat,
@@ -30,10 +29,10 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   format: z.enum(['excel', 'pdf'], { required_error: t('schoolReports.reports.attendances.export.formatRequired') }),
   layout: z.enum(['daily', 'summary'])
-})));
+}));
 
 const { handleSubmit, setFieldValue, resetForm } = useForm({
   validationSchema: schema,

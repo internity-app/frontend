@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatClock } from '@/lib/date';
 import type { StudentDashboardData } from '@/types/Dashboard/Dashboard';
-import { Building2, ClipboardList, Clock, Activity, FileCheck2, AlertCircle, CalendarClock, CalendarOff, UserCheck } from 'lucide-vue-next';
+import { Building2, ClipboardList, Clock, Activity, FileCheck2, AlertCircle, CalendarClock, CalendarOff, UserCheck } from '@lucide/vue';
 import StatCard from '@/components/ui/StatCard.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';

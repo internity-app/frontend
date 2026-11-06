@@ -3,7 +3,6 @@ import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm, useFieldArray } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { useAuthStore } from '@/stores/auth';
 import { Button } from '@/components/ui/button';
@@ -14,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
-import { Loader2, Save, X, Plus, Trash2 } from 'lucide-vue-next';
+import { Loader2, Save, X, Plus, Trash2 } from '@lucide/vue';
 import {
   QUESTIONNAIRE_QUESTION_TYPE_OPTIONS,
   type Questionnaire,
@@ -78,8 +77,7 @@ const schema = computed(() => {
       }
     });
 
-  return toTypedSchema(
-    z
+  return z
       .object({
         company_id: z.number().nullable().optional(),
         title: z.string({ required_error: t('companyAssessment.questionnaires.validation.titleRequired') }).trim().min(1, t('companyAssessment.questionnaires.validation.titleRequired')).max(200, t('companyAssessment.questionnaires.validation.titleMax')),
@@ -90,8 +88,7 @@ const schema = computed(() => {
         if (needsCompanyField.value && !data.company_id) {
           ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['company_id'], message: t('companyAssessment.questionnaires.validation.companyRequired') });
         }
-      }),
-  );
+      });
 });
 
 const emptyQuestion = (): QuestionFormValue => ({

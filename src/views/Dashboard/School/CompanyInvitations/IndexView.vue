@@ -20,7 +20,7 @@ import {
   useDispatchCompanyInvitationsMutation,
   useResendCompanyInvitationMutation,
 } from '@/hooks/School/CompanyInvitations/companyInvitation.mutations';
-import { MailPlus, Send, ArrowLeft, Ban } from 'lucide-vue-next';
+import { MailPlus, Send, ArrowLeft, Ban } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import {
   COMPANY_INVITATION_STATUS_OPTIONS,

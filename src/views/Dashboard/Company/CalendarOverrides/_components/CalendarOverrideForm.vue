@@ -3,7 +3,6 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
@@ -13,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useAuthStore } from '@/stores/auth';
-import { Loader2, Save, X } from 'lucide-vue-next';
+import { Loader2, Save, X } from '@lucide/vue';
 import type { BranchFilters } from '@/types/Company/Branches/branch';
 import {
   OVERRIDE_TYPE_OPTIONS,
@@ -44,7 +43,7 @@ const branchFilters = computed<BranchFilters>(() => ({ per_page: 20, search: bra
 const { data: branchesData, isFetching: isFetchingBranches } = useAuthStore().hasPermission('company-branches:read') ? useBranchesQuery(branchFilters) : { data: ref(undefined), isFetching: ref(false) };
 const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => ({ value: b.id, label: b.name })));
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   company_branch_id: z.number({ message: t('companyOps.calendarOverrides.form.validation.branchRequired') }).int().min(1, t('companyOps.calendarOverrides.form.validation.branchRequired')),
   start_date: z.string().min(1, t('companyOps.calendarOverrides.form.validation.startRequired')),
   end_date: z.string().min(1, t('companyOps.calendarOverrides.form.validation.endRequired')),
@@ -54,7 +53,7 @@ const schema = computed(() => toTypedSchema(z.object({
   if (data.start_date && data.end_date && data.end_date < data.start_date) {
     ctx.addIssue({ code: 'custom', path: ['end_date'], message: t('companyOps.calendarOverrides.form.validation.endBeforeStart') });
   }
-})));
+}));
 
 interface CalendarOverrideFormValues {
   company_branch_id: number | null;

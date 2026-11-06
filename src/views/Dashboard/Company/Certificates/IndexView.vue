@@ -14,7 +14,7 @@ import { useCompanyCertificatesQuery, useCompanyCertificateFilterOptionsQuery } 
 import { useDeleteCompanyCertificateMutation } from '@/hooks/Company/Certificates/certificate.mutations';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { Award, Upload, Trash2, Download, Eye } from 'lucide-vue-next';
+import { Award, Upload, Trash2, Download, Eye } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
 import { resolveStorageUrl } from '@/lib/file';
 import { useAuthStore } from '@/stores/auth';

@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import LeaveForm from './_components/LeaveForm.vue';
 import { useCreateStudentLeaveMutation } from '@/hooks/Student/Leaves/leave.mutations';
-import { FilePlus2 } from 'lucide-vue-next';
+import { FilePlus2 } from '@lucide/vue';
 import type { LeavePayload } from '@/types/Student/Leaves/leave';
 
 const { t } = useI18n();

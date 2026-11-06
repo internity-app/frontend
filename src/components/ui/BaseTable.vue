@@ -26,7 +26,7 @@ import {
 } from '@/components/ui/select'
 
 import { Button } from '@/components/ui/button'
-import { ChevronLeft, ChevronRight, Loader2, Inbox } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, Loader2, Inbox } from '@lucide/vue'
 
 const { t } = useI18n()
 

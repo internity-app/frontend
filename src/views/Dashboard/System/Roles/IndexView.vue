@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useRolesQuery } from '@/hooks/System/Roles/role.queries';
 import { useDeleteRoleMutation } from '@/hooks/System/Roles/role.mutations';
-import { Shield, Plus, Edit, Trash2 } from 'lucide-vue-next';
+import { Shield, Plus, Edit, Trash2 } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Role } from '@/types/System/Roles/role';
 

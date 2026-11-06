@@ -22,7 +22,7 @@ import {
   usePublishLegalDocumentMutation, 
   useDeleteLegalDocumentMutation 
 } from '@/hooks/Platform/LegalDocuments/legalDocument.mutations';
-import { FileText, Plus, UploadCloud, Send, Eye, Edit, Trash2, Info, X } from 'lucide-vue-next';
+import { FileText, Plus, UploadCloud, Send, Eye, Edit, Trash2, Info, X } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { LegalDocument } from '@/types/Platform/LegalDocuments/legalDocument';
 

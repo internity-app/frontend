@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { CircleHelp } from 'lucide-vue-next';
+import { CircleHelp } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { useGuidedTour } from '@/composables/Tour/useGuidedTour';
 import { Badge } from './badge';

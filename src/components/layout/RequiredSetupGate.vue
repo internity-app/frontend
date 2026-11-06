@@ -2,7 +2,7 @@
 import { useRouter } from 'vue-router';
 import type { RouteLocationRaw } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { ClipboardList } from 'lucide-vue-next';
+import { ClipboardList } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 
 const props = defineProps<{

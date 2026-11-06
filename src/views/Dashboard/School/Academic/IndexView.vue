@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import PageTabs from '@/components/ui/PageTabs.vue';
-import { Calendar } from 'lucide-vue-next';
+import { Calendar } from '@lucide/vue';
 import AcademicYearsTab from './_components/AcademicYearsTab.vue';
 import InternshipPeriodsTab from './_components/InternshipPeriodsTab.vue';
 

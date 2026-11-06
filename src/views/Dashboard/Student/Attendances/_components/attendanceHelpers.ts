@@ -1,4 +1,4 @@
-import { Building2, House, MapPin } from 'lucide-vue-next';
+import { Building2, House, MapPin } from '@lucide/vue';
 import type { Component } from 'vue';
 import type { BadgeVariants } from '@/components/ui/badge';
 import type { AttendanceLocation } from '@/types/Student/Attendances/attendance';

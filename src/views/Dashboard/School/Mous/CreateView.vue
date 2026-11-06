@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import MouForm from './_components/MouForm.vue';
 import { useCreateMouMutation } from '@/hooks/School/Mous/mou.mutations';
-import { FileSignature } from 'lucide-vue-next';
+import { FileSignature } from '@lucide/vue';
 import type { MouPayload } from '@/types/School/Mous/mou';
 
 const { t } = useI18n();

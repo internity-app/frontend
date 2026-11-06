@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useStudentFeedbacksQuery } from '@/hooks/Student/Feedbacks/feedback.queries';
 import { useOwnPlacementOptionsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
 import { useAuthStore } from '@/stores/auth';
-import { ClipboardCheck, Loader2, TriangleAlert } from 'lucide-vue-next';
+import { ClipboardCheck, Loader2, TriangleAlert } from '@lucide/vue';
 import type { Feedback } from '@/types/Student/Feedbacks/feedback';
 import SurveyCard from './SurveyCard.vue';
 

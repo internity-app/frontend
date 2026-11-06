@@ -20,7 +20,7 @@ import {
   useActivatePlatformAnnouncementMutation,
   useDeactivatePlatformAnnouncementMutation 
 } from '@/hooks/Platform/Announcements/platformAnnouncement.mutations';
-import { Megaphone, Plus, Trash2, Edit, CheckCircle, Ban } from 'lucide-vue-next';
+import { Megaphone, Plus, Trash2, Edit, CheckCircle, Ban } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { PLATFORM_ANNOUNCEMENT_SEVERITY_VARIANTS } from '@/types/Platform/Announcements/platformAnnouncement';
 import type { PlatformAnnouncement } from '@/types/Platform/Announcements/platformAnnouncement';

@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useTrashedFilesQuery } from '@/hooks/System/FileTrash/fileTrash.queries';
 import { useRestoreFileMutation, useForceDeleteFileMutation } from '@/hooks/System/FileTrash/fileTrash.mutations';
-import { Trash2, RotateCcw, AlertTriangle } from 'lucide-vue-next';
+import { Trash2, RotateCcw, AlertTriangle } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { TrashedFile, FileTrashFilters } from '@/types/System/FileTrash/fileTrash';
 

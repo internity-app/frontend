@@ -8,7 +8,7 @@ import BaseTable from '@/components/ui/BaseTable.vue';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import CompanyReportFilters from '../_components/CompanyReportFilters.vue';
 import { useCompanyAttendanceReportsQuery } from '@/hooks/Company/Reports/Attendances/attendanceReport.queries';
-import { CalendarCheck } from 'lucide-vue-next';
+import { CalendarCheck } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type {
   AttendanceReport,

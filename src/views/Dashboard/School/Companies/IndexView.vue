@@ -14,10 +14,11 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
-import { Plus, Search, Edit,Trash2, FileUp, Eye, MailPlus, Globe, Mail } from 'lucide-vue-next';
+import { Plus, Search, Edit,Trash2, FileUp, Eye, MailPlus, Globe, Mail } from '@lucide/vue';
 import ImportCompanyModal from './_components/ImportCompanyModal.vue';
 
 import { useSchoolCompaniesQuery } from '@/hooks/School/Companies/company.queries';
+import { useSchoolCategoriesListQuery } from '@/hooks/School/Categories/category.queries';
 import { useDeleteCompanyMutation } from '@/hooks/School/Companies/company.mutations';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { Badge } from '@/components/ui/badge';
@@ -39,21 +40,38 @@ const isImportModalOpen = ref(false);
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const filterStatus = ref<PartnershipStatus | 'all'>('all');
+const filterCategory = ref<string>('all');
+const filterScope = ref<'majors' | 'all'>('majors');
 
 const debouncedSearch = useDebounce(search, 400);
+
+const canReadCategories = authStore.hasPermission('categories:read');
+const { data: categoriesData } = canReadCategories ? useSchoolCategoriesListQuery() : { data: ref(undefined) };
+const categoryOptions = computed(() => categoriesData.value?.data?.data ?? []);
+
+/** Backend membatasi daftar ke jurusan yang dipimpin pengguna tanpa izin companies:scope-school; `scope=all` membuka seluruh mitra sekolah. */
+const isMajorScoped = computed(() =>
+  !authStore.hasPermission('companies:scope-school') && (authStore.user?.profile?.head_of_major_ids?.length ?? 0) > 0
+);
 
 const queryFilters = computed(() => {
   const f: Record<string, string | number> = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filterStatus.value !== 'all') f.partnership_status = filterStatus.value;
+  if (filterCategory.value !== 'all') f.category_id = Number(filterCategory.value);
+  if (isMajorScoped.value && filterScope.value === 'all') f.scope = 'all';
   return f;
 });
 
-const hasActiveFilters = computed(() => search.value.trim() !== '' || filterStatus.value !== 'all');
+const hasActiveFilters = computed(() =>
+  search.value.trim() !== '' || filterStatus.value !== 'all' || filterCategory.value !== 'all' || filterScope.value !== 'majors'
+);
 
 const handleResetFilters = () => {
   search.value = '';
   filterStatus.value = 'all';
+  filterCategory.value = 'all';
+  filterScope.value = 'majors';
   resetPage();
 };
 
@@ -61,6 +79,18 @@ const handleStatusChange = (value: unknown) => {
   filterStatus.value = value as PartnershipStatus | 'all';
   resetPage();
 };
+
+const handleCategoryChange = (value: unknown) => {
+  filterCategory.value = String(value);
+  resetPage();
+};
+
+const handleScopeChange = (value: unknown) => {
+  filterScope.value = value === 'all' ? 'all' : 'majors';
+  resetPage();
+};
+
+const MAX_VISIBLE_CATEGORIES = 2;
 
 const { data, isLoading } = useSchoolCompaniesQuery(queryFilters);
 const deleteMutation = useDeleteCompanyMutation();
@@ -134,6 +164,21 @@ const columns = computed<ColumnDef<Company>[]>(() => [
       return h('div', { class: 'flex flex-col items-start gap-1' }, [
         h(Badge, { variant: badge?.variant ?? 'outline' }, () => status ? getPartnershipLabel(status) : t('schoolPlacement.companies.notPartner')),
         expiringSoon ? h(Badge, { variant: 'warning' }, () => t('schoolPlacement.companies.index.mouExpiring', { days: daysLeft })) : null
+      ]);
+    }
+  },
+  {
+    id: 'categories',
+    header: t('schoolPlacement.companies.index.columns.categories'),
+    cell: ({ row }) => {
+      const categories = row.original.categories ?? [];
+      if (categories.length === 0) {
+        return h('span', { class: 'text-xs text-slate-400' }, t('schoolPlacement.companies.index.noCategory'));
+      }
+      const hidden = categories.length - MAX_VISIBLE_CATEGORIES;
+      return h('div', { class: 'flex max-w-56 flex-wrap gap-1', title: categories.map((category) => category.name).join(', ') }, [
+        ...categories.slice(0, MAX_VISIBLE_CATEGORIES).map((category) => h(Badge, { key: category.id, variant: 'tealSoft' }, () => category.name)),
+        hidden > 0 ? h(Badge, { variant: 'neutralSoft' }, () => `+${hidden}`) : null
       ]);
     }
   },
@@ -248,6 +293,30 @@ const columns = computed<ColumnDef<Company>[]>(() => [
               <SelectItem v-for="(_badge, status) in PARTNERSHIP_STATUS_BADGE" :key="status" :value="status">
                 {{ getPartnershipLabel(status) }}
               </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div v-if="canReadCategories" class="w-full sm:w-56">
+          <Select :model-value="filterCategory" @update:model-value="handleCategoryChange">
+            <SelectTrigger class="w-full">
+              <SelectValue :placeholder="t('schoolPlacement.companies.index.categoryPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolPlacement.companies.index.allCategories') }}</SelectItem>
+              <SelectItem v-for="category in categoryOptions" :key="category.id" :value="String(category.id)">
+                {{ category.name }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div v-if="isMajorScoped" class="w-full sm:w-56">
+          <Select :model-value="filterScope" @update:model-value="handleScopeChange">
+            <SelectTrigger class="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="majors">{{ t('schoolPlacement.companies.index.scopeMajors') }}</SelectItem>
+              <SelectItem value="all">{{ t('schoolPlacement.companies.index.scopeAll') }}</SelectItem>
             </SelectContent>
           </Select>
         </div>

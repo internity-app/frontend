@@ -4,7 +4,7 @@ import { CanvasRenderer } from 'echarts/renderers';
 import { BarChart, LineChart } from 'echarts/charts';
 import { AriaComponent, GridComponent, LegendComponent, TooltipComponent } from 'echarts/components';
 import VChart from 'vue-echarts';
-import { ChartLine } from 'lucide-vue-next';
+import { ChartLine } from '@lucide/vue';
 import type { EChartsOption } from 'echarts';
 
 use([CanvasRenderer, BarChart, LineChart, GridComponent, TooltipComponent, LegendComponent, AriaComponent]);

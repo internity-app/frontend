@@ -3,7 +3,6 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -25,7 +24,7 @@ import { useCreateAnnouncementMutation } from '@/hooks/School/Announcements/anno
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useAuthStore } from '@/stores/auth';
 import { useAnnouncementTargetScope } from '@/composables/School/Announcements/useAnnouncementTargetScope';
-import { Megaphone, Loader2, Save, X } from 'lucide-vue-next';
+import { Megaphone, Loader2, Save, X } from '@lucide/vue';
 import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
 import {
   ANNOUNCEMENT_ATTACHMENT_EXTENSIONS,
@@ -38,7 +37,7 @@ const router = useRouter();
 
 const emptyToNull = (v: string | null | undefined) => (v && v.trim() !== '' ? v : null);
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   title: z.string({ required_error: t('schoolFeedback.announcements.validation.titleRequired') }).trim().min(1, t('schoolFeedback.announcements.validation.titleRequired')).max(200, t('schoolFeedback.announcements.validation.titleMax')),
   content: z.string({ required_error: t('schoolFeedback.announcements.validation.contentRequired') }).trim().min(1, t('schoolFeedback.announcements.validation.contentRequired')),
   type: z.enum(['announcement', 'vacancy'], { required_error: t('schoolFeedback.announcements.validation.typeRequired'), invalid_type_error: t('schoolFeedback.announcements.validation.typeInvalid') }),
@@ -64,7 +63,7 @@ const schema = computed(() => toTypedSchema(z.object({
 }).refine(data => !data.published_at || !data.expires_at || new Date(data.expires_at) >= new Date(data.published_at), {
   message: t('schoolFeedback.announcements.validation.expiresBeforePublished'),
   path: ['expires_at']
-})));
+}));
 
 const { isKaprog, headedMajorIds } = useAnnouncementTargetScope();
 

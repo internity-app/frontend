@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { AlertCircle, Check, CheckCheck, Clock, FileText, Mic, Pencil, RotateCcw, Trash2, X } from 'lucide-vue-next';
+import { AlertCircle, Check, CheckCheck, Clock, FileText, Mic, Pencil, RotateCcw, Trash2, X } from '@lucide/vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatChatTime, formatDuration } from '@/lib/chat';

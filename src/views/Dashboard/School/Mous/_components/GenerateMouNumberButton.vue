@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { Button } from '@/components/ui/button';
 import { useAuthStore } from '@/stores/auth';
 import { useGenerateLetterNumberMutation } from '@/hooks/School/LetterNumbering/letterNumbering.mutations';
-import { Hash, Loader2 } from 'lucide-vue-next';
+import { Hash, Loader2 } from '@lucide/vue';
 
 const emit = defineEmits<{
   (e: 'generated', letterNumber: string): void;

@@ -4,7 +4,6 @@ import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { confirmThen } from '@/lib/confirm';
 import { usePagination } from '@/composables/Common/usePagination';
@@ -19,7 +18,7 @@ import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
-import { Plus, Trash2, Edit, Loader2, Save, X, GitFork, Building2 } from 'lucide-vue-next';
+import { Plus, Trash2, Edit, Loader2, Save, X, GitFork, Building2 } from '@lucide/vue';
 import { useSchoolCategoriesQuery, useCategoryDetailQuery } from '@/hooks/School/Categories/category.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useSchoolCompaniesQuery } from '@/hooks/School/Companies/company.queries';
@@ -83,12 +82,12 @@ const createMutation = useCreateCategoryMutation();
 const updateMutation = useUpdateCategoryMutation();
 const deleteMutation = useDeleteCategoryMutation();
 
-const schema = computed(() => toTypedSchema(
+const schema = computed(() =>
   z.object({
     name: z.string().trim().min(1, t('schoolAcademic.categories.index.validation.nameRequired')).max(100, t('schoolAcademic.categories.index.validation.nameMax')),
     description: z.string().max(1000, t('schoolAcademic.categories.index.validation.descriptionMax')).nullable().optional(),
   })
-));
+);
 
 const { handleSubmit, errors, resetForm, values, setFieldValue } = useForm({
   validationSchema: schema,

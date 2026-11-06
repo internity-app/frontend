@@ -1,4 +1,4 @@
-export const COACHING_MONITORING_CATEGORIES = ['Monitoring', 'Pembinaan'] as const;
+export const COACHING_MONITORING_CATEGORIES = ['Pengantaran', 'Monitoring', 'Pembinaan', 'Penjemputan'] as const;
 export type CoachingMonitoringCategory = typeof COACHING_MONITORING_CATEGORIES[number];
 
 export const COACHING_MONITORING_MAX_ATTACHMENTS = 5;

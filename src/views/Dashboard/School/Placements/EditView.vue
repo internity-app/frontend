@@ -6,7 +6,7 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import PlacementForm from './_components/PlacementForm.vue';
 import { useUpdatePlacementMutation } from '@/hooks/School/Placements/placement.mutations';
 import { usePlacementDetailQuery } from '@/hooks/School/Placements/placement.queries';
-import { MapPin, Loader2 } from 'lucide-vue-next';
+import { MapPin, Loader2 } from '@lucide/vue';
 import type { PlacementPayload } from '@/types/School/Placements/placement';
 
 const router = useRouter();

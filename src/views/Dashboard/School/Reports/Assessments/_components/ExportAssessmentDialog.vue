@@ -2,7 +2,6 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -11,7 +10,7 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/comp
 import { useExportAssessmentReportMutation } from '@/hooks/School/Reports/Assessments/assessmentReport.mutations';
 import { ASSESSMENT_EXPORT_FORMAT_OPTIONS } from '@/types/School/Reports/Assessments/assessmentReport';
 import type { AssessmentExportParams, AssessmentExportFormat } from '@/types/School/Reports/Assessments/assessmentReport';
-import { Download, Loader2, X } from 'lucide-vue-next';
+import { Download, Loader2, X } from '@lucide/vue';
 
 const props = defineProps<{
   open: boolean;
@@ -24,14 +23,14 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const schema = computed(() => toTypedSchema(
+const schema = computed(() =>
   z.object({
     format: z.enum(['excel', 'pdf'], {
       required_error: t('schoolReports.reports.assessments.export.formatRequired'),
       invalid_type_error: t('schoolReports.reports.assessments.export.formatInvalid'),
     }),
   }),
-));
+);
 
 const { handleSubmit, resetForm } = useForm({
   validationSchema: schema,

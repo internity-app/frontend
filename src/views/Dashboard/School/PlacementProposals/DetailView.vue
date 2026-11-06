@@ -13,7 +13,7 @@ import { useUploadProposalLetterMutation } from '@/hooks/School/PlacementProposa
 import { useAuthStore } from '@/stores/auth';
 import { formatDate } from '@/lib/date';
 import { resolveStorageUrl } from '@/lib/file';
-import { Check, ClipboardCheck, FileText, Loader2, Paperclip, UploadCloud, X } from 'lucide-vue-next';
+import { Check, ClipboardCheck, FileText, Loader2, Paperclip, UploadCloud, X } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { PROPOSAL_DISPOSITION_VARIANTS, PROPOSAL_STATUS_VARIANTS } from '@/types/School/PlacementProposals/placementProposal';
 import type { ProposalDecision, ProposalStudent } from '@/types/School/PlacementProposals/placementProposal';

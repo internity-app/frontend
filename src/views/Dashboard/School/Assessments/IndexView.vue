@@ -16,7 +16,7 @@ import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import { getScoreVariant } from '@/lib/display';
 import { useAssessmentsQuery } from '@/hooks/School/Assessments/assessment.queries';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
-import { ClipboardCheck, Plus, Edit } from 'lucide-vue-next';
+import { ClipboardCheck, Plus, Edit } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { PlacementAssessment, AssessmentFilters } from '@/types/School/Assessments/assessment';
 

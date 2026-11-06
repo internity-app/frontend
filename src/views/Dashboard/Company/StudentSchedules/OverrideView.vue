@@ -2,7 +2,6 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { formatClock } from '@/lib/date';
 import { useI18n } from 'vue-i18n';
@@ -21,7 +20,7 @@ import {
 } from '@/hooks/Company/StudentSchedules/studentSchedule.queries';
 import { useAuthStore } from '@/stores/auth';
 import { useOverrideScheduleMutation } from '@/hooks/Company/StudentSchedules/studentSchedule.mutations';
-import { CalendarClock, Clock, Loader2, Save, UserRound, X } from 'lucide-vue-next';
+import { CalendarClock, Clock, Loader2, Save, UserRound, X } from '@lucide/vue';
 import type {
   MonthlyScheduleParams,
   StudentScheduleDay,
@@ -59,11 +58,11 @@ const scheduleOptions = computed(() => (scheduleOptionsData.value?.data?.data ??
 
 const { mutate: overrideSchedule, isPending } = useOverrideScheduleMutation();
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   schedule_date: z.string({ message: t('companyAdmin.studentSchedules.override.validation.dateRequired') }).regex(/^\d{4}-\d{2}-\d{2}$/, t('companyAdmin.studentSchedules.override.validation.dateInvalid')),
   work_schedule_id: z.number({ message: t('companyAdmin.studentSchedules.override.validation.scheduleRequired') }).min(1, t('companyAdmin.studentSchedules.override.validation.scheduleRequired')),
   notes: z.string().trim().max(1000, t('companyAdmin.studentSchedules.override.validation.notesMax')).nullable().optional(),
-})));
+}));
 
 interface OverrideFormValues {
   schedule_date: string;

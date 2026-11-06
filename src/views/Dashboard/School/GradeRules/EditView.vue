@@ -3,7 +3,6 @@ import { watch, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -17,7 +16,7 @@ import {
 } from '@/components/ui/form';
 import { useGradeRuleDetailQuery } from '@/hooks/School/GradeRules/gradeRule.queries';
 import { useUpdateGradeRuleMutation } from '@/hooks/School/GradeRules/gradeRule.mutations';
-import { FileSignature, Loader2, Save, X } from 'lucide-vue-next';
+import { FileSignature, Loader2, Save, X } from '@lucide/vue';
 import type { GradeRulePayload } from '@/types/School/GradeRules/gradeRule';
 
 const { t } = useI18n();
@@ -25,7 +24,7 @@ const router = useRouter();
 const route = useRoute();
 const ruleId = computed(() => Number(route.params.id));
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   predicate: z.string({ required_error: t('schoolAcademic.gradeRules.validation.predicateRequired') }).trim().min(1, t('schoolAcademic.gradeRules.validation.predicateRequired')).max(50, t('schoolAcademic.gradeRules.validation.predicateMax')),
   min_score: z.number({ required_error: t('schoolAcademic.gradeRules.validation.minScoreRequired'), invalid_type_error: t('schoolAcademic.gradeRules.validation.minScoreNumber') }).min(0, t('schoolAcademic.gradeRules.validation.min0')).max(100, t('schoolAcademic.gradeRules.validation.max100')),
   max_score: z.number({ required_error: t('schoolAcademic.gradeRules.validation.maxScoreRequired'), invalid_type_error: t('schoolAcademic.gradeRules.validation.maxScoreNumber') }).min(0, t('schoolAcademic.gradeRules.validation.min0')).max(100, t('schoolAcademic.gradeRules.validation.max100')),
@@ -34,7 +33,7 @@ const schema = computed(() => toTypedSchema(z.object({
 }).refine(data => data.max_score >= data.min_score, {
   message: t('schoolAcademic.gradeRules.validation.maxGteMin'),
   path: ['max_score']
-})));
+}));
 
 const { handleSubmit, resetForm } = useForm<GradeRulePayload>({
   validationSchema: schema,

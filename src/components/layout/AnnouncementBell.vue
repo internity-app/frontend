@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Megaphone, ArrowRight } from 'lucide-vue-next'
+import { Megaphone, ArrowRight } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useSchoolAnnouncementsQuery } from '@/hooks/School/Announcements/announcement.queries'

@@ -18,7 +18,7 @@ import { useTabQuery } from '@/composables/Common/useTabQuery';
 import { useAuthStore } from '@/stores/auth';
 import ArchiveDownloadDialog from './_components/ArchiveDownloadDialog.vue';
 import TracerSummaryPanel from './_components/TracerSummaryPanel.vue';
-import { GraduationCap, Download, Archive, Loader2 } from 'lucide-vue-next';
+import { GraduationCap, Download, Archive, Loader2 } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { ALUMNI_CAREER_STATUS_VARIANTS, CAREER_STATUS_OPTIONS } from '@/types/School/TracerStudy/tracerStudy';
 import type {

@@ -3,7 +3,6 @@ import { h, ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -18,7 +17,7 @@ import PlacementOptionSelect from '@/components/ui/async-select/PlacementOptionS
 import { useDailyReportsQuery, useDailyReportFilterOptionsQuery } from '@/hooks/School/Reports/DailyReports/dailyReport.queries';
 import { useExportDailyReportsZipMutation } from '@/hooks/School/Reports/DailyReports/dailyReport.mutations';
 import { useAuthStore } from '@/stores/auth';
-import { BookOpen, Download, Eye, FolderArchive, Loader2 } from 'lucide-vue-next';
+import { BookOpen, Download, Eye, FolderArchive, Loader2 } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { DAILY_REPORT_STATUS_OPTIONS } from '@/types/School/Reports/DailyReports/dailyReport';
 import type { DailyReport, DailyReportFilters, DailyReportStatus } from '@/types/School/Reports/DailyReports/dailyReport';
@@ -63,7 +62,7 @@ interface DateRangeValues {
   end_date?: string;
 }
 
-const dateRangeSchema = computed(() => toTypedSchema(
+const dateRangeSchema = computed(() =>
   z
     .object({
       start_date: z.string().optional(),
@@ -73,7 +72,7 @@ const dateRangeSchema = computed(() => toTypedSchema(
       message: t('schoolReports.dailyReports.dateRangeError'),
       path: ['end_date'],
     })
-));
+);
 
 const dateForm = useForm<DateRangeValues>({
   validationSchema: dateRangeSchema,

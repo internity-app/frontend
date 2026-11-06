@@ -2,7 +2,7 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { AlertCircle, Download, Loader2, X } from 'lucide-vue-next';
+import { AlertCircle, Download, Loader2, X } from '@lucide/vue';
 import { useImportBatchDetailQuery } from '@/hooks/School/Imports/importBatch.queries';
 import { useDownloadImportErrorsMutation } from '@/hooks/School/Imports/importBatch.mutations';
 import { computed } from 'vue';

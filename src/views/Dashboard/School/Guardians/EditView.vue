@@ -3,7 +3,6 @@ import { watch, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -20,7 +19,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useGuardianDetailQuery } from '@/hooks/School/Guardians/guardian.queries';
 import { useUpdateGuardianMutation } from '@/hooks/School/Guardians/guardian.mutations';
-import { UserCheck, Loader2, Save, X } from 'lucide-vue-next';
+import { UserCheck, Loader2, Save, X } from '@lucide/vue';
 import type { UpdateGuardianPayload } from '@/types/School/Guardians/guardian';
 
 const { t } = useI18n();
@@ -28,7 +27,7 @@ const router = useRouter();
 const route = useRoute();
 const guardianId = computed(() => Number(route.params.id));
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   username: z.string().min(1, t('schoolPeople.shared.validation.usernameRequired')).max(100, t('schoolPeople.shared.validation.usernameMax')),
   full_name: z.string().min(1, t('schoolPeople.shared.validation.fullNameRequired')).max(150, t('schoolPeople.shared.validation.fullNameMax')),
   email: z.string().email(t('schoolPeople.shared.validation.emailInvalid')).max(150, t('schoolPeople.shared.validation.emailMax')).optional().or(z.literal('')),
@@ -37,7 +36,7 @@ const schema = computed(() => toTypedSchema(z.object({
   relationship: z.string().max(50, t('schoolPeople.guardians.form.validation.relationshipMax')).nullable().optional(),
   address: z.string().max(500, t('schoolPeople.guardians.form.validation.addressMax')).nullable().optional(),
   is_active: z.boolean().optional(),
-})));
+}));
 
 const { handleSubmit, setFieldValue, resetForm, values } = useForm({
   validationSchema: schema,

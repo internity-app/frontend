@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import ImportFileField from '@/components/ui/ImportFileField.vue';
 import ImportProgressPanel from '@/views/Dashboard/School/Imports/_components/ImportProgressPanel.vue';
-import { Download, Upload, Loader2, FileSpreadsheet, X, Info } from 'lucide-vue-next';
+import { Download, Upload, Loader2, FileSpreadsheet, X, Info } from '@lucide/vue';
 import { useImportCompanyMutation, useDownloadCompanyImportTemplateMutation } from '@/hooks/School/Companies/company.mutations';
 import { useAuthStore } from '@/stores/auth';
 import type { DuplicateStrategy } from '@/types/School/Companies/company';

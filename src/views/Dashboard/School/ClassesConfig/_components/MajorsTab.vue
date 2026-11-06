@@ -7,7 +7,6 @@ import { useAuthStore } from '@/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import { Badge } from '@/components/ui/badge';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -18,7 +17,7 @@ import { Textarea } from '@/components/ui/textarea';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
-import { Plus, Trash2, Edit, Loader2, Save, X } from 'lucide-vue-next';
+import { Plus, Trash2, Edit, Loader2, Save, X } from '@lucide/vue';
 import { useSchoolMajorsQuery, useMajorDetailQuery } from '@/hooks/School/Majors/major.queries';
 import {
   useCreateMajorMutation,
@@ -76,14 +75,14 @@ const supervisorOptions = computed(() => (supervisorsData.value?.data?.data ?? [
 const isModalOpen = ref(false);
 const editingId = ref<number | null>(null);
 
-const schema = computed(() => toTypedSchema(
+const schema = computed(() =>
   z.object({
     code: z.string().trim().min(1, t('schoolAcademic.classesConfig.majors.validation.codeRequired')).max(20, t('schoolAcademic.classesConfig.majors.validation.codeMax')),
     name: z.string().trim().min(1, t('schoolAcademic.classesConfig.majors.validation.nameRequired')).max(100, t('schoolAcademic.classesConfig.majors.validation.nameMax')),
     description: z.string().optional(),
     head_of_major_id: z.string().optional(),
   })
-));
+);
 
 const { handleSubmit: submitForm, errors, resetForm, values, setFieldValue } = useForm({
   validationSchema: schema,

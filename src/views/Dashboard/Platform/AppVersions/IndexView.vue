@@ -13,7 +13,7 @@ import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAppVersionsQuery } from '@/hooks/Platform/AppVersions/appVersion.queries';
 import CheckVersionDialog from './_components/CheckVersionDialog.vue';
-import { Rocket, Plus, Edit, FlaskConical, Download, Apple, Bot, Globe } from 'lucide-vue-next';
+import { Rocket, Plus, Edit, FlaskConical, Download, Apple, Bot, Globe } from '@lucide/vue';
 import type { Component } from 'vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { APP_VERSION_PLATFORM_OPTIONS, APP_VERSION_PLATFORM_LABELS } from '@/types/Platform/AppVersions/appVersion';

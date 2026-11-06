@@ -3,7 +3,6 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import GenerateMouNumberButton from './GenerateMouNumberButton.vue';
@@ -13,7 +12,7 @@ import { DateInput } from '@/components/ui/date-input';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useSearchCompanyDirectoryQuery } from '@/hooks/School/Companies/company.queries';
 import { useAuthStore } from '@/stores/auth';
-import { Loader2, Save, X } from 'lucide-vue-next';
+import { Loader2, Save, X } from '@lucide/vue';
 import type { Mou, MouPayload } from '@/types/School/Mous/mou';
 
 /** Mengikuti StoreMouDraftRequest di backend: mimes:pdf, max:20480 (KB). */
@@ -31,7 +30,7 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const router = useRouter();
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   company_id: z.number({ required_error: t('schoolMous.validation.companyRequired'), invalid_type_error: t('schoolMous.validation.companyRequired') }),
   mou_number: z.string({ required_error: t('schoolMous.validation.mouNumberRequired') }).trim().min(1, t('schoolMous.validation.mouNumberRequired')).max(100, t('schoolMous.validation.mouNumberMax')),
   title: z.string({ required_error: t('schoolMous.validation.titleRequired') }).trim().min(1, t('schoolMous.validation.titleRequired')).max(255, t('schoolMous.validation.titleMax')),
@@ -43,7 +42,7 @@ const schema = computed(() => toTypedSchema(z.object({
 }).refine((data) => !data.starts_at || !data.ends_at || data.ends_at > data.starts_at, {
   message: t('schoolMous.validation.endsAtAfterStart'),
   path: ['ends_at'],
-})));
+}));
 
 const { handleSubmit, values, setFieldValue } = useForm({
   validationSchema: schema,

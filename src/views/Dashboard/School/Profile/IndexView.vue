@@ -2,7 +2,6 @@
 import { watch, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -16,7 +15,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { MapPin, Save, Loader2 } from 'lucide-vue-next';
+import { MapPin, Save, Loader2 } from '@lucide/vue';
 import { useSchoolProfileQuery } from '@/hooks/School/Profile/schoolProfile.queries';
 import { useUpdateSchoolProfileMutation } from '@/hooks/School/Profile/schoolProfile.mutations';
 import type { UpdateSchoolProfilePayload } from '@/types/School/Profile/schoolProfile';
@@ -34,7 +33,7 @@ const optionalNumber = (message: string, schema: z.ZodNumber) => z.preprocess(
   schema.nullable()
 ).refine((v) => v === null || !Number.isNaN(v), message);
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   npsn: z.string({ required_error: t('schoolAcademic.profile.validation.npsnRequired') }).trim().min(1, t('schoolAcademic.profile.validation.npsnRequired')).max(50, t('schoolAcademic.profile.validation.npsnMax')),
   name: z.string({ required_error: t('schoolAcademic.profile.validation.nameRequired') }).trim().min(1, t('schoolAcademic.profile.validation.nameRequired')).max(150, t('schoolAcademic.profile.validation.nameMax')),
   address: z.string().nullable().optional().transform((v) => (v && v.trim() !== '' ? v.trim() : null)),
@@ -50,7 +49,7 @@ const schema = computed(() => toTypedSchema(z.object({
       .min(10, t('schoolAcademic.profile.validation.radiusMin'))
       .max(1000, t('schoolAcademic.profile.validation.radiusMax'))
   ),
-})));
+}));
 
 const { handleSubmit, resetForm, setFieldValue, values } = useForm({
   validationSchema: schema,

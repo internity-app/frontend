@@ -3,7 +3,6 @@ import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { toStr } from '@/lib/utils';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
@@ -19,7 +18,7 @@ import { usePlacementFormOptionsQuery } from '@/hooks/School/Placements/placemen
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useAuthStore } from '@/stores/auth';
 import { useCreatePlacementProposalMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
-import { FileText, Loader2, Paperclip, Save, X } from 'lucide-vue-next';
+import { FileText, Loader2, Paperclip, Save, X } from '@lucide/vue';
 import type { CreatePlacementProposalPayload } from '@/types/School/PlacementProposals/placementProposal';
 
 /** Mengikuti StorePlacementProposalRequest di backend: mimes:pdf,jpg,jpeg,png, max:10240 (KB). */
@@ -29,14 +28,14 @@ const router = useRouter();
 const { t } = useI18n();
 const authStore = useAuthStore();
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   internship_period_id: z.number({ message: t('schoolPlacement.proposals.form.validation.periodRequired') }).min(1, t('schoolPlacement.proposals.form.validation.periodRequired')),
   company_id: z.number({ message: t('schoolPlacement.proposals.form.validation.companyRequired') }).min(1, t('schoolPlacement.proposals.form.validation.companyRequired')),
   major_id: z.number().nullable(),
   student_ids: z.array(z.number()).min(1, t('schoolPlacement.proposals.form.validation.studentsRequired')),
   proposal_number: z.string().max(100, t('schoolPlacement.proposals.form.validation.numberMax')).nullable().optional(),
   notes: z.string().nullable().optional(),
-})));
+}));
 
 interface ProposalFormValues {
   internship_period_id: number;

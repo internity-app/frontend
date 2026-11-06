@@ -6,7 +6,7 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import CalendarOverrideForm from './_components/CalendarOverrideForm.vue';
 import { useCalendarOverrideDetailQuery } from '@/hooks/Company/CalendarOverrides/calendarOverride.queries';
 import { useUpdateCalendarOverrideMutation } from '@/hooks/Company/CalendarOverrides/calendarOverride.mutations';
-import { CalendarOff, Loader2 } from 'lucide-vue-next';
+import { CalendarOff, Loader2 } from '@lucide/vue';
 import type { CalendarOverridePayload } from '@/types/Company/CalendarOverrides/calendarOverride';
 
 const route = useRoute();

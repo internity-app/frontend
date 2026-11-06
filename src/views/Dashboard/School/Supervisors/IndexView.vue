@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { useSupervisorsQuery } from '@/hooks/School/Supervisors/supervisor.queries';
 import { useDeleteSupervisorMutation } from '@/hooks/School/Supervisors/supervisor.mutations';
-import { UsersRound, Plus, Edit, Trash2 } from 'lucide-vue-next';
+import { UsersRound, Plus, Edit, Trash2 } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Supervisor, SupervisorFilters } from '@/types/School/Supervisors/supervisor';

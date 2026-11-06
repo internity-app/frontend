@@ -2,7 +2,7 @@
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import type { AxiosError } from 'axios';
-import { School } from 'lucide-vue-next';
+import { School } from '@lucide/vue';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import SchoolProvisionForm from './_components/SchoolProvisionForm.vue';
 import { useProvisionSchoolMutation } from '@/hooks/Platform/TenantProvisioning/tenantProvisioning.mutations';

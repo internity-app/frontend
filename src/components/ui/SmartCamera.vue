@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { FaceLandmarker, FilesetResolver, type FaceLandmarkerResult } from '@mediapipe/tasks-vision';
-import { AlertCircle, Camera, CheckCircle2, Circle, Loader2, MapPin, ScanFace, Smartphone } from 'lucide-vue-next';
+import { AlertCircle, Camera, CheckCircle2, Circle, Loader2, MapPin, ScanFace, Smartphone } from '@lucide/vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { isMobileDevice } from '@/lib/device';

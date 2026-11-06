@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Users } from 'lucide-vue-next';
+import { Users } from '@lucide/vue';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import ProgressBar from '@/components/ui/ProgressBar.vue';
 import type { TracerStudySummary, TracerStudySummaryCounts } from '@/types/School/TracerStudy/tracerStudy';

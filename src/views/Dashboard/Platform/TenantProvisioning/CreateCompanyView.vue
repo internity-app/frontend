@@ -2,7 +2,7 @@
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import type { AxiosError } from 'axios';
-import { Building2 } from 'lucide-vue-next';
+import { Building2 } from '@lucide/vue';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import CompanyProvisionForm from './_components/CompanyProvisionForm.vue';
 import { useProvisionCompanyMutation } from '@/hooks/Platform/TenantProvisioning/tenantProvisioning.mutations';

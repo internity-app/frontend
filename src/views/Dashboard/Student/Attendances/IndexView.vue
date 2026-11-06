@@ -24,7 +24,7 @@ import ManualAttendanceDialog from './_components/ManualAttendanceDialog.vue';
 import ExportAttendanceDialog from '@/views/Dashboard/School/Reports/Attendances/_components/ExportDialog.vue';
 import { formatDateWithWeekday, formatTime } from '@/lib/date';
 import { LOCATION_BADGE } from './_components/attendanceHelpers';
-import { CalendarCheck, Camera, CircleAlert, CircleCheck, Download, Eye, Plus, CheckCircle, TriangleAlert } from 'lucide-vue-next';
+import { CalendarCheck, Camera, CircleAlert, CircleCheck, Download, Eye, Plus, CheckCircle, TriangleAlert } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import {
   ATTENDANCE_STATUS_VARIANTS,

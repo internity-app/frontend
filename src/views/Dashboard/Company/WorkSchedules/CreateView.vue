@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import WorkScheduleForm from './_components/WorkScheduleForm.vue';
 import { useCreateWorkScheduleMutation } from '@/hooks/Company/WorkSchedules/workSchedule.mutations';
-import { CalendarClock } from 'lucide-vue-next';
+import { CalendarClock } from '@lucide/vue';
 import type { WorkSchedulePayload } from '@/types/Company/WorkSchedules/workSchedule';
 
 const router = useRouter();

@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { BellOff, Check, CheckCheck, Loader2, MessageSquarePlus, Pin, Search, SlidersHorizontal } from 'lucide-vue-next';
+import { BellOff, Check, CheckCheck, Loader2, MessageSquarePlus, Pin, Search, SlidersHorizontal } from '@lucide/vue';
 import { useAuthStore } from '@/stores/auth';
 import { flattenChatRooms, formatChatListTime, getMessagePreview } from '@/lib/chat';
 import { Button } from '@/components/ui/button';

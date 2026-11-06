@@ -3,7 +3,6 @@ import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { formatClock } from '@/lib/date';
 import { Button } from '@/components/ui/button';
@@ -12,7 +11,7 @@ import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Loader2, Save, X, Paperclip } from 'lucide-vue-next';
+import { Loader2, Save, X, Paperclip } from '@lucide/vue';
 import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOwnPlacementOptionsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
@@ -52,7 +51,7 @@ const typeLabel = (type: LeaveType) => {
 const schema = computed(() => {
   const timeField = z.string().regex(/^(\d{2}:\d{2})?$/, t('studentServices.leaves.form.validation.timeInvalid'));
 
-  return toTypedSchema(z.object({
+  return z.object({
     internship_placement_id: z.number().int().nullable().optional(),
     leave_type: z.enum(LEAVE_TYPE_OPTIONS as [LeaveType, ...LeaveType[]], {
       required_error: t('studentServices.leaves.form.validation.leaveTypeRequired'),
@@ -107,7 +106,7 @@ const schema = computed(() => {
     if (data.leave_type === 'HalfDay' && data.start_time && data.end_time && data.end_time <= data.start_time) {
       ctx.addIssue({ code: 'custom', path: ['end_time'], message: t('studentServices.leaves.form.validation.endTimeAfterStart') });
     }
-  }));
+  });
 });
 
 interface LeaveFormValues {

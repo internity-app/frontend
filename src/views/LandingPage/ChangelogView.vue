@@ -4,7 +4,7 @@ import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue';
-import { Loader2, Rocket, Download, Calendar, ArrowLeft, PackageOpen } from 'lucide-vue-next';
+import { Loader2, Rocket, Download, Calendar, ArrowLeft, PackageOpen } from '@lucide/vue';
 import { useAppVersionChangelogQuery } from '@/hooks/Platform/AppVersions/appVersion.queries';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';

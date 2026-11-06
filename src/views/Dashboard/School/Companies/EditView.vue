@@ -3,7 +3,6 @@ import { computed, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
@@ -21,7 +20,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCompanyDetailQuery } from '@/hooks/School/Companies/company.queries';
 import { useUpdateCompanyMutation } from '@/hooks/School/Companies/company.mutations';
-import { Building2, Save, Loader2, X } from 'lucide-vue-next';
+import { Building2, Save, Loader2, X } from '@lucide/vue';
 import type { UpdateCompanyPayload } from '@/types/School/Companies/company';
 
 const router = useRouter();
@@ -29,7 +28,7 @@ const { t } = useI18n();
 const route = useRoute();
 const companyId = computed(() => Number(route.params.id));
 
-const schema = computed(() => toTypedSchema(
+const schema = computed(() =>
   z.object({
     name: z.string().min(1, t('schoolPlacement.companies.form.validation.nameRequired')).max(150, t('schoolPlacement.companies.form.validation.nameMax')),
     email: z.string().email(t('schoolPlacement.companies.form.validation.emailInvalid')).max(150, t('schoolPlacement.companies.form.validation.emailMax')).nullable().optional().or(z.literal('')),
@@ -50,7 +49,7 @@ const schema = computed(() => toTypedSchema(
     (val) => !val.mou_starts_at || !val.mou_ends_at || val.mou_ends_at >= val.mou_starts_at,
     { message: t('schoolPlacement.companies.form.validation.mouEndBeforeStart'), path: ['mou_ends_at'] },
   )
-));
+);
 
 const { handleSubmit, resetForm } = useForm({
   validationSchema: schema,

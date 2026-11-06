@@ -18,7 +18,7 @@ import { useCertificateTemplatesQuery } from '@/hooks/School/CertificateTemplate
 import { useAuthStore } from '@/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import { getScoreVariant } from '@/lib/display';
-import { Award, FilePlus2, Loader2 } from 'lucide-vue-next';
+import { Award, FilePlus2, Loader2 } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { AssessmentReportFilters, AssessmentReportItem } from '@/types/School/Reports/Assessments/assessmentReport';
 import type { BatchCertificateResult } from '@/types/School/Certificates/certificate';

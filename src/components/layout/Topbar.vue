@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Menu, User as UserIcon, Bell, LogOut, MessageSquare, Settings, ChevronDown, ArrowRight, CircleHelp } from 'lucide-vue-next'
+import { Menu, User as UserIcon, Bell, LogOut, MessageSquare, Settings, ChevronDown, ArrowRight, CircleHelp } from '@lucide/vue'
 import { useAuthStore } from '@/stores/auth'
 import { Button } from '@/components/ui/button'
 import { useLogoutMutation } from '@/hooks/Authentication/auth.mutations'

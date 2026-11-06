@@ -9,7 +9,7 @@ import { useSubmitStudentQuestionnaireMutation } from '@/hooks/Student/Questionn
 import { useOwnPlacementOptionsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
 import { useAuthStore } from '@/stores/auth';
 import SubmittedNotice from '@/components/ui/question/SubmittedNotice.vue';
-import { ClipboardList, Loader2 } from 'lucide-vue-next';
+import { ClipboardList, Loader2 } from '@lucide/vue';
 
 const { t } = useI18n();
 const route = useRoute();

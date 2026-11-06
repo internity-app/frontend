@@ -14,24 +14,23 @@ import {
 } from '@/components/ui/form';
 import { useCreateRoleMutation } from '@/hooks/System/Roles/role.mutations';
 import { useAuthStore } from '@/stores/auth';
-import { Shield, Loader2, Save, X } from 'lucide-vue-next';
+import { Shield, Loader2, Save, X } from '@lucide/vue';
 import type { StoreRolePayload, RoleType } from '@/types/System/Roles/role';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 
 const router = useRouter();
 const { t } = useI18n();
 const authStore = useAuthStore();
 
-const formSchema = computed(() => toTypedSchema(z.object({
+const formSchema = computed(() => z.object({
   name: z.string().trim().min(1, t('system.roles.validation.nameRequired')).max(100, t('system.roles.validation.nameMax')),
   role_type: z.enum(['student', 'school', 'company', 'guardian'], {
     required_error: t('system.roles.validation.typeRequired'),
     invalid_type_error: t('system.roles.validation.typeInvalid'),
   }),
   description: z.string().optional().nullable(),
-})));
+}));
 
 const form = useForm({
   validationSchema: formSchema,

@@ -4,9 +4,8 @@ import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useForm } from 'vee-validate'
-import { toTypedSchema } from '@vee-validate/zod'
 import * as z from 'zod'
-import { Loader2, Building2, MailCheck, CalendarClock, Users, TriangleAlert } from 'lucide-vue-next'
+import { Loader2, Building2, MailCheck, CalendarClock, Users, TriangleAlert } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
@@ -33,7 +32,7 @@ const verifyErrorMessage = computed(() => {
   return (error.value as AxiosError<ApiErrorResponse> | null)?.response?.data?.message || t('auth.activate.unverifiable')
 })
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   admin_name: z.string({ required_error: t('auth.activate.validation.adminNameRequired') }).trim().min(1, t('auth.activate.validation.adminNameRequired')).max(100, t('auth.activate.validation.adminNameMax')),
   position: z.string().max(100, t('auth.activate.validation.positionMax')).optional(),
   phone: z.string().max(30, t('auth.activate.validation.phoneMax')).optional(),
@@ -42,7 +41,7 @@ const schema = computed(() => toTypedSchema(z.object({
 }).refine((data) => data.password === data.password_confirmation, {
   message: t('auth.activate.validation.mismatch'),
   path: ['password_confirmation'],
-})))
+}))
 
 const form = useForm({
   validationSchema: schema,

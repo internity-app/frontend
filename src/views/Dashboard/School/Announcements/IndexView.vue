@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/select';
 import { useSchoolAnnouncementsQuery } from '@/hooks/School/Announcements/announcement.queries';
 import { useDeleteAnnouncementMutation } from '@/hooks/School/Announcements/announcement.mutations';
-import { Megaphone, Plus, Trash2, Edit } from 'lucide-vue-next';
+import { Megaphone, Plus, Trash2, Edit } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { SchoolAnnouncement, AnnouncementStatus } from '@/types/School/Announcements/announcement';
 

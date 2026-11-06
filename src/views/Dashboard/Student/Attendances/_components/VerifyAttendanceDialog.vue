@@ -3,7 +3,6 @@ import { computed, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -15,7 +14,7 @@ import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessa
 import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
 import { useAuthStore } from '@/stores/auth';
 import { useVerifyAttendanceMutation } from '@/hooks/Student/Attendances/attendance.mutations';
-import { CheckCheck, Loader2, TriangleAlert, X } from 'lucide-vue-next';
+import { CheckCheck, Loader2, TriangleAlert, X } from '@lucide/vue';
 import type { Attendance, AttendanceVerificationStatus } from '@/types/Student/Attendances/attendance';
 import { formatDateWithWeekday } from '@/lib/date';
 
@@ -37,7 +36,7 @@ const decisions = computed<Array<{ value: AttendanceVerificationStatus; label: s
 
 const needsCheckout = computed(() => !!props.attendance?.check_in_at && !props.attendance?.check_out_at);
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   verification_status: z.enum(['Approved', 'Rejected'], {
     required_error: t('studentAttendance.attendances.verifyDialog.validation.decisionRequired'),
     invalid_type_error: t('studentAttendance.attendances.verifyDialog.validation.decisionRequired'),
@@ -45,7 +44,7 @@ const schema = computed(() => toTypedSchema(z.object({
   is_overtime: z.enum(['yes', 'no']),
   check_out_time: z.string().regex(/^(\d{2}:\d{2})?$/, t('studentAttendance.attendances.verifyDialog.validation.timeInvalid')),
   notes: z.string().max(2000, t('studentAttendance.attendances.verifyDialog.validation.notesMax')),
-})));
+}));
 
 interface VerifyFormValues {
   verification_status: 'Approved' | 'Rejected' | undefined;

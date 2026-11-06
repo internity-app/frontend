@@ -2,14 +2,13 @@
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useVerifyStudentLeaveMutation } from '@/hooks/Student/Leaves/leave.mutations';
-import { Loader2, CheckCheck, X } from 'lucide-vue-next';
+import { Loader2, CheckCheck, X } from '@lucide/vue';
 import type { Leave, LeaveApprovalStatus, LeaveType } from '@/types/Student/Leaves/leave';
 import { formatLeavePeriod } from './leaveHelpers';
 
@@ -34,12 +33,12 @@ const typeLabel = (type: LeaveType) => {
   return te(key) ? t(key) : type;
 };
 
-const formSchema = computed(() => toTypedSchema(z.object({
+const formSchema = computed(() => z.object({
   status: z.enum(['Approved', 'Rejected'], {
     required_error: t('studentServices.leaves.verify.decisionRequired'),
     invalid_type_error: t('studentServices.leaves.verify.decisionRequired'),
   }),
-})));
+}));
 
 const form = useForm({
   validationSchema: formSchema,

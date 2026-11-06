@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import ImportFileField from '@/components/ui/ImportFileField.vue';
 import ImportProgressPanel from '@/views/Dashboard/School/Imports/_components/ImportProgressPanel.vue';
 import { useImportPlacementMutation, useDownloadPlacementImportTemplateMutation } from '@/hooks/School/Placements/placement.mutations';
-import { Upload, Download, Loader2, FileSpreadsheet, X } from 'lucide-vue-next';
+import { Upload, Download, Loader2, FileSpreadsheet, X } from '@lucide/vue';
 
 const props = defineProps<{
   open: boolean;

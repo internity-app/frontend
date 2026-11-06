@@ -2,7 +2,7 @@
 import { type Component } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { ArrowLeft } from 'lucide-vue-next';
+import { ArrowLeft } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 
 interface SubpageHeaderProps {

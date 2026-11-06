@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Award, Building2, CalendarDays, Download, FileText, ShieldCheck, UserRound } from 'lucide-vue-next';
+import { Award, Building2, CalendarDays, Download, FileText, ShieldCheck, UserRound } from '@lucide/vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatDateLong } from '@/lib/date';

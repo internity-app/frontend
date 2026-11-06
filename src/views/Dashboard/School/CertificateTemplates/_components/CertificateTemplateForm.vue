@@ -3,7 +3,6 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import LayoutCanvasEditor from './LayoutCanvasEditor.vue';
 import { Button } from '@/components/ui/button';
@@ -12,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Loader2, Save, X } from 'lucide-vue-next';
+import { Loader2, Save, X } from '@lucide/vue';
 import { resolveStorageUrl } from '@/lib/file';
 import {
   CERTIFICATE_BACKGROUND_EXTENSIONS, CERTIFICATE_BACKGROUND_MAX_SIZE, CERTIFICATE_DEFAULT_ORIENTATION, CERTIFICATE_DEFAULT_PAPER,
@@ -68,7 +67,7 @@ const elementSchema = computed(() => z.object({
   path: ['image_url'],
 }));
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   title: z.string({ required_error: t('schoolCertificateTemplates.validation.titleRequired') }).trim().min(1, t('schoolCertificateTemplates.validation.titleRequired')).max(255, t('schoolCertificateTemplates.validation.titleMax')),
   description: z.string().max(1000, t('schoolCertificateTemplates.validation.descriptionMax')).optional(),
   is_active: z.enum(['active', 'inactive']),
@@ -82,7 +81,7 @@ const schema = computed(() => toTypedSchema(z.object({
     .refine((file) => file === undefined || CERTIFICATE_BACKGROUND_EXTENSIONS.includes((file.name.split('.').pop() || '').toLowerCase()), t('schoolCertificateTemplates.validation.backgroundFormat'))
     .refine((file) => file === undefined || file.size <= CERTIFICATE_BACKGROUND_MAX_SIZE, t('schoolCertificateTemplates.validation.backgroundTooLarge')),
   layout_elements: z.array(elementSchema.value).min(1, t('schoolCertificateTemplates.validation.elementsMin')),
-})));
+}));
 
 const defaultCanvas = canvasForPaper(props.template?.paper_size ?? CERTIFICATE_DEFAULT_PAPER, props.template?.orientation ?? CERTIFICATE_DEFAULT_ORIENTATION);
 

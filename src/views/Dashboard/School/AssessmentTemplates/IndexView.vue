@@ -16,7 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useAssessmentTemplatesQuery } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.queries';
 import { useDeleteAssessmentTemplateMutation, useUpdateAssessmentTemplateMutation } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.mutations';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
-import { ClipboardList, Plus, Edit, Trash2, Power } from 'lucide-vue-next';
+import { ClipboardList, Plus, Edit, Trash2, Power } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { ASSESSOR_MODES, type AssessmentTemplate, type AssessmentTemplateFilters, type AssessorMode } from '@/types/School/AssessmentTemplates/assessmentTemplate';

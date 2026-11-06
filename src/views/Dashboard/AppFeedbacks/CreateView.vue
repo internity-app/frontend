@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/form';
 import ImageAttachmentPicker from '@/components/ui/ImageAttachmentPicker.vue';
 import { useCreateAppFeedbackMutation } from '@/hooks/AppFeedbacks/appFeedback.mutations';
-import { MessageSquare, Loader2, Send, X } from 'lucide-vue-next';
+import { MessageSquare, Loader2, Send, X } from '@lucide/vue';
 import {
   APP_FEEDBACK_ATTACHMENT_MAX_SIZE,
   APP_FEEDBACK_ATTACHMENT_TYPES,
@@ -23,13 +23,12 @@ import {
   type AppFeedbackCategory,
 } from '@/types/AppFeedbacks/appFeedback';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 
 const router = useRouter();
 const { t } = useI18n();
 
-const formSchema = computed(() => toTypedSchema(z.object({
+const formSchema = computed(() => z.object({
   title: z.string().min(1, t('feedback.create.validation.titleRequired')).max(255, t('feedback.create.validation.titleMax')),
   category: z.enum(['bug', 'suggestion', 'other']),
   description: z.string().min(10, t('feedback.create.validation.descriptionMin')).max(5000, t('feedback.create.validation.descriptionMax')),
@@ -37,7 +36,7 @@ const formSchema = computed(() => toTypedSchema(z.object({
     .max(APP_FEEDBACK_MAX_ATTACHMENTS, t('feedback.create.validation.attachmentMax', { max: APP_FEEDBACK_MAX_ATTACHMENTS }))
     .refine((files) => files.every((file) => APP_FEEDBACK_ATTACHMENT_TYPES.includes(file.type)), t('feedback.create.validation.attachmentType'))
     .refine((files) => files.every((file) => file.size <= APP_FEEDBACK_ATTACHMENT_MAX_SIZE), t('feedback.create.validation.attachmentSize')),
-})));
+}));
 
 const form = useForm({
   validationSchema: formSchema,

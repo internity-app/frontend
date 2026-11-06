@@ -16,7 +16,7 @@ import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useGeofencesQuery } from '@/hooks/Company/Geofences/geofence.queries';
 import { useDeleteGeofenceMutation } from '@/hooks/Company/Geofences/geofence.mutations';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
-import { MapPinned, Plus, Edit, Trash2, MapPin, ExternalLink } from 'lucide-vue-next';
+import { MapPinned, Plus, Edit, Trash2, MapPin, ExternalLink } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Geofence, GeofenceFilters } from '@/types/Company/Geofences/geofence';
 import type { BranchFilters } from '@/types/Company/Branches/branch';

@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useJobStatusPolling } from '@/hooks/System/BackgroundJobs/job.queries';
-import { FileUp, FileDown, CheckCircle, XCircle, Loader2, X, Download, TriangleAlert } from 'lucide-vue-next';
+import { FileUp, FileDown, CheckCircle, XCircle, Loader2, X, Download, TriangleAlert } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import ProgressBar from '@/components/ui/ProgressBar.vue';
 import { JobTrackingService } from '@/services/System/BackgroundJobs/job.service';

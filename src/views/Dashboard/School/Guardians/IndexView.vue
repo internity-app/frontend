@@ -14,7 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { confirmThen } from '@/lib/confirm';
 import { useGuardiansQuery } from '@/hooks/School/Guardians/guardian.queries';
 import { useDeleteGuardianMutation } from '@/hooks/School/Guardians/guardian.mutations';
-import { UserCheck, Plus, Edit, Eye, Trash2, Link2 } from 'lucide-vue-next';
+import { UserCheck, Plus, Edit, Eye, Trash2, Link2 } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Guardian, GuardianFilters } from '@/types/School/Guardians/guardian';
 

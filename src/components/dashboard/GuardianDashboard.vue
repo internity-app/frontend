@@ -2,7 +2,7 @@
 import { useI18n } from 'vue-i18n';
 import { formatClock } from '@/lib/date';
 import type { GuardianDashboardData } from '@/types/Dashboard/Dashboard';
-import { Users, Building2, MapPin, Activity, CheckSquare, Clock, CalendarClock, AlertCircle, Calendar } from 'lucide-vue-next';
+import { Users, Building2, MapPin, Activity, CheckSquare, Clock, CalendarClock, AlertCircle, Calendar } from '@lucide/vue';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';

@@ -7,7 +7,6 @@ import { formatDate } from '@/lib/date';
 import { useAuthStore } from '@/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -20,7 +19,7 @@ import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
-import { Plus, Trash2, Edit, Loader2, Save, X } from 'lucide-vue-next';
+import { Plus, Trash2, Edit, Loader2, Save, X } from '@lucide/vue';
 import { useInternshipPeriodsQuery, useAcademicYearsListQuery, useInternshipPeriodDetailQuery } from '@/hooks/School/Academic/academic.queries';
 import {
   useCreateInternshipPeriodMutation,
@@ -66,7 +65,7 @@ const academicYearOptions = computed(() => (academicYearsData.value?.data?.data 
 const isModalOpen = ref(false);
 const editingId = ref<number | null>(null);
 
-const schema = computed(() => toTypedSchema(
+const schema = computed(() =>
   z.object({
     academic_year_id: z.string().min(1, t('schoolAcademic.academic.periods.validation.yearRequired')),
     name: z.string().trim().min(1, t('schoolAcademic.academic.periods.validation.nameRequired')).max(100, t('schoolAcademic.academic.periods.validation.nameMax')),
@@ -77,7 +76,7 @@ const schema = computed(() => toTypedSchema(
     (v) => !v.start_date || !v.end_date || v.end_date >= v.start_date,
     { message: t('schoolAcademic.academic.periods.validation.endAfterStart'), path: ['end_date'] }
   )
-));
+);
 
 const emptyValues = { academic_year_id: '', name: '', start_date: '', end_date: '', is_active: false };
 

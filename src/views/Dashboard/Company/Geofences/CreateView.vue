@@ -5,7 +5,7 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import GeofenceForm from './_components/GeofenceForm.vue';
 import type { GeofenceFormPayload } from '@/types/Company/Geofences/geofence';
 import { useCreateGeofenceMutation } from '@/hooks/Company/Geofences/geofence.mutations';
-import { MapPinned } from 'lucide-vue-next';
+import { MapPinned } from '@lucide/vue';
 
 const router = useRouter();
 const { t } = useI18n();

@@ -339,6 +339,11 @@
       "searchPlaceholder": "Cari nama perusahaan...",
       "statusPlaceholder": "Status Kemitraan",
       "allStatuses": "Semua Status",
+      "categoryPlaceholder": "Kategori",
+      "allCategories": "Semua Kategori",
+      "scopeMajors": "Jurusan Saya",
+      "scopeAll": "Semua Mitra Sekolah",
+      "noCategory": "Belum ada kategori",
       "deleteConfirm": {
         "title": "Hapus Perusahaan",
         "message": "Yakin ingin menghapus {name}?"
@@ -347,6 +352,7 @@
         "no": "No",
         "company": "Perusahaan",
         "partnership": "Kemitraan",
+        "categories": "Kategori",
         "mou": "MoU",
         "quota": "Kuota Siswa",
         "createdAt": "Ditambahkan",
@@ -368,6 +374,7 @@
       "partnershipStatus": "Status Kemitraan",
       "website": "Website",
       "email": "Email",
+      "categories": "Kategori",
       "mouNumber": "Nomor MoU",
       "mouStart": "Mulai MoU",
       "mouEnd": "Selesai MoU",

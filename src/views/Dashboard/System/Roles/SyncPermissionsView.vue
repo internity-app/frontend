@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
-import { Key, Loader2, Save, X, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-vue-next';
+import { Key, Loader2, Save, X, CheckCircle2, ChevronDown, ChevronUp } from '@lucide/vue';
 import { usePermissionsCatalogQuery, useRolePermissionsQuery, useRolesQuery } from '@/hooks/System/Roles/role.queries';
 import { useRoleAccess } from '@/composables/Common/useRoleAccess';
 import { useSyncRolePermissionsMutation } from '@/hooks/System/Roles/role.mutations';

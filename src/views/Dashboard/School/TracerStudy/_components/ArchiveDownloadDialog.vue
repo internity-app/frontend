@@ -3,7 +3,6 @@ import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -12,7 +11,7 @@ import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useExportAlumniArchiveMutation } from '@/hooks/School/TracerStudy/tracerStudy.mutations';
-import { Archive, Loader2, X } from 'lucide-vue-next';
+import { Archive, Loader2, X } from '@lucide/vue';
 import type { FilterOptions } from '@/types/School/Placements/placement';
 import type { AlumniArchiveExportPayload } from '@/types/School/TracerStudy/tracerStudy';
 
@@ -33,12 +32,12 @@ const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
 }>();
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   academic_year_id: z.number().optional(),
   internship_period_id: z.number().optional(),
   major_id: z.number().optional(),
   class_id: z.number().optional(),
-})));
+}));
 
 const { handleSubmit, setFieldValue, values, resetForm } = useForm({
   validationSchema: schema,

@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { useAppFeedbackDetailQuery } from '@/hooks/Platform/AppFeedbacks/appFeedback.queries';
-import { MessageSquare } from 'lucide-vue-next';
+import { MessageSquare } from '@lucide/vue';
 
 const route = useRoute();
 const { t, te } = useI18n();

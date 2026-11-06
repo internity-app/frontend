@@ -11,7 +11,7 @@ import { useAssessmentFormOptionsQuery } from '@/hooks/School/Assessments/assess
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useAuthStore } from '@/stores/auth';
 import { getPlacementLocation } from '@/lib/display';
-import { ClipboardCheck } from 'lucide-vue-next';
+import { ClipboardCheck } from '@lucide/vue';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 
 const router = useRouter();

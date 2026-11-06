@@ -3,7 +3,6 @@ import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm, useFieldArray } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,7 +13,7 @@ import AssessmentComponentRow from './AssessmentComponentRow.vue';
 import WeightMeter from './WeightMeter.vue';
 import { useAssessmentTemplateFormOptionsQuery } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.queries';
 import { groupWeightsValid, isTotalHundred, sumWeights } from '@/lib/assessment';
-import { Loader2, Plus, Save, X } from 'lucide-vue-next';
+import { Loader2, Plus, Save, X } from '@lucide/vue';
 import {
   ASSESSOR_MODES,
   type AssessmentComponent,
@@ -66,7 +65,7 @@ const schema = computed(() => {
     children: z.array(componentSchema),
   }));
 
-  return toTypedSchema(z.object({
+  return z.object({
     name: z.string().trim().min(1, t('assessment.templates.validation.nameRequired')).max(100, t('assessment.templates.validation.max100')),
     description: z.string().max(1000, t('assessment.templates.validation.descriptionMax', { max: 1000 })).nullable().optional()
       .transform((value) => (value && value.trim() !== '' ? value.trim() : null)),
@@ -101,7 +100,7 @@ const schema = computed(() => {
       });
     };
     checkGroup(data.components, ['components'], true);
-  }));
+  });
 });
 
 const toComponentValues = (nodes: AssessmentComponent[], isRoot = true): ComponentValues[] =>

@@ -6,7 +6,7 @@ import { formatDateTime as formatDateTimeLocale } from '@/lib/date';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Badge } from '@/components/ui/badge';
 import { useFeedbackResponseDetailQuery } from '@/hooks/School/Feedbacks/feedback.queries';
-import { ClipboardList, Loader2 } from 'lucide-vue-next';
+import { ClipboardList, Loader2 } from '@lucide/vue';
 
 const { t, te } = useI18n();
 const route = useRoute();

@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import PlacementOptionSelect from '@/components/ui/async-select/PlacementOptionSelect.vue';
 import { useAttendanceReportsQuery, useAttendanceReportFilterOptionsQuery } from '@/hooks/School/Reports/Attendances/attendanceReport.queries';
 import ExportDialog from './_components/ExportDialog.vue';
-import { CalendarCheck, Download } from 'lucide-vue-next';
+import { CalendarCheck, Download } from '@lucide/vue';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useAuthStore } from '@/stores/auth';
 import type { ColumnDef } from '@tanstack/vue-table';

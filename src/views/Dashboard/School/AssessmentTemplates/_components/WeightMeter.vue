@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { CheckCircle2 } from 'lucide-vue-next';
+import { CheckCircle2 } from '@lucide/vue';
 import { isTotalHundred } from '@/lib/assessment';
 
 const props = defineProps<{

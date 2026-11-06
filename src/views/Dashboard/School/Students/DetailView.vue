@@ -13,7 +13,7 @@ import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { useStudentDetailQuery } from '@/hooks/School/Students/student.queries';
 import { useStudentGuardiansQuery } from '@/hooks/School/Guardians/guardian.queries';
 import { useRevokeStudentGuardianMutation } from '@/hooks/School/Guardians/guardian.mutations';
-import { Users, Edit, Ban, Loader2 } from 'lucide-vue-next';
+import { Users, Edit, Ban, Loader2 } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Guardian } from '@/types/School/Guardians/guardian';
 import type { StudentStatus } from '@/types/School/Students/student';

@@ -3,7 +3,6 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,7 +10,7 @@ import { PasswordInput } from '@/components/ui/password-input';
 import MapPicker from '@/components/ui/MapPicker.vue';
 import { Textarea } from '@/components/ui/textarea';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Loader2, Save, X } from 'lucide-vue-next';
+import { Loader2, Save, X } from '@lucide/vue';
 import type { ProvisionCompanyPayload } from '@/types/Platform/TenantProvisioning/tenantProvisioning';
 import type { ApiErrorResponse } from '@/types/api';
 import type { MapCoordinate } from '@/types/map';
@@ -33,7 +32,7 @@ const optionalNumber = (schema: z.ZodNumber) =>
     schema.nullable()
   );
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   name: z.string().trim().min(1, t('platform.tenantProvisioning.company.validation.nameRequired')).max(150, t('platform.tenantProvisioning.company.validation.nameMax')),
   email: z.string().trim().email(t('platform.tenantProvisioning.common.validation.emailInvalid')).max(150, t('platform.tenantProvisioning.company.validation.emailMax')).or(z.literal('')).nullable().optional(),
   website: z.string().trim().url(t('platform.tenantProvisioning.company.validation.urlInvalid')).max(255, t('platform.tenantProvisioning.company.validation.websiteMax')).or(z.literal('')).nullable().optional(),
@@ -52,7 +51,7 @@ const schema = computed(() => toTypedSchema(z.object({
     password: z.string().min(8, t('platform.tenantProvisioning.common.validation.passwordMin')),
     position: z.string().max(100, t('platform.tenantProvisioning.company.validation.positionMax')).nullable().optional(),
   }),
-})));
+}));
 
 interface CompanyProvisionValues {
   name: string;

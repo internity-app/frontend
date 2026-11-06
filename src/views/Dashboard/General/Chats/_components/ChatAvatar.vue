@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Users } from 'lucide-vue-next';
+import { Users } from '@lucide/vue';
 import { getInitials } from '@/lib/chat';
 import { resolveStorageUrl } from '@/lib/file';
 

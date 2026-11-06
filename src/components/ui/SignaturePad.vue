@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Eraser } from 'lucide-vue-next';
+import { Eraser } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 
 const { t } = useI18n();

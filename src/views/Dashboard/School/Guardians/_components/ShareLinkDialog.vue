@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useGeneratePairingShareUrlMutation } from '@/hooks/School/Guardians/guardian.mutations';
 import { toast } from '@/lib/toast';
-import { Loader2, Link2, Copy, MessageCircle, X } from 'lucide-vue-next';
+import { Loader2, Link2, Copy, MessageCircle, X } from '@lucide/vue';
 import type { PairingShareUrlResult } from '@/types/School/Guardians/guardian';
 
 const { t } = useI18n();

@@ -6,7 +6,6 @@ import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -20,7 +19,7 @@ import {
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
-import { Plus, Trash2, Edit, Loader2, Save, X } from 'lucide-vue-next';
+import { Plus, Trash2, Edit, Loader2, Save, X } from '@lucide/vue';
 import { useSchoolClassesQuery, useSchoolClassDetailQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import {
   useCreateSchoolClassMutation,
@@ -87,14 +86,14 @@ const supervisorOptions = computed(() => (supervisorsData.value?.data?.data ?? [
 const isModalOpen = ref(false);
 const editingId = ref<number | null>(null);
 
-const schema = computed(() => toTypedSchema(
+const schema = computed(() =>
   z.object({
     major_id: z.string().min(1, t('schoolAcademic.classesConfig.classes.validation.majorRequired')),
     name: z.string().trim().min(1, t('schoolAcademic.classesConfig.classes.validation.nameRequired')).max(100, t('schoolAcademic.classesConfig.classes.validation.nameMax')),
     level: z.enum(['10', '11', '12', '13'], { message: t('schoolAcademic.classesConfig.classes.validation.levelRequired') }),
     homeroom_teacher_id: z.string().optional(),
   })
-));
+);
 
 const { handleSubmit: submitForm, errors, resetForm, values, setFieldValue } = useForm({
   validationSchema: schema,

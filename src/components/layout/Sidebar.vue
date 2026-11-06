@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { PanelLeftClose, PanelLeftOpen, X, ChevronDown, ChevronUp, Settings, LogOut } from 'lucide-vue-next'
+import { PanelLeftClose, PanelLeftOpen, X, ChevronDown, ChevronUp, Settings, LogOut } from '@lucide/vue'
 import { MENU_CONFIG, type MenuItem, type SubMenuItem } from '@/constants/menuConfig'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth'

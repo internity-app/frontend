@@ -16,7 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { getDurationDays, getPlacementStatusVariant } from '@/lib/display';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAllocationsQuery, useAllocationFilterOptionsQuery } from '@/hooks/Company/Allocations/allocation.queries';
-import { UserCheck, Edit } from 'lucide-vue-next';
+import { UserCheck, Edit } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Placement } from '@/types/School/Placements/placement';
 import { ALLOCATION_STATUS_OPTIONS, type AllocationFilters, type AllocationFilterOptionsParams } from '@/types/Company/Allocations/allocation';

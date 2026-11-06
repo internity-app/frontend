@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import * as L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { LocateFixed } from 'lucide-vue-next';
+import { LocateFixed } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/lib/toast';
 import type { MapCoordinate, MapPoint, MapPointKind } from '@/types/map';

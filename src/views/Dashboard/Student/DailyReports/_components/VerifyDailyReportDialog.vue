@@ -4,7 +4,6 @@ import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDateLong } from '@/lib/date';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -14,7 +13,7 @@ import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessa
 import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
 import { useAuthStore } from '@/stores/auth';
 import { useVerifyStudentDailyReportMutation } from '@/hooks/Student/DailyReports/dailyReport.mutations';
-import { Loader2, CheckCheck, TriangleAlert, X } from 'lucide-vue-next';
+import { Loader2, CheckCheck, TriangleAlert, X } from '@lucide/vue';
 import { VERIFY_DAILY_REPORT_STATUS_OPTIONS } from '@/types/Student/DailyReports/dailyReport';
 import type { DailyReport, DailyReportStatus } from '@/types/Student/DailyReports/dailyReport';
 
@@ -29,13 +28,13 @@ const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
 }>();
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   report_status: z.enum(['Approved', 'Revision', 'Rejected'], {
     required_error: t('studentJournal.dailyReports.verifyDialog.validation.decisionRequired'),
     invalid_type_error: t('studentJournal.dailyReports.verifyDialog.validation.decisionRequired'),
   }),
   feedback: z.string().max(2000, t('studentJournal.dailyReports.verifyDialog.validation.feedbackMax')),
-})));
+}));
 
 interface VerifyFormValues {
   report_status: DailyReportStatus | undefined;

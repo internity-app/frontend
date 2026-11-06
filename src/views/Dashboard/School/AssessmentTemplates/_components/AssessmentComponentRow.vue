@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { MAX_COMPONENT_DEPTH, sumWeights } from '@/lib/assessment';
-import { Plus, Trash2 } from 'lucide-vue-next';
+import { Plus, Trash2 } from '@lucide/vue';
 import { ASSESSOR_SIDES, type AssessorMode } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 import WeightMeter from './WeightMeter.vue';
 

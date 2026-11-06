@@ -3,7 +3,6 @@ import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -18,7 +17,7 @@ import { useSubmitCompanyFeedbackResponseMutation } from '@/hooks/Company/Feedba
 import { useAllocationsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { useAuthStore } from '@/stores/auth';
 import SubmittedNotice from '@/components/ui/question/SubmittedNotice.vue';
-import { PenLine, Loader2, Save, X } from 'lucide-vue-next';
+import { PenLine, Loader2, Save, X } from '@lucide/vue';
 import type { FeedbackQuestion } from '@/types/School/Feedbacks/feedback';
 import type { AllocationFilters } from '@/types/Company/Allocations/allocation';
 
@@ -74,15 +73,13 @@ const schema = computed(() => {
       ? z.string({ required_error: t('companyAssessment.feedbackResponses.validation.answerRequired') }).trim().min(1, t('companyAssessment.feedbackResponses.validation.answerRequired'))
       : z.string().optional();
   }
-  return toTypedSchema(
-    z.object({
+  return z.object({
       internship_placement_id: z.number({ required_error: t('companyAssessment.feedbackResponses.validation.studentRequired'), invalid_type_error: t('companyAssessment.feedbackResponses.validation.studentRequired') }).int().min(1, t('companyAssessment.feedbackResponses.validation.studentRequired')),
       answers: z.object(shape),
-    }),
-  );
+    });
 });
 
-const { handleSubmit, setFieldValue } = useForm({
+const { handleSubmit, setFieldValue, setValues } = useForm({
   validationSchema: schema,
   initialValues: { answers: {} },
 });
@@ -103,7 +100,7 @@ const onSubmit = handleSubmit((values) => {
 const handlePlacementChange = (val: string | number | null) => {
   const id = val === null ? undefined : Number(val);
   selectedPlacementId.value = id;
-  setFieldValue('internship_placement_id', id);
+  setValues({ internship_placement_id: id });
 };
 
 const questionTypeLabel = (type: string) => {

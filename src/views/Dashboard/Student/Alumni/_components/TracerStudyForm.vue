@@ -2,9 +2,8 @@
 import { computed, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
-import { Briefcase, GraduationCap, Store, Sparkles, Loader2, Send } from 'lucide-vue-next';
+import { Briefcase, GraduationCap, Store, Sparkles, Loader2, Send } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -40,7 +39,7 @@ const CAREER_ICONS: Record<AlumniCareerStatus, Component> = {
 const institutionLabel = (status: AlumniCareerStatus) => t(`studentServices.alumni.form.institution.${status}`);
 const positionLabel = (status: AlumniCareerStatus) => t(`studentServices.alumni.form.position.${status}`);
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   career_status: z.enum(['Employed', 'HigherEducation', 'Entrepreneur', 'Other'], {
     required_error: t('studentServices.alumni.form.validation.careerRequired'),
     invalid_type_error: t('studentServices.alumni.form.validation.careerRequired'),
@@ -62,7 +61,7 @@ const schema = computed(() => toTypedSchema(z.object({
       message: t('studentServices.alumni.form.validation.institutionRequired', { label: institutionLabel(data.career_status) }),
     });
   }
-})));
+}));
 
 interface TracerFormValues {
   career_status: AlumniCareerStatus | undefined;

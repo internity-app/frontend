@@ -3,9 +3,8 @@ import { computed } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useForm } from 'vee-validate'
-import { toTypedSchema } from '@vee-validate/zod'
 import * as z from 'zod'
-import { Loader2, ArrowLeft } from 'lucide-vue-next'
+import { Loader2, ArrowLeft } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import {
   FormControl,
@@ -24,9 +23,9 @@ import type { ApiErrorResponse } from '@/types/api'
 const router = useRouter()
 const { t } = useI18n()
 
-const forgotSchema = computed(() => toTypedSchema(z.object({
+const forgotSchema = computed(() => z.object({
   email: z.string().email(t('auth.forgot.validation.emailInvalid'))
-})))
+}))
 
 const form = useForm<ForgotPasswordPayload>({
   validationSchema: forgotSchema,

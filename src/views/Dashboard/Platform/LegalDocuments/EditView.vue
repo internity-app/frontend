@@ -14,10 +14,9 @@ import {
 } from '@/components/ui/form';
 import { useLegalDocumentDetailQuery } from '@/hooks/Platform/LegalDocuments/legalDocument.queries';
 import { useUpdateLegalDocumentMutation } from '@/hooks/Platform/LegalDocuments/legalDocument.mutations';
-import { FileText, Loader2, Save, X } from 'lucide-vue-next';
+import { FileText, Loader2, Save, X } from '@lucide/vue';
 import type { UpdateLegalDocumentPayload, LegalDocumentType } from '@/types/Platform/LegalDocuments/legalDocument';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 
 const route = useRoute();
@@ -29,12 +28,12 @@ const documentId = computed(() => Number(route.params.id));
 const { data: documentData, isLoading: isLoadingDocument } = useLegalDocumentDetailQuery(documentId);
 const isPublished = computed(() => documentData.value?.data?.is_published === true);
 
-const formSchema = computed(() => toTypedSchema(z.object({
+const formSchema = computed(() => z.object({
   title: z.string({ required_error: t('platform.legalDocuments.edit.validation.titleRequired') }).trim().min(1, t('platform.legalDocuments.edit.validation.titleRequired')).max(255, t('platform.legalDocuments.edit.validation.titleMax')),
   version: z.string({ required_error: t('platform.legalDocuments.edit.validation.versionRequired') }).trim().min(1, t('platform.legalDocuments.edit.validation.versionRequired')).max(32, t('platform.legalDocuments.edit.validation.versionMax')),
   type: z.enum(['terms_and_conditions', 'privacy_policy'], { required_error: t('platform.legalDocuments.edit.validation.typeRequired'), invalid_type_error: t('platform.legalDocuments.edit.validation.typeInvalid') }),
   content: z.string({ required_error: t('platform.legalDocuments.edit.validation.contentRequired') }).trim().min(1, t('platform.legalDocuments.edit.validation.contentRequired')),
-})));
+}));
 
 const form = useForm({
   validationSchema: formSchema,

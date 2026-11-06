@@ -16,7 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useCoachingMonitoringQuery, useCoachingMonitoringFilterOptionsQuery } from '@/hooks/School/CoachingMonitoring/coachingMonitoring.queries';
 import { useDeleteCoachingMonitoringMutation } from '@/hooks/School/CoachingMonitoring/coachingMonitoring.mutations';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
-import { MessageSquareText, Plus, Edit, Trash2, Images } from 'lucide-vue-next';
+import { MessageSquareText, Plus, Edit, Trash2, Images } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
 import { COACHING_MONITORING_CATEGORY_BADGE } from './_components/coachingMonitoringHelpers';
 import type { ColumnDef } from '@tanstack/vue-table';

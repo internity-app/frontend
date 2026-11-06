@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import BaseChart from '@/components/ui/chart/BaseChart.vue';
-import { ChartColumn, Table2 } from 'lucide-vue-next';
+import { ChartColumn, Table2 } from '@lucide/vue';
 import { intlLocale } from '@/lib/locale';
 import { barOption, lineOption, CHART_COLORS } from '@/lib/chart';
 

@@ -3,7 +3,6 @@ import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm, useFieldArray } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -12,7 +11,7 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/comp
 import AssessmentScoreEditor from '@/components/assessment/AssessmentScoreEditor.vue';
 import { editableLeafIds, type ScoreMap } from '@/lib/assessment';
 import { useAuthStore } from '@/stores/auth';
-import { Loader2, Save, X } from 'lucide-vue-next';
+import { Loader2, Save, X } from '@lucide/vue';
 import type { AssessorSide } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 import type { AssessmentFormOptions, AssessmentScoreInput } from '@/types/School/Assessments/assessment';
 
@@ -33,7 +32,7 @@ const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   assessment_template_id: z.number({ message: t('assessment.validation.templateRequired') }).int().min(1, t('assessment.validation.templateRequired')),
   notes: z.string().max(1000, t('assessment.validation.notesMax', { max: 1000 })).nullable().optional()
     .transform((value) => (value && value.trim() !== '' ? value.trim() : null)),
@@ -41,9 +40,9 @@ const schema = computed(() => toTypedSchema(z.object({
     component_id: z.number().int().min(1),
     score: z.number({ message: t('assessment.validation.scoreRequired') }).min(0, t('assessment.validation.scoreMin')).max(100, t('assessment.validation.scoreMax')),
   })).min(1, t('assessment.validation.scoresMin')),
-})));
+}));
 
-const { handleSubmit, setFieldValue, values } = useForm({
+const { handleSubmit, setFieldValue, setValues, values } = useForm({
   validationSchema: schema,
   initialValues: { notes: null, scores: [] },
 });
@@ -59,7 +58,7 @@ const editableSides = computed<AssessorSide[]>(() =>
 
 watch(templates, (list) => {
   if (list.some((template) => template.id === values.assessment_template_id)) return;
-  setFieldValue('assessment_template_id', list.length === 1 ? list[0].id : undefined);
+  setValues({ assessment_template_id: list.length === 1 ? list[0].id : undefined });
 }, { immediate: true });
 
 watch(() => selectedTemplate.value?.id, () => {

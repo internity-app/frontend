@@ -3,7 +3,6 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -22,7 +21,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useCreateStudentMutation } from '@/hooks/School/Students/student.mutations';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useGuardiansQuery } from '@/hooks/School/Guardians/guardian.queries';
-import { Users, Loader2, Save, X } from 'lucide-vue-next';
+import { Users, Loader2, Save, X } from '@lucide/vue';
 import type { StudentPayload, StudentStatus } from '@/types/School/Students/student';
 import type { GuardianFilters } from '@/types/School/Guardians/guardian';
 
@@ -32,7 +31,7 @@ const authStore = useAuthStore();
 const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
 const canReadGuardians = computed(() => authStore.hasPermission('guardians:read'));
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   username: z.string().min(1, t('schoolPeople.shared.validation.usernameRequired')).max(100, t('schoolPeople.shared.validation.usernameMax')),
   full_name: z.string().min(1, t('schoolPeople.shared.validation.fullNameRequired')).max(150, t('schoolPeople.shared.validation.fullNameMax')),
   email: z.string().min(1, t('schoolPeople.shared.validation.emailRequired')).email(t('schoolPeople.shared.validation.emailInvalid')).max(150, t('schoolPeople.shared.validation.emailMax')),
@@ -42,7 +41,7 @@ const schema = computed(() => toTypedSchema(z.object({
   class_id: canReadClasses.value ? z.number().min(1, t('schoolPeople.students.form.validation.classRequired')) : z.number().optional(),
   guardian_id: z.number().nullable().optional(),
   status: z.enum(['Active', 'Alumni', 'Inactive']).nullable().optional(),
-})));
+}));
 
 const { handleSubmit, setFieldValue } = useForm({
   validationSchema: schema,

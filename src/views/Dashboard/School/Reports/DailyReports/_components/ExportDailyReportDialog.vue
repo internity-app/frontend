@@ -2,7 +2,6 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -11,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useExportDailyReportsMutation } from '@/hooks/School/Reports/DailyReports/dailyReport.mutations';
 import { DAILY_REPORT_EXPORT_FORMAT_OPTIONS } from '@/types/School/Reports/DailyReports/dailyReport';
 import type { DailyReportFilters, DailyReportExportFormat } from '@/types/School/Reports/DailyReports/dailyReport';
-import { Download, Loader2, X } from 'lucide-vue-next';
+import { Download, Loader2, X } from '@lucide/vue';
 
 const props = defineProps<{
   open: boolean;
@@ -28,11 +27,11 @@ interface ExportFormValues {
 
 const { t } = useI18n();
 
-const schema = computed(() => toTypedSchema(
+const schema = computed(() =>
   z.object({
     format: z.enum(['excel', 'pdf'], { message: t('schoolReports.dailyReports.export.formatRequired') }),
   })
-));
+);
 
 const form = useForm<ExportFormValues>({
   validationSchema: schema,

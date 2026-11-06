@@ -2,7 +2,6 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import type { CallbackTypes } from 'vue3-google-login';
 import { useRegisterGuardianMutation } from '@/hooks/Pairing/pairing.mutations';
@@ -10,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Loader2, UserPlus } from 'lucide-vue-next';
+import { Loader2, UserPlus } from '@lucide/vue';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import type { ClaimPairingResult } from '@/types/Pairing/pairing';
@@ -25,13 +24,13 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const formSchema = computed(() => toTypedSchema(z.object({
+const formSchema = computed(() => z.object({
   full_name: z.string({ required_error: t('pairing.register.validation.fullNameRequired') }).trim().min(1, t('pairing.register.validation.fullNameRequired')).max(100, t('pairing.register.validation.fullNameMax')),
   email: z.string({ required_error: t('pairing.register.validation.emailRequired') }).trim().min(1, t('pairing.register.validation.emailRequired')).email(t('pairing.register.validation.emailInvalid')).max(255, t('pairing.register.validation.emailMax')),
   phone_number: z.string().trim().max(20, t('pairing.register.validation.phoneMax')),
   relationship: z.string().trim().max(50, t('pairing.register.validation.relationshipMax')),
   password: z.string({ required_error: t('pairing.register.validation.passwordRequired') }).min(8, t('pairing.register.validation.passwordMin')),
-})));
+}));
 
 const form = useForm({
   validationSchema: formSchema,

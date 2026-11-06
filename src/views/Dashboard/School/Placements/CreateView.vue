@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import PlacementForm from './_components/PlacementForm.vue';
 import { useCreatePlacementMutation } from '@/hooks/School/Placements/placement.mutations';
-import { MapPin } from 'lucide-vue-next';
+import { MapPin } from '@lucide/vue';
 import type { PlacementPayload } from '@/types/School/Placements/placement';
 
 const router = useRouter();

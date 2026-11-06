@@ -3,7 +3,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { useCreateCoachingMonitoringMutation } from '@/hooks/School/CoachingMonitoring/coachingMonitoring.mutations';
-import { MessageSquareText } from 'lucide-vue-next';
+import { MessageSquareText } from '@lucide/vue';
 import CoachingMonitoringForm from './_components/CoachingMonitoringForm.vue';
 import type { CoachingMonitoringPayload } from '@/types/School/CoachingMonitoring/coachingMonitoring';
 

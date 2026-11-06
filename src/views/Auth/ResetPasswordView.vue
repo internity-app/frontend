@@ -3,9 +3,8 @@ import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useForm } from 'vee-validate'
-import { toTypedSchema } from '@vee-validate/zod'
 import * as z from 'zod'
-import { Loader2, ArrowLeft } from 'lucide-vue-next'
+import { Loader2, ArrowLeft } from '@lucide/vue'
 import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import {
@@ -52,9 +51,9 @@ const applyBackendErrors = (
  * yang dibuat terakhir (form kata sandi di bawah).
  */
 const otpForm = useForm({
-  validationSchema: computed(() => toTypedSchema(z.object({
+  validationSchema: computed(() => z.object({
     token: z.string().trim().length(6, t('auth.reset.validation.codeLength')),
-  }))),
+  })),
 })
 const [otpToken, otpTokenAttrs] = otpForm.defineField('token')
 const { mutateAsync: verifyOtp, isPending: isVerifying } = useVerifyOtpMutation()
@@ -73,13 +72,13 @@ const onVerify = otpForm.handleSubmit(async (values) => {
   }
 })
 
-const resetSchema = computed(() => toTypedSchema(z.object({
+const resetSchema = computed(() => z.object({
   password: z.string().min(8, t('auth.reset.validation.passwordMin')),
   confirmPassword: z.string()
 }).refine((data) => data.password === data.confirmPassword, {
   message: t('auth.reset.validation.passwordMismatch'),
   path: ["confirmPassword"],
-})))
+}))
 
 const form = useForm({
   validationSchema: resetSchema,

@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import AssessmentTemplateForm from './_components/AssessmentTemplateForm.vue';
 import { useCreateAssessmentTemplateMutation } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.mutations';
-import { ClipboardList } from 'lucide-vue-next';
+import { ClipboardList } from '@lucide/vue';
 import type { AssessmentTemplatePayload } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 
 const { t } = useI18n();

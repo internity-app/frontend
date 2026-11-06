@@ -3,7 +3,6 @@ import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { formatClock } from '@/lib/date';
 import { Button } from '@/components/ui/button';
@@ -16,7 +15,7 @@ import { useOwnActivePlacementsQuery } from '@/hooks/Dashboard/ownPlacement.quer
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import ImageAttachmentPicker from '@/components/ui/ImageAttachmentPicker.vue';
 import { useAuthStore } from '@/stores/auth';
-import { Loader2, Save, X, Paperclip } from 'lucide-vue-next';
+import { Loader2, Save, X, Paperclip } from '@lucide/vue';
 import {
   DAILY_REPORT_ATTACHMENT_TYPES,
   DAILY_REPORT_MAX_ATTACHMENT_SIZE,
@@ -45,7 +44,7 @@ const todayString = toLocalDate(new Date());
 const schema = computed(() => {
   const timeField = z.string().regex(/^(\d{2}:\d{2})?$/, t('studentJournal.dailyReports.form.validation.timeInvalid'));
 
-  return toTypedSchema(z.object({
+  return z.object({
     internship_placement_id: z.number().optional(),
     report_date: z
       .string({ required_error: t('studentJournal.dailyReports.form.validation.dateRequired') })
@@ -75,7 +74,7 @@ const schema = computed(() => {
     if (data.start_time && data.end_time && data.end_time <= data.start_time) {
       ctx.addIssue({ code: 'custom', path: ['end_time'], message: t('studentJournal.dailyReports.form.validation.endAfterStart') });
     }
-  }));
+  });
 });
 
 interface DailyReportFormValues {

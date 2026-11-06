@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import PageTabs from '@/components/ui/PageTabs.vue';
-import { ShieldCheck } from 'lucide-vue-next';
+import { ShieldCheck } from '@lucide/vue';
 import AuditLogsTab from './_components/AuditLogsTab.vue';
 import LoginHistoriesTab from './_components/LoginHistoriesTab.vue';
 

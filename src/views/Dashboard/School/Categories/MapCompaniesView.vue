@@ -3,9 +3,8 @@ import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
-import { Building2, Tag, Save, X, RefreshCw, Info, Search, Loader2 } from 'lucide-vue-next';
+import { Building2, Tag, Save, X, RefreshCw, Info, Search, Loader2 } from '@lucide/vue';
 
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -48,12 +47,12 @@ const companyOptions = computed(() => {
 
 
 
-const schema = computed(() => toTypedSchema(
+const schema = computed(() =>
   z.object({
     company_id: z.string().min(1, t('schoolAcademic.categories.mapCompanies.validation.companyRequired')),
     category_ids: z.array(z.number()).min(1, t('schoolAcademic.categories.mapCompanies.validation.categoryMin')),
   })
-));
+);
 
 const { handleSubmit, errors, setFieldValue, values } = useForm({
   validationSchema: schema,

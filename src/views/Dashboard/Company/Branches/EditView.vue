@@ -7,7 +7,7 @@ import BranchForm from './_components/BranchForm.vue';
 import type { BranchFormPayload } from '@/types/Company/Branches/branch';
 import { useBranchDetailQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useUpdateBranchMutation } from '@/hooks/Company/Branches/branch.mutations';
-import { Store, Loader2 } from 'lucide-vue-next';
+import { Store, Loader2 } from '@lucide/vue';
 
 const route = useRoute();
 const router = useRouter();

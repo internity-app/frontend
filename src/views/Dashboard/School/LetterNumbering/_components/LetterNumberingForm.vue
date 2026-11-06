@@ -4,7 +4,6 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useLetterNumberingPreviewQuery } from '@/hooks/School/LetterNumbering/letterNumbering.queries';
 import { useAuthStore } from '@/stores/auth';
-import { Loader2, Save, X } from 'lucide-vue-next';
+import { Loader2, Save, X } from '@lucide/vue';
 import {
   COUNTER_RESET_PERIODS, LETTER_DOCUMENT_TYPES, LETTER_NUMBERING_TOKENS,
 } from '@/types/School/LetterNumbering/letterNumbering';
@@ -35,7 +34,7 @@ const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   document_type: z.enum(LETTER_DOCUMENT_TYPES, { required_error: t('schoolLetterNumbering.validation.typeRequired'), invalid_type_error: t('schoolLetterNumbering.validation.typeRequired') }),
   name: z.string({ required_error: t('schoolLetterNumbering.validation.nameRequired') }).trim().min(1, t('schoolLetterNumbering.validation.nameRequired')).max(100, t('schoolLetterNumbering.validation.nameMax')),
   format_pattern: z.string({ required_error: t('schoolLetterNumbering.validation.patternRequired') }).trim().min(1, t('schoolLetterNumbering.validation.patternRequired')).max(255, t('schoolLetterNumbering.validation.patternMax')),
@@ -44,7 +43,7 @@ const schema = computed(() => toTypedSchema(z.object({
     .int(t('schoolLetterNumbering.validation.counterInt'))
     .min(0, t('schoolLetterNumbering.validation.counterMin')),
   is_active: z.enum(['active', 'inactive']),
-})));
+}));
 
 const { handleSubmit, values } = useForm({
   validationSchema: schema,

@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { useI18n } from 'vue-i18n';
-import { Check, Loader2, Pencil, Plus, Save, Trash2, X } from 'lucide-vue-next';
+import { Check, Loader2, Pencil, Plus, Save, Trash2, X } from '@lucide/vue';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -41,10 +40,10 @@ const { mutate: createFilter, isPending: isCreating } = useCreateChatFilterMutat
 const { mutate: updateFilter, isPending: isUpdating } = useUpdateChatFilterMutation();
 const { mutate: deleteFilter } = useDeleteChatFilterMutation();
 
-const formSchema = computed(() => toTypedSchema(z.object({
+const formSchema = computed(() => z.object({
   name: z.string({ required_error: t('chats.filters.nameRequired') }).trim().min(1, t('chats.filters.nameRequired')).max(50, t('chats.filters.nameMax')),
   room_ids: z.array(z.number()),
-})));
+}));
 
 const form = useForm({
   validationSchema: formSchema,

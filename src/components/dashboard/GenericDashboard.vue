@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { ShieldCheck, Activity, Users, Settings } from 'lucide-vue-next';
+import { ShieldCheck, Activity, Users, Settings } from '@lucide/vue';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import type { DashboardResponseData } from '@/types/Dashboard/Dashboard';

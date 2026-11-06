@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
@@ -12,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useBranchesQuery, useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
-import { Loader2, Save, X, Check } from 'lucide-vue-next';
+import { Loader2, Save, X, Check } from '@lucide/vue';
 import type { BranchFilters } from '@/types/Company/Branches/branch';
 import type { CompanyFilters } from '@/types/School/Companies/company';
 import type { Supervisor, SupervisorFormPayload } from '@/types/Company/Supervisors/supervisor';
@@ -37,7 +36,7 @@ const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: c
 const { data: companiesData, isFetching: isFetchingCompanies } = needsCompanyField.value && authStore.hasPermission('companies:read') ? useCompanyOptionsQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };
 const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   company_id: z.number().nullable().optional(),
   full_name: z.string({ required_error: t('companyAdmin.supervisors.form.validation.fullNameRequired') }).trim().min(1, t('companyAdmin.supervisors.form.validation.fullNameRequired')).max(100, t('companyAdmin.supervisors.form.validation.fullNameMax')),
   username: z.string({ required_error: t('companyAdmin.supervisors.form.validation.usernameRequired') }).trim().min(1, t('companyAdmin.supervisors.form.validation.usernameRequired')).max(50, t('companyAdmin.supervisors.form.validation.usernameMax')),
@@ -56,7 +55,7 @@ const schema = computed(() => toTypedSchema(z.object({
   } else if (password !== '' && password.length < 8) {
     ctx.addIssue({ code: 'custom', path: ['password'], message: t('companyAdmin.supervisors.form.validation.passwordMin') });
   }
-})));
+}));
 
 interface SupervisorFormValues {
   company_id: number | null;

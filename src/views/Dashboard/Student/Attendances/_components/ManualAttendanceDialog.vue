@@ -2,7 +2,6 @@
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { useAuthStore } from '@/stores/auth';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -14,7 +13,7 @@ import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessa
 import { useAllocationsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useManualAttendanceMutation } from '@/hooks/Student/Attendances/attendance.mutations';
-import { Loader2, Save, X } from 'lucide-vue-next';
+import { Loader2, Save, X } from '@lucide/vue';
 import type { AllocationFilters } from '@/types/Company/Allocations/allocation';
 import { getPlacementLocation } from '@/lib/display';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
@@ -50,14 +49,14 @@ const toLocalDate = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 const todayString = toLocalDate(new Date());
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   student_id: z.number({
     required_error: t('studentAttendance.attendances.manualDialog.validation.studentRequired'),
     invalid_type_error: t('studentAttendance.attendances.manualDialog.validation.studentRequired'),
   }).int().min(1, t('studentAttendance.attendances.manualDialog.validation.studentRequired')),
   date: z.string({ required_error: t('studentAttendance.attendances.manualDialog.validation.dateRequired') }).min(1, t('studentAttendance.attendances.manualDialog.validation.dateRequired')),
   notes: z.string().max(500, t('studentAttendance.attendances.manualDialog.validation.notesMax')),
-})));
+}));
 
 interface ManualFormValues {
   student_id: number | undefined;

@@ -17,7 +17,7 @@ import { confirmThen } from '@/lib/confirm';
 import { useFeedbacksQuery } from '@/hooks/School/Feedbacks/feedback.queries';
 import { useDeleteFeedbackMutation } from '@/hooks/School/Feedbacks/feedback.mutations';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
-import { ClipboardList, Plus, Edit, Eye, Trash2 } from 'lucide-vue-next';
+import { ClipboardList, Plus, Edit, Eye, Trash2 } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { FEEDBACK_TARGET_ROLE_OPTIONS } from '@/types/School/Feedbacks/feedback';
 import type { Feedback, FeedbackFilters, FeedbackTargetRole } from '@/types/School/Feedbacks/feedback';

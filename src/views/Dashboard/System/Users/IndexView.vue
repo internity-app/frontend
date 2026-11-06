@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/select';
 import { useUsersQuery, useUserFilterOptionsQuery } from '@/hooks/System/Users/user.queries';
 import { useDeleteUserMutation, useUnsuspendUserMutation } from '@/hooks/System/Users/user.mutations';
-import { Users, Plus, Edit, Trash2, Ban, CheckCircle } from 'lucide-vue-next';
+import { Users, Plus, Edit, Trash2, Ban, CheckCircle } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { User, UserFilters } from '@/types/System/Users/user';
 import SuspendUserDialog from './_components/SuspendUserDialog.vue';

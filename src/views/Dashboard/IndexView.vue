@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Loader2 } from 'lucide-vue-next';
+import { Loader2 } from '@lucide/vue';
 import { useDashboardQuery } from '@/hooks/Dashboard/dashboard.queries';
 import DashboardFilters from '@/components/dashboard/DashboardFilters.vue';
 import StudentDashboard from '@/components/dashboard/StudentDashboard.vue';

@@ -6,7 +6,7 @@ import { formatDateTime } from '@/lib/date';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import AssessmentScoreEditor from '@/components/assessment/AssessmentScoreEditor.vue';
 import { useCompanyAssessmentDetailQuery } from '@/hooks/Company/Assessments/assessment.queries';
-import { ClipboardCheck, Loader2 } from 'lucide-vue-next';
+import { ClipboardCheck, Loader2 } from '@lucide/vue';
 
 const { t } = useI18n();
 const route = useRoute();

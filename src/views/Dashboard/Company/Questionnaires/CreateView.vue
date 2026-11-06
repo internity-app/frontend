@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import QuestionnaireForm from './_components/QuestionnaireForm.vue';
 import { useCreateQuestionnaireMutation } from '@/hooks/Company/Questionnaires/questionnaire.mutations';
-import { ClipboardList } from 'lucide-vue-next';
+import { ClipboardList } from '@lucide/vue';
 import type { QuestionnairePayload } from '@/types/Company/Questionnaires/questionnaire';
 
 const { t } = useI18n();

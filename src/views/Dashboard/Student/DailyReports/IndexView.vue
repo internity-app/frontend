@@ -27,7 +27,7 @@ import ExportDailyReportDialog from '@/views/Dashboard/School/Reports/DailyRepor
 import {
   getDailyReportStatusVariant,
 } from '@/views/Dashboard/School/Reports/DailyReports/_components/dailyReportHelpers';
-import { BookOpen, Download, FolderArchive, Loader2, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from 'lucide-vue-next';
+import { BookOpen, Download, FolderArchive, Loader2, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { DAILY_REPORT_STATUS_OPTIONS } from '@/types/Student/DailyReports/dailyReport';
 import type { DailyReport, DailyReportFilters, DailyReportStatus } from '@/types/Student/DailyReports/dailyReport';

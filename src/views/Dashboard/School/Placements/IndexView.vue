@@ -17,7 +17,7 @@ import { usePlacementsQuery, usePlacementFilterOptionsQuery } from '@/hooks/Scho
 import { useDeletePlacementMutation } from '@/hooks/School/Placements/placement.mutations';
 import ImportPlacementModal from './_components/ImportPlacementModal.vue';
 import ExportPlacementDialog from './_components/ExportPlacementDialog.vue';
-import { MapPin, Plus, Eye, Edit, Trash2, Download, FileUp } from 'lucide-vue-next';
+import { MapPin, Plus, Eye, Edit, Trash2, Download, FileUp } from '@lucide/vue';
 import { usePagination } from '@/composables/Common/usePagination';
 import { confirmThen } from '@/lib/confirm';
 import { getDurationDays, getPlacementLocation, getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/display';

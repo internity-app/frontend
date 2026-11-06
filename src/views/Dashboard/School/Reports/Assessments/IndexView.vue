@@ -24,7 +24,7 @@ import {
 } from '@/hooks/School/Reports/Assessments/assessmentReport.queries';
 import { useExportStudentSummaryMutation } from '@/hooks/School/Reports/Assessments/assessmentReport.mutations';
 import ExportAssessmentDialog from './_components/ExportAssessmentDialog.vue';
-import { ClipboardCheck, Download, Eye } from 'lucide-vue-next';
+import { ClipboardCheck, Download, Eye } from '@lucide/vue';
 import { useAuthStore } from '@/stores/auth';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { PLACEMENT_STATUS_OPTIONS } from '@/types/School/Placements/placement';

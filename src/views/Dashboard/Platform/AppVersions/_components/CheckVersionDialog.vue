@@ -2,7 +2,6 @@
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -11,7 +10,7 @@ import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCheckAppVersionQuery } from '@/hooks/Platform/AppVersions/appVersion.queries';
-import { Loader2, Search, ExternalLink, X } from 'lucide-vue-next';
+import { Loader2, Search, ExternalLink, X } from '@lucide/vue';
 import { APP_VERSION_PLATFORM_OPTIONS, APP_VERSION_PLATFORM_LABELS } from '@/types/Platform/AppVersions/appVersion';
 import type { AppVersionCheckParams, AppVersionPlatform } from '@/types/Platform/AppVersions/appVersion';
 
@@ -25,13 +24,13 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const formSchema = computed(() => toTypedSchema(z.object({
+const formSchema = computed(() => z.object({
   platform: z.enum(['Android', 'iOS', 'Web'], { required_error: t('platform.appVersions.check.validation.platformRequired'), invalid_type_error: t('platform.appVersions.check.validation.platformRequired') }),
   build_number: z.string({ required_error: t('platform.appVersions.check.validation.buildNumberRequired') })
     .trim()
     .regex(/^[1-9][0-9]*$/, t('platform.appVersions.check.validation.buildNumberInvalid'))
     .transform(Number),
-})));
+}));
 
 const form = useForm({
   validationSchema: formSchema,

@@ -6,7 +6,7 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import AllocationForm from './_components/AllocationForm.vue';
 import { useAllocationDetailQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { useUpdateAllocationMutation } from '@/hooks/Company/Allocations/allocation.mutations';
-import { UserCheck, Loader2 } from 'lucide-vue-next';
+import { UserCheck, Loader2 } from '@lucide/vue';
 import type { AllocationPayload } from '@/types/Company/Allocations/allocation';
 
 const route = useRoute();

@@ -2,7 +2,6 @@
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -16,7 +15,7 @@ import {
   useRejectProposalMutation,
   useUploadProposalLetterMutation,
 } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
-import { Check, Loader2, Paperclip, X } from 'lucide-vue-next';
+import { Check, Loader2, Paperclip, X } from '@lucide/vue';
 
 /** Mengikuti UploadProposalLetterRequest di backend: mimes:pdf,jpg,jpeg,png, max:10240 (KB). */
 const MAX_LETTER_SIZE = 10 * 1024 * 1024;
@@ -36,14 +35,14 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   decision: z.enum(['receive', 'reject']),
   proposal_number: z.string().trim().max(100, t('schoolPlacement.proposals.form.validation.numberMax')),
   reason: z.string().trim().max(2000, t('schoolPlacement.proposals.review.validation.reasonMax')),
 }).refine(
   (v) => v.decision === 'receive' || v.reason.length > 0,
   { message: t('schoolPlacement.proposals.review.validation.reasonRequired'), path: ['reason'] },
-)));
+));
 
 const { handleSubmit, resetForm, setFieldValue, values } = useForm<{ decision: ReviewDecision; proposal_number: string; reason: string }>({
   validationSchema: schema,

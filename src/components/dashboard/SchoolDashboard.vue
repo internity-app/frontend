@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { SchoolDashboardData } from '@/types/Dashboard/Dashboard';
-import { Activity, Building2, Clock, UserCheck, UserX } from 'lucide-vue-next';
+import { Activity, Building2, Clock, UserCheck, UserX } from '@lucide/vue';
 import { useAuthStore } from '@/stores/auth';
 import StatCard from '@/components/ui/StatCard.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';

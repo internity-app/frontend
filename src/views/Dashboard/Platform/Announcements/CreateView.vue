@@ -14,10 +14,9 @@ import {
   FormControl, FormField, FormItem, FormLabel, FormMessage
 } from '@/components/ui/form';
 import { useCreatePlatformAnnouncementMutation } from '@/hooks/Platform/Announcements/platformAnnouncement.mutations';
-import { Megaphone, Loader2, Save, X } from 'lucide-vue-next';
+import { Megaphone, Loader2, Save, X } from '@lucide/vue';
 import type { StorePlatformAnnouncementPayload, PlatformAnnouncementType, PlatformAnnouncementSeverity } from '@/types/Platform/Announcements/platformAnnouncement';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 
 const router = useRouter();
@@ -25,7 +24,7 @@ const { t } = useI18n();
 
 const emptyToNull = (v: string | null | undefined) => (v && v.trim() !== '' ? v.trim() : null);
 
-const formSchema = computed(() => toTypedSchema(z.object({
+const formSchema = computed(() => z.object({
   title: z.string({ required_error: t('platform.announcements.form.validation.titleRequired') }).trim().min(1, t('platform.announcements.form.validation.titleRequired')).max(255, t('platform.announcements.form.validation.titleMax')),
   message: z.string({ required_error: t('platform.announcements.form.validation.messageRequired') }).trim().min(1, t('platform.announcements.form.validation.messageRequired')),
   type: z.enum(['maintenance', 'incident', 'announcement'], { required_error: t('platform.announcements.form.validation.typeRequired'), invalid_type_error: t('platform.announcements.form.validation.typeInvalid') }),
@@ -41,7 +40,7 @@ const formSchema = computed(() => toTypedSchema(z.object({
 }).refine(
   (v) => !v.starts_at || !v.ends_at || new Date(v.ends_at).getTime() > new Date(v.starts_at).getTime(),
   { message: t('platform.announcements.form.validation.endsAtAfterStartsAt'), path: ['ends_at'] }
-)));
+));
 
 const form = useForm({
   validationSchema: formSchema,

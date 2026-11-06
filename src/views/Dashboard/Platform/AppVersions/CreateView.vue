@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import AppVersionForm from './_components/AppVersionForm.vue';
 import { useCreateAppVersionMutation } from '@/hooks/Platform/AppVersions/appVersion.mutations';
-import { Rocket } from 'lucide-vue-next';
+import { Rocket } from '@lucide/vue';
 import type { AppVersionPayload } from '@/types/Platform/AppVersions/appVersion';
 
 const router = useRouter();

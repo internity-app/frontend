@@ -6,7 +6,7 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import FeedbackForm from './_components/FeedbackForm.vue';
 import { useFeedbackDetailQuery } from '@/hooks/School/Feedbacks/feedback.queries';
 import { useUpdateFeedbackMutation } from '@/hooks/School/Feedbacks/feedback.mutations';
-import { ClipboardList, Loader2, AlertCircle } from 'lucide-vue-next';
+import { ClipboardList, Loader2, AlertCircle } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import type { FeedbackPayload } from '@/types/School/Feedbacks/feedback';
 

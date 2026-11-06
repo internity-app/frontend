@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import StudentScheduleCalendar from '@/views/Dashboard/Company/StudentSchedules/_components/StudentScheduleCalendar.vue';
 import { useStudentMonthlyScheduleQuery } from '@/hooks/Student/Schedules/schedule.queries';
 import { useMyStudentsQuery } from '@/hooks/Guardian/myStudent.queries';
-import { CalendarDays } from 'lucide-vue-next';
+import { CalendarDays } from '@lucide/vue';
 import type { StudentMonthlyScheduleParams } from '@/types/Student/Schedules/schedule';
 
 const { t } = useI18n();

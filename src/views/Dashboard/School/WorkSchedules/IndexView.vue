@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { useSchoolWorkSchedulesQuery } from '@/hooks/School/WorkSchedules/workSchedule.queries';
 import { useDeleteSchoolWorkScheduleMutation } from '@/hooks/School/WorkSchedules/workSchedule.mutations';
-import { CalendarClock, Plus, Edit, Trash2 } from 'lucide-vue-next';
+import { CalendarClock, Plus, Edit, Trash2 } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { WORK_SCHEDULE_DAYS, type SchoolWorkSchedule, type SchoolWorkScheduleFilters } from '@/types/School/WorkSchedules/workSchedule';
 

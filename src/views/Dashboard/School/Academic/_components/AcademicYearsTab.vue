@@ -6,7 +6,6 @@ import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -17,7 +16,7 @@ import { Label } from '@/components/ui/label';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
-import { Plus, Trash2, Edit, Loader2, Save, X } from 'lucide-vue-next';
+import { Plus, Trash2, Edit, Loader2, Save, X } from '@lucide/vue';
 import { useAcademicYearsQuery, useAcademicYearDetailQuery } from '@/hooks/School/Academic/academic.queries';
 import {
   useCreateAcademicYearMutation,
@@ -57,12 +56,12 @@ const { mutate: deleteYear } = useDeleteAcademicYearMutation();
 const isModalOpen = ref(false);
 const editingId = ref<number | null>(null);
 
-const schema = computed(() => toTypedSchema(
+const schema = computed(() =>
   z.object({
     name: z.string().trim().min(1, t('schoolAcademic.academic.years.validation.nameRequired')).max(100, t('schoolAcademic.academic.years.validation.nameMax')),
     is_active: z.boolean().optional(),
   })
-));
+);
 
 const { handleSubmit: submitForm, errors, resetForm, values, setFieldValue } = useForm({
   validationSchema: schema,

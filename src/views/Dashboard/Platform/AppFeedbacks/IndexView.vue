@@ -23,12 +23,11 @@ import {
 } from '@/components/ui/form';
 import { useAppFeedbacksQuery, useAppFeedbackDetailQuery } from '@/hooks/Platform/AppFeedbacks/appFeedback.queries';
 import { useUpdateAppFeedbackStatusMutation } from '@/hooks/Platform/AppFeedbacks/appFeedback.mutations';
-import { MessageSquare, Eye, Send, Save, Loader2 } from 'lucide-vue-next';
+import { MessageSquare, Eye, Send, Save, Loader2 } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { APP_FEEDBACK_STATUS_VARIANTS } from '@/types/AppFeedbacks/appFeedback';
 import type { AppFeedback, AppFeedbackStatus } from '@/types/Platform/AppFeedbacks/appFeedback';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 
 const router = useRouter();
@@ -78,10 +77,10 @@ const getCategoryLabel = (category: string): string => (te(`feedback.category.${
 const isResponseModalOpen = ref(false);
 const selectedFeedback = ref<AppFeedback | null>(null);
 
-const formSchema = computed(() => toTypedSchema(z.object({
+const formSchema = computed(() => z.object({
   status: z.enum(['pending', 'in_investigation', 'resolved', 'rejected'], { required_error: t('platform.appFeedbacks.index.statusRequired') }),
   admin_notes: z.string().optional(),
-})));
+}));
 
 const form = useForm({
   validationSchema: formSchema,

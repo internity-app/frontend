@@ -7,7 +7,7 @@ import PageHeader from '@/components/ui/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useCompanyFillableFeedbacksQuery } from '@/hooks/Company/FeedbackResponses/feedbackResponse.queries';
-import { Loader2, PenLine } from 'lucide-vue-next';
+import { Loader2, PenLine } from '@lucide/vue';
 
 const { t, te } = useI18n();
 const router = useRouter();

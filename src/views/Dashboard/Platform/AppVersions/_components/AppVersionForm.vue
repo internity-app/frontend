@@ -3,7 +3,6 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,7 +10,7 @@ import { DateInput } from '@/components/ui/date-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import StringListEditor from '@/components/ui/StringListEditor.vue';
-import { Loader2, Save, X } from 'lucide-vue-next';
+import { Loader2, Save, X } from '@lucide/vue';
 import { APP_VERSION_PLATFORM_OPTIONS, APP_VERSION_PLATFORM_LABELS } from '@/types/Platform/AppVersions/appVersion';
 import type { AppVersion, AppVersionPayload, AppVersionPlatform, UpdateAppVersionPayload } from '@/types/Platform/AppVersions/appVersion';
 
@@ -38,7 +37,7 @@ const requiredInt = (message: string) =>
 const parseBlacklist = (text: string): number[] =>
   text.split(',').map((part) => part.trim()).filter((part) => part !== '').map(Number);
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   platform: z.enum(['Android', 'iOS', 'Web'], { required_error: t('platform.appVersions.form.validation.platformRequired'), invalid_type_error: t('platform.appVersions.form.validation.platformRequired') }),
   version: z.string({ required_error: t('platform.appVersions.form.validation.versionRequired') }).trim().min(1, t('platform.appVersions.form.validation.versionRequired')).max(32, t('platform.appVersions.form.validation.versionMax')),
   build_number: requiredInt(t('platform.appVersions.form.validation.buildNumberRequired')),
@@ -59,7 +58,7 @@ const schema = computed(() => toTypedSchema(z.object({
   if (!isEdit.value && data.min_supported_build_number > data.build_number) {
     ctx.addIssue({ code: 'custom', path: ['min_supported_build_number'], message: t('platform.appVersions.form.validation.minBuildTooLarge') });
   }
-})));
+}));
 
 interface AppVersionFormValues {
   platform: AppVersionPlatform | undefined;

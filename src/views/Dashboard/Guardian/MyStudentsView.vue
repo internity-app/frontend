@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { useMyStudentsQuery } from '@/hooks/Guardian/myStudent.queries';
-import { GraduationCap, Loader2, Mail, Phone, Users } from 'lucide-vue-next';
+import { GraduationCap, Loader2, Mail, Phone, Users } from '@lucide/vue';
 import type { StudentStatus } from '@/types/School/Students/student';
 
 const { t } = useI18n();

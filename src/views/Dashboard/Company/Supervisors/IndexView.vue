@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { useSupervisorsQuery } from '@/hooks/Company/Supervisors/supervisor.queries';
 import { useDeleteSupervisorMutation } from '@/hooks/Company/Supervisors/supervisor.mutations';
-import { UserCog, Plus, Edit, Trash2 } from 'lucide-vue-next';
+import { UserCog, Plus, Edit, Trash2 } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Supervisor, SupervisorFilters } from '@/types/Company/Supervisors/supervisor';
 

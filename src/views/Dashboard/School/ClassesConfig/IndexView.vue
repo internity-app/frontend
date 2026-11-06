@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import PageTabs from '@/components/ui/PageTabs.vue';
-import { GraduationCap } from 'lucide-vue-next';
+import { GraduationCap } from '@lucide/vue';
 import MajorsTab from './_components/MajorsTab.vue';
 import ClassesTab from './_components/ClassesTab.vue';
 

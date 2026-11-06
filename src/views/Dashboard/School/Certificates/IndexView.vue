@@ -16,7 +16,7 @@ import { useCertificatesQuery } from '@/hooks/School/Certificates/certificate.qu
 import { useSignCertificateMutation, useDeleteCertificateMutation, useBatchSignCertificatesMutation } from '@/hooks/School/Certificates/certificate.mutations';
 import BatchCertificateResultDialog from './_components/BatchCertificateResultDialog.vue';
 import { useRouter } from 'vue-router';
-import { Award, Plus, Trash2, PenLine, Download, Eye } from 'lucide-vue-next';
+import { Award, Plus, Trash2, PenLine, Download, Eye } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
 import { resolveStorageUrl } from '@/lib/file';
 import { useAuthStore } from '@/stores/auth';

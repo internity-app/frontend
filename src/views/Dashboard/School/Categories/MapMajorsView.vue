@@ -3,9 +3,8 @@ import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
-import { GitFork, Tag, BookOpen, Save, X, RefreshCw, Info, Search, Loader2 } from 'lucide-vue-next';
+import { GitFork, Tag, BookOpen, Save, X, RefreshCw, Info, Search, Loader2 } from '@lucide/vue';
 
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -46,12 +45,12 @@ const majorOptions = computed(() => {
 
 
 
-const schema = computed(() => toTypedSchema(
+const schema = computed(() =>
   z.object({
     major_id: z.string().min(1, t('schoolAcademic.categories.mapMajors.validation.majorRequired')),
     category_ids: z.array(z.number()).min(1, t('schoolAcademic.categories.mapMajors.validation.categoryMin')),
   })
-));
+);
 
 const { handleSubmit, errors, setFieldValue, values } = useForm({
   validationSchema: schema,

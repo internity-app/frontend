@@ -3,7 +3,6 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { formatClock } from '@/lib/date';
 import { useAuthStore } from '@/stores/auth';
@@ -12,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
-import { Loader2, Save, X } from 'lucide-vue-next';
+import { Loader2, Save, X } from '@lucide/vue';
 import type { BranchFilters } from '@/types/Company/Branches/branch';
 import {
   WORK_SCHEDULE_DAYS,
@@ -46,7 +45,7 @@ const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map(
 const timeField = (requiredMessage: string) =>
   z.string({ message: requiredMessage }).min(1, requiredMessage).regex(/^\d{2}:\d{2}$/, t('companyOps.workSchedules.form.validation.timeFormat'));
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   company_branch_id: z.number({ message: t('companyOps.workSchedules.form.validation.branchRequired') }).nullable().refine((val) => val !== null, t('companyOps.workSchedules.form.validation.branchRequired')),
   name: z.string().trim().min(1, t('companyOps.workSchedules.form.validation.nameRequired')).max(100, t('companyOps.workSchedules.form.validation.nameMax')),
   work_start_time: timeField(t('companyOps.workSchedules.form.validation.startRequired')),
@@ -60,7 +59,7 @@ const schema = computed(() => toTypedSchema(z.object({
   is_saturday: z.boolean(),
   is_sunday: z.boolean(),
   is_active: z.boolean(),
-})));
+}));
 
 interface WorkScheduleFormValues {
   company_branch_id: number | null;

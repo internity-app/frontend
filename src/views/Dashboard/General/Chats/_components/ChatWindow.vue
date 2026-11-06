@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useQueryClient } from '@tanstack/vue-query';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { ArrowLeft, CheckSquare, Info, Loader2, MessageSquareDashed, Search, Trash2, X } from 'lucide-vue-next';
+import { ArrowLeft, CheckSquare, Info, Loader2, MessageSquareDashed, Search, Trash2, X } from '@lucide/vue';
 import { useAuthStore } from '@/stores/auth';
 import { useChatStore } from '@/stores/chat';
 import { confirmThen } from '@/lib/confirm';

@@ -6,7 +6,7 @@ import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue';
 import { Badge } from '@/components/ui/badge';
 import { formatDateLong } from '@/lib/date';
 import { usePublicCertificateQuery } from '@/hooks/Public/CertificateVerification/certificateVerification.queries';
-import { Loader2, ShieldAlert, ShieldCheck } from 'lucide-vue-next';
+import { Loader2, ShieldAlert, ShieldCheck } from '@lucide/vue';
 
 const route = useRoute();
 const { t, te } = useI18n();

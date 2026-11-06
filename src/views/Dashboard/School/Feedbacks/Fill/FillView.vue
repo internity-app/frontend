@@ -3,7 +3,6 @@ import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -18,7 +17,7 @@ import { useSubmitFeedbackResponseMutation } from '@/hooks/School/Feedbacks/feed
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useAuthStore } from '@/stores/auth';
 import SubmittedNotice from '@/components/ui/question/SubmittedNotice.vue';
-import { PenLine, Loader2, Save, X } from 'lucide-vue-next';
+import { PenLine, Loader2, Save, X } from '@lucide/vue';
 import type { FeedbackQuestion } from '@/types/School/Feedbacks/feedback';
 import { getPlacementLocation } from '@/lib/display';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
@@ -83,18 +82,18 @@ const schema = computed(() => {
       ? z.string({ required_error: t('schoolFeedback.feedbacks.fill.validation.answerRequired') }).trim().min(1, t('schoolFeedback.feedbacks.fill.validation.answerRequired'))
       : z.string().optional();
   }
-  return toTypedSchema(
+  return (
     z.object({
       internship_placement_id: z.number({ required_error: t('schoolFeedback.common.placementRequired'), invalid_type_error: t('schoolFeedback.common.placementRequired') }).int().min(1, t('schoolFeedback.common.placementRequired')),
       answers: z.object(shape).refine(
         (a) => Object.values(a).some((v) => typeof v === 'string' && v.trim() !== ''),
         { message: t('schoolFeedback.feedbacks.fill.validation.atLeastOne') },
       ),
-    }),
+    })
   );
 });
 
-const { handleSubmit, setFieldValue, errors } = useForm({
+const { handleSubmit, setFieldValue, setValues, errors } = useForm({
   validationSchema: schema,
   initialValues: { answers: {} },
 });
@@ -115,7 +114,7 @@ const onSubmit = handleSubmit((values) => {
 const handlePlacementChange = (val: string | number | null) => {
   const id = val === null ? undefined : Number(val);
   selectedPlacementId.value = id;
-  setFieldValue('internship_placement_id', id);
+  setValues({ internship_placement_id: id });
 };
 
 const setAnswer = (questionId: number, val: unknown) => {

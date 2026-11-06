@@ -17,7 +17,7 @@ import ShareLinkDialog from './_components/ShareLinkDialog.vue';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useClassPairingStatusesQuery } from '@/hooks/School/Guardians/guardian.queries';
 import { useRevokeStudentGuardianMutation } from '@/hooks/School/Guardians/guardian.mutations';
-import { Link2, ArrowLeft, Send, Ban } from 'lucide-vue-next';
+import { Link2, ArrowLeft, Send, Ban } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { ClassPairingStatus, PairingGuardian } from '@/types/School/Guardians/guardian';
 

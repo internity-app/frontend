@@ -4,7 +4,7 @@ import { resolveStorageUrl } from '@/lib/file';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { Award, Building2, CalendarDays, Download, Eye, ShieldCheck } from 'lucide-vue-next';
+import { Award, Building2, CalendarDays, Download, Eye, ShieldCheck } from '@lucide/vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { Certificate } from '@/types/Student/Certificates/certificate';

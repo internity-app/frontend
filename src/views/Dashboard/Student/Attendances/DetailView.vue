@@ -14,7 +14,7 @@ import { useAttendanceDetailQuery } from '@/hooks/Student/Attendances/attendance
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
 import { formatDateWithWeekday, formatTime } from '@/lib/date';
 import { LOCATION_BADGE, mapsUrl } from './_components/attendanceHelpers';
-import { CalendarCheck, CircleAlert, CircleCheck, ExternalLink, Image as ImageIcon, Loader2, LogIn, LogOut, MapPin, ShieldCheck, TriangleAlert } from 'lucide-vue-next';
+import { CalendarCheck, CircleAlert, CircleCheck, ExternalLink, Image as ImageIcon, Loader2, LogIn, LogOut, MapPin, ShieldCheck, TriangleAlert } from '@lucide/vue';
 import {
   ATTENDANCE_STATUS_VARIANTS,
   ATTENDANCE_VERIFICATION_VARIANTS,

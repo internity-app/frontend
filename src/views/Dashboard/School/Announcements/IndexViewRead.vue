@@ -9,7 +9,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from '@/comp
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { useSchoolAnnouncementsQuery, useSchoolAnnouncementDetailQuery } from '@/hooks/School/Announcements/announcement.queries';
-import { Megaphone, Calendar, User, Download, Loader2, ChevronLeft, ChevronRight, X } from 'lucide-vue-next';
+import { Megaphone, Calendar, User, Download, Loader2, ChevronLeft, ChevronRight, X } from '@lucide/vue';
 
 const { t } = useI18n();
 const { pageIndex, handlePageChange } = usePagination();

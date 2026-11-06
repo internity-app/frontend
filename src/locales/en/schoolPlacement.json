@@ -339,6 +339,11 @@
       "searchPlaceholder": "Search company name...",
       "statusPlaceholder": "Partnership Status",
       "allStatuses": "All Statuses",
+      "categoryPlaceholder": "Category",
+      "allCategories": "All Categories",
+      "scopeMajors": "My Majors",
+      "scopeAll": "All School Partners",
+      "noCategory": "No category yet",
       "deleteConfirm": {
         "title": "Delete Company",
         "message": "Are you sure you want to delete {name}?"
@@ -347,6 +352,7 @@
         "no": "No",
         "company": "Company",
         "partnership": "Partnership",
+        "categories": "Categories",
         "mou": "MoU",
         "quota": "Student Quota",
         "createdAt": "Added On",
@@ -368,6 +374,7 @@
       "partnershipStatus": "Partnership Status",
       "website": "Website",
       "email": "Email",
+      "categories": "Categories",
       "mouNumber": "MoU Number",
       "mouStart": "MoU Start",
       "mouEnd": "MoU End",

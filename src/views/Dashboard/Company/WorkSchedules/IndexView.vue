@@ -17,7 +17,7 @@ import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useBranchesQuery, useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useWorkSchedulesQuery } from '@/hooks/Company/WorkSchedules/workSchedule.queries';
 import { useDeleteWorkScheduleMutation } from '@/hooks/Company/WorkSchedules/workSchedule.mutations';
-import { CalendarClock, Plus, Edit, Trash2 } from 'lucide-vue-next';
+import { CalendarClock, Plus, Edit, Trash2 } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { BranchFilters } from '@/types/Company/Branches/branch';
 import type { CompanyFilters } from '@/types/School/Companies/company';

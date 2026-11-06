@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
 import { resolveStorageUrl } from '@/lib/file';
-import { Building2, UserX } from 'lucide-vue-next';
+import { Building2, UserX } from '@lucide/vue';
 
 import { useAuthStore } from '@/stores/auth';
 import { confirmThen } from '@/lib/confirm';
@@ -87,6 +87,13 @@ const quotaText = computed(() => {
           <div>
             <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPlacement.companies.detail.email') }}</p>
             <p class="text-sm text-slate-800 mt-1">{{ company.email || '-' }}</p>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPlacement.companies.detail.categories') }}</p>
+            <div v-if="company.categories?.length" class="mt-1 flex flex-wrap gap-1.5">
+              <Badge v-for="category in company.categories" :key="category.id" variant="tealSoft">{{ category.name }}</Badge>
+            </div>
+            <p v-else class="text-sm text-slate-800 mt-1">{{ t('schoolPlacement.companies.index.noCategory') }}</p>
           </div>
         </div>
         

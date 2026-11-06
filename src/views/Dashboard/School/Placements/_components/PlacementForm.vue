@@ -4,7 +4,6 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { toStr } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -21,7 +20,7 @@ import {
 } from '@/components/ui/form';
 import { usePlacementFormOptionsQuery, useRecommendedCompaniesQuery } from '@/hooks/School/Placements/placement.queries';
 import { useCompanyDetailQuery } from '@/hooks/School/Companies/company.queries';
-import { FileText, Loader2, Save, X } from 'lucide-vue-next';
+import { FileText, Loader2, Save, X } from '@lucide/vue';
 import {
   PLACEMENT_STATUS_OPTIONS,
   PLACEMENT_STATUS_TRANSITIONS,
@@ -67,7 +66,7 @@ const getStatusLabel = (status: PlacementStatus) => {
   return te(key) ? t(key) : status;
 };
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   placement_type: z.enum(['Industry', 'School'], { message: t('schoolPlacement.placements.form.validation.typeRequired') }),
   internship_period_id: z.number({ message: t('schoolPlacement.placements.form.validation.periodRequired') }).min(1, t('schoolPlacement.placements.form.validation.periodRequired')),
   student_id: z.number({ message: t('schoolPlacement.placements.form.validation.studentRequired') }).min(1, t('schoolPlacement.placements.form.validation.studentRequired')),
@@ -90,7 +89,7 @@ const schema = computed(() => toTypedSchema(z.object({
   if (data.start_date && data.end_date && data.end_date < data.start_date) {
     ctx.addIssue({ code: 'custom', path: ['end_date'], message: t('schoolPlacement.placements.form.validation.endBeforeStart') });
   }
-})));
+}));
 
 interface PlacementFormValues {
   placement_type: PlacementType;

@@ -7,7 +7,7 @@ import SupervisorForm from './_components/SupervisorForm.vue';
 import type { SupervisorFormPayload } from '@/types/Company/Supervisors/supervisor';
 import { useSupervisorDetailQuery } from '@/hooks/Company/Supervisors/supervisor.queries';
 import { useUpdateSupervisorMutation } from '@/hooks/Company/Supervisors/supervisor.mutations';
-import { UserCog, Loader2 } from 'lucide-vue-next';
+import { UserCog, Loader2 } from '@lucide/vue';
 
 const route = useRoute();
 const router = useRouter();

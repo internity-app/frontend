@@ -3,7 +3,6 @@ import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { useAuthStore } from '@/stores/auth';
 import { usePairingPreviewQuery } from '@/hooks/Pairing/pairing.queries';
@@ -12,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Loader2, Link2, CheckCircle2, AlertCircle, GraduationCap, School, LogIn } from 'lucide-vue-next';
+import { Loader2, Link2, CheckCircle2, AlertCircle, GraduationCap, School, LogIn } from '@lucide/vue';
 import type { ClaimPairingResult } from '@/types/Pairing/pairing';
 import GuardianRegisterForm from './_components/GuardianRegisterForm.vue';
 import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue';
@@ -32,9 +31,9 @@ const preview = computed(() => previewData.value?.data);
 const previewErrorMessage = computed(() => previewError.value?.response?.data?.message ?? t('pairing.invalid.defaultMessage'));
 const claimed = ref<ClaimPairingResult | null>(null);
 
-const codeSchema = computed(() => toTypedSchema(z.object({
+const codeSchema = computed(() => z.object({
   code: z.string().trim().min(1, t('pairing.code.required')).max(64, t('pairing.code.maxLength')),
-})));
+}));
 const { handleSubmit } = useForm<{ code: string }>({
   validationSchema: codeSchema,
   initialValues: { code: '' },

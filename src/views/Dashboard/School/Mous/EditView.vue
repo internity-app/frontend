@@ -6,7 +6,7 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import MouForm from './_components/MouForm.vue';
 import { useMouDetailQuery } from '@/hooks/School/Mous/mou.queries';
 import { useUpdateMouMutation } from '@/hooks/School/Mous/mou.mutations';
-import { FileSignature, Loader2 } from 'lucide-vue-next';
+import { FileSignature, Loader2 } from '@lucide/vue';
 import type { MouPayload } from '@/types/School/Mous/mou';
 
 const { t } = useI18n();

@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { formatDateTime as formatDateTimeLocale } from '@/lib/date';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { useQuestionnaireResponseDetailQuery } from '@/hooks/Company/Questionnaires/questionnaire.queries';
-import { ClipboardList, Loader2 } from 'lucide-vue-next';
+import { ClipboardList, Loader2 } from '@lucide/vue';
 
 const { t } = useI18n();
 const route = useRoute();

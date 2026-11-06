@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
@@ -24,7 +23,7 @@ import {
   Trash2,
   UserMinus,
   X,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -114,13 +113,13 @@ const { mutate: transferOwnership } = useTransferGroupOwnershipMutation();
 const { mutate: leaveGroup, isPending: isLeaving } = useLeaveGroupMutation();
 const { mutate: disbandGroup } = useDisbandGroupMutation();
 
-const groupSchema = computed(() => toTypedSchema(z.object({
+const groupSchema = computed(() => z.object({
   name: z.string({ required_error: t('chats.roomInfo.groupNameRequired') }).trim().min(1, t('chats.roomInfo.groupNameRequired')).max(150, t('chats.roomInfo.groupNameMax')),
   avatar: z.custom<File | null>().nullable().optional().refine(
     (file) => !file || (AVATAR_TYPES.includes(file.type) && file.size <= MAX_AVATAR_BYTES),
     t('chats.roomInfo.avatarInvalid')
   ),
-})));
+}));
 
 const groupForm = useForm({
   validationSchema: groupSchema,

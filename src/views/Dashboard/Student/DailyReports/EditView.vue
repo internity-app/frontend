@@ -6,7 +6,7 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import DailyReportForm from './_components/DailyReportForm.vue';
 import { useStudentDailyReportDetailQuery } from '@/hooks/Student/DailyReports/dailyReport.queries';
 import { useUpdateStudentDailyReportMutation } from '@/hooks/Student/DailyReports/dailyReport.mutations';
-import { BookPlus, Loader2 } from 'lucide-vue-next';
+import { BookPlus, Loader2 } from '@lucide/vue';
 import type { UpdateDailyReportPayload } from '@/types/Student/DailyReports/dailyReport';
 
 const { t } = useI18n();

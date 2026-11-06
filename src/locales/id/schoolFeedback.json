@@ -170,8 +170,10 @@
   },
   "coachingMonitoring": {
     "category": {
+      "Pengantaran": "Pengantaran",
       "Monitoring": "Monitoring",
-      "Pembinaan": "Pembinaan"
+      "Pembinaan": "Pembinaan",
+      "Penjemputan": "Penjemputan"
     },
     "index": {
       "title": "Pembinaan & Monitoring",

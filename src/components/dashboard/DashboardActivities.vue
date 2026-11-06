@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Activity, BookOpen, CalendarCheck, ClipboardList } from 'lucide-vue-next';
+import { Activity, BookOpen, CalendarCheck, ClipboardList } from '@lucide/vue';
 import type { DashboardActivityType, RecentActivity } from '@/types/Dashboard/Dashboard';
 
 defineProps<{

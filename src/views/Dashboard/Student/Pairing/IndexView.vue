@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useActivePairingTokenQuery, useConnectedGuardiansQuery } from '@/hooks/Student/Pairing/pairing.queries';
 import { useGeneratePairingTokenMutation } from '@/hooks/Student/Pairing/pairing.mutations';
-import { Check, Copy, KeyRound, Link2, Loader2, Mail, Phone, RefreshCw, Share2, UserRound, Users } from 'lucide-vue-next';
+import { Check, Copy, KeyRound, Link2, Loader2, Mail, Phone, RefreshCw, Share2, UserRound, Users } from '@lucide/vue';
 
 const { t } = useI18n();
 

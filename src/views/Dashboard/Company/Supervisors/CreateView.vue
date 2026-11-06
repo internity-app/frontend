@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import SupervisorForm from './_components/SupervisorForm.vue';
 import { useCreateSupervisorMutation } from '@/hooks/Company/Supervisors/supervisor.mutations';
-import { UserPlus } from 'lucide-vue-next';
+import { UserPlus } from '@lucide/vue';
 import type { SupervisorFormPayload, SupervisorPayload } from '@/types/Company/Supervisors/supervisor';
 
 const router = useRouter();

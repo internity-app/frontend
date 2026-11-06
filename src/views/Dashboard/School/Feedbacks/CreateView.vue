@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import FeedbackForm from './_components/FeedbackForm.vue';
 import { useCreateFeedbackMutation } from '@/hooks/School/Feedbacks/feedback.mutations';
-import { ClipboardList } from 'lucide-vue-next';
+import { ClipboardList } from '@lucide/vue';
 import type { FeedbackPayload } from '@/types/School/Feedbacks/feedback';
 
 const { t } = useI18n();

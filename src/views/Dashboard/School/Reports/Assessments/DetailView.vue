@@ -10,7 +10,7 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AssessmentScoreEditor from '@/components/assessment/AssessmentScoreEditor.vue';
-import { ClipboardList, Download, Loader2 } from 'lucide-vue-next';
+import { ClipboardList, Download, Loader2 } from '@lucide/vue';
 import type { PlacementAssessment } from '@/types/School/Assessments/assessment';
 
 const { t } = useI18n();

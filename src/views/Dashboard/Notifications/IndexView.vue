@@ -9,7 +9,7 @@ import { useNotificationNavigation } from '@/composables/Notifications/useNotifi
 import { useAuthStore } from '@/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
-import { Bell, Trash2, CheckCheck, Loader2, ChevronRight } from 'lucide-vue-next';
+import { Bell, Trash2, CheckCheck, Loader2, ChevronRight } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/components/ui/PageHeader.vue';

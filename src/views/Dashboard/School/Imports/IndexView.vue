@@ -12,7 +12,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from '@/components/ui/select';
 import { useImportBatchesQuery } from '@/hooks/School/Imports/importBatch.queries';
-import { UploadCloud, Eye, CheckCircle2 } from 'lucide-vue-next';
+import { UploadCloud, Eye, CheckCircle2 } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { IMPORT_BATCH_STATUS_VARIANTS } from '@/types/School/Imports/importBatch';
 import type { ImportBatch, ImportBatchFilters } from '@/types/School/Imports/importBatch';

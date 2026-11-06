@@ -6,7 +6,7 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import AssessmentTemplateForm from './_components/AssessmentTemplateForm.vue';
 import { useAssessmentTemplateDetailQuery } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.queries';
 import { useUpdateAssessmentTemplateMutation } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.mutations';
-import { ClipboardList, Loader2 } from 'lucide-vue-next';
+import { ClipboardList, Loader2 } from '@lucide/vue';
 import type { AssessmentTemplatePayload } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 
 const { t } = useI18n();

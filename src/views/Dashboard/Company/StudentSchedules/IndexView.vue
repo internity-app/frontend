@@ -15,7 +15,7 @@ import {
   useScheduleFilterOptionsQuery,
 } from '@/hooks/Company/StudentSchedules/studentSchedule.queries';
 import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
-import { CalendarDays, CalendarSearch, UserRound } from 'lucide-vue-next';
+import { CalendarDays, CalendarSearch, UserRound } from '@lucide/vue';
 import type { CompanyFilters } from '@/types/School/Companies/company';
 import type {
   MonthlyScheduleParams,

@@ -3,7 +3,6 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { useAuthStore } from '@/stores/auth';
 import { Button } from '@/components/ui/button';
@@ -14,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
-import { Loader2, Save, X } from 'lucide-vue-next';
+import { Loader2, Save, X } from '@lucide/vue';
 import { HOLIDAY_POLICY_OPTIONS, type Branch, type BranchFormPayload, type HolidayPolicy } from '@/types/Company/Branches/branch';
 import type { MapCoordinate } from '@/types/map';
 import type { CompanyFilters } from '@/types/School/Companies/company';
@@ -51,7 +50,7 @@ const optionalNumber = (schema: z.ZodNumber) =>
     schema.nullable()
   );
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   company_id: z.number().nullable().optional(),
   name: z.string().trim().min(1, t('companyOps.branches.form.validation.nameRequired')).max(150, t('companyOps.branches.form.validation.nameMax')),
   address: z.string().nullable().optional(),
@@ -63,7 +62,7 @@ const schema = computed(() => toTypedSchema(z.object({
   if (needsCompanyField.value && !data.company_id) {
     ctx.addIssue({ code: 'custom', path: ['company_id'], message: t('companyOps.branches.form.validation.companyRequired') });
   }
-})));
+}));
 
 interface BranchFormValues {
   company_id: number | null;

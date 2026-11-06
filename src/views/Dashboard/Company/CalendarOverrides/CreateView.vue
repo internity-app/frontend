@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import CalendarOverrideForm from './_components/CalendarOverrideForm.vue';
 import { useCreateCalendarOverrideMutation } from '@/hooks/Company/CalendarOverrides/calendarOverride.mutations';
-import { CalendarOff } from 'lucide-vue-next';
+import { CalendarOff } from '@lucide/vue';
 import type { CalendarOverridePayload } from '@/types/Company/CalendarOverrides/calendarOverride';
 
 const router = useRouter();

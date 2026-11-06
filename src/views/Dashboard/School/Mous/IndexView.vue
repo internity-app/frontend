@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useMousQuery } from '@/hooks/School/Mous/mou.queries';
 import { useSearchCompanyDirectoryQuery } from '@/hooks/School/Companies/company.queries';
 import { MOU_STATUS_OPTIONS, MOU_STATUS_VARIANTS } from '@/types/School/Mous/mou';
-import { FileSignature, Plus, Eye } from 'lucide-vue-next';
+import { FileSignature, Plus, Eye } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Mou, MouFilters, MouStatus } from '@/types/School/Mous/mou';
 

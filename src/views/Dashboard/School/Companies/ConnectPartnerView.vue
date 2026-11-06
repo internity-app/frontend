@@ -4,9 +4,8 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
-import { Link, Search, Building2, Loader2, Save, X, Info } from 'lucide-vue-next';
+import { Link, Search, Building2, Loader2, Save, X, Info } from '@lucide/vue';
 
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -42,7 +41,7 @@ const companiesList = computed(() => {
   return Array.isArray(data) ? data : [];
 });
 
-const schema = computed(() => toTypedSchema(
+const schema = computed(() =>
   z.object({
     partnership_status: z.enum(['Active', 'Pending', 'Expired', 'Suspended']).nullable().optional(),
     student_quota: z.number({ invalid_type_error: t('schoolPlacement.companies.form.validation.quotaNumber') })
@@ -58,7 +57,7 @@ const schema = computed(() => toTypedSchema(
     (val) => !val.mou_starts_at || !val.mou_ends_at || val.mou_ends_at >= val.mou_starts_at,
     { message: t('schoolPlacement.companies.form.validation.mouEndBeforeStart'), path: ['mou_ends_at'] },
   )
-));
+);
 
 const { handleSubmit, errors, values, resetForm, setFieldValue } = useForm({
   validationSchema: schema,

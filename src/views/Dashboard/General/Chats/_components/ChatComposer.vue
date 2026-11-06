@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { useI18n } from 'vue-i18n';
-import { FileText, Loader2, Mic, Paperclip, Send, Square, X } from 'lucide-vue-next';
+import { FileText, Loader2, Mic, Paperclip, Send, Square, X } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
@@ -28,9 +27,9 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const formSchema = computed(() => toTypedSchema(z.object({
+const formSchema = computed(() => z.object({
   message: z.string().max(CHAT_MAX_MESSAGE_LENGTH, t('chats.composer.maxLength', { max: CHAT_MAX_MESSAGE_LENGTH })),
-})));
+}));
 
 const form = useForm({
   validationSchema: formSchema,

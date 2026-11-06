@@ -2,28 +2,27 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { useChangePasswordMutation } from '@/hooks/Authentication/settings.mutations';
 import { useAuthStore } from '@/stores/auth';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Button } from '@/components/ui/button';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Loader2, Save } from 'lucide-vue-next';
+import { Loader2, Save } from '@lucide/vue';
 import type { ChangePasswordPayload } from '@/types/Authentication/Auth';
 
 const { t } = useI18n();
 const authStore = useAuthStore();
 const canSubmit = computed(() => authStore.hasPermission('auth:update') || !!authStore.user?.must_change_password);
 
-const formSchema = computed(() => toTypedSchema(z.object({
+const formSchema = computed(() => z.object({
   current_password: z.string({ required_error: t('settings.password.validation.currentRequired') }).min(1, t('settings.password.validation.currentRequired')),
   password: z.string({ required_error: t('settings.password.validation.newRequired') }).min(8, t('settings.password.validation.newMin')),
   password_confirmation: z.string({ required_error: t('settings.password.validation.confirmRequired') }).min(1, t('settings.password.validation.confirmRequired')),
 }).refine((data) => data.password === data.password_confirmation, {
   message: t('settings.password.validation.mismatch'),
   path: ['password_confirmation'],
-})));
+}));
 
 const form = useForm({
   validationSchema: formSchema,

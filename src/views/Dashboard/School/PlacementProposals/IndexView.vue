@@ -18,7 +18,7 @@ import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useAuthStore } from '@/stores/auth';
 import { formatDate } from '@/lib/date';
-import { FileText, Plus, Eye } from 'lucide-vue-next';
+import { FileText, Plus, Eye } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { PROPOSAL_STATUS_OPTIONS, PROPOSAL_STATUS_VARIANTS } from '@/types/School/PlacementProposals/placementProposal';
 import type { PlacementProposal, PlacementProposalFilters, ProposalStatus } from '@/types/School/PlacementProposals/placementProposal';

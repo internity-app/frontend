@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { Lock } from 'lucide-vue-next';
+import { Lock } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 
 const router = useRouter();

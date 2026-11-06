@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Eye, PenLine } from 'lucide-vue-next';
+import { Eye, PenLine } from '@lucide/vue';
 
 defineProps<{
   title: string;

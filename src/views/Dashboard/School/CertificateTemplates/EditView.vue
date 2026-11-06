@@ -6,7 +6,7 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import CertificateTemplateForm from './_components/CertificateTemplateForm.vue';
 import { useCertificateTemplateDetailQuery } from '@/hooks/School/CertificateTemplates/certificateTemplate.queries';
 import { useUpdateCertificateTemplateMutation } from '@/hooks/School/CertificateTemplates/certificateTemplate.mutations';
-import { Award, Loader2 } from 'lucide-vue-next';
+import { Award, Loader2 } from '@lucide/vue';
 import type { CertificateTemplatePayload } from '@/types/School/CertificateTemplates/certificateTemplate';
 
 const { t } = useI18n();

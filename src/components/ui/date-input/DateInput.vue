@@ -23,7 +23,7 @@ import {
   PopoverTrigger,
 } from 'reka-ui';
 import type { DateValue } from '@internationalized/date';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-vue-next';
+import { CalendarDays, ChevronLeft, ChevronRight } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { intlLocale } from '@/lib/locale';

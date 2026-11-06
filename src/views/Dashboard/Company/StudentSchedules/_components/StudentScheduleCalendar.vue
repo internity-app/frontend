@@ -5,7 +5,7 @@ import { formatClock } from '@/lib/date';
 import { intlLocale } from '@/lib/locale';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { CalendarX2, ChevronLeft, ChevronRight, Clock, LayoutGrid, List, Loader2, Sparkles } from 'lucide-vue-next';
+import { CalendarX2, ChevronLeft, ChevronRight, Clock, LayoutGrid, List, Loader2, Sparkles } from '@lucide/vue';
 import type { StudentScheduleDay } from '@/types/Company/StudentSchedules/studentSchedule';
 
 type DayState = 'leave' | 'off' | 'override' | 'regular';

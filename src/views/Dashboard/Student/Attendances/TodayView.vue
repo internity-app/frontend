@@ -12,7 +12,7 @@ import { useTodayAttendanceQuery } from '@/hooks/Student/Attendances/attendance.
 import { useOwnActivePlacementsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { isMobileDevice, requestMotionPermission } from '@/lib/device';
-import { Building2, CalendarClock, Camera, Clock, History, Laptop, Loader2, LogIn, LogOut, MapPin, TriangleAlert, Trees } from 'lucide-vue-next';
+import { Building2, CalendarClock, Camera, Clock, History, Laptop, Loader2, LogIn, LogOut, MapPin, TriangleAlert, Trees } from '@lucide/vue';
 import {
   ATTENDANCE_LOCATION_OPTIONS,
   ATTENDANCE_STATUS_VARIANTS,

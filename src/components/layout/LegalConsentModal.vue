@@ -10,7 +10,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter 
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { FileText, Loader2 } from 'lucide-vue-next';
+import { FileText, Loader2 } from '@lucide/vue';
 
 const { t } = useI18n();
 const authStore = useAuthStore();

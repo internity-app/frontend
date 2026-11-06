@@ -6,7 +6,7 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import LeaveForm from './_components/LeaveForm.vue';
 import { useStudentLeaveDetailQuery } from '@/hooks/Student/Leaves/leave.queries';
 import { useUpdateStudentLeaveMutation } from '@/hooks/Student/Leaves/leave.mutations';
-import { FilePen, Loader2 } from 'lucide-vue-next';
+import { FilePen, Loader2 } from '@lucide/vue';
 import type { UpdateLeavePayload } from '@/types/Student/Leaves/leave';
 
 const { t } = useI18n();

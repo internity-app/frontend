@@ -6,7 +6,7 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import AppVersionForm from './_components/AppVersionForm.vue';
 import { useAppVersionDetailQuery } from '@/hooks/Platform/AppVersions/appVersion.queries';
 import { useUpdateAppVersionMutation } from '@/hooks/Platform/AppVersions/appVersion.mutations';
-import { Rocket, Loader2 } from 'lucide-vue-next';
+import { Rocket, Loader2 } from '@lucide/vue';
 import type { UpdateAppVersionPayload } from '@/types/Platform/AppVersions/appVersion';
 
 const route = useRoute();

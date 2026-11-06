@@ -2,7 +2,6 @@
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { useAuthStore } from '@/stores/auth';
 import { useUpdateProfileMutation } from '@/hooks/Authentication/settings.mutations';
@@ -11,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { ImagePlus, Loader2, Save } from 'lucide-vue-next';
+import { ImagePlus, Loader2, Save } from '@lucide/vue';
 import type { AppLocale } from '@/types/Authentication/Auth';
 
 const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -34,14 +33,14 @@ const identityNumber = computed(() => {
   return null;
 });
 
-const formSchema = computed(() => toTypedSchema(z.object({
+const formSchema = computed(() => z.object({
   phone_number: z.string().trim().max(20, t('settings.profile.validation.phoneMax')),
   locale: z.enum(['id', 'en']),
   avatar: z.custom<File | null>().nullable().optional().refine(
     (file) => !file || (AVATAR_TYPES.includes(file.type) && file.size <= MAX_AVATAR_BYTES),
     t('settings.profile.validation.avatarInvalid')
   ),
-})));
+}));
 
 const form = useForm({
   validationSchema: formSchema,

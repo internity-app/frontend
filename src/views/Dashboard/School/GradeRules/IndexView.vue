@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { useGradeRulesQuery } from '@/hooks/School/GradeRules/gradeRule.queries';
 import { useDeleteGradeRuleMutation } from '@/hooks/School/GradeRules/gradeRule.mutations';
-import { FileSignature, Plus, Edit, Trash2 } from 'lucide-vue-next';
+import { FileSignature, Plus, Edit, Trash2 } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { GradeRule } from '@/types/School/GradeRules/gradeRule';

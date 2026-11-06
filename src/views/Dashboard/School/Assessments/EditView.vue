@@ -3,7 +3,6 @@ import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import AssessmentScoreEditor from '@/components/assessment/AssessmentScoreEditor.vue';
@@ -14,7 +13,7 @@ import { useAssessmentDetailQuery, useAssessmentFormOptionsQuery } from '@/hooks
 import { useCorrectAssessmentMutation } from '@/hooks/School/Assessments/assessment.mutations';
 import { editableLeafIds, type ScoreMap } from '@/lib/assessment';
 import { useAuthStore } from '@/stores/auth';
-import { ClipboardCheck, Loader2, Save, X } from 'lucide-vue-next';
+import { ClipboardCheck, Loader2, Save, X } from '@lucide/vue';
 import type { AssessorSide } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 
 const { t } = useI18n();
@@ -47,7 +46,7 @@ const initialScore = (id: number): number | undefined => {
   return requiredIds.value.has(id) ? row.score : row.adjusted_score ?? undefined;
 };
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   school_notes: z.string().max(1000, t('assessment.validation.notesMax', { max: 1000 })).nullable().optional()
     .transform((value) => (value && value.trim() !== '' ? value.trim() : null)),
   scores: z.array(z.object({
@@ -60,7 +59,7 @@ const schema = computed(() => toTypedSchema(z.object({
       ctx.addIssue({ code: 'custom', path: ['scores', index, 'score'], message: t('assessment.validation.scoreRequired') });
     }
   });
-})));
+}));
 
 const { handleSubmit, resetForm, values } = useForm({
   validationSchema: schema,

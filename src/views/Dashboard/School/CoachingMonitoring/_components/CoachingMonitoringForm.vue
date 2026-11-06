@@ -3,7 +3,6 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,7 +16,7 @@ import { useCoachingMonitoringFilterOptionsQuery } from '@/hooks/School/Coaching
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useAuthStore } from '@/stores/auth';
 import { getPlacementLocation } from '@/lib/display';
-import { Loader2, Paperclip, Save, X } from 'lucide-vue-next';
+import { Loader2, Paperclip, Save, X } from '@lucide/vue';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 import {
   COACHING_MONITORING_ATTACHMENT_TYPES,
@@ -49,7 +48,7 @@ const categoryLabel = (value: string, fallback?: string) =>
 
 const formatSize = (size: number) => (size >= 1024 * 1024 ? `${(size / (1024 * 1024)).toFixed(1)} MB` : `${Math.ceil(size / 1024)} KB`);
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   internship_placement_id: z.number().optional(),
   category: z.enum(COACHING_MONITORING_CATEGORIES, {
     required_error: t('schoolFeedback.coachingMonitoring.validation.categoryRequired'),
@@ -71,7 +70,7 @@ const schema = computed(() => toTypedSchema(z.object({
 }).refine((data) => isEdit.value || data.internship_placement_id !== undefined, {
   path: ['internship_placement_id'],
   message: t('schoolFeedback.common.placementRequired'),
-})));
+}));
 
 interface CoachingMonitoringFormValues {
   internship_placement_id?: number;

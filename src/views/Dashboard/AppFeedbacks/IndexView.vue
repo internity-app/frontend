@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/select';
 import { useUserAppFeedbacksQuery } from '@/hooks/AppFeedbacks/appFeedback.queries';
 import { formatDate } from '@/lib/date';
-import { MessageSquare, Plus, Eye } from 'lucide-vue-next';
+import { MessageSquare, Plus, Eye } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { APP_FEEDBACK_STATUS_VARIANTS } from '@/types/AppFeedbacks/appFeedback';
 import type { AppFeedback, AppFeedbackFilters } from '@/types/AppFeedbacks/appFeedback';

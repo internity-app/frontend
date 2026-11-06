@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { CheckCircle2, AlertTriangle, XCircle, Info, X } from 'lucide-vue-next'
+import { CheckCircle2, AlertTriangle, XCircle, Info, X } from '@lucide/vue'
 import type { ToastType } from '@/lib/toast'
 
 const props = withDefaults(defineProps<{

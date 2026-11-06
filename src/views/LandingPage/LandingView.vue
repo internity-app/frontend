@@ -4,7 +4,7 @@ import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowRight, ArrowUpRight, Book, Building2, Check, GraduationCap, MapPin, Users } from 'lucide-vue-next'
+import { ArrowRight, ArrowUpRight, Book, Building2, Check, GraduationCap, MapPin, Users } from '@lucide/vue'
 import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue'
 import { intlLocale } from '@/lib/locale'
 

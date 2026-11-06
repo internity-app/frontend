@@ -16,11 +16,10 @@ import { useUserFormOptionsQuery } from '@/hooks/System/Users/user.queries';
 import { useCreateUserMutation } from '@/hooks/System/Users/user.mutations';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useAuthStore } from '@/stores/auth';
-import { Users, Loader2, Save, X, Check } from 'lucide-vue-next';
+import { Users, Loader2, Save, X, Check } from '@lucide/vue';
 import type { StoreUserPayload } from '@/types/System/Users/user';
 import type { BranchFilters } from '@/types/Company/Branches/branch';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 
 const router = useRouter();
@@ -40,7 +39,7 @@ const isHeadOfMajorRole = (roleId: number | undefined | null) => {
   return roleTypeOf(roleId) === 'school' && (name.includes('kaprog') || name.includes('kaprodi') || name.includes('ketua jurusan'));
 };
 
-const formSchema = computed(() => toTypedSchema(z.object({
+const formSchema = computed(() => z.object({
   username: z.string().trim().min(1, t('system.users.validation.usernameRequired')).max(50, t('system.users.validation.usernameMax')),
   full_name: z.string().trim().min(1, t('system.users.validation.fullNameRequired')).max(100, t('system.users.validation.fullNameMax')),
   email: z.string().trim().min(1, t('system.users.validation.emailRequired')).email(t('system.users.validation.emailInvalid')).max(100, t('system.users.validation.emailMax')),
@@ -66,7 +65,7 @@ const formSchema = computed(() => toTypedSchema(z.object({
   } else if (type === 'company') {
     if (!data.company_id) ctx.addIssue({ code: 'custom', path: ['company_id'], message: t('system.users.validation.companyRequired') });
   }
-})));
+}));
 
 const form = useForm({
   validationSchema: formSchema,

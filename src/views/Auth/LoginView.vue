@@ -3,9 +3,8 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useForm } from 'vee-validate'
-import { toTypedSchema } from '@vee-validate/zod'
 import * as z from 'zod'
-import { ArrowLeft, Loader2 } from 'lucide-vue-next'
+import { ArrowLeft, Loader2 } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import {
   FormControl,
@@ -25,11 +24,11 @@ import type { ApiErrorResponse } from '@/types/api'
 
 const { t } = useI18n()
 
-const loginSchema = computed(() => toTypedSchema(z.object({
+const loginSchema = computed(() => z.object({
   login: z.string().min(1, t('auth.login.validation.loginRequired')),
   password: z.string().min(8, t('auth.login.validation.passwordMin')),
   remember_me: z.boolean().default(false)
-})))
+}))
 
 const form = useForm<LoginPayload>({
   validationSchema: loginSchema,
@@ -161,7 +160,7 @@ const onSubmit = form.handleSubmit(async (values) => {
               <span class="bg-white px-2 text-slate-400">{{ t('auth.login.orContinueWith') }}</span>
             </div>
           </div>
-          
+
           <div class="flex justify-center w-full overflow-hidden rounded-full">
             <GoogleLogin :callback="handleGoogleCallback" />
           </div>

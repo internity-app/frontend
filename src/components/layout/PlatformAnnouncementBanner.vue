@@ -3,7 +3,7 @@ import { computed, ref, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useIntervalFn } from '@vueuse/core';
 import { formatDateTime } from '@/lib/date';
-import { Info, Megaphone, TriangleAlert, Wrench, X, ExternalLink, RefreshCw, LogOut, Siren } from 'lucide-vue-next';
+import { Info, Megaphone, TriangleAlert, Wrench, X, ExternalLink, RefreshCw, LogOut, Siren } from '@lucide/vue';
 import { useActivePlatformAnnouncementQuery } from '@/hooks/Platform/Announcements/platformAnnouncement.queries';
 import { useMarkPlatformAnnouncementReadMutation } from '@/hooks/Platform/Announcements/platformAnnouncement.mutations';
 import { useLogoutMutation } from '@/hooks/Authentication/auth.mutations';

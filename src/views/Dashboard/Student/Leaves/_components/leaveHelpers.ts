@@ -1,4 +1,4 @@
-import { AlarmClock, CircleCheck, CircleX, ClipboardList, Clock, HeartPulse, LogOut, Repeat, SunMedium } from 'lucide-vue-next';
+import { AlarmClock, CircleCheck, CircleX, ClipboardList, Clock, HeartPulse, LogOut, Repeat, SunMedium } from '@lucide/vue';
 import type { Component } from 'vue';
 import { formatClock, formatDate } from '@/lib/date';
 import type { BadgeVariants } from '@/components/ui/badge';

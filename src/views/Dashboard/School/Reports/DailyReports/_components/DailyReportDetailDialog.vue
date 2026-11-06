@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import type { DailyReport, DailyReportStatus } from '@/types/School/Reports/DailyReports/dailyReport';
 import { formatClock, formatDateLong, formatDateTimeShort } from '@/lib/date';
 import { getDailyReportStatusVariant, getDailyReportPlacementLabel } from './dailyReportHelpers';
-import { BookOpen } from 'lucide-vue-next';
+import { BookOpen } from '@lucide/vue';
 
 defineProps<{
   open: boolean;

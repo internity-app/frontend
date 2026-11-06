@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import { Plus, Edit, Eye, Trash2, ClipboardList } from 'lucide-vue-next';
+import { Plus, Edit, Eye, Trash2, ClipboardList } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { useQuestionnairesQuery } from '@/hooks/Company/Questionnaires/questionnaire.queries';
 import { useDeleteQuestionnaireMutation } from '@/hooks/Company/Questionnaires/questionnaire.mutations';

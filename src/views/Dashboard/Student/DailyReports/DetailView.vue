@@ -14,7 +14,7 @@ import VerifyDailyReportDialog from './_components/VerifyDailyReportDialog.vue';
 import {
   getDailyReportStatusVariant,
 } from '@/views/Dashboard/School/Reports/DailyReports/_components/dailyReportHelpers';
-import { BookOpen, Loader2, ShieldCheck } from 'lucide-vue-next';
+import { BookOpen, Loader2, ShieldCheck } from '@lucide/vue';
 import type { DailyReport } from '@/types/Student/DailyReports/dailyReport';
 
 const { t } = useI18n();

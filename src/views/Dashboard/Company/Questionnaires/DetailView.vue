@@ -18,7 +18,7 @@ import {
   useQuestionnaireReportQuery,
   useQuestionnaireRespondentsQuery,
 } from '@/hooks/Company/Questionnaires/questionnaire.queries';
-import { ClipboardList, Eye, Loader2 } from 'lucide-vue-next';
+import { ClipboardList, Eye, Loader2 } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type {
   QuestionnaireRespondent,

@@ -18,7 +18,7 @@ import { usePlacementsQuery, usePlacementFilterOptionsQuery } from '@/hooks/Scho
 import { useFinalizePlacementMutation, useBatchFinalizePlacementMutation } from '@/hooks/School/Placements/placement.mutations';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
-import { GraduationCap, CheckCheck, CheckCircle } from 'lucide-vue-next';
+import { GraduationCap, CheckCheck, CheckCircle } from '@lucide/vue';
 import { usePagination } from '@/composables/Common/usePagination';
 import { confirmDialog } from '@/lib/confirm';
 import { getDurationDays, getPlacementLocation, getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/display';

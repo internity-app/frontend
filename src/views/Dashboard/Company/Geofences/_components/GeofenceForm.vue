@@ -3,7 +3,6 @@ import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
-import { toTypedSchema } from '@vee-validate/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,7 +11,7 @@ import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useAuthStore } from '@/stores/auth';
-import { Loader2, Save, X } from 'lucide-vue-next';
+import { Loader2, Save, X } from '@lucide/vue';
 import type { Geofence, GeofenceFormPayload } from '@/types/Company/Geofences/geofence';
 import type { BranchFilters } from '@/types/Company/Branches/branch';
 import type { MapCoordinate } from '@/types/map';
@@ -37,14 +36,14 @@ const branchFilters = computed<BranchFilters>(() => ({ page: 1, per_page: 20, se
 const { data: branchesData, isFetching: isFetchingBranches } = useAuthStore().hasPermission('company-branches:read') ? useBranchesQuery(branchFilters) : { data: ref(undefined), isFetching: ref(false) };
 const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => ({ value: b.id, label: b.name })));
 
-const schema = computed(() => toTypedSchema(z.object({
+const schema = computed(() => z.object({
   company_branch_id: z.number({ message: t('companyOps.geofences.form.validation.branchRequired') }).min(1, t('companyOps.geofences.form.validation.branchRequired')),
   name: z.string().trim().max(100, t('companyOps.geofences.form.validation.nameMax')).nullable().optional(),
   latitude: z.number({ message: t('companyOps.geofences.form.validation.latitudeRequired') }).min(-90, t('companyOps.geofences.form.validation.latitudeMin')).max(90, t('companyOps.geofences.form.validation.latitudeMax')),
   longitude: z.number({ message: t('companyOps.geofences.form.validation.longitudeRequired') }).min(-180, t('companyOps.geofences.form.validation.longitudeMin')).max(180, t('companyOps.geofences.form.validation.longitudeMax')),
   radius_meter: z.number({ message: t('companyOps.geofences.form.validation.radiusRequired') }).int(t('companyOps.geofences.form.validation.radiusInt')).min(1, t('companyOps.geofences.form.validation.radiusMin')),
   is_active: z.boolean().optional(),
-})));
+}));
 
 interface GeofenceFormValues {
   company_branch_id: number;

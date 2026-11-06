@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useIntervalFn } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { AlertCircle, CheckCircle2, Clock, Loader2, XCircle } from 'lucide-vue-next';
+import { AlertCircle, CheckCircle2, Clock, Loader2, XCircle } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import ProgressBar from '@/components/ui/ProgressBar.vue';
 import { useImportBatchDetailQuery, useImportProgressQuery } from '@/hooks/School/Imports/importBatch.queries';

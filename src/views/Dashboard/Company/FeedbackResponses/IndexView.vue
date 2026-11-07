@@ -4,12 +4,11 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import FeedbackCard from '@/components/ui/FeedbackCard.vue';
 import { useCompanyFillableFeedbacksQuery } from '@/hooks/Company/FeedbackResponses/feedbackResponse.queries';
 import { Loader2, PenLine } from '@lucide/vue';
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
@@ -17,11 +16,6 @@ const canFill = computed(() => authStore.hasPermission('feedbacks:read'));
 
 const { data, isLoading } = useCompanyFillableFeedbacksQuery();
 const rows = computed(() => data.value?.data ?? []);
-
-const targetRoleLabel = (role: string) => {
-  const key = `companyAssessment.feedbackResponses.targetRole.${role}`;
-  return te(key) ? t(key) : role;
-};
 </script>
 
 <template>
@@ -42,31 +36,14 @@ const targetRoleLabel = (role: string) => {
     </div>
 
     <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-      <div
+      <FeedbackCard
         v-for="feedback in rows"
         :key="feedback.id"
-        class="flex flex-col justify-between gap-4 rounded-md border border-slate-200 bg-white p-5 shadow-sm"
-      >
-        <div class="space-y-2">
-          <div class="flex items-start justify-between gap-3">
-            <h3 class="font-bold text-navy-internity">{{ feedback.title }}</h3>
-            <Badge variant="outline" class="shrink-0">{{ targetRoleLabel(feedback.target_role) }}</Badge>
-          </div>
-          <p class="text-sm text-slate-500">
-            {{ t('companyAssessment.feedbackResponses.index.questionsCount', { count: feedback.questions?.length ?? 0 }) }}
-          </p>
-        </div>
-
-        <Button
-          v-if="canFill"
-          variant="gradientTeal"
-          class="w-full"
-          @click="router.push({ name: 'company.feedback-responses.fill', params: { id: feedback.id } })"
-        >
-          <PenLine class="w-4 h-4" />
-          {{ t('companyAssessment.feedbackResponses.index.fill') }}
-        </Button>
-      </div>
+        :feedback="feedback"
+        :can-fill="canFill"
+        :show-status="false"
+        @fill="router.push({ name: 'company.feedback-responses.fill', params: { id: feedback.id } })"
+      />
     </div>
   </div>
 </template>

@@ -9,7 +9,7 @@ import { useOwnPlacementOptionsQuery } from '@/hooks/Student/Placements/ownPlace
 import { useAuthStore } from '@/stores/auth';
 import { ClipboardCheck, Loader2, TriangleAlert } from '@lucide/vue';
 import type { Feedback } from '@/types/Student/Feedbacks/feedback';
-import SurveyCard from './SurveyCard.vue';
+import FeedbackCard from '@/components/ui/FeedbackCard.vue';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -72,16 +72,13 @@ const openFill = (feedback: Feedback) => {
     </div>
 
     <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-      <SurveyCard
+      <FeedbackCard
         v-for="feedback in rows"
         :key="feedback.id"
-        :title="feedback.title"
-        :meta="t('studentServices.feedbacks.index.questionsCount', { count: feedback.questions?.length ?? 0 })"
-        :submitted="feedback.is_submitted"
-        :status-label="feedback.is_submitted ? t('studentServices.feedbacks.index.submitted') : t('studentServices.feedbacks.index.notSubmitted')"
-        :action-label="feedback.is_submitted ? t('studentServices.feedbacks.index.viewAnswers') : t('studentServices.feedbacks.index.fill')"
-        :disabled="!placementId"
-        @open="openFill(feedback)"
+        :feedback="feedback"
+        :can-fill="!!placementId"
+        view-submitted
+        @fill="openFill(feedback)"
       />
     </div>
   </div>

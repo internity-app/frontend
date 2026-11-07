@@ -31,6 +31,8 @@
     "placeholder": "Isi nilai 0 sampai 100",
     "correctionPlaceholder": "Isi bila ingin dikoreksi",
     "original": "Nilai asli: {score}",
+    "corrected": "Dikoreksi",
+    "correctedFrom": "Nilai asli {original}, setelah koreksi {corrected}",
     "readOnly": "Diisi oleh pihak lain",
     "side": {
       "school": "Nilai jurusan",

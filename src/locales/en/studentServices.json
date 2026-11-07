@@ -239,12 +239,7 @@
         "feedbacks": "School Surveys",
         "questionnaires": "Internship Questionnaires"
       },
-      "empty": "No surveys are available yet.",
-      "questionsCount": "{count} questions",
-      "submitted": "Completed",
-      "notSubmitted": "Not Completed",
-      "viewAnswers": "View Answers",
-      "fill": "Fill Survey"
+      "empty": "No surveys are available yet."
     },
     "fill": {
       "fallbackTitle": "Fill Survey",
@@ -257,10 +252,6 @@
     "index": {
       "noPlacement": "There is no active internship placement yet, so company questionnaires are not available.",
       "empty": "No questionnaires are available yet.",
-      "questionsCount": "{count} questions",
-      "submitted": "Completed",
-      "notSubmitted": "Not Completed",
-      "viewAnswers": "View Answers",
       "fill": "Fill Questionnaire"
     },
     "fill": {

@@ -7,7 +7,7 @@ import { useOwnPlacementOptionsQuery } from '@/hooks/Student/Placements/ownPlace
 import { useAuthStore } from '@/stores/auth';
 import { ClipboardList, Loader2, TriangleAlert } from '@lucide/vue';
 import type { Questionnaire } from '@/types/Student/Questionnaires/questionnaire';
-import SurveyCard from './SurveyCard.vue';
+import FeedbackCard from '@/components/ui/FeedbackCard.vue';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -45,17 +45,14 @@ const openFill = (questionnaire: Questionnaire) => {
     </div>
 
     <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-      <SurveyCard
+      <FeedbackCard
         v-for="questionnaire in rows"
         :key="questionnaire.id"
-        :title="questionnaire.title"
-        :subtitle="questionnaire.company?.name"
-        :meta="t('studentServices.questionnaires.index.questionsCount', { count: questionnaire.questions?.length ?? 0 })"
-        :submitted="questionnaire.is_submitted"
-        :status-label="questionnaire.is_submitted ? t('studentServices.questionnaires.index.submitted') : t('studentServices.questionnaires.index.notSubmitted')"
-        :action-label="questionnaire.is_submitted ? t('studentServices.questionnaires.index.viewAnswers') : t('studentServices.questionnaires.index.fill')"
-        :disabled="!placementId"
-        @open="openFill(questionnaire)"
+        :feedback="questionnaire"
+        :can-fill="!!placementId"
+        :fill-label="t('studentServices.questionnaires.index.fill')"
+        view-submitted
+        @fill="openFill(questionnaire)"
       />
     </div>
   </div>

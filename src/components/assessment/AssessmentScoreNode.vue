@@ -17,6 +17,7 @@ defineProps<{
   stored: ScoreMap;
   hasEditableSides: boolean;
   showOriginal?: boolean;
+  originals?: ScoreMap;
 }>();
 
 const { t } = useI18n();
@@ -52,6 +53,7 @@ const onInput = (onChange: (value: number | undefined) => void, value: string | 
         :stored="stored"
         :has-editable-sides="hasEditableSides"
         :show-original="showOriginal"
+        :originals="originals"
       />
     </div>
 
@@ -79,6 +81,12 @@ const onInput = (onChange: (value: number | undefined) => void, value: string | 
       </template>
       <div v-else class="flex items-center gap-2">
         <Badge :variant="getScoreVariant(stored[component.id] ?? null)">{{ formatScore(stored[component.id]) }}</Badge>
+        <template v-if="originals?.[component.id] !== undefined">
+          <Badge variant="warning">{{ t('assessment.score.corrected') }}</Badge>
+          <span class="text-xs text-slate-500">
+            {{ t('assessment.score.correctedFrom', { original: formatScore(originals[component.id]), corrected: formatScore(stored[component.id]) }) }}
+          </span>
+        </template>
         <span v-if="hasEditableSides" class="text-xs text-slate-500">{{ t('assessment.score.readOnly') }}</span>
       </div>
     </div>

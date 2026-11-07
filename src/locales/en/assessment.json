@@ -31,6 +31,8 @@
     "placeholder": "Enter a score from 0 to 100",
     "correctionPlaceholder": "Fill in to correct",
     "original": "Original score: {score}",
+    "corrected": "Corrected",
+    "correctedFrom": "Original {original}, after correction {corrected}",
     "readOnly": "Filled in by the other party",
     "side": {
       "school": "Major score",

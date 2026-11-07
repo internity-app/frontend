@@ -239,12 +239,7 @@
         "feedbacks": "Survei Sekolah",
         "questionnaires": "Kuesioner PKL"
       },
-      "empty": "Belum ada survei yang tersedia.",
-      "questionsCount": "{count} pertanyaan",
-      "submitted": "Sudah Diisi",
-      "notSubmitted": "Belum Diisi",
-      "viewAnswers": "Lihat Jawaban",
-      "fill": "Isi Survei"
+      "empty": "Belum ada survei yang tersedia."
     },
     "fill": {
       "fallbackTitle": "Isi Survei",
@@ -257,10 +252,6 @@
     "index": {
       "noPlacement": "Belum ada penempatan PKL aktif, sehingga kuesioner perusahaan belum tersedia.",
       "empty": "Belum ada kuesioner yang tersedia.",
-      "questionsCount": "{count} pertanyaan",
-      "submitted": "Sudah Diisi",
-      "notSubmitted": "Belum Diisi",
-      "viewAnswers": "Lihat Jawaban",
       "fill": "Isi Kuesioner"
     },
     "fill": {

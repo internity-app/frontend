@@ -120,12 +120,6 @@
     }
   },
   "feedbackResponses": {
-    "targetRole": {
-      "Student": "Siswa",
-      "Parent": "Orang Tua / Wali",
-      "SchoolSupervisor": "Guru Pembimbing",
-      "CompanySupervisor": "Pembimbing Industri PKL"
-    },
     "questionType": {
       "Essay": "Esai",
       "Options": "Pilihan",
@@ -141,9 +135,7 @@
     "index": {
       "title": "Isi Survei",
       "subtitle": "Survei aktif yang perlu Anda isi sebagai Pembimbing Industri PKL.",
-      "empty": "Belum ada survei aktif yang perlu diisi.",
-      "questionsCount": "{count} pertanyaan",
-      "fill": "Isi Survei"
+      "empty": "Belum ada survei aktif yang perlu diisi."
     },
     "fill": {
       "defaultTitle": "Isi Survei",

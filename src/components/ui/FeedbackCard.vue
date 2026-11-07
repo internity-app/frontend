@@ -1,15 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { CalendarRange, CircleCheck, ClipboardList, PenLine } from '@lucide/vue';
+import { Building2, CalendarRange, CircleCheck, ClipboardList, Eye, PenLine } from '@lucide/vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/date';
 import { FEEDBACK_QUESTION_TYPE_OPTIONS, type Feedback } from '@/types/School/Feedbacks/feedback';
+import type { Questionnaire } from '@/types/Company/Questionnaires/questionnaire';
 
 const props = defineProps<{
-  feedback: Feedback;
+  feedback: Feedback | Questionnaire;
   canFill: boolean;
+  viewSubmitted?: boolean;
+  showStatus?: boolean;
+  fillLabel?: string;
 }>();
 
 const emit = defineEmits<{ (e: 'fill'): void }>();
@@ -17,9 +21,17 @@ const emit = defineEmits<{ (e: 'fill'): void }>();
 const { t, te } = useI18n();
 
 const roleLabel = computed(() => {
+  if (!('target_role' in props.feedback)) return null;
   const key = `schoolFeedback.feedbacks.targetRole.${props.feedback.target_role}`;
   return te(key) ? t(key) : props.feedback.target_role;
 });
+
+const subtitle = computed(() => {
+  if ('internship_period' in props.feedback) return props.feedback.internship_period?.name ?? null;
+  return props.feedback.company?.name ?? null;
+});
+
+const isView = computed(() => !!props.viewSubmitted && props.feedback.is_submitted);
 
 const questions = computed(() => props.feedback.questions ?? []);
 const requiredCount = computed(() => questions.value.filter((question) => question.is_required).length);
@@ -39,20 +51,23 @@ const typeSummary = computed(() =>
       </span>
       <div class="min-w-0 flex-1">
         <h3 class="line-clamp-2 font-bold leading-snug text-navy-internity">{{ feedback.title }}</h3>
-        <p v-if="feedback.internship_period" class="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
-          <CalendarRange class="size-3.5 shrink-0" />
-          <span class="truncate">{{ feedback.internship_period.name }}</span>
+        <p v-if="subtitle" class="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+          <CalendarRange v-if="'internship_period' in feedback" class="size-3.5 shrink-0" />
+          <Building2 v-else class="size-3.5 shrink-0" />
+          <span class="truncate">{{ subtitle }}</span>
         </p>
       </div>
     </header>
 
     <div class="flex flex-wrap items-center gap-2">
-      <Badge variant="outline">{{ roleLabel }}</Badge>
-      <Badge v-if="feedback.is_submitted" variant="teal">
-        <CircleCheck class="size-3" />
-        {{ t('schoolFeedback.feedbacks.fill.index.filledBefore') }}
-      </Badge>
-      <Badge v-else variant="secondary">{{ t('schoolFeedback.feedbacks.fill.index.notFilled') }}</Badge>
+      <Badge v-if="roleLabel" variant="tealSoft">{{ roleLabel }}</Badge>
+      <template v-if="showStatus !== false">
+        <Badge v-if="feedback.is_submitted" variant="teal">
+          <CircleCheck class="size-3" />
+          {{ t('schoolFeedback.feedbacks.fill.index.filledBefore') }}
+        </Badge>
+        <Badge v-else variant="secondary">{{ t('schoolFeedback.feedbacks.fill.index.notFilled') }}</Badge>
+      </template>
     </div>
 
     <dl class="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3 text-sm">
@@ -76,9 +91,9 @@ const typeSummary = computed(() =>
       <p v-if="feedback.created_at" class="text-xs text-slate-400">
         {{ t('schoolFeedback.feedbacks.fill.index.createdAt', { date: formatDate(feedback.created_at) }) }}
       </p>
-      <Button v-if="canFill" variant="gradientTeal" class="w-full" @click="emit('fill')">
-        <PenLine class="size-4" />
-        {{ t('schoolFeedback.feedbacks.fill.index.fill') }}
+      <Button v-if="canFill" :variant="isView ? 'outline' : 'gradientTeal'" class="w-full" @click="emit('fill')">
+        <component :is="isView ? Eye : PenLine" class="size-4" />
+        {{ isView ? t('schoolFeedback.feedbacks.fill.index.viewAnswers') : (fillLabel ?? t('schoolFeedback.feedbacks.fill.index.fill')) }}
       </Button>
     </footer>
   </article>

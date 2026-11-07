@@ -29,6 +29,9 @@ const formatScore = (value: number | null | undefined) =>
 
 const storedScores = (scores: PlacementAssessment['scores']) =>
   Object.fromEntries(scores.map((score) => [score.component_id, score.score]));
+
+const originalScores = (scores: PlacementAssessment['scores']) =>
+  Object.fromEntries(scores.filter((score) => score.is_adjusted && score.original_score !== undefined).map((score) => [score.component_id, score.original_score]));
 </script>
 
 <template>
@@ -85,6 +88,7 @@ const storedScores = (scores: PlacementAssessment['scores']) =>
           :editable-sides="[]"
           :entered="{}"
           :stored="storedScores(assessment.scores)"
+          :originals="originalScores(assessment.scores)"
         />
         <p v-if="assessment.school_notes" class="text-sm text-slate-600">{{ t('schoolReports.reports.assessments.detail.schoolNotes', { notes: assessment.school_notes }) }}</p>
         <p v-if="assessment.company_notes" class="text-sm text-slate-600">{{ t('schoolReports.reports.assessments.detail.companyNotes', { notes: assessment.company_notes }) }}</p>

@@ -120,12 +120,6 @@
     }
   },
   "feedbackResponses": {
-    "targetRole": {
-      "Student": "Student",
-      "Parent": "Parent / Guardian",
-      "SchoolSupervisor": "School Supervisor",
-      "CompanySupervisor": "Industry Internship Supervisor"
-    },
     "questionType": {
       "Essay": "Essay",
       "Options": "Multiple Choice",
@@ -141,9 +135,7 @@
     "index": {
       "title": "Fill Survey",
       "subtitle": "Active surveys you need to fill in as an Industry Internship Supervisor.",
-      "empty": "There are no active surveys to fill in yet.",
-      "questionsCount": "{count} questions",
-      "fill": "Fill Survey"
+      "empty": "There are no active surveys to fill in yet."
     },
     "fill": {
       "defaultTitle": "Fill Survey",

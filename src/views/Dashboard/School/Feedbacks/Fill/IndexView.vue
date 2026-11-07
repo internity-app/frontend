@@ -6,7 +6,7 @@ import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { useFillableFeedbacksQuery } from '@/hooks/School/Feedbacks/feedback.queries';
 import { Loader2, PenLine } from '@lucide/vue';
-import FeedbackFillCard from './_components/FeedbackFillCard.vue';
+import FeedbackCard from '@/components/ui/FeedbackCard.vue';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -37,7 +37,7 @@ const rows = computed(() => data.value?.data ?? []);
     </div>
 
     <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-      <FeedbackFillCard
+      <FeedbackCard
         v-for="feedback in rows"
         :key="feedback.id"
         :feedback="feedback"

@@ -15,6 +15,8 @@ const props = defineProps<{
   /** Nilai yang sudah tersimpan: ditampilkan pada kolom baca saja, atau sebagai nilai asli saat koreksi. */
   stored: ScoreMap;
   showOriginal?: boolean;
+  /** Nilai asli komponen yang sudah dikoreksi, berdasarkan id komponen. */
+  originals?: ScoreMap;
 }>();
 
 const { t } = useI18n();
@@ -54,6 +56,7 @@ const sideScores = computed(() => (['school', 'company'] as AssessorSide[])
       :stored="stored"
       :has-editable-sides="editableSides.length > 0"
       :show-original="showOriginal"
+      :originals="originals"
     />
 
     <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 px-4 py-3">

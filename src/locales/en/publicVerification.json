@@ -11,7 +11,7 @@
   "score": "Final score",
   "signatures": "Digital signatures",
   "nip": "NIP {nip}",
-  "notFound": "Certificate not found.",
+  "notFound": "Certificate not found. Make sure you use the verification code printed on the certificate, not the certificate number.",
   "status": {
     "Draft": "Draft",
     "Active": "Active",

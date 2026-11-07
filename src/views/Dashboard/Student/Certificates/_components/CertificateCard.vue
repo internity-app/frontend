@@ -44,6 +44,9 @@ const fileUrl = computed(() => resolveStorageUrl(props.certificate.file?.file_pa
         <p class="truncate font-mono text-sm font-bold" :title="certificate.certificate_number ?? ''">
           {{ certificate.certificate_number || t('ui.certificate.numberUnavailable') }}
         </p>
+        <p v-if="certificate.verification_code" class="truncate font-mono text-xs text-white/80" :title="t('ui.certificate.verificationCode')">
+          {{ certificate.verification_code }}
+        </p>
       </div>
     </div>
 

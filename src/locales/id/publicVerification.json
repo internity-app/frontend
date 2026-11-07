@@ -11,7 +11,7 @@
   "score": "Nilai akhir",
   "signatures": "Tanda tangan digital",
   "nip": "NIP {nip}",
-  "notFound": "Sertifikat tidak ditemukan.",
+  "notFound": "Sertifikat tidak ditemukan. Pastikan Anda memakai kode verifikasi yang tercetak pada sertifikat, bukan nomor sertifikat.",
   "status": {
     "Draft": "Draf",
     "Active": "Aktif",

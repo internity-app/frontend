@@ -43,6 +43,11 @@ const statusLabel = computed(() => translateOrRaw(`studentServices.certificates.
             <p class="break-all font-mono text-base font-bold text-navy-internity">
               {{ certificate.certificate_number || t('ui.certificate.numberUnavailable') }}
             </p>
+            <template v-if="certificate.verification_code">
+              <p class="mt-2 text-xs text-slate-500">{{ t('ui.certificate.verificationCode') }}</p>
+              <p class="break-all font-mono text-sm font-semibold text-slate-700">{{ certificate.verification_code }}</p>
+              <p class="text-xs text-slate-500">{{ t('ui.certificate.verificationCodeHint') }}</p>
+            </template>
           </div>
           <Badge :variant="certificate.status === 'Active' ? 'success' : certificate.status === 'Revoked' ? 'destructive' : 'warning'">
             {{ statusLabel }}

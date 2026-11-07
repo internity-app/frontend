@@ -243,7 +243,7 @@
       "title": "Import School Users",
       "description": "Upload an Excel/CSV file to add school user accounts in bulk. The process runs in the background and its progress can be monitored.",
       "step1": "1. Download the template",
-      "step1Hint": "The template only has full name, email, and employee ID. Roles and majors are set in the user form. New accounts must change their password at first login.",
+      "step1Hint": "The template only has full name, email, and employee ID. New accounts are created without a role and must change their password at first login. Set the role, major, and class in User Management. Rows for accounts that already hold a role, or for your own account, are rejected.",
       "downloadTemplate": "Download Template",
       "step2": "2. Select the import file",
       "step3": "3. If the user already exists",
@@ -254,7 +254,7 @@
         },
         "replace": {
           "label": "Update existing data",
-          "description": "Data of the same user is overwritten with the file content."
+          "description": "The name, email, and employee ID of the same role-less account are updated from the file."
         }
       },
       "process": "Start Import"

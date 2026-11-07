@@ -10,9 +10,9 @@ import { Loader2, ShieldAlert, ShieldCheck } from '@lucide/vue';
 
 const route = useRoute();
 const { t, te } = useI18n();
-const certificateNumber = computed(() => String(route.params.certificateNumber ?? ''));
+const verificationCode = computed(() => String(route.params.verificationCode ?? ''));
 
-const { data, isLoading } = usePublicCertificateQuery(certificateNumber);
+const { data, isLoading } = usePublicCertificateQuery(verificationCode);
 const certificate = computed(() => data.value?.data ?? null);
 
 const statusLabel = (status: string) => (te(`publicVerification.status.${status}`) ? t(`publicVerification.status.${status}`) : status);

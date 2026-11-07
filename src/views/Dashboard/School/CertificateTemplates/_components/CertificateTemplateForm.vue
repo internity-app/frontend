@@ -20,7 +20,7 @@ import {
   canvasForPaper, hasElementImage, normalizeElement, paperRatio,
 } from '@/types/School/CertificateTemplates/certificateTemplate';
 import type {
-  CertificateOrientation, CertificatePaperSize, CertificateTemplate, CertificateTemplatePayload, LayoutElement,
+  CertificateOrientation, CertificatePaperSize, CertificateTemplate, CertificateTemplatePayload, LayoutElement, LayoutElementResponse,
 } from '@/types/School/CertificateTemplates/certificateTemplate';
 
 const props = defineProps<{
@@ -84,6 +84,12 @@ const schema = computed(() => z.object({
   layout_elements: z.array(elementSchema.value).min(1, t('schoolCertificateTemplates.validation.elementsMin')),
 }));
 
+/** Objek `image_file` dari backend menjadi URL pratinjau; hanya `image_file_id` yang dikirim kembali saat simpan. */
+const elementFromResponse = (element: LayoutElementResponse): LayoutElement => {
+  const { image_file: imageFile, ...rest } = element;
+  return normalizeElement({ ...rest, image_preview: imageFile?.file_path ? resolveStorageUrl(imageFile.file_path) : null });
+};
+
 const defaultCanvas = canvasForPaper(props.template?.paper_size ?? CERTIFICATE_DEFAULT_PAPER, props.template?.orientation ?? CERTIFICATE_DEFAULT_ORIENTATION);
 
 const { handleSubmit, values, errors, setFieldValue } = useForm({
@@ -97,7 +103,7 @@ const { handleSubmit, values, errors, setFieldValue } = useForm({
     canvas_width: props.template?.canvas_width ?? defaultCanvas.width,
     canvas_height: props.template?.canvas_height ?? defaultCanvas.height,
     background_file: undefined as File | undefined,
-    layout_elements: (props.template?.layout_elements ?? [{ field: 'student_name', type: 'text', x: 0, y: 0 }]).map(normalizeElement) as LayoutElement[],
+    layout_elements: (props.template?.layout_elements ?? [{ field: 'student_name', type: 'text', x: 0, y: 0 }]).map(elementFromResponse),
   },
 });
 

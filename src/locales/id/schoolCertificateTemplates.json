@@ -95,7 +95,7 @@
     "kindText": "Teks sendiri",
     "text": "Teks",
     "textElement": "Teks",
-    "textHint": "Teks bisa memuat data otomatis. Tulis nama datanya di dalam dua kurung kurawal, misalnya student_name untuk nama siswa atau certificate_number untuk nomor sertifikat.",
+    "textHint": "Teks bisa memuat data otomatis. Tulis nama datanya di dalam dua kurung kurawal, misalnya student_name untuk nama siswa atau certificate_number untuk nomor sertifikat. Kode verifikasi sertifikat ditulis dengan verification_code. Template lama baru mencetak kode itu setelah teksnya ditambahkan.",
     "x": "Jarak dari kiri (X)",
     "y": "Jarak dari atas (Y)",
     "fontSize": "Ukuran huruf",

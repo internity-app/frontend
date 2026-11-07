@@ -103,6 +103,9 @@ export const normalizeElement = (element: LayoutElement): LayoutElement => {
   return { ...element, type: element.text ? 'text' : elementTypeForField(element.field) };
 };
 
+/** Elemen dari respons: `image_file` berupa objek berkas tersimpan, bukan unggahan `File` seperti pada payload. */
+export type LayoutElementResponse = Omit<LayoutElement, 'image_file' | 'image_preview'> & { image_file?: FileAttachment | null };
+
 export interface CertificateTemplate {
   id: number;
   school_id: number;
@@ -113,7 +116,7 @@ export interface CertificateTemplate {
   canvas_height: number;
   paper_size: CertificatePaperSize;
   orientation: CertificateOrientation;
-  layout_elements: LayoutElement[];
+  layout_elements: LayoutElementResponse[];
   is_active: boolean;
   background_file: FileAttachment | null;
   created_by_user: { id: number; full_name: string | null } | null;

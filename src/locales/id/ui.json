@@ -163,6 +163,8 @@
   "certificate": {
     "number": "Nomor Sertifikat",
     "numberUnavailable": "Nomor belum tersedia",
+    "verificationCode": "Kode Verifikasi",
+    "verificationCodeHint": "Kode ini dipakai untuk memverifikasi sertifikat di halaman publik. Nomor sertifikat tidak bisa dipakai untuk itu.",
     "student": "Siswa",
     "placement": "Tempat PKL",
     "issueDate": "Tanggal Terbit",

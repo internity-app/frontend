@@ -243,7 +243,7 @@
       "title": "Impor Pengguna Sekolah",
       "description": "Unggah file Excel/CSV untuk menambahkan akun pengguna sekolah secara massal. Proses berjalan di latar belakang dan progresnya dapat dipantau.",
       "step1": "1. Unduh template",
-      "step1Hint": "Template hanya berisi nama lengkap, email, dan NIP. Role dan jurusan diatur lewat form pengguna. Akun baru wajib mengganti kata sandi saat login pertama.",
+      "step1Hint": "Template hanya berisi nama lengkap, email, dan NIP. Akun baru dibuat tanpa role dan wajib mengganti kata sandi saat login pertama. Atur role, jurusan, dan kelas lewat Manajemen Pengguna. Baris dengan akun yang sudah punya role, atau akun Anda sendiri, akan ditolak.",
       "downloadTemplate": "Unduh Template",
       "step2": "2. Pilih file impor",
       "step3": "3. Jika pengguna sudah ada",
@@ -254,7 +254,7 @@
         },
         "replace": {
           "label": "Perbarui data yang sudah ada",
-          "description": "Data pengguna yang sama ditimpa dengan isi file."
+          "description": "Nama, email, dan NIP akun tanpa role yang sama diperbarui dengan isi file."
         }
       },
       "process": "Proses Impor"

@@ -163,6 +163,8 @@
   "certificate": {
     "number": "Certificate Number",
     "numberUnavailable": "Number not available yet",
+    "verificationCode": "Verification Code",
+    "verificationCodeHint": "This code verifies the certificate on the public page. The certificate number cannot be used for that.",
     "student": "Student",
     "placement": "Internship Placement",
     "issueDate": "Issue Date",

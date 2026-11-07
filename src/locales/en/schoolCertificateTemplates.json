@@ -95,7 +95,7 @@
     "kindText": "Your own text",
     "text": "Text",
     "textElement": "Text",
-    "textHint": "Text can include automatic data. Write the data name inside double curly braces, for example student_name for the student name or certificate_number for the certificate number.",
+    "textHint": "Text can include automatic data. Write the data name inside double curly braces, for example student_name for the student name or certificate_number for the certificate number. The verification code is written as verification_code. Older templates only print it once that text is added.",
     "x": "Distance from left (X)",
     "y": "Distance from top (Y)",
     "fontSize": "Font size",

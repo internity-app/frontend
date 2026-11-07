@@ -105,9 +105,9 @@ const onSubmit = handleSubmit((formValues) => {
     holiday_policy: formValues.holiday_policy,
   };
 
-  if (!isEdit.value) {
-    const companyId = authStore.isCompanyUser ? authStore.companyId : formValues.company_id;
-    if (companyId) payload.company_id = companyId;
+  /** Backend menolak company_id dari akun perusahaan; tenantnya diambil dari akun. */
+  if (!isEdit.value && !authStore.isCompanyUser && formValues.company_id) {
+    payload.company_id = formValues.company_id;
   }
 
   emit('submit', payload);

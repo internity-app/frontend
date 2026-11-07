@@ -27,7 +27,7 @@ const router = createRouter({
         meta: { requiresGuest: false }
       },
       {
-        path: '/certificates/:certificateNumber',
+        path: '/certificates/:verificationCode',
         name: 'certificate.verification',
         component: () => import('@/views/Public/CertificateVerificationView.vue'),
         meta: { requiresGuest: false }

@@ -203,6 +203,7 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
     header: t('schoolPlacement.certificates.index.columns.numberDate'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-mono text-sm font-bold text-navy-internity' }, row.original.certificate_number || '-'),
+      row.original.verification_code ? h('span', { class: 'font-mono text-xs text-slate-600', title: t('ui.certificate.verificationCode') }, row.original.verification_code) : null,
       h('span', { class: 'text-xs text-slate-500' }, formatDate(row.original.issue_date))
     ])
   },

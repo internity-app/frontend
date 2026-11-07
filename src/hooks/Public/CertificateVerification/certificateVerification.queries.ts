@@ -5,11 +5,11 @@ import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
 
-export const usePublicCertificateQuery = (certificateNumber: Ref<string>) => {
+export const usePublicCertificateQuery = (verificationCode: Ref<string>) => {
   return useQuery({
-    queryKey: ['public-certificate', certificateNumber],
-    queryFn: () => CertificateVerificationService.getPublicCertificate(certificateNumber.value),
-    enabled: () => !!certificateNumber.value,
+    queryKey: ['public-certificate', verificationCode],
+    queryFn: () => CertificateVerificationService.getPublicCertificate(verificationCode.value),
+    enabled: () => !!verificationCode.value,
     throwOnError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
       return false;

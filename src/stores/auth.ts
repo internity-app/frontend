@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
+import { queryClient } from '@/plugins/vue-query';
 import type { User, Role, Permission } from '@/types/Authentication/Auth';
 
 export const ACCESS_TOKEN_KEY = 'internity_access_token';
@@ -34,6 +35,7 @@ export const useAuthStore = defineStore('auth', () => {
   };
 
   const clearState = () => {
+    queryClient.clear();
     user.value = null;
     access_token.value = null;
     access_token_expires_at.value = null;
@@ -50,6 +52,7 @@ export const useAuthStore = defineStore('auth', () => {
     access_token.value = localStorage.getItem(ACCESS_TOKEN_KEY) || null;
     access_token_expires_at.value = readExpiresAt();
     if (!access_token.value) {
+      queryClient.clear();
       user.value = null;
     }
   };
@@ -95,7 +98,6 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isCompanyUser = computed(() => user.value?.role_type === 'company');
   const companyId = computed(() => user.value?.profile?.company_id ?? null);
-  const isSchoolSupervisor = computed(() => user.value?.profile?.type === 'school');
 
   return {
     user,
@@ -105,7 +107,6 @@ export const useAuthStore = defineStore('auth', () => {
     isSuperAdmin,
     isCompanyUser,
     companyId,
-    isSchoolSupervisor,
     setAuth,
     clearState,
     isTokenExpiringSoon,

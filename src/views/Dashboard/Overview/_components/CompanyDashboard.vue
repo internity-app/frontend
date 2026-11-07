@@ -1,39 +1,20 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { CompanyDashboardData } from '@/types/Dashboard/Dashboard';
-import { Users, FileText, CheckSquare, Activity, ClipboardList } from '@lucide/vue';
+import type { CompanyDashboardData } from '@/types/Dashboard/Overview/company';
+import { Users, FileText, CheckSquare, ClipboardList } from '@lucide/vue';
 import { useAuthStore } from '@/stores/auth';
 import StatCard from '@/components/ui/StatCard.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
-import BaseChart from '@/components/ui/chart/BaseChart.vue';
-import { lineOption, CHART_COLORS } from '@/lib/chart';
-import DashboardActivities from './DashboardActivities.vue';
-import DashboardAnnouncements from './DashboardAnnouncements.vue';
-import { trendDayLabel } from './trendLabel';
+import AttendanceTrendChart from './shared/AttendanceTrendChart.vue';
+import DashboardActivities from './shared/DashboardActivities.vue';
+import DashboardAnnouncements from './shared/DashboardAnnouncements.vue';
 
-const props = defineProps<{
+defineProps<{
   data: CompanyDashboardData;
 }>();
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const authStore = useAuthStore();
-
-const isTrendEmpty = computed(() =>
-  (props.data.attendance_trend ?? []).every((day) => day.present + day.late + day.absent === 0)
-);
-
-const trendChartOption = computed(() => {
-  const trends = props.data.attendance_trend || [];
-  return lineOption({
-    categories: trends.map(item => trendDayLabel(item.day, t, te)),
-    series: [
-      { name: t('dashboard.present'), data: trends.map(item => item.present), color: CHART_COLORS.teal },
-      { name: t('dashboard.late'), data: trends.map(item => item.late), color: CHART_COLORS.amber },
-      { name: t('dashboard.absent'), data: trends.map(item => item.absent), color: CHART_COLORS.red },
-    ],
-  });
-});
 </script>
 
 <template>
@@ -77,15 +58,7 @@ const trendChartOption = computed(() => {
     </div>
 
     <div class="grid gap-6 lg:grid-cols-3">
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2">
-        <h3 class="text-lg font-bold text-navy-internity mb-6 flex items-center gap-2">
-          <Activity :size="20" class="text-teal-internity" />
-          {{ t('dashboard.company.trend') }}
-        </h3>
-        <div class="h-72 w-full">
-          <BaseChart :option="trendChartOption" :empty="isTrendEmpty" :empty-text="t('dashboard.trendEmpty')" />
-        </div>
-      </div>
+      <AttendanceTrendChart class="lg:col-span-2" :title="t('dashboard.company.trend')" :trend="data.attendance_trend" />
 
       <div class="relative">
         <DashboardAnnouncements class="lg:absolute lg:inset-0" :announcements="data.announcements" />

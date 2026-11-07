@@ -171,11 +171,7 @@ const handleClear = () => {
   confirmThen({ title: t('chats.roomInfo.clearTitle'), message: t('chats.roomInfo.clearMessage') }, () => clearChat(roomId));
 };
 
-const canManageMember = (member: ChatRoomMember): boolean =>
-  member.id !== currentUserId.value && member.id !== room.value?.created_by;
-
-const canKick = (member: ChatRoomMember): boolean =>
-  !!permissions.value?.can_kick_members && canManageMember(member) && (!member.is_admin || !!room.value?.is_creator);
+const isOtherMember = (member: ChatRoomMember): boolean => member.id !== currentUserId.value;
 
 const handleKick = (member: ChatRoomMember) => {
   const roomId = props.roomId;
@@ -394,7 +390,7 @@ watch(
             </div>
             <div v-if="isGroup" class="flex shrink-0 gap-1">
               <Button
-                v-if="permissions?.can_change_roles && canManageMember(member)"
+                v-if="permissions?.can_change_roles && isOtherMember(member)"
                 type="button"
                 variant="ghost"
                 size="icon-xs"
@@ -405,7 +401,7 @@ watch(
                 <Shield v-else />
               </Button>
               <Button
-                v-if="permissions?.can_transfer_ownership && member.id !== currentUserId"
+                v-if="permissions?.can_transfer_ownership && isOtherMember(member)"
                 type="button"
                 variant="ghost"
                 size="icon-xs"
@@ -415,7 +411,7 @@ watch(
                 <Crown />
               </Button>
               <Button
-                v-if="canKick(member)"
+                v-if="permissions?.can_kick_members && isOtherMember(member)"
                 type="button"
                 variant="destructive"
                 size="icon-xs"

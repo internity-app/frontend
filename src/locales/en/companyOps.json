@@ -9,7 +9,6 @@
     "saveData": "Save Data",
     "branch": "Location",
     "company": "Company",
-    "allCompanies": "All Companies",
     "selectBranch": "Select Location",
     "locationRadius": "Location & Radius",
     "daysCount": "{count} day(s)"

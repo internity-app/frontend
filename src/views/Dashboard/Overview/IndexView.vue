@@ -2,18 +2,18 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Loader2 } from '@lucide/vue';
-import { useDashboardQuery } from '@/hooks/Dashboard/dashboard.queries';
-import DashboardFilters from '@/components/dashboard/DashboardFilters.vue';
-import StudentDashboard from '@/components/dashboard/StudentDashboard.vue';
-import GuardianDashboard from '@/components/dashboard/GuardianDashboard.vue';
-import CompanyDashboard from '@/components/dashboard/CompanyDashboard.vue';
-import SchoolDashboard from '@/components/dashboard/SchoolDashboard.vue';
-import GenericDashboard from '@/components/dashboard/GenericDashboard.vue';
-import type { DashboardParams, RoleType } from '@/types/Dashboard/Dashboard';
+import { useDashboardQuery } from '@/hooks/Dashboard/Overview/overview.queries';
+import DashboardFilters from './_components/shared/DashboardFilters.vue';
+import StudentDashboard from './_components/StudentDashboard.vue';
+import GuardianDashboard from './_components/GuardianDashboard.vue';
+import CompanyDashboard from './_components/CompanyDashboard.vue';
+import SchoolDashboard from './_components/SchoolDashboard.vue';
+import GenericDashboard from './_components/GenericDashboard.vue';
+import type { DashboardParams, DashboardRole } from '@/types/Dashboard/Overview/common';
 
 const { t } = useI18n();
 const periodId = ref<number | undefined>(undefined);
-const requestedRole = ref<RoleType | undefined>(undefined);
+const requestedRole = ref<DashboardRole | undefined>(undefined);
 
 const params = computed<DashboardParams>(() => {
   const p: DashboardParams = {};

@@ -12,8 +12,7 @@
     },
     "placements": {
       "title": "Bulk Placements",
-      "subtitle": "Place many students at once. Each group has its own company or school schedule, supervisor, and student list.",
-      "submit": "Save Placements"
+      "subtitle": "Place many students at once. Each group has its own company or school schedule, supervisor, and student list."
     },
     "proposals": {
       "title": "Bulk Internship Proposals",
@@ -61,16 +60,13 @@
     "index": {
       "title": "Internship Placements",
       "subtitle": "Manage student placements at partner companies and monitor their status.",
-      "finalize": "Finalize",
       "export": "Export",
       "addManual": "Add Manually",
       "searchPlaceholder": "Search student name or student ID...",
       "statusPlaceholder": "Status",
       "allStatuses": "All Statuses",
       "companyPlaceholder": "Company",
-      "allCompanies": "All Companies",
       "supervisorPlaceholder": "Supervising Teacher",
-      "allSupervisors": "All Supervising Teachers",
       "detail": "Detail",
       "edit": "Edit",
       "delete": "Delete",
@@ -113,9 +109,7 @@
       "statusPlaceholder": "Status",
       "allStatuses": "All Statuses",
       "companyPlaceholder": "Company",
-      "allCompanies": "All Companies",
       "supervisorPlaceholder": "Supervising Teacher",
-      "allSupervisors": "All Supervising Teachers",
       "majorPlaceholder": "Major",
       "classPlaceholder": "Class",
       "studentFallback": "the student",
@@ -229,7 +223,6 @@
       "statusPlaceholder": "All statuses",
       "allStatuses": "All Statuses",
       "companyPlaceholder": "All companies",
-      "allCompanies": "All Companies",
       "majorPlaceholder": "All majors",
       "allMajors": "All Majors"
     },
@@ -369,7 +362,6 @@
         "createdAt": "Added On",
         "actions": "Actions"
       },
-      "mouExpiring": "MoU ends in {days} days",
       "activeStudents": "{count} active students",
       "quotaUnlimited": "No quota limit",
       "full": "Full",

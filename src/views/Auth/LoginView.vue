@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, ref } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useForm } from 'vee-validate'
 import * as z from 'zod'
-import { ArrowLeft, Loader2 } from '@lucide/vue'
+import { ArrowLeft, Loader2, ScanQrCode } from '@lucide/vue'
+import QrScannerDialog from '@/components/ui/QrScannerDialog.vue'
 import { Button } from '@/components/ui/button'
 import {
   FormControl,
@@ -42,6 +43,14 @@ const form = useForm<LoginPayload>({
 const { mutateAsync: loginMutation, isPending: isLoading } = useLoginMutation()
 
 const { mutate: googleLoginMutation } = useGoogleLoginMutation()
+
+const router = useRouter()
+const isScannerOpen = ref(false)
+
+const onGuardianScan = (code: string) => {
+  isScannerOpen.value = false
+  router.push({ name: 'pairing.claim', params: { code } })
+}
 
 const handleGoogleCallback = (response: CallbackTypes.CredentialPopupResponse) => {
   if (response.credential) {
@@ -164,6 +173,12 @@ const onSubmit = form.handleSubmit(async (values) => {
           <div class="flex justify-center w-full overflow-hidden rounded-full">
             <GoogleLogin :callback="handleGoogleCallback" />
           </div>
+
+          <Button type="button" variant="outline" class="mt-3 w-full rounded-full py-5 text-sm font-semibold" @click="isScannerOpen = true">
+            <ScanQrCode class="size-4" />
+            {{ t('auth.login.connectGuardian') }}
+          </Button>
+          <QrScannerDialog v-model:open="isScannerOpen" @scan="onGuardianScan" />
 
 
         <RouterLink to="/forgot-password" class="mt-8 text-sm text-slate-400 hover:text-navy-internity transition-colors font-medium">

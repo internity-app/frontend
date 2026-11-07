@@ -38,16 +38,12 @@ const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmark
 
 const BLINK_CLOSED = 0.6;          // skor eyeBlink saat mata tertutup
 const EYES_OPEN = 0.3;             // skor eyeBlink maksimum saat mata terbuka
-const TURN_LOW = 0.35;             // posisi hidung relatif (0-1) saat kepala menoleh ke satu sisi
-const TURN_HIGH = 0.65;            // ... dan ke sisi lainnya
-const FRONT_MIN = 0.42;            // rentang posisi hidung saat menghadap depan
-const FRONT_MAX = 0.58;
 const MIN_FACE_WIDTH = 0.25;       // lebar wajah minimum relatif terhadap lebar frame
 const FACE_LOST_GRACE_FRAMES = 12; // toleransi frame tanpa wajah sebelum tantangan diulang
 const COUNTDOWN_MS = 2000;         // tahan posisi sebelum foto otomatis diambil
 const MOTION_STD_DEV = 0.02;       // variasi akselerometer minimum (HP dipegang manusia, bukan diletakkan)
 
-type LivenessStep = 'face' | 'blink' | 'turn' | 'front' | 'ready';
+type LivenessStep = 'face' | 'blink' | 'ready';
 
 const videoRef = ref<HTMLVideoElement | null>(null);
 const canvasRef = ref<HTMLCanvasElement | null>(null);
@@ -64,9 +60,6 @@ const faceCount = ref(0);
 const faceTooSmall = ref(false);
 const eyesSeenOpen = ref(false);
 const blinked = ref(false);
-const sawSideA = ref(false);
-const sawSideB = ref(false);
-const isFrontal = ref(false);
 
 let landmarker: FaceLandmarker | null = null;
 let stream: MediaStream | null = null;
@@ -81,16 +74,11 @@ const motionSamples: number[] = [];
 const resetChallenge = () => {
   eyesSeenOpen.value = false;
   blinked.value = false;
-  sawSideA.value = false;
-  sawSideB.value = false;
-  isFrontal.value = false;
 };
 
 const step = computed<LivenessStep>(() => {
   if (faceCount.value !== 1 || faceTooSmall.value) return 'face';
   if (!blinked.value) return 'blink';
-  if (!(sawSideA.value && sawSideB.value)) return 'turn';
-  if (!isFrontal.value) return 'front';
   return 'ready';
 });
 
@@ -111,8 +99,6 @@ const instruction = computed(() => {
   if (faceTooSmall.value) return t('ui.camera.tooFar');
   switch (step.value) {
     case 'blink': return t('ui.camera.blink');
-    case 'turn': return t('ui.camera.turn');
-    case 'front': return t('ui.camera.front');
     default:
       if (!location.value) return t('ui.camera.waitingGps');
       if (!motionValid.value) return t('ui.camera.moveDevice');
@@ -123,8 +109,6 @@ const instruction = computed(() => {
 const checklist = computed(() => [
   { label: t('ui.camera.checklist.face'), done: faceCount.value === 1 && !faceTooSmall.value },
   { label: t('ui.camera.checklist.blink'), done: blinked.value },
-  { label: t('ui.camera.checklist.turn'), done: sawSideA.value && sawSideB.value },
-  { label: t('ui.camera.checklist.front'), done: step.value === 'ready' },
 ]);
 
 const ovalClass = computed(() => {
@@ -158,14 +142,12 @@ const processResult = (result: FaceLandmarkerResult) => {
   const landmarks = result.faceLandmarks[0];
   const left = landmarks[234];
   const right = landmarks[454];
-  const nose = landmarks[1];
-  if (!left || !right || !nose) return;
+  if (!left || !right) return;
 
   const width = Math.abs(right.x - left.x);
   faceTooSmall.value = width < MIN_FACE_WIDTH;
   if (faceTooSmall.value) return;
 
-  const ratio = (nose.x - Math.min(left.x, right.x)) / width;
   const categories = result.faceBlendshapes[0]?.categories ?? [];
   const score = (name: string) => categories.find((c) => c.categoryName === name)?.score ?? 0;
   const blinkLeft = score('eyeBlinkLeft');
@@ -176,12 +158,7 @@ const processResult = (result: FaceLandmarkerResult) => {
     /** Kedip sah = mata terlihat terbuka lalu tertutup (foto diam tidak bisa memenuhinya). */
     if (eyesOpen) eyesSeenOpen.value = true;
     else if (eyesSeenOpen.value && blinkLeft > BLINK_CLOSED && blinkRight > BLINK_CLOSED) blinked.value = true;
-  } else if (!(sawSideA.value && sawSideB.value)) {
-    if (ratio < TURN_LOW) sawSideA.value = true;
-    if (ratio > TURN_HIGH) sawSideB.value = true;
   }
-
-  isFrontal.value = ratio >= FRONT_MIN && ratio <= FRONT_MAX && eyesOpen;
 };
 
 const loop = () => {

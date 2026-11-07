@@ -11,7 +11,7 @@ import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useOwnActivePlacementsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
+import { useOwnActivePlacementsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import ImageAttachmentPicker from '@/components/ui/ImageAttachmentPicker.vue';
 import { useAuthStore } from '@/stores/auth';

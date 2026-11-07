@@ -43,7 +43,7 @@ const schema = computed(() => z.object({
   email: z.string({ required_error: t('companyAdmin.supervisors.form.validation.emailRequired') }).trim().min(1, t('companyAdmin.supervisors.form.validation.emailRequired')).email(t('companyAdmin.supervisors.form.validation.emailInvalid')).max(100, t('companyAdmin.supervisors.form.validation.emailMax')),
   password: z.string().max(255, t('companyAdmin.supervisors.form.validation.passwordTooLong')).optional(),
   position: z.string().max(100, t('companyAdmin.supervisors.form.validation.positionMax')).nullable().optional(),
-  phone: z.string().max(30, t('companyAdmin.supervisors.form.validation.phoneMax')).nullable().optional(),
+  phone: z.string({ required_error: t('companyAdmin.supervisors.form.validation.phoneRequired') }).trim().min(1, t('companyAdmin.supervisors.form.validation.phoneRequired')).max(30, t('companyAdmin.supervisors.form.validation.phoneMax')),
   company_branch_ids: z.array(z.number()).min(1, t('companyAdmin.supervisors.form.validation.branchMin')),
 }).superRefine((data, ctx) => {
   if (needsCompanyField.value && !data.company_id) {
@@ -64,7 +64,7 @@ interface SupervisorFormValues {
   email: string;
   password: string;
   position: string | null;
-  phone: string | null;
+  phone: string;
   company_branch_ids: number[];
 }
 
@@ -79,7 +79,7 @@ const { handleSubmit, setFieldValue, values } = useForm<SupervisorFormValues>({
     email: s?.email ?? '',
     password: '',
     position: s?.position ?? null,
-    phone: s?.phone_number ?? null,
+    phone: s?.phone_number ?? '',
     company_branch_ids: s?.company_branches.map((b) => b.id) ?? [],
   },
 });
@@ -100,6 +100,7 @@ const onSubmit = handleSubmit((formValues) => {
     username: formValues.username.trim(),
     email: formValues.email.trim(),
     position: formValues.position?.trim() || null,
+    phone: formValues.phone.trim(),
     company_branch_ids: formValues.company_branch_ids,
   };
 
@@ -179,6 +180,16 @@ const onSubmit = handleSubmit((formValues) => {
             <FormLabel>{{ t('companyAdmin.supervisors.form.position') }}</FormLabel>
             <FormControl>
               <Input v-bind="componentField" class="w-full" :placeholder="t('companyAdmin.supervisors.form.positionPlaceholder')" />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+
+        <FormField v-slot="{ componentField }" name="phone">
+          <FormItem>
+            <FormLabel>{{ t('companyAdmin.supervisors.form.phone') }}</FormLabel>
+            <FormControl>
+              <Input v-bind="componentField" type="tel" class="w-full" :placeholder="t('companyAdmin.supervisors.form.phonePlaceholder')" />
             </FormControl>
             <FormMessage />
           </FormItem>

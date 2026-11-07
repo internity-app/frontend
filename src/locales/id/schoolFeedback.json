@@ -149,7 +149,12 @@
         "title": "Isi Survei",
         "subtitle": "Survei aktif yang perlu Anda isi sebagai Guru Pembimbing.",
         "empty": "Belum ada survei aktif yang perlu diisi.",
-        "fill": "Isi Survei"
+        "fill": "Isi Survei",
+        "questions": "Pertanyaan",
+        "required": "Wajib diisi",
+        "filledBefore": "Sudah pernah diisi",
+        "notFilled": "Belum diisi",
+        "createdAt": "Dibuat {date}"
       },
       "form": {
         "defaultTitle": "Isi Survei",

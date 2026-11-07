@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import AssessmentComponentRow from './AssessmentComponentRow.vue';
+import ComponentColumnHeader from './ComponentColumnHeader.vue';
 import WeightMeter from './WeightMeter.vue';
 import { useAssessmentTemplateFormOptionsQuery } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.queries';
 import { groupWeightsValid, isTotalHundred, sumWeights } from '@/lib/assessment';
@@ -284,7 +285,12 @@ const onSubmit = handleSubmit((formValues) => {
         </FormField>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b border-slate-100">
+      <div class="space-y-4 pb-6 border-b border-slate-100">
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">{{ t('assessment.templates.form.targetTitle') }}</h3>
+          <p class="text-sm text-slate-500">{{ t('assessment.templates.form.targetHint') }}</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div v-if="showMajors(values.assessor_mode)" class="space-y-3">
           <FormField v-slot="{ value, handleChange }" name="is_all_majors">
             <FormItem>
@@ -324,21 +330,19 @@ const onSubmit = handleSubmit((formValues) => {
             <p v-if="errors.company_ids" class="text-sm font-medium text-destructive">{{ errors.company_ids }}</p>
           </div>
         </div>
+        </div>
       </div>
 
       <div class="space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-lg font-bold text-slate-800">{{ t('assessment.templates.form.componentsTitle') }}</h3>
-            <p class="text-sm text-slate-500">{{ t('assessment.templates.form.componentsHint') }}</p>
-          </div>
-          <Button type="button" variant="outline" size="sm" @click="push(newComponent())">
-            <Plus class="w-4 h-4" /> {{ t('assessment.templates.form.addComponent') }}
-          </Button>
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">{{ t('assessment.templates.form.componentsTitle') }}</h3>
+          <p class="text-sm text-slate-500">{{ t('assessment.templates.form.componentsHint') }}</p>
         </div>
 
         <WeightMeter :total="rootTotal" :label="t('assessment.templates.form.totalWeight')" />
         <p v-if="typeof errors.components === 'string'" class="text-sm font-medium text-destructive">{{ errors.components }}</p>
+
+        <ComponentColumnHeader :is-root="true" :show-assessor="values.assessor_mode === 'all'" />
 
         <AssessmentComponentRow
           v-for="(field, index) in fields"
@@ -348,6 +352,10 @@ const onSubmit = handleSubmit((formValues) => {
           :mode="values.assessor_mode ?? 'all'"
           @remove="remove(index)"
         />
+
+        <Button type="button" variant="outline" size="sm" @click="push(newComponent())">
+          <Plus class="w-4 h-4" /> {{ t('assessment.templates.form.addComponent') }}
+        </Button>
       </div>
     </fieldset>
 

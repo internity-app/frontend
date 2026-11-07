@@ -192,13 +192,12 @@
       "homeroomClass": "Homeroom Class",
       "homeroomClassHint": "Optional. Choose this if the user is a homeroom teacher.",
       "headMajor": "Major Headed",
-      "headMajorHint": "For heads of program only: the major this user leads.",
+      "headMajorHint": "Optional. Only roles allowed to head a program can fill this in; the system rejects it for other roles.",
       "majorPlaceholder": "Select Major",
       "majorFollowsClass": "Major: {major} (follows the class)",
       "company": "Company (Industry Partner)",
       "companyPlaceholder": "Select Company",
       "position": "Position (Optional)",
-      "positionPlaceholder": "E.g.: HR, Industry Internship Supervisor",
       "branches": "Internship Placement Locations",
       "selectCompanyFirst": "Select a company first to show its locations.",
       "loadingBranches": "Loading locations...",
@@ -233,12 +232,7 @@
       "roleRequired": "Role is required",
       "nisMax": "NIS must be at most 50 characters",
       "nipMax": "NIP must be at most 50 characters",
-      "positionMax": "Position must be at most 100 characters",
-      "nisRequiredStudent": "NIS is required for students",
-      "classRequiredStudent": "Class is required for students",
-      "nipRequiredSchool": "NIP is required for school roles",
-      "majorRequiredHead": "Major is required for heads of program",
-      "companyRequired": "Company is required for company roles"
+      "positionMax": "Position must be at most 100 characters"
     },
     "suspend": {
       "title": "Suspend Account",

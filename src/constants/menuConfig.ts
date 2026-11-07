@@ -5,7 +5,7 @@ export interface SubMenuItem {
   name: string;
   href?: string;
   badge?: string;
-  show?: (checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean, checkRoleType?: (roleType: string) => boolean, isSchoolSupervisor?: boolean) => boolean;
+  show?: (checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean, checkRoleType?: (roleType: string) => boolean) => boolean;
 }
 
 export interface MenuItem {
@@ -36,8 +36,13 @@ const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.platform",
     icon: FileText,
-    show: (_checkRole, checkPerm) => checkPerm('platform-app-feedbacks:read') || checkPerm('platform-announcements:read') || checkPerm('legal-documents:read') || checkPerm('app-versions:read') || checkPerm('platform-companies:create'),
+    show: (_checkRole, checkPerm) => checkPerm('platform-app-feedbacks:read') || checkPerm('platform-announcements:read') || checkPerm('legal-documents:read') || checkPerm('app-versions:read') || checkPerm('platform-schools:create') || checkPerm('platform-companies:create'),
     subItems: [
+      {
+        name: "menu.items.platformAddSchool",
+        href: "/dashboard/platform/schools/create",
+        show: (_checkRole, checkPerm) => checkPerm('platform-schools:create')
+      },
       {
         name: "menu.items.platformAddCompany",
         href: "/dashboard/platform/companies/create",
@@ -304,7 +309,7 @@ const COMMON_MENUS: MenuItem[] = [
       {
         name: "menu.items.feedbackResponses",
         href: "/dashboard/school/feedbacks/fill",
-        show: (_checkRole, checkPerm, checkRoleType, isSchoolSupervisor) => checkPerm('feedbacks:read') && checkRoleType?.('School') === true && isSchoolSupervisor === true
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('feedbacks:read') && checkRoleType?.('School') === true
       },
       {
         name: "menu.items.feedbackResponses",

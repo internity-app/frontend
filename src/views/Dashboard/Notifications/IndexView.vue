@@ -9,7 +9,8 @@ import { useNotificationNavigation } from '@/composables/Notifications/useNotifi
 import { useAuthStore } from '@/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
-import { Bell, Trash2, CheckCheck, Loader2, ChevronRight } from '@lucide/vue';
+import { Bell, Trash2, CheckCheck, Loader2, ChevronRight, ExternalLink } from '@lucide/vue';
+import { extractNotificationLinks, stripNotificationLinks } from '@/lib/notification';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/components/ui/PageHeader.vue';
@@ -187,9 +188,24 @@ const formatDate = (dateStr: string | null) => {
                 </Badge>
               </div>
               <p :class="['text-sm leading-relaxed mb-3 line-clamp-2', notif.is_read ? 'text-slate-500' : 'text-slate-600 font-medium']">
-                {{ notif.content }}
+                {{ stripNotificationLinks(notif.content) }}
               </p>
-              
+
+              <div v-if="extractNotificationLinks(notif.content).length > 0" class="mb-3 flex flex-wrap gap-2" @click.stop>
+                <Button
+                  v-for="link in extractNotificationLinks(notif.content)"
+                  :key="link.href"
+                  as-child
+                  variant="tealOutline"
+                  size="xs"
+                >
+                  <a :href="link.href" target="_blank" rel="noopener noreferrer">
+                    <ExternalLink class="size-3.5" />
+                    {{ link.label }}
+                  </a>
+                </Button>
+              </div>
+
               <div class="flex items-center justify-between">
                 <div v-if="canUpdate" class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity" @click.stop>
                   <Button 

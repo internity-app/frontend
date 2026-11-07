@@ -37,10 +37,10 @@ const feedback = computed(() => feedbackData.value?.data);
 
 /**
  * Backend menolak pengisian bila periode survei berbeda dari periode penempatan, jadi pilihan dibatasi ke periode survei.
+ * Endpoint hanya menerima satu status, jadi Active dan Completed disaring di sini.
  */
 const placementSearch = ref('');
 const placementFilters = computed<PlacementFilters>(() => ({
-  status: 'Active',
   per_page: 20,
   search: placementSearch.value || undefined,
   internship_period_id: feedback.value?.internship_period_id,
@@ -48,15 +48,7 @@ const placementFilters = computed<PlacementFilters>(() => ({
 const { data: placementsData, isLoading: isLoadingPlacements, isFetching: isFetchingPlacements } = authStore.hasPermission('placements:read')
   ? usePlacementsQuery(placementFilters)
   : { data: ref(undefined), isLoading: ref(false), isFetching: ref(false) };
-/**
- * Backend (FeedbackResponseService) hanya menerima penempatan yang dibimbing responden.
- * Pencocokan lewat NIP karena auth tidak membawa id pembimbing.
- */
-const placementOptions = computed(() => {
-  const all = placementsData.value?.data?.data ?? [];
-  const nip = authStore.user?.profile?.nip;
-  return nip ? all.filter((pl) => pl.school_supervisor?.employee_number === nip) : all;
-});
+const placementOptions = computed(() => (placementsData.value?.data?.data ?? []).filter((pl) => pl.status === 'Active' || pl.status === 'Completed'));
 const placementSelectOptions = computed(() => placementOptions.value.map((pl) => ({
   value: pl.id,
   label: `${pl.student?.full_name || '-'} - ${getPlacementLocation(pl).title}`

@@ -57,8 +57,8 @@
     "endsAt": "End date",
     "file": "MoU file (PDF)",
     "fileHint": "PDF format, maximum 20 MB. A signed MoU is also uploaded here, then submitted and approved.",
-    "submitCreate": "Save Draft",
-    "submitEdit": "Save Changes"
+    "saveDraft": "Save as Draft",
+    "submitMou": "Submit MoU"
   },
   "reject": {
     "title": "Reject MoU",
@@ -84,6 +84,7 @@
     "endsAtRequired": "End date is required",
     "endsAtAfterStart": "End date must be after the start date",
     "fileInvalidFormat": "File must be a PDF",
+    "fileRequiredToSubmit": "Upload the MoU PDF before submitting",
     "fileTooLarge": "File size must be at most 20 MB",
     "rejectionReasonRequired": "Rejection reason is required",
     "rejectionReasonMax": "Rejection reason must be at most 1000 characters"

@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
+import { optionalNumericInput } from '@/lib/utils';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import AssessmentScoreEditor from '@/components/assessment/AssessmentScoreEditor.vue';
 import { Button } from '@/components/ui/button';
@@ -51,7 +52,7 @@ const schema = computed(() => z.object({
     .transform((value) => (value && value.trim() !== '' ? value.trim() : null)),
   scores: z.array(z.object({
     component_id: z.number().int().min(1),
-    score: z.number({ message: t('assessment.validation.scoreNumber') }).min(0, t('assessment.validation.scoreMin')).max(100, t('assessment.validation.scoreMax')).optional(),
+    score: optionalNumericInput(z.number({ message: t('assessment.validation.scoreNumber') }).min(0, t('assessment.validation.scoreMin')).max(100, t('assessment.validation.scoreMax'))),
   })),
 }).superRefine((value, ctx) => {
   value.scores.forEach((item, index) => {

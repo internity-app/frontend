@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
+import { numericInput } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,15 +27,16 @@ const { t } = useI18n();
 
 const formSchema = computed(() => z.object({
   platform: z.enum(['Android', 'iOS', 'Web'], { required_error: t('platform.appVersions.check.validation.platformRequired'), invalid_type_error: t('platform.appVersions.check.validation.platformRequired') }),
-  build_number: z.string({ required_error: t('platform.appVersions.check.validation.buildNumberRequired') })
-    .trim()
-    .regex(/^[1-9][0-9]*$/, t('platform.appVersions.check.validation.buildNumberInvalid'))
-    .transform(Number),
+  build_number: numericInput(
+    z.number({ required_error: t('platform.appVersions.check.validation.buildNumberRequired'), invalid_type_error: t('platform.appVersions.check.validation.buildNumberInvalid') })
+      .int(t('platform.appVersions.check.validation.buildNumberInvalid'))
+      .min(1, t('platform.appVersions.check.validation.buildNumberInvalid')),
+  ),
 }));
 
 const form = useForm({
   validationSchema: formSchema,
-  initialValues: { platform: 'Android' as AppVersionPlatform, build_number: '' },
+  initialValues: { platform: 'Android' as AppVersionPlatform, build_number: undefined },
 });
 
 const submitted = ref<AppVersionCheckParams | null>(null);

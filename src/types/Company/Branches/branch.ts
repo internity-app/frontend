@@ -31,7 +31,7 @@ export interface BranchFilters {
 }
 
 export interface BranchPayload {
-  company_id: number;
+  company_id?: number;
   name: string;
   address?: string | null;
   latitude?: number | null;
@@ -42,4 +42,4 @@ export interface BranchPayload {
 
 export type UpdateBranchPayload = Partial<BranchPayload>;
 
-export type BranchFormPayload = Omit<BranchPayload, 'company_id'> & { company_id?: number };
+export type BranchFormPayload = BranchPayload;

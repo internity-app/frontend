@@ -53,17 +53,13 @@
     "noFace": "Arahkan wajah Anda ke dalam bingkai",
     "tooFar": "Dekatkan wajah ke kamera",
     "blink": "Kedipkan mata Anda",
-    "turn": "Tolehkan kepala perlahan ke kiri dan ke kanan",
-    "front": "Hadap lurus ke kamera dengan mata terbuka",
     "waitingGps": "Menunggu lokasi GPS...",
     "moveDevice": "Gerakkan HP Anda sedikit",
     "holding": "Tahan posisi, foto diambil...",
     "verified": "Wajah terverifikasi",
     "checklist": {
       "face": "Wajah terdeteksi",
-      "blink": "Berkedip",
-      "turn": "Menoleh kiri & kanan",
-      "front": "Hadap depan"
+      "blink": "Berkedip"
     },
     "gpsUnsupported": "Peramban tidak mendukung GPS.",
     "gpsDenied": "Akses lokasi ditolak. Aktifkan GPS dan izinkan lokasi pada peramban.",

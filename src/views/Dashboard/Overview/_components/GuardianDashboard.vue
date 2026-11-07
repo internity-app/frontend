@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { formatClock } from '@/lib/date';
-import type { GuardianDashboardData } from '@/types/Dashboard/Dashboard';
+import type { GuardianDashboardData } from '@/types/Dashboard/Overview/guardian';
+import type { StudentSnapshot } from '@/types/Dashboard/Overview/student';
 import { Users, Building2, MapPin, Activity, CheckSquare, Clock, CalendarClock, AlertCircle, Calendar } from '@lucide/vue';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
-import { Badge, type BadgeVariants } from '@/components/ui/badge';
-import DashboardAnnouncements from './DashboardAnnouncements.vue';
-import { placementDisplay } from './placementDisplay';
+import { Badge } from '@/components/ui/badge';
+import { attendanceStatusVariant, placementDisplay } from '@/lib/dashboard';
+import DashboardAnnouncements from './shared/DashboardAnnouncements.vue';
 
 const props = defineProps<{
   data: GuardianDashboardData;
@@ -16,20 +17,9 @@ const props = defineProps<{
 const { t, te } = useI18n();
 const authStore = useAuthStore();
 
-const attendanceVariant = (status?: string | null): BadgeVariants['variant'] => {
-  switch (status) {
-    case 'Present': return 'teal';
-    case 'Absent': return 'destructive';
-    case 'Late': return 'warning';
-    default: return 'secondary';
-  }
-};
-
-type GuardianStudent = GuardianDashboardData['students'][number];
-
-const shownPlacement = (student: GuardianStudent) => student.placement ?? student.latest_placement;
-const isLatestOnly = (student: GuardianStudent) => !student.placement && !!student.latest_placement;
-const shownDisplay = (student: GuardianStudent) => {
+const shownPlacement = (student: StudentSnapshot) => student.placement ?? student.latest_placement;
+const isLatestOnly = (student: StudentSnapshot) => !student.placement && !!student.latest_placement;
+const shownDisplay = (student: StudentSnapshot) => {
   const placement = shownPlacement(student);
   return placement ? placementDisplay(placement, t, te) : null;
 };
@@ -118,7 +108,7 @@ const shownDisplay = (student: GuardianStudent) => {
               <div v-if="student.today_attendance" class="space-y-3 flex-1">
                 <div class="flex items-center justify-between">
                   <span class="text-xs text-slate-500 font-medium">{{ t('dashboard.guardian.status') }}</span>
-                  <Badge :variant="attendanceVariant(student.today_attendance.attendance?.attendance_status)" class="uppercase tracking-wider">
+                  <Badge :variant="attendanceStatusVariant(student.today_attendance.attendance?.attendance_status)" class="uppercase tracking-wider">
                     {{ student.today_attendance.attendance?.attendance_status || t('dashboard.notCheckedIn') }}
                   </Badge>
                 </div>

@@ -8,17 +8,17 @@ import { RotateCcw } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { DASHBOARD_ROLE_OPTIONS } from '@/types/Dashboard/Dashboard';
-import type { RoleType } from '@/types/Dashboard/Dashboard';
+import { DASHBOARD_ROLE_OPTIONS } from '@/types/Dashboard/Overview/common';
+import type { DashboardRole } from '@/types/Dashboard/Overview/common';
 import type { AllocationFilterOptionsParams } from '@/types/Company/Allocations/allocation';
 
 const props = defineProps<{
-  activeRole: RoleType;
+  activeRole: DashboardRole;
   isFetching: boolean;
 }>();
 
 const periodId = defineModel<number | undefined>('periodId');
-const requestedRole = defineModel<RoleType | undefined>('requestedRole');
+const requestedRole = defineModel<DashboardRole | undefined>('requestedRole');
 
 const { t } = useI18n();
 const authStore = useAuthStore();
@@ -75,7 +75,7 @@ const roleFallbackNotice = computed(() => {
 });
 
 const handleRoleChange = (value: unknown) => {
-  requestedRole.value = value === 'default' ? undefined : (String(value) as RoleType);
+  requestedRole.value = value === 'default' ? undefined : (String(value) as DashboardRole);
   periodId.value = undefined;
   academicYearId.value = undefined;
 };

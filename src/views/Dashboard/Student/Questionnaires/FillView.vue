@@ -6,7 +6,7 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import QuestionAnswerForm, { type AnswerPayload } from '@/components/ui/question/QuestionAnswerForm.vue';
 import { useStudentQuestionnaireDetailQuery } from '@/hooks/Student/Questionnaires/questionnaire.queries';
 import { useSubmitStudentQuestionnaireMutation } from '@/hooks/Student/Questionnaires/questionnaire.mutations';
-import { useOwnPlacementOptionsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
+import { useOwnPlacementOptionsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
 import { useAuthStore } from '@/stores/auth';
 import SubmittedNotice from '@/components/ui/question/SubmittedNotice.vue';
 import { ClipboardList, Loader2 } from '@lucide/vue';

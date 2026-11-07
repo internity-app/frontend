@@ -53,8 +53,7 @@ const scheduleFilters = computed<WorkScheduleOptionFilters>(() => {
 const scheduleOptionsEnabled = computed(() => !isLoadingPlacement.value);
 const { data: scheduleOptionsData, isFetching: isFetchingSchedules } = authStore.hasPermission('work-schedules:read') ? useWorkScheduleOptionsQuery(scheduleFilters, scheduleOptionsEnabled) : { data: ref(undefined), isFetching: ref(false) };
 const scheduleOptions = computed(() => (scheduleOptionsData.value?.data?.data ?? [])
-  .filter(s => s.is_active)
-  .map(s => ({ value: s.id, label: `${s.name} (${formatClock(s.work_start_time)} - ${formatClock(s.work_end_time)})` })));
+  .map(s =>({ value: s.id, label: `${s.name} (${formatClock(s.work_start_time)} - ${formatClock(s.work_end_time)})` })));
 
 const { mutate: overrideSchedule, isPending } = useOverrideScheduleMutation();
 

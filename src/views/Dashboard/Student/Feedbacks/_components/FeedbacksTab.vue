@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useStudentFeedbacksQuery } from '@/hooks/Student/Feedbacks/feedback.queries';
-import { useOwnPlacementOptionsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
+import { useOwnPlacementOptionsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
 import { useAuthStore } from '@/stores/auth';
 import { ClipboardCheck, Loader2, TriangleAlert } from '@lucide/vue';
 import type { Feedback } from '@/types/Student/Feedbacks/feedback';

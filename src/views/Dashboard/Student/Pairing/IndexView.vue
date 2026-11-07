@@ -7,6 +7,7 @@ import { useAuthStore } from '@/stores/auth';
 import { formatDateTime } from '@/lib/date';
 import { confirmDialog } from '@/lib/confirm';
 import PageHeader from '@/components/ui/PageHeader.vue';
+import QrCode from '@/components/ui/QrCode.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useActivePairingTokenQuery, useConnectedGuardiansQuery } from '@/hooks/Student/Pairing/pairing.queries';
@@ -123,9 +124,15 @@ const handleGenerate = async () => {
         </div>
 
         <template v-else-if="token">
-          <div class="rounded-2xl border-2 border-dashed border-teal-internity bg-teal-50 px-4 py-6 text-center">
-            <p class="font-mono text-4xl font-black tracking-widest text-navy-internity">{{ token.short_code }}</p>
-            <p class="mt-2 text-xs text-slate-600">{{ expiresText }}</p>
+          <div class="flex flex-col items-center gap-6 rounded-2xl border-2 border-dashed border-teal-internity bg-teal-50 px-4 py-6 text-center sm:flex-row sm:text-left">
+            <div class="w-40 shrink-0">
+              <QrCode :value="pairingLink" :alt="t('studentAttendance.pairing.qrAlt')" />
+            </div>
+            <div class="min-w-0 space-y-2">
+              <p class="font-mono text-4xl font-black tracking-widest text-navy-internity">{{ token.short_code }}</p>
+              <p class="text-xs text-slate-600">{{ expiresText }}</p>
+              <p class="text-xs text-slate-600">{{ t('studentAttendance.pairing.qrHint') }}</p>
+            </div>
           </div>
 
           <div class="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">

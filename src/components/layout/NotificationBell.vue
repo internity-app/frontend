@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { Bell, ArrowRight, CheckCheck } from '@lucide/vue'
 import { useAuthStore } from '@/stores/auth'
 import { Button } from '@/components/ui/button'
+import { stripNotificationLinks } from '@/lib/notification'
 import { useNotificationsQuery, useUnreadCountQuery } from '@/hooks/Notifications/notification.queries'
 import { useBatchReadMutation } from '@/hooks/Notifications/notification.mutations'
 import { useNotificationNavigation } from '@/composables/Notifications/useNotificationNavigation'
@@ -98,7 +99,7 @@ const goToAll = () => {
             <span :class="['mt-1.5 size-2 shrink-0 rounded-full', notif.is_read ? 'bg-transparent' : 'bg-teal-internity']" />
             <span class="min-w-0 flex-1">
               <span class="line-clamp-1 block text-xs font-bold text-navy-internity">{{ notif.title }}</span>
-              <span class="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-slate-500">{{ notif.content }}</span>
+              <span class="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-slate-500">{{ stripNotificationLinks(notif.content) }}</span>
             </span>
           </button>
         </li>

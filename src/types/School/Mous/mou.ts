@@ -41,6 +41,8 @@ export interface MouFilters {
   company_id?: number;
 }
 
+export type MouSaveIntent = 'draft' | 'submit';
+
 export interface MouPayload {
   company_id: number;
   mou_number: string;

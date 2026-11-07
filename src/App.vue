@@ -10,6 +10,7 @@ import { useRegisterDeviceTokenMutation } from '@/hooks/Notifications/notificati
 import { messaging, getToken, onMessage, rememberFcmToken, FCM_VAPID_KEY } from '@/lib/realtime'
 import { useQueryClient } from '@tanstack/vue-query'
 import { toast } from '@/lib/toast'
+import { stripNotificationLinks } from '@/lib/notification'
 import { CHAT_QUERY_KEYS } from '@/hooks/Chat/chat.keys'
 
 const authStore = useAuthStore()
@@ -56,7 +57,7 @@ onMounted(() => {
       }
 
       const title = payload.notification?.title || payload.data?.title
-      const body = payload.notification?.body || payload.data?.body || payload.data?.content
+      const body = stripNotificationLinks(payload.notification?.body || payload.data?.body || payload.data?.content)
       if (title) {
         toast.info(body ? `${title}: ${body}` : title)
       }

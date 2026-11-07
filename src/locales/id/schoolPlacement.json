@@ -12,8 +12,7 @@
     },
     "placements": {
       "title": "Penempatan Massal",
-      "subtitle": "Tempatkan banyak siswa sekaligus. Tiap kelompok punya perusahaan atau jadwal sekolah, pembimbing, dan daftar siswanya sendiri.",
-      "submit": "Simpan Penempatan"
+      "subtitle": "Tempatkan banyak siswa sekaligus. Tiap kelompok punya perusahaan atau jadwal sekolah, pembimbing, dan daftar siswanya sendiri."
     },
     "proposals": {
       "title": "Pengajuan PKL Massal",
@@ -61,16 +60,13 @@
     "index": {
       "title": "Penempatan PKL",
       "subtitle": "Kelola ploting siswa ke mitra perusahaan dan awasi statusnya.",
-      "finalize": "Finalisasi",
       "export": "Ekspor",
       "addManual": "Tambah Manual",
       "searchPlaceholder": "Cari nama siswa atau NIS...",
       "statusPlaceholder": "Status",
       "allStatuses": "Semua Status",
       "companyPlaceholder": "Perusahaan",
-      "allCompanies": "Semua Perusahaan",
       "supervisorPlaceholder": "Guru Pembimbing",
-      "allSupervisors": "Semua Guru Pembimbing",
       "detail": "Detail",
       "edit": "Edit",
       "delete": "Hapus",
@@ -113,9 +109,7 @@
       "statusPlaceholder": "Status",
       "allStatuses": "Semua Status",
       "companyPlaceholder": "Perusahaan",
-      "allCompanies": "Semua Perusahaan",
       "supervisorPlaceholder": "Guru Pembimbing",
-      "allSupervisors": "Semua Guru Pembimbing",
       "majorPlaceholder": "Jurusan",
       "classPlaceholder": "Kelas",
       "studentFallback": "siswa",
@@ -229,7 +223,6 @@
       "statusPlaceholder": "Semua status",
       "allStatuses": "Semua Status",
       "companyPlaceholder": "Semua perusahaan",
-      "allCompanies": "Semua Perusahaan",
       "majorPlaceholder": "Semua jurusan",
       "allMajors": "Semua Jurusan"
     },
@@ -369,7 +362,6 @@
         "createdAt": "Ditambahkan",
         "actions": "Aksi"
       },
-      "mouExpiring": "MoU berakhir {days} hari lagi",
       "activeStudents": "{count} siswa aktif",
       "quotaUnlimited": "Tanpa batas kuota",
       "full": "Penuh",

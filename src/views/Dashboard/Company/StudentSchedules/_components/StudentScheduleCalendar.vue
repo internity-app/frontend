@@ -64,8 +64,6 @@ const getState = (day: StudentScheduleDay): DayState => {
   return 'regular';
 };
 
-const isClickable = (day: StudentScheduleDay) => props.canOverride && !day.leave_info?.is_full_day;
-
 const timeRange = (day: StudentScheduleDay) =>
   day.work_schedule ? `${formatClock(day.work_schedule.work_start_time, '')} - ${formatClock(day.work_schedule.work_end_time, '')}` : '';
 
@@ -105,7 +103,7 @@ const numberClass = (day: StudentScheduleDay) => {
 };
 
 const handleSelect = (day: StudentScheduleDay) => {
-  if (isClickable(day)) emit('select-day', day);
+  if (props.canOverride) emit('select-day', day);
 };
 </script>
 
@@ -178,7 +176,7 @@ const handleSelect = (day: StudentScheduleDay) => {
         v-for="day in days"
         :key="day.date"
         class="p-3 rounded-lg border flex flex-col md:flex-row md:items-center justify-between gap-3 transition-colors"
-        :class="[rowClass(day), isClickable(day) ? 'cursor-pointer hover:border-teal-internity' : '']"
+        :class="[rowClass(day), canOverride ? 'cursor-pointer hover:border-teal-internity' : '']"
         @click="handleSelect(day)"
       >
         <div class="flex items-center gap-3">
@@ -252,7 +250,7 @@ const handleSelect = (day: StudentScheduleDay) => {
             v-for="day in days"
             :key="day.date"
             class="min-h-24 p-2 flex flex-col gap-1 border-r border-b border-slate-200 transition-colors"
-            :class="[cellClass(day), isClickable(day) ? 'cursor-pointer hover:bg-slate-50' : '']"
+            :class="[cellClass(day), canOverride ? 'cursor-pointer hover:bg-slate-50' : '']"
             @click="handleSelect(day)"
           >
             <div class="flex items-center justify-between gap-1">

@@ -9,6 +9,7 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/comp
 import { MAX_COMPONENT_DEPTH, sumWeights } from '@/lib/assessment';
 import { Plus, Trash2 } from '@lucide/vue';
 import { ASSESSOR_SIDES, type AssessorMode } from '@/types/School/AssessmentTemplates/assessmentTemplate';
+import ComponentColumnHeader from './ComponentColumnHeader.vue';
 import WeightMeter from './WeightMeter.vue';
 
 const props = defineProps<{
@@ -42,7 +43,7 @@ const addChild = () => push({ name: '', weight: 0, children: [] });
       <div class="col-span-12" :class="showAssessor ? 'md:col-span-5' : 'md:col-span-7'">
         <FormField v-slot="{ componentField }" :name="`${path}.name`">
           <FormItem>
-            <FormLabel class="sr-only">{{ t(isRoot ? 'assessment.templates.form.componentName' : 'assessment.templates.form.subComponentName') }}</FormLabel>
+            <FormLabel class="md:sr-only">{{ t(isRoot ? 'assessment.templates.form.componentName' : 'assessment.templates.form.subComponentName') }}</FormLabel>
             <FormControl>
               <Input :placeholder="t(isRoot ? 'assessment.templates.form.componentPlaceholder' : 'assessment.templates.form.subComponentPlaceholder')" v-bind="componentField" />
             </FormControl>
@@ -54,7 +55,7 @@ const addChild = () => push({ name: '', weight: 0, children: [] });
       <div class="col-span-6" :class="showAssessor ? 'md:col-span-2' : 'md:col-span-3'">
         <FormField v-slot="{ componentField }" :name="`${path}.weight`">
           <FormItem>
-            <FormLabel class="sr-only">{{ t('assessment.templates.form.weight') }}</FormLabel>
+            <FormLabel class="md:sr-only">{{ t('assessment.templates.form.weight') }}</FormLabel>
             <FormControl>
               <div class="relative">
                 <Input type="number" min="0" max="100" step="0.01" class="pr-8" :placeholder="t('assessment.templates.form.weight')" v-bind="componentField" />
@@ -69,7 +70,7 @@ const addChild = () => push({ name: '', weight: 0, children: [] });
       <div v-if="showAssessor" class="col-span-6 md:col-span-3">
         <FormField v-slot="{ value, handleChange }" :name="`${path}.assessor`">
           <FormItem>
-            <FormLabel class="sr-only">{{ t('assessment.templates.form.assessor') }}</FormLabel>
+            <FormLabel class="md:sr-only">{{ t('assessment.templates.form.assessor') }}</FormLabel>
             <Select :model-value="value" @update:model-value="handleChange">
               <FormControl>
                 <SelectTrigger class="w-full"><SelectValue :placeholder="t('assessment.templates.form.assessorPlaceholder')" /></SelectTrigger>
@@ -83,10 +84,7 @@ const addChild = () => push({ name: '', weight: 0, children: [] });
         </FormField>
       </div>
 
-      <div class="col-span-12 flex justify-end gap-1 md:col-span-2">
-        <Button v-if="canAddChild" type="button" variant="ghost" size="icon" :title="t('assessment.templates.form.addSubComponent')" @click="addChild">
-          <Plus class="w-4 h-4 text-teal-internity" />
-        </Button>
+      <div class="col-span-12 flex justify-end md:col-span-2 md:mt-0.5">
         <Button type="button" variant="ghost" size="icon" :title="t(isRoot ? 'assessment.templates.form.removeComponent' : 'assessment.templates.form.removeSubComponent')" @click="emit('remove')">
           <Trash2 class="w-4 h-4 text-destructive" />
         </Button>
@@ -95,6 +93,7 @@ const addChild = () => push({ name: '', weight: 0, children: [] });
 
     <div v-if="hasChildren" class="ml-2 space-y-3 border-l-2 border-slate-300 pl-3">
       <WeightMeter :total="childTotal" :label="t('assessment.templates.form.subTotalWeight')" compact />
+      <ComponentColumnHeader :is-root="false" :show-assessor="false" />
 
       <AssessmentComponentRow
         v-for="(field, childIndex) in fields"
@@ -104,10 +103,10 @@ const addChild = () => push({ name: '', weight: 0, children: [] });
         :mode="mode"
         @remove="remove(childIndex)"
       />
-
-      <Button v-if="canAddChild" type="button" variant="ghost" size="sm" class="text-teal-internity" @click="addChild">
-        <Plus class="w-4 h-4" /> {{ t('assessment.templates.form.addSubComponent') }}
-      </Button>
     </div>
+
+    <Button v-if="canAddChild" type="button" variant="ghost" size="sm" class="text-teal-internity" @click="addChild">
+      <Plus class="w-4 h-4" /> {{ t('assessment.templates.form.addSubComponent') }}
+    </Button>
   </div>
 </template>

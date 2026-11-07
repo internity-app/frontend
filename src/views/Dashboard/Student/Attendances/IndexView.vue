@@ -9,7 +9,7 @@ import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import PlacementFilter from '@/components/ui/PlacementFilter.vue';
-import { useOwnActivePlacementsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
+import { useOwnActivePlacementsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

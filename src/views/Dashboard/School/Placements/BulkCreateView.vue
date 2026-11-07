@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
 import { toStr } from '@/lib/utils';
+import { refinePlacementTarget } from '@/lib/placementRules';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { DateInput } from '@/components/ui/date-input';
@@ -16,9 +17,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { usePlacementFormOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useCreateBulkPlacementMutation } from '@/hooks/School/Placements/placement.mutations';
-import { Layers, Loader2, Plus, Save, Trash2, X } from '@lucide/vue';
+import { FileText, Layers, Loader2, Plus, Save, Trash2, X } from '@lucide/vue';
 import { PLACEMENT_TYPE_OPTIONS } from '@/types/School/Placements/placement';
-import type { PickedStudent, PlacementBulkPayload, PlacementType } from '@/types/School/Placements/placement';
+import type { PickedStudent, PlacementBulkPayload, PlacementStatus, PlacementType } from '@/types/School/Placements/placement';
 
 interface MappingValues {
   placement_type: PlacementType;
@@ -49,14 +50,7 @@ const mappingSchema = computed(() => z.object({
   supervisor_label: z.string(),
   default_work_schedule_id: z.number().nullable(),
   students: z.array(z.object({ id: z.number(), label: z.string() })).min(1, t('schoolPlacement.proposals.form.validation.studentsRequired')),
-}).superRefine((data, ctx) => {
-  if (data.placement_type === 'Industry' && !data.company_id) {
-    ctx.addIssue({ code: 'custom', path: ['company_id'], message: t('schoolPlacement.placements.form.validation.companyRequired') });
-  }
-  if (data.placement_type === 'School' && !data.default_work_schedule_id) {
-    ctx.addIssue({ code: 'custom', path: ['default_work_schedule_id'], message: t('schoolPlacement.placements.form.validation.workScheduleRequired') });
-  }
-}));
+}).superRefine(refinePlacementTarget));
 
 const schema = computed(() => z.object({
   internship_period_id: z.number({ message: t('schoolPlacement.placements.form.validation.periodRequired') }).min(1, t('schoolPlacement.placements.form.validation.periodRequired')),
@@ -133,8 +127,9 @@ const usedStudentIds = (index: number) => values.mappings.flatMap((m, i) => (i =
 const fieldError = (index: number, field: string) => (errors.value as Record<string, string | undefined>)[`mappings[${index}].${field}`];
 const mappingsError = computed(() => (errors.value as Record<string, string | undefined>).mappings);
 
-const onSubmit = handleSubmit((formValues) => {
+const submitForm = (status: PlacementStatus) => handleSubmit((formValues) => {
   const payload: PlacementBulkPayload = {
+    status,
     internship_period_id: formValues.internship_period_id,
     start_date: formValues.start_date,
     end_date: formValues.end_date,
@@ -148,7 +143,7 @@ const onSubmit = handleSubmit((formValues) => {
     })),
   };
   createBulk(payload, { onSuccess: () => router.push({ name: 'school.placements' }) });
-});
+})();
 </script>
 
 <template>
@@ -164,7 +159,7 @@ const onSubmit = handleSubmit((formValues) => {
       <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
     </div>
 
-    <form v-else class="space-y-6" @submit.prevent="onSubmit">
+    <form v-else class="space-y-6" @submit.prevent="submitForm('Pending')">
       <div class="bg-white rounded-md border shadow-sm p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField name="internship_period_id">
           <FormItem class="md:col-span-2">
@@ -299,15 +294,20 @@ const onSubmit = handleSubmit((formValues) => {
           <Plus class="w-4 h-4" />
           {{ t('schoolPlacement.bulk.addMapping') }}
         </Button>
-        <div class="flex justify-end gap-3">
+        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-end">
+          <p class="text-xs text-slate-500 md:mr-auto">{{ t('schoolPlacement.placements.form.statusHintCreate') }}</p>
           <Button type="button" variant="outline" @click="router.push({ name: 'school.placements' })">
             <X class="w-4 h-4" />
             {{ t('common.actions.cancel') }}
           </Button>
+          <Button type="button" variant="outline" :disabled="isPending" @click="submitForm('Draft')">
+            <FileText class="w-4 h-4" />
+            {{ t('schoolPlacement.placements.form.saveAsDraft') }}
+          </Button>
           <Button type="submit" variant="navy" :disabled="isPending">
             <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
             <Save v-else class="w-4 h-4" />
-            {{ t('schoolPlacement.bulk.placements.submit') }}
+            {{ t('schoolPlacement.placements.form.submit') }}
           </Button>
         </div>
       </div>

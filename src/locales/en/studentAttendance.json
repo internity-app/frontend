@@ -125,9 +125,7 @@
       "gpsAccuracy": "GPS accuracy ±{meters} m",
       "insideRadiusOf": "Inside radius of {area} ({meters} m)",
       "outsideRadiusOf": "Outside radius of {area} ({meters} m)",
-      "notesRequiredTitle": "Notes are required",
-      "notesLabelRequired": "Notes (Required)",
-      "notesLabelOptional": "Notes (Optional)",
+      "notesLabelOptional": "Notes",
       "notesPlaceholder": "Write a note about your attendance...",
       "charCount": "{count}/1000 characters",
       "overtimeDeclare": "I worked overtime",
@@ -136,14 +134,9 @@
       "overtimeNotesPlaceholder": "Example: Finishing the project report...",
       "retake": "Retake",
       "submit": "Submit",
-      "reasonMock": "Location appears to be spoofed (mock location).",
-      "reasonLocation": "Checking in from {location} location.",
-      "reasonOutsideRadius": "You are {meters} m from {area}, outside the {radius} m radius.",
-      "reasonEarlyCheckout": "Checking out before the end time.",
       "validation": {
         "notesMax": "Notes must be at most 1000 characters",
-        "overtimeNotesMax": "Overtime notes must be at most 500 characters",
-        "notesRequired": "Notes are required for the conditions above"
+        "overtimeNotesMax": "Overtime notes must be at most 500 characters"
       }
     },
     "manualDialog": {
@@ -205,6 +198,8 @@
     },
     "codeTitle": "Pairing Code",
     "codeHint": "Valid for 7 days and can only be used once.",
+    "qrAlt": "QR code for connecting a guardian account",
+    "qrHint": "Ask the guardian to scan this QR from the Sign in page using the Connect Guardian button.",
     "expired": "The code has expired. Generate a new code to share with the guardian.",
     "remainingDaysHours": "{days} days {hours} hours left",
     "remainingHours": "{hours} hours left",

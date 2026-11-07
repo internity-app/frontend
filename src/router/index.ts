@@ -76,7 +76,7 @@ const router = createRouter({
         {
           path: '',
           name: 'dashboard',
-          component: () => import('@/views/Dashboard/IndexView.vue')
+          component: () => import('@/views/Dashboard/Overview/IndexView.vue')
         },
         {
           path: 'announcements',
@@ -473,13 +473,13 @@ const router = createRouter({
           path: 'school/feedbacks/fill',
           name: 'school.feedbacks.fill',
           component: () => import('@/views/Dashboard/School/Feedbacks/Fill/IndexView.vue'),
-          meta: { permission: 'feedbacks:read', roleType: ['School'], schoolSupervisor: true }
+          meta: { permission: 'feedbacks:read', roleType: ['School'] }
         },
         {
           path: 'school/feedbacks/fill/:id',
           name: 'school.feedbacks.fill.form',
           component: () => import('@/views/Dashboard/School/Feedbacks/Fill/FillView.vue'),
-          meta: { permission: 'feedbacks:read', roleType: ['School'], schoolSupervisor: true }
+          meta: { permission: 'feedbacks:read', roleType: ['School'] }
         },
         {
           path: 'school/feedbacks/:id',
@@ -927,7 +927,7 @@ const router = createRouter({
           path: 'system/users/:id/edit',
           name: 'system.users.edit',
           component: () => import('@/views/Dashboard/System/Users/EditView.vue'),
-          meta: { permission: ['school-users:update', 'rbac:update'] }
+          meta: { permission: ['school-users:update', 'companies:update', 'rbac:create'] }
         },
         {
           path: 'system/roles',
@@ -1103,10 +1103,6 @@ router.beforeEach(async (to) => {
     if (!hasAllowedRoleType) {
       return { name: 'dashboard' }
     }
-  }
-
-  if (isAuthenticated && to.meta.schoolSupervisor === true && !authStore.isSchoolSupervisor) {
-    return { name: 'dashboard' }
   }
 
   if (isAuthenticated && Array.isArray(to.meta.permissionAll) && !to.meta.permissionAll.every((p) => authStore.hasPermission(String(p)))) {

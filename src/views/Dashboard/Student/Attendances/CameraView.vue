@@ -90,44 +90,10 @@ const nearest = computed(() => {
   return findNearestArea(captured.value.latitude, captured.value.longitude, today.value.geofences);
 });
 
-const isEarlyCheckout = computed(() => {
-  const end = today.value?.work_schedule?.work_end_time?.slice(0, 5);
-  const start = today.value?.work_schedule?.work_start_time?.slice(0, 5);
-  if (isOvertimeSession.value || !isCheckedIn.value || !end) return false;
-  const now = new Date();
-  const current = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  /**
-   * Shift lintas hari (jam pulang <= jam masuk, backend menghitung pulang di hari berikutnya):
-   * masih lebih awal bila sekarang sebelum jam pulang (lewat tengah malam) atau sesudah jam masuk (malam yang sama).
-   */
-  if (start && end <= start) return current >= start || current < end;
-  return current < end;
-});
-
-const noteReasons = computed(() => {
-  const reasons: string[] = [];
-  if (captured.value?.isMockLocation) reasons.push(t('studentAttendance.attendances.camera.reasonMock'));
-  if (!isCheckedIn.value && locationType.value !== 'Office') reasons.push(t('studentAttendance.attendances.camera.reasonLocation', { location: locationLabel(locationType.value) }));
-  if (nearest.value && !nearest.value.isInside) {
-    reasons.push(t('studentAttendance.attendances.camera.reasonOutsideRadius', {
-      meters: Math.round(nearest.value.distance),
-      area: nearest.value.area.name,
-      radius: nearest.value.area.radius_meter,
-    }));
-  }
-  if (isEarlyCheckout.value) reasons.push(t('studentAttendance.attendances.camera.reasonEarlyCheckout'));
-  return reasons;
-});
-const notesRequired = computed(() => noteReasons.value.length > 0);
-
 const schema = computed(() => z.object({
   notes: z.string().max(1000, t('studentAttendance.attendances.camera.validation.notesMax')),
   is_overtime_declared: z.boolean(),
   overtime_notes: z.string().max(500, t('studentAttendance.attendances.camera.validation.overtimeNotesMax')),
-}).superRefine((data, ctx) => {
-  if (notesRequired.value && !data.notes.trim()) {
-    ctx.addIssue({ code: 'custom', path: ['notes'], message: t('studentAttendance.attendances.camera.validation.notesRequired') });
-  }
 }));
 
 const { handleSubmit, setFieldValue, values } = useForm({
@@ -202,16 +168,9 @@ const onSubmit = handleSubmit((formValues) => {
         </span>
       </div>
 
-      <div v-if="notesRequired" class="space-y-1 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-        <p class="flex items-center gap-2 font-bold"><TriangleAlert class="w-4 h-4" /> {{ t('studentAttendance.attendances.camera.notesRequiredTitle') }}</p>
-        <ul class="list-disc pl-6 text-xs">
-          <li v-for="reason in noteReasons" :key="reason">{{ reason }}</li>
-        </ul>
-      </div>
-
       <FormField v-slot="{ componentField }" name="notes">
         <FormItem>
-          <FormLabel>{{ notesRequired ? t('studentAttendance.attendances.camera.notesLabelRequired') : t('studentAttendance.attendances.camera.notesLabelOptional') }}</FormLabel>
+          <FormLabel>{{ t('studentAttendance.attendances.camera.notesLabelOptional') }}</FormLabel>
           <FormControl>
             <Textarea v-bind="componentField" rows="3" :disabled="isSubmitting" :placeholder="t('studentAttendance.attendances.camera.notesPlaceholder')" />
           </FormControl>

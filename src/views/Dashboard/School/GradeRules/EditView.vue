@@ -94,7 +94,7 @@ const onSubmit = handleSubmit((formValues) => {
           <FormItem>
             <FormLabel>{{ t('schoolAcademic.gradeRules.form.minScore') }}</FormLabel>
             <FormControl>
-              <Input type="number" min="0" max="100" v-bind="componentField" @update:model-value="(v) => componentField.onInput(Number(v))" />
+              <Input type="number" min="0" max="100" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -104,7 +104,7 @@ const onSubmit = handleSubmit((formValues) => {
           <FormItem>
             <FormLabel>{{ t('schoolAcademic.gradeRules.form.maxScore') }}</FormLabel>
             <FormControl>
-              <Input type="number" min="0" max="100" v-bind="componentField" @update:model-value="(v) => componentField.onInput(Number(v))" />
+              <Input type="number" min="0" max="100" v-bind="componentField" />
             </FormControl>
             <FormMessage />
           </FormItem>

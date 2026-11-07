@@ -149,7 +149,12 @@
         "title": "Fill Survey",
         "subtitle": "Active surveys you need to fill in as a School Supervisor.",
         "empty": "There are no active surveys to fill in yet.",
-        "fill": "Fill Survey"
+        "fill": "Fill Survey",
+        "questions": "Questions",
+        "required": "Required",
+        "filledBefore": "Filled before",
+        "notFilled": "Not filled yet",
+        "createdAt": "Created {date}"
       },
       "form": {
         "defaultTitle": "Fill Survey",

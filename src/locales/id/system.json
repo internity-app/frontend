@@ -192,13 +192,12 @@
       "homeroomClass": "Kelas yang Diwalikan",
       "homeroomClassHint": "Opsional. Pilih jika pengguna ini menjadi wali kelas.",
       "headMajor": "Jurusan yang Dikepalai",
-      "headMajorHint": "Khusus kepala program: jurusan yang dipimpin pengguna ini.",
+      "headMajorHint": "Opsional. Hanya peran yang berhak menjadi kepala program yang dapat diisi; sistem akan menolak untuk peran lain.",
       "majorPlaceholder": "Pilih Jurusan",
       "majorFollowsClass": "Jurusan: {major} (mengikuti kelas)",
       "company": "Perusahaan (DUDI)",
       "companyPlaceholder": "Pilih Perusahaan",
       "position": "Jabatan (Opsional)",
-      "positionPlaceholder": "Contoh: HRD, Pembimbing Industri PKL",
       "branches": "Lokasi Penempatan PKL",
       "selectCompanyFirst": "Pilih perusahaan terlebih dahulu untuk menampilkan lokasi.",
       "loadingBranches": "Memuat lokasi...",
@@ -233,12 +232,7 @@
       "roleRequired": "Peran wajib dipilih",
       "nisMax": "NIS maksimal 50 karakter",
       "nipMax": "NIP maksimal 50 karakter",
-      "positionMax": "Jabatan maksimal 100 karakter",
-      "nisRequiredStudent": "NIS wajib diisi untuk siswa",
-      "classRequiredStudent": "Kelas wajib dipilih untuk siswa",
-      "nipRequiredSchool": "NIP wajib diisi untuk peran sekolah",
-      "majorRequiredHead": "Jurusan wajib dipilih untuk kepala program",
-      "companyRequired": "Perusahaan wajib dipilih untuk peran perusahaan"
+      "positionMax": "Jabatan maksimal 100 karakter"
     },
     "suspend": {
       "title": "Tangguhkan Akun",

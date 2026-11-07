@@ -101,7 +101,7 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
   {
     accessorKey: 'target_role',
     header: t('schoolFeedback.feedbacks.index.columns.target'),
-    cell: ({ row }) => h(Badge, { variant: 'outline' }, () => targetRoleLabel(row.original.target_role)),
+    cell: ({ row }) => h(Badge, { variant: 'tealSoft' }, () => targetRoleLabel(row.original.target_role)),
   },
   {
     id: 'questions',

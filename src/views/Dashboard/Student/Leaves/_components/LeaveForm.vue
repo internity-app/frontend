@@ -14,7 +14,9 @@ import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessa
 import { Loader2, Save, X, Paperclip } from '@lucide/vue';
 import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
 import { useAuthStore } from '@/stores/auth';
-import { useOwnPlacementOptionsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
+import { useOwnPlacementOptionsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
+import type { AxiosError } from 'axios';
+import type { ApiErrorResponse } from '@/types/api';
 import {
   LEAVE_ATTACHMENT_TYPES,
   LEAVE_MAX_ATTACHMENTS,
@@ -80,34 +82,31 @@ const schema = computed(() => {
     if (needsChildPicker && !data.internship_placement_id) {
       ctx.addIssue({ code: 'custom', path: ['internship_placement_id'], message: t('studentServices.leaves.form.validation.studentRequired') });
     }
-    if (data.end_date < data.start_date) {
-      ctx.addIssue({ code: 'custom', path: ['end_date'], message: t('studentServices.leaves.form.validation.endBeforeStart') });
-    }
-    if (SINGLE_DAY_LEAVE_TYPES.includes(data.leave_type) && data.end_date !== data.start_date) {
-      ctx.addIssue({ code: 'custom', path: ['end_date'], message: t('studentServices.leaves.form.validation.singleDayOnly') });
-    }
-    if (START_TIME_REQUIRED_LEAVE_TYPES.includes(data.leave_type) && !data.start_time) {
-      ctx.addIssue({ code: 'custom', path: ['start_time'], message: t('studentServices.leaves.form.validation.startTimeRequired') });
-    }
-    if (END_TIME_REQUIRED_LEAVE_TYPES.includes(data.leave_type) && !data.end_time) {
-      ctx.addIssue({ code: 'custom', path: ['end_time'], message: t('studentServices.leaves.form.validation.endTimeRequired') });
-    }
-    if (data.leave_type === 'Compensation') {
-      if (!data.exchange_holiday_date) {
-        ctx.addIssue({ code: 'custom', path: ['exchange_holiday_date'], message: t('studentServices.leaves.form.validation.exchangeHolidayDateRequired') });
-      }
-      if (!data.target_work_date) {
-        ctx.addIssue({ code: 'custom', path: ['target_work_date'], message: t('studentServices.leaves.form.validation.targetWorkDateRequired') });
-      }
-      if (data.exchange_holiday_date && data.exchange_holiday_date === data.target_work_date) {
-        ctx.addIssue({ code: 'custom', path: ['target_work_date'], message: t('studentServices.leaves.form.validation.compensationDatesDifferent') });
-      }
-    }
-    if (data.leave_type === 'HalfDay' && data.start_time && data.end_time && data.end_time <= data.start_time) {
-      ctx.addIssue({ code: 'custom', path: ['end_time'], message: t('studentServices.leaves.form.validation.endTimeAfterStart') });
-    }
   });
 });
+
+const BACKEND_FIELDS = [
+  'internship_placement_id',
+  'leave_type',
+  'start_date',
+  'end_date',
+  'start_time',
+  'end_time',
+  'target_work_date',
+  'exchange_holiday_date',
+  'reason',
+] as const;
+
+const applyBackendErrors = (error: AxiosError<ApiErrorResponse>) => {
+  const backendErrors = error.response?.data?.errors;
+  if (error.response?.status !== 422 || !backendErrors) return;
+  for (const field of BACKEND_FIELDS) {
+    const message = backendErrors[field]?.[0];
+    if (message) setFieldError(field, message);
+  }
+};
+
+defineExpose({ applyBackendErrors });
 
 interface LeaveFormValues {
   internship_placement_id: number | null;
@@ -124,7 +123,7 @@ interface LeaveFormValues {
 
 const l = props.leave;
 
-const { handleSubmit, setFieldValue, values } = useForm<LeaveFormValues>({
+const { handleSubmit, setFieldValue, setFieldError, values } = useForm<LeaveFormValues>({
   validationSchema: schema,
   initialValues: {
     internship_placement_id: null,

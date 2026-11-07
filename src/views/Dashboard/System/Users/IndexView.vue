@@ -28,7 +28,7 @@ const authStore = useAuthStore();
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const canCreate = computed(() => ['school-users:create', 'rbac:create', 'companies:create'].some(authStore.hasPermission));
-const canUpdate = computed(() => ['school-users:update', 'rbac:update'].some(authStore.hasPermission));
+const canUpdate = computed(() => ['school-users:update', 'companies:update', 'rbac:create'].some(authStore.hasPermission));
 const canDelete = computed(() => ['school-users:delete', 'rbac:delete'].some(authStore.hasPermission));
 const canSuspend = computed(() => ['school-users:update', 'rbac:update'].some(authStore.hasPermission));
 
@@ -110,10 +110,10 @@ const columns = computed<ColumnDef<User>[]>(() => [
     id: 'roles',
     header: t('system.users.columns.roles'),
     cell: ({ row }) => {
-      const roles = row.original.roles || [];
+      const roles = row.original.roles;
       if (roles.length === 0) return h('span', { class: 'text-xs text-slate-400 italic' }, '-');
-      return h('div', { class: 'flex flex-wrap gap-1' }, 
-        roles.map(r => h(Badge, { variant: getRoleTypeVariant(typeof r === 'string' ? row.original.role_type : r.role_type), class: 'px-2.5 py-1' }, () => typeof r === 'string' ? r : r.name))
+      return h('div', { class: 'flex flex-wrap gap-1' },
+        roles.map((name) => h(Badge, { variant: getRoleTypeVariant(row.original.role_type), class: 'px-2.5 py-1' }, () => name))
       );
     }
   },
@@ -127,7 +127,7 @@ const columns = computed<ColumnDef<User>[]>(() => [
           row.original.suspension_reason && h('span', { class: 'text-xs text-slate-500 line-clamp-2', title: row.original.suspension_reason }, row.original.suspension_reason)
         ]);
       }
-      return h(Badge, { variant: row.original.is_active === false ? 'secondary' : 'success' }, () => (row.original.is_active === false ? t('system.users.status.inactive') : t('system.users.status.active')));
+      return h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => (row.original.is_active ? t('system.users.status.active') : t('system.users.status.inactive')));
     }
   },
   {

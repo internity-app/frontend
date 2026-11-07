@@ -2,12 +2,12 @@
 import type { Component } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Activity, BookOpen, CalendarCheck, ClipboardList } from '@lucide/vue';
-import type { DashboardActivityType, RecentActivity } from '@/types/Dashboard/Dashboard';
+import type { DashboardActivity, DashboardActivityType } from '@/types/Dashboard/Overview/common';
 
 defineProps<{
   title: string;
   emptyText: string;
-  activities?: RecentActivity[];
+  activities?: DashboardActivity[];
 }>();
 
 const { t } = useI18n();

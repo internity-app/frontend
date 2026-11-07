@@ -6,6 +6,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
 import { toStr } from '@/lib/utils';
+import { refinePlacementTarget } from '@/lib/placementRules';
 import { Button } from '@/components/ui/button';
 import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
@@ -80,12 +81,7 @@ const schema = computed(() => z.object({
   status: z.enum(['Draft', 'Pending', 'Active', 'Completed', 'Cancelled', 'Dropped']).optional(),
   notes: z.string().nullable().optional(),
 }).superRefine((data, ctx) => {
-  if (data.placement_type === 'Industry' && !data.company_id) {
-    ctx.addIssue({ code: 'custom', path: ['company_id'], message: t('schoolPlacement.placements.form.validation.companyRequired') });
-  }
-  if (data.placement_type !== 'Industry' && !data.default_work_schedule_id) {
-    ctx.addIssue({ code: 'custom', path: ['default_work_schedule_id'], message: t('schoolPlacement.placements.form.validation.workScheduleRequired') });
-  }
+  refinePlacementTarget(data, ctx);
   if (data.start_date && data.end_date && data.end_date < data.start_date) {
     ctx.addIssue({ code: 'custom', path: ['end_date'], message: t('schoolPlacement.placements.form.validation.endBeforeStart') });
   }

@@ -212,7 +212,7 @@ const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
         </div>
         <div>
           <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolFeedback.feedbacks.detail.targetLabel') }}</p>
-          <Badge variant="outline">{{ targetRoleLabel(feedback.target_role) }}</Badge>
+          <Badge variant="tealSoft">{{ targetRoleLabel(feedback.target_role) }}</Badge>
         </div>
         <div>
           <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolFeedback.feedbacks.detail.questionCount') }}</p>

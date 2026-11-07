@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
+import { nullableNumericInput as optionalNumber } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
@@ -25,12 +26,6 @@ const emit = defineEmits<{
 
 const router = useRouter();
 const { t } = useI18n();
-
-const optionalNumber = (schema: z.ZodNumber) =>
-  z.preprocess(
-    (value) => (value === '' || value === null || value === undefined || (typeof value === 'number' && Number.isNaN(value)) ? null : Number(value)),
-    schema.nullable()
-  );
 
 const schema = computed(() => z.object({
   name: z.string().trim().min(1, t('platform.tenantProvisioning.company.validation.nameRequired')).max(150, t('platform.tenantProvisioning.company.validation.nameMax')),

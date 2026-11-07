@@ -178,7 +178,7 @@ const onSubmit = handleSubmit((formValues) => {
         <FormItem>
           <FormLabel>{{ t('schoolLetterNumbering.form.currentCounter') }}</FormLabel>
           <FormControl>
-            <Input type="number" min="0" v-bind="componentField" @update:model-value="(v) => componentField.onInput(Number(v))" />
+            <Input type="number" min="0" v-bind="componentField" @update:model-value="(v) => componentField.onInput(v === '' ? undefined : Number(v))" />
           </FormControl>
           <p class="text-xs text-slate-500">{{ t('schoolLetterNumbering.form.counterHint') }}</p>
           <FormMessage />

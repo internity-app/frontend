@@ -120,7 +120,7 @@ const handleImport = () => {
         </p>
       </div>
 
-      <div v-else class="space-y-4">
+      <div v-if="!batchId" class="space-y-4">
         <div class="flex flex-col gap-3 rounded-lg border bg-slate-50 p-4 md:flex-row md:items-center md:justify-between">
           <div>
             <p class="text-sm font-semibold text-navy-internity">{{ t('schoolPlacement.companies.import.step1') }}</p>

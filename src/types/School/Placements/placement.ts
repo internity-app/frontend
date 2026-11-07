@@ -106,6 +106,7 @@ export interface PlacementBulkMapping {
 }
 
 export interface PlacementBulkPayload {
+  status?: PlacementStatus;
   internship_period_id: number;
   start_date: string;
   end_date: string;

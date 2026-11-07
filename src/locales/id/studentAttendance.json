@@ -125,9 +125,7 @@
       "gpsAccuracy": "Akurasi GPS ±{meters} m",
       "insideRadiusOf": "Dalam radius {area} ({meters} m)",
       "outsideRadiusOf": "Di luar radius {area} ({meters} m)",
-      "notesRequiredTitle": "Catatan wajib diisi",
-      "notesLabelRequired": "Catatan (Wajib)",
-      "notesLabelOptional": "Catatan (Opsional)",
+      "notesLabelOptional": "Catatan",
       "notesPlaceholder": "Tuliskan keterangan kehadiran Anda...",
       "charCount": "{count}/1000 karakter",
       "overtimeDeclare": "Saya lembur",
@@ -136,14 +134,9 @@
       "overtimeNotesPlaceholder": "Contoh: Menyelesaikan laporan proyek...",
       "retake": "Ulangi",
       "submit": "Kirim",
-      "reasonMock": "Lokasi terindikasi tiruan (mock location).",
-      "reasonLocation": "Presensi dari lokasi {location}.",
-      "reasonOutsideRadius": "Anda berada {meters} m dari {area}, di luar radius {radius} m.",
-      "reasonEarlyCheckout": "Presensi pulang sebelum jam pulang.",
       "validation": {
         "notesMax": "Catatan maksimal 1000 karakter",
-        "overtimeNotesMax": "Catatan lembur maksimal 500 karakter",
-        "notesRequired": "Catatan wajib diisi untuk kondisi di atas"
+        "overtimeNotesMax": "Catatan lembur maksimal 500 karakter"
       }
     },
     "manualDialog": {
@@ -205,6 +198,8 @@
     },
     "codeTitle": "Kode Pairing",
     "codeHint": "Berlaku 7 hari dan hanya dapat dipakai satu kali.",
+    "qrAlt": "Kode QR untuk menghubungkan akun wali",
+    "qrHint": "Minta wali memindai QR ini lewat halaman Masuk, tombol Hubungkan Wali.",
     "expired": "Kode sudah kedaluwarsa. Buat kode baru untuk dibagikan ke wali.",
     "remainingDaysHours": "{days} hari {hours} jam lagi",
     "remainingHours": "{hours} jam lagi",

@@ -2,15 +2,15 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatClock } from '@/lib/date';
-import type { StudentDashboardData } from '@/types/Dashboard/Dashboard';
+import type { StudentDashboardData } from '@/types/Dashboard/Overview/student';
 import { Building2, ClipboardList, Clock, Activity, FileCheck2, AlertCircle, CalendarClock, CalendarOff, UserCheck } from '@lucide/vue';
 import StatCard from '@/components/ui/StatCard.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
-import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import BaseChart from '@/components/ui/chart/BaseChart.vue';
 import { barOption, CHART_COLORS } from '@/lib/chart';
-import DashboardAnnouncements from './DashboardAnnouncements.vue';
-import { placementDisplay, placementTypeLabel } from './placementDisplay';
+import { attendanceStatusVariant, placementDisplay, placementTypeLabel } from '@/lib/dashboard';
+import DashboardAnnouncements from './shared/DashboardAnnouncements.vue';
 
 const props = defineProps<{
   data: StudentDashboardData;
@@ -24,19 +24,10 @@ const shownPlacement = computed(() => props.data.placement ?? props.data.latest_
 const isLatestOnly = computed(() => !props.data.placement && !!props.data.latest_placement);
 const placementInfo = computed(() => (shownPlacement.value ? placementDisplay(shownPlacement.value, t, te) : null));
 const otherPlacements = computed(() =>
-  props.data.active_placements
+  (props.data.active_placements ?? [])
     .filter((placement) => placement.id !== props.data.placement?.id)
     .map((placement) => ({ ...placement, ...placementDisplay(placement, t, te) })),
 );
-
-const attendanceVariant = (status?: string | null): BadgeVariants['variant'] => {
-  switch (status) {
-    case 'Present': return 'teal';
-    case 'Absent': return 'destructive';
-    case 'Late': return 'warning';
-    default: return 'secondary';
-  }
-};
 
 const attendanceChartOption = computed(() => {
   const summary = props.data.attendance_summary;
@@ -205,7 +196,7 @@ const journalChartOption = computed(() => {
           </div>
           <div class="flex justify-between items-center">
             <span class="text-sm text-slate-500 font-medium">{{ t('dashboard.student.yourStatus') }}</span>
-            <Badge :variant="attendanceVariant(data.today_attendance.attendance?.attendance_status)" class="uppercase tracking-wider">
+            <Badge :variant="attendanceStatusVariant(data.today_attendance.attendance?.attendance_status)" class="uppercase tracking-wider">
               {{ data.today_attendance.attendance?.attendance_status || t('dashboard.notCheckedIn') }}
             </Badge>
           </div>

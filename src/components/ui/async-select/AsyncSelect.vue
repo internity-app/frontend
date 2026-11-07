@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue';
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useDebounceFn } from '@vueuse/core';
 import { Check, ChevronDown, Loader2, X } from '@lucide/vue';
 import {
   ComboboxAnchor,
@@ -50,14 +49,33 @@ const search = defineModel<string>('search', { default: '' });
 
 const { t } = useI18n();
 
-const inputText = ref('');
 const labelCache = ref(props.selectedLabel ?? '');
 
-const applySearch = useDebounceFn((value: string) => {
-  search.value = value;
-}, 400);
+let searchTimer: ReturnType<typeof setTimeout> | undefined;
 
-watch(inputText, (value) => applySearch(value));
+/**
+ * Pencarian hanya mengikuti ketikan pengguna. Teks input yang berubah karena memilih opsi (nama pilihan) tidak boleh
+ * menjadi kata kunci, kalau tidak daftar tinggal berisi pilihan itu, termasuk di select lain yang memakai `search` yang sama.
+ */
+const onInput = (event: Event) => {
+  clearTimeout(searchTimer);
+  const value = (event.target as HTMLInputElement).value;
+  searchTimer = setTimeout(() => {
+    search.value = value;
+  }, 400);
+};
+
+const resetSearch = () => {
+  clearTimeout(searchTimer);
+  if (search.value !== '') search.value = '';
+};
+
+const onOpenChange = (open: boolean) => {
+  if (!open) resetSearch();
+};
+
+onBeforeUnmount(() => clearTimeout(searchTimer));
+
 watch(() => props.selectedLabel, (value) => {
   if (value) labelCache.value = value;
 });
@@ -72,12 +90,13 @@ const onSelect = (value: unknown) => {
   const picked = props.options.find((option) => option.value === value);
   labelCache.value = picked?.label ?? '';
   model.value = picked ? picked.value : null;
+  resetSearch();
 };
 
 const clear = () => {
   labelCache.value = '';
   model.value = null;
-  search.value = '';
+  resetSearch();
 };
 
 const showClear = computed(() => props.clearable && !props.disabled && model.value !== null && model.value !== '');
@@ -90,6 +109,7 @@ const showClear = computed(() => props.clearable && !props.disabled && model.val
     ignore-filter
     open-on-click
     @update:model-value="onSelect"
+    @update:open="onOpenChange"
   >
     <ComboboxAnchor
       :class="cn(
@@ -99,8 +119,8 @@ const showClear = computed(() => props.clearable && !props.disabled && model.val
       )"
     >
       <ComboboxInput
-        v-model="inputText"
         :display-value="displayValue"
+        @input="onInput"
         :placeholder="placeholder || t('ui.asyncSelect.searchPlaceholder')"
         class="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent py-2 outline-none"
       />

@@ -1,8 +1,9 @@
 import api from '@/plugins/axios';
 import type { ApiResponse } from '@/types/api';
-import type { DashboardParams, DashboardResponseData } from '@/types/Dashboard/Dashboard';
+import type { DashboardParams } from '@/types/Dashboard/Overview/common';
+import type { DashboardResponseData } from '@/types/Dashboard/Overview/dashboard';
 
-export const DashboardService = {
+export const OverviewService = {
   /**
    * `role_type` hanya dihormati backend jika akun memiliki peran tersebut.
    */

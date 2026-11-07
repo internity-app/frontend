@@ -8,8 +8,8 @@ export const ASSESSMENT_EVALUATION_VARIANTS: Record<AssessmentEvaluationStatus, 
   all: 'secondary',
   completed: 'success',
   pending_school: 'warning',
-  pending_company: 'navyOutline',
-  ungraded: 'secondary',
+  pending_company: 'warning',
+  ungraded: 'destructive',
 };
 
 export type AssessmentReportSortBy =

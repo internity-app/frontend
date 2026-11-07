@@ -53,17 +53,13 @@
     "noFace": "Position your face inside the frame",
     "tooFar": "Move your face closer to the camera",
     "blink": "Blink your eyes",
-    "turn": "Slowly turn your head left and right",
-    "front": "Face the camera straight with your eyes open",
     "waitingGps": "Waiting for GPS location...",
     "moveDevice": "Move your phone slightly",
     "holding": "Hold still, taking the photo...",
     "verified": "Face verified",
     "checklist": {
       "face": "Face detected",
-      "blink": "Blinked",
-      "turn": "Turned left & right",
-      "front": "Facing forward"
+      "blink": "Blinked"
     },
     "gpsUnsupported": "Your browser does not support GPS.",
     "gpsDenied": "Location access denied. Enable GPS and allow location in your browser.",

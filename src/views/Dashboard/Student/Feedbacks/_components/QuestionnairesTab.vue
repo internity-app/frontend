@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useStudentQuestionnairesQuery } from '@/hooks/Student/Questionnaires/questionnaire.queries';
-import { useOwnPlacementOptionsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
+import { useOwnPlacementOptionsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
 import { useAuthStore } from '@/stores/auth';
 import { ClipboardList, Loader2, TriangleAlert } from '@lucide/vue';
 import type { Questionnaire } from '@/types/Student/Questionnaires/questionnaire';

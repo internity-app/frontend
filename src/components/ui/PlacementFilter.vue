@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import type { ActivePlacementOption } from '@/hooks/Dashboard/ownPlacement.queries';
+import type { ActivePlacementOption } from '@/hooks/Student/Placements/ownPlacement.queries';
 
 const { t } = useI18n();
 

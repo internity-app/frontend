@@ -109,15 +109,7 @@
         "attachmentType": "Attachment {name} must be in JPG, PNG, or PDF format",
         "attachmentSize": "Attachment {name} must be at most 5 MB",
         "attachmentCount": "You can attach at most {max} files",
-        "studentRequired": "Student is required",
-        "endBeforeStart": "End date cannot be before the start date",
-        "singleDayOnly": "This leave type only applies to a single day",
-        "startTimeRequired": "Start time is required for this leave type",
-        "endTimeRequired": "End time is required for this leave type",
-        "exchangeHolidayDateRequired": "The swapped holiday is required",
-        "targetWorkDateRequired": "The replacement workday is required",
-        "compensationDatesDifferent": "The replacement workday must differ from the swapped holiday",
-        "endTimeAfterStart": "End time must be after the start time"
+        "studentRequired": "Student is required"
       }
     },
     "verify": {

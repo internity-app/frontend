@@ -2,10 +2,10 @@
 import { useI18n } from 'vue-i18n';
 import { Bell, Megaphone } from '@lucide/vue';
 import { formatDate } from '@/lib/date';
-import type { Announcement } from '@/types/Dashboard/Dashboard';
+import type { DashboardAnnouncement } from '@/types/Dashboard/Overview/common';
 
 defineProps<{
-  announcements?: Announcement[];
+  announcements?: DashboardAnnouncement[];
 }>();
 
 const { t } = useI18n();

@@ -8,7 +8,7 @@ export const ATTENDANCE_STATUS_VARIANTS: Record<AttendanceStatus, BadgeVariants[
   Late: 'warning',
   Absent: 'destructive',
   Leave: 'teal',
-  Compensation: 'secondary',
+  Compensation: 'navyOutline',
 };
 
 export type AttendanceLocation = 'Office' | 'Field' | 'Remote';

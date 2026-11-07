@@ -1,7 +1,8 @@
 {
-  "logoAlt": "Logo Internity",
   "title": "Hubungkan Akun Wali",
   "subtitle": "Tautkan akun Anda ke data siswa.",
+  "heroTitle": "Pantau PKL anak Anda",
+  "heroDescription": "Hubungkan akun dengan kode pairing dari sekolah untuk melihat kehadiran, jurnal, dan nilai PKL anak Anda.",
   "code": {
     "label": "Kode Pairing",
     "placeholder": "Contoh: K7X9PQ",
@@ -17,6 +18,15 @@
     "schoolSuffix": ", {name}",
     "openDashboard": "Buka Dashboard"
   },
+  "scan": {
+    "title": "Pindai QR Pairing",
+    "description": "Arahkan kamera ke kode QR yang ditampilkan di halaman Pairing siswa.",
+    "starting": "Membuka kamera...",
+    "cameraDenied": "Izin kamera ditolak. Aktifkan izin kamera di browser, atau masukkan kode secara manual.",
+    "cameraUnavailable": "Kamera tidak dapat dibuka di perangkat ini. Masukkan kode secara manual.",
+    "notPairingCode": "QR ini bukan kode pairing Internity. Coba pindai QR dari halaman Pairing siswa.",
+    "manual": "Masukkan kode secara manual"
+  },
   "invalid": {
     "title": "Tautan Tidak Dapat Dipakai",
     "defaultMessage": "Tautan tidak valid atau sudah kedaluwarsa.",
@@ -25,8 +35,10 @@
   },
   "preview": {
     "student": "Siswa",
-    "valid": "Tautan Valid",
-    "class": "Kelas {name}"
+    "nameLabel": "Nama",
+    "classLabel": "Kelas",
+    "schoolLabel": "Sekolah",
+    "valid": "Tautan Valid"
   },
   "authenticated": {
     "signedInAs": "Anda masuk sebagai {name}. Hubungkan akun ini sebagai wali dari siswa di atas?",
@@ -34,9 +46,8 @@
     "connect": "Hubungkan Sebagai Wali"
   },
   "guest": {
-    "createAccount": "Buat akun wali untuk langsung terhubung dengan siswa ini.",
-    "haveAccount": "Sudah memiliki akun? Masuk untuk menghubungkan ke siswa ini.",
-    "login": "Masuk untuk Melanjutkan"
+    "haveAccount": "Sudah memiliki akun?",
+    "login": "Masuk"
   },
   "register": {
     "fullName": "Nama Lengkap",
@@ -46,7 +57,11 @@
     "phone": "Nomor Telepon (Opsional)",
     "phonePlaceholder": "0812xxxxxxxx",
     "relationship": "Hubungan (Opsional)",
-    "relationshipPlaceholder": "Contoh: Ayah",
+    "relationshipOptions": {
+      "Ayah": "Ayah",
+      "Ibu": "Ibu",
+      "Saudara": "Saudara"
+    },
     "password": "Kata Sandi",
     "passwordPlaceholder": "Minimal 8 karakter",
     "submit": "Daftar dan Hubungkan",
@@ -58,7 +73,6 @@
       "emailInvalid": "Format email tidak valid",
       "emailMax": "Email maksimal 255 karakter",
       "phoneMax": "Nomor telepon maksimal 20 karakter",
-      "relationshipMax": "Hubungan maksimal 50 karakter",
       "passwordRequired": "Kata sandi wajib diisi",
       "passwordMin": "Kata sandi minimal 8 karakter"
     }

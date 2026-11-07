@@ -12,9 +12,7 @@ const { t } = useI18n();
 const { mutate: createBranch, isPending } = useCreateBranchMutation();
 
 const handleSubmit = (payload: BranchFormPayload) => {
-  if (!payload.company_id) return;
-
-  createBranch({ ...payload, company_id: payload.company_id }, {
+  createBranch(payload, {
     onSuccess: () => {
       router.push({ name: 'company.branches' });
     }

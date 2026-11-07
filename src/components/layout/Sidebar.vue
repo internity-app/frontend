@@ -40,7 +40,15 @@ const handleSidebarLogout = () => {
 }
 
 const isActive = (path: string) => route.path === path || (path !== "/dashboard" && route.path.startsWith(path + "/"))
-const isSubActive = (path: string) => route.path === path || (path !== "/dashboard" && route.path.startsWith(path + "/"))
+
+const activeSubHref = computed(() => {
+  const hrefs = visibleMenuItems.value
+    .flatMap((item) => item.subItems ?? [])
+    .map((sub) => sub.href ?? '')
+    .filter((href) => href !== '' && (route.path === href || route.path.startsWith(href + "/")));
+  return hrefs.sort((a, b) => b.length - a.length)[0] ?? '';
+});
+const isSubActive = (path: string) => path !== '' && path === activeSubHref.value
 
 const visibleMenuItems = computed<MenuItem[]>(() => {
   const hasRole = authStore.hasRole
@@ -56,7 +64,7 @@ const visibleMenuItems = computed<MenuItem[]>(() => {
 
     if (group.subItems) {
       const visibleSubs = group.subItems.filter((sub: SubMenuItem) =>
-        !sub.show || sub.show(hasRole, hasPermission, hasRoleType, authStore.isSchoolSupervisor)
+        !sub.show || sub.show(hasRole, hasPermission, hasRoleType)
       )
 
       if (visibleSubs.length > 1) {

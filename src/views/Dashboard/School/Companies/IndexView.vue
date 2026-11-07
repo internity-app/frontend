@@ -25,8 +25,6 @@ import { Badge } from '@/components/ui/badge';
 import { PARTNERSHIP_STATUS_BADGE, type PartnershipStatus } from '@/types/School/Companies/company';
 import type { Company } from '@/types/School/Companies/company';
 
-const MOU_EXPIRING_DAYS = 30;
-
 const router = useRouter();
 const { t, te } = useI18n();
 const authStore = useAuthStore();
@@ -41,7 +39,9 @@ const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } =
 const search = ref('');
 const filterStatus = ref<PartnershipStatus | 'all'>('all');
 const filterCategory = ref<string>('all');
-const filterScope = ref<'majors' | 'all'>('majors');
+const isMajorHead = computed(() => (authStore.user?.profile?.head_of_major_ids?.length ?? 0) > 0);
+const defaultScope = isMajorHead.value ? 'majors' : 'all';
+const filterScope = ref<'majors' | 'all'>(defaultScope);
 
 const debouncedSearch = useDebounce(search, 400);
 
@@ -59,14 +59,14 @@ const queryFilters = computed(() => {
 });
 
 const hasActiveFilters = computed(() =>
-  search.value.trim() !== '' || filterStatus.value !== 'all' || filterCategory.value !== 'all' || filterScope.value !== 'majors'
+  search.value.trim() !== '' || filterStatus.value !== 'all' || filterCategory.value !== 'all' || filterScope.value !== defaultScope
 );
 
 const handleResetFilters = () => {
   search.value = '';
   filterStatus.value = 'all';
   filterCategory.value = 'all';
-  filterScope.value = 'majors';
+  filterScope.value = defaultScope;
   resetPage();
 };
 
@@ -103,11 +103,6 @@ const handleDelete = (item: Company) => {
     title: t('schoolPlacement.companies.index.deleteConfirm.title'),
     message: t('schoolPlacement.companies.index.deleteConfirm.message', { name: item.name })
   }, () => deleteMutation.mutate(item.id));
-};
-
-const daysUntil = (value: string | null) => {
-  if (!value) return null;
-  return Math.ceil((new Date(value).getTime() - Date.now()) / 86400000);
 };
 
 const normalizeUrl = (website: string) => (website.startsWith('http') ? website : `https://${website}`);
@@ -153,13 +148,8 @@ const columns = computed<ColumnDef<Company>[]>(() => [
     cell: ({ row }) => {
       const status = row.original.partnership_status;
       const badge = status ? PARTNERSHIP_STATUS_BADGE[status] : null;
-      const daysLeft = daysUntil(row.original.mou_ends_at);
-      const expiringSoon = status === 'Active' && daysLeft !== null && daysLeft >= 0 && daysLeft <= MOU_EXPIRING_DAYS;
 
-      return h('div', { class: 'flex flex-col items-start gap-1' }, [
-        h(Badge, { variant: badge?.variant ?? 'outline' }, () => status ? getPartnershipLabel(status) : t('schoolPlacement.companies.notPartner')),
-        expiringSoon ? h(Badge, { variant: 'warning' }, () => t('schoolPlacement.companies.index.mouExpiring', { days: daysLeft })) : null
-      ]);
+      return h(Badge, { variant: badge?.variant ?? 'outline' }, () => status ? getPartnershipLabel(status) : t('schoolPlacement.companies.notPartner'));
     }
   },
   {
@@ -299,7 +289,7 @@ const columns = computed<ColumnDef<Company>[]>(() => [
           </SelectItem>
         </SelectContent>
       </Select>
-      <Select :model-value="filterScope" @update:model-value="handleScopeChange">
+      <Select v-if="isMajorHead" :model-value="filterScope" @update:model-value="handleScopeChange">
         <SelectTrigger class="w-full">
           <SelectValue />
         </SelectTrigger>

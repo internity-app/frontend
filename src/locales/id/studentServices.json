@@ -109,15 +109,7 @@
         "attachmentType": "Lampiran {name} harus berformat JPG, PNG, atau PDF",
         "attachmentSize": "Ukuran lampiran {name} maksimal 5 MB",
         "attachmentCount": "Lampiran maksimal {max} berkas",
-        "studentRequired": "Siswa wajib dipilih",
-        "endBeforeStart": "Tanggal selesai tidak boleh sebelum tanggal mulai",
-        "singleDayOnly": "Jenis izin ini hanya berlaku pada satu hari",
-        "startTimeRequired": "Jam mulai wajib diisi untuk jenis izin ini",
-        "endTimeRequired": "Jam selesai wajib diisi untuk jenis izin ini",
-        "exchangeHolidayDateRequired": "Hari libur yang ditukar wajib diisi",
-        "targetWorkDateRequired": "Hari kerja pengganti wajib diisi",
-        "compensationDatesDifferent": "Hari kerja pengganti harus berbeda dari hari libur yang ditukar",
-        "endTimeAfterStart": "Jam selesai harus setelah jam mulai"
+        "studentRequired": "Siswa wajib dipilih"
       }
     },
     "verify": {

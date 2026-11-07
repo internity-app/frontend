@@ -1,4 +1,6 @@
-import type { StudentPlacement } from '@/types/Dashboard/Dashboard';
+import type { BadgeVariants } from '@/components/ui/badge';
+import type { StudentPlacement } from '@/types/Dashboard/Overview/student';
+import { ATTENDANCE_STATUS_VARIANTS, type AttendanceStatus } from '@/types/Student/Attendances/attendance';
 
 type Translate = (key: string) => string;
 type HasTranslation = (key: string) => boolean;
@@ -20,3 +22,14 @@ export const placementDisplay = (placement: StudentPlacement, t: Translate, te: 
       return { name: placement.company_name ?? '-', location: placement.branch_name ?? '-' };
   }
 };
+
+/**
+ * Backend mengirim `day` berupa singkatan hari bahasa Inggris (Mon..Sun); nilai tak dikenal ditampilkan apa adanya.
+ */
+export const trendDayLabel = (day: string, t: Translate, te: HasTranslation): string => {
+  const key = `dashboard.days.${day}`;
+  return te(key) ? t(key) : day;
+};
+
+export const attendanceStatusVariant = (status?: string | null): BadgeVariants['variant'] =>
+  ATTENDANCE_STATUS_VARIANTS[status as AttendanceStatus] ?? 'secondary';

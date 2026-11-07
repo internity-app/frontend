@@ -5,9 +5,9 @@ import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import MouForm from './_components/MouForm.vue';
 import { useMouDetailQuery } from '@/hooks/School/Mous/mou.queries';
-import { useUpdateMouMutation } from '@/hooks/School/Mous/mou.mutations';
+import { useSubmitMouMutation, useUpdateMouMutation } from '@/hooks/School/Mous/mou.mutations';
 import { FileSignature, Loader2 } from '@lucide/vue';
-import type { MouPayload } from '@/types/School/Mous/mou';
+import type { MouPayload, MouSaveIntent } from '@/types/School/Mous/mou';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -15,11 +15,18 @@ const route = useRoute();
 const mouId = computed(() => Number(route.params.id));
 
 const { data: detailData, isLoading } = useMouDetailQuery(mouId);
-const { mutate: updateMou, isPending } = useUpdateMouMutation();
+const { mutate: updateMou, isPending: isUpdating } = useUpdateMouMutation();
+const { mutate: submitMou, isPending: isSubmitting } = useSubmitMouMutation();
+const isPending = computed(() => isUpdating.value || isSubmitting.value);
 
-const onSubmit = (payload: MouPayload) => {
+const goToDetail = () => router.push({ name: 'school.mous.detail', params: { id: mouId.value } });
+
+const onSubmit = (payload: MouPayload, intent: MouSaveIntent) => {
   updateMou({ id: mouId.value, payload }, {
-    onSuccess: () => router.push({ name: 'school.mous.detail', params: { id: mouId.value } })
+    onSuccess: () => {
+      if (intent === 'draft') goToDetail();
+      else submitMou(mouId.value, { onSettled: goToDetail });
+    },
   });
 };
 </script>

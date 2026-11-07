@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import MobileOnlyNotice from './_components/MobileOnlyNotice.vue';
 import { useTodayAttendanceQuery } from '@/hooks/Student/Attendances/attendance.queries';
-import { useOwnActivePlacementsQuery } from '@/hooks/Dashboard/ownPlacement.queries';
+import { useOwnActivePlacementsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { isMobileDevice, requestMotionPermission } from '@/lib/device';
 import { Building2, CalendarClock, Camera, Clock, History, Laptop, Loader2, LogIn, LogOut, MapPin, TriangleAlert, Trees } from '@lucide/vue';
@@ -111,8 +111,8 @@ const startAttendance = async (extraQuery: Record<string, string> = {}) => {
             <h2 class="text-lg font-bold text-navy-internity">{{ formatDateWithWeekday(today.schedule_date, 'long') }}</h2>
           </div>
           <Badge v-if="isCheckedOut" variant="success">{{ t('studentAttendance.attendances.today.done') }}</Badge>
-          <Badge v-else-if="isCheckedIn" variant="warning">{{ t('studentAttendance.attendances.today.working') }}</Badge>
-          <Badge v-else variant="secondary">{{ t('studentAttendance.attendances.today.notCheckedIn') }}</Badge>
+          <Badge v-else-if="isCheckedIn" variant="navy">{{ t('studentAttendance.attendances.today.working') }}</Badge>
+          <Badge v-else variant="warning">{{ t('studentAttendance.attendances.today.notCheckedIn') }}</Badge>
         </div>
 
         <div class="grid grid-cols-3 gap-3 text-center">

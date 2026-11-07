@@ -17,6 +17,7 @@
     "system": "Administrasi Sistem"
   },
   "items": {
+    "platformAddSchool": "Tambah Sekolah",
     "platformAddCompany": "Tambah Perusahaan",
     "appVersions": "Versi Aplikasi",
     "appFeedbacks": "Umpan Balik Aplikasi",

@@ -1,7 +1,8 @@
 {
-  "logoAlt": "Internity Logo",
   "title": "Link Guardian Account",
   "subtitle": "Link your account to the student's data.",
+  "heroTitle": "Follow your child's internship",
+  "heroDescription": "Connect your account with the pairing code from the school to see your child's attendance, journals, and internship grades.",
   "code": {
     "label": "Pairing Code",
     "placeholder": "Example: K7X9PQ",
@@ -17,6 +18,15 @@
     "schoolSuffix": ", {name}",
     "openDashboard": "Open Dashboard"
   },
+  "scan": {
+    "title": "Scan Pairing QR",
+    "description": "Point the camera at the QR code shown on the student's Pairing page.",
+    "starting": "Opening camera...",
+    "cameraDenied": "Camera permission was denied. Allow camera access in your browser, or enter the code manually.",
+    "cameraUnavailable": "The camera could not be opened on this device. Enter the code manually.",
+    "notPairingCode": "This QR is not an Internity pairing code. Try scanning the QR from the student's Pairing page.",
+    "manual": "Enter the code manually"
+  },
   "invalid": {
     "title": "Link Cannot Be Used",
     "defaultMessage": "The link is invalid or has expired.",
@@ -25,8 +35,10 @@
   },
   "preview": {
     "student": "Student",
-    "valid": "Valid Link",
-    "class": "Class {name}"
+    "nameLabel": "Name",
+    "classLabel": "Class",
+    "schoolLabel": "School",
+    "valid": "Valid Link"
   },
   "authenticated": {
     "signedInAs": "You are signed in as {name}. Link this account as the guardian of the student above?",
@@ -34,9 +46,8 @@
     "connect": "Link as Guardian"
   },
   "guest": {
-    "createAccount": "Create a guardian account to be linked to this student right away.",
-    "haveAccount": "Already have an account? Log in to link it to this student.",
-    "login": "Log in to Continue"
+    "haveAccount": "Already have an account?",
+    "login": "Log in"
   },
   "register": {
     "fullName": "Full Name",
@@ -46,7 +57,11 @@
     "phone": "Phone Number (Optional)",
     "phonePlaceholder": "0812xxxxxxxx",
     "relationship": "Relationship (Optional)",
-    "relationshipPlaceholder": "Example: Father",
+    "relationshipOptions": {
+      "Ayah": "Father",
+      "Ibu": "Mother",
+      "Saudara": "Sibling"
+    },
     "password": "Password",
     "passwordPlaceholder": "At least 8 characters",
     "submit": "Register and Link",
@@ -58,7 +73,6 @@
       "emailInvalid": "Invalid email format",
       "emailMax": "Email must be at most 255 characters",
       "phoneMax": "Phone number must be at most 20 characters",
-      "relationshipMax": "Relationship must be at most 50 characters",
       "passwordRequired": "Password is required",
       "passwordMin": "Password must be at least 8 characters"
     }

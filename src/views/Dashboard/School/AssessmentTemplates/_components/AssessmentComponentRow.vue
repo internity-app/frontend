@@ -34,8 +34,6 @@ const hasChildren = computed(() => fields.value.length > 0);
 const canAddChild = computed(() => props.depth < MAX_COMPONENT_DEPTH);
 
 const addChild = () => push({ name: '', weight: 0, children: [] });
-const onWeightInput = (onInput: (value: number | undefined) => void, value: string | number) =>
-  onInput(value === '' ? undefined : Number(value));
 </script>
 
 <template>
@@ -59,7 +57,7 @@ const onWeightInput = (onInput: (value: number | undefined) => void, value: stri
             <FormLabel class="sr-only">{{ t('assessment.templates.form.weight') }}</FormLabel>
             <FormControl>
               <div class="relative">
-                <Input type="number" min="0" max="100" step="0.01" class="pr-8" :placeholder="t('assessment.templates.form.weight')" v-bind="componentField" @update:model-value="(value) => onWeightInput(componentField.onInput, value)" />
+                <Input type="number" min="0" max="100" step="0.01" class="pr-8" :placeholder="t('assessment.templates.form.weight')" v-bind="componentField" />
                 <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-400">%</span>
               </div>
             </FormControl>

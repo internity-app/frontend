@@ -4,6 +4,7 @@ import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
+import { numericInput } from '@/lib/utils';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,8 +27,8 @@ const ruleId = computed(() => Number(route.params.id));
 
 const schema = computed(() => z.object({
   predicate: z.string({ required_error: t('schoolAcademic.gradeRules.validation.predicateRequired') }).trim().min(1, t('schoolAcademic.gradeRules.validation.predicateRequired')).max(50, t('schoolAcademic.gradeRules.validation.predicateMax')),
-  min_score: z.number({ required_error: t('schoolAcademic.gradeRules.validation.minScoreRequired'), invalid_type_error: t('schoolAcademic.gradeRules.validation.minScoreNumber') }).min(0, t('schoolAcademic.gradeRules.validation.min0')).max(100, t('schoolAcademic.gradeRules.validation.max100')),
-  max_score: z.number({ required_error: t('schoolAcademic.gradeRules.validation.maxScoreRequired'), invalid_type_error: t('schoolAcademic.gradeRules.validation.maxScoreNumber') }).min(0, t('schoolAcademic.gradeRules.validation.min0')).max(100, t('schoolAcademic.gradeRules.validation.max100')),
+  min_score: numericInput(z.number({ required_error: t('schoolAcademic.gradeRules.validation.minScoreRequired'), invalid_type_error: t('schoolAcademic.gradeRules.validation.minScoreNumber') }).min(0, t('schoolAcademic.gradeRules.validation.min0')).max(100, t('schoolAcademic.gradeRules.validation.max100'))),
+  max_score: numericInput(z.number({ required_error: t('schoolAcademic.gradeRules.validation.maxScoreRequired'), invalid_type_error: t('schoolAcademic.gradeRules.validation.maxScoreNumber') }).min(0, t('schoolAcademic.gradeRules.validation.min0')).max(100, t('schoolAcademic.gradeRules.validation.max100'))),
   description: z.string().max(255, t('schoolAcademic.gradeRules.validation.descriptionMax')).nullable().optional()
     .transform((v) => (v && v.trim() !== '' ? v.trim() : null)),
 }).refine(data => data.max_score >= data.min_score, {

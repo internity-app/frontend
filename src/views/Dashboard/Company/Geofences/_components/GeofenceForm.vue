@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
+import { numericInput } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import MapPicker from '@/components/ui/MapPicker.vue';
@@ -39,9 +40,9 @@ const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map(
 const schema = computed(() => z.object({
   company_branch_id: z.number({ message: t('companyOps.geofences.form.validation.branchRequired') }).min(1, t('companyOps.geofences.form.validation.branchRequired')),
   name: z.string().trim().max(100, t('companyOps.geofences.form.validation.nameMax')).nullable().optional(),
-  latitude: z.number({ message: t('companyOps.geofences.form.validation.latitudeRequired') }).min(-90, t('companyOps.geofences.form.validation.latitudeMin')).max(90, t('companyOps.geofences.form.validation.latitudeMax')),
-  longitude: z.number({ message: t('companyOps.geofences.form.validation.longitudeRequired') }).min(-180, t('companyOps.geofences.form.validation.longitudeMin')).max(180, t('companyOps.geofences.form.validation.longitudeMax')),
-  radius_meter: z.number({ message: t('companyOps.geofences.form.validation.radiusRequired') }).int(t('companyOps.geofences.form.validation.radiusInt')).min(1, t('companyOps.geofences.form.validation.radiusMin')),
+  latitude: numericInput(z.number({ message: t('companyOps.geofences.form.validation.latitudeRequired') }).min(-90, t('companyOps.geofences.form.validation.latitudeMin')).max(90, t('companyOps.geofences.form.validation.latitudeMax'))),
+  longitude: numericInput(z.number({ message: t('companyOps.geofences.form.validation.longitudeRequired') }).min(-180, t('companyOps.geofences.form.validation.longitudeMin')).max(180, t('companyOps.geofences.form.validation.longitudeMax'))),
+  radius_meter: numericInput(z.number({ message: t('companyOps.geofences.form.validation.radiusRequired') }).int(t('companyOps.geofences.form.validation.radiusInt')).min(1, t('companyOps.geofences.form.validation.radiusMin'))),
   is_active: z.boolean().optional(),
 }));
 

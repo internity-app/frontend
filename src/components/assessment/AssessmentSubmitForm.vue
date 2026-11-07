@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useForm, useFieldArray } from 'vee-validate';
 import * as z from 'zod';
+import { numericInput } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -38,7 +39,7 @@ const schema = computed(() => z.object({
     .transform((value) => (value && value.trim() !== '' ? value.trim() : null)),
   scores: z.array(z.object({
     component_id: z.number().int().min(1),
-    score: z.number({ message: t('assessment.validation.scoreRequired') }).min(0, t('assessment.validation.scoreMin')).max(100, t('assessment.validation.scoreMax')),
+    score: numericInput(z.number({ message: t('assessment.validation.scoreRequired') }).min(0, t('assessment.validation.scoreMin')).max(100, t('assessment.validation.scoreMax'))),
   })).min(1, t('assessment.validation.scoresMin')),
 }));
 

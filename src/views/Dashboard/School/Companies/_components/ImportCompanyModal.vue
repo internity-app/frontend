@@ -90,7 +90,7 @@ const handleImport = () => {
 
 <template>
   <Dialog :open="open" @update:open="emit('update:open', $event)">
-    <DialogContent class="sm:max-w-md">
+    <DialogContent class="sm:max-w-lg">
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
           <FileSpreadsheet class="w-5 h-5 text-teal-internity" />

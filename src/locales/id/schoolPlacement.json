@@ -511,17 +511,17 @@
   },
   "workSchedules": {
     "index": {
-      "title": "Jadwal Kerja Sekolah",
+      "title": "Jadwal PKL di Sekolah",
       "subtitle": "Kelola jam kerja untuk penempatan PKL di Sekolah.",
       "deleteTitle": "Hapus Jadwal Kerja",
       "deleteMessage": "Hapus jadwal {name}? Jadwal yang masih dipakai penempatan siswa tidak dapat dihapus."
     },
     "create": {
-      "title": "Tambah Jadwal Kerja Sekolah",
+      "title": "Tambah Jadwal PKL di Sekolah",
       "subtitle": "Atur jam kerja, batas terlambat, dan hari kerja untuk penempatan Sekolah."
     },
     "edit": {
-      "title": "Edit Jadwal Kerja Sekolah",
+      "title": "Edit Jadwal PKL di Sekolah",
       "subtitle": "Perbarui jam kerja, batas terlambat, dan hari kerja."
     }
   },

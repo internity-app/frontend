@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
+import { numericInput } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -39,9 +40,9 @@ const schema = computed(() => z.object({
   name: z.string({ required_error: t('schoolLetterNumbering.validation.nameRequired') }).trim().min(1, t('schoolLetterNumbering.validation.nameRequired')).max(100, t('schoolLetterNumbering.validation.nameMax')),
   format_pattern: z.string({ required_error: t('schoolLetterNumbering.validation.patternRequired') }).trim().min(1, t('schoolLetterNumbering.validation.patternRequired')).max(255, t('schoolLetterNumbering.validation.patternMax')),
   counter_reset_period: z.enum(COUNTER_RESET_PERIODS),
-  current_counter: z.number({ invalid_type_error: t('schoolLetterNumbering.validation.counterInt') })
+  current_counter: numericInput(z.number({ invalid_type_error: t('schoolLetterNumbering.validation.counterInt') })
     .int(t('schoolLetterNumbering.validation.counterInt'))
-    .min(0, t('schoolLetterNumbering.validation.counterMin')),
+    .min(0, t('schoolLetterNumbering.validation.counterMin'))),
   is_active: z.enum(['active', 'inactive']),
 }));
 

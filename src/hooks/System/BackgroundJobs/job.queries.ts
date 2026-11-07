@@ -8,7 +8,7 @@ import type { AxiosError } from 'axios';
 
 const IMPORT_QUERY_KEYS: Record<string, string[]> = {
   students: ['school-students'],
-  placements: ['school-placements'],
+  school_users: ['school-supervisors', 'users'],
   companies: ['school-companies', 'school-companies-directory'],
 };
 

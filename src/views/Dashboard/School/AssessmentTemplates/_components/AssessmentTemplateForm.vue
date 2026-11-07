@@ -13,6 +13,7 @@ import AssessmentComponentRow from './AssessmentComponentRow.vue';
 import WeightMeter from './WeightMeter.vue';
 import { useAssessmentTemplateFormOptionsQuery } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.queries';
 import { groupWeightsValid, isTotalHundred, sumWeights } from '@/lib/assessment';
+import { numericInput } from '@/lib/utils';
 import { Loader2, Plus, Save, X } from '@lucide/vue';
 import {
   ASSESSOR_MODES,
@@ -53,9 +54,9 @@ interface ComponentValues {
 }
 
 const schema = computed(() => {
-  const weight = z.number({ message: t('assessment.templates.validation.weightRequired') })
+  const weight = numericInput(z.number({ message: t('assessment.templates.validation.weightRequired') })
     .min(0, t('assessment.templates.validation.weightMin'))
-    .max(100, t('assessment.templates.validation.weightMax'));
+    .max(100, t('assessment.templates.validation.weightMax')));
 
   const componentSchema: z.ZodType<ComponentValues> = z.lazy(() => z.object({
     id: z.number().optional(),
@@ -69,9 +70,9 @@ const schema = computed(() => {
     name: z.string().trim().min(1, t('assessment.templates.validation.nameRequired')).max(100, t('assessment.templates.validation.max100')),
     description: z.string().max(1000, t('assessment.templates.validation.descriptionMax', { max: 1000 })).nullable().optional()
       .transform((value) => (value && value.trim() !== '' ? value.trim() : null)),
-    weight: z.number({ message: t('assessment.templates.validation.weightRequired') })
+    weight: numericInput(z.number({ message: t('assessment.templates.validation.weightRequired') })
       .min(1, t('assessment.templates.validation.templateWeightMin'))
-      .max(100, t('assessment.templates.validation.weightMax')),
+      .max(100, t('assessment.templates.validation.weightMax'))),
     internship_period_id: z.number({ message: t('assessment.templates.validation.periodRequired') }).int().min(1, t('assessment.templates.validation.periodRequired')),
     assessor_mode: z.enum(['school', 'company', 'all'], { message: t('assessment.templates.validation.modeRequired') }),
     is_all_majors: z.boolean(),
@@ -249,7 +250,7 @@ const onSubmit = handleSubmit((formValues) => {
           <FormItem>
             <FormLabel>{{ t('assessment.templates.form.templateWeight') }}</FormLabel>
             <FormControl>
-              <Input type="number" min="1" max="100" step="1" v-bind="componentField" @update:model-value="(value) => componentField.onInput(Number(value))" />
+              <Input type="number" min="1" max="100" step="1" v-bind="componentField" />
             </FormControl>
             <p class="text-xs text-slate-500">{{ t('assessment.templates.form.templateWeightHint') }}</p>
             <FormMessage />

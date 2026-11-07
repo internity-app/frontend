@@ -511,17 +511,17 @@
   },
   "workSchedules": {
     "index": {
-      "title": "School Work Schedules",
+      "title": "Internship Schedules at School",
       "subtitle": "Manage work hours for School placements.",
       "deleteTitle": "Delete Work Schedule",
       "deleteMessage": "Delete schedule {name}? Schedules still used by student placements cannot be deleted."
     },
     "create": {
-      "title": "Add School Work Schedule",
+      "title": "Add Internship Schedule at School",
       "subtitle": "Set the work hours, late threshold, and work days for School placements."
     },
     "edit": {
-      "title": "Edit School Work Schedule",
+      "title": "Edit Internship Schedule at School",
       "subtitle": "Update the work hours, late threshold, and work days."
     }
   },

@@ -36,6 +36,7 @@ export interface Company {
 export type CompanyFilters = {
   per_page?: number;
   search?: string;
+  scope?: 'all';
 };
 
 export interface CompanyBranch {

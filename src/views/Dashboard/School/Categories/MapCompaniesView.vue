@@ -26,7 +26,7 @@ const authStore = useAuthStore();
 const canReadCategories = authStore.hasPermission('categories:read');
 const { data: categoriesData, isLoading: isLoadingCategories } = canReadCategories ? useSchoolCategoriesListQuery() : { data: ref(undefined), isLoading: ref(false) };
 const companySearch = ref('');
-const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
+const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined, scope: 'all' }));
 const { data: companiesData, isFetching: isFetchingCompanies } = authStore.hasPermission('companies:read')
   ? useSchoolCompaniesQuery(companyFilters)
   : { data: ref(undefined), isFetching: ref(false) };

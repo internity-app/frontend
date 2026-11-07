@@ -74,7 +74,7 @@ const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: major
 const { data: majorsData, isFetching: isFetchingMajors } = canReadMajors.value ? useSchoolMajorsListQuery(undefined, majorFilters) : { data: ref(undefined), isFetching: ref(false) };
 const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
 const companySearch = ref('');
-const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
+const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined, scope: 'all' }));
 const canReadCompanies = computed(() => authStore.hasPermission('companies:read'));
 const { data: companiesData, isFetching: isFetchingCompanies } = canReadCompanies.value ? useSchoolCompaniesQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };
 const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));

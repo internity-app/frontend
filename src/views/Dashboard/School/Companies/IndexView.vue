@@ -49,17 +49,12 @@ const canReadCategories = authStore.hasPermission('categories:read');
 const { data: categoriesData } = canReadCategories ? useSchoolCategoriesListQuery() : { data: ref(undefined) };
 const categoryOptions = computed(() => categoriesData.value?.data?.data ?? []);
 
-/** Backend membatasi daftar ke jurusan yang dipimpin pengguna tanpa izin companies:scope-school; `scope=all` membuka seluruh mitra sekolah. */
-const isMajorScoped = computed(() =>
-  !authStore.hasPermission('companies:scope-school') && (authStore.user?.profile?.head_of_major_ids?.length ?? 0) > 0
-);
-
 const queryFilters = computed(() => {
   const f: Record<string, string | number> = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filterStatus.value !== 'all') f.partnership_status = filterStatus.value;
   if (filterCategory.value !== 'all') f.category_id = Number(filterCategory.value);
-  if (isMajorScoped.value && filterScope.value === 'all') f.scope = 'all';
+  if (filterScope.value === 'all') f.scope = 'all';
   return f;
 });
 
@@ -304,7 +299,7 @@ const columns = computed<ColumnDef<Company>[]>(() => [
           </SelectItem>
         </SelectContent>
       </Select>
-      <Select v-if="isMajorScoped" :model-value="filterScope" @update:model-value="handleScopeChange">
+      <Select :model-value="filterScope" @update:model-value="handleScopeChange">
         <SelectTrigger class="w-full">
           <SelectValue />
         </SelectTrigger>

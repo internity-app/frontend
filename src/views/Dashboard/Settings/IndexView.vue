@@ -31,10 +31,10 @@ const activeTab = useTabQuery<'profile' | 'password' | 'signature' | 'google'>(
   () => (mustChangePassword.value ? 'password' : 'profile')
 );
 const tabs = computed(() => [
-  { key: 'profile' as const, label: t('settings.tabs.profile') },
-  ...(canChangePassword.value ? [{ key: 'password' as const, label: t('settings.tabs.password') }] : []),
-  { key: 'signature' as const, label: t('settings.tabs.signature') },
-  { key: 'google' as const, label: t('settings.tabs.google') },
+  { key: 'profile' as const, label: t('settings.tabs.profile'), icon: Settings },
+  ...(canChangePassword.value ? [{ key: 'password' as const, label: t('settings.tabs.password'), icon: Lock }] : []),
+  { key: 'signature' as const, label: t('settings.tabs.signature'), icon: PenTool },
+  { key: 'google' as const, label: t('settings.tabs.google'), icon: Link2 },
 ]);
 const { isLoading: isLoadingProfile } = useProfileQuery();
 
@@ -199,10 +199,12 @@ const roleName = computed(() => {
       </div>
 
       <div class="lg:col-span-8 space-y-6">
-        <PageTabs v-model="activeTab" :tabs="tabs" class="rounded-t-lg bg-white px-4 pt-4 shadow-sm" />
+        <div class="rounded-2xl bg-white p-5 shadow-card">
+          <PageTabs v-model="activeTab" :tabs="tabs" variant="pill" />
+        </div>
 
-        <div class="rounded-b-lg border border-slate-200 bg-white p-6 shadow-sm border-t-0">
-          <div v-if="activeTab === 'profile'" class="space-y-6 animate-in fade-in zoom-in-95 duration-300">
+        <div class="rounded-2xl bg-white p-6 shadow-card">
+          <div v-if="activeTab === 'profile'" class="space-y-6 animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
             <div class="border-b border-slate-200 pb-3 flex items-center gap-2">
               <Settings :size="18" class="text-navy-internity" />
               <h3 class="text-sm font-bold text-navy-internity uppercase tracking-wider">
@@ -213,7 +215,7 @@ const roleName = computed(() => {
             <ProfileForm v-if="!isLoadingProfile" />
           </div>
 
-          <div v-if="activeTab === 'password'" class="space-y-6 animate-in fade-in zoom-in-95 duration-300">
+          <div v-if="activeTab === 'password'" class="space-y-6 animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
             <div class="border-b border-slate-200 pb-3 flex items-center gap-2">
               <Lock :size="18" class="text-navy-internity" />
               <div>
@@ -233,7 +235,7 @@ const roleName = computed(() => {
             <PasswordForm />
           </div>
 
-          <div v-if="activeTab === 'signature'" data-tour="settings-signature" class="space-y-6 animate-in fade-in zoom-in-95 duration-300">
+          <div v-if="activeTab === 'signature'" data-tour="settings-signature" class="space-y-6 animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
             <div class="border-b border-slate-200 pb-3 flex items-center gap-2">
               <PenTool :size="18" class="text-navy-internity" />
               <h3 class="text-sm font-bold text-navy-internity uppercase tracking-wider">
@@ -294,7 +296,7 @@ const roleName = computed(() => {
             </div>
           </div>
 
-          <div v-if="activeTab === 'google'" class="space-y-6 animate-in fade-in zoom-in-95 duration-300">
+          <div v-if="activeTab === 'google'" class="space-y-6 animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
             <div class="border-b border-slate-200 pb-3 flex items-center gap-2">
               <Link2 :size="18" class="text-navy-internity" />
               <div>

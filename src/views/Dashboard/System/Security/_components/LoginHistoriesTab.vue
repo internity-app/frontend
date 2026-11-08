@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { h, ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { formatDateTime } from '@/lib/date';
+import { formatDateTime, formatDateTimeNumeric } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
 } from '@/components/ui/dialog';
@@ -16,30 +14,22 @@ import { useLoginHistoriesQuery, useLoginHistoryDetailQuery } from '@/hooks/Syst
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { LoginHistory, LoginHistoryFilters } from '@/types/System/LoginHistories/loginHistory';
 
+const props = defineProps<{
+  search: string;
+}>();
+
 const { t } = useI18n();
-const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
-const filters = ref<LoginHistoryFilters>({
-  search: ''
-});
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 
 const queryFilters = computed<LoginHistoryFilters>(() => {
   const f: LoginHistoryFilters = { page: pageIndex.value, per_page: perPage.value };
-  if (filters.value.search) f.search = filters.value.search;
+  if (props.search) f.search = props.search;
   return f;
 });
 
 const { data, isLoading } = useLoginHistoriesQuery(queryFilters);
 
-const hasActiveFilters = computed(() => {
-  return (filters.value.search !== undefined && filters.value.search.trim() !== '');
-});
-
-watch(() => filters.value.search, resetPage);
-
-const handleResetFilters = () => {
-  filters.value = { search: '' };
-  resetPagination();
-};
+watch(() => props.search, resetPage);
 
 const isModalOpen = ref(false);
 const selectedHistoryId = ref<number | null>(null);
@@ -67,7 +57,7 @@ const columns = computed<ColumnDef<LoginHistory>[]>(() => [
       const u = row.original.user;
       if (!u) return h('span', { class: 'italic text-slate-400' }, t('system.security.login.userNotFound'));
       return h('div', { class: 'flex flex-col' }, [
-        h('span', { class: 'font-medium text-slate-800' }, u.full_name),
+        h('span', { class: 'font-semibold text-slate-800' }, u.full_name),
         h('span', { class: 'text-xs text-slate-500' }, u.email)
       ]);
     }
@@ -75,53 +65,36 @@ const columns = computed<ColumnDef<LoginHistory>[]>(() => [
   {
     accessorKey: 'ip_address',
     header: t('system.common.ipAddress'),
-    cell: ({ row }) => h('span', { class: 'font-mono text-sm' }, row.original.ip_address)
+    cell: ({ row }) => h('span', { class: 'text-slate-700' }, row.original.ip_address)
   },
   {
     accessorKey: 'login_at',
     header: t('system.security.login.columns.loginTime'),
-    cell: ({ row }) => h('span', formatDateTime(row.original.login_at))
+    cell: ({ row }) => h('span', { class: 'text-slate-700' }, formatDateTimeNumeric(row.original.login_at))
   },
   {
     accessorKey: 'logout_at',
     header: t('system.security.login.columns.sessionStatus'),
-    cell: ({ row }) => {
-      if (row.original.logout_at) {
-        return h(Badge, { variant: 'secondary' }, () => t('system.security.login.finished'));
-      }
-      return h(Badge, { variant: 'success' }, () => t('system.security.login.active'));
-    }
+    cell: ({ row }) => row.original.logout_at
+      ? h(Badge, { variant: 'neutralSoft', class: 'font-semibold text-slate-600' }, () => t('system.security.login.finished'))
+      : h(Badge, { variant: 'successSoft', class: 'font-semibold text-green-700' }, () => t('system.security.login.active'))
   },
   {
     id: 'actions',
     header: t('system.common.action'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('system.common.detail'),
-          onClick: () => openDetail(row.original.id)
-        }, () => h(Eye, { class: 'w-4 h-4' }))
-      ]);
-    }
+    cell: ({ row }) => h(Button, {
+      variant: 'outline',
+      size: 'icon-sm',
+      title: t('system.common.detail'),
+      'aria-label': t('system.common.detail'),
+      onClick: () => openDetail(row.original.id)
+    }, () => h(Eye, { class: 'size-4 text-teal-internity' }))
   }
 ]);
 </script>
 
 <template>
-  <div class="space-y-4">
-    <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
-      <h3 class="text-base font-bold text-navy-internity">{{ t('system.security.login.title') }}</h3>
-    </div>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input
-        v-model="filters.search"
-        :placeholder="t('system.security.login.searchPlaceholder')"
-      />
-    </FilterContainer>
-
+  <div>
     <BaseTable
       :columns="columns"
       :data="data?.data?.data || []"

@@ -43,7 +43,7 @@ const originalScores = (scores: PlacementAssessment['scores']) =>
       :icon="ClipboardList"
     >
       <template v-if="canRead && item?.student" #action>
-        <Button variant="teal" :disabled="isExporting" @click="exportStudentSummary(item.student.id)">
+        <Button variant="tealOutline" :disabled="isExporting" @click="exportStudentSummary(item.student.id)">
           <Loader2 v-if="isExporting" class="w-4 h-4 animate-spin" />
           <Download v-else class="w-4 h-4" />
           {{ t('schoolReports.reports.assessments.downloadSummary') }}

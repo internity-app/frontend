@@ -26,19 +26,19 @@ const variantStyles = {
     hover: "hover:shadow-md",
   },
   blue: {
-    iconBg: "bg-blue-700/10 text-blue-700",
+    iconBg: "bg-blue-100 text-blue-700",
     hover: "hover:shadow-md",
   },
   amber: {
-    iconBg: "bg-amber-500/10 text-amber-500",
+    iconBg: "bg-amber-100 text-amber-500",
     hover: "hover:shadow-md",
   },
   success: {
-    iconBg: "bg-emerald-500/10 text-emerald-500",
+    iconBg: "bg-green-100 text-emerald-500",
     hover: "hover:shadow-md",
   },
   danger: {
-    iconBg: "bg-red-500/10 text-red-500",
+    iconBg: "bg-red-100 text-red-500",
     hover: "hover:shadow-md",
   },
 };
@@ -47,7 +47,7 @@ const v = computed(() => variantStyles[props.variant] || variantStyles["teal-int
 </script>
 
 <template>
-  <div :class="cn('relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 h-24 md:h-28', v.hover, props.class)">
+  <div :class="cn('relative overflow-hidden rounded-2xl bg-white shadow-card transition-all duration-300 h-24 md:h-28', v.hover, props.class)">
     <div class="relative z-10 flex h-full items-center gap-3 md:gap-4 px-4 md:px-5">
       <div v-if="icon" :class="['flex size-11 md:size-12 shrink-0 items-center justify-center rounded-full', v.iconBg]">
         <component :is="icon" class="size-5 md:size-6" :stroke-width="2.5" />
@@ -59,7 +59,7 @@ const v = computed(() => variantStyles[props.variant] || variantStyles["teal-int
         <div class="text-2xl md:text-3xl font-extrabold tracking-tight text-navy-internity">
           {{ value }}
         </div>
-        <p v-if="scopeNote" class="truncate text-xs font-medium text-slate-400">
+        <p v-if="scopeNote" class="truncate text-xs font-medium text-slate-500">
           {{ scopeNote }}
         </p>
       </div>

@@ -2,7 +2,7 @@ import type { BarSeriesOption, EChartsOption, LineSeriesOption } from 'echarts';
 
 /** Warna status dipertahankan agar sama dengan kartu statistik; teal adalah warna utama merek. */
 export const CHART_COLORS = {
-  teal: '#0F8389',
+  teal: '#267B9B',
   amber: '#F59E0B',
   red: '#EF4444',
   blue: '#3B82F6',
@@ -18,6 +18,10 @@ export interface ChartSeries {
   name: string;
   data: number[];
   color: string;
+  /** Garis: `false` tanpa area, angka berarti area datar dengan opacity tersebut. */
+  area?: boolean | number;
+  symbol?: 'circle' | 'emptyCircle' | 'none';
+  width?: number;
 }
 
 interface AxisTooltipParams {
@@ -37,6 +41,13 @@ interface ChartInput {
   smooth?: boolean;
   /** Isi tooltip sendiri; bila kosong memakai tooltip bawaan. */
   tooltip?: (index: number, value: number) => string;
+  /** Sembunyikan legend bawaan saat kartu menampilkan legend sendiri. */
+  legend?: boolean;
+  solidGrid?: boolean;
+  /** Batang berwarna solid dengan sudut membulat penuh. */
+  solidBars?: boolean;
+  barMaxWidth?: number;
+  strongCategoryLabels?: boolean;
 }
 
 const withAlpha = (hex: string, alpha: number) => `${hex}${Math.round(alpha * 255).toString(16).padStart(2, '0')}`;
@@ -54,7 +65,7 @@ const fade = (color: string, top: number, bottom: number) => ({
 });
 
 const frame = (input: ChartInput, axisPointer: 'line' | 'shadow'): EChartsOption => {
-  const legend = input.series.length > 1;
+  const legend = input.legend ?? input.series.length > 1;
   const tooltip = input.tooltip;
 
   return {
@@ -82,7 +93,7 @@ const frame = (input: ChartInput, axisPointer: 'line' | 'shadow'): EChartsOption
       extraCssText: 'border-radius: 10px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);',
       axisPointer: axisPointer === 'line'
         ? { type: 'line', lineStyle: { color: GRID, width: 1 } }
-        : { type: 'shadow', shadowStyle: { color: 'rgba(15, 131, 137, 0.06)' } },
+        : { type: 'shadow', shadowStyle: { color: 'rgba(38, 123, 155, 0.06)' } },
       ...(tooltip
         ? {
           formatter: (params: AxisTooltipParams | AxisTooltipParams[]) => {
@@ -97,12 +108,14 @@ const frame = (input: ChartInput, axisPointer: 'line' | 'shadow'): EChartsOption
       data: input.categories.map((category) => (Array.isArray(category) ? category.join('\n') : category)),
       axisTick: { show: false },
       axisLine: { lineStyle: { color: GRID } },
-      axisLabel: { color: TICK, interval: 0 },
+      axisLabel: input.strongCategoryLabels
+        ? { color: '#475569', fontWeight: 600, interval: 0 }
+        : { color: TICK, interval: 0 },
     },
     yAxis: {
       type: 'value',
       minInterval: 1,
-      splitLine: { lineStyle: { color: GRID, type: 'dashed' } },
+      splitLine: { lineStyle: input.solidGrid ? { color: '#F1F5F9' } : { color: GRID, type: 'dashed' } },
       axisLabel: { color: TICK },
     },
   };
@@ -117,16 +130,15 @@ export const barOption = (input: ChartInput): EChartsOption => ({
   series: input.series.map<BarSeriesOption>((item) => ({
     type: 'bar',
     name: item.name,
-    barMaxWidth: 36,
+    barMaxWidth: input.barMaxWidth ?? 36,
     barGap: '20%',
     label: valueLabel(input.valueLabels),
     emphasis: { focus: 'series' },
     data: item.data.map((value, index) => ({
       value,
-      itemStyle: {
-        color: fade(input.colors?.[index] ?? item.color, 1, 0.72),
-        borderRadius: [6, 6, 0, 0],
-      },
+      itemStyle: input.solidBars
+        ? { color: input.colors?.[index] ?? item.color, borderRadius: 8 }
+        : { color: fade(input.colors?.[index] ?? item.color, 1, 0.72), borderRadius: [6, 6, 0, 0] },
     })),
   })),
 });
@@ -137,12 +149,16 @@ export const lineOption = (input: ChartInput): EChartsOption => ({
     type: 'line',
     name: item.name,
     smooth: input.smooth === false ? false : 0.35,
-    symbol: 'circle',
-    symbolSize: 8,
+    symbol: item.symbol ?? 'circle',
+    symbolSize: item.symbol === 'emptyCircle' ? 9 : 8,
     label: valueLabel(input.valueLabels),
-    lineStyle: { width: 2.5, color: item.color },
-    itemStyle: { color: item.color, borderColor: '#FFFFFF', borderWidth: 2 },
-    areaStyle: { color: fade(item.color, 0.22, 0.02) },
+    lineStyle: { width: item.width ?? 2.5, color: item.color },
+    itemStyle: item.symbol === 'emptyCircle'
+      ? { color: item.color, borderWidth: 2.5 }
+      : { color: item.color, borderColor: '#FFFFFF', borderWidth: 2 },
+    areaStyle: item.area === false
+      ? undefined
+      : { color: typeof item.area === 'number' ? withAlpha(item.color, item.area) : fade(item.color, 0.22, 0.02) },
     emphasis: { focus: 'series' },
     data: item.data,
   })),

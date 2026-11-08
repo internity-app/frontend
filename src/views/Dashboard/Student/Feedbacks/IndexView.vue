@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import PageTabs from '@/components/ui/PageTabs.vue';
-import { ClipboardCheck } from '@lucide/vue';
+import { ClipboardCheck, ClipboardList, MessageSquare } from '@lucide/vue';
 import { useAuthStore } from '@/stores/auth';
 import FeedbacksTab from './_components/FeedbacksTab.vue';
 import QuestionnairesTab from './_components/QuestionnairesTab.vue';
@@ -19,11 +19,10 @@ const canSeeQuestionnaires = computed(() => authStore.hasPermission('company-que
 
 const activeTab = useTabQuery<Tab>(() => (canSeeQuestionnaires.value ? ['feedbacks', 'questionnaires'] : ['feedbacks']));
 
-const tabs = computed<Array<{ key: Tab; label: string }>>(() => [
-  { key: 'feedbacks', label: t('studentServices.feedbacks.index.tabs.feedbacks') },
-  { key: 'questionnaires', label: t('studentServices.feedbacks.index.tabs.questionnaires') },
+const tabs = computed(() => [
+  { key: 'feedbacks' as const, label: t('studentServices.feedbacks.index.tabs.feedbacks'), icon: MessageSquare },
+  { key: 'questionnaires' as const, label: t('studentServices.feedbacks.index.tabs.questionnaires'), icon: ClipboardList },
 ]);
-
 </script>
 
 <template>
@@ -34,9 +33,15 @@ const tabs = computed<Array<{ key: Tab; label: string }>>(() => [
       :icon="ClipboardCheck"
     />
 
-    <PageTabs v-if="canSeeQuestionnaires" v-model="activeTab" :tabs="tabs" />
+    <div v-if="canSeeQuestionnaires" class="rounded-2xl bg-white p-5 shadow-card">
+      <PageTabs v-model="activeTab" :tabs="tabs" variant="pill" />
+    </div>
 
-    <FeedbacksTab v-if="activeTab === 'feedbacks'" />
-    <QuestionnairesTab v-else />
+    <div v-if="activeTab === 'feedbacks'" class="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
+      <FeedbacksTab />
+    </div>
+    <div v-else class="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
+      <QuestionnairesTab />
+    </div>
   </div>
 </template>

@@ -60,7 +60,7 @@
     "index": {
       "title": "Penempatan PKL",
       "subtitle": "Kelola ploting siswa ke mitra perusahaan dan awasi statusnya.",
-      "export": "Ekspor",
+      "export": "Ekspor Data",
       "addManual": "Tambah Manual",
       "searchPlaceholder": "Cari nama siswa atau NIS...",
       "statusPlaceholder": "Status",

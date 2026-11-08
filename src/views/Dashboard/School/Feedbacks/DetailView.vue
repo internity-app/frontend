@@ -176,11 +176,11 @@ const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
     >
       <template #action>
         <div class="flex gap-2">
-          <Button v-if="canExport" variant="gradientTeal" :disabled="isExporting" @click="handleExport('excel')">
+          <Button v-if="canExport" variant="tealOutline" :disabled="isExporting" @click="handleExport('excel')">
             <Download class="w-4 h-4" />
             {{ t('schoolFeedback.feedbacks.detail.exportExcel') }}
           </Button>
-          <Button v-if="canExport" variant="gradientTeal" :disabled="isExporting" @click="handleExport('pdf')">
+          <Button v-if="canExport" variant="tealOutline" :disabled="isExporting" @click="handleExport('pdf')">
             <Download class="w-4 h-4" />
             {{ t('schoolFeedback.feedbacks.detail.exportPdf') }}
           </Button>

@@ -218,7 +218,7 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
     >
       <template #action>
         <div class="flex flex-wrap gap-2">
-          <Button v-if="canExport" variant="gradientNavy" :disabled="isDownloadingZip" @click="downloadZip(exportFilters)">
+          <Button v-if="canExport" variant="navy" :disabled="isDownloadingZip" @click="downloadZip(exportFilters)">
             <Loader2 v-if="isDownloadingZip" class="w-4 h-4 animate-spin" />
             <FolderArchive v-else class="w-4 h-4" />
             {{ t('studentJournal.dailyReports.index.downloadZip') }}

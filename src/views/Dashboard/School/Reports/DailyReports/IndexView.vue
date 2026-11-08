@@ -257,7 +257,7 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
       :icon="BookOpen"
     >
       <template #action>
-        <Button v-if="canExport" variant="gradientNavy" :disabled="isDownloadingZip" @click="handleDownloadZip">
+        <Button v-if="canExport" variant="navy" :disabled="isDownloadingZip" @click="handleDownloadZip">
           <Loader2 v-if="isDownloadingZip" class="w-4 h-4 animate-spin" />
           <FolderArchive v-else class="w-4 h-4" />
           {{ t('schoolReports.dailyReports.downloadZip') }}

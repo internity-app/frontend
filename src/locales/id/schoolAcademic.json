@@ -6,10 +6,10 @@
       "tabs": { "academicYears": "Tahun Ajaran", "internshipPeriods": "Periode PKL" }
     },
     "years": {
-      "heading": "Tahun Ajaran",
+      "heading": "Daftar Tahun Ajaran",
       "add": "Tambah Tahun Ajaran",
       "searchPlaceholder": "Cari tahun ajaran...",
-      "columns": { "no": "No", "name": "Nama Tahun Ajaran", "status": "Status", "actions": "Aksi" },
+      "columns": { "no": "No", "name": "Nama Tahun Ajaran", "status": "Status Keaktifan", "actions": "Aksi" },
       "status": { "active": "Aktif", "inactive": "Tidak Aktif" },
       "editTitle": "Edit Tahun Ajaran",
       "deleteTitle": "Hapus Tahun Ajaran",
@@ -20,11 +20,12 @@
       "validation": { "nameRequired": "Nama tahun ajaran wajib diisi", "nameMax": "Nama tahun ajaran maksimal 100 karakter" }
     },
     "periods": {
-      "heading": "Periode PKL",
-      "add": "Tambah Gelombang/Periode",
+      "heading": "Daftar Periode PKL",
+      "add": "Tambah Periode PKL",
       "addTitle": "Tambah Periode PKL",
-      "searchPlaceholder": "Cari periode PKL...",
-      "columns": { "no": "No", "name": "Nama Periode", "academicYear": "Tahun Ajaran", "dateRange": "Rentang Waktu", "status": "Status", "actions": "Aksi" },
+      "searchPlaceholder": "Cari nama periode...",
+      "columns": { "no": "No", "name": "Nama Periode PKL", "academicYear": "Tahun Ajaran", "dateRange": "Periode Pelaksanaan", "status": "Status", "actions": "Aksi" },
+      "dateRangeValue": "{start} s/d {end}",
       "status": { "active": "Aktif", "inactive": "Tidak Aktif" },
       "editTitle": "Edit Periode PKL",
       "deleteTitle": "Hapus Periode PKL",
@@ -57,7 +58,7 @@
       "tabs": { "majors": "Jurusan", "classes": "Kelas" }
     },
     "classes": {
-      "heading": "Kelas",
+      "heading": "Daftar Kelas",
       "add": "Tambah Kelas",
       "searchPlaceholder": "Cari kelas...",
       "filters": { "major": "Jurusan", "level": "Tingkat", "allLevels": "Semua Tingkat" },
@@ -86,7 +87,7 @@
       }
     },
     "majors": {
-      "heading": "Jurusan",
+      "heading": "Daftar Jurusan",
       "add": "Tambah Jurusan",
       "searchPlaceholder": "Cari jurusan...",
       "columns": { "no": "No", "code": "Kode", "name": "Nama Jurusan", "headOfMajor": "Kepala Program", "actions": "Aksi" },

@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { h, ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { formatDateTime } from '@/lib/date';
+import { formatDateTime, formatDateTimeShort } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
 } from '@/components/ui/dialog';
@@ -16,30 +14,33 @@ import { useAuditLogsQuery, useAuditLogDetailQuery } from '@/hooks/System/AuditL
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { AuditLog, AuditLogFilters } from '@/types/System/AuditLogs/auditLog';
 
-const { t } = useI18n();
-const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
-const filters = ref<AuditLogFilters>({
-  search: ''
-});
+const { t, te } = useI18n();
+
+const ACTION_BADGE_CLASS: Record<string, string> = {
+  created: 'border-transparent bg-green-100 text-green-700',
+  updated: 'border-transparent bg-teal-internity/10 text-navy-internity',
+  deleted: 'border-transparent bg-red-100 text-red-700',
+};
+
+const actionLabel = (action: string) => {
+  const key = `system.security.audit.actions.${action}`;
+  return te(key) ? t(key) : action;
+};
+const props = defineProps<{
+  search: string;
+}>();
+
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 
 const queryFilters = computed<AuditLogFilters>(() => {
   const f: AuditLogFilters = { page: pageIndex.value, per_page: perPage.value };
-  if (filters.value.search) f.search = filters.value.search;
+  if (props.search) f.search = props.search;
   return f;
 });
 
 const { data, isLoading } = useAuditLogsQuery(queryFilters);
 
-const hasActiveFilters = computed(() => {
-  return (filters.value.search !== undefined && filters.value.search.trim() !== '');
-});
-
-watch(() => filters.value.search, resetPage);
-
-const handleResetFilters = () => {
-  filters.value = { search: '' };
-  resetPagination();
-};
+watch(() => props.search, resetPage);
 
 const isModalOpen = ref(false);
 const selectedLogId = ref<number | null>(null);
@@ -61,71 +62,50 @@ const columns = computed<ColumnDef<AuditLog>[]>(() => [
     },
   },
   {
-    id: 'user',
-    header: t('system.security.audit.columns.user'),
-    cell: ({ row }) => {
-      const u = row.original.user;
-      return h('div', { class: 'flex flex-col' }, [
-        h('span', { class: 'font-medium text-slate-800' }, u ? u.full_name : t('system.common.systemGuest')),
-        u ? h('span', { class: 'text-xs text-slate-500' }, u.email) : null
-      ]);
-    }
+    accessorKey: 'table_name',
+    header: t('system.security.audit.columns.table'),
+    cell: ({ row }) => h('span', { class: 'font-semibold text-navy-internity' }, row.original.table_name)
   },
   {
     accessorKey: 'action',
     header: t('system.security.audit.columns.action'),
-    cell: ({ row }) => {
-      let variant: 'default' | 'destructive' | 'outline' | 'secondary' | 'success' | 'warning' | 'teal' = 'outline';
-      if (row.original.action === 'created') variant = 'success';
-      if (row.original.action === 'updated') variant = 'warning';
-      if (row.original.action === 'deleted') variant = 'destructive';
-      return h(Badge, { variant }, () => row.original.action.toUpperCase());
-    }
+    cell: ({ row }) => h(
+      Badge,
+      { variant: 'neutralSoft', class: `font-semibold ${ACTION_BADGE_CLASS[row.original.action] ?? ''}` },
+      () => actionLabel(row.original.action)
+    )
   },
   {
-    accessorKey: 'table_name',
-    header: t('system.security.audit.columns.table'),
-    cell: ({ row }) => h(Badge, { variant: 'secondary', class: 'font-mono' }, () => row.original.table_name)
+    id: 'user',
+    header: t('system.security.audit.columns.user'),
+    cell: ({ row }) => h('span', { class: 'text-slate-700' }, row.original.user?.full_name ?? t('system.common.systemGuest'))
   },
   {
     accessorKey: 'ip_address',
     header: t('system.common.ipAddress'),
+    cell: ({ row }) => h('span', { class: 'text-slate-700' }, row.original.ip_address)
   },
   {
     accessorKey: 'created_at',
     header: t('system.security.audit.columns.time'),
-    cell: ({ row }) => h('span', formatDateTime(row.original.created_at))
+    cell: ({ row }) => h('span', { class: 'text-slate-700' }, formatDateTimeShort(row.original.created_at))
   },
   {
     id: 'actions',
     header: t('system.common.action'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('system.common.detail'),
-          onClick: () => openDetail(row.original.id)
-        }, () => h(Eye, { class: 'w-4 h-4' }))
-      ]);
-    }
+    cell: ({ row }) => h(Button, {
+      variant: 'outline',
+      size: 'icon-sm',
+      title: t('system.common.detail'),
+      'aria-label': t('system.common.detail'),
+      onClick: () => openDetail(row.original.id)
+    }, () => h(Eye, { class: 'size-4 text-teal-internity' }))
   }
 ]);
 </script>
 
 <template>
-  <div class="space-y-4">
-    <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
-      <h3 class="text-base font-bold text-navy-internity">{{ t('system.security.audit.title') }}</h3>
-    </div>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input
-        v-model="filters.search"
-        :placeholder="t('system.security.audit.searchPlaceholder')"
-      />
-    </FilterContainer>
-
+  <div>
     <BaseTable
       :columns="columns"
       :data="data?.data?.data || []"

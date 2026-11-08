@@ -8,6 +8,8 @@ import { usePagination } from '@/composables/Common/usePagination';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
+import TableSectionCard from '@/components/ui/TableSectionCard.vue';
+import SearchInput from '@/components/ui/SearchInput.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -33,7 +35,7 @@ const { pageIndex, perPage, resetPage, handlePageChange } = usePagination();
 const canCreate = computed(() => authStore.hasPermission('academic-years:create'));
 const canUpdate = computed(() => authStore.hasPermission('academic-years:update'));
 const canDelete = computed(() => authStore.hasPermission('academic-years:delete'));
-const filters = ref<Record<string, string | number>>({ search: '' });
+const filters = ref<{ search: string }>({ search: '' });
 const debouncedSearch = useDebounce(toRef(() => String(filters.value.search ?? '')), 400);
 watch(debouncedSearch, resetPage);
 const queryFilters = computed(() => {
@@ -122,13 +124,14 @@ const columns = computed<ColumnDef<AcademicYear>[]>(() => [
   {
     accessorKey: 'name',
     header: t('schoolAcademic.academic.years.columns.name'),
-    cell: ({ row }) => h('span', { class: 'font-medium text-slate-800' }, row.original.name)
+    cell: ({ row }) => h('span', { class: 'font-semibold text-navy-internity' }, row.original.name)
   },
   {
     accessorKey: 'is_active',
     header: t('schoolAcademic.academic.years.columns.status'),
     cell: ({ row }) => h(Badge, {
-      variant: row.original.is_active ? 'success' : 'secondary'
+      variant: row.original.is_active ? 'successSoft' : 'neutralSoft',
+      class: 'font-semibold',
     }, () => row.original.is_active ? t('schoolAcademic.academic.years.status.active') : t('schoolAcademic.academic.years.status.inactive'))
   },
   {
@@ -138,13 +141,13 @@ const columns = computed<ColumnDef<AcademicYear>[]>(() => [
       return h('div', { class: 'flex gap-2' }, [
         canUpdate.value && h(Button, {
           variant: 'outline',
-          size: 'icon',
+          size: 'icon-sm',
           title: t('schoolAcademic.academic.years.editTitle'),
           onClick: () => openEdit(row.original)
         }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
-          size: 'icon',
+          size: 'icon-sm',
           title: t('schoolAcademic.academic.years.deleteTitle'),
           onClick: () => handleDelete(row.original.id)
         }, () => h(Trash2, { class: 'w-4 h-4' }))
@@ -155,18 +158,20 @@ const columns = computed<ColumnDef<AcademicYear>[]>(() => [
 </script>
 
 <template>
-  <div class="space-y-4">
-    <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
-      <h3 class="text-base font-bold text-navy-internity">{{ t('schoolAcademic.academic.years.heading') }}</h3>
+  <TableSectionCard :title="t('schoolAcademic.academic.years.heading')">
+    <template #controls>
+      <FilterContainer
+        class="w-full gap-2 border-0 bg-transparent p-0 shadow-none md:w-72"
+        :has-active-filters="hasActiveFilters"
+        @reset="handleResetFilters"
+      >
+        <SearchInput v-model="filters.search" :placeholder="t('schoolAcademic.academic.years.searchPlaceholder')" />
+      </FilterContainer>
       <Button v-if="canCreate" variant="teal" @click="openCreate">
         <Plus class="w-4 h-4" />
         {{ t('schoolAcademic.academic.years.add') }}
       </Button>
-    </div>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input v-model="filters.search" :placeholder="t('schoolAcademic.academic.years.searchPlaceholder')" />
-    </FilterContainer>
+    </template>
 
     <BaseTable
       :columns="columns"
@@ -223,5 +228,5 @@ const columns = computed<ColumnDef<AcademicYear>[]>(() => [
         </form>
       </DialogContent>
     </Dialog>
-  </div>
+  </TableSectionCard>
 </template>

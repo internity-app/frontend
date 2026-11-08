@@ -22,7 +22,7 @@ const badgeText = computed(() => props.badge || props.title);
 </script>
 
 <template>
-  <div class="relative flex min-h-40 w-full items-center overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 shadow-sm md:min-h-44 lg:min-h-48">
+  <div class="relative flex min-h-40 w-full items-center overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 shadow-card md:min-h-44 lg:min-h-48">
     <Button
       v-if="hasPageTour"
       type="button"
@@ -81,17 +81,17 @@ const badgeText = computed(() => props.badge || props.title);
 
     <!-- Konten: di mobile teks di atas pita dekorasi, di desktop dibatasi setengah kiri agar tidak menimpa ilustrasi. -->
     <div class="relative z-10 flex w-full flex-col justify-center px-6 pb-6 pt-5 md:px-8 md:py-6">
-      <div class="flex w-full flex-col items-start justify-center gap-1 md:w-1/2 md:gap-2">
-        <Badge variant="teal" class="px-3 py-0.5 text-xs">
+      <div class="flex w-full flex-col items-start justify-center gap-1 md:w-1/2 md:gap-2.5 xl:w-2/3">
+        <Badge variant="teal" class="border-transparent bg-teal-internity/10 px-3 py-1 text-sm font-bold text-teal-internity">
           {{ badgeText }}
         </Badge>
 
-        <h1 class="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-navy-internity md:text-3xl">
-          <component :is="icon" v-if="icon" :size="26" class="shrink-0 text-navy-internity" />
+        <h1 class="flex items-center gap-2.5 text-2xl font-extrabold tracking-tight text-navy-internity md:text-4xl">
+          <component :is="icon" v-if="icon" :size="28" class="shrink-0 text-navy-internity" />
           {{ title }}
         </h1>
 
-        <p v-if="subtitle" class="text-sm font-semibold leading-relaxed text-slate-600 md:text-base">
+        <p v-if="subtitle" class="text-sm font-semibold leading-relaxed text-slate-600 md:text-lg">
           {{ subtitle }}
         </p>
 

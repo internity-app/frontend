@@ -1,17 +1,78 @@
 <script setup lang="ts" generic="T extends string">
+import { nextTick, onMounted, ref, watch, type Component, type ComponentPublicInstance } from 'vue';
+import { useResizeObserver } from '@vueuse/core';
+import { Button } from '@/components/ui/button';
+
 /**
- * Tab bergaya garis bawah untuk halaman. Satu-satunya tempat tab memakai tag `<button>` langsung,
- * karena gaya garis bawah tidak ada di variant `Button`; halaman cukup memakai komponen ini.
+ * Tab halaman. Gaya `pill` memakai `Button` biasa dengan latar aktif yang bergeser; gaya garis bawah
+ * memakai `<button>` langsung karena garis bawah tidak ada di variant `Button`.
  */
-defineProps<{
-  tabs: Array<{ key: T; label: string }>;
-}>();
+const props = withDefaults(defineProps<{
+  tabs: Array<{ key: T; label: string; icon?: Component }>;
+  variant?: 'underline' | 'pill';
+}>(), {
+  variant: 'underline',
+});
 
 const model = defineModel<T>({ required: true });
+
+const container = ref<HTMLElement | null>(null);
+const buttonEls = new Map<string, HTMLElement>();
+const indicator = ref<{ width: string; height: string; transform: string } | null>(null);
+
+const setButtonRef = (key: T, el: Element | ComponentPublicInstance | null) => {
+  const node = el && '$el' in el ? (el.$el as HTMLElement) : (el as HTMLElement | null);
+  if (node) buttonEls.set(key, node);
+  else buttonEls.delete(key);
+};
+
+/** Posisi diukur dari tombol aktif, jadi tetap pas saat lebar label berubah karena ganti bahasa. */
+const updateIndicator = () => {
+  const el = buttonEls.get(model.value);
+  if (!el) return;
+  indicator.value = {
+    width: `${el.offsetWidth}px`,
+    height: `${el.offsetHeight}px`,
+    transform: `translate(${el.offsetLeft}px, ${el.offsetTop}px)`,
+  };
+};
+
+onMounted(() => nextTick(updateIndicator));
+watch([model, () => props.tabs], () => nextTick(updateIndicator));
+useResizeObserver(container, updateIndicator);
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-2 border-b border-slate-200">
+  <div
+    v-if="variant === 'pill'"
+    ref="container"
+    class="relative flex w-full flex-col gap-1 rounded-lg bg-slate-50 p-1 md:inline-flex md:w-auto md:flex-row md:items-center"
+  >
+    <span
+      v-if="indicator"
+      aria-hidden="true"
+      class="pointer-events-none absolute left-0 top-0 rounded-md bg-linear-to-r from-navy-internity to-indigo-900 shadow-sm transition-all duration-300 ease-out motion-reduce:transition-none"
+      :style="indicator"
+    />
+    <Button
+      v-for="tab in tabs"
+      :key="tab.key"
+      :ref="(el) => setButtonRef(tab.key, el)"
+      type="button"
+      variant="ghost"
+      :aria-pressed="model === tab.key"
+      :class="[
+        'relative z-10 duration-300',
+        model === tab.key ? 'text-white hover:bg-transparent hover:text-white' : 'text-navy-internity',
+      ]"
+      @click="model = tab.key"
+    >
+      <component :is="tab.icon" v-if="tab.icon" />
+      {{ tab.label }}
+    </Button>
+  </div>
+
+  <div v-else class="flex flex-wrap items-center gap-2 border-b border-slate-200">
     <button
       v-for="tab in tabs"
       :key="tab.key"

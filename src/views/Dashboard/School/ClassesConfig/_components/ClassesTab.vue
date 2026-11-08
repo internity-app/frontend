@@ -8,6 +8,8 @@ import { usePagination } from '@/composables/Common/usePagination';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
+import TableSectionCard from '@/components/ui/TableSectionCard.vue';
+import SearchInput from '@/components/ui/SearchInput.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -168,24 +170,25 @@ const columns = computed<ColumnDef<SchoolClass>[]>(() => [
   {
     accessorKey: 'name',
     header: t('schoolAcademic.classesConfig.classes.columns.name'),
-    cell: ({ row }) => h('span', { class: 'font-medium text-slate-800' }, row.original.name)
+    cell: ({ row }) => h('span', { class: 'font-semibold text-navy-internity' }, row.original.name)
   },
   {
     accessorKey: 'level',
     header: t('schoolAcademic.classesConfig.classes.columns.level'),
-    cell: ({ row }) => h(Badge, { variant: 'outline' }, () => t('schoolAcademic.classesConfig.classes.levelLabel', { level: row.original.level }))
+    cell: ({ row }) => h(Badge, { variant: 'outline', class: 'border-slate-300 bg-white font-semibold text-navy-internity' }, () => t('schoolAcademic.classesConfig.classes.levelLabel', { level: row.original.level }))
   },
   {
     id: 'major',
     header: t('schoolAcademic.classesConfig.classes.columns.major'),
-    cell: ({ row }) => h('span', { class: 'text-slate-600' },
-      row.original.major?.name || '—'
-    )
+    cell: ({ row }) => {
+      const major = row.original.major;
+      return h('span', { class: 'text-slate-700' }, major ? (major.code ? `${major.code} — ${major.name}` : major.name) : '—');
+    }
   },
   {
     id: 'homeroom_teacher',
     header: t('schoolAcademic.classesConfig.classes.columns.homeroomTeacher'),
-    cell: ({ row }) => h('span', { class: 'text-slate-600' },
+    cell: ({ row }) => h('span', { class: 'text-slate-700' },
       row.original.homeroom_teacher?.full_name || '—'
     )
   },
@@ -196,13 +199,13 @@ const columns = computed<ColumnDef<SchoolClass>[]>(() => [
       return h('div', { class: 'flex gap-2' }, [
         canUpdate.value && h(Button, {
           variant: 'outline',
-          size: 'icon',
+          size: 'icon-sm',
           title: t('schoolAcademic.classesConfig.classes.editTitle'),
           onClick: () => openEdit(row.original)
         }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
         canDelete.value && h(Button, {
           variant: 'destructive',
-          size: 'icon',
+          size: 'icon-sm',
           title: t('schoolAcademic.classesConfig.classes.deleteTitle'),
           onClick: () => handleDelete(row.original.id)
         }, () => h(Trash2, { class: 'w-4 h-4' }))
@@ -213,35 +216,37 @@ const columns = computed<ColumnDef<SchoolClass>[]>(() => [
 </script>
 
 <template>
-  <div class="space-y-4">
-    <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
-      <h3 class="text-base font-bold text-navy-internity">{{ t('schoolAcademic.classesConfig.classes.heading') }}</h3>
+  <TableSectionCard :title="t('schoolAcademic.classesConfig.classes.heading')">
+    <template #controls>
+      <FilterContainer
+        class="w-full gap-2 border-0 bg-transparent p-0 shadow-none md:w-xl"
+        :has-active-filters="hasActiveFilters"
+        @reset="handleResetFilters"
+      >
+        <SearchInput v-model="filters.search" :placeholder="t('schoolAcademic.classesConfig.classes.searchPlaceholder')" />
+        <AsyncSelect
+          v-model="filters.major_id"
+          v-model:search="majorSearch"
+          :options="majorOptions"
+          :loading="isFetchingMajors"
+          :placeholder="t('schoolAcademic.classesConfig.classes.filters.major')"
+          clearable
+        />
+        <Select v-model="filters.level">
+          <SelectTrigger class="w-full">
+            <SelectValue :placeholder="t('schoolAcademic.classesConfig.classes.filters.level')" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{{ t('schoolAcademic.classesConfig.classes.filters.allLevels') }}</SelectItem>
+            <SelectItem v-for="lvl in LEVEL_OPTIONS" :key="lvl" :value="lvl">{{ t('schoolAcademic.classesConfig.classes.levelLabel', { level: lvl }) }}</SelectItem>
+          </SelectContent>
+        </Select>
+      </FilterContainer>
       <Button v-if="canCreate" variant="teal" @click="openCreate">
         <Plus class="w-4 h-4" />
         {{ t('schoolAcademic.classesConfig.classes.add') }}
       </Button>
-    </div>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input v-model="filters.search" :placeholder="t('schoolAcademic.classesConfig.classes.searchPlaceholder')" />
-      <AsyncSelect
-        v-model="filters.major_id"
-        v-model:search="majorSearch"
-        :options="majorOptions"
-        :loading="isFetchingMajors"
-        :placeholder="t('schoolAcademic.classesConfig.classes.filters.major')"
-        clearable
-      />
-      <Select v-model="filters.level">
-        <SelectTrigger class="w-full">
-          <SelectValue :placeholder="t('schoolAcademic.classesConfig.classes.filters.level')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('schoolAcademic.classesConfig.classes.filters.allLevels') }}</SelectItem>
-          <SelectItem v-for="lvl in LEVEL_OPTIONS" :key="lvl" :value="lvl">{{ t('schoolAcademic.classesConfig.classes.levelLabel', { level: lvl }) }}</SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
+    </template>
 
     <BaseTable
       :columns="columns"
@@ -330,5 +335,5 @@ const columns = computed<ColumnDef<SchoolClass>[]>(() => [
         </form>
       </DialogContent>
     </Dialog>
-  </div>
+  </TableSectionCard>
 </template>

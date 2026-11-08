@@ -13,7 +13,7 @@ import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { useStudentDetailQuery } from '@/hooks/School/Students/student.queries';
 import { useStudentGuardiansQuery } from '@/hooks/School/Guardians/guardian.queries';
 import { useRevokeStudentGuardianMutation } from '@/hooks/School/Guardians/guardian.mutations';
-import { Users, Edit, Ban, Loader2 } from '@lucide/vue';
+import { Users, UserRound, Edit, Ban, Loader2 } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Guardian } from '@/types/School/Guardians/guardian';
 import type { StudentStatus } from '@/types/School/Students/student';
@@ -39,9 +39,9 @@ const student = computed(() => studentData.value?.data);
 const guardians = computed(() => guardiansData.value?.data ?? []);
 
 const tabs = computed(() => [
-  { key: 'profile' as const, label: t('schoolPeople.students.detail.tabProfile') },
+  { key: 'profile' as const, label: t('schoolPeople.students.detail.tabProfile'), icon: UserRound },
   ...(canReadGuardians.value
-    ? [{ key: 'guardians' as const, label: t('schoolPeople.students.detail.tabGuardians', { count: guardians.value.length }) }]
+    ? [{ key: 'guardians' as const, label: t('schoolPeople.students.detail.tabGuardians', { count: guardians.value.length }), icon: Users }]
     : []),
 ]);
 
@@ -120,14 +120,16 @@ const columns = computed<ColumnDef<Guardian>[]>(() => [
       </template>
     </SubpageHeader>
 
-    <PageTabs v-model="activeTab" :tabs="tabs" />
+    <div class="rounded-2xl bg-white p-5 shadow-card">
+      <PageTabs v-model="activeTab" :tabs="tabs" variant="pill" />
+    </div>
 
-    <template v-if="activeTab === 'profile'">
-      <div v-if="isLoadingStudent" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-        <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    <div v-if="activeTab === 'profile'" class="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
+      <div v-if="isLoadingStudent" class="flex justify-center rounded-2xl bg-white p-12 shadow-card">
+        <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
       </div>
 
-      <div v-else-if="student" class="bg-white rounded-md border shadow-sm p-6 space-y-4">
+      <div v-else-if="student" class="space-y-4 rounded-2xl bg-white p-6 shadow-card">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-bold text-navy-internity">{{ student.full_name || '-' }}</h3>
           <Badge v-if="student.status" :variant="STATUS_BADGE_VARIANTS[student.status]">{{ statusLabel(student.status) }}</Badge>
@@ -163,13 +165,14 @@ const columns = computed<ColumnDef<Guardian>[]>(() => [
           </div>
         </div>
       </div>
-    </template>
+    </div>
 
-    <BaseTable
-      v-else
-      :columns="columns"
-      :data="guardians"
-      :is-loading="isLoadingGuardians"
-    />
+    <div v-else class="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
+      <BaseTable
+        :columns="columns"
+        :data="guardians"
+        :is-loading="isLoadingGuardians"
+      />
+    </div>
   </div>
 </template>

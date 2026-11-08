@@ -6,10 +6,10 @@
       "tabs": { "academicYears": "Academic Years", "internshipPeriods": "Internship Periods" }
     },
     "years": {
-      "heading": "Academic Years",
+      "heading": "Academic Year List",
       "add": "Add Academic Year",
       "searchPlaceholder": "Search academic years...",
-      "columns": { "no": "No", "name": "Academic Year Name", "status": "Status", "actions": "Actions" },
+      "columns": { "no": "No", "name": "Academic Year Name", "status": "Active Status", "actions": "Actions" },
       "status": { "active": "Active", "inactive": "Inactive" },
       "editTitle": "Edit Academic Year",
       "deleteTitle": "Delete Academic Year",
@@ -20,11 +20,12 @@
       "validation": { "nameRequired": "Academic year name is required", "nameMax": "Academic year name must be at most 100 characters" }
     },
     "periods": {
-      "heading": "Internship Periods",
-      "add": "Add Batch/Period",
+      "heading": "Internship Period List",
+      "add": "Add Internship Period",
       "addTitle": "Add Internship Period",
-      "searchPlaceholder": "Search internship periods...",
-      "columns": { "no": "No", "name": "Period Name", "academicYear": "Academic Year", "dateRange": "Date Range", "status": "Status", "actions": "Actions" },
+      "searchPlaceholder": "Search period name...",
+      "columns": { "no": "No", "name": "Internship Period Name", "academicYear": "Academic Year", "dateRange": "Implementation Period", "status": "Status", "actions": "Actions" },
+      "dateRangeValue": "{start} to {end}",
       "status": { "active": "Active", "inactive": "Inactive" },
       "editTitle": "Edit Internship Period",
       "deleteTitle": "Delete Internship Period",
@@ -57,7 +58,7 @@
       "tabs": { "majors": "Majors", "classes": "Classes" }
     },
     "classes": {
-      "heading": "Classes",
+      "heading": "Class List",
       "add": "Add Class",
       "searchPlaceholder": "Search classes...",
       "filters": { "major": "Major", "level": "Grade Level", "allLevels": "All Grade Levels" },
@@ -86,7 +87,7 @@
       }
     },
     "majors": {
-      "heading": "Majors",
+      "heading": "Major List",
       "add": "Add Major",
       "searchPlaceholder": "Search majors...",
       "columns": { "no": "No", "code": "Code", "name": "Major Name", "headOfMajor": "Head of Program", "actions": "Actions" },

@@ -11,7 +11,7 @@
   --font-sans: "Lexend", sans-serif;
 
   /* Navy Internity Colors */
-  --color-navy-internity: #06182B;
+  --color-navy-internity: #162C50;
   --color-navy-hover-internity: #051627;
   --color-navy-active-internity: #051322;
 
@@ -24,7 +24,7 @@
   --color-navy-soft-hover-internity: #9CBFEA;
 
   /* Teal Internity Colors */
-  --color-teal-internity: #0F8389;
+  --color-teal-internity: #267B9B;
   --color-teal-hover-internity: #0E767B;
   --color-teal-active-internity: #0C696E;
 
@@ -32,6 +32,7 @@
   --color-teal-dark-hover-internity: #094F52;
   --color-teal-dark-active-internity: #073B3E;
   --color-teal-darker-internity: #052E30;
+  --color-teal-deep-internity: #154556;
 
   --color-teal-soft-internity: #BFE6E8;
   --color-teal-soft-hover-internity: #A9DBDE;
@@ -48,6 +49,8 @@
   --text-5xl: 1.875rem;    /* 30px - Hero text besar */
   --text-6xl: 2rem;    /* 34px - Hero text besar */
   --text-7xl: 2.150rem;    /* 38px - Hero text besar */
+
+  --shadow-card: 0 4px 20px 0 rgb(219 208 208 / 0.32);
 
   /* Animasi dekoratif Landing dan Auth; selalu dipasangkan dengan motion-reduce:animate-none */
   --animate-float: float 7s ease-in-out infinite;

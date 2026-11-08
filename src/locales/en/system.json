@@ -99,20 +99,24 @@
     }
   },
   "security": {
-    "title": "System Security & Audit",
-    "subtitle": "Monitor activity history and user login traces for platform security.",
+    "title": "System Audit Trail",
+    "subtitle": "Monitor audit trail logs and the login session history of every user in real time.",
     "tabs": {
-      "auditLogs": "Activity History (Audit)",
-      "loginHistories": "Login History"
+      "auditLogs": "Database Audit Trail",
+      "loginHistories": "User Login History"
     },
     "audit": {
-      "title": "Activity History (Audit)",
       "searchPlaceholder": "Search user name/username, action, table, or IP...",
       "columns": {
         "user": "User",
-        "action": "Action",
-        "table": "Target Table",
+        "action": "Status",
+        "table": "Table",
         "time": "Time"
+      },
+      "actions": {
+        "created": "Created",
+        "updated": "Updated",
+        "deleted": "Deleted"
       },
       "detailTitle": "Audit Log Detail",
       "detailDescription": "Complete information about this system activity record.",
@@ -122,7 +126,6 @@
       "newValue": "New Value"
     },
     "login": {
-      "title": "Login History",
       "searchPlaceholder": "Search user email...",
       "columns": {
         "user": "User",

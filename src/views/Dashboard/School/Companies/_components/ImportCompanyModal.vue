@@ -162,7 +162,7 @@ const handleImport = () => {
           <X class="w-4 h-4" />
           {{ t('schoolPlacement.companies.import.cancel') }}
         </Button>
-        <Button type="button" variant="gradientNavy" :disabled="!selectedFile || isPending" @click="handleImport">
+        <Button type="button" variant="navy" :disabled="!selectedFile || isPending" @click="handleImport">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Upload v-else class="w-4 h-4" />
           {{ t('schoolPlacement.companies.import.submit') }}

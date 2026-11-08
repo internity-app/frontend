@@ -146,14 +146,14 @@ const textSpanClasses = computed(() => {
 <template>
   <div v-if="isOpen" @click="$emit('close')" class="fixed inset-0 z-40 bg-navy-internity/40 backdrop-blur-sm md:hidden"></div>
 
-  <div :class="['hidden md:block shrink-0 transition-all duration-300 ease-in-out', isCollapsed ? 'w-20' : 'w-68']"></div>
+  <div :class="['hidden md:block shrink-0 transition-all duration-300 ease-in-out', isCollapsed ? 'w-20' : 'w-71']"></div>
 
   <aside
     data-tour="sidebar"
     :class="[
       'fixed inset-y-0 left-0 flex flex-col bg-slate-950 transition-all duration-300 ease-in-out h-dvh',
       isOpen ? 'translate-x-0 z-50' : '-translate-x-full z-50 md:translate-x-0',
-      isCollapsed ? 'w-68 md:w-20' : 'w-68',
+      isCollapsed ? 'w-71 md:w-20' : 'w-71',
       'md:z-40 md:fixed md:left-0 md:top-0 md:bottom-0 md:overflow-x-hidden md:overflow-y-auto'
     ]"
   >
@@ -167,7 +167,7 @@ const textSpanClasses = computed(() => {
         :alt="t('menu.sidebar.logoAlt')"
         :class="['w-auto transition-all duration-300 drop-shadow-md rounded', isCollapsed ? 'h-10 md:h-8' : 'h-12']"
       />
-      <span :class="['text-lg font-extrabold text-white tracking-tight mt-2 transition-opacity duration-200 drop-shadow-md', isCollapsed ? 'opacity-100 md:hidden' : 'opacity-100 block']">
+      <span :class="['text-2xl font-extrabold text-white tracking-tight mt-2 transition-opacity duration-200 drop-shadow-md', isCollapsed ? 'opacity-100 md:hidden' : 'opacity-100 block']">
         Internity
       </span>
 
@@ -192,7 +192,7 @@ const textSpanClasses = computed(() => {
       </Button>
     </div>
 
-    <nav class="relative z-10 flex-1 px-3 py-4 overflow-y-auto overflow-x-hidden flex flex-col gap-2">
+    <nav class="relative z-10 flex-1 px-3 py-3.5 overflow-y-auto overflow-x-hidden flex flex-col gap-1.5">
       <template v-for="item in visibleMenuItems" :key="item.name">
         <div v-if="item.isTitle" class="pt-2 pb-1">
           <span :class="['px-2 text-xs font-bold text-white/50 uppercase tracking-wider', isCollapsed ? 'block md:hidden' : 'block']">
@@ -200,16 +200,16 @@ const textSpanClasses = computed(() => {
           </span>
         </div>
 
-        <div v-else-if="item.subItems" :class="['flex flex-col relative', layoutStore.isTourRunning ? '' : 'transition-all duration-300 ease-in-out', isExpandedOrActive(item) && openMenus[item.name] ? 'mb-2' : '']">
+        <div v-else-if="item.subItems" :class="['flex flex-col relative', layoutStore.isTourRunning ? '' : 'transition-all duration-300 ease-in-out']">
           <button
             @click="handleGroupClick(item.name)"
             :data-tour="`menu-${item.name}`"
             :title="isCollapsed ? t(item.name) : undefined"
             :class="[
-              'relative z-10 w-full flex items-center justify-between gap-3 px-4 py-3.5 text-xs md:text-sm font-semibold transition-all duration-300 cursor-pointer text-start',
+              'relative z-10 w-full flex items-center justify-between gap-3 px-4 py-3 text-xs md:text-base font-semibold transition-all duration-300 cursor-pointer text-start',
               isCollapsed ? 'md:justify-center' : '',
               isExpandedOrActive(item)
-                ? 'bg-linear-to-r from-teal-internity to-teal-darker-internity text-white shadow-md rounded-xl'
+                ? 'bg-linear-to-r from-teal-internity to-teal-deep-internity text-white shadow-md rounded-xl'
                 : 'text-white/70 hover:bg-white/10 hover:text-white rounded-xl'
             ]"
           >
@@ -225,10 +225,10 @@ const textSpanClasses = computed(() => {
           </button>
 
           <div :class="[
-            'relative z-0 bg-white rounded-b-2xl shadow-lg flex flex-col gap-1.5 overflow-hidden mx-2',
+            'relative z-0 bg-white rounded-b-2xl shadow-lg flex flex-col gap-0.5 overflow-hidden mx-2 px-2',
             layoutStore.isTourRunning ? '' : 'transition-all duration-300 ease-in-out',
             openMenus[item.name]
-              ? '-mt-5 pt-8 pb-5 max-h-screen opacity-100'
+              ? '-mt-3 pt-5 pb-3 max-h-screen opacity-100'
               : 'mt-0 pt-0 pb-0 max-h-0 opacity-0 pointer-events-none',
             isCollapsed ? 'md:hidden' : ''
           ]">
@@ -239,7 +239,7 @@ const textSpanClasses = computed(() => {
               :data-tour="`menu-${sub.name}`"
               @click="$emit('close')"
               :class="[
-                'flex items-center px-4 py-2 mx-2 rounded-xl text-xs md:text-sm transition-colors duration-200',
+                'flex items-center px-3.5 py-1.5 rounded-xl text-xs md:text-sm transition-colors duration-200',
                 isSubActive(sub.href || '')
                   ? 'text-navy-internity font-extrabold'
                   : 'text-slate-500 hover:text-navy-internity font-bold'
@@ -259,10 +259,10 @@ const textSpanClasses = computed(() => {
           :title="isCollapsed ? t(item.name) : undefined"
           @click="$emit('close')"
           :class="[
-            'relative flex items-center gap-3 px-4 py-3.5 text-xs md:text-sm font-semibold transition-all duration-300 rounded-2xl',
+            'relative flex items-center gap-3 px-4 py-3 text-xs md:text-base font-semibold transition-all duration-300 rounded-2xl',
             isCollapsed ? 'md:justify-center' : '',
             isActive(item.href || '')
-              ? 'bg-linear-to-r from-teal-internity to-teal-darker-internity text-white shadow-lg'
+              ? 'bg-linear-to-r from-teal-internity to-teal-deep-internity text-white shadow-lg'
               : 'text-white/70 hover:bg-white/10 hover:text-white'
           ]"
         >
@@ -274,14 +274,14 @@ const textSpanClasses = computed(() => {
       </template>
     </nav>
 
-    <div class="relative z-10 mx-3 mb-8 md:mb-6 mt-2 p-2 pb-4 flex flex-col gap-1 rounded-3xl bg-white/5 backdrop-blur-md border border-white/10 shadow-2xl shrink-0 transition-all duration-300">
+    <div class="relative z-10 mx-3 mb-8 md:mb-6 mt-2 p-2 pb-3.5 flex flex-col gap-1 rounded-3xl bg-white/5 backdrop-blur-md border border-white/10 shadow-2xl shrink-0 transition-all duration-300">
       <RouterLink
         v-if="authStore.hasPermission('auth:read') || authStore.user?.must_change_password"
         to="/dashboard/system/settings"
         :title="isCollapsed ? t('menu.settings') : undefined"
         @click="$emit('close')"
         :class="[
-          'flex items-center gap-3.5 px-3 py-2.5 text-sm font-semibold transition rounded-xl',
+          'flex items-center gap-3.5 px-3 py-2.5 text-base font-semibold transition rounded-xl',
           isCollapsed ? 'md:justify-center' : '',
           route.path === '/dashboard/system/settings'
             ? 'bg-white/20 text-white'
@@ -297,7 +297,7 @@ const textSpanClasses = computed(() => {
         type="button"
         variant="destructive"
         :title="isCollapsed ? t('menu.logout') : undefined"
-        :class="['mt-1 h-auto w-full justify-start gap-3.5 rounded-xl px-3 py-2.5 font-semibold shadow-sm', isCollapsed ? 'md:justify-center' : '']"
+        :class="['h-auto w-full justify-start gap-3.5 rounded-xl px-3 py-2.5 text-base font-semibold shadow-sm', isCollapsed ? 'md:justify-center' : '']"
         @click="handleSidebarLogout"
       >
         <LogOut :size="20" class="shrink-0" />

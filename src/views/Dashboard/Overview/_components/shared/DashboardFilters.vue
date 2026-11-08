@@ -88,7 +88,7 @@ const handleResetFilters = () => {
 </script>
 
 <template>
-  <div v-if="hasVisibleFilters" class="mb-4 flex flex-col gap-2 sm:items-end">
+  <div v-if="hasVisibleFilters" class="flex flex-col gap-2 sm:items-end">
     <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
       <template v-if="showPeriodFilter && hasPeriodOptions">
         <AcademicPeriodFilter

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { confirmThen } from '@/lib/confirm';
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime } from '@/lib/date';
 import { useNotificationsQuery } from '@/hooks/Notifications/notification.queries';
@@ -9,11 +9,12 @@ import { useNotificationNavigation } from '@/composables/Notifications/useNotifi
 import { useAuthStore } from '@/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
-import { Bell, Trash2, CheckCheck, Loader2, ChevronRight, ExternalLink } from '@lucide/vue';
+import { Bell, BellDot, Trash2, CheckCheck, Loader2, ChevronRight, ExternalLink } from '@lucide/vue';
 import { extractNotificationLinks, stripNotificationLinks } from '@/lib/notification';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/components/ui/PageHeader.vue';
+import PageTabs from '@/components/ui/PageTabs.vue';
 
 const { t } = useI18n();
 const authStore = useAuthStore();
@@ -34,11 +35,15 @@ const meta = computed(() => notificationsData.value?.data?.meta);
 
 const selectedIds = ref<number[]>([]);
 
-const selectTab = (tab: 'all' | 'unread') => {
-  activeTab.value = tab;
+const tabs = computed(() => [
+  { key: 'all' as const, label: t('notifications.tabs.all'), icon: Bell },
+  { key: 'unread' as const, label: t('notifications.tabs.unread'), icon: BellDot },
+]);
+
+watch(activeTab, () => {
   resetPage();
   selectedIds.value = [];
-};
+});
 const isAllSelected = computed(() => {
   if (notifications.value.length === 0) return false;
   return selectedIds.value.length === notifications.value.length;
@@ -108,16 +113,9 @@ const formatDate = (dateStr: string | null) => {
       :icon="Bell"
     />
 
-    <div class="rounded-lg border border-slate-200 bg-white overflow-hidden shadow-sm">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b border-slate-200 bg-slate-50 gap-4">
-        <div class="flex items-center space-x-1 bg-white p-1 rounded-md border border-slate-200 self-start">
-          <Button :variant="activeTab === 'all' ? 'secondary' : 'ghost'" size="sm" @click="selectTab('all')">
-            {{ t('notifications.tabs.all') }}
-          </Button>
-          <Button :variant="activeTab === 'unread' ? 'secondary' : 'ghost'" size="sm" @click="selectTab('unread')">
-            {{ t('notifications.tabs.unread') }}
-          </Button>
-        </div>
+    <div class="overflow-hidden rounded-2xl bg-white shadow-card">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between p-5 border-b border-slate-100 gap-4">
+        <PageTabs v-model="activeTab" :tabs="tabs" variant="pill" />
 
         <div class="flex items-center gap-2" v-if="canUpdate && selectedIds.length > 0">
           <span class="text-sm font-semibold text-slate-500">{{ t('notifications.selected', { count: selectedIds.length }) }}</span>
@@ -132,7 +130,7 @@ const formatDate = (dateStr: string | null) => {
         </div>
       </div>
 
-      <div class="p-0">
+      <div :key="activeTab" class="p-0 animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
         <div v-if="isLoading" class="flex flex-col items-center justify-center py-12 text-slate-500">
           <Loader2 :size="32" class="animate-spin mb-4 text-teal-internity" />
           <p class="text-sm font-medium">{{ t('notifications.loading') }}</p>

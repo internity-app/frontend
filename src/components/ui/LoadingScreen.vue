@@ -71,8 +71,8 @@ onMounted(() => {
 
 <style scoped>
 .loader-screen {
-  --dark: #06182b;
-  --teal: #0f8389;
+  --dark: var(--color-navy-internity);
+  --teal: var(--color-teal-internity);
   --duration: 3s;
   
   position: fixed;

@@ -250,7 +250,7 @@ const columns = computed<ColumnDef<Company>[]>(() => [
           <Plus class="w-4 h-4" />
           {{ t('schoolPlacement.companies.index.add') }}
         </Button>
-        <Button variant="gradientNavy" @click="$router.push({ name: 'school.companies.invitations' })">
+        <Button variant="navy" @click="$router.push({ name: 'school.companies.invitations' })">
           <MailPlus class="w-4 h-4" />
           {{ t('schoolPlacement.companies.index.invitations') }}
         </Button>

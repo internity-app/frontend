@@ -31,9 +31,12 @@ const trendTotals = computed(() =>
 const placementChartOption = computed(() => {
   const placements = props.data.placements_by_major || [];
   return barOption({
-    categories: placements.map(p => p.major_name),
+    categories: placements.map(p => `${p.major_name} (${p.placement_count})`),
     series: [{ name: t('dashboard.school.studentsDataset'), data: placements.map(p => p.placement_count), color: CHART_COLORS.teal }],
-    valueLabels: true,
+    solidGrid: true,
+    solidBars: true,
+    barMaxWidth: 72,
+    strongCategoryLabels: true,
   });
 });
 
@@ -91,12 +94,12 @@ const placementChartOption = computed(() => {
         <DashboardAnnouncements class="lg:absolute lg:inset-0" :announcements="data.announcements" />
       </div>
 
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2">
-        <h3 class="text-lg font-bold text-navy-internity mb-6 flex items-center gap-2">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 lg:col-span-2">
+        <h3 class="text-xl font-bold text-navy-internity mb-6 flex items-center gap-2">
           <Building2 :size="20" class="text-teal-internity" />
           {{ t('dashboard.school.byMajor') }}
         </h3>
-        <div class="h-72 w-full">
+        <div class="h-60 w-full">
           <BaseChart :option="placementChartOption" />
         </div>
       </div>

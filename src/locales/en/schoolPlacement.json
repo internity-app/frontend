@@ -60,7 +60,7 @@
     "index": {
       "title": "Internship Placements",
       "subtitle": "Manage student placements at partner companies and monitor their status.",
-      "export": "Export",
+      "export": "Export Data",
       "addManual": "Add Manually",
       "searchPlaceholder": "Search student name or student ID...",
       "statusPlaceholder": "Status",

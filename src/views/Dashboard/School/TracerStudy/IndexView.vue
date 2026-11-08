@@ -18,7 +18,8 @@ import { useTabQuery } from '@/composables/Common/useTabQuery';
 import { useAuthStore } from '@/stores/auth';
 import ArchiveDownloadDialog from './_components/ArchiveDownloadDialog.vue';
 import TracerSummaryPanel from './_components/TracerSummaryPanel.vue';
-import { GraduationCap, Download, Archive, Loader2 } from '@lucide/vue';
+import { GraduationCap, Download, Archive, Loader2, List, ChartPie } from '@lucide/vue';
+import PageTabs from '@/components/ui/PageTabs.vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { ALUMNI_CAREER_STATUS_VARIANTS, CAREER_STATUS_OPTIONS } from '@/types/School/TracerStudy/tracerStudy';
 import type {
@@ -44,6 +45,10 @@ const canDownloadArchive = computed(() =>
 );
 
 const activeTab = useTabQuery<TabKey>(() => ['data', 'summary']);
+const tabs = computed(() => [
+  { key: 'data' as const, label: t('schoolPeople.tracerStudy.index.tabData'), icon: List },
+  { key: 'summary' as const, label: t('schoolPeople.tracerStudy.index.tabSummary'), icon: ChartPie },
+]);
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 const showArchiveDialog = ref(false);
 
@@ -190,7 +195,7 @@ const columns = computed<ColumnDef<TracerStudy>[]>(() => [
     >
       <template #action>
         <div class="flex gap-2">
-          <Button v-if="canDownloadArchive" variant="gradientNavy" @click="showArchiveDialog = true">
+          <Button v-if="canDownloadArchive" variant="navy" @click="showArchiveDialog = true">
             <Archive class="w-4 h-4 " /> {{ t('schoolPeople.tracerStudy.index.downloadArchive') }}
           </Button>
           <Button v-if="canExport" variant="tealOutline" :disabled="isExporting" @click="handleExport">
@@ -202,9 +207,8 @@ const columns = computed<ColumnDef<TracerStudy>[]>(() => [
       </template>
     </PageHeader>
 
-    <div class="flex gap-2">
-      <Button :variant="activeTab === 'data' ? 'navy' : 'outline'" @click="activeTab = 'data'">{{ t('schoolPeople.tracerStudy.index.tabData') }}</Button>
-      <Button :variant="activeTab === 'summary' ? 'navy' : 'outline'" @click="activeTab = 'summary'">{{ t('schoolPeople.tracerStudy.index.tabSummary') }}</Button>
+    <div class="rounded-2xl bg-white p-5 shadow-card">
+      <PageTabs v-model="activeTab" :tabs="tabs" variant="pill" />
     </div>
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
@@ -266,26 +270,28 @@ const columns = computed<ColumnDef<TracerStudy>[]>(() => [
       </template>
     </FilterContainer>
 
-    <BaseTable
-      v-if="activeTab === 'data'"
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    />
+    <div v-if="activeTab === 'data'" class="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
+      <BaseTable
+        :columns="columns"
+        :data="data?.data?.data || []"
+        :is-loading="isLoading"
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
-    <TracerSummaryPanel
-      v-else
-      :summary="summaryData?.data"
-      :is-loading="isSummaryLoading"
-    />
+    <div v-else class="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
+      <TracerSummaryPanel
+        :summary="summaryData?.data"
+        :is-loading="isSummaryLoading"
+      />
+    </div>
 
     <ArchiveDownloadDialog
       v-model:open="showArchiveDialog"

@@ -83,6 +83,9 @@
   "dateInput": {
     "openCalendar": "Buka kalender"
   },
+  "fileLink": {
+    "fallbackName": "Lihat lampiran"
+  },
   "imagePreview": {
     "description": "Pratinjau foto",
     "previous": "Foto sebelumnya",
@@ -116,6 +119,16 @@
     "remove": "Hapus file",
     "drop": "Klik atau seret file ke sini",
     "formats": "Format .xlsx, .xls, atau .csv (maks. 10 MB)"
+  },
+  "importPassword": {
+    "label": "Password Awal Akun Baru",
+    "placeholder": "Masukkan password awal",
+    "hint": "Semua akun baru dari file ini memakai password ini dan wajib menggantinya saat pertama kali masuk. Sampaikan kepada pengguna.",
+    "validation": {
+      "required": "Password awal wajib diisi.",
+      "min": "Password awal minimal 8 karakter.",
+      "max": "Password awal maksimal 72 karakter."
+    }
   },
   "stringList": {
     "placeholder": "Tulis butir...",

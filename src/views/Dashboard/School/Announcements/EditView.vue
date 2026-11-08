@@ -25,8 +25,9 @@ import { useSchoolAnnouncementDetailQuery } from '@/hooks/School/Announcements/a
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useAuthStore } from '@/stores/auth';
 import { useAnnouncementTargetScope } from '@/composables/School/Announcements/useAnnouncementTargetScope';
-import { Megaphone, Loader2, Save, X, Paperclip } from '@lucide/vue';
+import { Megaphone, Loader2, Save, X } from '@lucide/vue';
 import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
+import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
 import {
   ANNOUNCEMENT_ATTACHMENT_EXTENSIONS,
   ANNOUNCEMENT_MAX_ATTACHMENTS,
@@ -253,8 +254,7 @@ const onSubmit = handleSubmit((formValues) => {
           <p class="text-xs font-semibold text-slate-600">{{ t('schoolFeedback.announcements.edit.currentFiles') }}</p>
           <ul class="space-y-1">
             <li v-for="file in detailData.data.attachments" :key="file.id" class="flex items-center gap-2 text-sm">
-              <Paperclip class="w-4 h-4 text-slate-400" />
-              <a :href="file.file_path" target="_blank" rel="noopener noreferrer" class="text-teal-internity hover:underline">{{ file.file_name }}</a>
+              <FileAttachmentLink :file="file" :gallery="detailData.data.attachments" />
             </li>
           </ul>
           <p class="text-xs text-amber-700">{{ t('schoolFeedback.announcements.edit.replaceNotice') }}</p>

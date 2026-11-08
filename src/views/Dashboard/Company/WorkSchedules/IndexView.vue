@@ -27,9 +27,9 @@ const router = useRouter();
 const { t } = useI18n();
 const authStore = useAuthStore();
 
-const canCreate = computed(() => authStore.isCompanyUser && authStore.hasPermission('work-schedules:create'));
-const canUpdate = computed(() => authStore.isCompanyUser && authStore.hasPermission('work-schedules:update'));
-const canDelete = computed(() => authStore.isCompanyUser && authStore.hasPermission('work-schedules:delete'));
+const canCreate = computed(() => authStore.canManageCompanySettings && authStore.hasPermission('work-schedules:create'));
+const canUpdate = computed(() => authStore.canManageCompanySettings && authStore.hasPermission('work-schedules:update'));
+const canDelete = computed(() => authStore.canManageCompanySettings && authStore.hasPermission('work-schedules:delete'));
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.hasPermission('companies:read'));
 const companySearch = ref('');

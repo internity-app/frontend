@@ -80,6 +80,36 @@ export const useRejectProposalMutation = () => {
   });
 };
 
+export const useSendProposalToCompanyMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: number) => PlacementProposalService.sendToCompany(id),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.invalidateQueries({ queryKey: ['school-placement-proposals'] });
+    },
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+    }
+  });
+};
+
+export const useUploadProposalReplyLetterMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, file }: { id: number; file: File }) => PlacementProposalService.uploadReplyLetter(id, file),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.invalidateQueries({ queryKey: ['school-placement-proposals'] });
+    },
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+    }
+  });
+};
+
 /**
  * Menerima siswa membuat penempatan aktif, jadi daftar penempatan ikut disegarkan.
  */

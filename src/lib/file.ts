@@ -10,6 +10,14 @@ export const resolveStorageUrl = (path: string | null | undefined): string => {
   return `${apiOrigin}/${relative.startsWith('storage/') ? '' : 'storage/'}${relative}`;
 };
 
+const IMAGE_FILE_PATTERN = /\.(jpe?g|png|webp|gif)(\?.*)?$/i;
+
+/** Berkas dianggap foto bila mime_type berawalan image/, atau (tanpa mime) ekstensi nama/URL-nya gambar. */
+export const isImageFile = (file: { file_name?: string | null; file_path?: string | null; mime_type?: string | null }): boolean => {
+  if (file.mime_type) return file.mime_type.startsWith('image/');
+  return IMAGE_FILE_PATTERN.test(file.file_name || file.file_path || '');
+};
+
 export const formatFileSize = (bytes: number | null | undefined): string => {
   if (!bytes) return '';
   if (bytes < 1024) return `${bytes} B`;

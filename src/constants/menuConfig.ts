@@ -135,8 +135,23 @@ const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.companiesPlacements",
     icon: Building2,
-    show: (_checkRole, checkPerm) => checkPerm('companies:read') || checkPerm('mous:read') || checkPerm('placements:read'),
+    show: (_checkRole, checkPerm) => checkPerm('companies:read') || checkPerm('mous:read') || checkPerm('placements:read') || checkPerm('partnerships:read') || checkPerm('company-proposals:read'),
     subItems: [
+      {
+        name: "menu.items.companyProposals",
+        href: "/dashboard/company/proposals",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('company-proposals:read') && checkRoleType?.('Company') === true
+      },
+      {
+        name: "menu.items.companyMous",
+        href: "/dashboard/company/mous",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('mous:read') && checkRoleType?.('Company') === true
+      },
+      {
+        name: "menu.items.companyPartnerships",
+        href: "/dashboard/company/partnerships",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('partnerships:read') && checkRoleType?.('Company') === true
+      },
       {
         name: "menu.items.partnerCompanies",
         href: "/dashboard/school/companies",
@@ -212,7 +227,7 @@ const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.activities",
     icon: BookOpen,
-    show: (_checkRole, checkPerm, checkRoleType) => checkPerm('attendances:read') || checkPerm('daily-reports:read') || checkPerm('leaves:read') || checkRoleType?.('Student') === true,
+    show: (_checkRole, checkPerm, checkRoleType) => checkPerm('attendances:read') || checkPerm('daily-reports:read') || checkPerm('leaves:read') || checkPerm('health-insurances:read') || checkPerm('guidance-journals:read') || checkRoleType?.('Student') === true,
     subItems: [
       {
         name: "menu.items.attendanceToday",
@@ -241,6 +256,26 @@ const COMMON_MENUS: MenuItem[] = [
         name: "menu.items.leaves",
         href: "/dashboard/student/leaves",
         show: (_checkRole, checkPerm) => checkPerm('leaves:read')
+      },
+      {
+        name: "menu.items.studentGuidanceJournal",
+        href: "/dashboard/student/guidance-entries",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('guidance-journals:read') && checkRoleType?.('Student') === true
+      },
+      {
+        name: "menu.items.schoolGuidanceJournal",
+        href: "/dashboard/school/guidance-entries",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('guidance-journals:read') && checkRoleType?.('School') === true
+      },
+      {
+        name: "menu.items.healthInsurance",
+        href: "/dashboard/student/health-insurances",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('health-insurances:read') && checkRoleType?.('Student') === true
+      },
+      {
+        name: "menu.items.schoolHealthInsurance",
+        href: "/dashboard/school/health-insurances",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('health-insurances:read') && checkPerm('health-insurances:scope-school') && checkRoleType?.('School') === true
       },
       {
         name: "menu.items.pairing",

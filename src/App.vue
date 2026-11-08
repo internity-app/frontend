@@ -20,7 +20,7 @@ const { mutate: registerToken } = useRegisterDeviceTokenMutation()
 const queryClient = useQueryClient()
 
 const initializeFCM = async () => {
-  if (!authStore.isAuthenticated || !messaging) return
+  if (!authStore.isAuthenticated || !messaging || authStore.mustChangePassword) return
 
   if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
     return

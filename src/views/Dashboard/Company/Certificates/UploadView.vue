@@ -6,6 +6,7 @@ import * as z from 'zod';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -35,7 +36,7 @@ const schema = computed(() => z.object({
     .refine((file) => file.size <= COMPANY_CERTIFICATE_MAX_SIZE, t('companyAdmin.certificates.upload.validation.fileTooLarge')),
 }));
 
-const { handleSubmit, setFieldValue, setValues } = useForm({
+const { handleSubmit, values, setFieldValue, setValues } = useForm({
   validationSchema: schema
 });
 
@@ -56,9 +57,8 @@ const placementOptions = computed(() =>
     }))
 );
 
-const onFileChange = (event: Event) => {
-  const input = event.target as HTMLInputElement;
-  setFieldValue('certificate_file', input.files?.[0] as File);
+const onFilePicked = (files: File[]) => {
+  setFieldValue('certificate_file', files[0]);
 };
 
 const goToList = () => router.push({ name: 'company.certificates' });
@@ -110,10 +110,14 @@ const onSubmit = handleSubmit((values) => {
         <FormField name="certificate_file">
           <FormItem>
             <FormLabel>{{ t('companyAdmin.certificates.upload.fileLabel') }}</FormLabel>
-            <FormControl>
-              <Input type="file" accept="application/pdf,.pdf" class="w-full" @change="onFileChange" />
-            </FormControl>
-            <FormDescription>{{ t('companyAdmin.certificates.upload.fileHint') }}</FormDescription>
+            <FileAttachmentPicker
+              :model-value="values.certificate_file ? [values.certificate_file] : []"
+              accept="application/pdf,.pdf"
+              :hint="t('companyAdmin.certificates.upload.fileHint')"
+              :max-files="1"
+              :disabled="isPending"
+              @update:model-value="onFilePicked"
+            />
             <FormMessage />
           </FormItem>
         </FormField>

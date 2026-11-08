@@ -21,6 +21,9 @@ export const PROPOSAL_DISPOSITION_VARIANTS: Record<ProposalDispositionStatus, Ba
   Rejected: 'destructive',
 };
 
+export type ProposalReplyLetterStatus = 'attached' | 'pending';
+export type ProposalAnswerSource = 'company' | 'school';
+
 export interface ProposalStudent {
   id: number;
   student_id: number;
@@ -28,6 +31,10 @@ export interface ProposalStudent {
   disposition_notes: string | null;
   internship_placement_id: number | null;
   verified_at: string | null;
+  company_response_status: ProposalDecision | null;
+  company_response_notes: string | null;
+  company_responded_at: string | null;
+  answer_source: ProposalAnswerSource | null;
   student: {
     id: number;
     student_number: string | null;
@@ -53,6 +60,9 @@ export interface PlacementProposal {
   company_branch: { id: number; name: string; address: string | null } | null;
   major: { id: number; name: string } | null;
   application_file: FileAttachment | null;
+  reply_letter_file: FileAttachment | null;
+  reply_letter_status: ProposalReplyLetterStatus | null;
+  sent_to_company_at: string | null;
   proposer: { id: number; full_name: string | null } | null;
   application_students: ProposalStudent[];
 }
@@ -97,4 +107,5 @@ export interface ProposalDispositionPayload {
   school_supervisor_id?: number | null;
   start_date?: string | null;
   end_date?: string | null;
+  reply_letter_file?: File | null;
 }

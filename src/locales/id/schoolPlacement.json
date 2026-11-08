@@ -95,6 +95,7 @@
       "actualEndDate": "Tanggal Selesai Aktual",
       "schoolSupervisor": "Guru Pembimbing",
       "companySupervisor": "Pembimbing Industri PKL",
+      "companySupervisorPhone": "No. Telepon Pembimbing Industri",
       "notes": "Catatan",
       "notFoundTitle": "Penempatan tidak ditemukan",
       "notFoundDescription": "Data penempatan tidak tersedia atau sudah dihapus."
@@ -245,8 +246,6 @@
       "studentSearch": "Cari nama atau NIS, lalu pilih untuk menambahkan...",
       "studentsSelected": "{count} siswa dipilih",
       "letter": "File Pengajuan (Opsional)",
-      "letterChoose": "Pilih File",
-      "letterChange": "Ganti File",
       "letterHint": "Format PDF, JPG, atau PNG, maksimal 10 MB. Bila diunggah, pengajuan langsung diterima tanpa menunggu Hubin.",
       "notes": "Catatan (Opsional)",
       "notesPlaceholder": "Catatan untuk pengajuan ini",
@@ -271,6 +270,7 @@
       "replaceLetter": "Ganti File Pengajuan",
       "letterInvalidFormat": "File harus berformat PDF, JPG, atau PNG.",
       "letterTooLarge": "Ukuran file maksimal 10 MB.",
+      "uploadHint": "Format PDF, JPG, atau PNG, maksimal 10 MB.",
       "review": "Tinjau Pengajuan",
       "reviewedBy": "Ditinjau oleh",
       "rejectionReason": "Alasan penolakan",
@@ -278,16 +278,38 @@
       "accept": "Terima",
       "reject": "Tolak",
       "viewPlacement": "Lihat Penempatan",
+      "companyStepTitle": "Kirim ke Perusahaan",
+      "notSentToCompany": "Belum dikirim ke perusahaan",
+      "sentToCompanyAt": "Dikirim ke perusahaan pada {date}",
+      "sendToCompany": "Kirim ke Perusahaan",
+      "resendToCompany": "Ingatkan Lagi",
+      "sendToCompanyHint": "Perusahaan menerima email dan notifikasi, lalu menjawab langsung di aplikasi. Langkah ini opsional: Anda juga dapat mencatat jawaban perusahaan sendiri lewat tombol Terima atau Tolak di bawah.",
+      "replyLetterTitle": "Surat Balasan Perusahaan",
+      "noReplyLetter": "Belum ada surat balasan",
+      "openReplyLetter": "Buka surat balasan",
+      "uploadReplyLetter": "Unggah Surat Balasan",
+      "replaceReplyLetter": "Ganti Surat Balasan",
+      "replyLetterStatus": {
+        "attached": "Surat balasan terlampir",
+        "pending": "Surat balasan menyusul"
+      },
+      "answerSource": {
+        "company": "Dijawab perusahaan di aplikasi",
+        "school": "Dicatat sekolah"
+      },
+      "companyAnswerNone": "Belum dijawab perusahaan",
       "columns": {
         "student": "Siswa",
         "class": "Kelas",
-        "disposition": "Status Penerimaan"
+        "disposition": "Status Penerimaan",
+        "companyAnswer": "Jawaban Perusahaan"
       }
     },
     "review": {
       "title": "Tinjau Pengajuan",
       "description": "Unggah atau ganti file pengajuan bila perlu, lalu terima atau tolak pengajuan ini.",
       "file": "File Pengajuan",
+      "currentFile": "File saat ini: {name}",
       "decision": "Keputusan",
       "receive": "Terima",
       "reject": "Tolak",
@@ -316,6 +338,10 @@
       "notes": "Catatan (Opsional)",
       "notesPlaceholder": "Catatan penerimaan siswa",
       "rejectHint": "Keputusan yang sudah dicatat tidak dapat diubah lagi.",
+      "replyLetter": "Surat Balasan (Opsional)",
+      "replyLetterHint": "Format PDF, JPG, atau PNG, maksimal 10 MB. Bila belum ada, surat dapat diunggah menyusul dari halaman detail pengajuan.",
+      "replyLetterInvalidFormat": "File harus berformat PDF, JPG, atau PNG.",
+      "replyLetterTooLarge": "Ukuran file maksimal 10 MB.",
       "acceptSubmit": "Terima Siswa",
       "rejectSubmit": "Tolak Siswa",
       "validation": {

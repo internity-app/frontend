@@ -6,6 +6,7 @@ import { useForm } from 'vee-validate';
 import * as z from 'zod';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import GenerateMouNumberButton from './GenerateMouNumberButton.vue';
+import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
@@ -62,9 +63,8 @@ const { data: companiesData, isFetching: isFetchingCompanies } = authStore.hasPe
   : { data: ref(undefined), isFetching: ref(false) };
 const companyOptions = computed(() => (companiesData.value?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
-const onFilePicked = (event: Event) => {
-  const target = event.target as HTMLInputElement;
-  setFieldValue('mou_file', target.files?.[0]);
+const onFilePicked = (files: File[]) => {
+  setFieldValue('mou_file', files[0]);
 };
 
 const intent = ref<MouSaveIntent>('draft');
@@ -157,10 +157,14 @@ const submitAs = (value: MouSaveIntent) => {
       <FormField name="mou_file">
         <FormItem class="md:col-span-2">
           <FormLabel>{{ t('schoolMous.form.file') }}</FormLabel>
-          <FormControl>
-            <Input type="file" accept=".pdf" @change="onFilePicked" />
-          </FormControl>
-          <p class="text-xs text-slate-500">{{ t('schoolMous.form.fileHint') }}</p>
+          <FileAttachmentPicker
+            :model-value="values.mou_file ? [values.mou_file] : []"
+            accept=".pdf"
+            :hint="t('schoolMous.form.fileHint')"
+            :max-files="1"
+            :disabled="isPending"
+            @update:model-value="onFilePicked"
+          />
           <FormMessage />
         </FormItem>
       </FormField>

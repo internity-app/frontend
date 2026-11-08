@@ -34,8 +34,12 @@ const isEdit = computed(() => !!props.geofence);
 
 const branchSearch = ref('');
 const branchFilters = computed<BranchFilters>(() => ({ page: 1, per_page: 20, search: branchSearch.value || undefined }));
-const { data: branchesData, isFetching: isFetchingBranches } = useAuthStore().hasPermission('company-branches:read') ? useBranchesQuery(branchFilters) : { data: ref(undefined), isFetching: ref(false) };
-const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => ({ value: b.id, label: b.name })));
+const authStore = useAuthStore();
+const { data: branchesData, isFetching: isFetchingBranches } = authStore.hasPermission('company-branches:read') ? useBranchesQuery(branchFilters) : { data: ref(undefined), isFetching: ref(false) };
+const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => {
+  const companyName = authStore.isCompanyUser ? null : b.company?.name ?? null;
+  return { value: b.id, label: companyName ? `${b.name} - ${companyName}` : b.name };
+}));
 
 const schema = computed(() => z.object({
   company_branch_id: z.number({ message: t('companyOps.geofences.form.validation.branchRequired') }).min(1, t('companyOps.geofences.form.validation.branchRequired')),

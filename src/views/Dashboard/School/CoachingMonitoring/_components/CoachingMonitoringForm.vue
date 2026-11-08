@@ -16,7 +16,8 @@ import { useCoachingMonitoringFilterOptionsQuery } from '@/hooks/School/Coaching
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useAuthStore } from '@/stores/auth';
 import { getPlacementLocation } from '@/lib/display';
-import { Loader2, Paperclip, Save, X } from '@lucide/vue';
+import { Loader2, Save, X } from '@lucide/vue';
+import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 import {
   COACHING_MONITORING_ATTACHMENT_TYPES,
@@ -205,10 +206,7 @@ const onSubmit = handleSubmit((formValues) => {
         <p class="text-xs font-semibold text-slate-600">{{ t('schoolFeedback.coachingMonitoring.form.currentAttachments') }}</p>
         <ul class="space-y-1">
           <li v-for="file in record.attachments" :key="file.id" class="flex items-center gap-2 text-sm">
-            <Paperclip class="w-4 h-4 text-slate-400" />
-            <a :href="file.file_path" target="_blank" rel="noopener noreferrer" class="text-teal-internity hover:underline">
-              {{ file.file_name || t('schoolFeedback.coachingMonitoring.form.attachmentFallback') }}
-            </a>
+            <FileAttachmentLink :file="file" :gallery="record.attachments" :label="file.file_name || t('schoolFeedback.coachingMonitoring.form.attachmentFallback')" />
             <span class="text-xs text-slate-400">{{ formatSize(file.file_size) }}</span>
           </li>
         </ul>

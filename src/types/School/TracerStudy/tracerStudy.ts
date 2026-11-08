@@ -20,17 +20,22 @@ export interface TracerStudyStudent {
   major_name: string | null;
 }
 
+export interface TracerCondition {
+  id: number;
+  career_status: AlumniCareerStatus;
+  institution_name: string | null;
+  position_or_major: string | null;
+  income_range: string | null;
+  is_major_aligned: boolean;
+}
+
 export interface TracerStudy {
   id: number;
   school_id: number;
   student_id: number;
   academic_year_id: number | null;
   tracer_year: number;
-  career_status: AlumniCareerStatus | null;
-  institution_name: string | null;
-  position_or_major: string | null;
-  income_range: string | null;
-  is_major_aligned: boolean;
+  conditions: TracerCondition[];
   waiting_period_months: number | null;
   notes: string | null;
   submitted_at: string | null;
@@ -66,6 +71,7 @@ export interface TracerStudySummaryCounts {
   entrepreneur: number;
   other: number;
   bmw_total: number;
+  multi_condition: number;
   major_aligned: number;
 }
 

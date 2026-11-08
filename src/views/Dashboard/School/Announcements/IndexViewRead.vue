@@ -7,6 +7,7 @@ import PageHeader from '@/components/ui/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { useSchoolAnnouncementsQuery, useSchoolAnnouncementDetailQuery } from '@/hooks/School/Announcements/announcement.queries';
 import { Megaphone, Calendar, User, Download, Loader2, ChevronLeft, ChevronRight, X } from '@lucide/vue';
@@ -147,17 +148,13 @@ const openDetail = (id: number) => {
           
           <DialogFooter class="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div v-if="detailData.data.attachments.length > 0" class="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap">
-              <a
+              <FileAttachmentLink
                 v-for="file in detailData.data.attachments"
                 :key="file.id"
-                :href="file.file_path"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex max-w-full items-center justify-center gap-2 rounded-md text-sm font-medium ring-offset-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-slate-900 text-slate-50 hover:bg-slate-900/90 h-10 px-4 py-2"
-              >
-                <Download class="w-4 h-4 shrink-0" />
-                <span class="truncate">{{ file.file_name || t('schoolFeedback.announcements.board.downloadAttachment') }}</span>
-              </a>
+                :file="file"
+                :gallery="detailData.data.attachments"
+                :label="file.file_name || t('schoolFeedback.announcements.board.downloadAttachment')"
+              />
             </div>
             <div v-else></div>
             

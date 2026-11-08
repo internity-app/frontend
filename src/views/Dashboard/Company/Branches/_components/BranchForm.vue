@@ -43,7 +43,10 @@ const needsCompanyField = computed(() => !isEdit.value && !authStore.isCompanyUs
 const companySearch = ref('');
 const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
 const { data: companiesData, isFetching: isFetchingCompanies } = needsCompanyField.value && authStore.hasPermission('companies:read') ? useCompanyOptionsQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };
-const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
+/** Backend hanya menerima company_id dari mitra aktif sekolah (422 bila bukan). */
+const companyOptions = computed(() => (companiesData.value?.data?.data ?? [])
+  .filter((c) => c.partnership_status === 'Active')
+  .map((c) => ({ value: c.id, label: c.name })));
 
 const schema = computed(() => z.object({
   company_id: z.number().nullable().optional(),

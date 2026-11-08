@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useForm } from 'vee-validate';
+import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import ImportFileField from '@/components/ui/ImportFileField.vue';
+import ImportPasswordField from '@/components/ui/ImportPasswordField.vue';
 import ImportProgressPanel from '@/views/Dashboard/School/Imports/_components/ImportProgressPanel.vue';
 import { useImportSupervisorMutation, useDownloadSupervisorImportTemplateMutation } from '@/hooks/School/Supervisors/supervisor.mutations';
 import { Download, Upload, Loader2, FileSpreadsheet, X } from '@lucide/vue';
@@ -42,25 +45,35 @@ const duplicateStrategy = ref<DuplicateStrategy>('skip');
 const { mutate: importSupervisors, isPending } = useImportSupervisorMutation();
 const { mutate: downloadTemplate, isPending: isDownloading } = useDownloadSupervisorImportTemplateMutation();
 
+const schema = computed(() => z.object({
+  initial_password: z.string({ required_error: t('ui.importPassword.validation.required') })
+    .min(1, t('ui.importPassword.validation.required'))
+    .min(8, t('ui.importPassword.validation.min'))
+    .max(72, t('ui.importPassword.validation.max')),
+}));
+
+const { handleSubmit, resetForm } = useForm({
+  validationSchema: schema,
+  initialValues: { initial_password: '' },
+});
+
 const handleReset = () => {
   selectedFile.value = null;
   fileError.value = null;
   duplicateStrategy.value = 'skip';
   batchId.value = null;
+  resetForm();
 };
 
 watch(() => props.open, (isOpen) => {
   if (isOpen) handleReset();
 });
 
-const handleImport = () => {
-  if (!selectedFile.value) {
-    fileError.value = t('ui.importFile.required');
-    return;
-  }
+const submitImport = handleSubmit((values) => {
+  if (!selectedFile.value) return;
 
   importSupervisors(
-    { file: selectedFile.value, duplicate_strategy: duplicateStrategy.value },
+    { file: selectedFile.value, duplicate_strategy: duplicateStrategy.value, initial_password: values.initial_password },
     {
       onSuccess: (res) => {
         if (res.data?.id) batchId.value = res.data.id;
@@ -68,6 +81,14 @@ const handleImport = () => {
       },
     }
   );
+});
+
+const handleImport = () => {
+  if (!selectedFile.value) {
+    fileError.value = t('ui.importFile.required');
+    return;
+  }
+  submitImport();
 };
 </script>
 
@@ -128,6 +149,8 @@ const handleImport = () => {
             </label>
           </RadioGroup>
         </div>
+
+        <ImportPasswordField :disabled="isPending" />
       </div>
 
       <DialogFooter v-if="!batchId">

@@ -1,0 +1,241 @@
+<script setup lang="ts">
+import { h, ref, computed, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import { useAuthStore } from '@/stores/auth';
+import { formatDateLong } from '@/lib/date';
+import { usePagination } from '@/composables/Common/usePagination';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import FilterContainer from '@/components/ui/FilterContainer.vue';
+import BaseTable from '@/components/ui/BaseTable.vue';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import { Button } from '@/components/ui/button';
+import { DateInput } from '@/components/ui/date-input';
+import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useSchoolGuidanceEntriesQuery } from '@/hooks/School/GuidanceEntries/guidanceEntry.queries';
+import { useStudentsQuery } from '@/hooks/School/Students/student.queries';
+import BatchSignDialog from './_components/BatchSignDialog.vue';
+import { BookOpenCheck, Eye, PenLine } from '@lucide/vue';
+import type { ColumnDef } from '@tanstack/vue-table';
+import type { GuidanceEntry } from '@/types/Student/GuidanceEntries/guidanceEntry';
+import type { SchoolGuidanceEntryFilters } from '@/types/School/GuidanceEntries/guidanceEntry';
+import type { StudentFilters } from '@/types/School/Students/student';
+
+type SignedFilter = 'all' | 'signed' | 'unsigned';
+
+const { t } = useI18n();
+const router = useRouter();
+const authStore = useAuthStore();
+
+const canApprove = computed(() => authStore.hasPermission('guidance-journals:approve'));
+
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
+const startDate = ref('');
+const endDate = ref('');
+const signedFilter = ref<SignedFilter>('all');
+const studentId = ref<number | null>(null);
+const studentSearch = ref('');
+
+const isDateRangeValid = computed(() => !startDate.value || !endDate.value || endDate.value >= startDate.value);
+const dateRangeError = computed(() => (isDateRangeValid.value ? '' : t('guidanceJournal.filters.dateRangeError')));
+
+const queryFilters = computed<SchoolGuidanceEntryFilters>(() => {
+  const f: SchoolGuidanceEntryFilters = { page: pageIndex.value, per_page: perPage.value };
+  if (studentId.value) f.student_id = studentId.value;
+  if (signedFilter.value !== 'all') f.is_signed = signedFilter.value === 'signed';
+  if (isDateRangeValid.value) {
+    if (startDate.value) f.start_date = startDate.value;
+    if (endDate.value) f.end_date = endDate.value;
+  }
+  return f;
+});
+
+const { data, isLoading } = useSchoolGuidanceEntriesQuery(queryFilters);
+
+const canFilterStudent = authStore.hasPermission('students:read');
+const studentQueryFilters = computed<StudentFilters>(() => ({ per_page: 20, search: studentSearch.value || undefined }));
+const { data: studentsData, isFetching: isFetchingStudents } = canFilterStudent
+  ? useStudentsQuery(studentQueryFilters)
+  : { data: ref(undefined), isFetching: ref(false) };
+const studentOptions = computed(() =>
+  (studentsData.value?.data?.data ?? []).map((student) => ({
+    value: student.id,
+    label: [student.student_number, student.full_name].filter(Boolean).join(' - '),
+  }))
+);
+
+const entries = computed(() => data.value?.data?.data ?? []);
+
+const selectedIds = ref<number[]>([]);
+const selectableIds = computed(() => entries.value.filter((entry) => !entry.is_signed).map((entry) => entry.id));
+const allSelected = computed(() => selectableIds.value.length > 0 && selectableIds.value.every((id) => selectedIds.value.includes(id)));
+
+watch(queryFilters, () => {
+  selectedIds.value = [];
+});
+
+const toggleOne = (id: number, checked: boolean) => {
+  selectedIds.value = checked ? [...selectedIds.value, id] : selectedIds.value.filter((selected) => selected !== id);
+};
+
+const toggleAll = (checked: boolean) => {
+  selectedIds.value = checked ? [...selectableIds.value] : [];
+};
+
+const hasActiveFilters = computed(() =>
+  startDate.value !== '' || endDate.value !== '' || signedFilter.value !== 'all' || studentId.value !== null
+);
+
+const handleResetFilters = () => {
+  startDate.value = '';
+  endDate.value = '';
+  signedFilter.value = 'all';
+  studentId.value = null;
+  resetPage();
+};
+
+const showBatchDialog = ref(false);
+
+const checkboxClass = 'h-4 w-4 rounded border-slate-300 accent-navy-internity cursor-pointer';
+
+const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
+  ...(canApprove.value ? [{
+    id: 'select',
+    header: () => h('input', {
+      type: 'checkbox',
+      class: checkboxClass,
+      checked: allSelected.value,
+      disabled: selectableIds.value.length === 0,
+      'aria-label': t('guidanceJournal.school.index.selectAll'),
+      onChange: (event: Event) => toggleAll((event.target as HTMLInputElement).checked),
+    }),
+    cell: ({ row }: { row: { original: GuidanceEntry } }) => h('input', {
+      type: 'checkbox',
+      class: checkboxClass,
+      checked: selectedIds.value.includes(row.original.id),
+      disabled: row.original.is_signed,
+      'aria-label': t('guidanceJournal.school.index.selectRow'),
+      onChange: (event: Event) => toggleOne(row.original.id, (event.target as HTMLInputElement).checked),
+    }),
+  } satisfies ColumnDef<GuidanceEntry>] : []),
+  {
+    id: 'student',
+    header: t('guidanceJournal.columns.student'),
+    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
+      h('span', { class: 'font-bold text-navy-internity' }, row.original.student?.full_name || '-'),
+      h('span', { class: 'text-xs text-slate-500' }, row.original.student?.class_name || row.original.student?.student_number || '-'),
+    ]),
+  },
+  {
+    id: 'company',
+    header: t('guidanceJournal.columns.company'),
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, row.original.company_name || '-'),
+  },
+  {
+    id: 'entry_date',
+    header: t('guidanceJournal.columns.date'),
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700 whitespace-nowrap' }, formatDateLong(row.original.entry_date)),
+  },
+  {
+    id: 'student_note',
+    header: t('guidanceJournal.columns.studentNote'),
+    cell: ({ row }) => h('p', { class: 'max-w-xs text-sm text-slate-600 line-clamp-2' }, row.original.student_note || '-'),
+  },
+  {
+    id: 'status',
+    header: t('guidanceJournal.columns.status'),
+    cell: ({ row }) => h(
+      Badge,
+      { variant: row.original.is_signed ? 'success' : 'warning', class: 'px-2.5 py-1' },
+      () => (row.original.is_signed ? t('guidanceJournal.status.signed') : t('guidanceJournal.status.unsigned')),
+    ),
+  },
+  {
+    id: 'actions',
+    header: t('guidanceJournal.columns.actions'),
+    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
+      h(Button, {
+        variant: 'outline', size: 'icon', title: t('guidanceJournal.actions.view'),
+        onClick: () => router.push({ name: 'school.guidance-entries.detail', params: { id: row.original.id } }),
+      }, () => h(Eye, { class: 'w-4 h-4' })),
+    ]),
+  },
+]);
+</script>
+
+<template>
+  <div class="space-y-6">
+    <PageHeader
+      :title="t('guidanceJournal.school.index.title')"
+      :subtitle="t('guidanceJournal.school.index.subtitle')"
+      :icon="BookOpenCheck"
+    >
+      <template #action>
+        <Button v-if="canApprove" variant="navy" :disabled="selectedIds.length === 0" @click="showBatchDialog = true">
+          <PenLine class="w-4 h-4" />
+          {{ t('guidanceJournal.school.index.signSelected', { count: selectedIds.length }) }}
+        </Button>
+      </template>
+    </PageHeader>
+
+    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+      <AsyncSelect
+        v-if="canFilterStudent"
+        v-model:search="studentSearch"
+        :model-value="studentId"
+        :options="studentOptions"
+        :loading="isFetchingStudents"
+        :placeholder="t('guidanceJournal.filters.student')"
+        clearable
+        @update:model-value="(val) => { studentId = val === null ? null : Number(val); resetPage(); }"
+      />
+
+      <Select
+        :model-value="signedFilter"
+        @update:model-value="(v) => { signedFilter = v as SignedFilter; resetPage(); }"
+      >
+        <SelectTrigger class="w-full"><SelectValue :placeholder="t('guidanceJournal.filters.status')" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('guidanceJournal.filters.allStatus') }}</SelectItem>
+          <SelectItem value="signed">{{ t('guidanceJournal.status.signed') }}</SelectItem>
+          <SelectItem value="unsigned">{{ t('guidanceJournal.status.unsigned') }}</SelectItem>
+        </SelectContent>
+      </Select>
+
+      <div>
+        <label class="text-xs font-medium text-slate-600" for="guidance-start-date">{{ t('guidanceJournal.filters.startDate') }}</label>
+        <DateInput id="guidance-start-date" v-model="startDate" @update:model-value="resetPage" />
+      </div>
+      <div>
+        <label class="text-xs font-medium text-slate-600" for="guidance-end-date">{{ t('guidanceJournal.filters.endDate') }}</label>
+        <DateInput id="guidance-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
+      </div>
+
+      <template #messages>
+        <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
+      </template>
+    </FilterContainer>
+
+    <BaseTable
+      :columns="columns"
+      :data="entries"
+      :is-loading="isLoading"
+      :page-index="pageIndex"
+      :page-count="data?.data?.meta?.last_page || 1"
+      :total-data="data?.data?.meta?.total"
+      :per-page="perPage"
+      :can-previous-page="pageIndex > 1"
+      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+      @update:page-index="handlePageChange"
+      @update:per-page="handlePerPageChange"
+    />
+
+    <BatchSignDialog
+      v-if="canApprove"
+      v-model:open="showBatchDialog"
+      :entry-ids="selectedIds"
+      @signed="selectedIds = []"
+    />
+  </div>
+</template>

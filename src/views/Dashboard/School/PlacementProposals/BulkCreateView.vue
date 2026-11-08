@@ -48,7 +48,7 @@ const schema = computed(() => z.object({
     company_label: z.string(),
     major_id: z.number().nullable(),
     notes: z.string().nullable().optional(),
-    students: z.array(z.object({ id: z.number(), label: z.string() })).min(1, t('schoolPlacement.proposals.form.validation.studentsRequired')),
+    students: z.array(z.object({ id: z.number(), label: z.string(), majorId: z.number().nullable().optional() })).min(1, t('schoolPlacement.proposals.form.validation.studentsRequired')),
   })).min(1, t('schoolPlacement.bulk.validation.mappingsMin')),
 }));
 
@@ -82,11 +82,19 @@ watch(formOptions, (options) => {
 const studentOptions = computed(() => (formOptions.value?.data?.available_students ?? []).map((o) => ({
   value: o.id,
   label: [o.student_number, o.name].filter(Boolean).join(' - ') + (o.class_name ? ` (${o.class_name})` : ''),
+  majorId: o.major_id,
 })));
 const companyOptions = computed(() => (formOptions.value?.data?.companies ?? []).map((o) => ({ value: o.id, label: o.name })));
 
 const updateMapping = (index: number, patch: Partial<MappingValues>) => {
   setFieldValue('mappings', values.mappings.map((m, i) => (i === index ? { ...m, ...patch } : m)));
+};
+
+const changeMajor = (index: number, val: unknown) => {
+  const majorId = val === NONE ? null : Number(val);
+  const mapping = values.mappings[index];
+  const students = majorId === null ? mapping.students : mapping.students.filter((s) => s.majorId === majorId);
+  updateMapping(index, { major_id: majorId, students });
 };
 
 const addMapping = () => setFieldValue('mappings', [...values.mappings, emptyMapping()]);
@@ -182,7 +190,7 @@ const onSubmit = handleSubmit((formValues) => {
 
           <div v-if="canReadMajors" class="space-y-2">
             <Label>{{ t('schoolPlacement.proposals.form.major') }}</Label>
-            <Select :model-value="mapping.major_id ? toStr(mapping.major_id) : NONE" @update:model-value="(val) => updateMapping(index, { major_id: val === NONE ? null : Number(val) })">
+            <Select :model-value="mapping.major_id ? toStr(mapping.major_id) : NONE" @update:model-value="(val) => changeMajor(index, val)">
               <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem :value="NONE">{{ t('schoolPlacement.proposals.form.majorNone') }}</SelectItem>
@@ -198,6 +206,7 @@ const onSubmit = handleSubmit((formValues) => {
               :model-value="mapping.students"
               :options="studentOptions"
               :exclude-ids="usedStudentIds(index)"
+              :major-id="mapping.major_id"
               :loading="isFetchingOptions"
               :placeholder="t('schoolPlacement.proposals.form.studentSearch')"
               @update:model-value="(picked) => updateMapping(index, { students: picked })"

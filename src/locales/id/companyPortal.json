@@ -1,0 +1,147 @@
+{
+  "mous": {
+    "index": {
+      "title": "MoU dengan Sekolah",
+      "subtitle": "Perjanjian kerja sama yang sudah disetujui sekolah, termasuk yang telah berakhir.",
+      "schoolPlaceholder": "Semua sekolah",
+      "allSchools": "Semua sekolah",
+      "view": "Lihat detail"
+    },
+    "columns": {
+      "no": "No",
+      "mou": "MoU",
+      "school": "Sekolah",
+      "status": "Status",
+      "period": "Masa berlaku",
+      "actions": "Aksi"
+    },
+    "detail": {
+      "title": "Detail MoU",
+      "subtitle": "Informasi perjanjian kerja sama dengan sekolah.",
+      "school": "Sekolah",
+      "company": "Perusahaan",
+      "period": "Masa berlaku",
+      "approvedBy": "Disetujui oleh",
+      "approvedAt": "Disetujui pada",
+      "pdf": "Berkas PDF",
+      "pdfAvailable": "Berkas PDF tersedia",
+      "noPdf": "Belum ada berkas PDF"
+    },
+    "status": {
+      "approved": "Berlaku",
+      "expired": "Kedaluwarsa"
+    }
+  },
+  "partnerships": {
+    "index": {
+      "title": "Kemitraan Sekolah",
+      "subtitle": "Sekolah yang bermitra dengan perusahaan Anda beserta kuota dan masa berlaku MoU-nya."
+    },
+    "columns": {
+      "no": "No",
+      "school": "Sekolah",
+      "status": "Status",
+      "quota": "Kuota",
+      "mou": "MoU",
+      "notes": "Catatan"
+    },
+    "status": {
+      "Active": "Aktif",
+      "Pending": "Menunggu",
+      "Expired": "Kedaluwarsa",
+      "Suspended": "Ditangguhkan"
+    }
+  },
+  "proposals": {
+    "status": {
+      "Submitted": "Diajukan",
+      "Received": "Dalam proses",
+      "Rejected": "Ditolak sekolah",
+      "Processed": "Selesai diproses",
+      "Cancelled": "Dibatalkan"
+    },
+    "noNumber": "Tanpa nomor",
+    "columns": {
+      "no": "No",
+      "proposal": "Pengajuan",
+      "school": "Sekolah",
+      "period": "Periode",
+      "students": "Siswa",
+      "status": "Status",
+      "actions": "Aksi"
+    },
+    "studentsTotal": "{count} siswa",
+    "studentsUnanswered": "{count} belum dijawab",
+    "index": {
+      "title": "Pengajuan PKL dari Sekolah",
+      "subtitle": "Pengajuan siswa PKL yang dikirim sekolah ke perusahaan Anda. Jawab penerimaan tiap siswa di halaman detail.",
+      "detail": "Lihat detail",
+      "periodPlaceholder": "Semua periode",
+      "allPeriods": "Semua periode",
+      "statusPlaceholder": "Semua status",
+      "allStatuses": "Semua status"
+    },
+    "detail": {
+      "title": "Detail Pengajuan",
+      "subtitle": "Surat pengajuan, daftar siswa, dan jawaban penerimaan.",
+      "proposalNumber": "Nomor pengajuan",
+      "period": "Periode PKL",
+      "sentAt": "Dikirim pada",
+      "major": "Jurusan",
+      "branch": "Cabang",
+      "proposedBy": "Diajukan oleh",
+      "notes": "Catatan sekolah",
+      "applicationLetter": "Surat pengajuan",
+      "openLetter": "Buka surat pengajuan",
+      "noLetter": "Surat pengajuan belum diunggah",
+      "replyLetter": "Surat balasan",
+      "openReplyLetter": "Buka surat balasan",
+      "noReplyLetter": "Belum ada surat balasan",
+      "replyLetterStatus": {
+        "attached": "Surat balasan terlampir",
+        "pending": "Surat balasan menyusul"
+      },
+      "studentsTitle": "Siswa yang Diajukan",
+      "columns": {
+        "student": "Siswa",
+        "class": "Kelas",
+        "companyAnswer": "Jawaban Perusahaan",
+        "schoolDecision": "Keputusan Sekolah"
+      },
+      "decision": {
+        "Accepted": "Diterima",
+        "Rejected": "Ditolak"
+      },
+      "schoolDecision": {
+        "Pending": "Menunggu keputusan",
+        "Accepted": "Diterima",
+        "Rejected": "Ditolak"
+      },
+      "companyAnswerNone": "Belum dijawab",
+      "answerSource": {
+        "school": "Dicatat sekolah"
+      }
+    },
+    "respond": {
+      "title": "Jawab Pengajuan",
+      "description": "Pilih terima atau tolak untuk siswa yang ingin Anda jawab sekarang. Siswa yang dilewati bisa dijawab di lain waktu.",
+      "finalDecisionNote": "Jawaban Anda tidak langsung membuat penempatan. Keputusan akhir penempatan tetap ada di sekolah. Jawaban yang sudah dikirim untuk seorang siswa tidak dapat diubah.",
+      "allAnswered": "Semua siswa pada pengajuan ini sudah dijawab.",
+      "notOpen": "Pengajuan ini tidak dapat dijawab pada statusnya saat ini.",
+      "accept": "Terima",
+      "reject": "Tolak",
+      "notes": "Catatan (opsional)",
+      "notesPlaceholder": "Tambahkan catatan untuk siswa ini",
+      "replyLetter": "Surat balasan (opsional)",
+      "replyLetterHint": "Format PDF, JPG, atau PNG, maksimal 10 MB. Surat ini berlaku untuk seluruh pengajuan.",
+      "submit": "Kirim Jawaban",
+      "confirm": "Kirim jawaban untuk {count} siswa? Jawaban yang sudah dikirim tidak dapat diubah.",
+      "validation": {
+        "notesMax": "Catatan maksimal 1000 karakter.",
+        "atLeastOne": "Jawab minimal satu siswa.",
+        "replyLetterInvalidFormat": "Berkas harus berformat PDF, JPG, atau PNG.",
+        "replyLetterTooLarge": "Ukuran berkas maksimal 10 MB."
+      }
+    }
+  }
+}

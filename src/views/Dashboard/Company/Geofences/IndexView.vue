@@ -26,9 +26,9 @@ const router = useRouter();
 const { t } = useI18n();
 const authStore = useAuthStore();
 
-const canCreate = computed(() => authStore.isCompanyUser && authStore.hasPermission('geofences:create'));
-const canUpdate = computed(() => authStore.isCompanyUser && authStore.hasPermission('geofences:update'));
-const canDelete = computed(() => authStore.isCompanyUser && authStore.hasPermission('geofences:delete'));
+const canCreate = computed(() => authStore.canManageCompanySettings && authStore.hasPermission('geofences:create'));
+const canUpdate = computed(() => authStore.canManageCompanySettings && authStore.hasPermission('geofences:update'));
+const canDelete = computed(() => authStore.canManageCompanySettings && authStore.hasPermission('geofences:delete'));
 
 const presetBranch = Number(route.query.branch);
 

@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
 import LayoutCanvasEditor from './LayoutCanvasEditor.vue';
+import ImageAttachmentPicker from '@/components/ui/ImageAttachmentPicker.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -161,8 +162,8 @@ onBeforeUnmount(() => {
   if (backgroundUrl.value) URL.revokeObjectURL(backgroundUrl.value);
 });
 
-const onFilePicked = (event: Event) => {
-  backgroundFile.value = (event.target as HTMLInputElement).files?.[0];
+const onFilePicked = (files: File[]) => {
+  backgroundFile.value = files[0];
   setFieldValue('background_file', backgroundFile.value);
 };
 
@@ -278,10 +279,14 @@ const onSubmit = handleSubmit((formValues) => {
       <FormField name="background_file">
         <FormItem class="md:col-span-2">
           <FormLabel>{{ t('schoolCertificateTemplates.form.background') }}</FormLabel>
-          <FormControl>
-            <Input type="file" accept=".png,.jpg,.jpeg" @change="onFilePicked" />
-          </FormControl>
-          <p class="text-xs text-slate-500">{{ t('schoolCertificateTemplates.form.backgroundHint') }}</p>
+          <ImageAttachmentPicker
+            :model-value="backgroundFile ? [backgroundFile] : []"
+            accept=".png,.jpg,.jpeg"
+            :hint="t('schoolCertificateTemplates.form.backgroundHint')"
+            :max-files="1"
+            :disabled="isPending"
+            @update:model-value="onFilePicked"
+          />
           <p v-if="template?.background_file" class="text-xs text-slate-500">{{ t('schoolCertificateTemplates.form.backgroundCurrent', { name: template.background_file.file_name }) }}</p>
           <FormMessage />
         </FormItem>

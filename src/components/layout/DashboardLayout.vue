@@ -52,7 +52,7 @@ onBeforeUnmount(() => window.clearTimeout(autoStartTimer))
     <main class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
       <Topbar @toggle-sidebar="layoutStore.toggleSidebar()" />
 
-      <PlatformAnnouncementBanner />
+      <PlatformAnnouncementBanner v-if="!authStore.mustChangePassword" />
 
       <div :class="['flex-1 p-4 sm:p-6 lg:p-8', isFullHeightPage ? 'flex min-h-0 flex-col overflow-hidden' : 'overflow-auto']">
         <CompanyLockedState v-if="isCompanyLocked" />

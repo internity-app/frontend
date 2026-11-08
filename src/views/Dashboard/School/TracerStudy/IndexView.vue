@@ -151,26 +151,35 @@ const columns = computed<ColumnDef<TracerStudy>[]>(() => [
     cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, row.original.tracer_year)
   },
   {
-    accessorKey: 'career_status',
+    id: 'career_status',
     header: t('schoolPeople.tracerStudy.index.columns.careerStatus'),
-    cell: ({ row }) => h(Badge, {
-      variant: ALUMNI_CAREER_STATUS_VARIANTS[row.original.career_status ?? 'Other']
-    }, () => row.original.career_status ? careerLabel(row.original.career_status) : '-')
+    cell: ({ row }) => row.original.conditions.length === 0
+      ? h('span', { class: 'text-sm text-slate-500' }, '-')
+      : h('div', { class: 'flex flex-wrap gap-1' }, row.original.conditions.map((condition) =>
+        h(Badge, { key: condition.id, variant: ALUMNI_CAREER_STATUS_VARIANTS[condition.career_status] }, () => careerLabel(condition.career_status))
+      ))
   },
   {
     id: 'institution',
     header: t('schoolPeople.tracerStudy.index.columns.institution'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'text-sm text-slate-700' }, row.original.institution_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.position_or_major || '-')
-    ])
+    cell: ({ row }) => row.original.conditions.length === 0
+      ? h('span', { class: 'text-sm text-slate-500' }, '-')
+      : h('div', { class: 'flex flex-col gap-1' }, row.original.conditions.map((condition) =>
+        h('div', { key: condition.id, class: 'flex flex-col' }, [
+          h('span', { class: 'text-sm text-slate-700' }, condition.institution_name || '-'),
+          h('span', { class: 'text-xs text-slate-500' }, condition.position_or_major || '-')
+        ])
+      ))
   },
   {
-    accessorKey: 'is_major_aligned',
+    id: 'is_major_aligned',
     header: t('schoolPeople.tracerStudy.index.columns.alignment'),
-    cell: ({ row }) => h(Badge, {
-      variant: row.original.is_major_aligned ? 'success' : 'outline'
-    }, () => row.original.is_major_aligned ? t('schoolPeople.tracerStudy.index.alignedBadge') : t('schoolPeople.tracerStudy.index.notAlignedBadge'))
+    cell: ({ row }) => {
+      const aligned = row.original.conditions.some((condition) => condition.is_major_aligned);
+      return h(Badge, {
+        variant: aligned ? 'success' : 'outline'
+      }, () => aligned ? t('schoolPeople.tracerStudy.index.alignedBadge') : t('schoolPeople.tracerStudy.index.notAlignedBadge'));
+    }
   },
   {
     id: 'waiting',

@@ -15,7 +15,8 @@ import { useOwnActivePlacementsQuery } from '@/hooks/Student/Placements/ownPlace
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import ImageAttachmentPicker from '@/components/ui/ImageAttachmentPicker.vue';
 import { useAuthStore } from '@/stores/auth';
-import { Loader2, Save, X, Paperclip } from '@lucide/vue';
+import { Loader2, Save, X } from '@lucide/vue';
+import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
 import {
   DAILY_REPORT_ATTACHMENT_TYPES,
   DAILY_REPORT_MAX_ATTACHMENT_SIZE,
@@ -282,10 +283,7 @@ const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} K
         <p class="text-xs font-semibold text-slate-600">{{ t('studentJournal.dailyReports.form.currentAttachments') }}</p>
         <ul class="space-y-1">
           <li v-for="file in report.attachments" :key="file.id" class="flex items-center gap-2 text-sm">
-            <Paperclip class="w-4 h-4 text-slate-400" />
-            <a :href="file.file_path" target="_blank" rel="noopener noreferrer" class="text-teal-internity hover:underline">
-              {{ file.file_name || t('studentJournal.dailyReports.form.attachmentFallback') }}
-            </a>
+            <FileAttachmentLink :file="file" :gallery="report.attachments" :label="file.file_name || t('studentJournal.dailyReports.form.attachmentFallback')" />
             <span class="text-xs text-slate-400">{{ formatSize(file.file_size) }}</span>
           </li>
         </ul>

@@ -29,6 +29,7 @@ const statusRows = computed<SummaryRow[]>(() => [
 const highlightRows = computed<SummaryRow[]>(() => [
   { key: 'bmw_total', label: t('schoolPeople.tracerStudy.summary.bmw'), variant: 'success' },
   { key: 'major_aligned', label: t('schoolPeople.tracerStudy.summary.majorAligned'), variant: 'tealOutline' },
+  { key: 'multi_condition', label: t('schoolPeople.tracerStudy.summary.multiCondition'), variant: 'teal' },
 ]);
 
 const waitingLabel = computed(() => {
@@ -57,7 +58,7 @@ const formatPercent = (value: number | undefined) => `${value ?? 0}%`;
         </Badge>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div
           v-for="row in highlightRows"
           :key="row.key"
@@ -73,7 +74,10 @@ const formatPercent = (value: number | undefined) => `${value ?? 0}%`;
     </div>
 
     <div class="bg-white rounded-md border border-slate-200 p-6 space-y-4">
-      <h3 class="text-base font-bold text-navy-internity">{{ t('schoolPeople.tracerStudy.summary.distribution') }}</h3>
+      <div>
+        <h3 class="text-base font-bold text-navy-internity">{{ t('schoolPeople.tracerStudy.summary.distribution') }}</h3>
+        <p class="text-xs text-slate-500">{{ t('schoolPeople.tracerStudy.summary.distributionNote') }}</p>
+      </div>
       <div v-for="row in statusRows" :key="row.key" class="space-y-1">
         <div class="flex items-center justify-between gap-4 text-sm">
           <Badge :variant="row.variant">{{ row.label }}</Badge>

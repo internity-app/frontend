@@ -48,7 +48,10 @@ const fields = computed(() => {
       value: supervisor ? [supervisor.full_name, supervisor.employee_number].filter(Boolean).join(' - ') || '-' : '-'
     },
     ...(p.placement_type === 'Industry'
-      ? [{ label: t('schoolPlacement.placements.detail.companySupervisor'), value: p.company_supervisor?.full_name || '-' }]
+      ? [
+          { label: t('schoolPlacement.placements.detail.companySupervisor'), value: p.company_supervisor?.full_name || '-' },
+          { label: t('schoolPlacement.placements.detail.companySupervisorPhone'), value: p.company_supervisor?.phone_number || '-' },
+        ]
       : [])
   ];
 });

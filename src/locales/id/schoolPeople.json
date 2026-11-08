@@ -358,7 +358,9 @@
       "respondents": "{count} responden",
       "bmw": "Bekerja, Melanjutkan, atau Berwirausaha (BMW)",
       "majorAligned": "Pekerjaan/Studi Sesuai Jurusan",
+      "multiCondition": "Memiliki Lebih dari Satu Kondisi",
       "distribution": "Distribusi Status Karier",
+      "distributionNote": "Satu alumni bisa terhitung di beberapa status (misalnya kuliah sambil bekerja), sehingga total per status bisa melebihi jumlah responden.",
       "alumniCount": "{count} alumni ({percent})",
       "averageWaiting": "Rata-rata masa tunggu mendapat pekerjaan/studi"
     },

@@ -27,10 +27,12 @@ const files = computed(() => props.modelValue ?? [])
 
 const openPicker = () => inputRef.value?.click()
 
+const isSingle = computed(() => props.maxFiles === 1)
+
 const onChange = (event: Event) => {
   const input = event.target as HTMLInputElement
   const picked = Array.from(input.files ?? [])
-  if (picked.length > 0) emit('update:modelValue', [...files.value, ...picked])
+  if (picked.length > 0) emit('update:modelValue', isSingle.value ? [picked[0]] : [...files.value, ...picked])
   input.value = ''
 }
 
@@ -43,7 +45,7 @@ const formatSize = (size: number) => (size >= 1024 * 1024 ? `${(size / (1024 * 1
 
 <template>
   <div class="space-y-3">
-    <input ref="inputRef" type="file" :accept="accept" multiple class="hidden" :disabled="disabled" @change="onChange" />
+    <input ref="inputRef" type="file" :accept="accept" :multiple="!isSingle" class="hidden" :disabled="disabled" @change="onChange" />
 
     <button
       type="button"
@@ -68,6 +70,6 @@ const formatSize = (size: number) => (size >= 1024 * 1024 ? `${(size / (1024 * 1
         </Button>
       </li>
     </ul>
-    <p v-if="maxFiles" class="text-xs text-slate-500">{{ t('ui.file.count', { count: files.length, max: maxFiles }) }}</p>
+    <p v-if="maxFiles && !isSingle" class="text-xs text-slate-500">{{ t('ui.file.count', { count: files.length, max: maxFiles }) }}</p>
   </div>
 </template>

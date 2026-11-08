@@ -27,7 +27,7 @@ export const useRequiredSetup = () => {
   const roleKey = computed(() =>
     resolveTourRole((authStore.user?.roles ?? []).map((role) => (typeof role === 'string' ? role : role.name)))
   );
-  const isCompanyAdmin = computed(() => !!authStore.companyId && roleKey.value === 'companyAdmin');
+  const isCompanyAdmin = computed(() => !!authStore.companyId && roleKey.value === 'companyAdmin' && !authStore.mustChangePassword);
   const needsSignature = computed(() => !!roleKey.value && SIGNATURE_ROLES.includes(roleKey.value));
 
   const companySteps = computed(() =>

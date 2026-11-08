@@ -61,7 +61,30 @@ export const PlacementProposalService = {
   },
 
   updateDisposition: async (studentEntryId: number, payload: ProposalDispositionPayload) => {
-    const response = await api.patch<ApiResponse<ProposalStudent>>(`v1/school/placement-proposals/students/${studentEntryId}/disposition`, payload);
+    const formData = new FormData();
+    formData.append('status', payload.status);
+    if (payload.notes) formData.append('notes', payload.notes);
+    if (payload.school_supervisor_id) formData.append('school_supervisor_id', String(payload.school_supervisor_id));
+    if (payload.start_date) formData.append('start_date', payload.start_date);
+    if (payload.end_date) formData.append('end_date', payload.end_date);
+    if (payload.reply_letter_file) formData.append('reply_letter_file', payload.reply_letter_file);
+    const response = await api.post<ApiResponse<ProposalStudent>>(`v1/school/placement-proposals/students/${studentEntryId}/disposition`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data;
+  },
+
+  sendToCompany: async (id: number) => {
+    const response = await api.post<ApiResponse<PlacementProposal>>(`v1/school/placement-proposals/${id}/send-to-company`);
+    return response.data;
+  },
+
+  uploadReplyLetter: async (id: number, file: File) => {
+    const formData = new FormData();
+    formData.append('reply_letter_file', file);
+    const response = await api.post<ApiResponse<PlacementProposal>>(`v1/school/placement-proposals/${id}/reply-letter`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
     return response.data;
   },
 };

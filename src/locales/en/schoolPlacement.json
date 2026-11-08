@@ -95,6 +95,7 @@
       "actualEndDate": "Actual End Date",
       "schoolSupervisor": "School Supervisor",
       "companySupervisor": "Industry Internship Supervisor",
+      "companySupervisorPhone": "Industry Supervisor Phone Number",
       "notes": "Notes",
       "notFoundTitle": "Placement not found",
       "notFoundDescription": "The placement data is unavailable or has been deleted."
@@ -244,8 +245,6 @@
       "students": "Proposed Students",
       "studentSearch": "Search by name or student number, then pick to add...",
       "letter": "Proposal File (Optional)",
-      "letterChoose": "Choose File",
-      "letterChange": "Change File",
       "letterHint": "PDF, JPG, or PNG, at most 10 MB. When uploaded, the proposal is received right away without waiting for Hubin.",
       "studentsSelected": "{count} students selected",
       "notes": "Notes (Optional)",
@@ -271,6 +270,7 @@
       "replaceLetter": "Replace Proposal File",
       "letterInvalidFormat": "The file must be a PDF, JPG, or PNG.",
       "letterTooLarge": "The file must be at most 10 MB.",
+      "uploadHint": "PDF, JPG, or PNG format, up to 10 MB.",
       "review": "Review Proposal",
       "reviewedBy": "Reviewed By",
       "rejectionReason": "Rejection reason",
@@ -278,16 +278,38 @@
       "accept": "Accept",
       "reject": "Reject",
       "viewPlacement": "View Placement",
+      "companyStepTitle": "Send to Company",
+      "notSentToCompany": "Not sent to the company yet",
+      "sentToCompanyAt": "Sent to the company on {date}",
+      "sendToCompany": "Send to Company",
+      "resendToCompany": "Send Reminder",
+      "sendToCompanyHint": "The company receives an email and a notification, then answers directly in the app. This step is optional: you can also record the company's answer yourself with the Accept or Reject buttons below.",
+      "replyLetterTitle": "Company Reply Letter",
+      "noReplyLetter": "No reply letter yet",
+      "openReplyLetter": "Open reply letter",
+      "uploadReplyLetter": "Upload Reply Letter",
+      "replaceReplyLetter": "Replace Reply Letter",
+      "replyLetterStatus": {
+        "attached": "Reply letter attached",
+        "pending": "Reply letter to follow"
+      },
+      "answerSource": {
+        "company": "Answered by the company in the app",
+        "school": "Recorded by the school"
+      },
+      "companyAnswerNone": "Not answered by the company yet",
       "columns": {
         "student": "Student",
         "class": "Class",
-        "disposition": "Acceptance Status"
+        "disposition": "Acceptance Status",
+        "companyAnswer": "Company Answer"
       }
     },
     "review": {
       "title": "Review Proposal",
       "description": "Upload or replace the proposal file if needed, then receive or reject this proposal.",
       "file": "Proposal File",
+      "currentFile": "Current file: {name}",
       "decision": "Decision",
       "receive": "Receive",
       "reject": "Reject",
@@ -316,6 +338,10 @@
       "notes": "Notes (Optional)",
       "notesPlaceholder": "Notes on the student's acceptance",
       "rejectHint": "A recorded decision can no longer be changed.",
+      "replyLetter": "Reply Letter (Optional)",
+      "replyLetterHint": "PDF, JPG, or PNG format, up to 10 MB. If it is not available yet, the letter can be uploaded later from the proposal detail page.",
+      "replyLetterInvalidFormat": "The file must be a PDF, JPG, or PNG.",
+      "replyLetterTooLarge": "The file must be at most 10 MB.",
       "acceptSubmit": "Accept Student",
       "rejectSubmit": "Reject Student",
       "validation": {

@@ -15,7 +15,8 @@ import {
   useRejectProposalMutation,
   useUploadProposalLetterMutation,
 } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
-import { Check, Loader2, Paperclip, X } from '@lucide/vue';
+import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
+import { Check, Loader2, X } from '@lucide/vue';
 
 /** Mengikuti UploadProposalLetterRequest di backend: mimes:pdf,jpg,jpeg,png, max:10240 (KB). */
 const MAX_LETTER_SIZE = 10 * 1024 * 1024;
@@ -59,11 +60,12 @@ watch(() => props.open, (isOpen) => {
   letterError.value = null;
 });
 
-const onLetterPicked = (event: Event) => {
-  const target = event.target as HTMLInputElement;
-  const file = target.files?.[0] ?? null;
-  target.value = '';
-  if (!file) return;
+const onLetterPicked = (file: File | null) => {
+  if (!file) {
+    letterFile.value = null;
+    letterError.value = null;
+    return;
+  }
   if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) {
     letterError.value = t('schoolPlacement.proposals.detail.letterInvalidFormat');
     return;
@@ -105,16 +107,15 @@ const onSubmit = handleSubmit(async (formValues) => {
       <form id="proposal-review-form" class="space-y-4" @submit.prevent="onSubmit">
         <div class="space-y-2">
           <Label>{{ t('schoolPlacement.proposals.review.file') }}</Label>
-          <div class="flex flex-wrap items-center gap-3">
-            <input id="proposal-review-file" type="file" accept=".pdf,.jpg,.jpeg,.png" class="hidden" @change="onLetterPicked" />
-            <Button type="button" variant="outline" size="sm" as-child>
-              <label for="proposal-review-file" class="cursor-pointer">
-                <Paperclip class="w-4 h-4" />
-                {{ letterFile || currentFileName ? t('schoolPlacement.proposals.detail.replaceLetter') : t('schoolPlacement.proposals.detail.uploadLetter') }}
-              </label>
-            </Button>
-            <span class="text-sm text-slate-600">{{ letterFile?.name || currentFileName || t('schoolPlacement.proposals.detail.noLetter') }}</span>
-          </div>
+          <FileAttachmentPicker
+            :model-value="letterFile ? [letterFile] : []"
+            accept=".pdf,.jpg,.jpeg,.png"
+            :hint="t('schoolPlacement.proposals.detail.uploadHint')"
+            :max-files="1"
+            @update:model-value="(files) => onLetterPicked(files[0] ?? null)"
+          />
+          <p v-if="currentFileName && !letterFile" class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.review.currentFile', { name: currentFileName }) }}</p>
+          <p v-else-if="!currentFileName && !letterFile" class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.noLetter') }}</p>
           <p v-if="letterError" class="text-sm text-destructive">{{ letterError }}</p>
         </div>
 

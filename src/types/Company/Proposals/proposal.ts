@@ -1,0 +1,23 @@
+import type { PlacementProposal, ProposalDecision, ProposalStatus } from '@/types/School/PlacementProposals/placementProposal';
+
+export interface CompanyProposal extends PlacementProposal {
+  school: { id: number; name: string } | null;
+}
+
+export interface CompanyProposalFilters {
+  page?: number;
+  per_page?: number;
+  internship_period_id?: number;
+  status?: ProposalStatus;
+}
+
+export interface CompanyProposalResponseItem {
+  application_student_id: number;
+  status: ProposalDecision;
+  notes?: string | null;
+}
+
+export interface RespondCompanyProposalPayload {
+  responses: CompanyProposalResponseItem[];
+  reply_letter_file?: File | null;
+}

@@ -58,8 +58,8 @@ export const useImportSupervisorMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ file, duplicate_strategy }: { file: File; duplicate_strategy: DuplicateStrategy }) =>
-      SupervisorService.importSupervisors(file, duplicate_strategy),
+    mutationFn: ({ file, duplicate_strategy, initial_password }: { file: File; duplicate_strategy: DuplicateStrategy; initial_password: string }) =>
+      SupervisorService.importSupervisors(file, duplicate_strategy, initial_password),
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['importBatches'] });

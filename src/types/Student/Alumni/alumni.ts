@@ -1,7 +1,7 @@
 import type { AlumniCareerStatus, TracerStudy } from '@/types/School/TracerStudy/tracerStudy';
 
-export { CAREER_STATUS_OPTIONS } from '@/types/School/TracerStudy/tracerStudy';
-export type { AlumniCareerStatus, TracerStudy } from '@/types/School/TracerStudy/tracerStudy';
+export { ALUMNI_CAREER_STATUS_VARIANTS, CAREER_STATUS_OPTIONS } from '@/types/School/TracerStudy/tracerStudy';
+export type { AlumniCareerStatus, TracerCondition, TracerStudy } from '@/types/School/TracerStudy/tracerStudy';
 
 export type StudentStatus = 'Active' | 'Alumni' | 'Inactive';
 
@@ -22,16 +22,24 @@ export interface AlumniProfile {
 /**
  * Setiap pengiriman membuat catatan tracer baru (riwayat).
  */
-export interface StoreAlumniTracerPayload {
+export interface StoreAlumniTracerConditionPayload {
   career_status: AlumniCareerStatus;
   institution_name?: string | null;
   position_or_major?: string | null;
   income_range?: string | null;
   is_major_aligned?: boolean | null;
+}
+
+export interface StoreAlumniTracerPayload {
+  conditions: StoreAlumniTracerConditionPayload[];
   waiting_period_months?: number | null;
   academic_year_id?: number | null;
   notes?: string | null;
 }
+
+export const MAX_TRACER_CONDITIONS = 4;
+
+export const CAREER_STATUSES_WITH_INCOME: AlumniCareerStatus[] = ['Employed', 'Entrepreneur'];
 
 export const CAREER_STATUSES_REQUIRING_INSTITUTION: AlumniCareerStatus[] = ['Employed', 'HigherEducation', 'Entrepreneur'];
 

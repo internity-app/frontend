@@ -45,7 +45,7 @@ export interface Placement {
   student: PlacementStudentSummary | null;
   company: { id: number; name: string } | null;
   company_branch: { id: number; name: string } | null;
-  company_supervisor: { id: number; full_name: string | null } | null;
+  company_supervisor: { id: number; full_name: string | null; phone_number: string | null } | null;
   school_supervisor: { id: number; full_name: string | null; employee_number: string | null } | null;
   default_work_schedule_id: number | null;
   continued_from_placement_id: number | null;
@@ -117,6 +117,7 @@ export interface PlacementBulkPayload {
 export interface PickedStudent {
   id: number;
   label: string;
+  majorId?: number | null;
 }
 
 export interface FormOptions {

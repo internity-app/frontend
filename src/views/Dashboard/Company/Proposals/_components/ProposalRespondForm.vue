@@ -1,0 +1,204 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useForm } from 'vee-validate';
+import * as z from 'zod';
+import { confirmThen } from '@/lib/confirm';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useRespondCompanyProposalMutation } from '@/hooks/Company/Proposals/proposal.mutations';
+import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
+import { Check, Info, Loader2, Send, X } from '@lucide/vue';
+import type { ProposalDecision } from '@/types/School/PlacementProposals/placementProposal';
+import type { CompanyProposal, CompanyProposalResponseItem } from '@/types/Company/Proposals/proposal';
+
+/** Mengikuti RespondCompanyProposalRequest di backend: mimes:pdf,jpg,jpeg,png, max:10240 (KB). */
+const MAX_LETTER_SIZE = 10 * 1024 * 1024;
+
+const props = defineProps<{
+  proposal: CompanyProposal;
+}>();
+
+const { t } = useI18n();
+
+interface ResponseRow {
+  application_student_id: number;
+  status: '' | ProposalDecision;
+  notes: string;
+}
+
+interface RespondFormValues {
+  responses: ResponseRow[];
+}
+
+const answerableStudents = computed(() => props.proposal.application_students.filter(
+  (student) => student.disposition_status === 'Pending' && student.company_response_status === null,
+));
+
+const schema = computed(() => z.object({
+  responses: z.array(z.object({
+    application_student_id: z.number(),
+    status: z.enum(['', 'Accepted', 'Rejected']),
+    notes: z.string().max(1000, t('companyPortal.proposals.respond.validation.notesMax')),
+  })).refine(
+    (rows) => rows.some((row) => row.status !== ''),
+    { message: t('companyPortal.proposals.respond.validation.atLeastOne') },
+  ),
+}));
+
+const { handleSubmit, setFieldValue, resetForm, values, errors } = useForm<RespondFormValues>({
+  validationSchema: schema,
+  initialValues: { responses: [] },
+});
+
+const replyLetter = ref<File | null>(null);
+const replyLetterError = ref<string | null>(null);
+
+/**
+ * Dipantau lewat daftar id, bukan array-nya, agar refetch latar belakang tidak menghapus jawaban yang sedang diisi.
+ */
+const answerableKey = computed(() => answerableStudents.value.map((student) => student.id).join(','));
+
+watch(answerableKey, () => {
+  resetForm({
+    values: {
+      responses: answerableStudents.value.map((student) => ({ application_student_id: student.id, status: '', notes: '' })),
+    },
+  });
+  replyLetter.value = null;
+  replyLetterError.value = null;
+}, { immediate: true });
+
+const selectDecision = (index: number, decision: ProposalDecision) => {
+  const rows = values.responses ?? [];
+  setFieldValue('responses', rows.map((row, rowIndex) => (
+    rowIndex === index ? { ...row, status: row.status === decision ? '' : decision } : row
+  )));
+};
+
+const onReplyLetterPicked = (file: File | null) => {
+  if (!file) {
+    replyLetter.value = null;
+    replyLetterError.value = null;
+    return;
+  }
+  if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) {
+    replyLetterError.value = t('companyPortal.proposals.respond.validation.replyLetterInvalidFormat');
+    return;
+  }
+  if (file.size > MAX_LETTER_SIZE) {
+    replyLetterError.value = t('companyPortal.proposals.respond.validation.replyLetterTooLarge');
+    return;
+  }
+  replyLetterError.value = null;
+  replyLetter.value = file;
+};
+
+const { mutate: respond, isPending } = useRespondCompanyProposalMutation();
+
+const onSubmit = handleSubmit((formValues) => {
+  const responses = formValues.responses.flatMap<CompanyProposalResponseItem>((row) => (
+    row.status === ''
+      ? []
+      : [{ application_student_id: row.application_student_id, status: row.status, notes: row.notes.trim() || null }]
+  ));
+
+  confirmThen(
+    { title: t('ui.confirm.title'), message: t('companyPortal.proposals.respond.confirm', { count: responses.length }) },
+    () => respond({ id: props.proposal.id, payload: { responses, reply_letter_file: replyLetter.value } }),
+  );
+});
+</script>
+
+<template>
+  <section class="bg-white rounded-md border shadow-sm p-6 space-y-4">
+    <div class="space-y-1">
+      <h2 class="text-lg font-bold text-navy-internity">{{ t('companyPortal.proposals.respond.title') }}</h2>
+      <p class="text-sm text-slate-500">{{ t('companyPortal.proposals.respond.description') }}</p>
+    </div>
+
+    <p class="flex items-start gap-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">
+      <Info class="w-4 h-4 mt-0.5 shrink-0 text-teal-internity" />
+      {{ t('companyPortal.proposals.respond.finalDecisionNote') }}
+    </p>
+
+    <p v-if="answerableStudents.length === 0" class="text-sm text-slate-600">
+      {{ t('companyPortal.proposals.respond.allAnswered') }}
+    </p>
+
+    <form v-else class="space-y-4" @submit.prevent="onSubmit">
+      <div class="space-y-3">
+        <div
+          v-for="(student, index) in answerableStudents"
+          :key="student.id"
+          class="space-y-3 rounded-md border border-slate-200 p-4"
+        >
+          <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div class="flex flex-col">
+              <span class="font-bold text-navy-internity">{{ student.student?.full_name || '-' }}</span>
+              <span class="text-xs text-slate-500">
+                {{ student.student?.student_number || '-' }}<template v-if="student.student?.class"> &middot; {{ student.student.class.name }}</template>
+              </span>
+            </div>
+            <div class="flex gap-2">
+              <Button
+                type="button"
+                size="sm"
+                :variant="values.responses?.[index]?.status === 'Accepted' ? 'success' : 'outline'"
+                :aria-pressed="values.responses?.[index]?.status === 'Accepted'"
+                @click="selectDecision(index, 'Accepted')"
+              >
+                <Check class="w-4 h-4" />
+                {{ t('companyPortal.proposals.respond.accept') }}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                :variant="values.responses?.[index]?.status === 'Rejected' ? 'destructive' : 'outline'"
+                :aria-pressed="values.responses?.[index]?.status === 'Rejected'"
+                @click="selectDecision(index, 'Rejected')"
+              >
+                <X class="w-4 h-4" />
+                {{ t('companyPortal.proposals.respond.reject') }}
+              </Button>
+            </div>
+          </div>
+
+          <FormField v-if="values.responses?.[index]?.status" v-slot="{ componentField }" :name="`responses[${index}].notes`">
+            <FormItem>
+              <FormLabel>{{ t('companyPortal.proposals.respond.notes') }}</FormLabel>
+              <FormControl>
+                <Textarea v-bind="componentField" rows="2" :placeholder="t('companyPortal.proposals.respond.notesPlaceholder')" />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          </FormField>
+        </div>
+
+        <p v-if="errors.responses" class="text-sm text-destructive">{{ errors.responses }}</p>
+      </div>
+
+      <div class="space-y-2">
+        <Label>{{ t('companyPortal.proposals.respond.replyLetter') }}</Label>
+        <FileAttachmentPicker
+          :model-value="replyLetter ? [replyLetter] : []"
+          accept=".pdf,.jpg,.jpeg,.png"
+          :hint="t('companyPortal.proposals.respond.replyLetterHint')"
+          :max-files="1"
+          @update:model-value="(files) => onReplyLetterPicked(files[0] ?? null)"
+        />
+        <p v-if="replyLetterError" class="text-sm text-destructive">{{ replyLetterError }}</p>
+      </div>
+
+      <div class="flex justify-end border-t pt-4">
+        <Button type="submit" variant="navy" :disabled="isPending">
+          <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
+          <Send v-else class="w-4 h-4" />
+          {{ t('companyPortal.proposals.respond.submit') }}
+        </Button>
+      </div>
+    </form>
+  </section>
+</template>

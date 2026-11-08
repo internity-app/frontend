@@ -1,0 +1,151 @@
+{
+  "columns": {
+    "number": "No",
+    "date": "Date",
+    "student": "Student",
+    "company": "Company",
+    "studentNote": "Student Note",
+    "supervisorAdvice": "Supervisor Advice",
+    "status": "Initials",
+    "actions": "Actions"
+  },
+  "status": {
+    "signed": "Initialed",
+    "unsigned": "Not initialed"
+  },
+  "actions": {
+    "view": "View details",
+    "edit": "Edit note",
+    "delete": "Delete note"
+  },
+  "filters": {
+    "dateRangeError": "The end date cannot be before the start date.",
+    "placement": "Placement",
+    "allPlacements": "All placements",
+    "status": "Initial status",
+    "allStatus": "All statuses",
+    "startDate": "From date",
+    "endDate": "To date",
+    "student": "Search student"
+  },
+  "student": {
+    "index": {
+      "title": "Internship Guidance Journal",
+      "subtitle": "Record your internship guidance sessions and track advice and initials from your school supervisor.",
+      "subtitleWithTitle": "Report title: {title}",
+      "create": "Add Note",
+      "editTitle": "Report Title",
+      "downloadPdf": "Download PDF",
+      "deleteTitle": "Delete this guidance note?",
+      "deleteMessage": "The guidance note dated {date} will be deleted and cannot be restored."
+    },
+    "create": {
+      "title": "Add Guidance Note",
+      "subtitle": "Write down the outcome of your internship guidance session on a given date."
+    },
+    "edit": {
+      "title": "Edit Guidance Note",
+      "subtitle": "Update the date or content of a note that has not been initialed.",
+      "lockedNotice": "This note has been initialed by your supervisor, so it can no longer be changed."
+    },
+    "detail": {
+      "title": "Guidance Note Details",
+      "loading": "Loading note..."
+    }
+  },
+  "school": {
+    "index": {
+      "title": "Internship Guidance Journal",
+      "subtitle": "Review student guidance notes and initial them as the school supervisor.",
+      "signSelected": "Initial selected ({count})",
+      "selectAll": "Select all notes that are not initialed",
+      "selectRow": "Select this note"
+    },
+    "detail": {
+      "title": "Guidance Note Details",
+      "loading": "Loading note..."
+    }
+  },
+  "form": {
+    "sectionTitle": "Note Content",
+    "noActivePlacement": "You have no active internship placement yet, so a guidance note cannot be created.",
+    "placement": "Placement",
+    "placementPlaceholder": "Select a placement",
+    "entryDate": "Guidance date",
+    "entryDateHint": "Must fall within the placement period and cannot be later than today.",
+    "studentNote": "Student note",
+    "studentNotePlaceholder": "Write about your activities, obstacles, or anything you want to discuss",
+    "noteCount": "{count} of {max} characters",
+    "submitCreate": "Save Note",
+    "submitEdit": "Save Changes",
+    "validation": {
+      "dateRequired": "Guidance date is required.",
+      "dateFuture": "Guidance date cannot be later than today.",
+      "noteRequired": "Student note is required.",
+      "noteMax": "Student note can be at most {max} characters.",
+      "placementRequired": "Please select a placement."
+    }
+  },
+  "detail": {
+    "student": "Student",
+    "company": "Company",
+    "entryDate": "Guidance date",
+    "reportTitle": "Internship report title",
+    "status": "Initial status",
+    "studentNote": "Student note",
+    "supervisorAdvice": "Supervisor advice",
+    "noAdvice": "No advice from the supervisor yet.",
+    "advisor": "Initialed by",
+    "signature": "Signature",
+    "signatureAlt": "Supervisor signature"
+  },
+  "reportTitle": {
+    "title": "Internship Report Title",
+    "descriptionSelected": "This title applies to the placement currently selected in the filter.",
+    "descriptionLatest": "This title applies to your most recent placement.",
+    "label": "Report title",
+    "placeholder": "Example: Design and Development of an Inventory Information System",
+    "validation": {
+      "required": "Report title is required.",
+      "max": "Report title can be at most {max} characters."
+    }
+  },
+  "sign": {
+    "title": "Supervisor Advice and Initials",
+    "advice": "Supervisor advice",
+    "advicePlaceholder": "Write advice or guidance for the student",
+    "signatureHint": "Initials use the signature in your profile. If you don't have one yet, upload it first in",
+    "signatureLink": "Settings, Signature tab.",
+    "submit": "Initial Note",
+    "validation": {
+      "adviceRequired": "Supervisor advice is required.",
+      "adviceMax": "Supervisor advice can be at most {max} characters."
+    }
+  },
+  "batchSign": {
+    "title": "Initial Selected Notes",
+    "description": "{count} notes will be initialed at once. Notes you are not authorized for, or that are already initialed, will be skipped.",
+    "doneDescription": "Bulk initialing is complete.",
+    "result": "{signed} of {total} notes were initialed.",
+    "skippedHint": "The rest were skipped because they are not under your supervision or were already initialed.",
+    "advice": "Supervisor advice (optional)",
+    "advicePlaceholder": "The same advice will be used for all selected notes",
+    "close": "Close",
+    "submit": "Initial Now"
+  },
+  "journal": {
+    "title": "Guidance Sheet",
+    "subtitle": "Report title, approval, and PDF for this student's placement.",
+    "saveTitle": "Save Title",
+    "statusLabel": "Approval status",
+    "approved": "Approved",
+    "notApproved": "Not approved",
+    "approvedBy": "Approved by {name} on {date}.",
+    "statusNote": "The initial approval status is not available from the server. It appears here after you save the title or approve the guidance sheet.",
+    "downloadPdf": "Download PDF",
+    "pdfNote": "The closing signature and approval date on the PDF only appear after the supervisor approves the guidance sheet.",
+    "sign": "Approve Guidance Sheet",
+    "signConfirmTitle": "Approve the guidance sheet?",
+    "signConfirmMessage": "This student's guidance sheet will be approved with your signature, and it can only be approved once. Make sure at least one note has been initialed."
+  }
+}

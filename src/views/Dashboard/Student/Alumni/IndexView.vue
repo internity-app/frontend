@@ -10,6 +10,7 @@ import { useAlumniCertificatesQuery, useAlumniProfileQuery, useLatestTracerQuery
 import { useSubmitAlumniTracerMutation } from '@/hooks/Student/Alumni/alumni.mutations';
 import { Award, GraduationCap, Info, Loader2, CheckCircle2 } from '@lucide/vue';
 import { formatDateLong } from '@/lib/date';
+import { ALUMNI_CAREER_STATUS_VARIANTS } from '@/types/Student/Alumni/alumni';
 import type { AlumniCareerStatus, StoreAlumniTracerPayload } from '@/types/Student/Alumni/alumni';
 
 const { t, te } = useI18n();
@@ -90,14 +91,18 @@ const handleSubmit = (payload: StoreAlumniTracerPayload) => {
 
         <div v-if="latestTracer" class="flex items-start gap-3 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm">
           <CheckCircle2 class="w-5 h-5 shrink-0 text-teal-internity" />
-          <div class="space-y-0.5">
+          <div class="space-y-2">
             <p class="font-bold text-navy-internity">
               {{ t('studentServices.alumni.index.lastFilled', { date: formatDateLong(latestTracer.submitted_at ?? latestTracer.created_at) }) }}
-              {{ latestTracer.career_status ? careerStatusLabel(latestTracer.career_status) : '-' }}
             </p>
-            <p v-if="latestTracer.institution_name" class="text-slate-600">
-              {{ latestTracer.institution_name }}{{ latestTracer.position_or_major ? ` · ${latestTracer.position_or_major}` : '' }}
-            </p>
+            <ul class="space-y-1.5">
+              <li v-for="condition in latestTracer.conditions" :key="condition.id" class="flex flex-wrap items-center gap-2">
+                <Badge :variant="ALUMNI_CAREER_STATUS_VARIANTS[condition.career_status]">{{ careerStatusLabel(condition.career_status) }}</Badge>
+                <span v-if="condition.institution_name" class="text-slate-600">
+                  {{ condition.institution_name }}{{ condition.position_or_major ? ` · ${condition.position_or_major}` : '' }}
+                </span>
+              </li>
+            </ul>
           </div>
         </div>
 

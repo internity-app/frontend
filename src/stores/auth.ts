@@ -99,6 +99,17 @@ export const useAuthStore = defineStore('auth', () => {
   const isCompanyUser = computed(() => user.value?.role_type === 'company');
   const companyId = computed(() => user.value?.profile?.company_id ?? null);
 
+  /**
+   * Akun perusahaan mengelola perusahaannya sendiri; akun sekolah dengan izin company-settings:update
+   * mengelola cabang, geofence, jadwal kerja, dan libur milik perusahaan mitra aktifnya.
+   */
+  const canManageCompanySettings = computed(
+    () => user.value?.role_type === 'company' || (user.value?.role_type === 'school' && hasPermission('company-settings:update')),
+  );
+
+  /** Backend menjawab 403 untuk semua endpoint selain /user dan /auth/* sampai password awal diganti. */
+  const mustChangePassword = computed(() => !!user.value?.must_change_password);
+
   return {
     user,
     access_token,
@@ -107,6 +118,8 @@ export const useAuthStore = defineStore('auth', () => {
     isSuperAdmin,
     isCompanyUser,
     companyId,
+    canManageCompanySettings,
+    mustChangePassword,
     setAuth,
     clearState,
     isTokenExpiringSoon,

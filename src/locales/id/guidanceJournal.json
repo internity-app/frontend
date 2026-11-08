@@ -1,0 +1,151 @@
+{
+  "columns": {
+    "number": "No",
+    "date": "Tanggal",
+    "student": "Siswa",
+    "company": "Perusahaan",
+    "studentNote": "Catatan Siswa",
+    "supervisorAdvice": "Saran Pembimbing",
+    "status": "Paraf",
+    "actions": "Aksi"
+  },
+  "status": {
+    "signed": "Sudah diparaf",
+    "unsigned": "Belum diparaf"
+  },
+  "actions": {
+    "view": "Lihat detail",
+    "edit": "Ubah catatan",
+    "delete": "Hapus catatan"
+  },
+  "filters": {
+    "dateRangeError": "Tanggal akhir tidak boleh sebelum tanggal mulai.",
+    "placement": "Penempatan",
+    "allPlacements": "Semua penempatan",
+    "status": "Status paraf",
+    "allStatus": "Semua status",
+    "startDate": "Dari tanggal",
+    "endDate": "Sampai tanggal",
+    "student": "Cari siswa"
+  },
+  "student": {
+    "index": {
+      "title": "Jurnal Bimbingan PKL",
+      "subtitle": "Catat bimbingan PKL Anda dan pantau saran serta paraf dari pembimbing sekolah.",
+      "subtitleWithTitle": "Judul laporan: {title}",
+      "create": "Tambah Catatan",
+      "editTitle": "Judul Laporan",
+      "downloadPdf": "Unduh PDF",
+      "deleteTitle": "Hapus catatan bimbingan?",
+      "deleteMessage": "Catatan bimbingan tanggal {date} akan dihapus dan tidak bisa dikembalikan."
+    },
+    "create": {
+      "title": "Tambah Catatan Bimbingan",
+      "subtitle": "Tulis hasil bimbingan PKL Anda pada tanggal tertentu."
+    },
+    "edit": {
+      "title": "Ubah Catatan Bimbingan",
+      "subtitle": "Perbarui tanggal atau isi catatan yang belum diparaf.",
+      "lockedNotice": "Catatan ini sudah diparaf pembimbing sehingga tidak bisa diubah lagi."
+    },
+    "detail": {
+      "title": "Detail Catatan Bimbingan",
+      "loading": "Memuat catatan..."
+    }
+  },
+  "school": {
+    "index": {
+      "title": "Jurnal Bimbingan PKL",
+      "subtitle": "Tinjau catatan bimbingan siswa dan beri paraf sebagai pembimbing sekolah.",
+      "signSelected": "Paraf yang dipilih ({count})",
+      "selectAll": "Pilih semua catatan yang belum diparaf",
+      "selectRow": "Pilih catatan ini"
+    },
+    "detail": {
+      "title": "Detail Catatan Bimbingan",
+      "loading": "Memuat catatan..."
+    }
+  },
+  "form": {
+    "sectionTitle": "Isi Catatan",
+    "noActivePlacement": "Anda belum punya penempatan PKL yang aktif, jadi catatan bimbingan belum bisa dibuat.",
+    "placement": "Penempatan",
+    "placementPlaceholder": "Pilih penempatan",
+    "entryDate": "Tanggal bimbingan",
+    "entryDateHint": "Harus berada dalam periode penempatan dan tidak boleh melewati hari ini.",
+    "studentNote": "Catatan siswa",
+    "studentNotePlaceholder": "Tuliskan kegiatan, kendala, atau hal yang ingin Anda konsultasikan",
+    "noteCount": "{count} dari {max} karakter",
+    "submitCreate": "Simpan Catatan",
+    "submitEdit": "Simpan Perubahan",
+    "validation": {
+      "dateRequired": "Tanggal bimbingan wajib diisi.",
+      "dateFuture": "Tanggal bimbingan tidak boleh melewati hari ini.",
+      "noteRequired": "Catatan siswa wajib diisi.",
+      "noteMax": "Catatan siswa maksimal {max} karakter.",
+      "placementRequired": "Penempatan wajib dipilih."
+    }
+  },
+  "detail": {
+    "student": "Siswa",
+    "company": "Perusahaan",
+    "entryDate": "Tanggal bimbingan",
+    "reportTitle": "Judul laporan PKL",
+    "status": "Status paraf",
+    "studentNote": "Catatan siswa",
+    "supervisorAdvice": "Saran pembimbing",
+    "noAdvice": "Belum ada saran dari pembimbing.",
+    "advisor": "Diparaf oleh",
+    "signature": "Tanda tangan",
+    "signatureAlt": "Tanda tangan pembimbing"
+  },
+  "reportTitle": {
+    "title": "Judul Laporan PKL",
+    "descriptionSelected": "Judul ini berlaku untuk penempatan yang sedang dipilih pada filter.",
+    "descriptionLatest": "Judul ini berlaku untuk penempatan terbaru Anda.",
+    "label": "Judul laporan",
+    "placeholder": "Contoh: Rancang Bangun Sistem Informasi Inventaris",
+    "validation": {
+      "required": "Judul laporan wajib diisi.",
+      "max": "Judul laporan maksimal {max} karakter."
+    }
+  },
+  "sign": {
+    "title": "Saran Pembimbing dan Paraf",
+    "advice": "Saran pembimbing",
+    "advicePlaceholder": "Tuliskan saran atau arahan untuk siswa",
+    "signatureHint": "Paraf memakai tanda tangan di profil Anda. Jika belum ada, unggah dulu di",
+    "signatureLink": "Pengaturan, tab Tanda Tangan.",
+    "submit": "Paraf Catatan",
+    "validation": {
+      "adviceRequired": "Saran pembimbing wajib diisi.",
+      "adviceMax": "Saran pembimbing maksimal {max} karakter."
+    }
+  },
+  "batchSign": {
+    "title": "Paraf Catatan Terpilih",
+    "description": "{count} catatan akan diparaf sekaligus. Catatan yang bukan wewenang Anda atau sudah diparaf akan dilewati.",
+    "doneDescription": "Proses paraf massal selesai.",
+    "result": "{signed} dari {total} catatan berhasil diparaf.",
+    "skippedHint": "Sisanya dilewati karena bukan bimbingan Anda atau sudah diparaf sebelumnya.",
+    "advice": "Saran pembimbing (opsional)",
+    "advicePlaceholder": "Saran yang sama akan dipakai untuk semua catatan terpilih",
+    "close": "Tutup",
+    "submit": "Paraf Sekarang"
+  },
+  "journal": {
+    "title": "Lembar Bimbingan",
+    "subtitle": "Judul laporan, pengesahan, dan PDF untuk penempatan siswa ini.",
+    "saveTitle": "Simpan Judul",
+    "statusLabel": "Status pengesahan",
+    "approved": "Sudah disahkan",
+    "notApproved": "Belum disahkan",
+    "approvedBy": "Disahkan oleh {name} pada {date}.",
+    "statusNote": "Status awal pengesahan tidak tersedia dari server. Status muncul di sini setelah Anda menyimpan judul atau mengesahkan lembar bimbingan.",
+    "downloadPdf": "Unduh PDF",
+    "pdfNote": "Tanda tangan penutup dan tanggal pengesahan di PDF baru muncul setelah lembar bimbingan disahkan pembimbing.",
+    "sign": "Sahkan Lembar Bimbingan",
+    "signConfirmTitle": "Sahkan lembar bimbingan?",
+    "signConfirmMessage": "Lembar bimbingan siswa ini akan disahkan dengan tanda tangan Anda dan hanya bisa disahkan satu kali. Pastikan sudah ada catatan yang diparaf."
+  }
+}

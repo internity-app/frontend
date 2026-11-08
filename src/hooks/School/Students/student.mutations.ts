@@ -41,7 +41,8 @@ export const useImportStudentMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ file }: { file: File }) => StudentService.importStudents(file),
+    mutationFn: ({ file, initial_password }: { file: File; initial_password: string }) =>
+      StudentService.importStudents(file, initial_password),
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['importBatches'] });

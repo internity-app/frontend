@@ -11,8 +11,9 @@ import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Loader2, Save, X, Paperclip } from '@lucide/vue';
+import { Loader2, Save, X } from '@lucide/vue';
 import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
+import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOwnPlacementOptionsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
 import type { AxiosError } from 'axios';
@@ -334,10 +335,7 @@ const onSubmit = handleSubmit((formValues) => {
         <p class="text-xs font-semibold text-slate-600">{{ t('studentServices.leaves.form.currentAttachments') }}</p>
         <ul class="space-y-1">
           <li v-for="file in leave.attachments" :key="file.id" class="flex items-center gap-2 text-sm">
-            <Paperclip class="w-4 h-4 text-slate-400" />
-            <a :href="file.file_path" target="_blank" rel="noopener noreferrer" class="text-teal-internity hover:underline">
-              {{ file.file_name || t('studentServices.leaves.form.currentAttachment') }}
-            </a>
+            <FileAttachmentLink :file="file" :gallery="leave.attachments" :label="file.file_name || t('studentServices.leaves.form.currentAttachment')" />
             <span class="text-xs text-slate-400">{{ formatSize(file.file_size) }}</span>
           </li>
         </ul>

@@ -16,6 +16,21 @@ export const useNotificationNavigation = () => {
     const type = String(notif.type ?? '').toLowerCase();
     const data = (notif.data ?? {}) as Record<string, unknown>;
 
+    if (data.proposal_id) {
+      const proposalId = String(data.proposal_id);
+      if (authStore.hasRoleType('Company')) {
+        router.push({ name: 'company.proposals.detail', params: { id: proposalId } });
+      } else {
+        router.push({ name: 'school.placement-proposals.detail', params: { id: proposalId } });
+      }
+      return;
+    }
+
+    if (data.mou_id) {
+      router.push({ name: 'company.mous.detail', params: { id: String(data.mou_id) } });
+      return;
+    }
+
     // 1. Pengumuman / Lowongan
     if (type === 'announcement' || data.announcement_id) {
       router.push({ name: 'announcements.public' });

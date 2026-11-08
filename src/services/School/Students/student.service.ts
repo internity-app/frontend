@@ -39,9 +39,10 @@ export const StudentService = {
     }
   },
 
-  importStudents: async (file: File) => {
+  importStudents: async (file: File, initialPassword: string) => {
     const formData = new FormData();
     formData.append('file', file);
+    formData.append('initial_password', initialPassword);
     const response = await api.post<ApiResponse<ImportBatch>>('v1/school/students/import', formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     });

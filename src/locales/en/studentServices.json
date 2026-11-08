@@ -155,6 +155,13 @@
     "form": {
       "yearlyHint": "The tracer study is filled in once a year. Submitting again in {year} replaces your earlier answers.",
       "currentActivity": "Your Current Activity",
+      "conditionsHint": "You can report more than one condition at once, for example studying while working. The Other status cannot be combined with other conditions.",
+      "conditionNumber": "Condition {number}",
+      "conditionStatus": "Condition Status",
+      "addCondition": "Add Condition",
+      "removeCondition": "Remove Condition",
+      "addDisabledOther": "The Other status cannot be combined with other conditions.",
+      "addDisabledMax": "Every status that can be combined is already in use. Each status can appear only once.",
       "institution": {
         "Employed": "Company / Organization Name",
         "HigherEducation": "University / Educational Institution Name",
@@ -192,7 +199,11 @@
         "waitingMin": "Minimum 0",
         "waitingMax": "Maximum 120 months",
         "notesMax": "Notes must be at most 1000 characters",
-        "institutionRequired": "{label} is required"
+        "institutionRequired": "{label} is required",
+        "conditionsMin": "Add at least one condition",
+        "conditionsMax": "Maximum 4 conditions",
+        "statusDuplicate": "This status is already used by another condition",
+        "otherExclusive": "The Other status cannot be combined with other conditions"
       }
     }
   },

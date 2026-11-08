@@ -8,10 +8,12 @@ const props = withDefaults(defineProps<{
   modelValue?: File[];
   accept?: string;
   hint?: string;
+  maxFiles?: number;
   disabled?: boolean;
 }>(), {
   accept: 'image/jpeg,image/png',
   hint: undefined,
+  maxFiles: undefined,
 });
 
 const { t } = useI18n();
@@ -47,10 +49,12 @@ onBeforeUnmount(revokePreviews);
 
 const openPicker = () => inputRef.value?.click();
 
+const isSingle = computed(() => props.maxFiles === 1);
+
 const onChange = (event: Event) => {
   const input = event.target as HTMLInputElement;
   const picked = Array.from(input.files ?? []);
-  if (picked.length > 0) emit('update:modelValue', [...files.value, ...picked]);
+  if (picked.length > 0) emit('update:modelValue', isSingle.value ? [picked[0]] : [...files.value, ...picked]);
   /** Reset agar berkas yang sama dapat dipilih ulang setelah dihapus. */
   input.value = '';
 };
@@ -64,7 +68,7 @@ const formatSize = (size: number) => (size >= 1024 * 1024 ? `${(size / (1024 * 1
 
 <template>
   <div class="space-y-3">
-    <input ref="inputRef" type="file" :accept="accept" multiple class="hidden" :disabled="disabled" @change="onChange" />
+    <input ref="inputRef" type="file" :accept="accept" :multiple="!isSingle" class="hidden" :disabled="disabled" @change="onChange" />
 
     <button
       type="button"

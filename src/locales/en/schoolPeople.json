@@ -358,7 +358,9 @@
       "respondents": "{count} respondents",
       "bmw": "Working, Continuing Studies, or Entrepreneurship (BMW)",
       "majorAligned": "Job/Study Aligned with Major",
+      "multiCondition": "Reporting More Than One Condition",
       "distribution": "Career Status Distribution",
+      "distributionNote": "One alumnus can be counted under several statuses (for example studying while working), so the total per status can exceed the number of respondents.",
       "alumniCount": "{count} alumni ({percent})",
       "averageWaiting": "Average waiting period to get a job/study place"
     },

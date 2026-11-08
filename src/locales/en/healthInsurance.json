@@ -1,0 +1,72 @@
+{
+  "type": {
+    "BPJS": "BPJS Health",
+    "Private": "Private Insurance",
+    "Other": "Other"
+  },
+  "columns": {
+    "number": "No",
+    "student": "Student",
+    "class": "Class",
+    "type": "Type",
+    "provider": "Provider",
+    "cardNumber": "Card Number",
+    "coverageClass": "Coverage Class",
+    "validUntil": "Valid Until",
+    "notes": "Notes",
+    "actions": "Actions"
+  },
+  "index": {
+    "title": "Health Insurance",
+    "subtitle": "Manage your health insurance details during your internship.",
+    "create": "Add Insurance",
+    "actions": {
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "deleteConfirm": {
+      "title": "Delete Insurance Record",
+      "message": "Delete the {type} insurance record with card number {cardNumber}? This action cannot be undone.",
+      "confirm": "Delete"
+    }
+  },
+  "create": {
+    "title": "Add Health Insurance",
+    "subtitle": "Record the health insurance you have so the school can help when needed."
+  },
+  "edit": {
+    "title": "Edit Health Insurance",
+    "subtitle": "Update your health insurance details."
+  },
+  "form": {
+    "detailsTitle": "Insurance Details",
+    "insuranceType": "Insurance Type",
+    "insuranceTypePlaceholder": "Select insurance type",
+    "providerName": "Provider Name",
+    "providerNamePlaceholder": "Example: Prudential",
+    "cardNumber": "Card Number",
+    "cardNumberPlaceholder": "Enter card or policy number",
+    "coverageClass": "Coverage Class",
+    "coverageClassPlaceholder": "Example: Class 2",
+    "validUntil": "Valid Until",
+    "notes": "Notes",
+    "notesPlaceholder": "Add any other information if needed",
+    "notesCount": "{count} of {max} characters",
+    "submitCreate": "Save",
+    "submitEdit": "Save Changes",
+    "validation": {
+      "insuranceTypeRequired": "Select an insurance type",
+      "providerNameRequired": "Provider name is required for this insurance type",
+      "providerNameMax": "Provider name must be at most {max} characters",
+      "cardNumberRequired": "Card number is required",
+      "cardNumberMax": "Card number must be at most {max} characters",
+      "coverageClassMax": "Coverage class must be at most {max} characters",
+      "notesMax": "Notes must be at most {max} characters"
+    }
+  },
+  "school": {
+    "title": "Student Health Insurance",
+    "subtitle": "View health insurance details of students at your school.",
+    "studentFilter": "Search and select a student"
+  }
+}

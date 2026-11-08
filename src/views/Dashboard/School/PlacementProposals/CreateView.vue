@@ -18,7 +18,8 @@ import { usePlacementFormOptionsQuery } from '@/hooks/School/Placements/placemen
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useAuthStore } from '@/stores/auth';
 import { useCreatePlacementProposalMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
-import { FileText, Loader2, Paperclip, Save, X } from '@lucide/vue';
+import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
+import { FileText, Loader2, Save, X } from '@lucide/vue';
 import type { CreatePlacementProposalPayload } from '@/types/School/PlacementProposals/placementProposal';
 
 /** Mengikuti StorePlacementProposalRequest di backend: mimes:pdf,jpg,jpeg,png, max:10240 (KB). */
@@ -80,20 +81,31 @@ const companyLabel = ref('');
 interface PickedStudent {
   id: number;
   label: string;
+  majorId: number | null;
 }
 
 const pickedStudents = ref<PickedStudent[]>([]);
 const studentOptions = computed(() => (formOptions.value?.data?.available_students ?? [])
   .filter((o) => !values.student_ids.includes(o.id))
+  .filter((o) => !values.major_id || o.major_id === values.major_id)
   .map((o) => ({
     value: o.id,
     label: [o.student_number, o.name].filter(Boolean).join(' - ') + (o.class_name ? ` (${o.class_name})` : ''),
+    majorId: o.major_id,
   })));
 
 const addStudent = (val: string | number | null) => {
   const picked = studentOptions.value.find((o) => o.value === val);
   if (!picked) return;
-  pickedStudents.value = [...pickedStudents.value, { id: Number(picked.value), label: picked.label ?? '' }];
+  pickedStudents.value = [...pickedStudents.value, { id: Number(picked.value), label: picked.label ?? '', majorId: picked.majorId }];
+  setFieldValue('student_ids', pickedStudents.value.map((s) => s.id));
+};
+
+const changeMajor = (val: unknown) => {
+  const majorId = val === NONE ? null : Number(val);
+  setFieldValue('major_id', majorId);
+  if (majorId === null) return;
+  pickedStudents.value = pickedStudents.value.filter((s) => s.majorId === majorId);
   setFieldValue('student_ids', pickedStudents.value.map((s) => s.id));
 };
 
@@ -105,11 +117,12 @@ const removeStudent = (id: number) => {
 const letterFile = ref<File | null>(null);
 const letterError = ref<string | null>(null);
 
-const onLetterPicked = (event: Event) => {
-  const target = event.target as HTMLInputElement;
-  const file = target.files?.[0] ?? null;
-  target.value = '';
-  if (!file) return;
+const onLetterPicked = (file: File | null) => {
+  if (!file) {
+    letterFile.value = null;
+    letterError.value = null;
+    return;
+  }
   if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) {
     letterError.value = t('schoolPlacement.proposals.detail.letterInvalidFormat');
     return;
@@ -189,7 +202,7 @@ const onSubmit = handleSubmit((formValues) => {
             <FormLabel>{{ t('schoolPlacement.proposals.form.major') }}</FormLabel>
             <Select
               :model-value="values.major_id ? toStr(values.major_id) : NONE"
-              @update:model-value="(val) => setFieldValue('major_id', val === NONE ? null : Number(val))"
+              @update:model-value="changeMajor"
             >
               <FormControl>
                 <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
@@ -240,17 +253,13 @@ const onSubmit = handleSubmit((formValues) => {
 
         <div class="md:col-span-2 space-y-2">
           <Label>{{ t('schoolPlacement.proposals.form.letter') }}</Label>
-          <div class="flex flex-wrap items-center gap-3">
-            <input id="proposal-letter" type="file" accept=".pdf,.jpg,.jpeg,.png" class="hidden" @change="onLetterPicked" />
-            <Button type="button" variant="outline" size="sm" as-child>
-              <label for="proposal-letter" class="cursor-pointer">
-                <Paperclip class="w-4 h-4" />
-                {{ letterFile ? t('schoolPlacement.proposals.form.letterChange') : t('schoolPlacement.proposals.form.letterChoose') }}
-              </label>
-            </Button>
-            <span v-if="letterFile" class="text-sm text-slate-600">{{ letterFile.name }}</span>
-          </div>
-          <p class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.form.letterHint') }}</p>
+          <FileAttachmentPicker
+            :model-value="letterFile ? [letterFile] : []"
+            accept=".pdf,.jpg,.jpeg,.png"
+            :hint="t('schoolPlacement.proposals.form.letterHint')"
+            :max-files="1"
+            @update:model-value="(files) => onLetterPicked(files[0] ?? null)"
+          />
           <p v-if="letterError" class="text-sm text-destructive">{{ letterError }}</p>
         </div>
 

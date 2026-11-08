@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { useElementSize } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { Button } from '@/components/ui/button';
+import ImageAttachmentPicker from '@/components/ui/ImageAttachmentPicker.vue';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -318,11 +319,14 @@ const setContentKind = (kind: string) => {
 
 const NO_IMAGE = { image_file: null, image_file_id: null, image_preview: null };
 
-const onImagePicked = (event: Event) => {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  input.value = '';
-  if (!file) return;
+const onImagePicked = (files: File[]) => {
+  const file = files[0];
+  if (!file) {
+    const preview = current.value?.image_preview;
+    if (preview) URL.revokeObjectURL(preview);
+    update(selected.value, NO_IMAGE);
+    return;
+  }
   const extension = (file.name.split('.').pop() || '').toLowerCase();
   if (!CERTIFICATE_IMAGE_EXTENSIONS.includes(extension)) return toast.error(label('image.formatError'));
   if (file.size > CERTIFICATE_IMAGE_MAX_SIZE) return toast.error(label('image.sizeError'));
@@ -538,10 +542,14 @@ const qrStyle = (element: LayoutElement) => ({
 
           <div v-if="isImage" class="col-span-2 space-y-2">
             <Label>{{ label('image.file') }}</Label>
-            <Input type="file" accept=".png,.jpg,.jpeg" @change="onImagePicked" />
-            <p class="text-xs text-slate-500">{{ label('image.hint') }}</p>
-            <p v-if="current.image_file" class="text-xs text-slate-500">{{ label('image.selected') }}: {{ current.image_file.name }}</p>
-            <p v-else-if="current.image_file_id" class="text-xs text-slate-500">{{ label('image.saved') }}</p>
+            <ImageAttachmentPicker
+              :model-value="current.image_file ? [current.image_file] : []"
+              accept=".png,.jpg,.jpeg"
+              :hint="label('image.hint')"
+              :max-files="1"
+              @update:model-value="onImagePicked"
+            />
+            <p v-if="!current.image_file && current.image_file_id" class="text-xs text-slate-500">{{ label('image.saved') }}</p>
           </div>
           <div v-else-if="isTextElement(current)" class="col-span-2 space-y-2">
             <Label>{{ label('text') }}</Label>

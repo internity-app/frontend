@@ -7,9 +7,11 @@ import { X } from '@lucide/vue';
 import type { PickedStudent } from '@/types/School/Placements/placement';
 
 const props = defineProps<{
-  options: Array<{ value: number; label: string }>;
+  options: Array<{ value: number; label: string; majorId?: number | null }>;
   /** Siswa yang sudah dipakai mapping lain; backend menolak siswa yang sama di dua mapping. */
   excludeIds: number[];
+  /** Bila diisi, hanya siswa dari jurusan ini yang bisa dipilih. */
+  majorId?: number | null;
   loading?: boolean;
   placeholder: string;
 }>();
@@ -19,11 +21,13 @@ const search = defineModel<string>('search', { default: '' });
 
 const { t } = useI18n();
 
-const availableOptions = computed(() => props.options.filter((o) => !props.excludeIds.includes(o.value)));
+const availableOptions = computed(() => props.options.filter((o) =>
+  !props.excludeIds.includes(o.value) && (!props.majorId || o.majorId === props.majorId)
+));
 
 const add = (value: string | number | null) => {
   const option = availableOptions.value.find((o) => o.value === value);
-  if (option) picked.value = [...picked.value, { id: option.value, label: option.label }];
+  if (option) picked.value = [...picked.value, { id: option.value, label: option.label, majorId: option.majorId ?? null }];
 };
 
 const remove = (id: number) => {

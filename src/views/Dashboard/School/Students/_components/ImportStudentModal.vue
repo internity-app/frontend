@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useForm } from 'vee-validate';
+import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import ImportFileField from '@/components/ui/ImportFileField.vue';
+import ImportPasswordField from '@/components/ui/ImportPasswordField.vue';
 import ImportProgressPanel from '@/views/Dashboard/School/Imports/_components/ImportProgressPanel.vue';
 import { useImportStudentMutation, useDownloadStudentImportTemplateMutation } from '@/hooks/School/Students/student.mutations';
 import { Upload, Download, Loader2, FileSpreadsheet, X } from '@lucide/vue';
@@ -27,31 +30,46 @@ const batchId = ref<number | null>(null);
 const { mutate: importStudents, isPending } = useImportStudentMutation();
 const { mutate: downloadTemplate, isPending: isDownloading } = useDownloadStudentImportTemplateMutation();
 
-watch(() => props.open, (isOpen) => {
-  if (!isOpen) return;
-  selectedFile.value = null;
-  fileError.value = null;
-  batchId.value = null;
+const schema = computed(() => z.object({
+  initial_password: z.string({ required_error: t('ui.importPassword.validation.required') })
+    .min(1, t('ui.importPassword.validation.required'))
+    .min(8, t('ui.importPassword.validation.min'))
+    .max(72, t('ui.importPassword.validation.max')),
+}));
+
+const { handleSubmit, resetForm } = useForm({
+  validationSchema: schema,
+  initialValues: { initial_password: '' },
 });
 
 const handleReset = () => {
   selectedFile.value = null;
   fileError.value = null;
   batchId.value = null;
+  resetForm();
 };
+
+watch(() => props.open, (isOpen) => {
+  if (isOpen) handleReset();
+});
+
+const submitImport = handleSubmit((values) => {
+  if (!selectedFile.value) return;
+
+  importStudents({ file: selectedFile.value, initial_password: values.initial_password }, {
+    onSuccess: (res) => {
+      if (res.data?.id) batchId.value = res.data.id;
+      else emit('update:open', false);
+    }
+  });
+});
 
 const handleUpload = () => {
   if (!selectedFile.value) {
     fileError.value = t('ui.importFile.required');
     return;
   }
-
-  importStudents({ file: selectedFile.value }, {
-    onSuccess: (res) => {
-      if (res.data?.id) batchId.value = res.data.id;
-      else emit('update:open', false);
-    }
-  });
+  submitImport();
 };
 </script>
 
@@ -95,6 +113,8 @@ const handleUpload = () => {
           <Label>{{ t('schoolPeople.students.import.step2') }}</Label>
           <ImportFileField v-model="selectedFile" v-model:error="fileError" :disabled="isPending" />
         </div>
+
+        <ImportPasswordField :disabled="isPending" />
       </div>
 
       <DialogFooter v-if="!batchId">

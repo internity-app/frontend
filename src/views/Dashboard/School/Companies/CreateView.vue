@@ -6,6 +6,7 @@ import { useForm } from 'vee-validate';
 import * as z from 'zod';
 
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
@@ -94,8 +95,8 @@ const toggleCategory = (id: number) => {
   setFieldValue('category_ids', current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
 };
 
-const onMouFilePicked = (event: Event) => {
-  setFieldValue('mou_file', (event.target as HTMLInputElement).files?.[0]);
+const onMouFilePicked = (files: File[]) => {
+  setFieldValue('mou_file', files[0]);
 };
 
 const { mutate: createCompany, isPending } = useCreateCompanyMutation();
@@ -228,10 +229,14 @@ const onSubmit = handleSubmit((values) => {
         <FormField v-if="canUploadMou" name="mou_file">
           <FormItem class="md:col-span-2">
             <FormLabel>{{ t('schoolPlacement.companies.form.mouFile') }}</FormLabel>
-            <FormControl>
-              <Input type="file" accept=".pdf" @change="onMouFilePicked" />
-            </FormControl>
-            <p class="text-xs text-slate-500">{{ t('schoolPlacement.companies.form.mouFileHint') }}</p>
+            <FileAttachmentPicker
+              :model-value="values.mou_file ? [values.mou_file] : []"
+              accept=".pdf"
+              :hint="t('schoolPlacement.companies.form.mouFileHint')"
+              :max-files="1"
+              :disabled="isPending"
+              @update:model-value="onMouFilePicked"
+            />
             <FormMessage />
           </FormItem>
         </FormField>

@@ -19,8 +19,11 @@ import PageHeader from '@/components/ui/PageHeader.vue';
 import PageTabs from '@/components/ui/PageTabs.vue';
 import SignaturePad from '@/components/ui/SignaturePad.vue';
 import ImageAttachmentPicker from '@/components/ui/ImageAttachmentPicker.vue';
+import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import { useImagePreview } from '@/composables/Common/useImagePreview';
 
 const { t } = useI18n();
+const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
 const authStore = useAuthStore();
 const avatarUrl = computed(() => resolveStorageUrl(authStore.user?.avatar));
 const mustChangePassword = computed(() => !!authStore.user?.must_change_password);
@@ -252,7 +255,14 @@ const roleName = computed(() => {
                 {{ t('settings.signature.registered') }}
               </p>
               <div class="flex flex-col items-center justify-center p-6 border border-slate-200 rounded-lg bg-slate-50 space-y-3">
-                <img :src="getStorageUrl(signatureUrl)" :alt="t('settings.signature.alt')" class="max-w-75 h-auto border border-slate-200 rounded-lg bg-white p-2" />
+                <button
+                  type="button"
+                  class="cursor-pointer"
+                  :aria-label="t('settings.signature.alt')"
+                  @click="showPreview([{ url: getStorageUrl(signatureUrl), title: t('settings.signature.alt') }])"
+                >
+                  <img :src="getStorageUrl(signatureUrl)" :alt="t('settings.signature.alt')" class="max-w-75 h-auto border border-slate-200 rounded-lg bg-white p-2" />
+                </button>
               </div>
               <div v-if="canUpdate" class="flex justify-end pt-3 border-t border-slate-200">
                 <Button type="button" variant="destructive" @click="handleDeleteSignature" :disabled="isDeletingSignature" class="flex items-center gap-1.5 cursor-pointer">
@@ -334,5 +344,7 @@ const roleName = computed(() => {
         </div>
       </div>
     </div>
+
+    <ImagePreviewDialog v-model:open="previewOpen" :images="previewImages" :start-index="previewStart" />
   </div>
 </template>

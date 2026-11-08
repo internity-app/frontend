@@ -83,6 +83,9 @@
   "dateInput": {
     "openCalendar": "Open calendar"
   },
+  "fileLink": {
+    "fallbackName": "View attachment"
+  },
   "imagePreview": {
     "description": "Photo preview",
     "previous": "Previous photo",
@@ -116,6 +119,16 @@
     "remove": "Remove file",
     "drop": "Click or drag a file here",
     "formats": ".xlsx, .xls, or .csv format (max. 10 MB)"
+  },
+  "importPassword": {
+    "label": "Initial Password for New Accounts",
+    "placeholder": "Enter the initial password",
+    "hint": "All new accounts from this file use this password and must change it on first sign-in. Share it with the users.",
+    "validation": {
+      "required": "The initial password is required.",
+      "min": "The initial password must be at least 8 characters.",
+      "max": "The initial password must be at most 72 characters."
+    }
   },
   "stringList": {
     "placeholder": "Write an item...",

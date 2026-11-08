@@ -117,14 +117,15 @@ const handleLogout = () => {
   logout()
 }
 
-const canAccessChat = computed(() => !!authStore.user)
+const canAccessChat = computed(() => !!authStore.user && !authStore.mustChangePassword)
 
 const chatRoomFilters = ref({ filter: 'all' as const })
 const { data: chatRoomsData } = useChatRoomsInfiniteQuery(chatRoomFilters, canAccessChat)
 const allChatRooms = computed(() => flattenChatRooms(chatRoomsData.value))
 const recentChatRooms = computed(() => allChatRooms.value.slice(0, 5))
 const chatUnreadCount = computed(() => allChatRooms.value.reduce((total, room) => total + (room.is_muted ? 0 : room.unread_count), 0))
-const canReadAnnouncements = computed(() => authStore.hasPermission("announcements:read"))
+const canReadAnnouncements = computed(() => authStore.hasPermission("announcements:read") && !authStore.mustChangePassword)
+const canReadNotifications = computed(() => authStore.hasPermission('auth:read') && !authStore.mustChangePassword)
 
 const userAvatarUrl = computed(() => resolveStorageUrl(authStore.user?.avatar))
 const failedAvatarUrl = ref<string | null>(null)
@@ -229,7 +230,7 @@ const failedAvatarUrl = ref<string | null>(null)
       />
 
       <NotificationBell
-        v-if="authStore.hasPermission('auth:read')"
+        v-if="canReadNotifications"
         data-tour="topbar-notifications"
         v-model:open="notificationsOpen"
       />
@@ -286,7 +287,7 @@ const failedAvatarUrl = ref<string | null>(null)
             </div>
   
             <div class="space-y-0.5">
-              <Button v-if="authStore.hasPermission('auth:read')" variant="ghost" class="w-full justify-start" @click="$router.push('/dashboard/system/notifications'); dropdownOpen = false">
+              <Button v-if="canReadNotifications" variant="ghost" class="w-full justify-start" @click="$router.push('/dashboard/system/notifications'); dropdownOpen = false">
                 <Bell class="size-3.5" />
                 {{ t('layout.topbar.notifications') }}
               </Button>

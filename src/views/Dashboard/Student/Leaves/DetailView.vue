@@ -12,7 +12,9 @@ import { useStudentLeaveDetailQuery } from '@/hooks/Student/Leaves/leave.queries
 import VerifyLeaveDialog from './_components/VerifyLeaveDialog.vue';
 import { formatDate, formatDateTimeShort } from '@/lib/date';
 import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getLeaveStatusVariant, isLeaveAwaitingVerification, needsCompanyApproval } from './_components/leaveHelpers';
-import { CalendarOff, Loader2, Paperclip, ShieldCheck } from '@lucide/vue';
+import { isImageFile } from '@/lib/file';
+import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
+import { CalendarOff, Loader2, ShieldCheck } from '@lucide/vue';
 import type { LeaveApprovalStatus, LeaveType } from '@/types/Student/Leaves/leave';
 
 const { t, te } = useI18n();
@@ -36,9 +38,6 @@ const leave = computed(() => data.value?.data ?? null);
 const canShowVerify = computed(() => canVerify.value && leave.value !== null && isLeaveAwaitingVerification(leave.value, isCompanyReviewer.value));
 
 const showVerifyDialog = ref(false);
-
-const isImageFile = (file: { file_name: string | null; file_path: string; mime_type?: string | null }) =>
-  file.mime_type ? file.mime_type.startsWith('image/') : /\.(jpe?g|png)$/i.test(file.file_name || file.file_path);
 
 const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
 
@@ -120,14 +119,7 @@ const openAttachment = (id: number) => {
                 class="max-h-80 rounded-lg border border-slate-200 bg-slate-100 object-contain"
               />
             </button>
-            <a
-              :href="file.file_path"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="flex items-center gap-1 text-teal-internity hover:underline"
-            >
-              <Paperclip class="w-4 h-4" /> {{ file.file_name || t('studentServices.leaves.detail.viewAttachment') }}
-            </a>
+            <FileAttachmentLink :file="file" :gallery="leave.attachments" :label="file.file_name || t('studentServices.leaves.detail.viewAttachment')" />
           </li>
         </ul>
         <p v-else class="text-slate-400">{{ t('studentServices.leaves.detail.noAttachment') }}</p>

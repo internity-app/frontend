@@ -40,10 +40,11 @@ export const SupervisorService = {
     }
   },
 
-  importSupervisors: async (file: File, duplicateStrategy: DuplicateStrategy) => {
+  importSupervisors: async (file: File, duplicateStrategy: DuplicateStrategy, initialPassword: string) => {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('duplicate_strategy', duplicateStrategy);
+    formData.append('initial_password', initialPassword);
     const response = await api.post<ApiResponse<ImportBatch>>('v1/school/supervisors/import', formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     });

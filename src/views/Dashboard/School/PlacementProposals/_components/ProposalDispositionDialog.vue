@@ -6,14 +6,19 @@ import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { DateInput } from '@/components/ui/date-input';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { usePlacementFormOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useUpdateProposalDispositionMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
 import { useAuthStore } from '@/stores/auth';
+import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
 import { Check, Loader2, X } from '@lucide/vue';
 import type { ProposalDecision, ProposalStudent } from '@/types/School/PlacementProposals/placementProposal';
+
+/** Mengikuti UpdateStudentDispositionRequest di backend: mimes:pdf,jpg,jpeg,png, max:10240 (KB). */
+const MAX_LETTER_SIZE = 10 * 1024 * 1024;
 
 const props = defineProps<{
   open: boolean;
@@ -53,12 +58,34 @@ const { handleSubmit, setFieldValue, resetForm, values } = useForm<DispositionFo
 });
 
 const supervisorSearch = ref('');
+const replyLetter = ref<File | null>(null);
+const replyLetterError = ref<string | null>(null);
 
 watch(() => props.open, (isOpen) => {
   if (!isOpen) return;
   resetForm();
   supervisorSearch.value = '';
+  replyLetter.value = null;
+  replyLetterError.value = null;
 });
+
+const onReplyLetterPicked = (file: File | null) => {
+  if (!file) {
+    replyLetter.value = null;
+    replyLetterError.value = null;
+    return;
+  }
+  if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) {
+    replyLetterError.value = t('schoolPlacement.proposals.disposition.replyLetterInvalidFormat');
+    return;
+  }
+  if (file.size > MAX_LETTER_SIZE) {
+    replyLetterError.value = t('schoolPlacement.proposals.disposition.replyLetterTooLarge');
+    return;
+  }
+  replyLetterError.value = null;
+  replyLetter.value = file;
+};
 
 /**
  * Endpoint form-options hanya untuk izin placements:create, jadi hanya dimuat saat dialog terima dibuka oleh pemilik izin itu.
@@ -84,8 +111,9 @@ const onSubmit = handleSubmit((formValues) => {
         school_supervisor_id: formValues.school_supervisor_id,
         start_date: formValues.start_date || null,
         end_date: formValues.end_date || null,
+        reply_letter_file: replyLetter.value,
       }
-    : { status: props.decision, notes };
+    : { status: props.decision, notes, reply_letter_file: replyLetter.value };
 
   updateDisposition({ studentEntryId: props.entry.id, payload }, { onSuccess: () => emit('update:open', false) });
 });
@@ -153,6 +181,18 @@ const onSubmit = handleSubmit((formValues) => {
             <FormMessage />
           </FormItem>
         </FormField>
+
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.proposals.disposition.replyLetter') }}</Label>
+          <FileAttachmentPicker
+            :model-value="replyLetter ? [replyLetter] : []"
+            accept=".pdf,.jpg,.jpeg,.png"
+            :hint="t('schoolPlacement.proposals.disposition.replyLetterHint')"
+            :max-files="1"
+            @update:model-value="(files) => onReplyLetterPicked(files[0] ?? null)"
+          />
+          <p v-if="replyLetterError" class="text-sm text-destructive">{{ replyLetterError }}</p>
+        </div>
       </form>
 
       <DialogFooter>

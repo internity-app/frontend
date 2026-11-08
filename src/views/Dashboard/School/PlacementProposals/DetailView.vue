@@ -4,16 +4,21 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
+import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
 import { Button } from '@/components/ui/button';
+import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
 import { Badge } from '@/components/ui/badge';
 import ProposalDispositionDialog from './_components/ProposalDispositionDialog.vue';
 import ProposalReviewDialog from './_components/ProposalReviewDialog.vue';
 import { usePlacementProposalDetailQuery } from '@/hooks/School/PlacementProposals/placementProposal.queries';
-import { useUploadProposalLetterMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
+import {
+  useSendProposalToCompanyMutation,
+  useUploadProposalLetterMutation,
+  useUploadProposalReplyLetterMutation,
+} from '@/hooks/School/PlacementProposals/placementProposal.mutations';
 import { useAuthStore } from '@/stores/auth';
-import { formatDate } from '@/lib/date';
-import { resolveStorageUrl } from '@/lib/file';
-import { Check, ClipboardCheck, FileText, Loader2, Paperclip, UploadCloud, X } from '@lucide/vue';
+import { formatDate, formatDateTime } from '@/lib/date';
+import { Check, ClipboardCheck, FileText, Loader2, Mail, Paperclip, UploadCloud, X } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { PROPOSAL_DISPOSITION_VARIANTS, PROPOSAL_STATUS_VARIANTS } from '@/types/School/PlacementProposals/placementProposal';
 import type { ProposalDecision, ProposalStudent } from '@/types/School/PlacementProposals/placementProposal';
@@ -38,27 +43,63 @@ const canUploadLetter = computed(() => (
   && (proposal.value?.status === 'Submitted' || proposal.value?.status === 'Received')
 ));
 
+const canManageCompanyStep = computed(() => authStore.hasPermission('placements:update') || authStore.hasPermission('placements:create'));
+const canSendToCompany = computed(() => canManageCompanyStep.value && proposal.value?.status === 'Received');
+const canUploadReplyLetter = computed(() => (
+  canManageCompanyStep.value
+  && (proposal.value?.status === 'Received' || proposal.value?.status === 'Processed')
+));
+const showCompanyStep = computed(() => (
+  !!proposal.value
+  && (proposal.value.status === 'Received' || proposal.value.status === 'Processed' || !!proposal.value.sent_to_company_at)
+));
+
 const reviewOpen = ref(false);
 
 const { mutate: uploadLetter, isPending: isUploading } = useUploadProposalLetterMutation();
-const letterInput = ref<HTMLInputElement | null>(null);
+const { mutate: sendToCompany, isPending: isSending } = useSendProposalToCompanyMutation();
+const { mutate: uploadReplyLetter, isPending: isUploadingReply } = useUploadProposalReplyLetterMutation();
+const letterFile = ref<File | null>(null);
 const letterError = ref<string | null>(null);
+const replyLetterFile = ref<File | null>(null);
+const replyLetterError = ref<string | null>(null);
 
-const onLetterPicked = (event: Event) => {
-  const target = event.target as HTMLInputElement;
-  const file = target.files?.[0];
-  target.value = '';
-  if (!file || !proposalId.value) return;
-  if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) {
-    letterError.value = t('schoolPlacement.proposals.detail.letterInvalidFormat');
+const validateLetter = (file: File): string | null => {
+  if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) return t('schoolPlacement.proposals.detail.letterInvalidFormat');
+  if (file.size > MAX_LETTER_SIZE) return t('schoolPlacement.proposals.detail.letterTooLarge');
+  return null;
+};
+
+const onReplyLetterPicked = (file: File | null) => {
+  if (!file) {
+    replyLetterFile.value = null;
+    replyLetterError.value = null;
     return;
   }
-  if (file.size > MAX_LETTER_SIZE) {
-    letterError.value = t('schoolPlacement.proposals.detail.letterTooLarge');
+  const error = validateLetter(file);
+  replyLetterError.value = error;
+  if (!error) replyLetterFile.value = file;
+};
+
+const onLetterPicked = (file: File | null) => {
+  if (!file) {
+    letterFile.value = null;
+    letterError.value = null;
     return;
   }
-  letterError.value = null;
-  uploadLetter({ id: proposalId.value, file });
+  const error = validateLetter(file);
+  letterError.value = error;
+  if (!error) letterFile.value = file;
+};
+
+const submitReplyLetter = () => {
+  if (!replyLetterFile.value || !proposalId.value) return;
+  uploadReplyLetter({ id: proposalId.value, file: replyLetterFile.value }, { onSuccess: () => { replyLetterFile.value = null; } });
+};
+
+const submitLetter = () => {
+  if (!letterFile.value || !proposalId.value) return;
+  uploadLetter({ id: proposalId.value, file: letterFile.value }, { onSuccess: () => { letterFile.value = null; } });
 };
 
 const dialogOpen = ref(false);
@@ -97,6 +138,23 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
       h(Badge, { variant: PROPOSAL_DISPOSITION_VARIANTS[row.original.disposition_status] }, () => t(`schoolPlacement.proposals.disposition.status.${row.original.disposition_status}`)),
       row.original.disposition_notes ? h('span', { class: 'text-xs text-slate-500' }, row.original.disposition_notes) : null,
     ]),
+  },
+  {
+    id: 'companyAnswer',
+    header: t('schoolPlacement.proposals.detail.columns.companyAnswer'),
+    cell: ({ row }) => {
+      const entry = row.original;
+      if (!entry.company_response_status) {
+        return h('span', { class: 'text-xs text-slate-500' }, entry.answer_source === 'school'
+          ? t('schoolPlacement.proposals.detail.answerSource.school')
+          : t('schoolPlacement.proposals.detail.companyAnswerNone'));
+      }
+      return h('div', { class: 'flex flex-col items-start gap-1' }, [
+        h(Badge, { variant: PROPOSAL_DISPOSITION_VARIANTS[entry.company_response_status] }, () => t(`schoolPlacement.proposals.disposition.status.${entry.company_response_status}`)),
+        entry.company_response_notes ? h('span', { class: 'text-xs text-slate-500' }, entry.company_response_notes) : null,
+        entry.company_responded_at ? h('span', { class: 'text-xs text-slate-400' }, formatDateTime(entry.company_responded_at)) : null,
+      ]);
+    },
   },
   {
     id: 'actions',
@@ -176,21 +234,85 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
 
         <div class="flex flex-wrap items-center gap-3 border-t pt-4">
           <p class="flex items-center gap-2 text-sm text-slate-600">
-            <Paperclip class="w-4 h-4" />
-            <a v-if="proposal.application_file?.file_path" :href="resolveStorageUrl(proposal.application_file.file_path)" target="_blank" rel="noopener" class="underline text-teal-700">
-              {{ proposal.application_file.file_name || t('schoolPlacement.proposals.detail.openLetter') }}
-            </a>
-            <template v-else>{{ proposal.application_file?.file_name || t('schoolPlacement.proposals.detail.noLetter') }}</template>
+            <FileAttachmentLink
+              v-if="proposal.application_file?.file_path"
+              :file="proposal.application_file"
+              :label="proposal.application_file.file_name || t('schoolPlacement.proposals.detail.openLetter')"
+            />
+            <template v-else>
+              <Paperclip class="w-4 h-4" />
+              {{ proposal.application_file?.file_name || t('schoolPlacement.proposals.detail.noLetter') }}
+            </template>
           </p>
-          <template v-if="canUploadLetter">
-            <input ref="letterInput" type="file" accept=".pdf,.jpg,.jpeg,.png" class="hidden" @change="onLetterPicked" />
-            <Button variant="outline" size="sm" :disabled="isUploading" @click="letterInput?.click()">
-              <Loader2 v-if="isUploading" class="w-4 h-4 animate-spin" />
-              <UploadCloud v-else class="w-4 h-4" />
-              {{ proposal.application_file ? t('schoolPlacement.proposals.detail.replaceLetter') : t('schoolPlacement.proposals.detail.uploadLetter') }}
+        </div>
+        <div v-if="canUploadLetter" class="space-y-3">
+          <FileAttachmentPicker
+            :model-value="letterFile ? [letterFile] : []"
+            accept=".pdf,.jpg,.jpeg,.png"
+            :hint="t('schoolPlacement.proposals.detail.uploadHint')"
+            :max-files="1"
+            :disabled="isUploading"
+            @update:model-value="(files) => onLetterPicked(files[0] ?? null)"
+          />
+          <p v-if="letterError" class="text-sm text-destructive">{{ letterError }}</p>
+          <Button variant="navy" size="sm" :disabled="!letterFile || isUploading" @click="submitLetter">
+            <Loader2 v-if="isUploading" class="w-4 h-4 animate-spin" />
+            <UploadCloud v-else class="w-4 h-4" />
+            {{ proposal.application_file ? t('schoolPlacement.proposals.detail.replaceLetter') : t('schoolPlacement.proposals.detail.uploadLetter') }}
+          </Button>
+        </div>
+
+        <div v-if="showCompanyStep" class="space-y-3 border-t pt-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-navy-internity">{{ t('schoolPlacement.proposals.detail.companyStepTitle') }}</h3>
+              <p class="text-sm text-slate-600">
+                {{ proposal.sent_to_company_at
+                  ? t('schoolPlacement.proposals.detail.sentToCompanyAt', { date: formatDateTime(proposal.sent_to_company_at) })
+                  : t('schoolPlacement.proposals.detail.notSentToCompany') }}
+              </p>
+            </div>
+            <Button v-if="canSendToCompany" variant="navy" size="sm" :disabled="isSending" @click="proposalId && sendToCompany(proposalId)">
+              <Loader2 v-if="isSending" class="w-4 h-4 animate-spin" />
+              <Mail v-else class="w-4 h-4" />
+              {{ proposal.sent_to_company_at ? t('schoolPlacement.proposals.detail.resendToCompany') : t('schoolPlacement.proposals.detail.sendToCompany') }}
             </Button>
-          </template>
-          <p v-if="letterError" class="w-full text-sm text-destructive">{{ letterError }}</p>
+          </div>
+          <p v-if="canSendToCompany" class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.sendToCompanyHint') }}</p>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <p class="flex items-center gap-2 text-sm text-slate-600">
+              <span class="font-semibold text-navy-internity">{{ t('schoolPlacement.proposals.detail.replyLetterTitle') }}:</span>
+              <FileAttachmentLink
+                v-if="proposal.reply_letter_file?.file_path"
+                :file="proposal.reply_letter_file"
+                :label="proposal.reply_letter_file.file_name || t('schoolPlacement.proposals.detail.openReplyLetter')"
+              />
+              <template v-else>
+                <Paperclip class="w-4 h-4" />
+                {{ t('schoolPlacement.proposals.detail.noReplyLetter') }}
+              </template>
+            </p>
+            <Badge v-if="proposal.reply_letter_status" :variant="proposal.reply_letter_status === 'attached' ? 'success' : 'warning'">
+              {{ t(`schoolPlacement.proposals.detail.replyLetterStatus.${proposal.reply_letter_status}`) }}
+            </Badge>
+          </div>
+          <div v-if="canUploadReplyLetter" class="space-y-3">
+            <FileAttachmentPicker
+              :model-value="replyLetterFile ? [replyLetterFile] : []"
+              accept=".pdf,.jpg,.jpeg,.png"
+              :hint="t('schoolPlacement.proposals.detail.uploadHint')"
+              :max-files="1"
+              :disabled="isUploadingReply"
+              @update:model-value="(files) => onReplyLetterPicked(files[0] ?? null)"
+            />
+            <p v-if="replyLetterError" class="text-sm text-destructive">{{ replyLetterError }}</p>
+            <Button variant="navy" size="sm" :disabled="!replyLetterFile || isUploadingReply" @click="submitReplyLetter">
+              <Loader2 v-if="isUploadingReply" class="w-4 h-4 animate-spin" />
+              <UploadCloud v-else class="w-4 h-4" />
+              {{ proposal.reply_letter_file ? t('schoolPlacement.proposals.detail.replaceReplyLetter') : t('schoolPlacement.proposals.detail.uploadReplyLetter') }}
+            </Button>
+          </div>
         </div>
 
         <div v-if="canReview" class="flex flex-wrap items-center gap-3 border-t pt-4">

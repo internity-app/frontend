@@ -1,0 +1,72 @@
+{
+  "type": {
+    "BPJS": "BPJS Kesehatan",
+    "Private": "Asuransi Swasta",
+    "Other": "Lainnya"
+  },
+  "columns": {
+    "number": "No",
+    "student": "Siswa",
+    "class": "Kelas",
+    "type": "Jenis",
+    "provider": "Penyedia",
+    "cardNumber": "Nomor Kartu",
+    "coverageClass": "Kelas Layanan",
+    "validUntil": "Berlaku Sampai",
+    "notes": "Catatan",
+    "actions": "Aksi"
+  },
+  "index": {
+    "title": "Asuransi Kesehatan",
+    "subtitle": "Kelola data asuransi kesehatan Anda selama menjalani PKL.",
+    "create": "Tambah Asuransi",
+    "actions": {
+      "edit": "Ubah",
+      "delete": "Hapus"
+    },
+    "deleteConfirm": {
+      "title": "Hapus Data Asuransi",
+      "message": "Hapus data asuransi {type} dengan nomor kartu {cardNumber}? Tindakan ini tidak dapat dibatalkan.",
+      "confirm": "Hapus"
+    }
+  },
+  "create": {
+    "title": "Tambah Asuransi Kesehatan",
+    "subtitle": "Catat asuransi kesehatan yang Anda miliki agar sekolah dapat membantu saat dibutuhkan."
+  },
+  "edit": {
+    "title": "Ubah Asuransi Kesehatan",
+    "subtitle": "Perbarui data asuransi kesehatan Anda."
+  },
+  "form": {
+    "detailsTitle": "Data Asuransi",
+    "insuranceType": "Jenis Asuransi",
+    "insuranceTypePlaceholder": "Pilih jenis asuransi",
+    "providerName": "Nama Penyedia",
+    "providerNamePlaceholder": "Contoh: Prudential",
+    "cardNumber": "Nomor Kartu",
+    "cardNumberPlaceholder": "Masukkan nomor kartu atau polis",
+    "coverageClass": "Kelas Layanan",
+    "coverageClassPlaceholder": "Contoh: Kelas 2",
+    "validUntil": "Berlaku Sampai",
+    "notes": "Catatan",
+    "notesPlaceholder": "Tambahkan informasi lain bila perlu",
+    "notesCount": "{count} dari {max} karakter",
+    "submitCreate": "Simpan",
+    "submitEdit": "Simpan Perubahan",
+    "validation": {
+      "insuranceTypeRequired": "Pilih jenis asuransi",
+      "providerNameRequired": "Nama penyedia wajib diisi untuk jenis asuransi ini",
+      "providerNameMax": "Nama penyedia maksimal {max} karakter",
+      "cardNumberRequired": "Nomor kartu wajib diisi",
+      "cardNumberMax": "Nomor kartu maksimal {max} karakter",
+      "coverageClassMax": "Kelas layanan maksimal {max} karakter",
+      "notesMax": "Catatan maksimal {max} karakter"
+    }
+  },
+  "school": {
+    "title": "Asuransi Kesehatan Siswa",
+    "subtitle": "Lihat data asuransi kesehatan siswa di sekolah Anda.",
+    "studentFilter": "Cari dan pilih siswa"
+  }
+}

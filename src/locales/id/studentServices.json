@@ -155,6 +155,13 @@
     "form": {
       "yearlyHint": "Tracer study diisi sekali per tahun. Mengisi ulang di tahun {year} menggantikan jawaban Anda sebelumnya.",
       "currentActivity": "Kegiatan Anda Saat Ini",
+      "conditionsHint": "Anda bisa melaporkan lebih dari satu kondisi sekaligus, misalnya kuliah sambil bekerja. Status Lainnya tidak bisa digabung dengan kondisi lain.",
+      "conditionNumber": "Kondisi ke-{number}",
+      "conditionStatus": "Status Kondisi",
+      "addCondition": "Tambah Kondisi",
+      "removeCondition": "Hapus Kondisi",
+      "addDisabledOther": "Status Lainnya tidak bisa digabung dengan kondisi lain.",
+      "addDisabledMax": "Semua status yang bisa digabung sudah dipakai. Satu status hanya boleh muncul sekali.",
       "institution": {
         "Employed": "Nama Perusahaan / Instansi",
         "HigherEducation": "Nama Kampus / Lembaga Pendidikan",
@@ -192,7 +199,11 @@
         "waitingMin": "Minimal 0",
         "waitingMax": "Maksimal 120 bulan",
         "notesMax": "Catatan maksimal 1000 karakter",
-        "institutionRequired": "{label} wajib diisi"
+        "institutionRequired": "{label} wajib diisi",
+        "conditionsMin": "Isi minimal satu kondisi",
+        "conditionsMax": "Maksimal 4 kondisi",
+        "statusDuplicate": "Status ini sudah dipakai kondisi lain",
+        "otherExclusive": "Status Lainnya tidak bisa digabung dengan kondisi lain"
       }
     }
   },

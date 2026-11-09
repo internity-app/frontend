@@ -25,7 +25,21 @@
       "approvedAt": "Approved on",
       "pdf": "PDF file",
       "pdfAvailable": "PDF file available",
-      "noPdf": "No PDF file yet"
+      "noPdf": "No PDF file yet",
+      "mouNumber": "MoU number",
+      "mouTitle": "MoU title",
+      "startsAt": "Valid from",
+      "endsAt": "Valid until",
+      "notFoundTitle": "MoU not found",
+      "notFoundDescription": "This MoU may have been deleted, or you may not have access to it.",
+      "sections": {
+        "agreement": "Agreement Information",
+        "agreementDescription": "The parties involved and how long the agreement is valid.",
+        "document": "Document",
+        "documentDescription": "The signed MoU file.",
+        "approval": "Approval",
+        "approvalDescription": "Who approved this MoU and when."
+      }
     },
     "status": {
       "approved": "In force",
@@ -88,7 +102,7 @@
       "period": "Internship period",
       "sentAt": "Sent on",
       "major": "Major",
-      "branch": "Branch",
+      "branch": "Placement Location",
       "proposedBy": "Proposed by",
       "notes": "School notes",
       "applicationLetter": "Proposal letter",
@@ -120,6 +134,15 @@
       "companyAnswerNone": "Not answered yet",
       "answerSource": {
         "school": "Recorded by school"
+      },
+      "notFoundTitle": "Proposal not found",
+      "notFoundDescription": "This proposal may have been deleted, or you may not have access to it.",
+      "sections": {
+        "info": "Proposal Information",
+        "infoDescription": "Details of the proposal the school sent to your company.",
+        "studentsDescription": "Your company's answer and the school's decision for each student.",
+        "documents": "Letters",
+        "documentsDescription": "The school's application letter and your company's reply letter."
       }
     },
     "respond": {

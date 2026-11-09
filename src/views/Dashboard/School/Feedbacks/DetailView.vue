@@ -5,7 +5,15 @@ import { useI18n } from 'vue-i18n';
 import { formatDateTime as formatDateTimeLocale } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useAuthStore } from '@/stores/auth';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import {
+  DetailCallout,
+  DetailHero,
+  DetailLoading,
+  DetailMetaItem,
+  DetailPage,
+  DetailSection,
+  DetailTopBar,
+} from '@/components/ui/detail';
 import QuestionDistributionChart from '@/components/ui/question/QuestionDistributionChart.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
@@ -24,7 +32,7 @@ import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placem
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { ClipboardList, Edit, Eye, Loader2, Download, MessageSquareText } from '@lucide/vue';
+import { CalendarRange, ChartColumn, ClipboardList, Edit, Eye, Download, ListChecks, MessageSquareText, Users } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { MajorFilters } from '@/types/School/Majors/major';
 import type {
@@ -167,93 +175,83 @@ const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
 </script>
 
 <template>
-  <div class="space-y-6 w-full">
-    <SubpageHeader
+  <DetailPage>
+    <DetailTopBar
       :title="t('schoolFeedback.feedbacks.detail.title')"
       :subtitle="t('schoolFeedback.feedbacks.detail.subtitle')"
-      backUrl="/dashboard/school/feedbacks"
+      back-url="/dashboard/school/feedbacks"
       :icon="ClipboardList"
     >
-      <template #action>
-        <div class="flex gap-2">
-          <Button v-if="canExport" variant="tealOutline" :disabled="isExporting" @click="handleExport('excel')">
-            <Download class="w-4 h-4" />
-            {{ t('schoolFeedback.feedbacks.detail.exportExcel') }}
-          </Button>
-          <Button v-if="canExport" variant="tealOutline" :disabled="isExporting" @click="handleExport('pdf')">
-            <Download class="w-4 h-4" />
-            {{ t('schoolFeedback.feedbacks.detail.exportPdf') }}
-          </Button>
-          <Button v-if="canManage" variant="navy" @click="router.push({ name: 'school.feedbacks.edit', params: { id: feedbackId } })">
-            <Edit class="w-4 h-4" />
-            {{ t('schoolFeedback.common.edit') }}
-          </Button>
-        </div>
+      <template v-if="canExport || canManage" #actions>
+        <Button v-if="canExport" variant="tealOutline" :disabled="isExporting" @click="handleExport('excel')">
+          <Download class="w-4 h-4" />
+          {{ t('schoolFeedback.feedbacks.detail.exportExcel') }}
+        </Button>
+        <Button v-if="canExport" variant="tealOutline" :disabled="isExporting" @click="handleExport('pdf')">
+          <Download class="w-4 h-4" />
+          {{ t('schoolFeedback.feedbacks.detail.exportPdf') }}
+        </Button>
+        <Button v-if="canManage" variant="navy" @click="router.push({ name: 'school.feedbacks.edit', params: { id: feedbackId } })">
+          <Edit class="w-4 h-4" />
+          {{ t('schoolFeedback.common.edit') }}
+        </Button>
       </template>
-    </SubpageHeader>
+    </DetailTopBar>
 
-    <div v-if="isLoadingFeedback" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
-    </div>
+    <DetailLoading v-if="isLoadingFeedback" :sections="1" />
 
-    <div v-else-if="isFeedbackError" class="bg-white rounded-md border shadow-sm p-6 text-sm text-red-600">
+    <DetailCallout v-else-if="isFeedbackError" variant="danger">
       {{ t('schoolFeedback.feedbacks.detail.loadError') }}
-    </div>
+    </DetailCallout>
 
-    <div v-else-if="feedback" class="bg-white rounded-md border shadow-sm p-6 space-y-4">
-      <div class="flex items-center justify-between gap-4">
-        <h3 class="text-lg font-bold text-navy-internity">{{ feedback.title }}</h3>
+    <DetailHero v-else-if="feedback" :title="feedback.title" :icon="ClipboardList">
+      <template #badges>
         <Badge :variant="feedback.is_active ? 'success' : 'secondary'">{{ feedback.is_active ? t('schoolFeedback.common.active') : t('schoolFeedback.common.inactive') }}</Badge>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-4 border-t">
-        <div>
-          <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolFeedback.feedbacks.detail.periodLabel') }}</p>
-          <p class="text-sm">{{ feedback.internship_period?.name || '-' }}</p>
-        </div>
-        <div>
-          <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolFeedback.feedbacks.detail.targetLabel') }}</p>
-          <Badge variant="tealSoft">{{ targetRoleLabel(feedback.target_role) }}</Badge>
-        </div>
-        <div>
-          <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolFeedback.feedbacks.detail.questionCount') }}</p>
-          <p class="text-sm">{{ feedback.questions.length }}</p>
-        </div>
-        <div>
-          <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolFeedback.feedbacks.detail.totalResponses') }}</p>
-          <p class="text-sm">{{ report?.total_responses ?? '-' }}</p>
-        </div>
-      </div>
-    </div>
+        <Badge variant="tealSoft">{{ targetRoleLabel(feedback.target_role) }}</Badge>
+      </template>
+      <template #meta>
+        <DetailMetaItem :label="t('schoolFeedback.feedbacks.detail.periodLabel')" :value="feedback.internship_period?.name" :icon="CalendarRange" />
+        <DetailMetaItem :label="t('schoolFeedback.feedbacks.detail.targetLabel')" :value="targetRoleLabel(feedback.target_role)" :icon="Users" />
+        <DetailMetaItem :label="t('schoolFeedback.feedbacks.detail.questionCount')" :value="feedback.questions.length" :icon="ListChecks" />
+        <DetailMetaItem :label="t('schoolFeedback.feedbacks.detail.totalResponses')" :value="report?.total_responses" :icon="MessageSquareText" />
+      </template>
+    </DetailHero>
 
-    <div class="space-y-3">
-      <h3 class="text-lg font-bold text-slate-800">{{ t('schoolFeedback.feedbacks.detail.reportTitle') }}</h3>
-
-      <div v-if="isLoadingReport" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-        <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    <DetailSection
+      :title="t('schoolFeedback.feedbacks.detail.reportTitle')"
+      :description="t('schoolFeedback.feedbacks.detail.reportDescription')"
+      :icon="ChartColumn"
+    >
+      <div v-if="isLoadingReport" class="animate-pulse space-y-4" role="status" :aria-label="t('common.state.loading')">
+        <div v-for="index in 2" :key="index" class="space-y-3 rounded-md border border-slate-100 p-4">
+          <div class="h-4 w-2/3 rounded-full bg-slate-100"></div>
+          <div class="h-3 w-1/4 rounded-full bg-slate-100"></div>
+          <div class="h-16 rounded-md bg-slate-100"></div>
+        </div>
       </div>
 
-      <div v-else-if="isReportError" class="bg-white rounded-md border shadow-sm p-6 text-sm text-red-600">
+      <DetailCallout v-else-if="isReportError" variant="danger">
         {{ t('schoolFeedback.feedbacks.detail.reportError') }}
-      </div>
+      </DetailCallout>
 
-      <div v-else-if="!report || report.report.length === 0" class="bg-white rounded-md border shadow-sm p-6 text-sm text-slate-500">
+      <p v-else-if="!report || report.report.length === 0" class="text-sm text-slate-500">
         {{ t('schoolFeedback.feedbacks.detail.noQuestions') }}
-      </div>
+      </p>
 
       <div v-else class="space-y-4">
         <div
           v-for="(item, idx) in report.report"
           :key="item.question_id"
-          class="bg-white rounded-md border shadow-sm p-5 space-y-3"
+          class="space-y-3 rounded-md border border-slate-200 p-4"
         >
           <div class="flex items-start justify-between gap-3">
-            <p class="text-sm font-bold text-navy-internity">{{ idx + 1 }}. {{ item.question_text }}</p>
-            <Badge variant="outline">{{ questionTypeLabel(item.type) }}</Badge>
+            <p class="min-w-0 break-words text-sm font-bold text-navy-internity">{{ idx + 1 }}. {{ item.question_text }}</p>
+            <Badge variant="outline" class="shrink-0">{{ questionTypeLabel(item.type) }}</Badge>
           </div>
           <p class="text-xs text-slate-500">{{ t('schoolFeedback.feedbacks.detail.answersCount', { count: item.total_responses }) }}</p>
 
           <template v-if="item.type === 'Scale'">
-            <p class="text-sm">{{ t('schoolFeedback.feedbacks.detail.average') }} <span class="font-bold text-teal-700">{{ item.summary.average ?? 0 }}</span> / 5</p>
+            <p class="text-sm">{{ t('schoolFeedback.feedbacks.detail.average') }} <span class="font-bold text-teal-internity">{{ item.summary.average ?? 0 }}</span> / 5</p>
           </template>
 
           <QuestionDistributionChart
@@ -270,7 +268,7 @@ const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
           </Button>
         </div>
       </div>
-    </div>
+    </DetailSection>
 
     <Dialog :open="!!essayItem" @update:open="(open) => { if (!open) essayItem = null }">
       <DialogContent class="sm:max-w-2xl">
@@ -290,60 +288,68 @@ const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
       </DialogContent>
     </Dialog>
 
-    <div class="space-y-3">
-      <h3 class="text-lg font-bold text-slate-800">{{ t('schoolFeedback.feedbacks.detail.responsesTitle') }}</h3>
+    <DetailSection
+      :title="t('schoolFeedback.feedbacks.detail.responsesTitle')"
+      :description="t('schoolFeedback.feedbacks.detail.responsesDescription')"
+      :icon="MessageSquareText"
+      :padded="false"
+    >
+      <div>
+        <div class="border-b border-slate-100 p-5 md:p-6">
+        <FilterContainer class="border-0 p-0 shadow-none" :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <AcademicPeriodFilter
+            :academic-years="filterOptions?.data?.academic_years || []"
+            :periods="periodOptions"
+            :academic-year-id="lockedAcademicYearId"
+            :period-id="feedback?.internship_period_id"
+            disabled
+          />
 
-      <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-        <AcademicPeriodFilter
-          :academic-years="filterOptions?.data?.academic_years || []"
-          :periods="periodOptions"
-          :academic-year-id="lockedAcademicYearId"
-          :period-id="feedback?.internship_period_id"
-          disabled
+          <Input
+            v-model="filters.search"
+            :placeholder="t('schoolFeedback.feedbacks.detail.searchPlaceholder')"
+            @update:model-value="resetPage"
+          />
+
+          <AsyncSelect
+            v-if="canReadClasses"
+            v-model:search="majorSearch"
+            :model-value="filters.major_id ?? null"
+            :options="majorOptions"
+            :loading="isFetchingMajors"
+            :placeholder="t('schoolFeedback.feedbacks.detail.majorPlaceholder')"
+            clearable
+            @update:model-value="(v) => { filters.major_id = v === null ? undefined : Number(v); resetPage(); }"
+          />
+
+          <AsyncSelect
+            v-if="canReadClasses"
+            v-model:search="classSearch"
+            :model-value="filters.class_id ?? null"
+            :options="classOptions"
+            :loading="isFetchingClasses"
+            :placeholder="t('schoolFeedback.feedbacks.detail.classPlaceholder')"
+            clearable
+            @update:model-value="(v) => { filters.class_id = v === null ? undefined : Number(v); resetPage(); }"
+          />
+        </FilterContainer>
+        </div>
+
+        <BaseTable
+          :columns="columns"
+          :data="responsesData?.data?.data || []"
+          :is-loading="isLoadingResponses"
+          flush
+          :page-index="pageIndex"
+          :page-count="responsesData?.data?.meta?.last_page || 1"
+          :total-data="responsesData?.data?.meta?.total"
+          :per-page="perPage"
+          :can-previous-page="pageIndex > 1"
+          :can-next-page="pageIndex < (responsesData?.data?.meta?.last_page || 1)"
+          @update:page-index="handlePageChange"
+          @update:per-page="handlePerPageChange"
         />
-
-        <Input
-          v-model="filters.search"
-          :placeholder="t('schoolFeedback.feedbacks.detail.searchPlaceholder')"
-          @update:model-value="resetPage"
-        />
-
-        <AsyncSelect
-          v-if="canReadClasses"
-          v-model:search="majorSearch"
-          :model-value="filters.major_id ?? null"
-          :options="majorOptions"
-          :loading="isFetchingMajors"
-          :placeholder="t('schoolFeedback.feedbacks.detail.majorPlaceholder')"
-          clearable
-          @update:model-value="(v) => { filters.major_id = v === null ? undefined : Number(v); resetPage(); }"
-        />
-
-        <AsyncSelect
-          v-if="canReadClasses"
-          v-model:search="classSearch"
-          :model-value="filters.class_id ?? null"
-          :options="classOptions"
-          :loading="isFetchingClasses"
-          :placeholder="t('schoolFeedback.feedbacks.detail.classPlaceholder')"
-          clearable
-          @update:model-value="(v) => { filters.class_id = v === null ? undefined : Number(v); resetPage(); }"
-        />
-      </FilterContainer>
-
-      <BaseTable
-        :columns="columns"
-        :data="responsesData?.data?.data || []"
-        :is-loading="isLoadingResponses"
-        :page-index="pageIndex"
-        :page-count="responsesData?.data?.meta?.last_page || 1"
-        :total-data="responsesData?.data?.meta?.total"
-        :per-page="perPage"
-        :can-previous-page="pageIndex > 1"
-        :can-next-page="pageIndex < (responsesData?.data?.meta?.last_page || 1)"
-        @update:page-index="handlePageChange"
-        @update:per-page="handlePerPageChange"
-      />
-    </div>
-  </div>
+      </div>
+    </DetailSection>
+  </DetailPage>
 </template>

@@ -1,0 +1,12 @@
+export { default as DetailPage } from './DetailPage.vue';
+export { default as DetailTopBar } from './DetailTopBar.vue';
+export { default as DetailHero } from './DetailHero.vue';
+export { default as DetailMetaItem } from './DetailMetaItem.vue';
+export { default as DetailLayout } from './DetailLayout.vue';
+export { default as DetailSection } from './DetailSection.vue';
+export { default as DetailFieldGrid } from './DetailFieldGrid.vue';
+export { default as DetailField } from './DetailField.vue';
+export { default as DetailCallout } from './DetailCallout.vue';
+export { default as DetailSteps } from './DetailSteps.vue';
+export { default as DetailLoading } from './DetailLoading.vue';
+export { default as DetailEmptyState } from './DetailEmptyState.vue';

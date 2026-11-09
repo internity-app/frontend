@@ -66,7 +66,13 @@
         "tools": "Tools / Equipment Used",
         "skills": "Skills Gained",
         "obstacles": "Obstacles",
-        "solutions": "Solutions"
+        "solutions": "Solutions",
+        "content": "Journal Content",
+        "contentDescription": "Today's activities, tools, and skills.",
+        "issues": "Obstacles and Solutions",
+        "issuesDescription": "Difficulties faced and how they were handled.",
+        "attachmentsDescription": "Activity documentation photos. Tap to enlarge.",
+        "verificationDescription": "Submission and verification status of this journal."
       },
       "photoAttachments": "Photo Attachments",
       "attachmentAlt": "Journal attachment",
@@ -76,7 +82,14 @@
       "notVerified": "Not Verified",
       "verifiedBy": "Verified by:",
       "verifiedAt": "Time: {time}",
-      "supervisorNote": "Supervisor's Note"
+      "supervisorNote": "Supervisor's Note",
+      "date": "Date",
+      "notFoundTitle": "Journal not found",
+      "notFoundDescription": "This journal is unavailable or has been deleted.",
+      "steps": {
+        "submitted": "Journal submitted",
+        "verification": "Supervisor verification"
+      }
     },
     "verifyDialog": {
       "title": "Verify Daily Journal",

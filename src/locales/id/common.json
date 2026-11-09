@@ -11,6 +11,14 @@
     "student": "Siswa",
     "guardian": "Wali"
   },
+  "placementStatus": {
+    "Draft": "Draf",
+    "Pending": "Belum Dimulai",
+    "Active": "Sedang Berlangsung",
+    "Completed": "Selesai",
+    "Cancelled": "Dibatalkan",
+    "Dropped": "Mengundurkan Diri"
+  },
   "actions": {
     "save": "Simpan",
     "cancel": "Batal",
@@ -22,6 +30,7 @@
   "state": {
     "loading": "Memuat..."
   },
+  "noMou": "Belum Ada MoU",
   "notFound": {
     "title": "Halaman Tidak Ditemukan",
     "description": "Alamat yang Anda buka tidak tersedia atau sudah dipindahkan. Periksa kembali tautan atau kembali ke dashboard.",

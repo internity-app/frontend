@@ -97,6 +97,13 @@
       "companySupervisor": "Pembimbing Industri PKL",
       "companySupervisorPhone": "No. Telepon Pembimbing Industri",
       "notes": "Catatan",
+      "location": "Lokasi Penempatan",
+      "sections": {
+        "placement": "Informasi Penempatan",
+        "placementDescription": "Lokasi, periode, dan waktu pelaksanaan PKL.",
+        "supervisors": "Pembimbing",
+        "supervisorsDescription": "Pendamping siswa dari sekolah dan industri."
+      },
       "notFoundTitle": "Penempatan tidak ditemukan",
       "notFoundDescription": "Data penempatan tidak tersedia atau sudah dihapus."
     },
@@ -259,9 +266,23 @@
     "detail": {
       "title": "Detail Pengajuan",
       "subtitle": "File pengajuan dan status penerimaan tiap siswa.",
+      "letterTitle": "File Pengajuan",
+      "major": "Jurusan",
+      "sections": {
+        "info": "Informasi Pengajuan",
+        "infoDescription": "Periode, perusahaan, dan pihak yang terlibat.",
+        "documents": "Dokumen",
+        "documentsDescription": "File pengajuan dan surat balasan perusahaan.",
+        "company": "Pengiriman ke Perusahaan",
+        "companyDescription": "Kirim pengajuan ke perusahaan dan pantau jawabannya.",
+        "students": "Siswa yang Diajukan",
+        "studentsDescription": "Status penerimaan dan jawaban perusahaan untuk tiap siswa."
+      },
+      "notFoundTitle": "Pengajuan tidak ditemukan",
+      "notFoundDescription": "Pengajuan mungkin sudah dihapus atau Anda tidak memiliki akses.",
       "period": "Periode PKL",
       "createdAt": "Tanggal Diajukan",
-      "branch": "Cabang",
+      "branch": "Lokasi Penempatan",
       "proposedBy": "Diajukan oleh",
       "notes": "Catatan",
       "noLetter": "File pengajuan belum diunggah",
@@ -334,7 +355,7 @@
       "supervisorAuto": "Otomatis (wali kelas siswa)",
       "startDate": "Tanggal Mulai",
       "endDate": "Tanggal Selesai",
-      "autoHint": "Tanggal yang dikosongkan mengikuti tanggal periode PKL. Penerimaan langsung membuat penempatan aktif. Cabang, pembimbing, dan jadwal kerja diatur perusahaan di Alokasi Mentor.",
+      "autoHint": "Tanggal yang dikosongkan mengikuti tanggal periode PKL. Penerimaan langsung membuat penempatan aktif. Lokasi penempatan, pembimbing, dan jadwal kerja diatur perusahaan di Alokasi Mentor.",
       "notes": "Catatan (Opsional)",
       "notesPlaceholder": "Catatan penerimaan siswa",
       "rejectHint": "Keputusan yang sudah dicatat tidak dapat diubah lagi.",
@@ -420,6 +441,18 @@
         "message": "Putuskan admin {name}? Admin dilepas dari perusahaan dan kemitraan dengan sekolah ini otomatis ditangguhkan."
       },
       "notes": "Catatan",
+      "mouPeriod": "Masa Berlaku MoU",
+      "activePlacements": "Siswa PKL Aktif",
+      "sections": {
+        "profile": "Profil Perusahaan",
+        "profileDescription": "Kontak dan bidang usaha perusahaan.",
+        "partnership": "Kemitraan dan MoU",
+        "partnershipDescription": "Status kemitraan, kuota siswa, dan dokumen MoU.",
+        "admin": "Admin Perusahaan",
+        "adminDescription": "Akun yang mengelola data perusahaan.",
+        "branches": "Lokasi Penempatan",
+        "branchesDescription": "Tempat siswa PKL bekerja di perusahaan ini."
+      },
       "notFoundTitle": "Data perusahaan tidak ditemukan",
       "notFoundDescription": "Perusahaan mungkin sudah dihapus atau Anda tidak memiliki akses."
     },

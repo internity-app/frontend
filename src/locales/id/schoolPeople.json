@@ -96,6 +96,17 @@
       "tabProfile": "Profil",
       "tabGuardians": "Wali ({count})",
       "accountStatus": "Status Akun",
+      "studentStatus": "Status Siswa",
+      "sections": {
+        "contact": "Kontak dan Akun",
+        "contactDescription": "Data kontak dan akun masuk siswa.",
+        "academic": "Akademik",
+        "academicDescription": "Kelas dan jurusan siswa.",
+        "guardians": "Wali Siswa",
+        "guardiansDescription": "Wali yang terhubung ke siswa ini."
+      },
+      "notFoundTitle": "Data siswa tidak ditemukan",
+      "notFoundDescription": "Siswa mungkin sudah dihapus atau Anda tidak memiliki akses.",
       "columns": {
         "guardian": "Wali"
       },
@@ -160,6 +171,14 @@
       "attach": "Tautkan Siswa",
       "address": "Alamat",
       "linkedStudents": "Siswa Terhubung",
+      "linkedStudentsDescription": "Siswa yang berada di bawah wali ini.",
+      "accountStatus": "Status Akun",
+      "sections": {
+        "contact": "Kontak dan Akun",
+        "contactDescription": "Data kontak dan akun masuk wali."
+      },
+      "notFoundTitle": "Data wali tidak ditemukan",
+      "notFoundDescription": "Wali mungkin sudah dihapus atau Anda tidak memiliki akses.",
       "columns": {
         "student": "Siswa"
       },

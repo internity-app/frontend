@@ -40,6 +40,8 @@
       "questionCount": "Jumlah Pertanyaan",
       "totalResponses": "Total Respons",
       "reportTitle": "Ringkasan Jawaban",
+      "reportDescription": "Rekap jawaban siswa untuk tiap pertanyaan.",
+      "respondentsDescription": "Siswa yang berhak mengisi kuesioner ini beserta status jawabannya.",
       "reportError": "Ringkasan jawaban tidak dapat dimuat.",
       "noQuestions": "Kuesioner ini belum memiliki pertanyaan.",
       "answersCount": "{count} jawaban",
@@ -73,6 +75,7 @@
       "class": "Kelas",
       "submitted": "Waktu Kirim",
       "answersTitle": "Jawaban",
+      "answersDescription": "Pertanyaan dan jawaban yang dikirim siswa ini.",
       "noAnswers": "Belum ada jawaban."
     },
     "edit": {

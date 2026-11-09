@@ -3,14 +3,24 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { intlLocale } from '@/lib/locale';
+import { getInitials } from '@/lib/display';
 import { useAuthStore } from '@/stores/auth';
 import { useAssessmentReportDetailQuery } from '@/hooks/School/Reports/Assessments/assessmentReport.queries';
 import { useExportStudentSummaryMutation } from '@/hooks/School/Reports/Assessments/assessmentReport.mutations';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  DetailCallout,
+  DetailEmptyState,
+  DetailHero,
+  DetailLoading,
+  DetailMetaItem,
+  DetailPage,
+  DetailSection,
+  DetailTopBar,
+} from '@/components/ui/detail';
 import AssessmentScoreEditor from '@/components/assessment/AssessmentScoreEditor.vue';
-import { ClipboardList, Download, Loader2 } from '@lucide/vue';
+import { Award, Building2, ClipboardList, Download, GraduationCap, Loader2, School } from '@lucide/vue';
 import type { PlacementAssessment } from '@/types/School/Assessments/assessment';
 
 const { t } = useI18n();
@@ -24,6 +34,8 @@ const { data, isLoading } = useAssessmentReportDetailQuery(placementId);
 const item = computed(() => data.value?.data ?? null);
 const { mutate: exportStudentSummary, isPending: isExporting } = useExportStudentSummaryMutation();
 
+const heroSubtitle = computed(() => [item.value?.student?.nis, item.value?.student?.class].filter(Boolean).join(' · '));
+
 const formatScore = (value: number | null | undefined) =>
   value === null || value === undefined ? '-' : value.toLocaleString(intlLocale(), { maximumFractionDigits: 2 });
 
@@ -35,64 +47,77 @@ const originalScores = (scores: PlacementAssessment['scores']) =>
 </script>
 
 <template>
-  <div class="space-y-6 w-full">
-    <SubpageHeader
+  <DetailPage>
+    <DetailTopBar
       :title="t('schoolReports.reports.assessments.detailTitle')"
       :subtitle="t('schoolReports.reports.assessments.detailSubtitle')"
       back-url="/dashboard/school/reports/assessments"
       :icon="ClipboardList"
     >
-      <template v-if="canRead && item?.student" #action>
+      <template v-if="canRead && item?.student" #actions>
         <Button variant="tealOutline" :disabled="isExporting" @click="exportStudentSummary(item.student.id)">
           <Loader2 v-if="isExporting" class="w-4 h-4 animate-spin" />
           <Download v-else class="w-4 h-4" />
           {{ t('schoolReports.reports.assessments.downloadSummary') }}
         </Button>
       </template>
-    </SubpageHeader>
+    </DetailTopBar>
 
-    <div v-if="isLoading" class="flex items-center justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
-    </div>
+    <DetailLoading v-if="isLoading" />
 
-    <div v-else-if="item" class="bg-white rounded-md border shadow-sm p-6 space-y-6">
-      <div v-if="item.student" class="flex flex-col pb-6 border-b border-slate-100">
-        <span class="font-bold text-navy-internity">{{ item.student.name || '-' }}</span>
-        <span class="text-xs text-slate-500">{{ item.student.nis || '-' }} - {{ item.student.class || '-' }}</span>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="flex flex-col">
-          <span class="text-xs text-slate-500">{{ t('schoolReports.reports.assessments.schoolScore') }}</span>
-          <span class="text-lg font-bold text-navy-internity">{{ formatScore(item.school_score) }}</span>
-        </div>
-        <div class="flex flex-col">
-          <span class="text-xs text-slate-500">{{ t('schoolReports.reports.assessments.companyScore') }}</span>
-          <span class="text-lg font-bold text-navy-internity">{{ formatScore(item.company_score) }}</span>
-        </div>
-        <div class="flex flex-col">
-          <span class="text-xs text-slate-500">{{ t('schoolReports.reports.assessments.finalScore') }}</span>
-          <div class="flex items-center gap-2">
-            <span class="text-lg font-bold text-navy-internity">{{ formatScore(item.final_score) }}</span>
+    <template v-else-if="item">
+      <DetailHero
+        :title="item.student?.name || '-'"
+        :subtitle="heroSubtitle"
+        :initials="getInitials(item.student?.name)"
+      >
+        <template #meta>
+          <DetailMetaItem :label="t('schoolReports.reports.assessments.schoolScore')" :value="formatScore(item.school_score)" :icon="School" />
+          <DetailMetaItem :label="t('schoolReports.reports.assessments.companyScore')" :value="formatScore(item.company_score)" :icon="Building2" />
+          <DetailMetaItem :label="t('schoolReports.reports.assessments.finalScore')" :value="formatScore(item.final_score)" :icon="GraduationCap" />
+          <DetailMetaItem :label="t('schoolReports.reports.assessments.predicate')" :icon="Award">
             <Badge v-if="item.predicate" variant="teal">{{ item.predicate }}</Badge>
-          </div>
+            <span v-else class="font-normal text-slate-400">-</span>
+          </DetailMetaItem>
+        </template>
+      </DetailHero>
+
+      <DetailEmptyState
+        v-if="item.assessments.length === 0"
+        :icon="ClipboardList"
+        :title="t('schoolReports.reports.assessments.detail.noAssessment')"
+      />
+
+      <DetailSection
+        v-for="assessment in item.assessments"
+        :key="assessment.id"
+        :title="assessment.assessment_template?.name || '-'"
+        :description="t('schoolReports.reports.assessments.detail.templateDescription')"
+        :icon="ClipboardList"
+      >
+        <div class="space-y-4">
+          <AssessmentScoreEditor
+            :components="assessment.assessment_template?.components ?? []"
+            :editable-sides="[]"
+            :entered="{}"
+            :stored="storedScores(assessment.scores)"
+            :originals="originalScores(assessment.scores)"
+          />
+          <DetailCallout v-if="assessment.school_notes" variant="info">
+            {{ t('schoolReports.reports.assessments.detail.schoolNotes', { notes: assessment.school_notes }) }}
+          </DetailCallout>
+          <DetailCallout v-if="assessment.company_notes">
+            {{ t('schoolReports.reports.assessments.detail.companyNotes', { notes: assessment.company_notes }) }}
+          </DetailCallout>
         </div>
-      </div>
+      </DetailSection>
+    </template>
 
-      <p v-if="item.assessments.length === 0" class="text-sm text-slate-500">{{ t('schoolReports.reports.assessments.detail.noAssessment') }}</p>
-
-      <section v-for="assessment in item.assessments" :key="assessment.id" class="space-y-3">
-        <h3 class="text-sm font-bold text-navy-internity">{{ assessment.assessment_template?.name || '-' }}</h3>
-        <AssessmentScoreEditor
-          :components="assessment.assessment_template?.components ?? []"
-          :editable-sides="[]"
-          :entered="{}"
-          :stored="storedScores(assessment.scores)"
-          :originals="originalScores(assessment.scores)"
-        />
-        <p v-if="assessment.school_notes" class="text-sm text-slate-600">{{ t('schoolReports.reports.assessments.detail.schoolNotes', { notes: assessment.school_notes }) }}</p>
-        <p v-if="assessment.company_notes" class="text-sm text-slate-600">{{ t('schoolReports.reports.assessments.detail.companyNotes', { notes: assessment.company_notes }) }}</p>
-      </section>
-    </div>
-  </div>
+    <DetailEmptyState
+      v-else
+      :icon="ClipboardList"
+      :title="t('schoolReports.reports.assessments.detail.notFoundTitle')"
+      :description="t('schoolReports.reports.assessments.detail.notFoundDescription')"
+    />
+  </DetailPage>
 </template>

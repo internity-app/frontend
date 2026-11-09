@@ -32,14 +32,6 @@
       "companySupervisor": "Pembimbing Industri PKL",
       "schoolSupervisor": "Pembimbing Sekolah"
     },
-    "status": {
-      "Draft": "Draf",
-      "Pending": "Menunggu",
-      "Active": "Aktif",
-      "Completed": "Selesai",
-      "Cancelled": "Dibatalkan",
-      "Dropped": "Mengundurkan Diri"
-    },
     "update": {
       "title": "Alokasi Pembimbing",
       "subtitle": "Tetapkan pembimbing industri PKL, lokasi penempatan, dan jadwal kerja siswa."

@@ -2,15 +2,27 @@
 import { computed, h } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Badge } from '@/components/ui/badge';
 import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
+import {
+  DetailCallout,
+  DetailEmptyState,
+  DetailField,
+  DetailFieldGrid,
+  DetailHero,
+  DetailLayout,
+  DetailLoading,
+  DetailMetaItem,
+  DetailPage,
+  DetailSection,
+  DetailTopBar,
+} from '@/components/ui/detail';
 import ProposalRespondForm from './_components/ProposalRespondForm.vue';
 import { useCompanyProposalDetailQuery } from '@/hooks/Company/Proposals/proposal.queries';
 import { useAuthStore } from '@/stores/auth';
 import { formatDate, formatDateTime } from '@/lib/date';
-import { FileText, Loader2, Paperclip } from '@lucide/vue';
+import { CalendarRange, FileText, Paperclip, Send, UserCheck, Users } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { PROPOSAL_DISPOSITION_VARIANTS, PROPOSAL_STATUS_VARIANTS } from '@/types/School/PlacementProposals/placementProposal';
 import type { ProposalStudent } from '@/types/School/PlacementProposals/placementProposal';
@@ -25,6 +37,12 @@ const proposal = computed(() => data.value?.data ?? null);
 
 const canRespond = computed(() => authStore.hasPermission('company-proposals:update'));
 const isOpenForAnswer = computed(() => proposal.value?.status === 'Received');
+
+const sentAtText = computed(() => {
+  const p = proposal.value;
+  if (!p) return '-';
+  return p.sent_to_company_at ? formatDateTime(p.sent_to_company_at) : formatDate(p.created_at);
+});
 
 const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
   {
@@ -71,97 +89,107 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
 </script>
 
 <template>
-  <div class="space-y-6 w-full">
-    <SubpageHeader
-      :title="proposal?.proposal_number || t('companyPortal.proposals.detail.title')"
+  <DetailPage>
+    <DetailTopBar
+      :title="t('companyPortal.proposals.detail.title')"
       :subtitle="t('companyPortal.proposals.detail.subtitle')"
-      backUrl="/dashboard/company/proposals"
+      back-url="/dashboard/company/proposals"
       :icon="FileText"
     />
 
-    <div v-if="isLoading || !proposal" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
-    </div>
+    <DetailLoading v-if="isLoading" :sections="3" />
 
-    <template v-else>
-      <section class="bg-white rounded-md border shadow-sm p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-lg font-bold text-navy-internity">{{ proposal.school?.name || '-' }}</h2>
+    <template v-else-if="proposal">
+      <DetailHero
+        :title="proposal.school?.name || '-'"
+        :subtitle="proposal.proposal_number || t('companyPortal.proposals.noNumber')"
+        :icon="FileText"
+      >
+        <template #badges>
           <Badge :variant="PROPOSAL_STATUS_VARIANTS[proposal.status]">{{ t(`companyPortal.proposals.status.${proposal.status}`) }}</Badge>
-        </div>
+        </template>
+        <template #meta>
+          <DetailMetaItem :label="t('companyPortal.proposals.detail.period')" :value="proposal.internship_period?.name" :icon="CalendarRange" />
+          <DetailMetaItem :label="t('companyPortal.proposals.detail.sentAt')" :value="sentAtText" :icon="Send" />
+          <DetailMetaItem
+            :label="t('companyPortal.proposals.columns.students')"
+            :value="t('companyPortal.proposals.studentsTotal', { count: proposal.application_students.length })"
+            :icon="Users"
+          />
+          <DetailMetaItem :label="t('companyPortal.proposals.detail.proposedBy')" :value="proposal.proposer?.full_name" :icon="UserCheck" />
+        </template>
+      </DetailHero>
 
-        <dl class="grid grid-cols-1 gap-4 text-sm md:grid-cols-3">
-          <div>
-            <dt class="text-xs text-slate-500">{{ t('companyPortal.proposals.detail.proposalNumber') }}</dt>
-            <dd class="font-semibold text-navy-internity">{{ proposal.proposal_number || t('companyPortal.proposals.noNumber') }}</dd>
-          </div>
-          <div>
-            <dt class="text-xs text-slate-500">{{ t('companyPortal.proposals.detail.period') }}</dt>
-            <dd class="font-semibold text-navy-internity">{{ proposal.internship_period?.name || '-' }}</dd>
-          </div>
-          <div>
-            <dt class="text-xs text-slate-500">{{ t('companyPortal.proposals.detail.sentAt') }}</dt>
-            <dd class="font-semibold text-navy-internity">{{ proposal.sent_to_company_at ? formatDateTime(proposal.sent_to_company_at) : formatDate(proposal.created_at) }}</dd>
-          </div>
-          <div v-if="proposal.major">
-            <dt class="text-xs text-slate-500">{{ t('companyPortal.proposals.detail.major') }}</dt>
-            <dd class="font-semibold text-navy-internity">{{ proposal.major.name }}</dd>
-          </div>
-          <div v-if="proposal.company_branch">
-            <dt class="text-xs text-slate-500">{{ t('companyPortal.proposals.detail.branch') }}</dt>
-            <dd class="font-semibold text-navy-internity">{{ proposal.company_branch.name }}</dd>
-          </div>
-          <div v-if="proposal.proposer?.full_name">
-            <dt class="text-xs text-slate-500">{{ t('companyPortal.proposals.detail.proposedBy') }}</dt>
-            <dd class="font-semibold text-navy-internity">{{ proposal.proposer.full_name }}</dd>
-          </div>
-          <div v-if="proposal.notes" class="md:col-span-3">
-            <dt class="text-xs text-slate-500">{{ t('companyPortal.proposals.detail.notes') }}</dt>
-            <dd class="text-slate-700">{{ proposal.notes }}</dd>
-          </div>
-        </dl>
+      <DetailLayout>
+        <DetailSection
+          :title="t('companyPortal.proposals.detail.sections.info')"
+          :description="t('companyPortal.proposals.detail.sections.infoDescription')"
+          :icon="FileText"
+        >
+          <DetailFieldGrid>
+            <DetailField :label="t('companyPortal.proposals.detail.proposalNumber')" :value="proposal.proposal_number || t('companyPortal.proposals.noNumber')" />
+            <DetailField :label="t('companyPortal.proposals.detail.period')" :value="proposal.internship_period?.name" />
+            <DetailField :label="t('companyPortal.proposals.detail.sentAt')" :value="sentAtText" />
+            <DetailField :label="t('companyPortal.proposals.detail.proposedBy')" :value="proposal.proposer?.full_name" />
+            <DetailField :label="t('companyPortal.proposals.detail.major')" :value="proposal.major?.name" />
+            <DetailField :label="t('companyPortal.proposals.detail.branch')" :value="proposal.company_branch?.name" />
+          </DetailFieldGrid>
 
-        <div class="grid grid-cols-1 gap-3 border-t pt-4 text-sm text-slate-600 md:grid-cols-2">
-          <div class="space-y-1">
-            <p class="text-xs text-slate-500">{{ t('companyPortal.proposals.detail.applicationLetter') }}</p>
-            <p class="flex items-center gap-2">
-              <FileAttachmentLink
-                v-if="proposal.application_file?.file_path"
-                :file="proposal.application_file"
-                :label="proposal.application_file.file_name || t('companyPortal.proposals.detail.openLetter')"
-              />
-              <template v-else>
-                <Paperclip class="w-4 h-4" />
-                {{ t('companyPortal.proposals.detail.noLetter') }}
-              </template>
-            </p>
-          </div>
-          <div class="space-y-1">
-            <p class="text-xs text-slate-500">{{ t('companyPortal.proposals.detail.replyLetter') }}</p>
-            <p class="flex items-center gap-2">
-              <FileAttachmentLink
-                v-if="proposal.reply_letter_file?.file_path"
-                :file="proposal.reply_letter_file"
-                :label="proposal.reply_letter_file.file_name || t('companyPortal.proposals.detail.openReplyLetter')"
-              />
-              <template v-else>
-                <Paperclip class="w-4 h-4" />
-                {{ proposal.reply_letter_status ? t(`companyPortal.proposals.detail.replyLetterStatus.${proposal.reply_letter_status}`) : t('companyPortal.proposals.detail.noReplyLetter') }}
-              </template>
-            </p>
-          </div>
-        </div>
-      </section>
+          <DetailCallout v-if="proposal.notes" class="mt-6" :title="t('companyPortal.proposals.detail.notes')">
+            {{ proposal.notes }}
+          </DetailCallout>
+        </DetailSection>
 
-      <section class="space-y-3">
-        <h2 class="text-lg font-bold text-navy-internity">{{ t('companyPortal.proposals.detail.studentsTitle') }}</h2>
-        <BaseTable :columns="columns" :data="proposal.application_students" :is-loading="false" />
-      </section>
+        <DetailSection
+          :title="t('companyPortal.proposals.detail.studentsTitle')"
+          :description="t('companyPortal.proposals.detail.sections.studentsDescription')"
+          :icon="Users"
+          :padded="false"
+        >
+          <BaseTable :columns="columns" :data="proposal.application_students" :is-loading="false" flush />
+        </DetailSection>
 
-      <ProposalRespondForm v-if="canRespond && isOpenForAnswer" :proposal="proposal" />
-      <p v-else-if="canRespond" class="rounded-md border bg-white p-4 text-sm text-slate-600 shadow-sm">
-        {{ t('companyPortal.proposals.respond.notOpen') }}
-      </p>
+        <ProposalRespondForm v-if="canRespond && isOpenForAnswer" :proposal="proposal" />
+        <DetailCallout v-else-if="canRespond" variant="info">
+          {{ t('companyPortal.proposals.respond.notOpen') }}
+        </DetailCallout>
+
+        <template #aside>
+          <DetailSection
+            :title="t('companyPortal.proposals.detail.sections.documents')"
+            :description="t('companyPortal.proposals.detail.sections.documentsDescription')"
+            :icon="Paperclip"
+          >
+            <DetailFieldGrid :columns="1">
+              <DetailField :label="t('companyPortal.proposals.detail.applicationLetter')">
+                <FileAttachmentLink
+                  v-if="proposal.application_file?.file_path"
+                  :file="proposal.application_file"
+                  :label="proposal.application_file.file_name || t('companyPortal.proposals.detail.openLetter')"
+                />
+                <span v-else class="font-normal text-slate-500">{{ t('companyPortal.proposals.detail.noLetter') }}</span>
+              </DetailField>
+              <DetailField :label="t('companyPortal.proposals.detail.replyLetter')">
+                <FileAttachmentLink
+                  v-if="proposal.reply_letter_file?.file_path"
+                  :file="proposal.reply_letter_file"
+                  :label="proposal.reply_letter_file.file_name || t('companyPortal.proposals.detail.openReplyLetter')"
+                />
+                <span v-else class="font-normal text-slate-500">
+                  {{ proposal.reply_letter_status ? t(`companyPortal.proposals.detail.replyLetterStatus.${proposal.reply_letter_status}`) : t('companyPortal.proposals.detail.noReplyLetter') }}
+                </span>
+              </DetailField>
+            </DetailFieldGrid>
+          </DetailSection>
+        </template>
+      </DetailLayout>
     </template>
-  </div>
+
+    <DetailEmptyState
+      v-else
+      :icon="FileText"
+      :title="t('companyPortal.proposals.detail.notFoundTitle')"
+      :description="t('companyPortal.proposals.detail.notFoundDescription')"
+    />
+  </DetailPage>
 </template>

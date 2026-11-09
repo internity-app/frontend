@@ -5,7 +5,6 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime as formatDateTimeLocale } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import QuestionDistribution from '@/components/ui/question/QuestionDistribution.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -14,11 +13,21 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
+  DetailCallout,
+  DetailEmptyState,
+  DetailHero,
+  DetailLoading,
+  DetailMetaItem,
+  DetailPage,
+  DetailSection,
+  DetailTopBar,
+} from '@/components/ui/detail';
+import {
   useQuestionnaireDetailQuery,
   useQuestionnaireReportQuery,
   useQuestionnaireRespondentsQuery,
 } from '@/hooks/Company/Questionnaires/questionnaire.queries';
-import { ClipboardList, Eye, Loader2 } from '@lucide/vue';
+import { Building2, CalendarRange, ChartBar, ClipboardList, Eye, ListChecks, MessageSquareText, Users } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type {
   QuestionnaireRespondent,
@@ -108,114 +117,119 @@ const columns = computed<ColumnDef<QuestionnaireRespondent>[]>(() => [
 </script>
 
 <template>
-  <div class="space-y-6 w-full">
-    <SubpageHeader
+  <DetailPage>
+    <DetailTopBar
       :title="t('companyAssessment.questionnaires.detail.title')"
       :subtitle="t('companyAssessment.questionnaires.detail.subtitle')"
-      backUrl="/dashboard/company/questionnaires"
+      back-url="/dashboard/company/questionnaires"
       :icon="ClipboardList"
     />
 
-    <div v-if="isLoadingQuestionnaire" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
-    </div>
+    <DetailLoading v-if="isLoadingQuestionnaire" :sections="3" />
 
-    <div v-else-if="isQuestionnaireError" class="bg-white rounded-md border shadow-sm p-6 text-sm text-red-600">
-      {{ t('companyAssessment.questionnaires.detail.loadError') }}
-    </div>
+    <DetailEmptyState
+      v-else-if="isQuestionnaireError || !questionnaire"
+      :icon="ClipboardList"
+      :title="t('companyAssessment.questionnaires.detail.loadError')"
+    />
 
-    <div v-else-if="questionnaire" class="bg-white rounded-md border shadow-sm p-6 space-y-4">
-      <div class="flex items-center justify-between gap-4">
-        <h3 class="text-lg font-bold text-navy-internity">{{ questionnaire.title }}</h3>
-        <Badge :variant="questionnaire.is_active ? 'success' : 'secondary'">
-          {{ questionnaire.is_active ? t('companyAssessment.questionnaires.index.active') : t('companyAssessment.questionnaires.index.inactive') }}
-        </Badge>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t">
-        <div>
-          <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('companyAssessment.questionnaires.detail.company') }}</p>
-          <p class="text-sm">{{ questionnaire.company?.name || '-' }}</p>
-        </div>
-        <div>
-          <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('companyAssessment.questionnaires.detail.questionCount') }}</p>
-          <p class="text-sm">{{ questionnaire.questions.length }}</p>
-        </div>
-        <div>
-          <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('companyAssessment.questionnaires.detail.totalResponses') }}</p>
-          <p class="text-sm">{{ report?.total_responses ?? '-' }}</p>
-        </div>
-      </div>
-    </div>
+    <template v-else>
+      <DetailHero :title="questionnaire.title" :icon="ClipboardList">
+        <template #badges>
+          <Badge :variant="questionnaire.is_active ? 'success' : 'secondary'">
+            {{ questionnaire.is_active ? t('companyAssessment.questionnaires.index.active') : t('companyAssessment.questionnaires.index.inactive') }}
+          </Badge>
+        </template>
+        <template #meta>
+          <DetailMetaItem :label="t('companyAssessment.questionnaires.detail.company')" :value="questionnaire.company?.name" :icon="Building2" />
+          <DetailMetaItem :label="t('companyAssessment.questionnaires.detail.questionCount')" :value="questionnaire.questions.length" :icon="ListChecks" />
+          <DetailMetaItem :label="t('companyAssessment.questionnaires.detail.totalResponses')" :value="report?.total_responses" :icon="MessageSquareText" />
+          <DetailMetaItem :label="t('companyAssessment.questionnaires.index.columns.created')" :value="formatDateTime(questionnaire.created_at)" :icon="CalendarRange" />
+        </template>
+      </DetailHero>
 
-    <div class="space-y-3">
-      <h3 class="text-lg font-bold text-slate-800">{{ t('companyAssessment.questionnaires.detail.reportTitle') }}</h3>
-
-      <div v-if="isLoadingReport" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-        <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
-      </div>
-
-      <div v-else-if="isReportError" class="bg-white rounded-md border shadow-sm p-6 text-sm text-red-600">
-        {{ t('companyAssessment.questionnaires.detail.reportError') }}
-      </div>
-
-      <div v-else-if="!report || report.report.length === 0" class="bg-white rounded-md border shadow-sm p-6 text-sm text-slate-500">
-        {{ t('companyAssessment.questionnaires.detail.noQuestions') }}
-      </div>
-
-      <div v-else class="space-y-4">
-        <div
-          v-for="(item, idx) in report.report"
-          :key="item.question_id"
-          class="bg-white rounded-md border shadow-sm p-5 space-y-3"
-        >
-          <div class="flex items-start justify-between gap-3">
-            <p class="text-sm font-bold text-navy-internity">{{ idx + 1 }}. {{ item.question_text }}</p>
-            <Badge variant="outline">{{ questionTypeLabel(item.type) }}</Badge>
+      <DetailSection
+        :title="t('companyAssessment.questionnaires.detail.reportTitle')"
+        :description="t('companyAssessment.questionnaires.detail.reportDescription')"
+        :icon="ChartBar"
+      >
+        <div v-if="isLoadingReport" class="animate-pulse space-y-4" role="status" :aria-label="t('common.state.loading')">
+          <div v-for="index in 2" :key="index" class="space-y-3 rounded-md border border-slate-100 p-4">
+            <div class="h-4 w-2/3 rounded-full bg-slate-100"></div>
+            <div class="h-3 w-1/4 rounded-full bg-slate-100"></div>
+            <div class="h-2 w-full rounded-full bg-slate-100"></div>
           </div>
-          <p class="text-xs text-slate-500">{{ t('companyAssessment.questionnaires.detail.answersCount', { count: item.total_responses }) }}</p>
-
-          <p v-if="item.type === 'Scale'" class="text-sm">
-            {{ t('companyAssessment.questionnaires.detail.average') }} <span class="font-bold text-teal-700">{{ item.summary.average ?? 0 }}</span> / 5
-          </p>
-
-          <QuestionDistribution v-if="item.type !== 'Essay'" :distribution="item.summary.distribution" :total="item.total_responses" />
-
-          <p v-else class="text-xs text-slate-500">{{ t('companyAssessment.questionnaires.detail.essayHint') }}</p>
         </div>
-      </div>
-    </div>
 
-    <div class="space-y-3">
-      <h3 class="text-lg font-bold text-slate-800">{{ t('companyAssessment.questionnaires.detail.respondentsTitle') }}</h3>
+        <DetailCallout v-else-if="isReportError" variant="danger">
+          {{ t('companyAssessment.questionnaires.detail.reportError') }}
+        </DetailCallout>
 
-      <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-        <Input v-model="search" :placeholder="t('companyAssessment.questionnaires.detail.searchPlaceholder')" @update:model-value="resetPage" />
-        <Select
-          :model-value="status"
-          @update:model-value="(v) => { status = String(v) as 'all' | QuestionnaireRespondentStatus; resetPage(); }"
-        >
-          <SelectTrigger><SelectValue :placeholder="t('companyAssessment.questionnaires.index.statusPlaceholder')" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{{ t('companyAssessment.questionnaires.index.allStatuses') }}</SelectItem>
-            <SelectItem value="answered">{{ t('companyAssessment.questionnaires.detail.status.answered') }}</SelectItem>
-            <SelectItem value="unanswered">{{ t('companyAssessment.questionnaires.detail.status.unanswered') }}</SelectItem>
-          </SelectContent>
-        </Select>
-      </FilterContainer>
+        <p v-else-if="!report || report.report.length === 0" class="py-6 text-center text-sm text-slate-500">
+          {{ t('companyAssessment.questionnaires.detail.noQuestions') }}
+        </p>
 
-      <BaseTable
-        :columns="columns"
-        :data="respondentsData?.data?.data || []"
-        :is-loading="isLoadingRespondents"
-        :page-index="pageIndex"
-        :page-count="respondentsData?.data?.meta?.last_page || 1"
-        :total-data="respondentsData?.data?.meta?.total"
-        :per-page="perPage"
-        :can-previous-page="pageIndex > 1"
-        :can-next-page="pageIndex < (respondentsData?.data?.meta?.last_page || 1)"
-        @update:page-index="handlePageChange"
-        @update:per-page="handlePerPageChange"
-      />
-    </div>
-  </div>
+        <div v-else class="space-y-4">
+          <div
+            v-for="(item, idx) in report.report"
+            :key="item.question_id"
+            class="space-y-3 rounded-md border border-slate-100 p-4"
+          >
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+              <p class="min-w-0 break-words text-sm font-bold text-navy-internity">{{ idx + 1 }}. {{ item.question_text }}</p>
+              <Badge variant="outline" class="shrink-0 self-start">{{ questionTypeLabel(item.type) }}</Badge>
+            </div>
+            <p class="text-xs text-slate-500">{{ t('companyAssessment.questionnaires.detail.answersCount', { count: item.total_responses }) }}</p>
+
+            <p v-if="item.type === 'Scale'" class="text-sm text-slate-700">
+              {{ t('companyAssessment.questionnaires.detail.average') }} <span class="font-bold text-teal-internity">{{ item.summary.average ?? 0 }}</span> / 5
+            </p>
+
+            <QuestionDistribution v-if="item.type !== 'Essay'" :distribution="item.summary.distribution" :total="item.total_responses" />
+
+            <p v-else class="text-xs text-slate-500">{{ t('companyAssessment.questionnaires.detail.essayHint') }}</p>
+          </div>
+        </div>
+      </DetailSection>
+
+      <DetailSection
+        :title="t('companyAssessment.questionnaires.detail.respondentsTitle')"
+        :description="t('companyAssessment.questionnaires.detail.respondentsDescription')"
+        :icon="Users"
+        :padded="false"
+      >
+        <div class="border-b border-slate-100 p-5 md:p-6">
+          <FilterContainer class="border-0 p-0 shadow-none" :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+            <Input v-model="search" :placeholder="t('companyAssessment.questionnaires.detail.searchPlaceholder')" @update:model-value="resetPage" />
+            <Select
+              :model-value="status"
+              @update:model-value="(v) => { status = String(v) as 'all' | QuestionnaireRespondentStatus; resetPage(); }"
+            >
+              <SelectTrigger><SelectValue :placeholder="t('companyAssessment.questionnaires.index.statusPlaceholder')" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{{ t('companyAssessment.questionnaires.index.allStatuses') }}</SelectItem>
+                <SelectItem value="answered">{{ t('companyAssessment.questionnaires.detail.status.answered') }}</SelectItem>
+                <SelectItem value="unanswered">{{ t('companyAssessment.questionnaires.detail.status.unanswered') }}</SelectItem>
+              </SelectContent>
+            </Select>
+          </FilterContainer>
+        </div>
+
+        <BaseTable
+          :columns="columns"
+          :data="respondentsData?.data?.data || []"
+          :is-loading="isLoadingRespondents"
+          flush
+          :page-index="pageIndex"
+          :page-count="respondentsData?.data?.meta?.last_page || 1"
+          :total-data="respondentsData?.data?.meta?.total"
+          :per-page="perPage"
+          :can-previous-page="pageIndex > 1"
+          :can-next-page="pageIndex < (respondentsData?.data?.meta?.last_page || 1)"
+          @update:page-index="handlePageChange"
+          @update:per-page="handlePerPageChange"
+        />
+      </DetailSection>
+    </template>
+  </DetailPage>
 </template>

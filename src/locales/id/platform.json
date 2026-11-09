@@ -131,7 +131,14 @@
       "titleLabel": "Judul",
       "message": "Pesan",
       "attachment": "Lampiran Gambar",
-      "deviceInfo": "Informasi Perangkat"
+      "deviceInfo": "Informasi Perangkat",
+      "notFoundTitle": "Umpan balik tidak ditemukan",
+      "notFoundDescription": "Umpan balik ini mungkin sudah dihapus.",
+      "sections": {
+        "reportDescription": "Judul dan pesan yang dikirim pengguna.",
+        "attachmentDescription": "Klik gambar untuk memperbesar.",
+        "deviceInfoDescription": "Data teknis perangkat saat laporan dikirim."
+      }
     }
   },
   "appVersions": {

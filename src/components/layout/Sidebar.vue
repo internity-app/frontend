@@ -192,7 +192,7 @@ const textSpanClasses = computed(() => {
       </Button>
     </div>
 
-    <nav class="relative z-10 flex-1 px-3 py-3.5 overflow-y-auto overflow-x-hidden flex flex-col gap-1.5">
+    <nav class="relative z-10 flex-1 px-3 py-4 overflow-y-auto overflow-x-hidden flex flex-col gap-3">
       <template v-for="item in visibleMenuItems" :key="item.name">
         <div v-if="item.isTitle" class="pt-2 pb-1">
           <span :class="['px-2 text-xs font-bold text-white/50 uppercase tracking-wider', isCollapsed ? 'block md:hidden' : 'block']">
@@ -225,7 +225,7 @@ const textSpanClasses = computed(() => {
           </button>
 
           <div :class="[
-            'relative z-0 bg-white rounded-b-2xl shadow-lg flex flex-col gap-0.5 overflow-hidden mx-2 px-2',
+            'relative z-0 bg-white rounded-b-2xl shadow-lg flex flex-col gap-1.5 overflow-hidden mx-2 px-2',
             layoutStore.isTourRunning ? '' : 'transition-all duration-300 ease-in-out',
             openMenus[item.name]
               ? '-mt-3 pt-5 pb-3 max-h-screen opacity-100'
@@ -239,7 +239,7 @@ const textSpanClasses = computed(() => {
               :data-tour="`menu-${sub.name}`"
               @click="$emit('close')"
               :class="[
-                'flex items-center px-3.5 py-1.5 rounded-xl text-xs md:text-sm transition-colors duration-200',
+                'flex items-center px-3.5 py-2 rounded-xl text-xs md:text-sm transition-colors duration-200',
                 isSubActive(sub.href || '')
                   ? 'text-navy-internity font-extrabold'
                   : 'text-slate-500 hover:text-navy-internity font-bold'

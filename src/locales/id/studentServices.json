@@ -61,6 +61,17 @@
       "attachment": "Lampiran",
       "attachmentAlt": "Lampiran izin",
       "viewAttachment": "Lihat lampiran",
+      "subtitle": "Lihat rincian pengajuan dan status persetujuan pembimbing.",
+      "notFoundTitle": "Pengajuan tidak ditemukan",
+      "notFoundDescription": "Pengajuan izin ini tidak tersedia atau sudah dibatalkan.",
+      "approvalSteps": "Status Persetujuan",
+      "approvalStepsDescription": "Tahap persetujuan oleh sekolah dan perusahaan.",
+      "sections": {
+        "request": "Rincian Pengajuan",
+        "requestDescription": "Jenis, waktu, dan alasan izin.",
+        "attachments": "Lampiran",
+        "attachmentsDescription": "Berkas pendukung yang dilampirkan siswa."
+      },
       "noAttachment": "Tidak ada lampiran",
       "schoolApproval": "Persetujuan Sekolah",
       "companyApproval": "Persetujuan Perusahaan"

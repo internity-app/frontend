@@ -83,6 +83,9 @@
   "dateInput": {
     "openCalendar": "Buka kalender"
   },
+  "download": {
+    "interrupted": "Unduhan gagal atau terputus di tengah jalan. Silakan coba lagi."
+  },
   "fileLink": {
     "fallbackName": "Lihat lampiran"
   },
@@ -191,6 +194,14 @@
     "file": "Berkas",
     "fileDefaultName": "Sertifikat",
     "viewDownload": "Lihat / Unduh",
-    "noFile": "Berkas belum tersedia."
+    "noFile": "Berkas belum tersedia.",
+    "studentNumber": "NIS",
+    "classMajor": "Kelas / Jurusan",
+    "sections": {
+      "detail": "Rincian Sertifikat",
+      "detailDescription": "Data siswa dan tempat PKL pada sertifikat ini.",
+      "signaturesDescription": "Riwayat penandatanganan digital sertifikat.",
+      "fileDescription": "Berkas sertifikat yang dapat dilihat atau diunduh."
+    }
   }
 }

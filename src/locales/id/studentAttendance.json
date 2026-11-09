@@ -113,7 +113,33 @@
       "pointOffice": "Lokasi presensi",
       "geofenceRadius": "Radius presensi {meter} m",
       "checkInPhoto": "Foto check-in",
-      "checkOutPhoto": "Foto check-out"
+      "checkOutPhoto": "Foto check-out",
+      "date": "Tanggal",
+      "checkInTime": "Jam Masuk",
+      "checkOutTime": "Jam Pulang",
+      "note": "Catatan",
+      "area": "Area Presensi",
+      "radius": "Radius",
+      "distance": "Jarak dari Area",
+      "geofenceResult": "Hasil Pengecekan Lokasi",
+      "fakeGpsDescription": "Sistem mendeteksi tanda lokasi palsu saat presensi ini dilakukan. Periksa kembali sebelum memberi validasi.",
+      "notFoundTitle": "Presensi tidak ditemukan",
+      "notFoundDescription": "Data presensi ini tidak tersedia atau sudah dihapus.",
+      "sections": {
+        "attendance": "Rincian Kehadiran",
+        "attendanceDescription": "Waktu, foto, dan lokasi saat masuk dan pulang.",
+        "mapDescription": "Titik presensi masuk dan pulang pada peta.",
+        "flow": "Alur Presensi",
+        "flowDescription": "Tahapan presensi hingga divalidasi pembimbing.",
+        "geofence": "Pengecekan Lokasi",
+        "geofenceDescription": "Posisi siswa terhadap area presensi."
+      },
+      "steps": {
+        "checkIn": "Presensi masuk",
+        "checkOut": "Presensi pulang",
+        "verification": "Validasi pembimbing",
+        "notDone": "Belum dilakukan"
+      }
     },
     "camera": {
       "checkOutTitle": "Presensi Pulang",

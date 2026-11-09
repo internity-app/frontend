@@ -3,19 +3,34 @@ import { ref, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  DetailCallout,
+  DetailEmptyState,
+  DetailField,
+  DetailFieldGrid,
+  DetailHero,
+  DetailLayout,
+  DetailLoading,
+  DetailMetaItem,
+  DetailPage,
+  DetailSection,
+  DetailSteps,
+  DetailTopBar,
+} from '@/components/ui/detail';
 import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { useStudentLeaveDetailQuery } from '@/hooks/Student/Leaves/leave.queries';
 import VerifyLeaveDialog from './_components/VerifyLeaveDialog.vue';
 import { formatDate, formatDateTimeShort } from '@/lib/date';
+import { getInitials } from '@/lib/display';
 import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getLeaveStatusVariant, isLeaveAwaitingVerification, needsCompanyApproval } from './_components/leaveHelpers';
 import { isImageFile } from '@/lib/file';
 import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
-import { CalendarOff, Loader2, ShieldCheck } from '@lucide/vue';
+import { Building2, CalendarClock, CalendarOff, GraduationCap, Paperclip, ShieldCheck, Stamp } from '@lucide/vue';
 import type { LeaveApprovalStatus, LeaveType } from '@/types/Student/Leaves/leave';
+import type { DetailStep, DetailStepStatus } from '@/types/Common/detail';
 
 const { t, te } = useI18n();
 const route = useRoute();
@@ -27,6 +42,11 @@ const statusLabel = (status: LeaveApprovalStatus) => {
 const typeLabel = (type: LeaveType) => {
   const key = `studentServices.leaves.type.${type}`;
   return te(key) ? t(key) : type;
+};
+const STEP_STATUS: Record<LeaveApprovalStatus, DetailStepStatus> = {
+  Pending: 'current',
+  Approved: 'done',
+  Rejected: 'rejected',
 };
 const authStore = useAuthStore();
 const canVerify = computed(() => authStore.hasPermission('leaves:approve'));
@@ -47,108 +67,151 @@ const openAttachment = (id: number) => {
   const images = imageAttachments.value.map((file) => ({ url: file.file_path, title: file.file_name || t('studentServices.leaves.detail.attachmentAlt') }));
   showPreview(images, imageAttachments.value.findIndex((file) => file.id === id));
 };
+
+const companyRequired = computed(() => (leave.value ? needsCompanyApproval(leave.value) : false));
+
+const approvalSteps = computed<DetailStep[]>(() => {
+  const current = leave.value;
+  if (!current) return [];
+  return [
+    {
+      key: 'school',
+      title: t('studentServices.leaves.detail.schoolApproval'),
+      description: statusLabel(current.school_approval_status),
+      meta: current.school_verified_at ? formatDateTimeShort(current.school_verified_at) : null,
+      status: STEP_STATUS[current.school_approval_status],
+    },
+    {
+      key: 'company',
+      title: t('studentServices.leaves.detail.companyApproval'),
+      description: companyRequired.value ? statusLabel(current.company_approval_status) : t('studentServices.leaves.notRequired'),
+      meta: companyRequired.value && current.company_verified_at ? formatDateTimeShort(current.company_verified_at) : null,
+      status: companyRequired.value ? STEP_STATUS[current.company_approval_status] : 'pending',
+    },
+  ];
+});
 </script>
 
 <template>
-  <div class="space-y-6 w-full">
-    <SubpageHeader
+  <DetailPage>
+    <DetailTopBar
       :title="t('studentServices.leaves.detail.title')"
-      :subtitle="leave ? typeLabel(leave.leave_type) : t('studentServices.leaves.detail.loading')"
-      backUrl="/dashboard/student/leaves"
+      :subtitle="t('studentServices.leaves.detail.subtitle')"
+      back-url="/dashboard/student/leaves"
       :icon="CalendarOff"
     >
-      <template #action>
-        <Button v-if="canShowVerify" variant="navy" @click="showVerifyDialog = true">
+      <template v-if="canShowVerify" #actions>
+        <Button variant="navy" @click="showVerifyDialog = true">
           <ShieldCheck class="w-4 h-4" />
           {{ t('studentServices.leaves.detail.verify') }}
         </Button>
       </template>
-    </SubpageHeader>
+    </DetailTopBar>
 
-    <div v-if="isLoading" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
-    </div>
+    <DetailLoading v-if="isLoading" />
 
-    <div v-else-if="leave" class="bg-white rounded-md border shadow-sm p-6 space-y-6 text-sm">
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div>
-          <p class="text-xs text-slate-500">{{ t('studentServices.leaves.detail.student') }}</p>
-          <p class="font-bold text-navy-internity">{{ leave.internship_placement?.student?.full_name || '-' }}</p>
-          <p class="text-xs text-slate-500">{{ leave.internship_placement?.student?.student_number || '-' }}</p>
-        </div>
-        <div>
-          <p class="text-xs text-slate-500">{{ t('studentServices.leaves.detail.placement') }}</p>
-          <p class="font-semibold text-slate-700">{{ leave.internship_placement?.company?.name || '-' }}</p>
-        </div>
-        <div>
-          <p class="text-xs text-slate-500">{{ t('studentServices.leaves.detail.type') }}</p>
-          <Badge :variant="LEAVE_TYPE_BADGE[leave.leave_type].variant" class="gap-1.5 px-2.5 py-1">
+    <template v-else-if="leave">
+      <DetailHero
+        :title="leave.internship_placement?.student?.full_name || '-'"
+        :subtitle="leave.internship_placement?.student?.student_number"
+        :initials="getInitials(leave.internship_placement?.student?.full_name)"
+      >
+        <template #badges>
+          <Badge :variant="LEAVE_TYPE_BADGE[leave.leave_type].variant" class="gap-1.5">
             <component :is="LEAVE_TYPE_BADGE[leave.leave_type].icon" class="w-3.5 h-3.5" />
             {{ typeLabel(leave.leave_type) }}
           </Badge>
-        </div>
-        <div>
-          <p class="text-xs text-slate-500">{{ t('studentServices.leaves.detail.period') }}</p>
-          <p class="font-semibold text-slate-700">{{ formatLeavePeriod(leave) }}</p>
-        </div>
-        <template v-if="leave.leave_type === 'Compensation'">
-          <div>
-            <p class="text-xs text-slate-500">{{ t('studentServices.leaves.detail.exchangeHolidayDate') }}</p>
-            <p class="font-semibold text-slate-700">{{ leave.exchange_holiday_date ? formatDate(leave.exchange_holiday_date) : '-' }}</p>
-          </div>
-          <div>
-            <p class="text-xs text-slate-500">{{ t('studentServices.leaves.detail.targetWorkDate') }}</p>
-            <p class="font-semibold text-slate-700">{{ leave.target_work_date ? formatDate(leave.target_work_date) : '-' }}</p>
-          </div>
         </template>
-      </div>
-
-      <div>
-        <p class="text-xs text-slate-500">{{ t('studentServices.leaves.detail.reason') }}</p>
-        <p class="whitespace-pre-line text-slate-700">{{ leave.reason || '-' }}</p>
-      </div>
-
-      <div>
-        <p class="text-xs text-slate-500 mb-2">{{ t('studentServices.leaves.detail.attachment') }}</p>
-        <ul v-if="leave.attachments.length" class="space-y-3">
-          <li v-for="file in leave.attachments" :key="file.id" class="space-y-1">
-            <button v-if="isImageFile(file)" type="button" class="inline-block cursor-pointer" :aria-label="file.file_name || t('studentServices.leaves.detail.attachmentAlt')" @click="openAttachment(file.id)">
-              <img
-                :src="file.file_path"
-                :alt="file.file_name || t('studentServices.leaves.detail.attachmentAlt')"
-                class="max-h-80 rounded-lg border border-slate-200 bg-slate-100 object-contain"
-              />
-            </button>
-            <FileAttachmentLink :file="file" :gallery="leave.attachments" :label="file.file_name || t('studentServices.leaves.detail.viewAttachment')" />
-          </li>
-        </ul>
-        <p v-else class="text-slate-400">{{ t('studentServices.leaves.detail.noAttachment') }}</p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-md border border-slate-200 bg-slate-50 p-4">
-        <div class="space-y-1">
-          <p class="text-xs text-slate-500">{{ t('studentServices.leaves.detail.schoolApproval') }}</p>
-          <Badge :variant="getLeaveStatusVariant(leave.school_approval_status)" class="gap-1.5 px-2.5 py-1">
-            <component :is="LEAVE_STATUS_ICON[leave.school_approval_status]" class="w-3.5 h-3.5" />
-            {{ statusLabel(leave.school_approval_status) }}
-          </Badge>
-          <p v-if="leave.school_verified_at" class="text-xs text-slate-500">{{ formatDateTimeShort(leave.school_verified_at) }}</p>
-        </div>
-        <div class="space-y-1">
-          <p class="text-xs text-slate-500">{{ t('studentServices.leaves.detail.companyApproval') }}</p>
-          <template v-if="needsCompanyApproval(leave)">
-            <Badge :variant="getLeaveStatusVariant(leave.company_approval_status)" class="gap-1.5 px-2.5 py-1">
+        <template #meta>
+          <DetailMetaItem :label="t('studentServices.leaves.detail.placement')" :value="leave.internship_placement?.company?.name" :icon="Building2" />
+          <DetailMetaItem :label="t('studentServices.leaves.detail.period')" :value="formatLeavePeriod(leave)" :icon="CalendarClock" />
+          <DetailMetaItem :label="t('studentServices.leaves.detail.schoolApproval')" :icon="GraduationCap">
+            <Badge :variant="getLeaveStatusVariant(leave.school_approval_status)" class="gap-1.5">
+              <component :is="LEAVE_STATUS_ICON[leave.school_approval_status]" class="w-3.5 h-3.5" />
+              {{ statusLabel(leave.school_approval_status) }}
+            </Badge>
+          </DetailMetaItem>
+          <DetailMetaItem :label="t('studentServices.leaves.detail.companyApproval')" :icon="Stamp">
+            <Badge v-if="companyRequired" :variant="getLeaveStatusVariant(leave.company_approval_status)" class="gap-1.5">
               <component :is="LEAVE_STATUS_ICON[leave.company_approval_status]" class="w-3.5 h-3.5" />
               {{ statusLabel(leave.company_approval_status) }}
             </Badge>
-            <p v-if="leave.company_verified_at" class="text-xs text-slate-500">{{ formatDateTimeShort(leave.company_verified_at) }}</p>
-          </template>
-          <Badge v-else variant="outline" class="px-2.5 py-1">{{ t('studentServices.leaves.notRequired') }}</Badge>
-        </div>
-      </div>
-    </div>
+            <Badge v-else variant="outline">{{ t('studentServices.leaves.notRequired') }}</Badge>
+          </DetailMetaItem>
+        </template>
+      </DetailHero>
+
+      <DetailLayout>
+        <DetailSection
+          :title="t('studentServices.leaves.detail.sections.request')"
+          :description="t('studentServices.leaves.detail.sections.requestDescription')"
+          :icon="CalendarOff"
+        >
+          <DetailFieldGrid>
+            <DetailField :label="t('studentServices.leaves.detail.type')">
+              <Badge :variant="LEAVE_TYPE_BADGE[leave.leave_type].variant" class="gap-1.5">
+                <component :is="LEAVE_TYPE_BADGE[leave.leave_type].icon" class="w-3.5 h-3.5" />
+                {{ typeLabel(leave.leave_type) }}
+              </Badge>
+            </DetailField>
+            <DetailField :label="t('studentServices.leaves.detail.period')" :value="formatLeavePeriod(leave)" />
+            <template v-if="leave.leave_type === 'Compensation'">
+              <DetailField :label="t('studentServices.leaves.detail.exchangeHolidayDate')" :value="leave.exchange_holiday_date ? formatDate(leave.exchange_holiday_date) : null" />
+              <DetailField :label="t('studentServices.leaves.detail.targetWorkDate')" :value="leave.target_work_date ? formatDate(leave.target_work_date) : null" />
+            </template>
+          </DetailFieldGrid>
+
+          <DetailCallout class="mt-6" :title="t('studentServices.leaves.detail.reason')">
+            {{ leave.reason || '-' }}
+          </DetailCallout>
+        </DetailSection>
+
+        <DetailSection
+          :title="t('studentServices.leaves.detail.sections.attachments')"
+          :description="t('studentServices.leaves.detail.sections.attachmentsDescription')"
+          :icon="Paperclip"
+        >
+          <ul v-if="leave.attachments.length" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <li v-for="file in leave.attachments" :key="file.id" class="min-w-0 space-y-2">
+              <button
+                v-if="isImageFile(file)"
+                type="button"
+                class="block w-full cursor-pointer overflow-hidden rounded-md border border-slate-200 bg-slate-50"
+                :aria-label="file.file_name || t('studentServices.leaves.detail.attachmentAlt')"
+                @click="openAttachment(file.id)"
+              >
+                <img
+                  :src="file.file_path"
+                  :alt="file.file_name || t('studentServices.leaves.detail.attachmentAlt')"
+                  class="max-h-64 w-full object-contain"
+                />
+              </button>
+              <FileAttachmentLink :file="file" :gallery="leave.attachments" :label="file.file_name || t('studentServices.leaves.detail.viewAttachment')" />
+            </li>
+          </ul>
+          <p v-else class="text-sm text-slate-400">{{ t('studentServices.leaves.detail.noAttachment') }}</p>
+        </DetailSection>
+
+        <template #aside>
+          <DetailSection
+            :title="t('studentServices.leaves.detail.approvalSteps')"
+            :description="t('studentServices.leaves.detail.approvalStepsDescription')"
+            :icon="ShieldCheck"
+          >
+            <DetailSteps :items="approvalSteps" />
+          </DetailSection>
+        </template>
+      </DetailLayout>
+    </template>
+
+    <DetailEmptyState
+      v-else
+      :icon="CalendarOff"
+      :title="t('studentServices.leaves.detail.notFoundTitle')"
+      :description="t('studentServices.leaves.detail.notFoundDescription')"
+    />
 
     <VerifyLeaveDialog v-if="canVerify" v-model:open="showVerifyDialog" :leave="leave" />
     <ImagePreviewDialog v-model:open="previewOpen" :images="previewImages" :start-index="previewStart" />
-  </div>
+  </DetailPage>
 </template>

@@ -131,7 +131,14 @@
       "titleLabel": "Title",
       "message": "Message",
       "attachment": "Image Attachment",
-      "deviceInfo": "Device Information"
+      "deviceInfo": "Device Information",
+      "notFoundTitle": "Feedback not found",
+      "notFoundDescription": "This feedback may have been deleted.",
+      "sections": {
+        "reportDescription": "The title and message the user sent.",
+        "attachmentDescription": "Click an image to enlarge it.",
+        "deviceInfoDescription": "Technical details of the device when the report was sent."
+      }
     }
   },
   "appVersions": {

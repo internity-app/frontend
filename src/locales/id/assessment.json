@@ -108,7 +108,17 @@
     },
     "detail": {
       "title": "Detail Penilaian",
-      "subtitle": "Nilai yang sudah Anda kirim untuk siswa ini."
+      "subtitle": "Nilai yang sudah Anda kirim untuk siswa ini.",
+      "companyScore": "Nilai perusahaan",
+      "template": "Template",
+      "company": "Perusahaan",
+      "submittedAt": "Dikirim",
+      "updatedAt": "Diperbarui",
+      "scoresTitle": "Nilai Komponen",
+      "scoresDescription": "Nilai tiap komponen penilaian milik perusahaan beserta total akhirnya.",
+      "notesDescription": "Catatan yang Anda tulis saat mengirim penilaian.",
+      "notFoundTitle": "Penilaian tidak ditemukan",
+      "notFoundDescription": "Penilaian ini mungkin sudah dihapus atau Anda tidak memiliki akses untuk melihatnya."
     }
   },
   "templates": {

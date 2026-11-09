@@ -2,9 +2,12 @@ import { useIntervalFn } from '@vueuse/core';
 import { useQueryClient } from '@tanstack/vue-query';
 import { useJobTrackerStore } from '@/stores/jobTracker';
 import { JobTrackingService } from '@/services/System/BackgroundJobs/job.service';
+import { isTransientRequestError } from '@/lib/http';
 import type { ImportBatch, TrackedJob } from '@/types/System/BackgroundJobs/job';
 import type { ApiErrorResponse } from '@/types/api';
 import type { AxiosError } from 'axios';
+
+const POLL_INTERVAL_MS = 5000;
 
 const IMPORT_QUERY_KEYS: Record<string, string[]> = {
   students: ['school-students'],
@@ -42,6 +45,8 @@ export const useJobStatusPolling = () => {
         details: data
       });
     } catch (error) {
+      /** Pekerjaannya tetap berjalan di backend, jadi 429 atau gangguan jaringan cukup dilewati dan dicoba lagi di putaran berikutnya. */
+      if (isTransientRequestError(error)) return;
       jobStore.updateJobProgress(job.id, job.type, {
         status: 'failed',
         errorMessage: (error as AxiosError<ApiErrorResponse>).response?.data?.message,
@@ -56,7 +61,7 @@ export const useJobStatusPolling = () => {
       return;
     }
     await Promise.all(processingJobs.map(pollJob));
-  }, 3000, { immediate: false });
+  }, POLL_INTERVAL_MS, { immediate: false });
 
   jobStore.$subscribe(() => {
     if (jobStore.activeJobs.some(j => j.status === 'processing')) resume();

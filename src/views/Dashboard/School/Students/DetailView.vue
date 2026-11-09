@@ -5,15 +5,27 @@ import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
 import { confirmThen } from '@/lib/confirm';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import { getInitials } from '@/lib/display';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import PageTabs from '@/components/ui/PageTabs.vue';
+import {
+  DetailEmptyState,
+  DetailField,
+  DetailFieldGrid,
+  DetailHero,
+  DetailLayout,
+  DetailLoading,
+  DetailMetaItem,
+  DetailPage,
+  DetailSection,
+  DetailTopBar,
+} from '@/components/ui/detail';
 import { Button } from '@/components/ui/button';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { useStudentDetailQuery } from '@/hooks/School/Students/student.queries';
 import { useStudentGuardiansQuery } from '@/hooks/School/Guardians/guardian.queries';
 import { useRevokeStudentGuardianMutation } from '@/hooks/School/Guardians/guardian.mutations';
-import { Users, UserRound, Edit, Ban, Loader2 } from '@lucide/vue';
+import { Users, UserRound, Edit, Ban, GraduationCap, IdCard, Phone, BookOpen, ShieldCheck } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Guardian } from '@/types/School/Guardians/guardian';
 import type { StudentStatus } from '@/types/School/Students/student';
@@ -52,6 +64,8 @@ const STATUS_BADGE_VARIANTS: Record<StudentStatus, BadgeVariants['variant']> = {
   Alumni: 'secondary',
   Inactive: 'destructive'
 };
+
+const accountStatusText = computed(() => (student.value?.is_active ? t('schoolPeople.shared.active') : t('schoolPeople.shared.inactive')));
 
 const handleRevoke = (guardian: Guardian) => {
   confirmThen({
@@ -105,74 +119,100 @@ const columns = computed<ColumnDef<Guardian>[]>(() => [
 </script>
 
 <template>
-  <div class="space-y-6 w-full">
-    <SubpageHeader
+  <DetailPage>
+    <DetailTopBar
       :title="t('schoolPeople.students.detail.title')"
       :subtitle="t('schoolPeople.students.detail.subtitle')"
-      backUrl="/dashboard/school/students"
+      back-url="/dashboard/school/students"
       :icon="Users"
     >
-      <template #action>
-        <Button v-if="canUpdate" variant="outline" @click="router.push({ name: 'school.students.edit', params: { id: studentId } })">
+      <template v-if="canUpdate" #actions>
+        <Button variant="outline" @click="router.push({ name: 'school.students.edit', params: { id: studentId } })">
           <Edit class="w-4 h-4" />
           {{ t('schoolPeople.shared.edit') }}
         </Button>
       </template>
-    </SubpageHeader>
+    </DetailTopBar>
 
-    <div class="rounded-2xl bg-white p-5 shadow-card">
-      <PageTabs v-model="activeTab" :tabs="tabs" variant="pill" />
-    </div>
+    <DetailLoading v-if="isLoadingStudent" />
 
-    <div v-if="activeTab === 'profile'" class="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
-      <div v-if="isLoadingStudent" class="flex justify-center rounded-2xl bg-white p-12 shadow-card">
-        <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
-      </div>
-
-      <div v-else-if="student" class="space-y-4 rounded-2xl bg-white p-6 shadow-card">
-        <div class="flex items-center justify-between">
-          <h3 class="text-lg font-bold text-navy-internity">{{ student.full_name || '-' }}</h3>
+    <template v-else-if="student">
+      <DetailHero
+        :title="student.full_name || '-'"
+        :subtitle="student.email"
+        :initials="getInitials(student.full_name)"
+      >
+        <template #badges>
           <Badge v-if="student.status" :variant="STATUS_BADGE_VARIANTS[student.status]">{{ statusLabel(student.status) }}</Badge>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t">
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPeople.shared.nis') }}</p>
-            <p class="text-sm">{{ student.student_number || '-' }}</p>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPeople.shared.form.username') }}</p>
-            <p class="text-sm">{{ student.username || '-' }}</p>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPeople.shared.form.email') }}</p>
-            <p class="text-sm">{{ student.email || '-' }}</p>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPeople.shared.phone') }}</p>
-            <p class="text-sm">{{ student.phone_number || '-' }}</p>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPeople.shared.class') }}</p>
-            <p class="text-sm">{{ student.class?.name || '-' }}</p>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPeople.shared.major') }}</p>
-            <p class="text-sm">{{ student.class?.major?.name || '-' }}</p>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPeople.students.detail.accountStatus') }}</p>
-            <p class="text-sm">{{ student.is_active ? t('schoolPeople.shared.active') : t('schoolPeople.shared.inactive') }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
+        </template>
+        <template #meta>
+          <DetailMetaItem :label="t('schoolPeople.shared.nis')" :value="student.student_number" :icon="IdCard" />
+          <DetailMetaItem :label="t('schoolPeople.shared.class')" :value="student.class?.name" :icon="GraduationCap" />
+          <DetailMetaItem :label="t('schoolPeople.shared.major')" :value="student.class?.major?.name" :icon="BookOpen" />
+          <DetailMetaItem :label="t('schoolPeople.students.detail.accountStatus')" :value="accountStatusText" :icon="ShieldCheck" />
+        </template>
+      </DetailHero>
 
-    <div v-else class="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
-      <BaseTable
-        :columns="columns"
-        :data="guardians"
-        :is-loading="isLoadingGuardians"
-      />
-    </div>
-  </div>
+      <div v-if="tabs.length > 1" class="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+        <PageTabs v-model="activeTab" :tabs="tabs" variant="pill" />
+      </div>
+
+      <DetailLayout v-if="activeTab === 'profile'">
+        <DetailSection
+          :title="t('schoolPeople.students.detail.sections.contact')"
+          :description="t('schoolPeople.students.detail.sections.contactDescription')"
+          :icon="Phone"
+        >
+          <DetailFieldGrid>
+            <DetailField :label="t('schoolPeople.shared.form.username')" :value="student.username" />
+            <DetailField :label="t('schoolPeople.shared.form.email')" :value="student.email" />
+            <DetailField :label="t('schoolPeople.shared.phone')" :value="student.phone_number" />
+            <DetailField :label="t('schoolPeople.students.detail.accountStatus')">
+              <Badge :variant="student.is_active ? 'success' : 'secondary'">{{ accountStatusText }}</Badge>
+            </DetailField>
+          </DetailFieldGrid>
+        </DetailSection>
+
+        <template #aside>
+          <DetailSection
+            :title="t('schoolPeople.students.detail.sections.academic')"
+            :description="t('schoolPeople.students.detail.sections.academicDescription')"
+            :icon="GraduationCap"
+          >
+            <DetailFieldGrid :columns="1">
+              <DetailField :label="t('schoolPeople.shared.nis')" :value="student.student_number" />
+              <DetailField :label="t('schoolPeople.shared.class')" :value="student.class?.name" />
+              <DetailField :label="t('schoolPeople.shared.major')" :value="student.class?.major?.name" />
+              <DetailField :label="t('schoolPeople.students.detail.studentStatus')">
+                <Badge v-if="student.status" :variant="STATUS_BADGE_VARIANTS[student.status]">{{ statusLabel(student.status) }}</Badge>
+                <span v-else class="font-normal text-slate-400">-</span>
+              </DetailField>
+            </DetailFieldGrid>
+          </DetailSection>
+        </template>
+      </DetailLayout>
+
+      <DetailSection
+        v-else
+        :title="t('schoolPeople.students.detail.sections.guardians')"
+        :description="t('schoolPeople.students.detail.sections.guardiansDescription')"
+        :icon="Users"
+        :padded="false"
+      >
+        <BaseTable
+          :columns="columns"
+          :data="guardians"
+          :is-loading="isLoadingGuardians"
+          flush
+        />
+      </DetailSection>
+    </template>
+
+    <DetailEmptyState
+      v-else
+      :icon="Users"
+      :title="t('schoolPeople.students.detail.notFoundTitle')"
+      :description="t('schoolPeople.students.detail.notFoundDescription')"
+    />
+  </DetailPage>
 </template>

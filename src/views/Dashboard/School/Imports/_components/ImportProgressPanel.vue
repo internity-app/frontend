@@ -9,9 +9,10 @@ import { useImportBatchDetailQuery, useImportProgressQuery } from '@/hooks/Schoo
 import { useRefreshImportedData } from '@/hooks/System/BackgroundJobs/job.queries';
 import { useJobTrackerStore } from '@/stores/jobTracker';
 import { useAuthStore } from '@/stores/auth';
+import { isTransientRequestError } from '@/lib/http';
 import type { ImportBatch, ImportBatchStatus } from '@/types/School/Imports/importBatch';
 
-const POLL_INTERVAL_MS = 2000;
+const POLL_INTERVAL_MS = 3000;
 
 const props = defineProps<{
   batchId: number;
@@ -33,9 +34,9 @@ const refreshImportedData = useRefreshImportedData();
 const batchIdRef = computed(() => props.batchId);
 const authStore = useAuthStore();
 const canTrack = computed(() => authStore.hasPermission('students:read') || authStore.hasPermission('companies:read'));
-const { data, isError, refetch } = props.uploaderEndpoint
+const { data, isError, error, refetch } = props.uploaderEndpoint
   ? useImportProgressQuery(batchIdRef)
-  : canTrack.value ? useImportBatchDetailQuery(batchIdRef) : { data: ref(undefined), isError: ref(false), refetch: () => undefined };
+  : canTrack.value ? useImportBatchDetailQuery(batchIdRef) : { data: ref(undefined), isError: ref(false), error: ref(null), refetch: () => undefined };
 
 const batch = computed(() => data.value?.data ?? null);
 const status = computed<ImportBatchStatus>(() => batch.value?.status ?? 'pending');
@@ -53,7 +54,7 @@ const statusLabels = computed<Record<ImportBatchStatus, string>>(() => ({
 const { pause } = useIntervalFn(() => refetch(), POLL_INTERVAL_MS);
 
 watch(isError, (failed) => {
-  if (failed) pause();
+  if (failed && !isTransientRequestError(error.value)) pause();
 });
 
 watch(isFinished, (finished) => {
@@ -65,7 +66,8 @@ watch(isFinished, (finished) => {
 
 /** Dialog ditutup saat proses masih berjalan: pelacakan dilanjutkan lewat kartu progres di pojok layar. */
 onBeforeUnmount(() => {
-  if (!isFinished.value && !isError.value) jobStore.addJob(props.batchId, 'import', props.title);
+  const hasPermanentError = isError.value && !isTransientRequestError(error.value);
+  if (!isFinished.value && !hasPermanentError) jobStore.addJob(props.batchId, 'import', props.title);
 });
 </script>
 

@@ -2,8 +2,20 @@
 import { computed, h, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
+import {
+  DetailCallout,
+  DetailEmptyState,
+  DetailField,
+  DetailFieldGrid,
+  DetailHero,
+  DetailLayout,
+  DetailLoading,
+  DetailMetaItem,
+  DetailPage,
+  DetailSection,
+  DetailTopBar,
+} from '@/components/ui/detail';
 import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
 import { Button } from '@/components/ui/button';
 import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
@@ -18,7 +30,7 @@ import {
 } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
 import { useAuthStore } from '@/stores/auth';
 import { formatDate, formatDateTime } from '@/lib/date';
-import { Check, ClipboardCheck, FileText, Loader2, Mail, Paperclip, UploadCloud, X } from '@lucide/vue';
+import { Building2, CalendarRange, Check, ClipboardCheck, FileText, Loader2, Mail, Paperclip, UploadCloud, UserRound, Users, X } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { PROPOSAL_DISPOSITION_VARIANTS, PROPOSAL_STATUS_VARIANTS } from '@/types/School/PlacementProposals/placementProposal';
 import type { ProposalDecision, ProposalStudent } from '@/types/School/PlacementProposals/placementProposal';
@@ -182,154 +194,193 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
 </script>
 
 <template>
-  <div class="space-y-6 w-full">
-    <SubpageHeader
-      :title="proposal?.proposal_number || t('schoolPlacement.proposals.detail.title')"
+  <DetailPage>
+    <DetailTopBar
+      :title="t('schoolPlacement.proposals.detail.title')"
       :subtitle="t('schoolPlacement.proposals.detail.subtitle')"
-      backUrl="/dashboard/school/placement-proposals"
+      back-url="/dashboard/school/placement-proposals"
       :icon="FileText"
-    />
+    >
+      <template v-if="proposal && canReview" #actions>
+        <Button variant="navy" @click="reviewOpen = true">
+          <ClipboardCheck class="w-4 h-4" />
+          {{ t('schoolPlacement.proposals.detail.review') }}
+        </Button>
+      </template>
+    </DetailTopBar>
 
-    <div v-if="isLoading" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
-    </div>
+    <DetailLoading v-if="isLoading" :sections="3" />
 
     <template v-else-if="proposal">
-      <section class="bg-white rounded-md border shadow-sm p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-lg font-bold text-navy-internity">{{ proposal.company?.name || '-' }}</h2>
+      <DetailHero
+        :title="proposal.company?.name || '-'"
+        :eyebrow="proposal.proposal_number || t('schoolPlacement.proposals.noNumber')"
+        :subtitle="proposal.company_branch?.name"
+        :icon="Building2"
+      >
+        <template #badges>
           <Badge :variant="PROPOSAL_STATUS_VARIANTS[proposal.status]">{{ t(`schoolPlacement.proposals.status.${proposal.status}`) }}</Badge>
-        </div>
-
-        <dl class="grid grid-cols-1 gap-4 text-sm md:grid-cols-3">
-          <div>
-            <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.period') }}</dt>
-            <dd class="font-semibold text-navy-internity">{{ proposal.internship_period?.name || '-' }}</dd>
-          </div>
-          <div>
-            <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.createdAt') }}</dt>
-            <dd class="font-semibold text-navy-internity">{{ formatDate(proposal.created_at) }}</dd>
-          </div>
-          <div v-if="proposal.company_branch">
-            <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.branch') }}</dt>
-            <dd class="font-semibold text-navy-internity">{{ proposal.company_branch.name }}</dd>
-          </div>
-          <div v-if="proposal.proposer?.full_name">
-            <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.proposedBy') }}</dt>
-            <dd class="font-semibold text-navy-internity">{{ proposal.proposer.full_name }}</dd>
-          </div>
-          <div v-if="proposal.reviewer?.full_name">
-            <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.reviewedBy') }}</dt>
-            <dd class="font-semibold text-navy-internity">{{ proposal.reviewer.full_name }}</dd>
-          </div>
-          <div v-if="proposal.rejection_reason" class="md:col-span-3">
-            <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.rejectionReason') }}</dt>
-            <dd class="text-destructive">{{ proposal.rejection_reason }}</dd>
-          </div>
-          <div v-if="proposal.notes" class="md:col-span-3">
-            <dt class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.notes') }}</dt>
-            <dd class="text-slate-700">{{ proposal.notes }}</dd>
-          </div>
-        </dl>
-
-        <div class="flex flex-wrap items-center gap-3 border-t pt-4">
-          <p class="flex items-center gap-2 text-sm text-slate-600">
-            <FileAttachmentLink
-              v-if="proposal.application_file?.file_path"
-              :file="proposal.application_file"
-              :label="proposal.application_file.file_name || t('schoolPlacement.proposals.detail.openLetter')"
-            />
-            <template v-else>
-              <Paperclip class="w-4 h-4" />
-              {{ proposal.application_file?.file_name || t('schoolPlacement.proposals.detail.noLetter') }}
-            </template>
-          </p>
-        </div>
-        <div v-if="canUploadLetter" class="space-y-3">
-          <FileAttachmentPicker
-            :model-value="letterFile ? [letterFile] : []"
-            accept=".pdf,.jpg,.jpeg,.png"
-            :hint="t('schoolPlacement.proposals.detail.uploadHint')"
-            :max-files="1"
-            :disabled="isUploading"
-            @update:model-value="(files) => onLetterPicked(files[0] ?? null)"
+        </template>
+        <template #meta>
+          <DetailMetaItem :label="t('schoolPlacement.proposals.detail.period')" :value="proposal.internship_period?.name" :icon="CalendarRange" />
+          <DetailMetaItem :label="t('schoolPlacement.proposals.detail.createdAt')" :value="formatDate(proposal.created_at)" :icon="CalendarRange" />
+          <DetailMetaItem :label="t('schoolPlacement.proposals.detail.proposedBy')" :value="proposal.proposer?.full_name" :icon="UserRound" />
+          <DetailMetaItem
+            :label="t('schoolPlacement.proposals.columns.students')"
+            :value="t('schoolPlacement.proposals.studentsTotal', { count: proposal.application_students.length })"
+            :icon="Users"
           />
-          <p v-if="letterError" class="text-sm text-destructive">{{ letterError }}</p>
-          <Button variant="navy" size="sm" :disabled="!letterFile || isUploading" @click="submitLetter">
-            <Loader2 v-if="isUploading" class="w-4 h-4 animate-spin" />
-            <UploadCloud v-else class="w-4 h-4" />
-            {{ proposal.application_file ? t('schoolPlacement.proposals.detail.replaceLetter') : t('schoolPlacement.proposals.detail.uploadLetter') }}
-          </Button>
-        </div>
+        </template>
+      </DetailHero>
 
-        <div v-if="showCompanyStep" class="space-y-3 border-t pt-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 class="text-sm font-bold text-navy-internity">{{ t('schoolPlacement.proposals.detail.companyStepTitle') }}</h3>
-              <p class="text-sm text-slate-600">
-                {{ proposal.sent_to_company_at
-                  ? t('schoolPlacement.proposals.detail.sentToCompanyAt', { date: formatDateTime(proposal.sent_to_company_at) })
-                  : t('schoolPlacement.proposals.detail.notSentToCompany') }}
-              </p>
+      <DetailLayout>
+        <DetailCallout v-if="proposal.rejection_reason" variant="danger" :title="t('schoolPlacement.proposals.detail.rejectionReason')">
+          {{ proposal.rejection_reason }}
+        </DetailCallout>
+
+        <DetailSection
+          :title="t('schoolPlacement.proposals.detail.sections.info')"
+          :description="t('schoolPlacement.proposals.detail.sections.infoDescription')"
+          :icon="FileText"
+        >
+          <DetailFieldGrid :columns="3">
+            <DetailField :label="t('schoolPlacement.proposals.detail.period')" :value="proposal.internship_period?.name" />
+            <DetailField :label="t('schoolPlacement.proposals.detail.createdAt')" :value="formatDate(proposal.created_at)" />
+            <DetailField :label="t('schoolPlacement.proposals.detail.proposedBy')" :value="proposal.proposer?.full_name" />
+            <DetailField :label="t('schoolPlacement.proposals.detail.branch')" :value="proposal.company_branch?.name" />
+            <DetailField :label="t('schoolPlacement.proposals.detail.major')" :value="proposal.major?.name" />
+            <DetailField v-if="proposal.reviewer?.full_name" :label="t('schoolPlacement.proposals.detail.reviewedBy')" :value="proposal.reviewer.full_name" />
+          </DetailFieldGrid>
+
+          <DetailCallout v-if="proposal.notes" class="mt-6" :title="t('schoolPlacement.proposals.detail.notes')">
+            {{ proposal.notes }}
+          </DetailCallout>
+        </DetailSection>
+
+        <DetailSection
+          :title="t('schoolPlacement.proposals.detail.sections.documents')"
+          :description="t('schoolPlacement.proposals.detail.sections.documentsDescription')"
+          :icon="Paperclip"
+        >
+          <div class="space-y-6">
+            <div class="space-y-4">
+              <DetailFieldGrid :columns="1">
+                <DetailField :label="t('schoolPlacement.proposals.detail.letterTitle')">
+                  <FileAttachmentLink
+                    v-if="proposal.application_file?.file_path"
+                    :file="proposal.application_file"
+                    :label="proposal.application_file.file_name || t('schoolPlacement.proposals.detail.openLetter')"
+                  />
+                  <span v-else class="font-normal text-slate-500">
+                    {{ proposal.application_file?.file_name || t('schoolPlacement.proposals.detail.noLetter') }}
+                  </span>
+                </DetailField>
+              </DetailFieldGrid>
+
+              <div v-if="canUploadLetter" class="space-y-3">
+                <FileAttachmentPicker
+                  :model-value="letterFile ? [letterFile] : []"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  :hint="t('schoolPlacement.proposals.detail.uploadHint')"
+                  :max-files="1"
+                  :disabled="isUploading"
+                  @update:model-value="(files) => onLetterPicked(files[0] ?? null)"
+                />
+                <p v-if="letterError" class="text-sm text-destructive">{{ letterError }}</p>
+                <Button variant="navy" size="sm" :disabled="!letterFile || isUploading" @click="submitLetter">
+                  <Loader2 v-if="isUploading" class="w-4 h-4 animate-spin" />
+                  <UploadCloud v-else class="w-4 h-4" />
+                  {{ proposal.application_file ? t('schoolPlacement.proposals.detail.replaceLetter') : t('schoolPlacement.proposals.detail.uploadLetter') }}
+                </Button>
+              </div>
             </div>
-            <Button v-if="canSendToCompany" variant="navy" size="sm" :disabled="isSending" @click="proposalId && sendToCompany(proposalId)">
+
+            <div v-if="showCompanyStep" class="space-y-4 border-t border-slate-100 pt-6">
+              <DetailFieldGrid :columns="1">
+                <DetailField :label="t('schoolPlacement.proposals.detail.replyLetterTitle')">
+                  <div class="flex flex-wrap items-center gap-3">
+                    <FileAttachmentLink
+                      v-if="proposal.reply_letter_file?.file_path"
+                      :file="proposal.reply_letter_file"
+                      :label="proposal.reply_letter_file.file_name || t('schoolPlacement.proposals.detail.openReplyLetter')"
+                    />
+                    <span v-else class="font-normal text-slate-500">{{ t('schoolPlacement.proposals.detail.noReplyLetter') }}</span>
+                    <Badge v-if="proposal.reply_letter_status" :variant="proposal.reply_letter_status === 'attached' ? 'success' : 'warning'">
+                      {{ t(`schoolPlacement.proposals.detail.replyLetterStatus.${proposal.reply_letter_status}`) }}
+                    </Badge>
+                  </div>
+                </DetailField>
+              </DetailFieldGrid>
+
+              <div v-if="canUploadReplyLetter" class="space-y-3">
+                <FileAttachmentPicker
+                  :model-value="replyLetterFile ? [replyLetterFile] : []"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  :hint="t('schoolPlacement.proposals.detail.uploadHint')"
+                  :max-files="1"
+                  :disabled="isUploadingReply"
+                  @update:model-value="(files) => onReplyLetterPicked(files[0] ?? null)"
+                />
+                <p v-if="replyLetterError" class="text-sm text-destructive">{{ replyLetterError }}</p>
+                <Button variant="navy" size="sm" :disabled="!replyLetterFile || isUploadingReply" @click="submitReplyLetter">
+                  <Loader2 v-if="isUploadingReply" class="w-4 h-4 animate-spin" />
+                  <UploadCloud v-else class="w-4 h-4" />
+                  {{ proposal.reply_letter_file ? t('schoolPlacement.proposals.detail.replaceReplyLetter') : t('schoolPlacement.proposals.detail.uploadReplyLetter') }}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </DetailSection>
+
+        <DetailSection
+          v-if="showCompanyStep"
+          :title="t('schoolPlacement.proposals.detail.sections.company')"
+          :description="t('schoolPlacement.proposals.detail.sections.companyDescription')"
+          :icon="Mail"
+        >
+          <template v-if="canSendToCompany" #action>
+            <Button variant="navy" size="sm" :disabled="isSending" @click="proposalId && sendToCompany(proposalId)">
               <Loader2 v-if="isSending" class="w-4 h-4 animate-spin" />
               <Mail v-else class="w-4 h-4" />
               {{ proposal.sent_to_company_at ? t('schoolPlacement.proposals.detail.resendToCompany') : t('schoolPlacement.proposals.detail.sendToCompany') }}
             </Button>
-          </div>
-          <p v-if="canSendToCompany" class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.sendToCompanyHint') }}</p>
+          </template>
 
-          <div class="flex flex-wrap items-center gap-3">
-            <p class="flex items-center gap-2 text-sm text-slate-600">
-              <span class="font-semibold text-navy-internity">{{ t('schoolPlacement.proposals.detail.replyLetterTitle') }}:</span>
-              <FileAttachmentLink
-                v-if="proposal.reply_letter_file?.file_path"
-                :file="proposal.reply_letter_file"
-                :label="proposal.reply_letter_file.file_name || t('schoolPlacement.proposals.detail.openReplyLetter')"
-              />
-              <template v-else>
-                <Paperclip class="w-4 h-4" />
-                {{ t('schoolPlacement.proposals.detail.noReplyLetter') }}
-              </template>
-            </p>
-            <Badge v-if="proposal.reply_letter_status" :variant="proposal.reply_letter_status === 'attached' ? 'success' : 'warning'">
-              {{ t(`schoolPlacement.proposals.detail.replyLetterStatus.${proposal.reply_letter_status}`) }}
-            </Badge>
+          <div class="space-y-4">
+            <DetailCallout
+              :variant="proposal.sent_to_company_at ? 'success' : 'neutral'"
+              :icon="Mail"
+              :title="t('schoolPlacement.proposals.detail.companyStepTitle')"
+            >
+              {{ proposal.sent_to_company_at
+                ? t('schoolPlacement.proposals.detail.sentToCompanyAt', { date: formatDateTime(proposal.sent_to_company_at) })
+                : t('schoolPlacement.proposals.detail.notSentToCompany') }}
+            </DetailCallout>
+            <DetailCallout v-if="canSendToCompany" variant="info">
+              {{ t('schoolPlacement.proposals.detail.sendToCompanyHint') }}
+            </DetailCallout>
           </div>
-          <div v-if="canUploadReplyLetter" class="space-y-3">
-            <FileAttachmentPicker
-              :model-value="replyLetterFile ? [replyLetterFile] : []"
-              accept=".pdf,.jpg,.jpeg,.png"
-              :hint="t('schoolPlacement.proposals.detail.uploadHint')"
-              :max-files="1"
-              :disabled="isUploadingReply"
-              @update:model-value="(files) => onReplyLetterPicked(files[0] ?? null)"
-            />
-            <p v-if="replyLetterError" class="text-sm text-destructive">{{ replyLetterError }}</p>
-            <Button variant="navy" size="sm" :disabled="!replyLetterFile || isUploadingReply" @click="submitReplyLetter">
-              <Loader2 v-if="isUploadingReply" class="w-4 h-4 animate-spin" />
-              <UploadCloud v-else class="w-4 h-4" />
-              {{ proposal.reply_letter_file ? t('schoolPlacement.proposals.detail.replaceReplyLetter') : t('schoolPlacement.proposals.detail.uploadReplyLetter') }}
-            </Button>
-          </div>
-        </div>
+        </DetailSection>
 
-        <div v-if="canReview" class="flex flex-wrap items-center gap-3 border-t pt-4">
-          <Button variant="navy" size="sm" @click="reviewOpen = true">
-            <ClipboardCheck class="w-4 h-4" />
-            {{ t('schoolPlacement.proposals.detail.review') }}
-          </Button>
-        </div>
-      </section>
-
-      <section class="space-y-3">
-        <h2 class="text-lg font-bold text-navy-internity">{{ t('schoolPlacement.proposals.detail.studentsTitle') }}</h2>
-        <BaseTable :columns="columns" :data="proposal.application_students" :is-loading="false" />
-      </section>
+        <DetailSection
+          :title="t('schoolPlacement.proposals.detail.studentsTitle')"
+          :description="t('schoolPlacement.proposals.detail.sections.studentsDescription')"
+          :icon="Users"
+          :padded="false"
+        >
+          <BaseTable :columns="columns" :data="proposal.application_students" :is-loading="false" flush />
+        </DetailSection>
+      </DetailLayout>
     </template>
+
+    <DetailEmptyState
+      v-else
+      :icon="FileText"
+      :title="t('schoolPlacement.proposals.detail.notFoundTitle')"
+      :description="t('schoolPlacement.proposals.detail.notFoundDescription')"
+    />
 
     <ProposalDispositionDialog v-model:open="dialogOpen" :decision="dialogDecision" :entry="dialogEntry" />
     <ProposalReviewDialog v-model:open="reviewOpen" :proposal-id="proposalId" :current-file-name="proposal?.application_file?.file_name ?? null" :current-number="proposal?.proposal_number ?? null" />
-  </div>
+  </DetailPage>
 </template>

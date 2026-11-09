@@ -173,10 +173,10 @@ const columns = computed<ColumnDef<Company>[]>(() => [
     cell: ({ row }) => {
       const company = row.original;
       if (!company.mou_number && !company.mou_starts_at && !company.mou_ends_at) {
-        return h('span', { class: 'text-sm text-slate-400' }, '-');
+        return h('span', { class: 'text-sm text-slate-400' }, t('common.noMou'));
       }
       return h('div', { class: 'flex flex-col' }, [
-        h('span', { class: 'text-sm font-medium text-slate-700' }, company.mou_number || '-'),
+        h('span', { class: 'text-sm font-medium text-slate-700' }, company.mou_number || t('common.noMou')),
         h('span', { class: 'text-xs text-slate-500' }, `${formatDate(company.mou_starts_at)} - ${formatDate(company.mou_ends_at)}`)
       ]);
     }

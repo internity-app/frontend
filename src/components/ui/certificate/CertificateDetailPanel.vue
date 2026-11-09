@@ -1,12 +1,24 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Award, Building2, CalendarDays, Download, FileText, ShieldCheck, UserRound } from '@lucide/vue';
+import { Award, Building2, CalendarDays, Download, FileText, KeyRound, Medal, ShieldCheck, UserRound } from '@lucide/vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  DetailCallout,
+  DetailField,
+  DetailFieldGrid,
+  DetailHero,
+  DetailLayout,
+  DetailMetaItem,
+  DetailSection,
+  DetailSteps,
+} from '@/components/ui/detail';
 import { formatDateLong } from '@/lib/date';
 import { formatFileSize, resolveStorageUrl } from '@/lib/file';
+import { CERTIFICATE_STATUS_VARIANTS } from '@/types/School/Certificates/certificate';
 import type { Certificate, CertificateSignature } from '@/types/School/Certificates/certificate';
+import type { DetailStep, DetailStepStatus } from '@/types/Common/detail';
 
 const props = defineProps<{
   certificate: Certificate;
@@ -16,131 +28,114 @@ const { t, te } = useI18n();
 
 const translateOrRaw = (key: string, raw: string): string => (te(key) ? t(key) : raw);
 
+const SIGNATURE_STEP_STATUS: Record<CertificateSignature['status'], DetailStepStatus> = {
+  signed: 'done',
+  failed: 'rejected',
+  pending: 'current',
+};
+
 const isSchool = computed(() => props.certificate.type === 'School');
 const placement = computed(() => props.certificate.internship_placement ?? null);
 const student = computed(() => placement.value?.student ?? null);
 const signatures = computed(() => props.certificate.digital_signatures ?? []);
 const fileUrl = computed(() => resolveStorageUrl(props.certificate.file?.file_path));
 const typeLabel = computed(() => translateOrRaw(`studentServices.certificates.type.${props.certificate.type}`, props.certificate.type));
-const signatureStatusVariant = (status: CertificateSignature['status']) => {
-  switch (status) {
-    case 'signed': return 'success';
-    case 'failed': return 'destructive';
-    case 'pending':
-    default: return 'warning';
-  }
-};
 const statusLabel = computed(() => translateOrRaw(`studentServices.certificates.status.${props.certificate.status}`, props.certificate.status));
+const studentName = computed(() => props.certificate.student_name || student.value?.user?.full_name || null);
+const classMajor = computed(() => [student.value?.class?.name, student.value?.class?.major?.name].filter(Boolean).join(' / '));
+const placementText = computed(() => [placement.value?.company?.name, placement.value?.company_branch?.name].filter(Boolean).join(' - '));
+const hasScore = computed(() => isSchool.value && props.certificate.final_score !== null);
+
+const signatureSteps = computed<DetailStep[]>(() =>
+  signatures.value.map((signature) => ({
+    key: signature.id,
+    title: signature.signer_name || '-',
+    description: signature.signer_nip ? t('ui.certificate.nip', { nip: signature.signer_nip }) : null,
+    meta: [t(`ui.certificate.signatureStatus.${signature.status}`), signature.signed_at ? formatDateLong(signature.signed_at) : null].filter(Boolean).join(' · '),
+    status: SIGNATURE_STEP_STATUS[signature.status] ?? 'pending',
+  })),
+);
 </script>
 
 <template>
   <div class="space-y-6">
-    <div class="space-y-6">
-      <section class="space-y-5 rounded-md border bg-white p-6 text-sm shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="min-w-0">
-            <p class="text-xs text-slate-500">{{ t('ui.certificate.number') }}</p>
-            <p class="break-all font-mono text-base font-bold text-navy-internity">
-              {{ certificate.certificate_number || t('ui.certificate.numberUnavailable') }}
-            </p>
-            <template v-if="certificate.verification_code">
-              <p class="mt-2 text-xs text-slate-500">{{ t('ui.certificate.verificationCode') }}</p>
-              <p class="break-all font-mono text-sm font-semibold text-slate-700">{{ certificate.verification_code }}</p>
-              <p class="text-xs text-slate-500">{{ t('ui.certificate.verificationCodeHint') }}</p>
-            </template>
-          </div>
-          <Badge :variant="certificate.status === 'Active' ? 'success' : certificate.status === 'Revoked' ? 'destructive' : 'warning'">
-            {{ statusLabel }}
-          </Badge>
-        </div>
+    <DetailHero
+      :title="certificate.certificate_number || t('ui.certificate.numberUnavailable')"
+      :eyebrow="t('ui.certificate.number')"
+      :icon="Award"
+    >
+      <template #badges>
+        <Badge :variant="CERTIFICATE_STATUS_VARIANTS[certificate.status]">{{ statusLabel }}</Badge>
+        <Badge variant="neutralSoft">{{ typeLabel }}</Badge>
+      </template>
+      <template #meta>
+        <DetailMetaItem :label="t('ui.certificate.student')" :value="studentName" :icon="UserRound" />
+        <DetailMetaItem :label="t('ui.certificate.placement')" :value="placement?.company?.name" :icon="Building2" />
+        <DetailMetaItem :label="t('ui.certificate.issueDate')" :value="certificate.issue_date ? formatDateLong(certificate.issue_date) : null" :icon="CalendarDays" />
+        <DetailMetaItem :label="t('ui.certificate.type')" :value="typeLabel" :icon="Award" />
+      </template>
+    </DetailHero>
 
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div class="flex items-start gap-2">
-            <UserRound class="mt-0.5 w-4 h-4 shrink-0 text-slate-400" />
-            <div>
-              <p class="text-xs text-slate-500">{{ t('ui.certificate.student') }}</p>
-              <p class="font-semibold text-navy-internity">{{ certificate.student_name || student?.user?.full_name || '-' }}</p>
-              <p class="text-xs text-slate-500">
-                {{ student?.student_number || '-' }}
-                <template v-if="student?.class"> · {{ student.class.name }}<template v-if="student.class.major"> · {{ student.class.major.name }}</template></template>
-              </p>
-            </div>
-          </div>
+    <DetailLayout>
+      <DetailSection
+        :title="t('ui.certificate.sections.detail')"
+        :description="t('ui.certificate.sections.detailDescription')"
+        :icon="Award"
+      >
+        <DetailFieldGrid>
+          <DetailField :label="t('ui.certificate.student')" :value="studentName" />
+          <DetailField :label="t('ui.certificate.studentNumber')" :value="student?.student_number" />
+          <DetailField :label="t('ui.certificate.classMajor')" :value="classMajor" />
+          <DetailField :label="t('ui.certificate.placement')" :value="placementText" />
+          <DetailField :label="t('ui.certificate.issueDate')" :value="certificate.issue_date ? formatDateLong(certificate.issue_date) : null" />
+          <DetailField :label="t('ui.certificate.type')" :value="typeLabel" />
+        </DetailFieldGrid>
+      </DetailSection>
 
-          <div class="flex items-start gap-2">
-            <Building2 class="mt-0.5 w-4 h-4 shrink-0 text-slate-400" />
-            <div>
-              <p class="text-xs text-slate-500">{{ t('ui.certificate.placement') }}</p>
-              <p class="font-semibold text-slate-700">{{ placement?.company?.name || '-' }}</p>
-              <p v-if="placement?.company_branch" class="text-xs text-slate-500">{{ placement.company_branch.name }}</p>
-            </div>
-          </div>
-
-          <div class="flex items-start gap-2">
-            <CalendarDays class="mt-0.5 w-4 h-4 shrink-0 text-slate-400" />
-            <div>
-              <p class="text-xs text-slate-500">{{ t('ui.certificate.issueDate') }}</p>
-              <p class="font-semibold text-slate-700">{{ formatDateLong(certificate.issue_date) }}</p>
-            </div>
-          </div>
-
-          <div class="flex items-start gap-2">
-            <Award class="mt-0.5 w-4 h-4 shrink-0 text-slate-400" />
-            <div>
-              <p class="text-xs text-slate-500">{{ t('ui.certificate.type') }}</p>
-              <p class="font-semibold text-slate-700">{{ typeLabel }}</p>
-            </div>
-          </div>
-        </div>
-
-        <div v-if="isSchool && certificate.final_score !== null" class="flex items-center gap-4 rounded-lg bg-slate-50 px-4 py-3">
-          <div>
-            <p class="text-xs text-slate-500">{{ t('ui.certificate.finalScore') }}</p>
-            <p class="text-2xl font-bold text-navy-internity">{{ certificate.final_score.toFixed(1) }}</p>
-          </div>
+      <DetailSection v-if="hasScore" :title="t('ui.certificate.finalScore')" :icon="Medal">
+        <div class="flex items-center gap-4">
+          <p class="text-3xl font-bold text-navy-internity">{{ certificate.final_score?.toFixed(1) }}</p>
           <Badge v-if="certificate.predicate" variant="navy" class="ml-auto">{{ t('ui.certificate.predicate', { value: certificate.predicate }) }}</Badge>
         </div>
-      </section>
+      </DetailSection>
 
-      <section v-if="isSchool" class="space-y-4 rounded-md border bg-white p-6 text-sm shadow-sm">
-        <h3 class="flex items-center gap-2 text-base font-bold text-navy-internity">
-          <ShieldCheck class="w-5 h-5 text-teal-internity" /> {{ t('ui.certificate.signatures') }}
-        </h3>
+      <DetailSection
+        v-if="isSchool"
+        :title="t('ui.certificate.signatures')"
+        :description="t('ui.certificate.sections.signaturesDescription')"
+        :icon="ShieldCheck"
+      >
+        <p v-if="signatures.length === 0" class="text-sm text-slate-500">{{ t('ui.certificate.noSignatures') }}</p>
+        <DetailSteps v-else :items="signatureSteps" />
+      </DetailSection>
 
-        <p v-if="signatures.length === 0" class="text-slate-500">{{ t('ui.certificate.noSignatures') }}</p>
-
-        <ul v-else class="divide-y divide-slate-100">
-          <li v-for="signature in signatures" :key="signature.id" class="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
+      <template #aside>
+        <DetailSection
+          :title="t('ui.certificate.file')"
+          :description="t('ui.certificate.sections.fileDescription')"
+          :icon="FileText"
+        >
+          <div v-if="certificate.file?.file_path" class="space-y-4">
             <div class="min-w-0">
-              <p class="font-semibold text-slate-700">{{ signature.signer_name || '-' }}</p>
-              <p v-if="signature.signer_nip" class="text-xs text-slate-500">{{ t('ui.certificate.nip', { nip: signature.signer_nip }) }}</p>
+              <p class="break-all text-sm font-semibold text-navy-internity">{{ certificate.file.file_name || t('ui.certificate.fileDefaultName') }}</p>
+              <p v-if="certificate.file.file_size" class="text-xs text-slate-500">{{ formatFileSize(certificate.file.file_size) }}</p>
             </div>
-            <div class="flex flex-col items-end gap-1 text-xs text-slate-500">
-              <Badge :variant="signatureStatusVariant(signature.status)">{{ t(`ui.certificate.signatureStatus.${signature.status}`) }}</Badge>
-              <p>{{ formatDateLong(signature.signed_at) }}</p>
-            </div>
-          </li>
-        </ul>
-      </section>
-    </div>
+            <Button as-child variant="outline" class="w-full">
+              <a :href="fileUrl" target="_blank" rel="noopener noreferrer">
+                <Download class="w-4 h-4" /> {{ t('ui.certificate.viewDownload') }}
+              </a>
+            </Button>
+          </div>
+          <p v-else class="text-sm text-slate-500">{{ t('ui.certificate.noFile') }}</p>
+        </DetailSection>
 
-    <aside class="h-fit space-y-4 rounded-md border bg-white p-6 text-sm shadow-sm">
-      <h3 class="flex items-center gap-2 text-base font-bold text-navy-internity">
-        <FileText class="w-5 h-5 text-teal-internity" /> {{ t('ui.certificate.file') }}
-      </h3>
-
-      <template v-if="certificate.file?.file_path">
-        <div class="min-w-0">
-          <p class="break-all font-medium text-slate-700">{{ certificate.file.file_name || t('ui.certificate.fileDefaultName') }}</p>
-          <p v-if="certificate.file.file_size" class="text-xs text-slate-500">{{ formatFileSize(certificate.file.file_size) }}</p>
-        </div>
-        <Button as-child variant="outline" class="w-full">
-          <a :href="fileUrl" target="_blank" rel="noopener noreferrer">
-            <Download class="w-4 h-4" /> {{ t('ui.certificate.viewDownload') }}
-          </a>
-        </Button>
+        <DetailSection v-if="certificate.verification_code" :title="t('ui.certificate.verificationCode')" :icon="KeyRound">
+          <div class="space-y-4">
+            <p class="break-all font-mono text-base font-bold text-navy-internity">{{ certificate.verification_code }}</p>
+            <DetailCallout variant="info">{{ t('ui.certificate.verificationCodeHint') }}</DetailCallout>
+          </div>
+        </DetailSection>
       </template>
-      <p v-else class="text-slate-500">{{ t('ui.certificate.noFile') }}</p>
-    </aside>
+    </DetailLayout>
   </div>
 </template>

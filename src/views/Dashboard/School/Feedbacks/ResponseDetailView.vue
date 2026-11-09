@@ -3,10 +3,19 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime as formatDateTimeLocale } from '@/lib/date';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Badge } from '@/components/ui/badge';
+import {
+  DetailCallout,
+  DetailEmptyState,
+  DetailHero,
+  DetailLoading,
+  DetailMetaItem,
+  DetailPage,
+  DetailSection,
+  DetailTopBar,
+} from '@/components/ui/detail';
 import { useFeedbackResponseDetailQuery } from '@/hooks/School/Feedbacks/feedback.queries';
-import { ClipboardList, Loader2 } from '@lucide/vue';
+import { CalendarClock, ClipboardList, GraduationCap, MessageSquareText, School, UserRound } from '@lucide/vue';
 
 const { t, te } = useI18n();
 const route = useRoute();
@@ -21,72 +30,62 @@ const response = computed(() => data.value?.data);
 const isMismatch = computed(() => !!response.value && response.value.school_feedback_id !== feedbackId.value);
 
 const formatDateTime = (value: string | null | undefined) => formatDateTimeLocale(value) || '-';
+
+const classText = computed(() => {
+  const studentClass = response.value?.placement?.student?.class;
+  if (!studentClass) return null;
+  return studentClass.major ? `${studentClass.name} (${studentClass.major.code})` : studentClass.name;
+});
 </script>
 
 <template>
-  <div class="space-y-6 w-full">
-    <SubpageHeader
+  <DetailPage>
+    <DetailTopBar
       :title="t('schoolFeedback.feedbacks.response.title')"
       :subtitle="t('schoolFeedback.feedbacks.response.subtitle')"
       :back-url="`/dashboard/school/feedbacks/${feedbackId}`"
       :icon="ClipboardList"
     />
 
-    <div v-if="isLoading" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
-    </div>
+    <DetailLoading v-if="isLoading" :sections="1" />
 
-    <div v-else-if="isError || !response || isMismatch" class="p-12 text-center text-sm text-slate-500 bg-white rounded-md border shadow-sm">
-      {{ t('schoolFeedback.feedbacks.response.notFound') }}
-    </div>
+    <DetailEmptyState
+      v-else-if="isError || !response || isMismatch"
+      :icon="MessageSquareText"
+      :title="t('schoolFeedback.feedbacks.response.notFoundTitle')"
+      :description="t('schoolFeedback.feedbacks.response.notFound')"
+    />
 
     <template v-else-if="response">
-      <div class="bg-white rounded-md border shadow-sm p-6 space-y-4">
-        <div class="flex items-center justify-between gap-4">
-          <h3 class="text-lg font-bold text-navy-internity">{{ response.school_feedback?.title || '-' }}</h3>
-          <Badge v-if="response.school_feedback" variant="outline">
-            {{ targetRoleLabel(response.school_feedback.target_role) }}
-          </Badge>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t">
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolFeedback.feedbacks.response.responder') }}</p>
-            <p class="text-sm">{{ response.responder?.full_name || '-' }}</p>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolFeedback.feedbacks.response.submitted') }}</p>
-            <p class="text-sm">{{ formatDateTime(response.submitted_at) }}</p>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolFeedback.feedbacks.response.student') }}</p>
-            <p class="text-sm">{{ response.placement?.student?.full_name || '-' }}</p>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolFeedback.feedbacks.response.class') }}</p>
-            <p class="text-sm">
-              {{ response.placement?.student?.class?.name || '-' }}
-              <span v-if="response.placement?.student?.class?.major" class="text-xs text-slate-500">
-                ({{ response.placement.student.class.major.code }})
-              </span>
-            </p>
-          </div>
-        </div>
-      </div>
+      <DetailHero :title="response.school_feedback?.title || '-'" :icon="ClipboardList">
+        <template v-if="response.school_feedback" #badges>
+          <Badge variant="tealSoft">{{ targetRoleLabel(response.school_feedback.target_role) }}</Badge>
+        </template>
+        <template #meta>
+          <DetailMetaItem :label="t('schoolFeedback.feedbacks.response.responder')" :value="response.responder?.full_name" :icon="UserRound" />
+          <DetailMetaItem :label="t('schoolFeedback.feedbacks.response.submitted')" :value="formatDateTime(response.submitted_at)" :icon="CalendarClock" />
+          <DetailMetaItem :label="t('schoolFeedback.feedbacks.response.student')" :value="response.placement?.student?.full_name" :icon="GraduationCap" />
+          <DetailMetaItem :label="t('schoolFeedback.feedbacks.response.class')" :value="classText" :icon="School" />
+        </template>
+      </DetailHero>
 
-      <div class="space-y-4">
-        <h3 class="text-lg font-bold text-slate-800">{{ t('schoolFeedback.feedbacks.response.answersTitle') }}</h3>
-        <div
-          v-for="(answer, idx) in response.answers ?? []"
-          :key="answer.id"
-          class="bg-white rounded-md border shadow-sm p-5 space-y-2"
-        >
-          <p class="text-sm font-bold text-navy-internity">{{ idx + 1 }}. {{ answer.question_text || '-' }}</p>
-          <p class="text-sm text-slate-700 rounded-md bg-slate-50 border border-slate-200 px-3 py-2 whitespace-pre-line">{{ answer.answer_text }}</p>
+      <DetailSection
+        :title="t('schoolFeedback.feedbacks.response.answersTitle')"
+        :description="t('schoolFeedback.feedbacks.response.answersDescription')"
+        :icon="MessageSquareText"
+      >
+        <div v-if="response.answers && response.answers.length > 0" class="space-y-4">
+          <DetailCallout
+            v-for="(answer, idx) in response.answers"
+            :key="answer.id"
+            :title="`${idx + 1}. ${answer.question_text || '-'}`"
+            :icon="MessageSquareText"
+          >
+            {{ answer.answer_text }}
+          </DetailCallout>
         </div>
-        <div v-if="!response.answers || response.answers.length === 0" class="bg-white rounded-md border shadow-sm p-6 text-sm text-slate-500">
-          {{ t('schoolFeedback.feedbacks.response.noAnswers') }}
-        </div>
-      </div>
+        <p v-else class="text-sm text-slate-500">{{ t('schoolFeedback.feedbacks.response.noAnswers') }}</p>
+      </DetailSection>
     </template>
-  </div>
+  </DetailPage>
 </template>

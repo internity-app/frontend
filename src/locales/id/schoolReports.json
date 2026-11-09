@@ -96,6 +96,9 @@
       },
       "detail": {
         "noAssessment": "Belum ada penilaian.",
+        "notFoundTitle": "Penilaian tidak ditemukan",
+        "notFoundDescription": "Data penilaian siswa ini tidak tersedia.",
+        "templateDescription": "Rincian nilai per komponen penilaian.",
         "schoolNotes": "Catatan jurusan: {notes}",
         "companyNotes": "Catatan perusahaan: {notes}"
       }

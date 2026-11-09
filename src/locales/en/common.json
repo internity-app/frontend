@@ -11,6 +11,14 @@
     "student": "Student",
     "guardian": "Guardian"
   },
+  "placementStatus": {
+    "Draft": "Draft",
+    "Pending": "Not Started",
+    "Active": "In Progress",
+    "Completed": "Completed",
+    "Cancelled": "Cancelled",
+    "Dropped": "Withdrawn"
+  },
   "actions": {
     "save": "Save",
     "cancel": "Cancel",
@@ -22,6 +30,7 @@
   "state": {
     "loading": "Loading..."
   },
+  "noMou": "No MoU Yet",
   "notFound": {
     "title": "Page Not Found",
     "description": "The address you opened is unavailable or has been moved. Check the link again or return to the dashboard.",

@@ -41,7 +41,7 @@ const schoolOptionFilters = ref<PartnershipFilters>({ per_page: 100 });
 const { data: partnershipsData } = usePartnershipsQuery(schoolOptionFilters, canReadPartnerships);
 const schools = computed(() => (partnershipsData.value?.data?.data ?? []).map((p) => p.school));
 
-const schoolName = (mou: CompanyMou) => mou.school?.name ?? schools.value.find((s) => s.id === mou.school_id)?.name ?? '-';
+const schoolName = (mou: CompanyMou) => mou.school?.name ?? '-';
 const statusLabel = (status: string) => (te(`companyPortal.mous.status.${status}`) ? t(`companyPortal.mous.status.${status}`) : status);
 
 const hasActiveFilters = computed(() => schoolId.value !== null);

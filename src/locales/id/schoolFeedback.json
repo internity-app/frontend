@@ -131,7 +131,9 @@
         "student": "Siswa Terkait",
         "submitted": "Dikirim"
       },
-      "responseDetail": "Detail Respon"
+      "responseDetail": "Detail Respon",
+      "reportDescription": "Ringkasan jawaban untuk setiap pertanyaan survei.",
+      "responsesDescription": "Respon yang sudah masuk dari responden."
     },
     "response": {
       "title": "Detail Respon Survei",
@@ -142,6 +144,8 @@
       "student": "Siswa Terkait",
       "class": "Kelas",
       "answersTitle": "Jawaban",
+      "answersDescription": "Jawaban responden untuk setiap pertanyaan survei.",
+      "notFoundTitle": "Respon tidak ditemukan",
       "noAnswers": "Tidak ada jawaban."
     },
     "fill": {

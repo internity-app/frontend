@@ -13,7 +13,7 @@ import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { getDurationDays, getPlacementStatusVariant } from '@/lib/display';
+import { getDurationDays, getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/display';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAllocationsQuery, useAllocationFilterOptionsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { UserCheck, Edit } from '@lucide/vue';
@@ -22,11 +22,8 @@ import type { Placement } from '@/types/School/Placements/placement';
 import { ALLOCATION_STATUS_OPTIONS, type AllocationFilters, type AllocationFilterOptionsParams } from '@/types/Company/Allocations/allocation';
 
 const router = useRouter();
-const { t, te } = useI18n();
+const { t } = useI18n();
 const authStore = useAuthStore();
-
-const statusLabel = (value: string, fallback?: string) =>
-  te(`companyOps.allocations.status.${value}`) ? t(`companyOps.allocations.status.${value}`) : (fallback ?? value);
 
 const canUpdate = computed(() => authStore.hasPermission('mentor-allocations:update'));
 
@@ -61,7 +58,7 @@ const statusOptions = computed(() =>
     .filter((item) => ALLOCATION_STATUS_OPTIONS.includes(item.value))
     .map((item) => ({
       value: item.value,
-      label: statusLabel(item.value, item.label),
+      label: getPlacementStatusLabel(item.value),
     }))
 );
 
@@ -132,7 +129,7 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
   {
     accessorKey: 'status',
     header: t('companyOps.shared.status'),
-    cell: ({ row }) => h(Badge, { variant: getPlacementStatusVariant(row.original.status) }, () => statusLabel(row.original.status))
+    cell: ({ row }) => h(Badge, { variant: getPlacementStatusVariant(row.original.status) }, () => getPlacementStatusLabel(row.original.status))
   },
   {
     id: 'actions',

@@ -40,8 +40,9 @@ export const getPlacementStatusVariant = (status: PlacementStatus): BadgeVariant
   }
 };
 
-export const getPlacementStatusLabel = (status: PlacementStatus): string => {
-  const key = `companyOps.allocations.status.${status}`;
+/** Satu-satunya sumber nama status PKL di UI; nilai dari backend (Active, Pending, ...) tidak ditampilkan langsung. */
+export const getPlacementStatusLabel = (status: PlacementStatus | string): string => {
+  const key = `common.placementStatus.${status}`;
   return i18n.global.te(key) ? i18n.global.t(key) : status;
 };
 
@@ -64,6 +65,13 @@ export const getPlacementLocation = (placement: Placement): { title: string; sub
     default:
       return { title: placement.company?.name || '-', subtitle: '' };
   }
+};
+
+/** Dua huruf awal untuk avatar placeholder, mis. "Budi Santoso" menjadi "BS". */
+export const getInitials = (name: string | null | undefined): string => {
+  const words = (name ?? '').trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return '';
+  return (words.length === 1 ? words[0].slice(0, 2) : words[0][0] + words[words.length - 1][0]).toUpperCase();
 };
 
 export const getDurationDays = (start: string | null, end: string | null): number | null => {

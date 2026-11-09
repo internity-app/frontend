@@ -39,7 +39,27 @@
     "delete": "Delete",
     "submitConfirm": "Submit this MoU for review?",
     "approveConfirm": "Approve this MoU?",
-    "deleteConfirm": "Delete this MoU and its file?"
+    "deleteConfirm": "Delete this MoU and its file?",
+    "mouNumber": "MoU number",
+    "mouTitle": "MoU title",
+    "sections": {
+      "info": "MoU Information",
+      "infoDescription": "The agreement's number, title, and validity period.",
+      "company": "Partner Company",
+      "companyDescription": "The company party to this agreement.",
+      "document": "Document",
+      "documentDescription": "The cooperation agreement file.",
+      "progress": "Approval Flow",
+      "progressDescription": "The MoU's journey from draft to decision."
+    },
+    "steps": {
+      "drafted": "Draft created",
+      "review": "Under review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "notFoundTitle": "MoU not found",
+    "notFoundDescription": "The MoU may have been deleted, or you may not have access."
   },
   "form": {
     "createTitle": "Create MoU",

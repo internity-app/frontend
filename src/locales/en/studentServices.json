@@ -61,6 +61,17 @@
       "attachment": "Attachment",
       "attachmentAlt": "Leave attachment",
       "viewAttachment": "View attachment",
+      "subtitle": "View the request details and the supervisors' approval status.",
+      "notFoundTitle": "Request not found",
+      "notFoundDescription": "This leave request is not available or has been cancelled.",
+      "approvalSteps": "Approval Status",
+      "approvalStepsDescription": "Approval stages by the school and the company.",
+      "sections": {
+        "request": "Request Details",
+        "requestDescription": "Type, time, and reason for the leave.",
+        "attachments": "Attachments",
+        "attachmentsDescription": "Supporting files attached by the student."
+      },
       "noAttachment": "No attachment",
       "schoolApproval": "School Approval",
       "companyApproval": "Company Approval"

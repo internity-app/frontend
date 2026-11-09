@@ -2,8 +2,8 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { Award, Loader2 } from '@lucide/vue';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import { Award } from '@lucide/vue';
+import { DetailEmptyState, DetailLoading, DetailPage, DetailTopBar } from '@/components/ui/detail';
 import CertificateDetailPanel from '@/components/ui/certificate/CertificateDetailPanel.vue';
 import { useCompanyCertificateDetailQuery } from '@/hooks/Company/Certificates/certificate.queries';
 
@@ -16,22 +16,18 @@ const certificate = computed(() => data.value?.data ?? null);
 </script>
 
 <template>
-  <div class="space-y-6 w-full">
-    <SubpageHeader
+  <DetailPage>
+    <DetailTopBar
       :title="t('companyAdmin.certificates.detail.title')"
-      :subtitle="certificate?.student_name ?? t('companyAdmin.certificates.detail.loading')"
+      :subtitle="certificate?.student_name ?? undefined"
       back-url="/dashboard/company/certificates"
       :icon="Award"
     />
 
-    <div v-if="isLoading" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
-    </div>
+    <DetailLoading v-if="isLoading" />
 
     <CertificateDetailPanel v-else-if="certificate" :certificate="certificate" />
 
-    <div v-else class="rounded-md border bg-white p-12 text-center text-sm text-slate-500 shadow-sm">
-      {{ t('companyAdmin.certificates.detail.notFound') }}
-    </div>
-  </div>
+    <DetailEmptyState v-else :icon="Award" :title="t('companyAdmin.certificates.detail.notFound')" />
+  </DetailPage>
 </template>

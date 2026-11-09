@@ -3,16 +3,28 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
-import { resolveStorageUrl } from '@/lib/file';
-import { Building2, UserX } from '@lucide/vue';
+import { Building2, CalendarRange, FileText, Gauge, Globe, Handshake, MapPin, UserCog, UserX } from '@lucide/vue';
 
 import { useAuthStore } from '@/stores/auth';
 import { confirmThen } from '@/lib/confirm';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { useCompanyDetailQuery } from '@/hooks/School/Companies/company.queries';
 import { useSeverCompanyAdminMutation } from '@/hooks/School/Companies/company.mutations';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
+import {
+  DetailCallout,
+  DetailEmptyState,
+  DetailField,
+  DetailFieldGrid,
+  DetailHero,
+  DetailLayout,
+  DetailLoading,
+  DetailMetaItem,
+  DetailPage,
+  DetailSection,
+  DetailTopBar,
+} from '@/components/ui/detail';
 import { PARTNERSHIP_STATUS_BADGE } from '@/types/School/Companies/company';
 
 const { t, te } = useI18n();
@@ -51,108 +63,132 @@ const quotaText = computed(() => {
   if (!c || c.student_quota === null) return t('schoolPlacement.companies.detail.quotaUnlimited');
   return t('schoolPlacement.companies.detail.quotaSummary', { available: c.available_quota ?? c.student_quota, total: c.student_quota });
 });
+
+const mouPeriodText = computed(() => {
+  const c = company.value;
+  if (!c || (!c.mou_starts_at && !c.mou_ends_at)) return null;
+  return `${formatDate(c.mou_starts_at)} - ${formatDate(c.mou_ends_at)}`;
+});
 </script>
 
 <template>
-  <div class="space-y-6 w-full animate-in fade-in duration-200">
-    <SubpageHeader
+  <DetailPage>
+    <DetailTopBar
       :title="t('schoolPlacement.companies.detail.title')"
       :subtitle="t('schoolPlacement.companies.detail.subtitle')"
       back-url="/dashboard/school/companies"
       :icon="Building2"
     />
 
-    <div v-if="isLoading" class="bg-white border border-slate-200 rounded-lg p-6 shadow-sm space-y-6 flex items-center justify-center min-h-72">
-      <div class="text-slate-500 font-medium">{{ t('schoolPlacement.companies.detail.loading') }}</div>
-    </div>
-    
-    <div v-else-if="company" class="bg-white border border-slate-200 rounded-lg p-6 shadow-sm space-y-6">
-      <div class="flex flex-col gap-1">
-        <h3 class="text-xl font-bold text-slate-800">{{ company.name }}</h3>
-        <p class="text-sm text-slate-500">{{ t('schoolPlacement.companies.detail.joinedSince', { date: formatDate(company.created_at) }) }}</p>
-      </div>
-      
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t">
-        <div class="space-y-4">
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPlacement.companies.detail.partnershipStatus') }}</p>
-            <Badge class="mt-1" :variant="partnershipBadge?.variant ?? 'outline'">
-              {{ partnershipBadge?.label ?? t('schoolPlacement.companies.partnershipUnknown') }}
-            </Badge>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPlacement.companies.detail.website') }}</p>
-            <p class="text-sm text-slate-800 mt-1">{{ company.website || '-' }}</p>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPlacement.companies.detail.email') }}</p>
-            <p class="text-sm text-slate-800 mt-1">{{ company.email || '-' }}</p>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPlacement.companies.detail.categories') }}</p>
-            <div v-if="company.categories?.length" class="mt-1 flex flex-wrap gap-1.5">
-              <Badge v-for="category in company.categories" :key="category.id" variant="tealSoft">{{ category.name }}</Badge>
-            </div>
-            <p v-else class="text-sm text-slate-800 mt-1">{{ t('schoolPlacement.companies.index.noCategory') }}</p>
-          </div>
-        </div>
-        
-        <div class="space-y-4">
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPlacement.companies.detail.mouNumber') }}</p>
-            <p class="text-sm text-slate-800 mt-1">{{ company.mou_number || '-' }}</p>
-          </div>
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPlacement.companies.detail.mouStart') }}</p>
-              <p class="text-sm text-slate-800 mt-1">{{ company.mou_starts_at || '-' }}</p>
-            </div>
-            <div>
-              <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPlacement.companies.detail.mouEnd') }}</p>
-              <p class="text-sm text-slate-800 mt-1">{{ company.mou_ends_at || '-' }}</p>
-            </div>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPlacement.companies.detail.mouFile') }}</p>
-            <p class="text-sm text-slate-800 mt-1">
-              <a v-if="company.mou_file?.file_path" :href="resolveStorageUrl(company.mou_file.file_path)" target="_blank" rel="noopener" class="underline text-teal-700">
-                {{ company.mou_file.file_name }}
-              </a>
-              <template v-else>{{ t('schoolPlacement.companies.detail.noMouFile') }}</template>
-            </p>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPlacement.companies.detail.studentQuota') }}</p>
-            <p class="text-sm text-slate-800 mt-1">
-              {{ quotaText }}
-            </p>
-          </div>
-        </div>
-      </div>
-      
-      <div class="pt-4 border-t flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div>
-          <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPlacement.companies.detail.admin') }}</p>
-          <p class="text-sm text-slate-800 mt-1">{{ company.admin_supervisor?.full_name || t('schoolPlacement.companies.detail.noAdmin') }}</p>
-        </div>
-        <Button v-if="canSeverAdmin" variant="destructive" :disabled="isSeveringAdmin" @click="handleSeverAdmin">
-          <UserX class="w-4 h-4" />
-          {{ t('schoolPlacement.companies.detail.severAdmin') }}
-        </Button>
-      </div>
+    <DetailLoading v-if="isLoading" />
 
-      <div v-if="company.partnership_notes" class="pt-4 border-t">
-        <p class="text-xs font-semibold text-slate-500 uppercase mb-2">{{ t('schoolPlacement.companies.detail.notes') }}</p>
-        <p class="text-sm text-slate-800 bg-slate-50 p-3 rounded border border-slate-100">
-          {{ company.partnership_notes }}
-        </p>
-      </div>
-    </div>
+    <template v-else-if="company">
+      <DetailHero
+        :title="company.name"
+        :subtitle="t('schoolPlacement.companies.detail.joinedSince', { date: formatDate(company.created_at) })"
+        :icon="Building2"
+      >
+        <template #badges>
+          <Badge :variant="partnershipBadge?.variant ?? 'outline'">
+            {{ partnershipBadge?.label ?? t('schoolPlacement.companies.partnershipUnknown') }}
+          </Badge>
+        </template>
+        <template #meta>
+          <DetailMetaItem :label="t('schoolPlacement.companies.detail.mouNumber')" :value="company.mou_number || t('common.noMou')" :icon="FileText" />
+          <DetailMetaItem :label="t('schoolPlacement.companies.detail.mouPeriod')" :value="mouPeriodText" :icon="CalendarRange" />
+          <DetailMetaItem :label="t('schoolPlacement.companies.detail.studentQuota')" :value="quotaText" :icon="Gauge" />
+          <DetailMetaItem :label="t('schoolPlacement.companies.detail.admin')" :value="company.admin_supervisor?.full_name || t('schoolPlacement.companies.detail.noAdmin')" :icon="UserCog" />
+        </template>
+      </DetailHero>
 
-    <div v-else class="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center">
-      <Building2 class="w-10 h-10 text-slate-300" />
-      <p class="text-sm font-semibold text-slate-700">{{ t('schoolPlacement.companies.detail.notFoundTitle') }}</p>
-      <p class="text-xs text-slate-500">{{ t('schoolPlacement.companies.detail.notFoundDescription') }}</p>
-    </div>
-  </div>
+      <DetailLayout>
+        <DetailSection
+          :title="t('schoolPlacement.companies.detail.sections.profile')"
+          :description="t('schoolPlacement.companies.detail.sections.profileDescription')"
+          :icon="Globe"
+        >
+          <DetailFieldGrid>
+            <DetailField :label="t('schoolPlacement.companies.detail.website')" :value="company.website" />
+            <DetailField :label="t('schoolPlacement.companies.detail.email')" :value="company.email" />
+            <DetailField :label="t('schoolPlacement.companies.detail.categories')" full>
+              <div v-if="company.categories?.length" class="flex flex-wrap gap-1.5">
+                <Badge v-for="category in company.categories" :key="category.id" variant="tealSoft">{{ category.name }}</Badge>
+              </div>
+              <span v-else class="font-normal text-slate-500">{{ t('schoolPlacement.companies.index.noCategory') }}</span>
+            </DetailField>
+          </DetailFieldGrid>
+        </DetailSection>
+
+        <DetailSection
+          :title="t('schoolPlacement.companies.detail.sections.partnership')"
+          :description="t('schoolPlacement.companies.detail.sections.partnershipDescription')"
+          :icon="Handshake"
+        >
+          <DetailFieldGrid>
+            <DetailField :label="t('schoolPlacement.companies.detail.partnershipStatus')">
+              <Badge :variant="partnershipBadge?.variant ?? 'outline'">
+                {{ partnershipBadge?.label ?? t('schoolPlacement.companies.partnershipUnknown') }}
+              </Badge>
+            </DetailField>
+            <DetailField :label="t('schoolPlacement.companies.detail.studentQuota')" :value="quotaText" />
+            <DetailField :label="t('schoolPlacement.companies.detail.activePlacements')" :value="company.active_placements_count" />
+            <DetailField :label="t('schoolPlacement.companies.detail.mouNumber')" :value="company.mou_number || t('common.noMou')" />
+            <DetailField :label="t('schoolPlacement.companies.detail.mouStart')" :value="formatDate(company.mou_starts_at)" />
+            <DetailField :label="t('schoolPlacement.companies.detail.mouEnd')" :value="formatDate(company.mou_ends_at)" />
+            <DetailField :label="t('schoolPlacement.companies.detail.mouFile')" full>
+              <FileAttachmentLink
+                v-if="company.mou_file?.file_path"
+                :file="company.mou_file"
+                :label="company.mou_file.file_name || t('schoolPlacement.companies.detail.mouFile')"
+              />
+              <span v-else class="font-normal text-slate-500">{{ t('schoolPlacement.companies.detail.noMouFile') }}</span>
+            </DetailField>
+          </DetailFieldGrid>
+
+          <DetailCallout v-if="company.partnership_notes" class="mt-6" :title="t('schoolPlacement.companies.detail.notes')">
+            {{ company.partnership_notes }}
+          </DetailCallout>
+        </DetailSection>
+
+        <template #aside>
+          <DetailSection
+            :title="t('schoolPlacement.companies.detail.sections.admin')"
+            :description="t('schoolPlacement.companies.detail.sections.adminDescription')"
+            :icon="UserCog"
+          >
+            <DetailFieldGrid :columns="1">
+              <DetailField
+                :label="t('schoolPlacement.companies.detail.admin')"
+                :value="company.admin_supervisor?.full_name || t('schoolPlacement.companies.detail.noAdmin')"
+              />
+            </DetailFieldGrid>
+            <template v-if="canSeverAdmin" #footer>
+              <Button variant="destructive" size="sm" :disabled="isSeveringAdmin" @click="handleSeverAdmin">
+                <UserX class="w-4 h-4" />
+                {{ t('schoolPlacement.companies.detail.severAdmin') }}
+              </Button>
+            </template>
+          </DetailSection>
+
+          <DetailSection
+            v-if="company.branches?.length"
+            :title="t('schoolPlacement.companies.detail.sections.branches')"
+            :description="t('schoolPlacement.companies.detail.sections.branchesDescription')"
+            :icon="MapPin"
+          >
+            <DetailFieldGrid :columns="1">
+              <DetailField v-for="branch in company.branches" :key="branch.id" :label="branch.name" :value="branch.address" />
+            </DetailFieldGrid>
+          </DetailSection>
+        </template>
+      </DetailLayout>
+    </template>
+
+    <DetailEmptyState
+      v-else
+      :icon="Building2"
+      :title="t('schoolPlacement.companies.detail.notFoundTitle')"
+      :description="t('schoolPlacement.companies.detail.notFoundDescription')"
+    />
+  </DetailPage>
 </template>

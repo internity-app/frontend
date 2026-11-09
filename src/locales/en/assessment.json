@@ -108,7 +108,17 @@
     },
     "detail": {
       "title": "Assessment Details",
-      "subtitle": "The scores you submitted for this student."
+      "subtitle": "The scores you submitted for this student.",
+      "companyScore": "Company score",
+      "template": "Template",
+      "company": "Company",
+      "submittedAt": "Submitted",
+      "updatedAt": "Updated",
+      "scoresTitle": "Component Scores",
+      "scoresDescription": "The score for each of the company's assessment components, plus the final total.",
+      "notesDescription": "The note you wrote when submitting the assessment.",
+      "notFoundTitle": "Assessment not found",
+      "notFoundDescription": "This assessment may have been deleted, or you may not have access to it."
     }
   },
   "templates": {

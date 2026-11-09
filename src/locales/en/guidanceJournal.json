@@ -50,6 +50,7 @@
     },
     "detail": {
       "title": "Guidance Note Details",
+      "subtitle": "View the note, advice, and the supervisor's initial status.",
       "loading": "Loading note..."
     }
   },
@@ -63,6 +64,7 @@
     },
     "detail": {
       "title": "Guidance Note Details",
+      "subtitle": "Review the student's note and give advice and initials as the supervisor.",
       "loading": "Loading note..."
     }
   },
@@ -97,7 +99,17 @@
     "noAdvice": "No advice from the supervisor yet.",
     "advisor": "Initialed by",
     "signature": "Signature",
-    "signatureAlt": "Supervisor signature"
+    "signatureAlt": "Supervisor signature",
+    "signedAt": "Initialed at",
+    "unsignedNotice": "This note has not been initialed by the supervisor yet.",
+    "notFoundTitle": "Note not found",
+    "notFoundDescription": "This guidance note is not available or has been deleted.",
+    "sections": {
+      "note": "Guidance Note",
+      "noteDescription": "Activities recorded by the student and advice from the supervisor.",
+      "approval": "Supervisor Initials",
+      "approvalDescription": "Initial status and signature of the school supervisor."
+    }
   },
   "reportTitle": {
     "title": "Internship Report Title",
@@ -112,6 +124,7 @@
   },
   "sign": {
     "title": "Supervisor Advice and Initials",
+    "description": "Write advice for the student, then initial this note.",
     "advice": "Supervisor advice",
     "advicePlaceholder": "Write advice or guidance for the student",
     "signatureHint": "Initials use the signature in your profile. If you don't have one yet, upload it first in",

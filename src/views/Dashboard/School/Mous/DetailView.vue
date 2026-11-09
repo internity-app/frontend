@@ -4,16 +4,30 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { confirmThen } from '@/lib/confirm';
 import { formatDate, formatDateTime } from '@/lib/date';
-import { resolveStorageUrl } from '@/lib/file';
 import { useAuthStore } from '@/stores/auth';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import RejectMouDialog from './_components/RejectMouDialog.vue';
+import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  DetailCallout,
+  DetailEmptyState,
+  DetailField,
+  DetailFieldGrid,
+  DetailHero,
+  DetailLayout,
+  DetailLoading,
+  DetailMetaItem,
+  DetailPage,
+  DetailSection,
+  DetailSteps,
+  DetailTopBar,
+} from '@/components/ui/detail';
 import { useMouDetailQuery } from '@/hooks/School/Mous/mou.queries';
 import { useSubmitMouMutation, useApproveMouMutation, useDeleteMouMutation } from '@/hooks/School/Mous/mou.mutations';
 import { MOU_STATUS_VARIANTS } from '@/types/School/Mous/mou';
-import { Check, Edit, FileSignature, Loader2, Send, Trash2, X } from '@lucide/vue';
+import type { DetailStep } from '@/types/Common/detail';
+import { Building2, CalendarRange, Check, Edit, FileSignature, FileText, Hash, Route, Send, Trash2, UserRound, X } from '@lucide/vue';
 
 const { t, te } = useI18n();
 const route = useRoute();
@@ -37,8 +51,39 @@ const canApprove = computed(() => mou.value?.status === 'in_review'
   && mou.value.drafted_by_user?.id !== authStore.user?.id);
 const canReject = computed(() => mou.value?.status === 'in_review' && authStore.hasPermission('mous:approve'));
 const canDelete = computed(() => authStore.hasPermission('mous:delete'));
+const hasActions = computed(() => canEdit.value || canSubmit.value || canApprove.value || canReject.value || canDelete.value);
 
 const statusLabel = (status: string) => (te(`schoolMous.status.${status}`) ? t(`schoolMous.status.${status}`) : status);
+
+const periodText = computed(() => (mou.value ? `${formatDate(mou.value.starts_at)} - ${formatDate(mou.value.ends_at)}` : '-'));
+
+const steps = computed<DetailStep[]>(() => {
+  const current = mou.value;
+  if (!current) return [];
+  const isDecided = current.status === 'approved' || current.status === 'expired' || current.status === 'rejected';
+  const isRejected = current.status === 'rejected';
+  return [
+    {
+      key: 'drafted',
+      title: t('schoolMous.detail.steps.drafted'),
+      description: current.drafted_by_user?.full_name,
+      meta: current.created_at ? formatDateTime(current.created_at) : null,
+      status: current.status === 'draft' ? 'current' : 'done',
+    },
+    {
+      key: 'review',
+      title: t('schoolMous.detail.steps.review'),
+      status: current.status === 'draft' ? 'pending' : current.status === 'in_review' ? 'current' : 'done',
+    },
+    {
+      key: 'decision',
+      title: isRejected ? t('schoolMous.detail.steps.rejected') : t('schoolMous.detail.steps.approved'),
+      description: isDecided && !isRejected ? current.approved_by_user?.full_name : null,
+      meta: current.approved_at ? formatDateTime(current.approved_at) : null,
+      status: isRejected ? 'rejected' : isDecided ? 'done' : 'pending',
+    },
+  ];
+});
 
 const handleSubmit = () => {
   confirmThen({ title: t('ui.confirm.title'), message: t('schoolMous.detail.submitConfirm') }, () => submitMou(mouId.value));
@@ -54,69 +99,14 @@ const handleApprove = () => {
 </script>
 
 <template>
-  <div class="space-y-6 w-full">
-    <SubpageHeader
-      :title="mou?.title || t('schoolMous.detail.title')"
+  <DetailPage>
+    <DetailTopBar
+      :title="t('schoolMous.detail.title')"
       :subtitle="t('schoolMous.detail.subtitle')"
-      backUrl="/dashboard/school/mous"
+      back-url="/dashboard/school/mous"
       :icon="FileSignature"
-    />
-
-    <div v-if="isLoading || !mou" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
-    </div>
-
-    <section v-else class="bg-white rounded-md border shadow-sm p-6 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-lg font-bold text-navy-internity">{{ mou.mou_number }}</h2>
-        <Badge :variant="MOU_STATUS_VARIANTS[mou.status]">{{ statusLabel(mou.status) }}</Badge>
-      </div>
-
-      <dl class="grid grid-cols-1 gap-4 text-sm md:grid-cols-3">
-        <div>
-          <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.company') }}</dt>
-          <dd class="font-semibold text-navy-internity">{{ mou.company?.name || '-' }}</dd>
-        </div>
-        <div v-if="mou.company?.email">
-          <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.companyEmail') }}</dt>
-          <dd class="text-slate-700">{{ mou.company.email }}</dd>
-        </div>
-        <div v-if="mou.company?.website">
-          <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.companyWebsite') }}</dt>
-          <dd class="text-slate-700">{{ mou.company.website }}</dd>
-        </div>
-        <div>
-          <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.period') }}</dt>
-          <dd class="font-semibold text-navy-internity">{{ formatDate(mou.starts_at) }} - {{ formatDate(mou.ends_at) }}</dd>
-        </div>
-        <div v-if="mou.rejection_reason" class="md:col-span-3">
-          <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.rejectionReason') }}</dt>
-          <dd class="text-slate-700">{{ mou.rejection_reason }}</dd>
-        </div>
-        <div>
-          <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.draftedBy') }}</dt>
-          <dd class="text-slate-700">{{ mou.drafted_by_user?.full_name || '-' }}</dd>
-        </div>
-        <div v-if="mou.approved_at">
-          <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.approvedBy') }}</dt>
-          <dd class="text-slate-700">{{ mou.approved_by_user?.full_name || '-' }}</dd>
-        </div>
-        <div v-if="mou.approved_at">
-          <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.approvedAt') }}</dt>
-          <dd class="text-slate-700">{{ formatDateTime(mou.approved_at) }}</dd>
-        </div>
-        <div>
-          <dt class="text-xs text-slate-500">{{ t('schoolMous.detail.pdf') }}</dt>
-          <dd class="text-slate-700">
-            <a v-if="mou.pdf_file?.file_path" :href="resolveStorageUrl(mou.pdf_file.file_path)" target="_blank" rel="noopener" class="underline text-teal-700">
-              {{ mou.pdf_file.file_name || t('schoolMous.detail.pdfAvailable') }}
-            </a>
-            <template v-else>{{ mou.pdf_file_id ? t('schoolMous.detail.pdfAvailable') : t('schoolMous.detail.noPdf') }}</template>
-          </dd>
-        </div>
-      </dl>
-
-      <div v-if="canEdit || canSubmit || canApprove || canReject || canDelete" class="flex flex-wrap justify-end gap-3 border-t pt-4">
+    >
+      <template v-if="mou && hasActions" #actions>
         <Button v-if="canDelete" variant="destructive" :disabled="isDeleting" @click="handleDelete">
           <Trash2 class="w-4 h-4" />
           {{ t('schoolMous.detail.delete') }}
@@ -137,9 +127,100 @@ const handleApprove = () => {
           <Check class="w-4 h-4" />
           {{ t('schoolMous.detail.approve') }}
         </Button>
-      </div>
-    </section>
+      </template>
+    </DetailTopBar>
+
+    <DetailLoading v-if="isLoading" />
+
+    <template v-else-if="mou">
+      <DetailHero
+        :title="mou.title"
+        :subtitle="mou.company?.name"
+        :icon="FileSignature"
+      >
+        <template #badges>
+          <Badge :variant="MOU_STATUS_VARIANTS[mou.status]">{{ statusLabel(mou.status) }}</Badge>
+        </template>
+        <template #meta>
+          <DetailMetaItem :label="t('schoolMous.detail.mouNumber')" :value="mou.mou_number" :icon="Hash" />
+          <DetailMetaItem :label="t('schoolMous.detail.company')" :value="mou.company?.name" :icon="Building2" />
+          <DetailMetaItem :label="t('schoolMous.detail.period')" :value="periodText" :icon="CalendarRange" />
+          <DetailMetaItem :label="t('schoolMous.detail.draftedBy')" :value="mou.drafted_by_user?.full_name" :icon="UserRound" />
+        </template>
+      </DetailHero>
+
+      <DetailLayout>
+        <DetailCallout v-if="mou.rejection_reason" variant="danger" :title="t('schoolMous.detail.rejectionReason')">
+          {{ mou.rejection_reason }}
+        </DetailCallout>
+
+        <DetailSection
+          :title="t('schoolMous.detail.sections.info')"
+          :description="t('schoolMous.detail.sections.infoDescription')"
+          :icon="FileSignature"
+        >
+          <DetailFieldGrid>
+            <DetailField :label="t('schoolMous.detail.mouNumber')" :value="mou.mou_number" />
+            <DetailField :label="t('schoolMous.detail.mouTitle')" :value="mou.title" />
+            <DetailField :label="t('schoolMous.detail.period')" :value="periodText" />
+            <DetailField :label="t('schoolMous.detail.draftedBy')" :value="mou.drafted_by_user?.full_name" />
+            <template v-if="mou.approved_at">
+              <DetailField :label="t('schoolMous.detail.approvedBy')" :value="mou.approved_by_user?.full_name" />
+              <DetailField :label="t('schoolMous.detail.approvedAt')" :value="formatDateTime(mou.approved_at)" />
+            </template>
+          </DetailFieldGrid>
+        </DetailSection>
+
+        <DetailSection
+          :title="t('schoolMous.detail.sections.company')"
+          :description="t('schoolMous.detail.sections.companyDescription')"
+          :icon="Building2"
+        >
+          <DetailFieldGrid>
+            <DetailField :label="t('schoolMous.detail.company')" :value="mou.company?.name" full />
+            <DetailField :label="t('schoolMous.detail.companyEmail')" :value="mou.company?.email" />
+            <DetailField :label="t('schoolMous.detail.companyWebsite')" :value="mou.company?.website" />
+          </DetailFieldGrid>
+        </DetailSection>
+
+        <template #aside>
+          <DetailSection
+            :title="t('schoolMous.detail.sections.document')"
+            :description="t('schoolMous.detail.sections.documentDescription')"
+            :icon="FileText"
+          >
+            <DetailFieldGrid :columns="1">
+              <DetailField :label="t('schoolMous.detail.pdf')">
+                <FileAttachmentLink
+                  v-if="mou.pdf_file?.file_path"
+                  :file="mou.pdf_file"
+                  :label="mou.pdf_file.file_name || t('schoolMous.detail.pdfAvailable')"
+                />
+                <span v-else class="font-normal text-slate-500">
+                  {{ mou.pdf_file_id ? t('schoolMous.detail.pdfAvailable') : t('schoolMous.detail.noPdf') }}
+                </span>
+              </DetailField>
+            </DetailFieldGrid>
+          </DetailSection>
+
+          <DetailSection
+            :title="t('schoolMous.detail.sections.progress')"
+            :description="t('schoolMous.detail.sections.progressDescription')"
+            :icon="Route"
+          >
+            <DetailSteps :items="steps" />
+          </DetailSection>
+        </template>
+      </DetailLayout>
+    </template>
+
+    <DetailEmptyState
+      v-else
+      :icon="FileSignature"
+      :title="t('schoolMous.detail.notFoundTitle')"
+      :description="t('schoolMous.detail.notFoundDescription')"
+    />
 
     <RejectMouDialog v-if="mou" v-model:open="rejectOpen" :mou-id="mou.id" />
-  </div>
+  </DetailPage>
 </template>

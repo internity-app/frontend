@@ -65,6 +65,15 @@
     "additionalInfo": "Informasi Tambahan",
     "category": "Kategori",
     "platform": "Platform",
-    "updatedAt": "Terakhir Diperbarui"
+    "updatedAt": "Terakhir Diperbarui",
+    "notFoundTitle": "Umpan balik tidak ditemukan",
+    "notFoundDescription": "Umpan balik ini mungkin sudah dihapus atau bukan milik Anda.",
+    "sections": {
+      "description": "Deskripsi",
+      "descriptionDescription": "Isi laporan atau saran yang Anda kirim.",
+      "attachment": "Lampiran Gambar",
+      "attachmentDescription": "Ketuk gambar untuk memperbesar.",
+      "additionalInfoDescription": "Kategori, platform, dan waktu pembaruan terakhir."
+    }
   }
 }

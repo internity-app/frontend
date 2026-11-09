@@ -131,7 +131,9 @@
         "student": "Related Student",
         "submitted": "Submitted"
       },
-      "responseDetail": "Response Details"
+      "responseDetail": "Response Details",
+      "reportDescription": "A summary of the answers for each survey question.",
+      "responsesDescription": "Responses submitted by respondents."
     },
     "response": {
       "title": "Survey Response Details",
@@ -142,6 +144,8 @@
       "student": "Related Student",
       "class": "Class",
       "answersTitle": "Answers",
+      "answersDescription": "The respondent's answer to each survey question.",
+      "notFoundTitle": "Response not found",
       "noAnswers": "No answers."
     },
     "fill": {

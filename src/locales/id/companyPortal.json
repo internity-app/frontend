@@ -25,7 +25,21 @@
       "approvedAt": "Disetujui pada",
       "pdf": "Berkas PDF",
       "pdfAvailable": "Berkas PDF tersedia",
-      "noPdf": "Belum ada berkas PDF"
+      "noPdf": "Belum ada berkas PDF",
+      "mouNumber": "Nomor MoU",
+      "mouTitle": "Judul MoU",
+      "startsAt": "Berlaku mulai",
+      "endsAt": "Berlaku sampai",
+      "notFoundTitle": "MoU tidak ditemukan",
+      "notFoundDescription": "MoU ini mungkin sudah dihapus atau Anda tidak memiliki akses untuk melihatnya.",
+      "sections": {
+        "agreement": "Informasi Perjanjian",
+        "agreementDescription": "Pihak yang terlibat dan masa berlaku kerja sama.",
+        "document": "Dokumen",
+        "documentDescription": "Berkas MoU yang sudah ditandatangani.",
+        "approval": "Persetujuan",
+        "approvalDescription": "Siapa yang menyetujui MoU ini dan kapan."
+      }
     },
     "status": {
       "approved": "Berlaku",
@@ -88,7 +102,7 @@
       "period": "Periode PKL",
       "sentAt": "Dikirim pada",
       "major": "Jurusan",
-      "branch": "Cabang",
+      "branch": "Lokasi Penempatan",
       "proposedBy": "Diajukan oleh",
       "notes": "Catatan sekolah",
       "applicationLetter": "Surat pengajuan",
@@ -120,6 +134,15 @@
       "companyAnswerNone": "Belum dijawab",
       "answerSource": {
         "school": "Dicatat sekolah"
+      },
+      "notFoundTitle": "Pengajuan tidak ditemukan",
+      "notFoundDescription": "Pengajuan ini mungkin sudah dihapus atau Anda tidak memiliki akses untuk melihatnya.",
+      "sections": {
+        "info": "Informasi Pengajuan",
+        "infoDescription": "Data pengajuan yang dikirim sekolah ke perusahaan Anda.",
+        "studentsDescription": "Jawaban perusahaan dan keputusan sekolah untuk tiap siswa.",
+        "documents": "Surat",
+        "documentsDescription": "Surat pengajuan dari sekolah dan surat balasan perusahaan."
       }
     },
     "respond": {

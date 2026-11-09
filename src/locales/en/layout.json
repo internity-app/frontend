@@ -73,18 +73,18 @@
         "action": "Add signature"
       },
       "branches": {
-        "title": "Add a branch first",
-        "description": "A branch is a location where interns are placed. Geofences, work schedules, and mentors all depend on it.",
-        "action": "Add branch"
+        "title": "Add a placement location first",
+        "description": "A placement location is where interns work at your company, such as the head office or a branch office. Attendance areas, work schedules, and mentors all depend on it.",
+        "action": "Add placement location"
       },
       "geofences": {
         "title": "Set the attendance area",
-        "description": "Interns can only check in inside this area. Set one for your branch.",
+        "description": "Interns can only check in inside this area. Set one for your placement location.",
         "action": "Add geofence"
       },
       "workSchedules": {
         "title": "Set the work schedule",
-        "description": "The work schedule sets the days and hours of interns at your branch.",
+        "description": "The work schedule sets the days and hours of interns at your placement location.",
         "action": "Add work schedule"
       },
       "supervisors": {

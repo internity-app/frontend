@@ -1,25 +1,69 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, type Component } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import MapPicker from '@/components/ui/MapPicker.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  DetailCallout,
+  DetailEmptyState,
+  DetailField,
+  DetailFieldGrid,
+  DetailHero,
+  DetailLayout,
+  DetailLoading,
+  DetailMetaItem,
+  DetailPage,
+  DetailSection,
+  DetailSteps,
+  DetailTopBar,
+} from '@/components/ui/detail';
 import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import type { PreviewImage } from '@/types/Common/imagePreview';
+import type { DetailStep } from '@/types/Common/detail';
 import { useAttendanceDetailQuery } from '@/hooks/Student/Attendances/attendance.queries';
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
 import { formatDateWithWeekday, formatTime } from '@/lib/date';
+import { getInitials } from '@/lib/display';
 import { LOCATION_BADGE, mapsUrl } from './_components/attendanceHelpers';
-import { CalendarCheck, CircleAlert, CircleCheck, ExternalLink, Image as ImageIcon, Loader2, LogIn, LogOut, MapPin, ShieldCheck, TriangleAlert } from '@lucide/vue';
+import {
+  CalendarCheck,
+  CircleAlert,
+  CircleCheck,
+  ExternalLink,
+  Image as ImageIcon,
+  ListChecks,
+  LogIn,
+  LogOut,
+  MapPin,
+  Radar,
+  ShieldCheck,
+  TriangleAlert,
+  Building2,
+  Clock,
+} from '@lucide/vue';
 import {
   ATTENDANCE_STATUS_VARIANTS,
   ATTENDANCE_VERIFICATION_VARIANTS,
 } from '@/types/Student/Attendances/attendance';
+import type { AttendanceFile } from '@/types/Student/Attendances/attendance';
 import type { MapPoint, MapPointKind } from '@/types/map';
+
+interface AttendanceSession {
+  key: string;
+  label: string;
+  icon: Component;
+  iconClass: string;
+  time: string;
+  photo: AttendanceFile | null;
+  photoLabel: string;
+  photoIndex: number;
+  mapLink: string | null;
+  notes: string | null;
+}
 
 const { t, te } = useI18n();
 const route = useRoute();
@@ -87,146 +131,248 @@ const attendancePoints = computed<MapPoint[]>(() => {
     return [{ kind: candidate.kind, label: candidate.label, latitude, longitude, details: [...timeLine, ...fakeGpsLine] }];
   });
 });
+
+const studentName = computed(() => attendance.value?.internship_placement?.student?.full_name || t('studentAttendance.attendances.studentFallback'));
+const companyName = computed(() => attendance.value?.internship_placement?.company?.name ?? null);
+const heroSubtitle = computed(() => [attendance.value?.internship_placement?.student?.student_number, companyName.value].filter(Boolean).join(' · '));
+const dateLabel = computed(() => (attendance.value ? formatDateWithWeekday(attendance.value.attendance_date ?? attendance.value.created_at) : ''));
+
+const sessions = computed<AttendanceSession[]>(() => {
+  const item = attendance.value;
+  if (!item) return [];
+  return [
+    {
+      key: 'checkIn',
+      label: t('studentAttendance.attendances.detail.pointCheckIn'),
+      icon: LogIn,
+      iconClass: 'bg-teal-50 text-teal-internity',
+      time: formatTime(item.check_in_at) || '-',
+      photo: item.check_in_file,
+      photoLabel: t('studentAttendance.attendances.detail.checkInPhoto'),
+      photoIndex: 0,
+      mapLink: mapsUrl(item.check_in_latitude, item.check_in_longitude),
+      notes: item.check_in_notes,
+    },
+    {
+      key: 'checkOut',
+      label: t('studentAttendance.attendances.detail.pointCheckOut'),
+      icon: LogOut,
+      iconClass: 'bg-amber-50 text-amber-600',
+      time: item.check_out_at ? formatTime(item.check_out_at) : t('studentAttendance.attendances.detail.notYet'),
+      photo: item.check_out_file,
+      photoLabel: t('studentAttendance.attendances.detail.checkOutPhoto'),
+      photoIndex: item.check_in_file ? 1 : 0,
+      mapLink: mapsUrl(item.check_out_latitude, item.check_out_longitude),
+      notes: item.check_out_notes,
+    },
+  ];
+});
+
+const steps = computed<DetailStep[]>(() => {
+  const item = attendance.value;
+  if (!item) return [];
+  const verification = item.verification_status;
+  return [
+    {
+      key: 'checkIn',
+      title: t('studentAttendance.attendances.detail.steps.checkIn'),
+      description: item.check_in_at ? formatTime(item.check_in_at) : t('studentAttendance.attendances.detail.steps.notDone'),
+      status: item.check_in_at ? 'done' : 'current',
+    },
+    {
+      key: 'checkOut',
+      title: t('studentAttendance.attendances.detail.steps.checkOut'),
+      description: item.check_out_at ? formatTime(item.check_out_at) : t('studentAttendance.attendances.detail.steps.notDone'),
+      status: item.check_out_at ? 'done' : item.check_in_at ? 'current' : 'pending',
+    },
+    {
+      key: 'verification',
+      title: t('studentAttendance.attendances.detail.steps.verification'),
+      description: verification ? labelOf('verification', verification) : t('studentAttendance.attendances.detail.steps.notDone'),
+      status: verification === 'Approved' ? 'done' : verification === 'Rejected' ? 'rejected' : verification ? 'current' : 'pending',
+    },
+  ];
+});
 </script>
 
 <template>
-  <div class="space-y-6 w-full">
-    <SubpageHeader
+  <DetailPage>
+    <DetailTopBar
       :title="t('studentAttendance.attendances.detail.title')"
-      :subtitle="attendance ? `${attendance.internship_placement?.student?.full_name || t('studentAttendance.attendances.studentFallback')} · ${formatDateWithWeekday(attendance.attendance_date ?? attendance.created_at)}` : t('studentAttendance.attendances.detail.loading')"
-      backUrl="/dashboard/student/attendances"
+      :subtitle="dateLabel"
+      back-url="/dashboard/student/attendances"
       :icon="CalendarCheck"
     >
-      <template #action>
-        <Button v-if="canValidate && attendance" variant="navy" @click="showVerifyDialog = true">
+      <template v-if="canValidate && attendance" #actions>
+        <Button variant="navy" @click="showVerifyDialog = true">
           <ShieldCheck class="w-4 h-4" />
           {{ t('studentAttendance.attendances.detail.validate') }}
         </Button>
       </template>
-    </SubpageHeader>
+    </DetailTopBar>
 
-    <div v-if="isLoading" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
-    </div>
+    <DetailLoading v-if="isLoading" />
 
-    <div v-else-if="attendance" class="bg-white rounded-md border shadow-sm p-6 space-y-4 text-sm">
-      <div class="flex flex-wrap gap-2">
-        <Badge v-if="attendance.attendance_status" :variant="ATTENDANCE_STATUS_VARIANTS[attendance.attendance_status]">
-          {{ labelOf('status', attendance.attendance_status) }}
-        </Badge>
-        <Badge v-if="attendance.verification_status" :variant="ATTENDANCE_VERIFICATION_VARIANTS[attendance.verification_status]">
-          {{ labelOf('verification', attendance.verification_status) }}
-        </Badge>
-        <Badge
-          v-if="attendance.attendance_location && LOCATION_BADGE[attendance.attendance_location]"
-          :variant="LOCATION_BADGE[attendance.attendance_location].variant"
-          class="gap-1.5 px-2.5 py-1"
+    <template v-else-if="attendance">
+      <DetailHero :title="studentName" :subtitle="heroSubtitle" :initials="getInitials(studentName)">
+        <template #badges>
+          <Badge v-if="attendance.attendance_status" :variant="ATTENDANCE_STATUS_VARIANTS[attendance.attendance_status]">
+            {{ labelOf('status', attendance.attendance_status) }}
+          </Badge>
+          <Badge v-if="attendance.verification_status" :variant="ATTENDANCE_VERIFICATION_VARIANTS[attendance.verification_status]">
+            {{ labelOf('verification', attendance.verification_status) }}
+          </Badge>
+          <Badge
+            v-if="attendance.attendance_location && LOCATION_BADGE[attendance.attendance_location]"
+            :variant="LOCATION_BADGE[attendance.attendance_location].variant"
+            class="gap-1.5 px-2.5 py-1"
+          >
+            <component :is="LOCATION_BADGE[attendance.attendance_location].icon" class="w-3.5 h-3.5" />
+            {{ labelOf('location', attendance.attendance_location) }}
+          </Badge>
+          <Badge v-if="attendance.geofence_id" :variant="attendance.is_inside_geofence ? 'success' : 'warning'" class="gap-1.5 px-2.5 py-1">
+            <component :is="attendance.is_inside_geofence ? CircleCheck : CircleAlert" class="w-3.5 h-3.5" />
+            {{ attendance.is_inside_geofence ? t('studentAttendance.attendances.insideRadius') : t('studentAttendance.attendances.outsideRadius') }}{{ attendance.distance_meter !== null ? ` (${attendance.distance_meter} m)` : '' }}
+          </Badge>
+          <Badge v-if="attendance.is_overtime" variant="teal">{{ t('studentAttendance.attendances.overtime') }}</Badge>
+          <Badge v-if="attendance.session_type === 'Overtime'" variant="secondary">{{ t('studentAttendance.attendances.sessionOvertime') }}</Badge>
+          <Badge v-if="attendance.is_overtime_candidate" variant="warning">{{ t('studentAttendance.attendances.overtimeCandidate') }}</Badge>
+          <Badge v-if="attendance.is_mock_location" variant="destructive">
+            <TriangleAlert class="w-3 h-3" /> {{ t('studentAttendance.attendances.detail.fakeGpsIndication') }}
+          </Badge>
+        </template>
+        <template #meta>
+          <DetailMetaItem :label="t('studentAttendance.attendances.detail.date')" :value="dateLabel" :icon="CalendarCheck" />
+          <DetailMetaItem :label="t('studentAttendance.attendances.detail.checkInTime')" :value="formatTime(attendance.check_in_at) || '-'" :icon="LogIn" />
+          <DetailMetaItem :label="t('studentAttendance.attendances.detail.checkOutTime')" :value="attendance.check_out_at ? formatTime(attendance.check_out_at) : '-'" :icon="LogOut" />
+          <DetailMetaItem :label="t('studentAttendance.attendances.detail.placement')" :value="companyName" :icon="Building2" />
+        </template>
+      </DetailHero>
+
+      <DetailLayout>
+        <DetailCallout v-if="attendance.is_mock_location" variant="danger" :title="t('studentAttendance.attendances.detail.fakeGpsIndication')">
+          {{ t('studentAttendance.attendances.detail.fakeGpsDescription') }}
+        </DetailCallout>
+
+        <DetailSection
+          :title="t('studentAttendance.attendances.detail.sections.attendance')"
+          :description="t('studentAttendance.attendances.detail.sections.attendanceDescription')"
+          :icon="Clock"
         >
-          <component :is="LOCATION_BADGE[attendance.attendance_location].icon" class="w-3.5 h-3.5" />
-          {{ labelOf('location', attendance.attendance_location) }}
-        </Badge>
-        <Badge v-if="attendance.geofence_id" :variant="attendance.is_inside_geofence ? 'success' : 'warning'" class="gap-1.5 px-2.5 py-1">
-          <component :is="attendance.is_inside_geofence ? CircleCheck : CircleAlert" class="w-3.5 h-3.5" />
-          {{ attendance.is_inside_geofence ? t('studentAttendance.attendances.insideRadius') : t('studentAttendance.attendances.outsideRadius') }}{{ attendance.distance_meter !== null ? ` (${attendance.distance_meter} m)` : '' }}
-        </Badge>
-        <Badge v-if="attendance.is_overtime" variant="teal">{{ t('studentAttendance.attendances.overtime') }}</Badge>
-        <Badge v-if="attendance.session_type === 'Overtime'" variant="secondary">{{ t('studentAttendance.attendances.sessionOvertime') }}</Badge>
-        <Badge v-if="attendance.is_overtime_candidate" variant="warning">{{ t('studentAttendance.attendances.overtimeCandidate') }}</Badge>
-        <Badge v-if="attendance.is_mock_location" variant="destructive">
-          <TriangleAlert class="w-3 h-3" /> {{ t('studentAttendance.attendances.detail.fakeGpsIndication') }}
-        </Badge>
-      </div>
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div v-for="session in sessions" :key="session.key" class="space-y-4 rounded-md bg-slate-50 p-4">
+              <div class="flex items-center gap-3">
+                <span :class="['flex size-10 shrink-0 items-center justify-center rounded-md', session.iconClass]">
+                  <component :is="session.icon" class="size-5" />
+                </span>
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">{{ session.label }}</p>
+                  <p class="text-lg font-bold text-navy-internity">{{ session.time }}</p>
+                </div>
+              </div>
 
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div>
-          <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.detail.student') }}</p>
-          <p class="font-bold text-navy-internity">{{ attendance.internship_placement?.student?.full_name || '-' }}</p>
-          <p class="text-xs text-slate-500">{{ attendance.internship_placement?.student?.student_number || '-' }}</p>
-        </div>
-        <div>
-          <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.detail.placement') }}</p>
-          <p class="font-semibold text-slate-700">{{ attendance.internship_placement?.company?.name || '-' }}</p>
-        </div>
-      </div>
+              <button
+                v-if="session.photo"
+                type="button"
+                class="group block w-full cursor-pointer overflow-hidden rounded-md bg-slate-100 text-left"
+                :aria-label="`${t('studentAttendance.attendances.detail.viewPhoto')}: ${session.photoLabel}`"
+                @click="openPhoto(session.photoIndex)"
+              >
+                <img :src="session.photo.file_path" :alt="session.photoLabel" class="h-40 w-full object-cover transition group-hover:opacity-90" />
+              </button>
+              <div v-else class="flex items-center gap-2 rounded-md border border-dashed border-slate-200 px-3 py-6 text-sm text-slate-400">
+                <ImageIcon class="size-4 shrink-0" /> {{ t('studentAttendance.attendances.detail.noPhoto') }}
+              </div>
 
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div class="space-y-3 rounded-xl border border-slate-200 p-4">
-          <p class="flex items-center gap-2 font-bold text-navy-internity">
-            <LogIn class="w-4 h-4 text-teal-internity" /> {{ t('studentAttendance.attendances.detail.checkInLabel', { time: formatTime(attendance.check_in_at) || '-' }) }}
-          </p>
-          <div class="flex flex-wrap items-center gap-3">
-            <Button v-if="attendance.check_in_file" type="button" variant="outline" size="sm" @click="openPhoto(0)">
-              <ImageIcon class="w-4 h-4" /> {{ t('studentAttendance.attendances.detail.viewPhoto') }}
-            </Button>
-            <p v-else class="text-xs text-slate-400">{{ t('studentAttendance.attendances.detail.noPhoto') }}</p>
-            <a
-              v-if="mapsUrl(attendance.check_in_latitude, attendance.check_in_longitude)"
-              :href="mapsUrl(attendance.check_in_latitude, attendance.check_in_longitude) ?? undefined"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 text-xs text-teal-internity hover:underline"
-            >
-              <ExternalLink class="w-3.5 h-3.5" /> {{ t('studentAttendance.attendances.detail.viewOnMap') }}
-            </a>
+              <a
+                v-if="session.mapLink"
+                :href="session.mapLink"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 text-xs font-medium text-teal-internity hover:underline"
+              >
+                <ExternalLink class="w-3.5 h-3.5" /> {{ t('studentAttendance.attendances.detail.viewOnMap') }}
+              </a>
+
+              <DetailField v-if="session.notes" :label="t('studentAttendance.attendances.detail.note')">
+                <span class="whitespace-pre-line font-normal text-slate-600">{{ session.notes }}</span>
+              </DetailField>
+            </div>
           </div>
-          <p v-if="attendance.check_in_notes" class="rounded-lg bg-slate-50 p-2 text-xs text-slate-600">"{{ attendance.check_in_notes }}"</p>
-        </div>
+        </DetailSection>
 
-        <div class="space-y-3 rounded-xl border border-slate-200 p-4">
-          <p class="flex items-center gap-2 font-bold text-navy-internity">
-            <LogOut class="w-4 h-4 text-amber-600" /> {{ t('studentAttendance.attendances.detail.checkOutLabel', { time: attendance.check_out_at ? formatTime(attendance.check_out_at) : t('studentAttendance.attendances.detail.notYet') }) }}
-          </p>
-          <div class="flex flex-wrap items-center gap-3">
-            <Button v-if="attendance.check_out_file" type="button" variant="outline" size="sm" @click="openPhoto(attendance.check_in_file ? 1 : 0)">
-              <ImageIcon class="w-4 h-4" /> {{ t('studentAttendance.attendances.detail.viewPhoto') }}
-            </Button>
-            <p v-else class="text-xs text-slate-400">{{ t('studentAttendance.attendances.detail.noPhoto') }}</p>
-            <a
-              v-if="mapsUrl(attendance.check_out_latitude, attendance.check_out_longitude)"
-              :href="mapsUrl(attendance.check_out_latitude, attendance.check_out_longitude) ?? undefined"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 text-xs text-teal-internity hover:underline"
-            >
-              <ExternalLink class="w-3.5 h-3.5" /> {{ t('studentAttendance.attendances.detail.viewOnMap') }}
-            </a>
+        <DetailSection
+          v-if="attendancePoints.length > 0 || area"
+          :title="t('studentAttendance.attendances.detail.mapLocation')"
+          :description="t('studentAttendance.attendances.detail.sections.mapDescription')"
+          :icon="MapPin"
+        >
+          <div class="space-y-3">
+            <MapPicker
+              :latitude="area?.latitude"
+              :longitude="area?.longitude"
+              :radius="area?.radius"
+              :main-label="area?.label"
+              :main-details="areaDetails"
+              :radius-label="area?.radiusLabel"
+              :points="attendancePoints"
+              readonly
+            />
+            <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500">
+              <span v-if="area" class="inline-flex items-center gap-1.5">
+                <MapPin class="w-4 h-4 text-teal-internity" />{{ area.label }}
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <MapPin class="w-4 h-4 text-emerald-500" />{{ t('studentAttendance.attendances.detail.pointCheckIn') }}
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <MapPin class="w-4 h-4 text-amber-500" />{{ t('studentAttendance.attendances.detail.pointCheckOut') }}
+              </span>
+            </div>
           </div>
-          <p v-if="attendance.check_out_notes" class="rounded-lg bg-slate-50 p-2 text-xs text-slate-600">"{{ attendance.check_out_notes }}"</p>
-        </div>
-      </div>
+        </DetailSection>
 
-      <div v-if="attendancePoints.length > 0 || area" class="space-y-2">
-        <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.detail.mapLocation') }}</p>
-        <MapPicker
-          :latitude="area?.latitude"
-          :longitude="area?.longitude"
-          :radius="area?.radius"
-          :main-label="area?.label"
-          :main-details="areaDetails"
-          :radius-label="area?.radiusLabel"
-          :points="attendancePoints"
-          readonly
-        />
-        <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500">
-          <span v-if="area" class="inline-flex items-center gap-1.5">
-            <MapPin class="w-4 h-4 text-teal-internity" />{{ area.label }}
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <MapPin class="w-4 h-4 text-emerald-500" />{{ t('studentAttendance.attendances.detail.pointCheckIn') }}
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <MapPin class="w-4 h-4 text-amber-500" />{{ t('studentAttendance.attendances.detail.pointCheckOut') }}
-          </span>
-        </div>
-      </div>
+        <template #aside>
+          <DetailSection
+            :title="t('studentAttendance.attendances.detail.sections.flow')"
+            :description="t('studentAttendance.attendances.detail.sections.flowDescription')"
+            :icon="ListChecks"
+          >
+            <DetailSteps :items="steps" />
+            <DetailCallout v-if="attendance.notes" class="mt-6" variant="info" :title="t('studentAttendance.attendances.detail.supervisorNotes')">
+              {{ attendance.notes }}
+            </DetailCallout>
+          </DetailSection>
 
-      <div v-if="attendance.notes">
-        <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.detail.supervisorNotes') }}</p>
-        <p class="whitespace-pre-line text-slate-700">{{ attendance.notes }}</p>
-      </div>
-    </div>
+          <DetailSection
+            v-if="attendance.geofence_id || area"
+            :title="t('studentAttendance.attendances.detail.sections.geofence')"
+            :description="t('studentAttendance.attendances.detail.sections.geofenceDescription')"
+            :icon="Radar"
+          >
+            <DetailFieldGrid :columns="1">
+              <DetailField :label="t('studentAttendance.attendances.detail.area')" :value="area?.label" />
+              <DetailField :label="t('studentAttendance.attendances.detail.radius')" :value="area ? `${area.radius} m` : null" />
+              <DetailField :label="t('studentAttendance.attendances.detail.distance')" :value="attendance.distance_meter !== null ? `${attendance.distance_meter} m` : null" />
+              <DetailField :label="t('studentAttendance.attendances.detail.geofenceResult')">
+                <Badge :variant="attendance.is_inside_geofence ? 'success' : 'warning'">
+                  {{ attendance.is_inside_geofence ? t('studentAttendance.attendances.insideRadius') : t('studentAttendance.attendances.outsideRadius') }}
+                </Badge>
+              </DetailField>
+            </DetailFieldGrid>
+          </DetailSection>
+        </template>
+      </DetailLayout>
+    </template>
+
+    <DetailEmptyState
+      v-else
+      :icon="CalendarCheck"
+      :title="t('studentAttendance.attendances.detail.notFoundTitle')"
+      :description="t('studentAttendance.attendances.detail.notFoundDescription')"
+    />
 
     <VerifyAttendanceDialog v-if="canValidate" v-model:open="showVerifyDialog" :attendance="attendance" />
     <ImagePreviewDialog v-model:open="previewOpen" :images="previewImages" :start-index="previewStart" />
-  </div>
+  </DetailPage>
 </template>

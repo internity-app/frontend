@@ -50,6 +50,7 @@
     },
     "detail": {
       "title": "Detail Catatan Bimbingan",
+      "subtitle": "Lihat isi catatan, saran, dan status paraf pembimbing.",
       "loading": "Memuat catatan..."
     }
   },
@@ -63,6 +64,7 @@
     },
     "detail": {
       "title": "Detail Catatan Bimbingan",
+      "subtitle": "Tinjau catatan siswa dan beri saran serta paraf sebagai pembimbing.",
       "loading": "Memuat catatan..."
     }
   },
@@ -97,7 +99,17 @@
     "noAdvice": "Belum ada saran dari pembimbing.",
     "advisor": "Diparaf oleh",
     "signature": "Tanda tangan",
-    "signatureAlt": "Tanda tangan pembimbing"
+    "signatureAlt": "Tanda tangan pembimbing",
+    "signedAt": "Waktu paraf",
+    "unsignedNotice": "Catatan ini belum diparaf pembimbing.",
+    "notFoundTitle": "Catatan tidak ditemukan",
+    "notFoundDescription": "Catatan bimbingan ini tidak tersedia atau sudah dihapus.",
+    "sections": {
+      "note": "Catatan Bimbingan",
+      "noteDescription": "Kegiatan yang dicatat siswa dan saran dari pembimbing.",
+      "approval": "Paraf Pembimbing",
+      "approvalDescription": "Status paraf dan tanda tangan pembimbing sekolah."
+    }
   },
   "reportTitle": {
     "title": "Judul Laporan PKL",
@@ -112,6 +124,7 @@
   },
   "sign": {
     "title": "Saran Pembimbing dan Paraf",
+    "description": "Tulis saran untuk siswa, lalu paraf catatan ini.",
     "advice": "Saran pembimbing",
     "advicePlaceholder": "Tuliskan saran atau arahan untuk siswa",
     "signatureHint": "Paraf memakai tanda tangan di profil Anda. Jika belum ada, unggah dulu di",

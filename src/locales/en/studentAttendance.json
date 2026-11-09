@@ -113,7 +113,33 @@
       "pointOffice": "Attendance location",
       "geofenceRadius": "Attendance radius {meter} m",
       "checkInPhoto": "Check-in photo",
-      "checkOutPhoto": "Check-out photo"
+      "checkOutPhoto": "Check-out photo",
+      "date": "Date",
+      "checkInTime": "Check-in Time",
+      "checkOutTime": "Check-out Time",
+      "note": "Note",
+      "area": "Attendance Area",
+      "radius": "Radius",
+      "distance": "Distance from Area",
+      "geofenceResult": "Location Check Result",
+      "fakeGpsDescription": "The system detected a fake location flag when this attendance was recorded. Review it before validating.",
+      "notFoundTitle": "Attendance not found",
+      "notFoundDescription": "This attendance record is unavailable or has been deleted.",
+      "sections": {
+        "attendance": "Attendance Details",
+        "attendanceDescription": "Time, photo, and location at check-in and check-out.",
+        "mapDescription": "Check-in and check-out points on the map.",
+        "flow": "Attendance Flow",
+        "flowDescription": "Attendance stages up to supervisor validation.",
+        "geofence": "Location Check",
+        "geofenceDescription": "Student position relative to the attendance area."
+      },
+      "steps": {
+        "checkIn": "Check-in",
+        "checkOut": "Check-out",
+        "verification": "Supervisor validation",
+        "notDone": "Not done yet"
+      }
     },
     "camera": {
       "checkOutTitle": "Check Out",

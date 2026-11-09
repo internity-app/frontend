@@ -39,7 +39,27 @@
     "delete": "Hapus",
     "submitConfirm": "Ajukan MoU ini untuk ditinjau?",
     "approveConfirm": "Setujui MoU ini?",
-    "deleteConfirm": "Hapus MoU ini beserta berkasnya?"
+    "deleteConfirm": "Hapus MoU ini beserta berkasnya?",
+    "mouNumber": "Nomor MoU",
+    "mouTitle": "Judul MoU",
+    "sections": {
+      "info": "Informasi MoU",
+      "infoDescription": "Nomor, judul, dan masa berlaku perjanjian.",
+      "company": "Perusahaan Mitra",
+      "companyDescription": "Pihak perusahaan dalam perjanjian ini.",
+      "document": "Dokumen",
+      "documentDescription": "Berkas perjanjian kerja sama.",
+      "progress": "Alur Persetujuan",
+      "progressDescription": "Perjalanan MoU dari draf hingga keputusan."
+    },
+    "steps": {
+      "drafted": "Draf dibuat",
+      "review": "Ditinjau",
+      "approved": "Disetujui",
+      "rejected": "Ditolak"
+    },
+    "notFoundTitle": "Data MoU tidak ditemukan",
+    "notFoundDescription": "MoU mungkin sudah dihapus atau Anda tidak memiliki akses."
   },
   "form": {
     "createTitle": "Buat MoU",

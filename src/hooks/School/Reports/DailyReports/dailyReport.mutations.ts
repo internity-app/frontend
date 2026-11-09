@@ -32,7 +32,7 @@ export const useExportDailyReportsZipMutation = () => {
       saveDownloadedFile(file);
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
-      toast.error(error.response?.data?.message as string);
+      toast.error(error.response?.data?.message ?? i18n.global.t('ui.download.interrupted'));
     },
   });
 };

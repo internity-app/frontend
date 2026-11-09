@@ -65,10 +65,10 @@
     "placementProposals": { "all": "Proposals of students to companies, with their results." },
     "placements": { "all": "Students' internship placements at companies." },
     "companyBranches": {
-      "school": "The partner company branches where students are placed.",
-      "company": "Your company branches. A branch is a location where interns are placed."
+      "school": "The placement locations at partner companies, where students work during the internship.",
+      "company": "The placement locations at your company, where interns work, such as the head office or a branch office."
     },
-    "geofences": { "all": "The attendance areas of each branch. Students can only check in inside these areas." },
+    "geofences": { "all": "The attendance areas of each placement location. Students can only check in inside these areas." },
     "workSchedules": {
       "school": "The work schedules partner companies use for interns.",
       "company": "The work days and hours of interns at your company."

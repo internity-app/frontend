@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useRespondCompanyProposalMutation } from '@/hooks/Company/Proposals/proposal.mutations';
 import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
+import { DetailCallout, DetailSection } from '@/components/ui/detail';
 import { Check, Info, Loader2, Send, X } from '@lucide/vue';
 import type { ProposalDecision } from '@/types/School/PlacementProposals/placementProposal';
 import type { CompanyProposal, CompanyProposalResponseItem } from '@/types/Company/Proposals/proposal';
@@ -113,92 +114,92 @@ const onSubmit = handleSubmit((formValues) => {
 </script>
 
 <template>
-  <section class="bg-white rounded-md border shadow-sm p-6 space-y-4">
-    <div class="space-y-1">
-      <h2 class="text-lg font-bold text-navy-internity">{{ t('companyPortal.proposals.respond.title') }}</h2>
-      <p class="text-sm text-slate-500">{{ t('companyPortal.proposals.respond.description') }}</p>
-    </div>
+  <DetailSection
+    :title="t('companyPortal.proposals.respond.title')"
+    :description="t('companyPortal.proposals.respond.description')"
+    :icon="Send"
+  >
+    <div class="space-y-6">
+      <DetailCallout variant="info" :icon="Info">
+        {{ t('companyPortal.proposals.respond.finalDecisionNote') }}
+      </DetailCallout>
 
-    <p class="flex items-start gap-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">
-      <Info class="w-4 h-4 mt-0.5 shrink-0 text-teal-internity" />
-      {{ t('companyPortal.proposals.respond.finalDecisionNote') }}
-    </p>
+      <DetailCallout v-if="answerableStudents.length === 0" variant="success">
+        {{ t('companyPortal.proposals.respond.allAnswered') }}
+      </DetailCallout>
 
-    <p v-if="answerableStudents.length === 0" class="text-sm text-slate-600">
-      {{ t('companyPortal.proposals.respond.allAnswered') }}
-    </p>
-
-    <form v-else class="space-y-4" @submit.prevent="onSubmit">
-      <div class="space-y-3">
-        <div
-          v-for="(student, index) in answerableStudents"
-          :key="student.id"
-          class="space-y-3 rounded-md border border-slate-200 p-4"
-        >
-          <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div class="flex flex-col">
-              <span class="font-bold text-navy-internity">{{ student.student?.full_name || '-' }}</span>
-              <span class="text-xs text-slate-500">
-                {{ student.student?.student_number || '-' }}<template v-if="student.student?.class"> &middot; {{ student.student.class.name }}</template>
-              </span>
+      <form v-else class="space-y-6" @submit.prevent="onSubmit">
+        <div class="space-y-3">
+          <div
+            v-for="(student, index) in answerableStudents"
+            :key="student.id"
+            class="space-y-3 rounded-md border border-slate-200 p-4"
+          >
+            <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+              <div class="flex min-w-0 flex-col">
+                <span class="break-words font-bold text-navy-internity">{{ student.student?.full_name || '-' }}</span>
+                <span class="text-xs text-slate-500">
+                  {{ student.student?.student_number || '-' }}<template v-if="student.student?.class"> &middot; {{ student.student.class.name }}</template>
+                </span>
+              </div>
+              <div class="flex gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  :variant="values.responses?.[index]?.status === 'Accepted' ? 'success' : 'outline'"
+                  :aria-pressed="values.responses?.[index]?.status === 'Accepted'"
+                  @click="selectDecision(index, 'Accepted')"
+                >
+                  <Check class="w-4 h-4" />
+                  {{ t('companyPortal.proposals.respond.accept') }}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  :variant="values.responses?.[index]?.status === 'Rejected' ? 'destructive' : 'outline'"
+                  :aria-pressed="values.responses?.[index]?.status === 'Rejected'"
+                  @click="selectDecision(index, 'Rejected')"
+                >
+                  <X class="w-4 h-4" />
+                  {{ t('companyPortal.proposals.respond.reject') }}
+                </Button>
+              </div>
             </div>
-            <div class="flex gap-2">
-              <Button
-                type="button"
-                size="sm"
-                :variant="values.responses?.[index]?.status === 'Accepted' ? 'success' : 'outline'"
-                :aria-pressed="values.responses?.[index]?.status === 'Accepted'"
-                @click="selectDecision(index, 'Accepted')"
-              >
-                <Check class="w-4 h-4" />
-                {{ t('companyPortal.proposals.respond.accept') }}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                :variant="values.responses?.[index]?.status === 'Rejected' ? 'destructive' : 'outline'"
-                :aria-pressed="values.responses?.[index]?.status === 'Rejected'"
-                @click="selectDecision(index, 'Rejected')"
-              >
-                <X class="w-4 h-4" />
-                {{ t('companyPortal.proposals.respond.reject') }}
-              </Button>
-            </div>
+
+            <FormField v-if="values.responses?.[index]?.status" v-slot="{ componentField }" :name="`responses[${index}].notes`">
+              <FormItem>
+                <FormLabel>{{ t('companyPortal.proposals.respond.notes') }}</FormLabel>
+                <FormControl>
+                  <Textarea v-bind="componentField" rows="2" :placeholder="t('companyPortal.proposals.respond.notesPlaceholder')" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            </FormField>
           </div>
 
-          <FormField v-if="values.responses?.[index]?.status" v-slot="{ componentField }" :name="`responses[${index}].notes`">
-            <FormItem>
-              <FormLabel>{{ t('companyPortal.proposals.respond.notes') }}</FormLabel>
-              <FormControl>
-                <Textarea v-bind="componentField" rows="2" :placeholder="t('companyPortal.proposals.respond.notesPlaceholder')" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <p v-if="errors.responses" class="text-sm text-destructive">{{ errors.responses }}</p>
         </div>
 
-        <p v-if="errors.responses" class="text-sm text-destructive">{{ errors.responses }}</p>
-      </div>
+        <div class="space-y-2">
+          <Label>{{ t('companyPortal.proposals.respond.replyLetter') }}</Label>
+          <FileAttachmentPicker
+            :model-value="replyLetter ? [replyLetter] : []"
+            accept=".pdf,.jpg,.jpeg,.png"
+            :hint="t('companyPortal.proposals.respond.replyLetterHint')"
+            :max-files="1"
+            @update:model-value="(files) => onReplyLetterPicked(files[0] ?? null)"
+          />
+          <p v-if="replyLetterError" class="text-sm text-destructive">{{ replyLetterError }}</p>
+        </div>
 
-      <div class="space-y-2">
-        <Label>{{ t('companyPortal.proposals.respond.replyLetter') }}</Label>
-        <FileAttachmentPicker
-          :model-value="replyLetter ? [replyLetter] : []"
-          accept=".pdf,.jpg,.jpeg,.png"
-          :hint="t('companyPortal.proposals.respond.replyLetterHint')"
-          :max-files="1"
-          @update:model-value="(files) => onReplyLetterPicked(files[0] ?? null)"
-        />
-        <p v-if="replyLetterError" class="text-sm text-destructive">{{ replyLetterError }}</p>
-      </div>
-
-      <div class="flex justify-end border-t pt-4">
-        <Button type="submit" variant="navy" :disabled="isPending">
-          <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
-          <Send v-else class="w-4 h-4" />
-          {{ t('companyPortal.proposals.respond.submit') }}
-        </Button>
-      </div>
-    </form>
-  </section>
+        <div class="flex justify-end border-t border-slate-100 pt-4">
+          <Button type="submit" variant="navy" :disabled="isPending">
+            <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
+            <Send v-else class="w-4 h-4" />
+            {{ t('companyPortal.proposals.respond.submit') }}
+          </Button>
+        </div>
+      </form>
+    </div>
+  </DetailSection>
 </template>

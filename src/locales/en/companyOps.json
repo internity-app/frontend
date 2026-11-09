@@ -32,14 +32,6 @@
       "companySupervisor": "Industry Internship Supervisor",
       "schoolSupervisor": "School Supervisor"
     },
-    "status": {
-      "Draft": "Draft",
-      "Pending": "Pending",
-      "Active": "Active",
-      "Completed": "Completed",
-      "Cancelled": "Cancelled",
-      "Dropped": "Withdrawn"
-    },
     "update": {
       "title": "Supervisor Allocation",
       "subtitle": "Assign the industry internship supervisor, location, and work schedule for the student."

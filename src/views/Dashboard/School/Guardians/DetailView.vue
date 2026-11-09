@@ -4,14 +4,26 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { confirmThen } from '@/lib/confirm';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import { getInitials } from '@/lib/display';
 import BaseTable from '@/components/ui/BaseTable.vue';
+import {
+  DetailEmptyState,
+  DetailField,
+  DetailFieldGrid,
+  DetailHero,
+  DetailLayout,
+  DetailLoading,
+  DetailMetaItem,
+  DetailPage,
+  DetailSection,
+  DetailTopBar,
+} from '@/components/ui/detail';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import AttachStudentsDialog from './_components/AttachStudentsDialog.vue';
 import { useGuardianDetailQuery, useGuardianStudentsQuery } from '@/hooks/School/Guardians/guardian.queries';
 import { useDetachGuardianStudentMutation } from '@/hooks/School/Guardians/guardian.mutations';
-import { UserCheck, Edit, Link2, Ban, Loader2 } from '@lucide/vue';
+import { UserCheck, Edit, Link2, Ban, Heart, MapPin, Phone, ShieldCheck, Users } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { GuardianStudent } from '@/types/School/Guardians/guardian';
 
@@ -32,6 +44,7 @@ const { mutate: detachStudent, isPending: isDetaching } = useDetachGuardianStude
 const guardian = computed(() => guardianData.value?.data);
 const students = computed(() => studentsData.value?.data ?? []);
 const linkedStudentIds = computed(() => students.value.map(s => s.id));
+const accountStatusText = computed(() => (guardian.value?.is_active ? t('schoolPeople.shared.active') : t('schoolPeople.shared.inactive')));
 
 const handleDetach = (student: GuardianStudent) => {
   confirmThen({
@@ -81,73 +94,86 @@ const columns = computed<ColumnDef<GuardianStudent>[]>(() => [
 </script>
 
 <template>
-  <div class="space-y-6 w-full">
-    <SubpageHeader
+  <DetailPage>
+    <DetailTopBar
       :title="t('schoolPeople.guardians.detail.title')"
       :subtitle="t('schoolPeople.guardians.detail.subtitle')"
-      backUrl="/dashboard/school/guardians"
+      back-url="/dashboard/school/guardians"
       :icon="UserCheck"
     >
-      <template #action>
-        <div class="flex gap-2">
-          <Button v-if="canUpdate" variant="outline" @click="router.push({ name: 'school.guardians.edit', params: { id: guardianId } })">
-            <Edit class="w-4 h-4" />
-            {{ t('schoolPeople.shared.edit') }}
-          </Button>
-          <Button v-if="canUpdate && authStore.hasPermission('students:read')" variant="navy" @click="isAttachOpen = true">
-            <Link2 class="w-4 h-4" />
-            {{ t('schoolPeople.guardians.detail.attach') }}
-          </Button>
-        </div>
+      <template v-if="canUpdate" #actions>
+        <Button variant="outline" @click="router.push({ name: 'school.guardians.edit', params: { id: guardianId } })">
+          <Edit class="w-4 h-4" />
+          {{ t('schoolPeople.shared.edit') }}
+        </Button>
+        <Button v-if="authStore.hasPermission('students:read')" variant="navy" @click="isAttachOpen = true">
+          <Link2 class="w-4 h-4" />
+          {{ t('schoolPeople.guardians.detail.attach') }}
+        </Button>
       </template>
-    </SubpageHeader>
+    </DetailTopBar>
 
-    <div v-if="isLoadingGuardian" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
-    </div>
+    <DetailLoading v-if="isLoadingGuardian" />
 
-    <div v-else-if="guardian" class="bg-white rounded-md border shadow-sm p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-navy-internity">{{ guardian.full_name || '-' }}</h3>
-        <Badge :variant="guardian.is_active ? 'success' : 'secondary'">{{ guardian.is_active ? t('schoolPeople.shared.active') : t('schoolPeople.shared.inactive') }}</Badge>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t">
-        <div>
-          <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPeople.shared.form.username') }}</p>
-          <p class="text-sm">{{ guardian.username || '-' }}</p>
-        </div>
-        <div>
-          <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPeople.shared.form.email') }}</p>
-          <p class="text-sm">{{ guardian.email || '-' }}</p>
-        </div>
-        <div>
-          <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPeople.shared.phone') }}</p>
-          <p class="text-sm">{{ guardian.phone_number || '-' }}</p>
-        </div>
-        <div>
-          <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPeople.shared.relationship') }}</p>
-          <p class="text-sm">{{ guardian.relationship || '-' }}</p>
-        </div>
-        <div class="md:col-span-2">
-          <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('schoolPeople.guardians.detail.address') }}</p>
-          <p class="text-sm">{{ guardian.address || '-' }}</p>
-        </div>
-      </div>
-    </div>
+    <template v-else-if="guardian">
+      <DetailHero
+        :title="guardian.full_name || '-'"
+        :subtitle="guardian.email"
+        :initials="getInitials(guardian.full_name)"
+      >
+        <template #badges>
+          <Badge :variant="guardian.is_active ? 'success' : 'secondary'">{{ accountStatusText }}</Badge>
+        </template>
+        <template #meta>
+          <DetailMetaItem :label="t('schoolPeople.shared.relationship')" :value="guardian.relationship" :icon="Heart" />
+          <DetailMetaItem :label="t('schoolPeople.shared.phone')" :value="guardian.phone_number" :icon="Phone" />
+          <DetailMetaItem :label="t('schoolPeople.guardians.detail.linkedStudents')" :value="students.length" :icon="Users" />
+          <DetailMetaItem :label="t('schoolPeople.guardians.detail.accountStatus')" :value="accountStatusText" :icon="ShieldCheck" />
+        </template>
+      </DetailHero>
 
-    <div class="space-y-3">
-      <h3 class="text-lg font-bold text-slate-800">{{ t('schoolPeople.guardians.detail.linkedStudents') }}</h3>
-      <BaseTable
-        :columns="columns"
-        :data="students"
-        :is-loading="isLoadingStudents"
-      />
-    </div>
+      <DetailLayout>
+        <DetailSection
+          :title="t('schoolPeople.guardians.detail.sections.contact')"
+          :description="t('schoolPeople.guardians.detail.sections.contactDescription')"
+          :icon="Phone"
+        >
+          <DetailFieldGrid>
+            <DetailField :label="t('schoolPeople.shared.form.username')" :value="guardian.username" />
+            <DetailField :label="t('schoolPeople.shared.form.email')" :value="guardian.email" />
+            <DetailField :label="t('schoolPeople.shared.phone')" :value="guardian.phone_number" />
+            <DetailField :label="t('schoolPeople.shared.relationship')" :value="guardian.relationship" />
+            <DetailField :label="t('schoolPeople.guardians.detail.address')" :value="guardian.address" :icon="MapPin" full />
+          </DetailFieldGrid>
+        </DetailSection>
+
+        <DetailSection
+          :title="t('schoolPeople.guardians.detail.linkedStudents')"
+          :description="t('schoolPeople.guardians.detail.linkedStudentsDescription')"
+          :icon="Users"
+          :padded="false"
+        >
+          <BaseTable
+            :columns="columns"
+            :data="students"
+            :is-loading="isLoadingStudents"
+            flush
+          />
+        </DetailSection>
+      </DetailLayout>
+    </template>
+
+    <DetailEmptyState
+      v-else
+      :icon="UserCheck"
+      :title="t('schoolPeople.guardians.detail.notFoundTitle')"
+      :description="t('schoolPeople.guardians.detail.notFoundDescription')"
+    />
 
     <AttachStudentsDialog
       v-model:open="isAttachOpen"
       :guardian-id="guardianId"
       :linked-student-ids="linkedStudentIds"
     />
-  </div>
+  </DetailPage>
 </template>

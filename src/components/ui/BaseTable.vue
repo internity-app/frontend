@@ -40,6 +40,8 @@ const props = defineProps<{
   canNextPage?: boolean
   totalData?: number
   perPage?: number
+  /** Tanpa border, sudut, dan bayangan sendiri; dipakai saat tabel sudah berada di dalam kartu (mis. DetailSection tanpa padding). */
+  flush?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -66,7 +68,7 @@ const endData = computed(() => {
 </script>
 
 <template>
-  <div class="rounded-xl border bg-white shadow-sm overflow-hidden relative">
+  <div :class="['bg-white overflow-hidden relative', flush ? '' : 'rounded-xl border shadow-sm']">
     <div class="relative">
       <!-- Loading Overlay -->
       <div v-if="isLoading" class="absolute inset-0 z-10 bg-white/50 backdrop-blur-sm flex items-center justify-center">

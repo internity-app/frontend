@@ -83,6 +83,9 @@
   "dateInput": {
     "openCalendar": "Open calendar"
   },
+  "download": {
+    "interrupted": "The download failed or was interrupted. Please try again."
+  },
   "fileLink": {
     "fallbackName": "View attachment"
   },
@@ -191,6 +194,14 @@
     "file": "File",
     "fileDefaultName": "Certificate",
     "viewDownload": "View / Download",
-    "noFile": "File not available yet."
+    "noFile": "File not available yet.",
+    "studentNumber": "Student ID",
+    "classMajor": "Class / Major",
+    "sections": {
+      "detail": "Certificate Details",
+      "detailDescription": "Student and internship placement data on this certificate.",
+      "signaturesDescription": "Digital signing history of this certificate.",
+      "fileDescription": "Certificate file you can view or download."
+    }
   }
 }

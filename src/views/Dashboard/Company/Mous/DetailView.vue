@@ -2,13 +2,24 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { formatDate, formatDateTime } from '@/lib/date';
-import { resolveStorageUrl } from '@/lib/file';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import { Building2, CalendarRange, FileSignature, FileText, School, ShieldCheck } from '@lucide/vue';
 import { Badge } from '@/components/ui/badge';
+import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
+import {
+  DetailEmptyState,
+  DetailField,
+  DetailFieldGrid,
+  DetailHero,
+  DetailLayout,
+  DetailLoading,
+  DetailMetaItem,
+  DetailPage,
+  DetailSection,
+  DetailTopBar,
+} from '@/components/ui/detail';
 import { useCompanyMouDetailQuery } from '@/hooks/Company/Mous/mou.queries';
+import { formatDate, formatDateTime } from '@/lib/date';
 import { MOU_STATUS_VARIANTS } from '@/types/School/Mous/mou';
-import { FileSignature, Loader2 } from '@lucide/vue';
 
 const { t, te } = useI18n();
 const route = useRoute();
@@ -18,58 +29,89 @@ const { data, isLoading } = useCompanyMouDetailQuery(mouId);
 const mou = computed(() => data.value?.data);
 
 const statusLabel = (status: string) => (te(`companyPortal.mous.status.${status}`) ? t(`companyPortal.mous.status.${status}`) : status);
+
+const periodText = computed(() => (mou.value ? `${formatDate(mou.value.starts_at)} - ${formatDate(mou.value.ends_at)}` : '-'));
 </script>
 
 <template>
-  <div class="space-y-6 w-full">
-    <SubpageHeader
-      :title="mou?.title || t('companyPortal.mous.detail.title')"
+  <DetailPage>
+    <DetailTopBar
+      :title="t('companyPortal.mous.detail.title')"
       :subtitle="t('companyPortal.mous.detail.subtitle')"
-      backUrl="/dashboard/company/mous"
+      back-url="/dashboard/company/mous"
       :icon="FileSignature"
     />
 
-    <div v-if="isLoading || !mou" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
-    </div>
+    <DetailLoading v-if="isLoading" />
 
-    <section v-else class="bg-white rounded-md border shadow-sm p-6 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-lg font-bold text-navy-internity">{{ mou.mou_number }}</h2>
-        <Badge :variant="MOU_STATUS_VARIANTS[mou.status]">{{ statusLabel(mou.status) }}</Badge>
-      </div>
+    <template v-else-if="mou">
+      <DetailHero :title="mou.title" :subtitle="mou.mou_number" :icon="FileSignature">
+        <template #badges>
+          <Badge :variant="MOU_STATUS_VARIANTS[mou.status]">{{ statusLabel(mou.status) }}</Badge>
+        </template>
+        <template #meta>
+          <DetailMetaItem :label="t('companyPortal.mous.detail.school')" :value="mou.school?.name" :icon="School" />
+          <DetailMetaItem :label="t('companyPortal.mous.detail.company')" :value="mou.company?.name" :icon="Building2" />
+          <DetailMetaItem :label="t('companyPortal.mous.detail.startsAt')" :value="formatDate(mou.starts_at)" :icon="CalendarRange" />
+          <DetailMetaItem :label="t('companyPortal.mous.detail.endsAt')" :value="formatDate(mou.ends_at)" :icon="CalendarRange" />
+        </template>
+      </DetailHero>
 
-      <dl class="grid grid-cols-1 gap-4 text-sm md:grid-cols-3">
-        <div v-if="mou.school">
-          <dt class="text-xs text-slate-500">{{ t('companyPortal.mous.detail.school') }}</dt>
-          <dd class="font-semibold text-navy-internity">{{ mou.school.name }}</dd>
-        </div>
-        <div>
-          <dt class="text-xs text-slate-500">{{ t('companyPortal.mous.detail.company') }}</dt>
-          <dd class="font-semibold text-navy-internity">{{ mou.company?.name || '-' }}</dd>
-        </div>
-        <div>
-          <dt class="text-xs text-slate-500">{{ t('companyPortal.mous.detail.period') }}</dt>
-          <dd class="font-semibold text-navy-internity">{{ formatDate(mou.starts_at) }} - {{ formatDate(mou.ends_at) }}</dd>
-        </div>
-        <div v-if="mou.approved_at">
-          <dt class="text-xs text-slate-500">{{ t('companyPortal.mous.detail.approvedBy') }}</dt>
-          <dd class="text-slate-700">{{ mou.approved_by_user?.full_name || '-' }}</dd>
-        </div>
-        <div v-if="mou.approved_at">
-          <dt class="text-xs text-slate-500">{{ t('companyPortal.mous.detail.approvedAt') }}</dt>
-          <dd class="text-slate-700">{{ formatDateTime(mou.approved_at) }}</dd>
-        </div>
-        <div>
-          <dt class="text-xs text-slate-500">{{ t('companyPortal.mous.detail.pdf') }}</dt>
-          <dd class="text-slate-700">
-            <a v-if="mou.pdf_file?.file_path" :href="resolveStorageUrl(mou.pdf_file.file_path)" target="_blank" rel="noopener" class="underline text-teal-700">
-              {{ mou.pdf_file.file_name || t('companyPortal.mous.detail.pdfAvailable') }}
-            </a>
-            <template v-else>{{ mou.pdf_file_id ? t('companyPortal.mous.detail.pdfAvailable') : t('companyPortal.mous.detail.noPdf') }}</template>
-          </dd>
-        </div>
-      </dl>
-    </section>
-  </div>
+      <DetailLayout>
+        <DetailSection
+          :title="t('companyPortal.mous.detail.sections.agreement')"
+          :description="t('companyPortal.mous.detail.sections.agreementDescription')"
+          :icon="FileSignature"
+        >
+          <DetailFieldGrid>
+            <DetailField :label="t('companyPortal.mous.detail.mouNumber')" :value="mou.mou_number" />
+            <DetailField :label="t('companyPortal.mous.detail.mouTitle')" :value="mou.title" />
+            <DetailField :label="t('companyPortal.mous.detail.school')" :value="mou.school?.name" />
+            <DetailField :label="t('companyPortal.mous.detail.company')" :value="mou.company?.name" />
+            <DetailField :label="t('companyPortal.mous.detail.period')" :value="periodText" full />
+          </DetailFieldGrid>
+        </DetailSection>
+
+        <template #aside>
+          <DetailSection
+            :title="t('companyPortal.mous.detail.sections.document')"
+            :description="t('companyPortal.mous.detail.sections.documentDescription')"
+            :icon="FileText"
+          >
+            <DetailFieldGrid :columns="1">
+              <DetailField :label="t('companyPortal.mous.detail.pdf')">
+                <FileAttachmentLink
+                  v-if="mou.pdf_file?.file_path"
+                  :file="mou.pdf_file"
+                  :label="mou.pdf_file.file_name || t('companyPortal.mous.detail.pdfAvailable')"
+                />
+                <span v-else class="font-normal text-slate-500">
+                  {{ mou.pdf_file_id ? t('companyPortal.mous.detail.pdfAvailable') : t('companyPortal.mous.detail.noPdf') }}
+                </span>
+              </DetailField>
+            </DetailFieldGrid>
+          </DetailSection>
+
+          <DetailSection
+            v-if="mou.approved_at"
+            :title="t('companyPortal.mous.detail.sections.approval')"
+            :description="t('companyPortal.mous.detail.sections.approvalDescription')"
+            :icon="ShieldCheck"
+          >
+            <DetailFieldGrid :columns="1">
+              <DetailField :label="t('companyPortal.mous.detail.approvedBy')" :value="mou.approved_by_user?.full_name" />
+              <DetailField :label="t('companyPortal.mous.detail.approvedAt')" :value="formatDateTime(mou.approved_at)" />
+            </DetailFieldGrid>
+          </DetailSection>
+        </template>
+      </DetailLayout>
+    </template>
+
+    <DetailEmptyState
+      v-else
+      :icon="FileSignature"
+      :title="t('companyPortal.mous.detail.notFoundTitle')"
+      :description="t('companyPortal.mous.detail.notFoundDescription')"
+    />
+  </DetailPage>
 </template>

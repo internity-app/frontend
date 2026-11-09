@@ -3,9 +3,18 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime as formatDateTimeLocale } from '@/lib/date';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import { getInitials } from '@/lib/display';
+import {
+  DetailEmptyState,
+  DetailHero,
+  DetailLoading,
+  DetailMetaItem,
+  DetailPage,
+  DetailSection,
+  DetailTopBar,
+} from '@/components/ui/detail';
 import { useQuestionnaireResponseDetailQuery } from '@/hooks/Company/Questionnaires/questionnaire.queries';
-import { ClipboardList, Loader2 } from '@lucide/vue';
+import { CalendarRange, ClipboardList, GraduationCap, IdCard, MessageSquareText } from '@lucide/vue';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -20,58 +29,55 @@ const formatDateTime = (value: string | null | undefined) => formatDateTimeLocal
 </script>
 
 <template>
-  <div class="space-y-6 w-full">
-    <SubpageHeader
+  <DetailPage>
+    <DetailTopBar
       :title="t('companyAssessment.questionnaires.response.title')"
       :subtitle="t('companyAssessment.questionnaires.response.subtitle')"
       :back-url="`/dashboard/company/questionnaires/${questionnaireId}`"
       :icon="ClipboardList"
     />
 
-    <div v-if="isLoading" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
-    </div>
+    <DetailLoading v-if="isLoading" />
 
-    <div v-else-if="isError || !response" class="p-12 text-center text-sm text-slate-500 bg-white rounded-md border shadow-sm">
-      {{ t('companyAssessment.questionnaires.response.notFound') }}
-    </div>
+    <DetailEmptyState
+      v-else-if="isError || !response"
+      :icon="ClipboardList"
+      :title="t('companyAssessment.questionnaires.response.notFound')"
+    />
 
     <template v-else>
-      <div class="bg-white rounded-md border shadow-sm p-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('companyAssessment.questionnaires.response.student') }}</p>
-            <p class="text-sm">{{ response.student.name || '-' }}</p>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('companyAssessment.questionnaires.response.studentNumber') }}</p>
-            <p class="text-sm">{{ response.student.student_number || '-' }}</p>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('companyAssessment.questionnaires.response.class') }}</p>
-            <p class="text-sm">{{ response.student.class_name || '-' }}</p>
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-slate-500 uppercase">{{ t('companyAssessment.questionnaires.response.submitted') }}</p>
-            <p class="text-sm">{{ formatDateTime(response.submitted_at) }}</p>
-          </div>
-        </div>
-      </div>
+      <DetailHero
+        :title="response.student.name || '-'"
+        :subtitle="response.student.student_number"
+        :initials="getInitials(response.student.name)"
+      >
+        <template #meta>
+          <DetailMetaItem :label="t('companyAssessment.questionnaires.response.studentNumber')" :value="response.student.student_number" :icon="IdCard" />
+          <DetailMetaItem :label="t('companyAssessment.questionnaires.response.class')" :value="response.student.class_name" :icon="GraduationCap" />
+          <DetailMetaItem :label="t('companyAssessment.questionnaires.response.submitted')" :value="formatDateTime(response.submitted_at)" :icon="CalendarRange" />
+          <DetailMetaItem
+            :label="t('companyAssessment.questionnaires.response.answersTitle')"
+            :value="t('companyAssessment.questionnaires.detail.answersCount', { count: response.answers.length })"
+            :icon="MessageSquareText"
+          />
+        </template>
+      </DetailHero>
 
-      <div class="space-y-4">
-        <h3 class="text-lg font-bold text-slate-800">{{ t('companyAssessment.questionnaires.response.answersTitle') }}</h3>
-        <div
-          v-for="(answer, idx) in response.answers"
-          :key="answer.id"
-          class="bg-white rounded-md border shadow-sm p-5 space-y-2"
-        >
-          <p class="text-sm font-bold text-navy-internity">{{ idx + 1 }}. {{ answer.question_text || '-' }}</p>
-          <p class="text-sm text-slate-700 rounded-md bg-slate-50 border border-slate-200 px-3 py-2 whitespace-pre-line">{{ answer.answer_text }}</p>
-        </div>
-        <div v-if="response.answers.length === 0" class="bg-white rounded-md border shadow-sm p-6 text-sm text-slate-500">
+      <DetailSection
+        :title="t('companyAssessment.questionnaires.response.answersTitle')"
+        :description="t('companyAssessment.questionnaires.response.answersDescription')"
+        :icon="MessageSquareText"
+      >
+        <ol v-if="response.answers.length > 0" class="space-y-5">
+          <li v-for="(answer, idx) in response.answers" :key="answer.id" class="space-y-2">
+            <p class="break-words text-sm font-bold text-navy-internity">{{ idx + 1 }}. {{ answer.question_text || '-' }}</p>
+            <p class="whitespace-pre-line break-words rounded-md border border-slate-100 bg-slate-50 px-4 py-3 text-sm text-slate-700">{{ answer.answer_text }}</p>
+          </li>
+        </ol>
+        <p v-else class="py-6 text-center text-sm text-slate-500">
           {{ t('companyAssessment.questionnaires.response.noAnswers') }}
-        </div>
-      </div>
+        </p>
+      </DetailSection>
     </template>
-  </div>
+  </DetailPage>
 </template>

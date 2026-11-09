@@ -97,6 +97,13 @@
       "companySupervisor": "Industry Internship Supervisor",
       "companySupervisorPhone": "Industry Supervisor Phone Number",
       "notes": "Notes",
+      "location": "Placement Location",
+      "sections": {
+        "placement": "Placement Information",
+        "placementDescription": "Location, period, and internship schedule.",
+        "supervisors": "Supervisors",
+        "supervisorsDescription": "Student mentors from the school and the industry."
+      },
       "notFoundTitle": "Placement not found",
       "notFoundDescription": "The placement data is unavailable or has been deleted."
     },
@@ -259,9 +266,23 @@
     "detail": {
       "title": "Proposal Details",
       "subtitle": "Proposal file and the acceptance status of each student.",
+      "letterTitle": "Proposal File",
+      "major": "Major",
+      "sections": {
+        "info": "Proposal Information",
+        "infoDescription": "The period, company, and people involved.",
+        "documents": "Documents",
+        "documentsDescription": "The proposal file and the company's reply letter.",
+        "company": "Sending to the Company",
+        "companyDescription": "Send the proposal to the company and follow its answer.",
+        "students": "Proposed Students",
+        "studentsDescription": "The acceptance status and company answer for each student."
+      },
+      "notFoundTitle": "Proposal not found",
+      "notFoundDescription": "The proposal may have been deleted, or you may not have access.",
       "period": "Internship Period",
       "createdAt": "Submitted On",
-      "branch": "Branch",
+      "branch": "Placement Location",
       "proposedBy": "Submitted By",
       "notes": "Notes",
       "noLetter": "Proposal file not uploaded yet",
@@ -334,7 +355,7 @@
       "supervisorAuto": "Automatic (student's homeroom teacher)",
       "startDate":"Start Date",
       "endDate": "End Date",
-      "autoHint": "Empty dates follow the internship period dates. Accepting a student creates an active placement right away. The company sets the branch, supervisor, and work schedule in Mentor Allocation.",
+      "autoHint": "Empty dates follow the internship period dates. Accepting a student creates an active placement right away. The company sets the placement location, supervisor, and work schedule in Mentor Allocation.",
       "notes": "Notes (Optional)",
       "notesPlaceholder": "Notes on the student's acceptance",
       "rejectHint": "A recorded decision can no longer be changed.",
@@ -420,6 +441,18 @@
         "message": "Disconnect the admin of {name}? The admin is detached from the company and the partnership with this school is automatically suspended."
       },
       "notes": "Notes",
+      "mouPeriod": "MoU Validity Period",
+      "activePlacements": "Active Internship Students",
+      "sections": {
+        "profile": "Company Profile",
+        "profileDescription": "Contact details and business categories.",
+        "partnership": "Partnership and MoU",
+        "partnershipDescription": "Partnership status, student quota, and MoU document.",
+        "admin": "Company Admin",
+        "adminDescription": "The account that manages the company's data.",
+        "branches": "Placement Locations",
+        "branchesDescription": "Where interns work at this company."
+      },
       "notFoundTitle": "Company data not found",
       "notFoundDescription": "The company may have been deleted or you do not have access."
     },

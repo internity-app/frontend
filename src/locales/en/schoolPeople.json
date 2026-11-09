@@ -96,6 +96,17 @@
       "tabProfile": "Profile",
       "tabGuardians": "Guardians ({count})",
       "accountStatus": "Account Status",
+      "studentStatus": "Student Status",
+      "sections": {
+        "contact": "Contact and Account",
+        "contactDescription": "The student's contact details and login account.",
+        "academic": "Academic",
+        "academicDescription": "The student's class and major.",
+        "guardians": "Student Guardians",
+        "guardiansDescription": "Guardians linked to this student."
+      },
+      "notFoundTitle": "Student not found",
+      "notFoundDescription": "The student may have been deleted, or you may not have access.",
       "columns": {
         "guardian": "Guardian"
       },
@@ -160,6 +171,14 @@
       "attach": "Link Students",
       "address": "Address",
       "linkedStudents": "Linked Students",
+      "linkedStudentsDescription": "Students under this guardian.",
+      "accountStatus": "Account Status",
+      "sections": {
+        "contact": "Contact and Account",
+        "contactDescription": "The guardian's contact details and login account."
+      },
+      "notFoundTitle": "Guardian not found",
+      "notFoundDescription": "The guardian may have been deleted, or you may not have access.",
       "columns": {
         "student": "Student"
       },

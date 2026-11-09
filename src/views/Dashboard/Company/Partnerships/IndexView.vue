@@ -47,7 +47,9 @@ const columns = computed<ColumnDef<Partnership>[]>(() => [
     id: 'mou',
     header: t('companyPortal.partnerships.columns.mou'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'text-sm text-slate-700' }, row.original.mou_number || '-'),
+      row.original.mou_number
+        ? h('span', { class: 'text-sm text-slate-700' }, row.original.mou_number)
+        : h('span', { class: 'text-sm text-slate-400' }, t('common.noMou')),
       row.original.mou_starts_at || row.original.mou_ends_at
         ? h('span', { class: 'text-xs text-slate-500' }, `${formatDate(row.original.mou_starts_at)} - ${formatDate(row.original.mou_ends_at)}`)
         : null,

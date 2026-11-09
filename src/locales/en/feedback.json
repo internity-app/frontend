@@ -65,6 +65,15 @@
     "additionalInfo": "Additional Information",
     "category": "Category",
     "platform": "Platform",
-    "updatedAt": "Last Updated"
+    "updatedAt": "Last Updated",
+    "notFoundTitle": "Feedback not found",
+    "notFoundDescription": "This feedback may have been deleted, or it may not be yours.",
+    "sections": {
+      "description": "Description",
+      "descriptionDescription": "The report or suggestion you sent.",
+      "attachment": "Image Attachments",
+      "attachmentDescription": "Tap an image to enlarge it.",
+      "additionalInfoDescription": "Category, platform, and the time of the last update."
+    }
   }
 }

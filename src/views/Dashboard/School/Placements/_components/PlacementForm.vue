@@ -6,6 +6,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
 import { toStr } from '@/lib/utils';
+import { getPlacementStatusLabel } from '@/lib/display';
 import { refinePlacementTarget } from '@/lib/placementRules';
 import { Button } from '@/components/ui/button';
 import { DateInput } from '@/components/ui/date-input';
@@ -42,7 +43,7 @@ const emit = defineEmits<{
 }>();
 
 const router = useRouter();
-const { t, te } = useI18n();
+const { t } = useI18n();
 const isEdit = computed(() => !!props.placement);
 
 /**
@@ -61,11 +62,6 @@ const statusOptions = computed(() => {
   const reachable = current ? [current, ...PLACEMENT_STATUS_TRANSITIONS[current]] : PLACEMENT_STATUS_OPTIONS;
   return PLACEMENT_STATUS_OPTIONS.filter((st) => reachable.includes(st) && st !== 'Draft' && (st !== 'Completed' || current === 'Completed'));
 });
-
-const getStatusLabel = (status: PlacementStatus) => {
-  const key = `companyOps.allocations.status.${status}`;
-  return te(key) ? t(key) : status;
-};
 
 const schema = computed(() => z.object({
   placement_type: z.enum(['Industry', 'School'], { message: t('schoolPlacement.placements.form.validation.typeRequired') }),
@@ -366,7 +362,7 @@ const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
                 <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.form.statusPlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
-                <SelectItem v-for="st in statusOptions" :key="st" :value="st">{{ getStatusLabel(st) }}</SelectItem>
+                <SelectItem v-for="st in statusOptions" :key="st" :value="st">{{ getPlacementStatusLabel(st) }}</SelectItem>
               </SelectContent>
             </Select>
             <p class="text-xs text-slate-500">{{ t('schoolPlacement.placements.form.statusHint') }}</p>

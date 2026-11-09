@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useAllocationFormOptionsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { Loader2, Save, X } from '@lucide/vue';
+import { getPlacementStatusLabel } from '@/lib/display';
 import type { PlacementStatus } from '@/types/School/Placements/placement';
 import { ALLOCATION_STATUS_OPTIONS, type Allocation, type AllocationPayload } from '@/types/Company/Allocations/allocation';
 
@@ -25,12 +26,9 @@ const emit = defineEmits<{
 }>();
 
 const router = useRouter();
-const { t, te } = useI18n();
+const { t } = useI18n();
 
 const a = props.allocation;
-
-const statusLabel = (value: string) =>
-  te(`companyOps.allocations.status.${value}`) ? t(`companyOps.allocations.status.${value}`) : value;
 
 const schema = computed(() => z.object({
   company_branch_id: z.number({ message: t('companyOps.allocations.form.validation.branchRequired') }).nullable().refine((val) => val !== null, t('companyOps.allocations.form.validation.branchRequired')),
@@ -122,7 +120,7 @@ const onSubmit = handleSubmit((formValues) => {
         </div>
         <div class="flex flex-col gap-1">
           <span class="text-xs text-slate-500">{{ t('companyOps.allocations.form.currentStatus') }}</span>
-          <Badge variant="secondary">{{ statusLabel(allocation.status) }}</Badge>
+          <Badge variant="secondary">{{ getPlacementStatusLabel(allocation.status) }}</Badge>
         </div>
       </div>
     </div>
@@ -205,7 +203,7 @@ const onSubmit = handleSubmit((formValues) => {
                 </FormControl>
                 <SelectContent>
                   <SelectItem v-for="st in ALLOCATION_STATUS_OPTIONS" :key="st" :value="st">
-                    {{ statusLabel(st) }}
+                    {{ getPlacementStatusLabel(st) }}
                   </SelectItem>
                 </SelectContent>
               </Select>

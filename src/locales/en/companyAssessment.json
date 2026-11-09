@@ -40,6 +40,8 @@
       "questionCount": "Number of Questions",
       "totalResponses": "Total Responses",
       "reportTitle": "Answer Summary",
+      "reportDescription": "A recap of student answers for each question.",
+      "respondentsDescription": "Students who are eligible to fill in this questionnaire, with their answer status.",
       "reportError": "The answer summary could not be loaded.",
       "noQuestions": "This questionnaire has no questions yet.",
       "answersCount": "{count} answers",
@@ -73,6 +75,7 @@
       "class": "Class",
       "submitted": "Submitted At",
       "answersTitle": "Answers",
+      "answersDescription": "The questions and answers this student submitted.",
       "noAnswers": "No answers yet."
     },
     "edit": {

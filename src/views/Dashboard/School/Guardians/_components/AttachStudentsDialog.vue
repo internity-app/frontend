@@ -102,9 +102,20 @@ const handleSubmit = () => {
               :disabled="isLinked(student.id)"
               @change="toggle(student.id)"
             />
-            <div class="flex flex-col flex-1">
-              <span class="font-semibold text-navy-internity">{{ student.full_name || '-' }}</span>
-              <span class="text-xs text-slate-500">{{ student.student_number }}{{ student.class ? ` - ${student.class.name}` : '' }}</span>
+            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span class="font-bold text-navy-internity">{{ student.full_name || '-' }}</span>
+              <span v-if="student.student_number" class="flex gap-1.5 text-xs">
+                <span class="text-slate-400">{{ t('ui.studentIdentity.nis') }}</span>
+                <span class="text-slate-600">{{ student.student_number }}</span>
+              </span>
+              <span v-if="student.class?.name" class="flex gap-1.5 text-xs">
+                <span class="text-slate-400">{{ t('ui.studentIdentity.class') }}</span>
+                <span class="text-slate-600">{{ student.class.name }}</span>
+              </span>
+              <span v-if="student.class?.major?.name" class="flex gap-1.5 text-xs">
+                <span class="text-slate-400">{{ t('ui.studentIdentity.major') }}</span>
+                <span class="text-slate-600">{{ student.class.major.name }}</span>
+              </span>
             </div>
             <Badge v-if="isLinked(student.id)" variant="secondary">{{ t('schoolPeople.guardians.attach.alreadyLinked') }}</Badge>
           </label>

@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
 import { toStr } from '@/lib/utils';
+import { studentOptionDetails } from '@/lib/display';
 import { refinePlacementTarget } from '@/lib/placementRules';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -97,7 +98,8 @@ watch(formOptions, (options) => {
 
 const studentOptions = computed(() => (formOptions.value?.data?.available_students ?? []).map((o) => ({
   value: o.id,
-  label: [o.student_number, o.name].filter(Boolean).join(' - ') + (o.class_name ? ` (${o.class_name})` : ''),
+  label: o.name || '-',
+  details: studentOptionDetails({ nis: o.student_number, className: o.class_name }),
 })));
 const companyOptions = computed(() => (formOptions.value?.data?.companies ?? []).map((o) => ({ value: o.id, label: o.name })));
 const supervisorOptions = computed(() => (formOptions.value?.data?.supervisors ?? []).map((o) => ({
@@ -290,7 +292,7 @@ const submitForm = (status: PlacementStatus) => handleSubmit((formValues) => {
       <p v-if="mappingsError" class="text-sm text-destructive">{{ mappingsError }}</p>
 
       <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <Button type="button" variant="tealOutline" @click="addMapping">
+        <Button type="button" variant="outline" @click="addMapping">
           <Plus class="w-4 h-4" />
           {{ t('schoolPlacement.bulk.addMapping') }}
         </Button>

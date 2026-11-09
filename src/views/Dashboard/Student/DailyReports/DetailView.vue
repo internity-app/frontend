@@ -28,7 +28,7 @@ import VerifyDailyReportDialog from './_components/VerifyDailyReportDialog.vue';
 import {
   getDailyReportStatusVariant,
 } from '@/views/Dashboard/School/Reports/DailyReports/_components/dailyReportHelpers';
-import { BookOpen, Building2, CalendarDays, Clock, Images, ListChecks, ShieldCheck, TriangleAlert, UserCheck } from '@lucide/vue';
+import { BookOpen, Building2, CalendarDays, Clock, GraduationCap, IdCard, Images, ListChecks, School, ShieldCheck, TriangleAlert, UserCheck } from '@lucide/vue';
 import type { DailyReport } from '@/types/Student/DailyReports/dailyReport';
 import type { DetailCalloutVariant, DetailStep } from '@/types/Common/detail';
 
@@ -86,12 +86,6 @@ const placementLabel = (item: DailyReport): string => {
   }
 };
 
-const heroSubtitle = computed(() => {
-  if (!report.value) return '';
-  const nis = report.value.nis ? t('studentJournal.dailyReports.detail.nis', { nis: report.value.nis }) : null;
-  return [nis, report.value.class_name, report.value.major_name].filter(Boolean).join(' · ');
-});
-
 const workHours = computed(() => (report.value ? `${formatClock(report.value.start_time)} - ${formatClock(report.value.end_time)}` : '-'));
 
 const steps = computed<DetailStep[]>(() => {
@@ -147,13 +141,16 @@ const feedbackVariant = computed<DetailCalloutVariant>(() => {
     <DetailLoading v-if="isLoading" />
 
     <template v-else-if="report">
-      <DetailHero :title="report.student_name || '-'" :subtitle="heroSubtitle" :initials="getInitials(report.student_name)">
+      <DetailHero :title="report.student_name || '-'" :initials="getInitials(report.student_name)">
         <template #badges>
           <Badge :variant="getDailyReportStatusVariant(report.report_status)">
             {{ report.report_status ? t(`studentJournal.dailyReports.status.${report.report_status}`) : '-' }}
           </Badge>
         </template>
         <template #meta>
+          <DetailMetaItem :label="t('ui.studentIdentity.nis')" :value="report.nis || '-'" :icon="IdCard" />
+          <DetailMetaItem v-if="report.class_name" :label="t('ui.studentIdentity.class')" :value="report.class_name" :icon="School" />
+          <DetailMetaItem v-if="report.major_name" :label="t('ui.studentIdentity.major')" :value="report.major_name" :icon="GraduationCap" />
           <DetailMetaItem :label="t('studentJournal.dailyReports.detail.date')" :value="formatDateLong(report.report_date)" :icon="CalendarDays" />
           <DetailMetaItem :label="t('studentJournal.dailyReports.detail.workHours')" :value="workHours" :icon="Clock" />
           <DetailMetaItem :label="t('studentJournal.dailyReports.detail.placement')" :value="placementLabel(report)" :icon="Building2" />

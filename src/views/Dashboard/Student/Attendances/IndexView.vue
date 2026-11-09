@@ -231,7 +231,7 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
     header: t('studentAttendance.attendances.index.columns.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       h(Button, { variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.viewDetail'), onClick: () => openDetail(row.original) },
-        () => h(Eye, { class: 'w-4 h-4' })),
+        () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
       canValidate.value && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.validate'), onClick: () => openVerify(row.original)
       }, () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
@@ -249,49 +249,18 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
     >
       <template #action>
         <div class="flex flex-wrap gap-2">
-          <Button v-if="canExport" variant="tealOutline" @click="showExport = true">
-            <Download class="w-4 h-4" /> {{ t('studentAttendance.attendances.index.export') }}
-          </Button>
-          <Button v-if="canCheckIn" variant="teal" @click="router.push({ name: 'student.attendances.today' })">
+          <Button v-if="canCheckIn" variant="navy" @click="router.push({ name: 'student.attendances.today' })">
             <Camera class="w-4 h-4" /> {{ t('studentAttendance.attendances.index.checkInToday') }}
           </Button>
-          <Button v-if="canManualInput" variant="teal" @click="showManualDialog = true">
+          <Button v-if="canManualInput" :variant="canCheckIn ? 'outline' : 'navy'" @click="showManualDialog = true">
             <Plus class="w-4 h-4" /> {{ t('studentAttendance.attendances.index.manualInput') }}
+          </Button>
+          <Button v-if="canExport" variant="gradientTeal" @click="showExport = true">
+            <Download class="w-4 h-4" /> {{ t('studentAttendance.attendances.index.export') }}
           </Button>
         </div>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <AcademicPeriodFilter
-        v-if="academicYears.length || periods.length"
-        :academic-years="academicYears"
-        :periods="periods"
-        v-model:academic-year-id="academicYearId"
-        v-model:period-id="periodId"
-        @update:period-id="resetPage"
-      />
-
-      <PlacementFilter
-        v-if="showPlacementFilter"
-        :options="placementOptions"
-        v-model:placement-id="placementId"
-        @update:placement-id="resetPage"
-      />
-
-      <Input v-model="search" :placeholder="t('studentAttendance.attendances.index.searchPlaceholder')" />
-      <div>
-        <label class="text-xs font-medium text-slate-600" for="attendance-history-start">{{ t('studentAttendance.attendances.index.startDate') }}</label>
-        <DateInput id="attendance-history-start" v-model="startDate" @update:model-value="resetPage" />
-      </div>
-      <div>
-        <label class="text-xs font-medium text-slate-600" for="attendance-history-end">{{ t('studentAttendance.attendances.index.endDate') }}</label>
-        <DateInput id="attendance-history-end" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
-      </div>
-      <template #messages>
-        <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
-      </template>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -305,7 +274,40 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <AcademicPeriodFilter
+            v-if="academicYears.length || periods.length"
+            :academic-years="academicYears"
+            :periods="periods"
+            v-model:academic-year-id="academicYearId"
+            v-model:period-id="periodId"
+            @update:period-id="resetPage"
+          />
+
+          <PlacementFilter
+            v-if="showPlacementFilter"
+            :options="placementOptions"
+            v-model:placement-id="placementId"
+            @update:placement-id="resetPage"
+          />
+
+          <Input v-model="search" :placeholder="t('studentAttendance.attendances.index.searchPlaceholder')" />
+          <div>
+            <label class="text-xs font-medium text-slate-600" for="attendance-history-start">{{ t('studentAttendance.attendances.index.startDate') }}</label>
+            <DateInput id="attendance-history-start" v-model="startDate" @update:model-value="resetPage" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-slate-600" for="attendance-history-end">{{ t('studentAttendance.attendances.index.endDate') }}</label>
+            <DateInput id="attendance-history-end" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
+          </div>
+          <template #messages>
+            <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
+          </template>
+        </FilterContainer>
+      </template>
+    </BaseTable>
 
     <VerifyAttendanceDialog v-if="canValidate" v-model:open="showVerifyDialog" :attendance="selectedAttendance" />
     <ManualAttendanceDialog v-if="canManualInput" v-model:open="showManualDialog" />

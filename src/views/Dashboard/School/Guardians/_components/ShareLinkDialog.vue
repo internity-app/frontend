@@ -106,7 +106,7 @@ const openWhatsapp = () => {
               </Button>
             </div>
           </div>
-          <Button type="button" variant="teal" class="w-full" @click="openWhatsapp">
+          <Button type="button" variant="outline" class="w-full" @click="openWhatsapp">
             <MessageCircle class="w-4 h-4" />
             {{ t('schoolPeople.guardians.share.sendWhatsapp') }}
           </Button>

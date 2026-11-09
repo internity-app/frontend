@@ -79,30 +79,30 @@ const onSubmit = form.handleSubmit((values) => {
 </script>
 
 <template>
-  <AuthSplitLayout :title="t('auth.activate.heroTitle')" :description="t('auth.activate.heroDescription')">
+  <AuthSplitLayout wide :title="t('auth.activate.heroTitle')" :description="t('auth.activate.heroDescription')">
     <div v-if="isVerifying" class="flex flex-col items-center gap-3 py-16 text-slate-500">
-      <Loader2 class="h-8 w-8 animate-spin text-navy-internity" />
+      <Loader2 class="size-8 animate-spin text-navy-internity" />
       <p class="text-sm">{{ t('auth.activate.verifying') }}</p>
     </div>
 
-    <div v-else-if="isError || !invitation" class="mx-auto w-full max-w-md space-y-4 text-center">
-      <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-600">
-        <TriangleAlert class="h-7 w-7" />
+    <div v-else-if="isError || !invitation" class="mx-auto w-full max-w-sm space-y-4 text-center">
+      <div class="mx-auto flex size-14 items-center justify-center rounded-full bg-red-50 text-red-600">
+        <TriangleAlert class="size-7" />
       </div>
-      <h2 class="text-2xl font-bold text-navy-internity">{{ t('auth.activate.invalidTitle') }}</h2>
+      <h2 class="text-4xl font-bold tracking-tight text-navy-internity">{{ t('auth.activate.invalidTitle') }}</h2>
       <p class="text-sm text-slate-500">{{ verifyErrorMessage }}</p>
-      <Button as-child variant="navy" class="h-11 px-8">
+      <Button as-child variant="navy" class="h-11 rounded-md px-8 text-sm font-semibold">
         <RouterLink :to="{ name: 'login' }">{{ t('auth.activate.toLogin') }}</RouterLink>
       </Button>
     </div>
 
-    <template v-else>
-      <div class="mb-6 space-y-1">
-        <h2 class="text-2xl font-bold tracking-tight text-navy-internity sm:text-3xl">{{ t('auth.activate.title') }}</h2>
-        <p class="text-sm text-slate-500">{{ t('auth.activate.invitedBy', { school: invitation.school_name || t('auth.activate.defaultSchool') }) }}</p>
+    <div v-else class="w-full">
+      <div class="text-center">
+        <h2 class="text-4xl font-bold tracking-tight text-navy-internity">{{ t('auth.activate.title') }}</h2>
+        <p class="mt-2 text-sm text-slate-500">{{ t('auth.activate.invitedBy', { school: invitation.school_name || t('auth.activate.defaultSchool') }) }}</p>
       </div>
 
-      <ul class="mb-6 space-y-3 rounded-xl border border-teal-internity/30 bg-teal-soft-internity/20 p-4 text-sm">
+      <ul class="mt-5 space-y-3 rounded-xl border border-teal-internity/30 bg-teal-soft-internity/20 p-4 text-sm">
         <li class="flex items-center gap-3 font-bold text-navy-internity">
           <Building2 class="size-4 shrink-0 text-teal-internity" />
           <span>{{ invitation.company_name || '-' }}</span>
@@ -121,12 +121,12 @@ const onSubmit = form.handleSubmit((values) => {
         </li>
       </ul>
 
-      <form class="grid gap-x-6 gap-y-4 lg:grid-cols-2" @submit="onSubmit">
+      <form class="mt-6 grid gap-x-6 gap-y-4 md:grid-cols-2" @submit="onSubmit">
         <FormField v-slot="{ componentField }" name="admin_name">
-          <FormItem class="lg:col-span-2">
-            <FormLabel>{{ t('auth.activate.adminName') }}</FormLabel>
+          <FormItem class="md:col-span-2">
+            <FormLabel class="text-sm font-medium text-slate-900">{{ t('auth.activate.adminName') }}</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" :placeholder="t('auth.activate.fullNamePlaceholder')" :disabled="isPending" class="h-11" />
+              <Input v-bind="componentField" autocomplete="name" :placeholder="t('auth.activate.fullNamePlaceholder')" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -134,9 +134,9 @@ const onSubmit = form.handleSubmit((values) => {
 
         <FormField v-slot="{ componentField }" name="position">
           <FormItem>
-            <FormLabel>{{ t('auth.activate.position') }}</FormLabel>
+            <FormLabel class="text-sm font-medium text-slate-900">{{ t('auth.activate.position') }}</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" :placeholder="t('auth.activate.positionPlaceholder')" :disabled="isPending" class="h-11" />
+              <Input v-bind="componentField" :placeholder="t('auth.activate.positionPlaceholder')" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -144,9 +144,9 @@ const onSubmit = form.handleSubmit((values) => {
 
         <FormField v-slot="{ componentField }" name="phone">
           <FormItem>
-            <FormLabel>{{ t('auth.activate.phone') }}</FormLabel>
+            <FormLabel class="text-sm font-medium text-slate-900">{{ t('auth.activate.phone') }}</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" type="tel" placeholder="08xxxxxxxxxx" :disabled="isPending" class="h-11" />
+              <Input v-bind="componentField" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -154,9 +154,9 @@ const onSubmit = form.handleSubmit((values) => {
 
         <FormField v-slot="{ componentField }" name="password">
           <FormItem>
-            <FormLabel>{{ t('auth.activate.password') }}</FormLabel>
+            <FormLabel class="text-sm font-medium text-slate-900">{{ t('auth.activate.password') }}</FormLabel>
             <FormControl>
-              <PasswordInput v-bind="componentField" autocomplete="new-password" :placeholder="t('auth.activate.passwordPlaceholder')" :disabled="isPending" class="h-11" />
+              <PasswordInput v-bind="componentField" autocomplete="new-password" :placeholder="t('auth.activate.passwordPlaceholder')" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -164,19 +164,19 @@ const onSubmit = form.handleSubmit((values) => {
 
         <FormField v-slot="{ componentField }" name="password_confirmation">
           <FormItem>
-            <FormLabel>{{ t('auth.activate.confirm') }}</FormLabel>
+            <FormLabel class="text-sm font-medium text-slate-900">{{ t('auth.activate.confirm') }}</FormLabel>
             <FormControl>
-              <PasswordInput v-bind="componentField" autocomplete="new-password" :placeholder="t('auth.activate.confirmPlaceholder')" :disabled="isPending" class="h-11" />
+              <PasswordInput v-bind="componentField" autocomplete="new-password" :placeholder="t('auth.activate.confirmPlaceholder')" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
             </FormControl>
             <FormMessage />
           </FormItem>
         </FormField>
 
-        <Button type="submit" variant="navy" class="mt-2 h-11 w-full lg:col-span-2" :disabled="isPending">
+        <Button type="submit" variant="navy" class="mt-2 h-11 w-full rounded-md text-sm font-semibold md:col-span-2" :disabled="isPending">
           <Loader2 v-if="isPending" class="size-5 animate-spin" />
           <span v-else>{{ t('auth.activate.submit') }}</span>
         </Button>
       </form>
-    </template>
+    </div>
   </AuthSplitLayout>
 </template>

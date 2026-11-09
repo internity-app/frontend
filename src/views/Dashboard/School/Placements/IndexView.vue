@@ -182,62 +182,18 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
     >
       <template #action>
         <div class="flex flex-wrap gap-2">
-          <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.placements.create' })">
+          <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.placements.create' })">
             <Plus class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.addManual') }}
           </Button>
-          <Button v-if="canCreate" variant="navyOutline" @click="router.push({ name: 'school.placements.bulk' })">
+          <Button v-if="canCreate" variant="gradientTeal" @click="router.push({ name: 'school.placements.bulk' })">
             <Layers class="w-4 h-4 " /> {{ t('schoolPlacement.bulk.entry') }}
           </Button>
-          <Button v-if="canExport" variant="tealOutline" @click="showExportDialog = true">
+          <Button v-if="canExport" variant="gradientTeal" @click="showExportDialog = true">
             <Download class="w-4 h-4 " /> {{ t('schoolPlacement.placements.index.export') }}
           </Button>
         </div>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <AcademicPeriodFilter
-        :academic-years="filterOptions?.data?.academic_years || []"
-        :periods="filterOptions?.data?.internship_periods || []"
-        v-model:academic-year-id="academicYearId"
-        v-model:period-id="filters.internship_period_id"
-        @update:period-id="resetPage"
-      />
-
-      <Input
-        v-model="filters.search"
-        :placeholder="t('schoolPlacement.placements.index.searchPlaceholder')"
-      />
-
-      <Select
-        :model-value="filters.status ?? 'all'"
-        @update:model-value="(v) => { filters.status = v === 'all' ? undefined : String(v); resetPage(); }"
-      >
-        <SelectTrigger>
-          <SelectValue :placeholder="t('schoolPlacement.placements.index.statusPlaceholder')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('schoolPlacement.placements.index.allStatuses') }}</SelectItem>
-          <SelectItem v-for="st in PLACEMENT_STATUS_OPTIONS" :key="st" :value="st">
-            {{ getPlacementStatusLabel(st) }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-
-      <PlacementOptionSelect
-        v-model="filters.company_id"
-        kind="company"
-        :placeholder="t('schoolPlacement.placements.index.companyPlaceholder')"
-        @update:model-value="resetPage"
-      />
-
-      <PlacementOptionSelect
-        v-model="filters.school_supervisor_id"
-        kind="supervisor"
-        :placeholder="t('schoolPlacement.placements.index.supervisorPlaceholder')"
-        @update:model-value="resetPage"
-      />
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -251,7 +207,53 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <AcademicPeriodFilter
+            :academic-years="filterOptions?.data?.academic_years || []"
+            :periods="filterOptions?.data?.internship_periods || []"
+            v-model:academic-year-id="academicYearId"
+            v-model:period-id="filters.internship_period_id"
+            @update:period-id="resetPage"
+          />
+
+          <Input
+            v-model="filters.search"
+            :placeholder="t('schoolPlacement.placements.index.searchPlaceholder')"
+          />
+
+          <Select
+            :model-value="filters.status ?? 'all'"
+            @update:model-value="(v) => { filters.status = v === 'all' ? undefined : String(v); resetPage(); }"
+          >
+            <SelectTrigger>
+              <SelectValue :placeholder="t('schoolPlacement.placements.index.statusPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolPlacement.placements.index.allStatuses') }}</SelectItem>
+              <SelectItem v-for="st in PLACEMENT_STATUS_OPTIONS" :key="st" :value="st">
+                {{ getPlacementStatusLabel(st) }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+
+          <PlacementOptionSelect
+            v-model="filters.company_id"
+            kind="company"
+            :placeholder="t('schoolPlacement.placements.index.companyPlaceholder')"
+            @update:model-value="resetPage"
+          />
+
+          <PlacementOptionSelect
+            v-model="filters.school_supervisor_id"
+            kind="supervisor"
+            :placeholder="t('schoolPlacement.placements.index.supervisorPlaceholder')"
+            @update:model-value="resetPage"
+          />
+        </FilterContainer>
+      </template>
+    </BaseTable>
 
     <ExportPlacementDialog
       v-if="canExport"

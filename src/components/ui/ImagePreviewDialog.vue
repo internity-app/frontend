@@ -86,7 +86,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
         </div>
         <div v-else></div>
 
-        <Button v-if="current" as-child variant="navy">
+        <Button v-if="current" as-child variant="gradientTeal">
           <a :href="current.url" :download="current.title" target="_blank" rel="noopener noreferrer">
             <Download class="w-4 h-4" /> {{ t('ui.imagePreview.openOriginal') }}
           </a>

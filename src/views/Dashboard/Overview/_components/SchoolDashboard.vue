@@ -2,15 +2,15 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { SchoolDashboardData } from '@/types/Dashboard/Overview/school';
-import { Activity, Building2, Clock, UserCheck, UserX } from '@lucide/vue';
+import { Activity, BookOpenCheck, ClipboardList, Clock, UserCheck, UserX } from '@lucide/vue';
 import { useAuthStore } from '@/stores/auth';
-import StatCard from '@/components/ui/StatCard.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
-import BaseChart from '@/components/ui/chart/BaseChart.vue';
-import { barOption, CHART_COLORS } from '@/lib/chart';
 import AttendanceTrendChart from './shared/AttendanceTrendChart.vue';
 import DashboardActivities from './shared/DashboardActivities.vue';
 import DashboardAnnouncements from './shared/DashboardAnnouncements.vue';
+import DashboardKpiStrip, { type KpiItem } from './shared/DashboardKpiStrip.vue';
+import MajorDistribution from './shared/MajorDistribution.vue';
+import DashboardHeaderActions, { type DashboardAction } from './shared/DashboardHeaderActions.vue';
 
 const props = defineProps<{
   data: SchoolDashboardData;
@@ -28,18 +28,24 @@ const trendTotals = computed(() =>
   )
 );
 
-const placementChartOption = computed(() => {
-  const placements = props.data.placements_by_major || [];
-  return barOption({
-    categories: placements.map(p => `${p.major_name} (${p.placement_count})`),
-    series: [{ name: t('dashboard.school.studentsDataset'), data: placements.map(p => p.placement_count), color: CHART_COLORS.teal }],
-    solidGrid: true,
-    solidBars: true,
-    barMaxWidth: 72,
-    strongCategoryLabels: true,
-  });
-});
+const headerActions = computed<DashboardAction[]>(() => [
+  { label: t('menu.items.reportAttendances'), icon: ClipboardList, to: '/dashboard/school/reports/attendances', visible: authStore.hasPermission('rekap-attendances:read') },
+  { label: t('menu.items.reportDailyReports'), icon: BookOpenCheck, to: '/dashboard/school/reports/daily-reports', visible: authStore.hasPermission('rekap-daily-reports:read') },
+]);
 
+const kpis = computed<KpiItem[]>(() => [
+  {
+    title: t('dashboard.school.attendanceRate'),
+    value: `${props.data.overall_attendance_rate || 0}%`,
+    note: t('dashboard.school.attendanceRateNote'),
+    icon: Activity,
+    tone: 'teal',
+    progress: (props.data.overall_attendance_rate || 0) / 100,
+  },
+  { title: t('dashboard.present'), value: trendTotals.value.present, note: t('dashboard.school.last7Days'), icon: UserCheck, tone: 'success' },
+  { title: t('dashboard.late'), value: trendTotals.value.late, note: t('dashboard.school.last7Days'), icon: Clock, tone: 'amber' },
+  { title: t('dashboard.absent'), value: trendTotals.value.absent, note: t('dashboard.school.last7Days'), icon: UserX, tone: 'danger' },
+]);
 </script>
 
 <template>
@@ -50,63 +56,27 @@ const placementChartOption = computed(() => {
       :title="t('dashboard.welcome', { name: authStore.user?.full_name || t('dashboard.school.defaultName') })"
       :subtitle="t('dashboard.school.subtitle')"
       :badge="isAdmin ? t('dashboard.school.badgeAdmin') : t('dashboard.school.badgeSchool')"
-    />
+    >
+      <template #action>
+        <DashboardHeaderActions :actions="headerActions" />
+      </template>
+    </PageHeader>
 
-    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-      <StatCard
-        :title="t('dashboard.school.attendanceRate')"
-        :value="`${data.overall_attendance_rate || 0}%`"
-        :icon="Activity"
-        :scopeNote="t('dashboard.school.attendanceRateNote')"
-        variant="teal-internity"
-      />
+    <DashboardKpiStrip :items="kpis" />
 
-      <StatCard
-        :title="t('dashboard.present')"
-        :value="trendTotals.present"
-        :icon="UserCheck"
-        :scopeNote="t('dashboard.school.last7Days')"
-        variant="success"
-      />
-
-      <StatCard
-        :title="t('dashboard.late')"
-        :value="trendTotals.late"
-        :icon="Clock"
-        :scopeNote="t('dashboard.school.last7Days')"
-        variant="amber"
-      />
-
-      <StatCard
-        :title="t('dashboard.absent')"
-        :value="trendTotals.absent"
-        :icon="UserX"
-        :scopeNote="t('dashboard.school.last7Days')"
-        variant="danger"
-      />
-    </div>
-
-    <!-- Kartu samping di layar lebar mengikuti tinggi kartu grafik; isinya menggulir sendiri. -->
+    <!-- Kartu samping di layar lebar mengikuti tinggi kartu di sebelahnya; isinya menggulir sendiri. -->
     <div class="grid gap-6 lg:grid-cols-3">
       <AttendanceTrendChart class="lg:col-span-2" :title="t('dashboard.school.trend')" :trend="data.attendance_trend" />
 
-      <div class="relative">
-        <DashboardAnnouncements class="lg:absolute lg:inset-0" :announcements="data.announcements" />
+      <div class="relative min-h-80">
+        <DashboardAnnouncements class="h-full lg:absolute lg:inset-0" :announcements="data.announcements" />
       </div>
 
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 lg:col-span-2">
-        <h3 class="text-xl font-bold text-navy-internity mb-6 flex items-center gap-2">
-          <Building2 :size="20" class="text-teal-internity" />
-          {{ t('dashboard.school.byMajor') }}
-        </h3>
-        <div class="h-60 w-full">
-          <BaseChart :option="placementChartOption" />
-        </div>
-      </div>
+      <MajorDistribution class="lg:col-span-2" :title="t('dashboard.school.byMajor')" :majors="data.placements_by_major" />
 
-      <div class="relative">
+      <div class="relative min-h-80">
         <DashboardActivities
-          class="lg:absolute lg:inset-0"
+          class="h-full lg:absolute lg:inset-0"
           :title="t('dashboard.school.recentTitle')"
           :empty-text="t('dashboard.school.recentEmpty')"
           :activities="data.recent_activities"

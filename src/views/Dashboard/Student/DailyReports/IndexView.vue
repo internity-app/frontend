@@ -161,9 +161,15 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
   ...(isStudent.value ? [] : [{
     id: 'student',
     header: t('studentJournal.dailyReports.index.columns.student'),
-    cell: ({ row }: { row: { original: DailyReport } }) => h('div', { class: 'flex flex-col' }, [
+    cell: ({ row }: { row: { original: DailyReport } }) => h('div', { class: 'flex flex-col gap-0.5' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.student_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.class_name || row.original.nis || '-'),
+      ...[
+        { label: t('ui.studentIdentity.nis'), value: row.original.nis },
+        { label: t('ui.studentIdentity.class'), value: row.original.class_name },
+      ].filter((fact) => !!fact.value).map((fact) => h('span', { class: 'flex gap-1.5 text-xs' }, [
+        h('span', { class: 'text-slate-400' }, fact.label),
+        h('span', { class: 'text-slate-600' }, fact.value ?? ''),
+      ])),
     ]),
   } satisfies ColumnDef<DailyReport>]),
   {
@@ -192,7 +198,7 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
     header: t('studentJournal.dailyReports.index.columns.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       h(Button, { variant: 'outline', size: 'icon', title: t('studentJournal.dailyReports.index.actions.detail'), onClick: () => openDetail(row.original) },
-        () => h(Eye, { class: 'w-4 h-4' })),
+        () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
       canVerify.value && row.original.report_status === 'Submitted' && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentJournal.dailyReports.index.actions.verify'), onClick: () => openVerify(row.original)
       }, () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
@@ -218,63 +224,20 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
     >
       <template #action>
         <div class="flex flex-wrap gap-2">
-          <Button v-if="canExport" variant="navy" :disabled="isDownloadingZip" @click="downloadZip(exportFilters)">
+          <Button v-if="canCreate && isStudent" variant="navy" @click="router.push({ name: 'student.daily-reports.create' })">
+            <Plus class="w-4 h-4" /> {{ t('studentJournal.dailyReports.index.write') }}
+          </Button>
+          <Button v-if="canExport" variant="gradientTeal" :disabled="isDownloadingZip" @click="downloadZip(exportFilters)">
             <Loader2 v-if="isDownloadingZip" class="w-4 h-4 animate-spin" />
             <FolderArchive v-else class="w-4 h-4" />
             {{ t('studentJournal.dailyReports.index.downloadZip') }}
           </Button>
-          <Button v-if="canExport" variant="tealOutline" @click="showExport = true">
+          <Button v-if="canExport" variant="gradientTeal" @click="showExport = true">
             <Download class="w-4 h-4" /> {{ t('studentJournal.dailyReports.index.export') }}
-          </Button>
-          <Button v-if="canCreate && isStudent" variant="teal" @click="router.push({ name: 'student.daily-reports.create' })">
-            <Plus class="w-4 h-4" /> {{ t('studentJournal.dailyReports.index.write') }}
           </Button>
         </div>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <AcademicPeriodFilter
-        v-if="canReadPlacementOptions && (academicYears.length || periods.length)"
-        :academic-years="academicYears"
-        :periods="periods"
-        v-model:academic-year-id="academicYearId"
-        v-model:period-id="periodId"
-        @update:period-id="resetPage"
-      />
-
-      <PlacementFilter
-        v-if="showPlacementFilter"
-        :options="ownPlacementOptions"
-        v-model:placement-id="placementId"
-        @update:placement-id="resetPage"
-      />
-
-      <Input v-model="search" :placeholder="isStudent ? t('studentJournal.dailyReports.index.searchStudent') : t('studentJournal.dailyReports.index.searchStaff')" />
-
-      <Select
-        :model-value="status ?? 'all'"
-        @update:model-value="(v) => { status = v === 'all' ? undefined : (v as DailyReportStatus); resetPage(); }"
-      >
-        <SelectTrigger><SelectValue :placeholder="t('studentJournal.dailyReports.index.statusPlaceholder')" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('studentJournal.dailyReports.index.allStatuses') }}</SelectItem>
-          <SelectItem v-for="st in DAILY_REPORT_STATUS_OPTIONS" :key="st" :value="st">{{ t(`studentJournal.dailyReports.status.${st}`) }}</SelectItem>
-        </SelectContent>
-      </Select>
-
-      <div>
-        <label class="text-xs font-medium text-slate-600" for="daily-report-start-date">{{ t('studentJournal.dailyReports.index.startDate') }}</label>
-        <DateInput id="daily-report-start-date" v-model="startDate" @update:model-value="resetPage" />
-      </div>
-      <div>
-        <label class="text-xs font-medium text-slate-600" for="daily-report-end-date">{{ t('studentJournal.dailyReports.index.endDate') }}</label>
-        <DateInput id="daily-report-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
-      </div>
-      <template #messages>
-        <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
-      </template>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -288,7 +251,52 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <AcademicPeriodFilter
+            v-if="canReadPlacementOptions && (academicYears.length || periods.length)"
+            :academic-years="academicYears"
+            :periods="periods"
+            v-model:academic-year-id="academicYearId"
+            v-model:period-id="periodId"
+            @update:period-id="resetPage"
+          />
+
+          <PlacementFilter
+            v-if="showPlacementFilter"
+            :options="ownPlacementOptions"
+            v-model:placement-id="placementId"
+            @update:placement-id="resetPage"
+          />
+
+          <Input v-model="search" :placeholder="isStudent ? t('studentJournal.dailyReports.index.searchStudent') : t('studentJournal.dailyReports.index.searchStaff')" />
+
+          <Select
+            :model-value="status ?? 'all'"
+            @update:model-value="(v) => { status = v === 'all' ? undefined : (v as DailyReportStatus); resetPage(); }"
+          >
+            <SelectTrigger><SelectValue :placeholder="t('studentJournal.dailyReports.index.statusPlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('studentJournal.dailyReports.index.allStatuses') }}</SelectItem>
+              <SelectItem v-for="st in DAILY_REPORT_STATUS_OPTIONS" :key="st" :value="st">{{ t(`studentJournal.dailyReports.status.${st}`) }}</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <div>
+            <label class="text-xs font-medium text-slate-600" for="daily-report-start-date">{{ t('studentJournal.dailyReports.index.startDate') }}</label>
+            <DateInput id="daily-report-start-date" v-model="startDate" @update:model-value="resetPage" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-slate-600" for="daily-report-end-date">{{ t('studentJournal.dailyReports.index.endDate') }}</label>
+            <DateInput id="daily-report-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
+          </div>
+          <template #messages>
+            <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
+          </template>
+        </FilterContainer>
+      </template>
+    </BaseTable>
 
     <VerifyDailyReportDialog v-if="canVerify" v-model:open="showVerifyDialog" :report="selectedReport" />
     <ExportDailyReportDialog v-if="canExport" v-model:open="showExport" :filters="exportFilters" />

@@ -46,9 +46,12 @@ const statusLabel = (status: DailyReportStatus | null): string => {
             <p class="text-xs text-slate-500">{{ t('schoolReports.dailyReports.detail.nis', { nis: report.nis || '-' }) }}</p>
           </div>
           <div>
-            <p class="text-xs text-slate-500">{{ t('schoolReports.dailyReports.detail.classMajor') }}</p>
+            <p class="text-xs text-slate-500">{{ t('ui.studentIdentity.class') }}</p>
             <p class="font-semibold text-slate-700">{{ report.class_name || '-' }}</p>
-            <p class="text-xs text-slate-500">{{ report.major_name || '-' }}</p>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500">{{ t('ui.studentIdentity.major') }}</p>
+            <p class="font-semibold text-slate-700">{{ report.major_name || '-' }}</p>
           </div>
           <div>
             <p class="text-xs text-slate-500">{{ t('schoolReports.shared.placement') }}</p>

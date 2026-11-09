@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { useMyStudentsQuery } from '@/hooks/Guardian/myStudent.queries';
-import { GraduationCap, Loader2, Mail, Phone, Users } from '@lucide/vue';
+import { GraduationCap, Loader2, Mail, Phone, School, Users } from '@lucide/vue';
 import type { StudentStatus } from '@/types/School/Students/student';
 
 const { t } = useI18n();
@@ -42,9 +42,12 @@ const STATUS_BADGE_VARIANTS: Record<StudentStatus, BadgeVariants['variant']> = {
         class="space-y-4 rounded-md border border-slate-200 bg-white p-5 shadow-sm"
       >
         <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0">
+          <div class="flex min-w-0 flex-col gap-0.5">
             <h3 class="font-bold text-navy-internity">{{ student.full_name || '-' }}</h3>
-            <p class="text-xs text-slate-500">{{ student.student_number }}</p>
+            <p class="flex gap-1.5 text-xs">
+              <span class="text-slate-400">{{ t('ui.studentIdentity.nis') }}</span>
+              <span class="text-slate-600">{{ student.student_number || '-' }}</span>
+            </p>
           </div>
           <Badge v-if="student.status" :variant="STATUS_BADGE_VARIANTS[student.status]" class="shrink-0">
             {{ t(`guardian.status.${student.status}`) }}
@@ -53,10 +56,14 @@ const STATUS_BADGE_VARIANTS: Record<StudentStatus, BadgeVariants['variant']> = {
 
         <div class="space-y-2 border-t border-slate-100 pt-3 text-sm text-slate-600">
           <p class="flex items-center gap-2">
+            <School class="w-4 h-4 shrink-0 text-slate-400" />
+            <span class="shrink-0 text-slate-400">{{ t('ui.studentIdentity.class') }}</span>
+            <span class="min-w-0 truncate">{{ student.class?.name || '-' }}</span>
+          </p>
+          <p class="flex items-center gap-2">
             <GraduationCap class="w-4 h-4 shrink-0 text-slate-400" />
-            <span class="min-w-0 truncate">
-              {{ student.class?.name || '-' }}<template v-if="student.class?.major?.name"> · {{ student.class.major.name }}</template>
-            </span>
+            <span class="shrink-0 text-slate-400">{{ t('ui.studentIdentity.major') }}</span>
+            <span class="min-w-0 truncate">{{ student.class?.major?.name || '-' }}</span>
           </p>
           <p class="flex items-center gap-2">
             <Mail class="w-4 h-4 shrink-0 text-slate-400" />

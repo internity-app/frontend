@@ -133,35 +133,12 @@ const columns = computed<ColumnDef<LetterNumberingFormat>[]>(() => [
       :icon="Hash"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.letter-numbering-formats.create' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.letter-numbering-formats.create' })">
           <Plus class="w-4 h-4" />
           {{ t('schoolLetterNumbering.index.add') }}
         </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input v-model="search" :placeholder="t('schoolLetterNumbering.index.searchPlaceholder')" />
-      <Select v-model="filterType">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('schoolLetterNumbering.index.typePlaceholder')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('schoolLetterNumbering.index.allTypes') }}</SelectItem>
-          <SelectItem v-for="type in LETTER_DOCUMENT_TYPES" :key="type" :value="type">{{ typeLabel(type) }}</SelectItem>
-        </SelectContent>
-      </Select>
-      <Select v-model="filterStatus">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('schoolLetterNumbering.index.statusPlaceholder')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('schoolLetterNumbering.index.allStatuses') }}</SelectItem>
-          <SelectItem value="active">{{ t('schoolLetterNumbering.status.active') }}</SelectItem>
-          <SelectItem value="inactive">{{ t('schoolLetterNumbering.status.inactive') }}</SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -175,6 +152,31 @@ const columns = computed<ColumnDef<LetterNumberingFormat>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Input v-model="search" :placeholder="t('schoolLetterNumbering.index.searchPlaceholder')" />
+          <Select v-model="filterType">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('schoolLetterNumbering.index.typePlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolLetterNumbering.index.allTypes') }}</SelectItem>
+              <SelectItem v-for="type in LETTER_DOCUMENT_TYPES" :key="type" :value="type">{{ typeLabel(type) }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="filterStatus">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('schoolLetterNumbering.index.statusPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolLetterNumbering.index.allStatuses') }}</SelectItem>
+              <SelectItem value="active">{{ t('schoolLetterNumbering.status.active') }}</SelectItem>
+              <SelectItem value="inactive">{{ t('schoolLetterNumbering.status.inactive') }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

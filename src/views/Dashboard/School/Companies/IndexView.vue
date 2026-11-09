@@ -14,7 +14,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
-import { Plus, Search, Edit,Trash2, FileUp, Eye, MailPlus, Globe, Mail } from '@lucide/vue';
+import { Plus, Search, Edit,Trash2, Upload, Eye, MailPlus, Globe, Mail } from '@lucide/vue';
 import ImportCompanyModal from './_components/ImportCompanyModal.vue';
 
 import { useSchoolCompaniesQuery } from '@/hooks/School/Companies/company.queries';
@@ -223,7 +223,7 @@ const columns = computed<ColumnDef<Company>[]>(() => [
           size: 'icon',
           title: t('schoolPlacement.companies.index.actionDetail'),
           onClick: () => router.push({ name: 'school.companies.detail', params: { id: row.original.id } })
-        }, () => h(Eye, { class: 'w-4 h-4' })),
+        }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
@@ -246,16 +246,16 @@ const columns = computed<ColumnDef<Company>[]>(() => [
   <div class="space-y-6">
     <PageHeader :title="t('schoolPlacement.companies.index.title')" :subtitle="t('schoolPlacement.companies.index.subtitle')">
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="openCreate">
+        <Button v-if="canCreate" variant="navy" @click="openCreate">
           <Plus class="w-4 h-4" />
           {{ t('schoolPlacement.companies.index.add') }}
         </Button>
-        <Button variant="navy" @click="$router.push({ name: 'school.companies.invitations' })">
+        <Button variant="outline" @click="$router.push({ name: 'school.companies.invitations' })">
           <MailPlus class="w-4 h-4" />
           {{ t('schoolPlacement.companies.index.invitations') }}
         </Button>
-        <Button v-if="canCreate" variant="navyOutline" @click="isImportModalOpen = true">
-          <FileUp class="w-4 h-4" />
+        <Button v-if="canCreate" variant="gradientNavy" @click="isImportModalOpen = true">
+          <Upload class="w-4 h-4" />
           {{ t('schoolPlacement.companies.index.importExcel') }}
         </Button>
         <Button v-if="canConnect" variant="outline" @click="$router.push({ name: 'school.companies.connect' })">
@@ -264,41 +264,6 @@ const columns = computed<ColumnDef<Company>[]>(() => [
         </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input v-model="search" :placeholder="t('schoolPlacement.companies.index.searchPlaceholder')" @update:model-value="resetPage" />
-      <Select :model-value="filterStatus" @update:model-value="handleStatusChange">
-        <SelectTrigger class="w-full">
-          <SelectValue :placeholder="t('schoolPlacement.companies.index.statusPlaceholder')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('schoolPlacement.companies.index.allStatuses') }}</SelectItem>
-          <SelectItem v-for="(_badge, status) in PARTNERSHIP_STATUS_BADGE" :key="status" :value="status">
-            {{ getPartnershipLabel(status) }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-      <Select v-if="canReadCategories" :model-value="filterCategory" @update:model-value="handleCategoryChange">
-        <SelectTrigger class="w-full">
-          <SelectValue :placeholder="t('schoolPlacement.companies.index.categoryPlaceholder')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('schoolPlacement.companies.index.allCategories') }}</SelectItem>
-          <SelectItem v-for="category in categoryOptions" :key="category.id" :value="String(category.id)">
-            {{ category.name }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-      <Select v-if="isMajorHead" :model-value="filterScope" @update:model-value="handleScopeChange">
-        <SelectTrigger class="w-full">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="majors">{{ t('schoolPlacement.companies.index.scopeMajors') }}</SelectItem>
-          <SelectItem value="all">{{ t('schoolPlacement.companies.index.scopeAll') }}</SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -312,7 +277,44 @@ const columns = computed<ColumnDef<Company>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Input v-model="search" :placeholder="t('schoolPlacement.companies.index.searchPlaceholder')" @update:model-value="resetPage" />
+          <Select :model-value="filterStatus" @update:model-value="handleStatusChange">
+            <SelectTrigger class="w-full">
+              <SelectValue :placeholder="t('schoolPlacement.companies.index.statusPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolPlacement.companies.index.allStatuses') }}</SelectItem>
+              <SelectItem v-for="(_badge, status) in PARTNERSHIP_STATUS_BADGE" :key="status" :value="status">
+                {{ getPartnershipLabel(status) }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-if="canReadCategories" :model-value="filterCategory" @update:model-value="handleCategoryChange">
+            <SelectTrigger class="w-full">
+              <SelectValue :placeholder="t('schoolPlacement.companies.index.categoryPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolPlacement.companies.index.allCategories') }}</SelectItem>
+              <SelectItem v-for="category in categoryOptions" :key="category.id" :value="String(category.id)">
+                {{ category.name }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-if="isMajorHead" :model-value="filterScope" @update:model-value="handleScopeChange">
+            <SelectTrigger class="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="majors">{{ t('schoolPlacement.companies.index.scopeMajors') }}</SelectItem>
+              <SelectItem value="all">{{ t('schoolPlacement.companies.index.scopeAll') }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
 
     <ImportCompanyModal v-model:open="isImportModalOpen" />
   </div>

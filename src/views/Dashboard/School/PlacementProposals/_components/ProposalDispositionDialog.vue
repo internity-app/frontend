@@ -111,7 +111,6 @@ const onSubmit = handleSubmit((formValues) => {
         school_supervisor_id: formValues.school_supervisor_id,
         start_date: formValues.start_date || null,
         end_date: formValues.end_date || null,
-        reply_letter_file: replyLetter.value,
       }
     : { status: props.decision, notes, reply_letter_file: replyLetter.value };
 
@@ -124,8 +123,12 @@ const onSubmit = handleSubmit((formValues) => {
     <DialogContent class="sm:max-w-lg">
       <DialogHeader>
         <DialogTitle>{{ isAccept ? t('schoolPlacement.proposals.disposition.acceptTitle') : t('schoolPlacement.proposals.disposition.rejectTitle') }}</DialogTitle>
-        <DialogDescription>
-          {{ entry?.student?.full_name || '-' }}<template v-if="entry?.student?.student_number"> &middot; {{ entry.student.student_number }}</template>
+        <DialogDescription class="flex flex-col gap-0.5">
+          <span class="font-bold text-navy-internity">{{ entry?.student?.full_name || '-' }}</span>
+          <span v-if="entry?.student?.student_number" class="flex gap-1.5 text-xs">
+            <span class="text-slate-400">{{ t('ui.studentIdentity.nis') }}</span>
+            <span class="text-slate-600">{{ entry.student.student_number }}</span>
+          </span>
         </DialogDescription>
       </DialogHeader>
 
@@ -182,7 +185,7 @@ const onSubmit = handleSubmit((formValues) => {
           </FormItem>
         </FormField>
 
-        <div class="space-y-2">
+        <div v-if="!isAccept" class="space-y-2">
           <Label>{{ t('schoolPlacement.proposals.disposition.replyLetter') }}</Label>
           <FileAttachmentPicker
             :model-value="replyLetter ? [replyLetter] : []"
@@ -200,7 +203,7 @@ const onSubmit = handleSubmit((formValues) => {
           <X class="w-4 h-4" />
           {{ t('common.actions.cancel') }}
         </Button>
-        <Button type="submit" form="proposal-disposition-form" :variant="isAccept ? 'success' : 'destructive'" :disabled="isPending">
+        <Button type="submit" form="proposal-disposition-form" :variant="isAccept ? 'teal' : 'destructive'" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
           <Check v-else class="w-4 h-4" />
           {{ isAccept ? t('schoolPlacement.proposals.disposition.acceptSubmit') : t('schoolPlacement.proposals.disposition.rejectSubmit') }}

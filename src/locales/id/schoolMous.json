@@ -76,9 +76,7 @@
     "startsAt": "Tanggal mulai",
     "endsAt": "Tanggal berakhir",
     "file": "Berkas MoU (PDF)",
-    "fileHint": "Format PDF, maksimal 20 MB. MoU yang sudah ditandatangani juga diunggah di sini, lalu diajukan dan disetujui.",
-    "saveDraft": "Simpan Sebagai Draft",
-    "submitMou": "Submit MoU"
+    "fileHint": "Format PDF, maksimal 20 MB. MoU disimpan sebagai draf, lalu diajukan dari halaman detail atau daftar MoU."
   },
   "reject": {
     "title": "Tolak MoU",
@@ -104,7 +102,6 @@
     "endsAtRequired": "Tanggal berakhir wajib diisi",
     "endsAtAfterStart": "Tanggal berakhir harus setelah tanggal mulai",
     "fileInvalidFormat": "Berkas harus berformat PDF",
-    "fileRequiredToSubmit": "Unggah berkas PDF MoU sebelum mengajukan",
     "fileTooLarge": "Ukuran berkas maksimal 20 MB",
     "rejectionReasonRequired": "Alasan penolakan wajib diisi",
     "rejectionReasonMax": "Alasan penolakan maksimal 1000 karakter"

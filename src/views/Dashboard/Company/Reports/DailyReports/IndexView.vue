@@ -110,7 +110,7 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
         size: 'icon',
         title: t('companyAdmin.reports.dailyReports.viewDetail'),
         onClick: () => openDetail(row.original)
-      }, () => h(Eye, { class: 'w-4 h-4' }))
+      }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' }))
     ]),
   },
 ]);
@@ -122,18 +122,6 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
       :title="t('companyAdmin.reports.dailyReports.title')"
       :subtitle="t('companyAdmin.reports.dailyReports.subtitle')"
       :icon="BookOpen"
-    />
-
-    <CompanyReportFilters
-      v-model:search="search"
-      v-model:academic-year-id="academicYearId"
-      v-model:period-id="periodId"
-      v-model:report-status="reportStatus"
-      v-model:start-date="startDate"
-      v-model:end-date="endDate"
-      :search-placeholder="t('companyAdmin.reports.dailyReports.searchPlaceholder')"
-      show-status
-      @change="resetPage"
     />
 
     <BaseTable
@@ -148,7 +136,21 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <CompanyReportFilters
+          v-model:search="search"
+          v-model:academic-year-id="academicYearId"
+          v-model:period-id="periodId"
+          v-model:report-status="reportStatus"
+          v-model:start-date="startDate"
+          v-model:end-date="endDate"
+          :search-placeholder="t('companyAdmin.reports.dailyReports.searchPlaceholder')"
+          show-status
+          @change="resetPage"
+        />
+      </template>
+    </BaseTable>
 
     <DailyReportDetailDialog v-model:open="showDetailDialog" :report="selectedReport" />
   </div>

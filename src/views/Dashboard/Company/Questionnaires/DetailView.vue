@@ -110,7 +110,7 @@ const columns = computed<ColumnDef<QuestionnaireRespondent>[]>(() => [
         size: 'icon',
         title: t('companyAssessment.questionnaires.detail.viewAnswers'),
         onClick: () => router.push({ name: 'company.questionnaires.responses.detail', params: { id: questionnaireId.value, responseId: row.original.response_id } }),
-      }, () => h(Eye, { class: 'w-4 h-4 text-teal-600' }))
+      }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' }))
       : null,
   },
 ]);
@@ -199,7 +199,7 @@ const columns = computed<ColumnDef<QuestionnaireRespondent>[]>(() => [
         :padded="false"
       >
         <div class="border-b border-slate-100 p-5 md:p-6">
-          <FilterContainer class="border-0 p-0 shadow-none" :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
             <Input v-model="search" :placeholder="t('companyAssessment.questionnaires.detail.searchPlaceholder')" @update:model-value="resetPage" />
             <Select
               :model-value="status"

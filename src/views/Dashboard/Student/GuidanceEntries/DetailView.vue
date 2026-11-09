@@ -61,7 +61,7 @@ const handleDelete = () => {
       :icon="BookOpenCheck"
     >
       <template v-if="entry && (canUpdate || canDelete)" #actions>
-        <Button v-if="canUpdate" variant="navyOutline" @click="router.push({ name: 'student.guidance-entries.edit', params: { id: entry.id } })">
+        <Button v-if="canUpdate" variant="navy" @click="router.push({ name: 'student.guidance-entries.edit', params: { id: entry.id } })">
           <Edit class="w-4 h-4" />
           {{ t('common.actions.edit') }}
         </Button>

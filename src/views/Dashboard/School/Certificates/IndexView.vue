@@ -147,6 +147,9 @@ const getStatusLabel = (status: CertificateStatus) => {
   return te(key) ? t(key) : status;
 };
 
+const identityLine = (label: string, value: string | null | undefined) =>
+  value ? h('span', { class: 'flex gap-1.5 text-xs' }, [h('span', { class: 'text-slate-400' }, label), h('span', { class: 'text-slate-600' }, value)]) : null;
+
 const columns = computed<ColumnDef<Certificate>[]>(() => [
   ...(canSign.value ? [{
     id: 'select',
@@ -180,10 +183,11 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
     header: t('schoolPlacement.certificates.index.columns.student'),
     cell: ({ row }) => {
       const student = row.original.internship_placement?.student;
-      return h('div', { class: 'flex flex-col' }, [
+      return h('div', { class: 'flex flex-col gap-0.5' }, [
         h('span', { class: 'font-bold text-navy-internity' }, row.original.student_name || '-'),
-        h('span', { class: 'text-xs text-slate-500' }, student?.student_number || '-'),
-        student?.class ? h('span', { class: 'text-xs text-slate-500' }, `${student.class.name}${student.class.major ? ` - ${student.class.major.name}` : ''}`) : null
+        identityLine(t('ui.studentIdentity.nis'), student?.student_number),
+        identityLine(t('ui.studentIdentity.class'), student?.class?.name),
+        identityLine(t('ui.studentIdentity.major'), student?.class?.major?.name)
       ]);
     }
   },
@@ -233,7 +237,7 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
           size: 'icon',
           title: t('schoolPlacement.certificates.index.actionDetail'),
           onClick: () => router.push({ name: 'school.certificates.detail', params: { id: certificate.id } })
-        }, () => h(Eye, { class: 'w-4 h-4' })),
+        }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
         certificate.file?.file_path && h(Button, {
           variant: 'outline',
           size: 'icon',
@@ -269,44 +273,15 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
     >
       <template #action>
         <div class="flex flex-wrap gap-2">
-          <Button v-if="canSign" variant="navy" :disabled="selectedIds.length === 0 || isBatchSigning" @click="handleBatchSign">
-            <PenLine class="w-4 h-4" /> {{ t('schoolPlacement.certificates.batch.signSelected', { count: selectedIds.length }) }}
-          </Button>
-          <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.certificates.generate' })">
+          <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.certificates.generate' })">
             <Plus class="w-4 h-4 " /> {{ t('schoolPlacement.certificates.index.create') }}
+          </Button>
+          <Button v-if="canSign" variant="outline" :disabled="selectedIds.length === 0 || isBatchSigning" @click="handleBatchSign">
+            <PenLine class="w-4 h-4" /> {{ t('schoolPlacement.certificates.batch.signSelected', { count: selectedIds.length }) }}
           </Button>
         </div>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <AcademicPeriodFilter
-        :academic-years="filterOptions?.data?.academic_years || []"
-        :periods="filterOptions?.data?.internship_periods || []"
-        v-model:academic-year-id="academicYearId"
-        v-model:period-id="filters.internship_period_id"
-        @update:period-id="resetPage"
-      />
-
-      <Input
-        v-model="filters.search"
-        :placeholder="t('schoolPlacement.certificates.index.searchPlaceholder')"
-      />
-      <Select
-        :model-value="filters.status ?? 'all'"
-        @update:model-value="(v) => { filters.status = v === 'all' ? undefined : String(v); resetPage(); }"
-      >
-        <SelectTrigger>
-          <SelectValue :placeholder="t('schoolPlacement.certificates.index.statusPlaceholder')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('schoolPlacement.certificates.index.allStatuses') }}</SelectItem>
-          <SelectItem v-for="st in CERTIFICATE_STATUS_OPTIONS" :key="st" :value="st">
-            {{ getStatusLabel(st) }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -320,7 +295,38 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <AcademicPeriodFilter
+            :academic-years="filterOptions?.data?.academic_years || []"
+            :periods="filterOptions?.data?.internship_periods || []"
+            v-model:academic-year-id="academicYearId"
+            v-model:period-id="filters.internship_period_id"
+            @update:period-id="resetPage"
+          />
+
+          <Input
+            v-model="filters.search"
+            :placeholder="t('schoolPlacement.certificates.index.searchPlaceholder')"
+          />
+          <Select
+            :model-value="filters.status ?? 'all'"
+            @update:model-value="(v) => { filters.status = v === 'all' ? undefined : String(v); resetPage(); }"
+          >
+            <SelectTrigger>
+              <SelectValue :placeholder="t('schoolPlacement.certificates.index.statusPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolPlacement.certificates.index.allStatuses') }}</SelectItem>
+              <SelectItem v-for="st in CERTIFICATE_STATUS_OPTIONS" :key="st" :value="st">
+                {{ getStatusLabel(st) }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
 
     <BatchCertificateResultDialog v-model:open="showResult" :kind="batchKind" :result="batchResult" />
   </div>

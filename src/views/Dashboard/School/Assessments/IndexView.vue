@@ -123,26 +123,11 @@ const columns = computed<ColumnDef<PlacementAssessment>[]>(() => [
       :icon="ClipboardCheck"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.assessments.create' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.assessments.create' })">
           <Plus class="w-4 h-4" /> {{ t('assessment.school.index.create') }}
         </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <AcademicPeriodFilter
-        :academic-years="filterOptions?.data?.academic_years || []"
-        :periods="filterOptions?.data?.internship_periods || []"
-        v-model:academic-year-id="academicYearId"
-        v-model:period-id="filters.internship_period_id"
-        @update:period-id="resetPage"
-      />
-
-      <Input
-        v-model="filters.search"
-        :placeholder="t('assessment.school.index.searchPlaceholder')"
-      />
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -156,6 +141,23 @@ const columns = computed<ColumnDef<PlacementAssessment>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <AcademicPeriodFilter
+            :academic-years="filterOptions?.data?.academic_years || []"
+            :periods="filterOptions?.data?.internship_periods || []"
+            v-model:academic-year-id="academicYearId"
+            v-model:period-id="filters.internship_period_id"
+            @update:period-id="resetPage"
+          />
+
+          <Input
+            v-model="filters.search"
+            :placeholder="t('assessment.school.index.searchPlaceholder')"
+          />
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

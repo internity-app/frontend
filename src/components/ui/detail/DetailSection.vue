@@ -12,21 +12,23 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-    <header v-if="title" class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5">
-      <div class="min-w-0">
-        <h3 class="flex items-center gap-2 text-base font-semibold text-navy-internity">
-          <component :is="icon" v-if="icon" class="size-4.5 shrink-0 text-teal-internity" />
-          <span>{{ title }}</span>
-        </h3>
-        <p v-if="description" class="mt-0.5 text-xs text-slate-500">{{ description }}</p>
+  <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <header v-if="title" class="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-4">
+      <div class="flex min-w-0 items-center gap-3">
+        <span v-if="icon" class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-teal-internity/10 text-teal-internity">
+          <component :is="icon" class="size-4.5" />
+        </span>
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-navy-internity">{{ title }}</h3>
+          <p v-if="description" class="mt-0.5 text-xs text-slate-500">{{ description }}</p>
+        </div>
       </div>
       <div v-if="$slots.action" class="flex flex-wrap items-center gap-2">
         <slot name="action" />
       </div>
     </header>
 
-    <div :class="padded ? 'p-5' : ''">
+    <div :class="padded ? (title ? 'px-5 pb-5' : 'p-5') : ''">
       <slot />
     </div>
 

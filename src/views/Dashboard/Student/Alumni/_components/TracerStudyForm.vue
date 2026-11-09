@@ -208,7 +208,7 @@ const onSubmit = handleSubmit((formValues) => {
             <h3 class="text-sm font-bold text-navy-internity">{{ t('studentServices.alumni.form.currentActivity') }}</h3>
             <p class="text-xs text-slate-500">{{ t('studentServices.alumni.form.conditionsHint') }}</p>
           </div>
-          <Button type="button" variant="tealOutline" :disabled="!canAdd" @click="handleAdd">
+          <Button type="button" variant="outline" :disabled="!canAdd" @click="handleAdd">
             <Plus class="w-4 h-4" /> {{ t('studentServices.alumni.form.addCondition') }}
           </Button>
         </div>

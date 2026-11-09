@@ -5,6 +5,11 @@
     "loading": "Memuat...",
     "clear": "Kosongkan pilihan"
   },
+  "studentIdentity": {
+    "nis": "NIS",
+    "class": "Kelas",
+    "major": "Jurusan"
+  },
   "toast": {
     "success": "Berhasil",
     "error": "Gagal",
@@ -23,7 +28,9 @@
     "showing": "Menampilkan {range} dari {total} data",
     "show": "Tampilkan",
     "perPage": "per halaman",
-    "page": "Halaman {page} dari {count}"
+    "page": "Halaman {page} dari {count}",
+    "previous": "Halaman sebelumnya",
+    "next": "Halaman berikutnya"
   },
   "filters": {
     "academicYear": "Tahun Ajaran",
@@ -196,7 +203,6 @@
     "viewDownload": "Lihat / Unduh",
     "noFile": "Berkas belum tersedia.",
     "studentNumber": "NIS",
-    "classMajor": "Kelas / Jurusan",
     "sections": {
       "detail": "Rincian Sertifikat",
       "detailDescription": "Data siswa dan tempat PKL pada sertifikat ini.",

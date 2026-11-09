@@ -3,6 +3,7 @@
   "loadFailed": "Failed to load Dashboard data.",
   "noData": "No data available",
   "trendEmpty": "No attendance data in the last 7 days yet.",
+  "trendSubtitle": "Attendance records per day over the last 7 days",
   "present": "Present",
   "late": "Late",
   "absent": "Absent",
@@ -130,8 +131,11 @@
     "last7Days": "Last 7 days",
     "byMajor": "Student Distribution by Major",
     "studentsDataset": "Number of Interns",
-    "trend": "Attendance Trend (Last 7 Days)",
+    "trend": "Daily Attendance Trend",
     "recentTitle": "Recent Activity",
+    "byMajorSummary": "{total} students placed across {count} majors",
+    "byMajorEmpty": "No students have been placed yet.",
+    "majorShare": "students · {percent}%",
     "recentEmpty": "No recent activity yet."
   },
   "generic": {

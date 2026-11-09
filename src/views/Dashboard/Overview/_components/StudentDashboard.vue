@@ -3,22 +3,43 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatClock } from '@/lib/date';
 import type { StudentDashboardData } from '@/types/Dashboard/Overview/student';
-import { Building2, ClipboardList, Clock, Activity, FileCheck2, AlertCircle, CalendarClock, CalendarOff, UserCheck } from '@lucide/vue';
-import StatCard from '@/components/ui/StatCard.vue';
+import { Building2, ClipboardList, Clock, Activity, FileCheck2, AlertCircle, CalendarClock, CalendarOff, UserCheck, Camera, BookOpen } from '@lucide/vue';
+import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
 import BaseChart from '@/components/ui/chart/BaseChart.vue';
 import { barOption, CHART_COLORS } from '@/lib/chart';
 import { attendanceStatusVariant, placementDisplay, placementTypeLabel } from '@/lib/dashboard';
 import DashboardAnnouncements from './shared/DashboardAnnouncements.vue';
+import DashboardCardHeader from './shared/DashboardCardHeader.vue';
+import DashboardKpiStrip, { type KpiItem } from './shared/DashboardKpiStrip.vue';
+import DashboardHeaderActions, { type DashboardAction } from './shared/DashboardHeaderActions.vue';
 
 const props = defineProps<{
   data: StudentDashboardData;
 }>();
 
 const { t, te } = useI18n();
+const authStore = useAuthStore();
 
 const leaveAndSickDays = computed(() => (props.data.attendance_summary?.sick ?? 0) + (props.data.attendance_summary?.permission ?? 0));
+
+const headerActions = computed<DashboardAction[]>(() => [
+  {
+    label: t('menu.items.attendanceToday'),
+    icon: Camera,
+    to: '/dashboard/student/attendances/today',
+    visible: authStore.hasPermission('attendances:create') && authStore.hasPermission('attendances:read'),
+  },
+  { label: t('menu.items.dailyReports'), icon: BookOpen, to: '/dashboard/student/daily-reports', visible: authStore.hasPermission('daily-reports:read') },
+]);
+
+const kpis = computed<KpiItem[]>(() => [
+  { title: t('dashboard.student.onTimeAttendance'), value: props.data.attendance_summary?.present || 0, note: t('dashboard.student.effectiveDays'), icon: UserCheck, tone: 'teal' },
+  { title: t('dashboard.student.late'), value: props.data.attendance_summary?.late || 0, note: t('dashboard.student.needsAttention'), icon: Clock, tone: 'amber' },
+  { title: t('dashboard.student.leaveAndSick'), value: leaveAndSickDays.value, note: t('dashboard.student.approvedDays'), icon: CalendarOff, tone: 'navy' },
+  { title: t('dashboard.student.approvedJournals'), value: props.data.journal_summary?.approved || 0, note: t('dashboard.student.validReports'), icon: FileCheck2, tone: 'success' },
+]);
 
 const shownPlacement = computed(() => props.data.placement ?? props.data.latest_placement);
 const isLatestOnly = computed(() => !props.data.placement && !!props.data.latest_placement);
@@ -92,47 +113,17 @@ const journalChartOption = computed(() => {
       :title="t('dashboard.welcome', { name: data.student_name ?? '' })"
       :subtitle="t('dashboard.student.subtitle')"
       :badge="t('dashboard.student.badge')"
-    />
+    >
+      <template #action>
+        <DashboardHeaderActions :actions="headerActions" />
+      </template>
+    </PageHeader>
 
-    <div class="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-      <StatCard
-        :title="t('dashboard.student.onTimeAttendance')"
-        :value="data.attendance_summary?.present || 0"
-        :icon="UserCheck"
-        :scopeNote="t('dashboard.student.effectiveDays')"
-        variant="teal-internity"
-      />
-      <StatCard
-        :title="t('dashboard.student.late')"
-        :value="data.attendance_summary?.late || 0"
-        :icon="Clock"
-        :scopeNote="t('dashboard.student.needsAttention')"
-        variant="amber"
-      />
-      <StatCard
-        :title="t('dashboard.student.leaveAndSick')"
-        :value="leaveAndSickDays"
-        :icon="CalendarOff"
-        :scopeNote="t('dashboard.student.approvedDays')"
-        variant="blue"
-      />
-      <StatCard
-        :title="t('dashboard.student.approvedJournals')"
-        :value="data.journal_summary?.approved || 0"
-        :icon="FileCheck2"
-        :scopeNote="t('dashboard.student.validReports')"
-        variant="success"
-      />
-    </div>
+    <DashboardKpiStrip :items="kpis" />
 
     <div class="grid lg:grid-cols-2 gap-6">
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col h-full">
-        <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
-          <div class="h-10 w-10 bg-teal-50 text-teal-600 rounded-xl flex items-center justify-center">
-            <Building2 :size="20" />
-          </div>
-          <h3 class="text-lg font-bold text-navy-internity">{{ t('dashboard.student.placementInfo') }}</h3>
-        </div>
+      <div class="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+        <DashboardCardHeader :icon="Building2" :title="t('dashboard.student.placementInfo')" class="mb-5" />
 
         <div v-if="shownPlacement && placementInfo" class="grid grid-cols-2 gap-y-6 gap-x-4">
           <p v-if="isLatestOnly" class="col-span-2 text-xs font-medium text-amber-700 bg-amber-50 p-3 rounded-xl">
@@ -169,13 +160,8 @@ const journalChartOption = computed(() => {
         </div>
       </div>
 
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col h-full">
-        <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
-          <div class="h-10 w-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center">
-            <CalendarClock :size="20" />
-          </div>
-          <h3 class="text-lg font-bold text-navy-internity">{{ t('dashboard.student.todayStatus') }}</h3>
-        </div>
+      <div class="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+        <DashboardCardHeader :icon="CalendarClock" :title="t('dashboard.student.todayStatus')" class="mb-5" />
 
         <div v-if="data.today_attendance" class="flex flex-col space-y-4">
           <div class="flex justify-between items-center pb-3 border-b border-slate-100">
@@ -208,22 +194,16 @@ const journalChartOption = computed(() => {
     </div>
 
     <div class="grid lg:grid-cols-2 gap-6">
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-        <h3 class="text-lg font-bold text-navy-internity mb-6 flex items-center gap-2">
-          <Activity :size="20" class="text-teal-internity" />
-          {{ t('dashboard.student.attendanceStats') }}
-        </h3>
-        <div class="h-64 w-full">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+        <DashboardCardHeader :icon="Activity" :title="t('dashboard.student.attendanceStats')" />
+        <div class="mt-5 h-64 w-full">
           <BaseChart :option="attendanceChartOption" />
         </div>
       </div>
 
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-        <h3 class="text-lg font-bold text-navy-internity mb-6 flex items-center gap-2">
-          <ClipboardList :size="20" class="text-teal-internity" />
-          {{ t('dashboard.student.journalStatus') }}
-        </h3>
-        <div class="h-64 w-full">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+        <DashboardCardHeader :icon="ClipboardList" :title="t('dashboard.student.journalStatus')" />
+        <div class="mt-5 h-64 w-full">
           <BaseChart :option="journalChartOption" />
         </div>
       </div>

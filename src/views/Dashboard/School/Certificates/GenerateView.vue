@@ -116,6 +116,9 @@ const onSubmit = () => {
   });
 };
 
+const identityLine = (label: string, value: string | null | undefined) =>
+  value ? h('span', { class: 'flex gap-1.5 text-xs' }, [h('span', { class: 'text-slate-400' }, label), h('span', { class: 'text-slate-600' }, value)]) : null;
+
 const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
   {
     id: 'select',
@@ -141,10 +144,11 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
     header: t('schoolPlacement.certificates.generate.columns.student'),
     cell: ({ row }) => {
       const student = row.original.student;
-      return h('div', { class: 'flex flex-col' }, [
+      return h('div', { class: 'flex flex-col gap-0.5' }, [
         h('span', { class: 'font-bold text-navy-internity' }, student?.name || '-'),
-        h('span', { class: 'text-xs text-slate-500' }, student?.nis || '-'),
-        student?.class ? h('span', { class: 'text-xs text-slate-500' }, `${student.class}${student.major ? ` - ${student.major}` : ''}`) : null
+        identityLine(t('ui.studentIdentity.nis'), student?.nis),
+        identityLine(t('ui.studentIdentity.class'), student?.class),
+        identityLine(t('ui.studentIdentity.major'), student?.major)
       ]);
     }
   },
@@ -217,10 +221,6 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
       </div>
     </section>
 
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input v-model="search" :placeholder="t('schoolPlacement.certificates.generate.searchPlaceholder')" />
-    </FilterContainer>
-
     <BaseTable
       :columns="columns"
       :data="rows"
@@ -233,7 +233,13 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Input v-model="search" :placeholder="t('schoolPlacement.certificates.generate.searchPlaceholder')" />
+        </FilterContainer>
+      </template>
+    </BaseTable>
 
     <BatchCertificateResultDialog
       v-model:open="showResult"

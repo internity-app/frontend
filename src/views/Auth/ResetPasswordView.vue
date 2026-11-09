@@ -3,20 +3,14 @@ import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useForm } from 'vee-validate'
+import { PinInputInput, PinInputRoot } from 'reka-ui'
 import * as z from 'zod'
 import { Loader2, ArrowLeft } from '@lucide/vue'
 import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormMessage,
-} from '@/components/ui/form'
-import { Input } from '@/components/ui/input'
+import { FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form'
 import { PasswordInput } from '@/components/ui/password-input'
-import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue'
-import AuthBackdrop from '@/components/ui/AuthBackdrop.vue'
+import AuthSplitLayout from '@/components/ui/AuthSplitLayout.vue'
 import { useForgotPasswordMutation, useResetPasswordMutation, useVerifyOtpMutation } from '@/hooks/Authentication/auth.mutations'
 import type { ResetPasswordPayload, VerifyOtpPayload } from '@/types/Authentication/Auth'
 import type { AxiosError } from 'axios'
@@ -28,6 +22,8 @@ const { t } = useI18n()
 
 const email = typeof route.query.email === 'string' ? route.query.email : ''
 if (!email) router.replace({ name: 'forgot-password' })
+
+const CODE_LENGTH = 6
 
 const resetToken = ref<string | null>(null)
 
@@ -52,14 +48,22 @@ const applyBackendErrors = (
  */
 const otpForm = useForm({
   validationSchema: computed(() => z.object({
-    token: z.string().trim().length(6, t('auth.reset.validation.codeLength')),
+    token: z.string().trim().length(CODE_LENGTH, t('auth.reset.validation.codeLength')),
   })),
+  initialValues: { token: '' },
 })
-const [otpToken, otpTokenAttrs] = otpForm.defineField('token')
+const [otpToken] = otpForm.defineField('token')
+const otpDigits = ref<string[]>([])
+const setOtpDigits = (digits: string[]) => {
+  otpDigits.value = digits.map((digit) => digit.toUpperCase())
+  otpToken.value = otpDigits.value.join('')
+}
+
 const { mutateAsync: verifyOtp, isPending: isVerifying } = useVerifyOtpMutation()
 const { mutate: resendCode, isPending: isResending } = useForgotPasswordMutation()
 
 const onVerify = otpForm.handleSubmit(async (values) => {
+  if (isVerifying.value) return
   /**
    * Backend membuat kode dengan huruf kapital dan memeriksanya case-sensitive.
    */
@@ -77,7 +81,7 @@ const resetSchema = computed(() => z.object({
   confirmPassword: z.string()
 }).refine((data) => data.password === data.confirmPassword, {
   message: t('auth.reset.validation.passwordMismatch'),
-  path: ["confirmPassword"],
+  path: ['confirmPassword'],
 }))
 
 const form = useForm({
@@ -108,114 +112,96 @@ const onSubmit = form.handleSubmit(async (values) => {
 </script>
 
 <template>
-  <div class="relative isolate flex min-h-screen items-center justify-center font-sans p-4 sm:p-8">
-    <AuthBackdrop />
-    <div class="flex w-full max-w-5xl min-h-160 flex-col md:flex-row rounded-3xl bg-white p-6 overflow-hidden shadow-2xl shadow-navy-internity/10">
-
-      <div class="relative hidden w-1/2 flex-col rounded-3xl bg-linear-to-br from-navy-internity via-navy-internity to-teal-internity p-12 md:flex overflow-hidden">
-        <div class="absolute -bottom-10 -right-10 w-96 h-96 rounded-tl-full bg-teal-internity opacity-40 mix-blend-screen" />
-
-        <svg class="absolute top-1/2 -mt-4 left-20 w-16 h-16 text-teal-internity" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
-        </svg>
-        <svg class="absolute top-2/3 left-16 w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
-        </svg>
-        <svg class="absolute top-1/2 -translate-y-1/2 left-1/2 w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
-        </svg>
-
-        <div class="z-10 mt-16 max-w-sm space-y-5 relative">
-          <h1 class="text-4xl font-semibold leading-tight tracking-wide text-white">
-            {{ t('auth.reset.heroTitle') }}
-          </h1>
-          <p class="text-sm font-light text-white/80 leading-relaxed pr-6">
-            {{ t('auth.reset.heroDescription') }}
-          </p>
-        </div>
-
-        <div class="absolute -bottom-4 -right-16 z-10 w-md h-md">
-          <img src="/ava-internity.png" :alt="t('auth.mascotAlt')" class="w-full h-full object-contain object-bottom" />
-        </div>
+  <AuthSplitLayout :title="t('auth.reset.heroTitle')" :description="t('auth.reset.heroDescription')">
+    <div class="mx-auto w-full max-w-sm">
+      <div class="text-center">
+        <h2 class="text-4xl font-bold tracking-tight text-navy-internity">{{ resetToken ? t('auth.reset.titleNew') : t('auth.reset.titleVerify') }}</h2>
+        <p class="mt-2 text-sm text-slate-400">
+          <template v-if="resetToken">{{ t('auth.reset.subtitleNew') }}</template>
+          <i18n-t v-else keypath="auth.reset.subtitleVerify" tag="span" scope="global">
+            <template #email><span class="font-semibold text-navy-internity">{{ email }}</span></template>
+          </i18n-t>
+        </p>
       </div>
 
-      <div class="flex w-full md:w-1/2 flex-col p-6 sm:p-10 md:p-12">
-        <div class="flex w-full items-center justify-between">
-          <RouterLink to="/" class="inline-flex items-center gap-2">
-            <img src="/InternityLogoTransparant.svg" :alt="t('auth.logoAlt')" class="w-9 h-9 object-contain" />
-            <span class="text-xl font-bold text-navy-internity tracking-tight">Internity</span>
-          </RouterLink>
-          <LocaleSwitcher />
-        </div>
+      <form v-if="!resetToken" class="mt-8" @submit="onVerify">
+        <PinInputRoot
+          :model-value="otpDigits"
+          otp
+          :disabled="isVerifying"
+          :aria-label="t('auth.reset.codeAria')"
+          class="flex justify-center gap-2.5"
+          @update:model-value="setOtpDigits"
+          @complete="onVerify()"
+        >
+          <PinInputInput
+            v-for="(_, index) in CODE_LENGTH"
+            :key="index"
+            :index="index"
+            class="h-11 w-12 rounded-md border border-slate-200 bg-white text-center text-xl font-bold text-navy-internity uppercase shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-navy-internity focus-visible:ring-3 focus-visible:ring-navy-internity/15 disabled:opacity-50"
+          />
+        </PinInputRoot>
+        <p v-if="otpForm.errors.value.token" class="mt-2 text-center text-sm font-medium text-destructive">{{ otpForm.errors.value.token }}</p>
 
-        <div class="flex flex-1 flex-col items-center justify-center py-10 md:py-8">
-        <div class="w-full max-w-sm text-center mb-8">
-          <h2 class="text-3xl sm:text-4xl font-bold text-navy-internity tracking-tight">{{ resetToken ? t('auth.reset.titleNew') : t('auth.reset.titleVerify') }}</h2>
-          <p class="text-sm text-slate-400 mt-2">
-            <template v-if="resetToken">{{ t('auth.reset.subtitleNew') }}</template>
-            <i18n-t v-else keypath="auth.reset.subtitleVerify" tag="span" scope="global">
-              <template #email><span class="font-semibold text-slate-600">{{ email }}</span></template>
-            </i18n-t>
-          </p>
-        </div>
+        <Button type="submit" variant="navy" class="mt-8 h-12 w-full rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isVerifying">
+          <Loader2 v-if="isVerifying" class="size-5 animate-spin" />
+          <span v-else>{{ t('auth.reset.verify') }}</span>
+        </Button>
 
-        <form v-if="!resetToken" @submit="onVerify" class="w-full max-w-sm space-y-4">
-          <div class="space-y-2">
-            <Input
-              v-model="otpToken"
-              v-bind="otpTokenAttrs"
-              maxlength="6"
-              autocomplete="one-time-code"
-              :placeholder="t('auth.reset.codePlaceholder')"
-              :aria-label="t('auth.reset.codeAria')"
-              :disabled="isVerifying"
-              class="rounded-full h-12 px-5 text-center tracking-widest uppercase bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm"
-            />
-            <p v-if="otpForm.errors.value.token" class="ml-4 text-sm font-medium text-destructive">{{ otpForm.errors.value.token }}</p>
-          </div>
+        <p class="mt-6 text-center text-sm font-medium text-navy-internity">
+          {{ t('auth.reset.resendPrompt') }}
+          <button
+            type="button"
+            class="font-bold underline-offset-4 hover:underline disabled:opacity-50"
+            :disabled="isResending"
+            @click="resendCode({ email })"
+          >
+            {{ isResending ? t('auth.reset.resending') : t('auth.reset.resendAction') }}
+          </button>
+        </p>
+      </form>
 
-          <Button type="submit" variant="navy" class="mt-6 w-full py-6 rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isVerifying">
-            <Loader2 v-if="isVerifying" class="h-5 w-5 animate-spin" />
-            <span v-else>{{ t('auth.reset.verify') }}</span>
-          </Button>
+      <form v-else class="mt-8 space-y-4" @submit="onSubmit">
+        <FormField v-slot="{ componentField }" name="password">
+          <FormItem>
+            <FormControl>
+              <PasswordInput
+                autocomplete="new-password"
+                :placeholder="t('auth.reset.newPasswordPlaceholder')"
+                v-bind="componentField"
+                :disabled="isLoading"
+                class="h-12 rounded-full border-slate-200 bg-white px-5 placeholder:text-slate-400"
+              />
+            </FormControl>
+            <FormMessage class="ml-5" />
+          </FormItem>
+        </FormField>
 
-          <Button type="button" variant="link" class="w-full" :disabled="isResending" @click="resendCode({ email })">
-            {{ isResending ? t('auth.reset.resending') : t('auth.reset.resend') }}
-          </Button>
-        </form>
+        <FormField v-slot="{ componentField }" name="confirmPassword">
+          <FormItem>
+            <FormControl>
+              <PasswordInput
+                autocomplete="new-password"
+                :placeholder="t('auth.reset.confirmPlaceholder')"
+                v-bind="componentField"
+                :disabled="isLoading"
+                class="h-12 rounded-full border-slate-200 bg-white px-5 placeholder:text-slate-400"
+              />
+            </FormControl>
+            <FormMessage class="ml-5" />
+          </FormItem>
+        </FormField>
 
-        <form v-else @submit="onSubmit" class="w-full max-w-sm space-y-4">
-          <FormField v-slot="{ componentField }" name="password">
-            <FormItem>
-              <FormControl>
-                <PasswordInput :placeholder="t('auth.reset.newPasswordPlaceholder')" v-bind="componentField" :disabled="isLoading" class="rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm" />
-              </FormControl>
-              <FormMessage class="ml-4" />
-            </FormItem>
-          </FormField>
+        <Button type="submit" variant="navy" class="mt-4 h-12 w-full rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isLoading">
+          <Loader2 v-if="isLoading" class="size-5 animate-spin" />
+          <span v-else>{{ t('auth.reset.save') }}</span>
+        </Button>
+      </form>
 
-          <FormField v-slot="{ componentField }" name="confirmPassword">
-            <FormItem>
-              <FormControl>
-                <PasswordInput :placeholder="t('auth.reset.confirmPlaceholder')" v-bind="componentField" :disabled="isLoading" class="rounded-full h-12 px-5 bg-white border-slate-200 focus-visible:ring-navy-internity/20 shadow-sm" />
-              </FormControl>
-              <FormMessage class="ml-4" />
-            </FormItem>
-          </FormField>
-
-          <Button type="submit" variant="navy" class="mt-8 w-full py-6 rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isLoading">
-            <Loader2 v-if="isLoading" class="h-5 w-5 animate-spin" />
-            <span v-else>{{ t('auth.reset.save') }}</span>
-          </Button>
-        </form>
-
-        <RouterLink to="/forgot-password" class="mt-8 text-sm text-slate-400 hover:text-navy-internity transition-colors font-medium flex items-center gap-2">
-          <ArrowLeft class="w-4 h-4" /> {{ t('auth.reset.changeEmail') }}
-        </RouterLink>
-        </div>
-
-      </div>
+      <RouterLink to="/forgot-password" class="mx-auto mt-10 flex w-fit items-center gap-2 text-sm font-medium text-slate-400 transition-colors hover:text-navy-internity">
+        <ArrowLeft class="size-4" />
+        {{ t('auth.reset.changeEmail') }}
+      </RouterLink>
     </div>
-  </div>
+  </AuthSplitLayout>
 </template>
-

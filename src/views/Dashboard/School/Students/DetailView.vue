@@ -127,7 +127,7 @@ const columns = computed<ColumnDef<Guardian>[]>(() => [
       :icon="Users"
     >
       <template v-if="canUpdate" #actions>
-        <Button variant="outline" @click="router.push({ name: 'school.students.edit', params: { id: studentId } })">
+        <Button variant="navy" @click="router.push({ name: 'school.students.edit', params: { id: studentId } })">
           <Edit class="w-4 h-4" />
           {{ t('schoolPeople.shared.edit') }}
         </Button>

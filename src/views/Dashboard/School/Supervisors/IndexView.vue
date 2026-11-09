@@ -14,7 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { useSupervisorsQuery } from '@/hooks/School/Supervisors/supervisor.queries';
 import { useDeleteSupervisorMutation } from '@/hooks/School/Supervisors/supervisor.mutations';
 import ImportSupervisorModal from './_components/ImportSupervisorModal.vue';
-import { UsersRound, Plus, Edit, Trash2, FileUp } from '@lucide/vue';
+import { UsersRound, Plus, Edit, Trash2, Upload } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Supervisor, SupervisorFilters } from '@/types/School/Supervisors/supervisor';
@@ -134,22 +134,15 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
     >
       <template #action>
         <div class="flex flex-wrap gap-2">
-          <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.supervisors.create' })">
+          <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.supervisors.create' })">
             <Plus class="w-4 h-4 " /> {{ t('schoolPeople.supervisors.index.add') }}
           </Button>
-          <Button v-if="canCreate" variant="navyOutline" @click="showImportModal = true">
-            <FileUp class="w-4 h-4 " /> {{ t('schoolPeople.supervisors.index.import') }}
+          <Button v-if="canCreate" variant="gradientNavy" @click="showImportModal = true">
+            <Upload class="w-4 h-4 " /> {{ t('schoolPeople.supervisors.index.import') }}
           </Button>
         </div>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input
-        v-model="filters.search"
-        :placeholder="t('schoolPeople.supervisors.index.searchPlaceholder')"
-      />
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -163,7 +156,16 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Input
+            v-model="filters.search"
+            :placeholder="t('schoolPeople.supervisors.index.searchPlaceholder')"
+          />
+        </FilterContainer>
+      </template>
+    </BaseTable>
 
     <ImportSupervisorModal v-if="canCreate" v-model:open="showImportModal" />
   </div>

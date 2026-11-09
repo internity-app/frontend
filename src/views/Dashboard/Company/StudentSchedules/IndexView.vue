@@ -15,6 +15,7 @@ import {
   useScheduleFilterOptionsQuery,
 } from '@/hooks/Company/StudentSchedules/studentSchedule.queries';
 import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
+import { studentOptionDetails } from '@/lib/display';
 import { CalendarDays, CalendarSearch, UserRound } from '@lucide/vue';
 import type { CompanyFilters } from '@/types/School/Companies/company';
 import type {
@@ -66,7 +67,8 @@ const canReadPlacements = authStore.hasPermission(authStore.isCompanyUser ? 'men
 const { data: placementOptionsData, isFetching: isFetchingPlacements } = canReadPlacements ? usePlacementOptionsQuery(placementFilters) : { data: ref(undefined), isFetching: ref(false) };
 const placementOptions = computed(() => (placementOptionsData.value?.data?.data ?? []).map((placement) => ({
   value: placement.id,
-  label: `${placement.student?.full_name || '-'}${placement.student?.student_number ? ` (${placement.student.student_number})` : ''}`
+  label: placement.student?.full_name || '-',
+  details: studentOptionDetails({ nis: placement.student?.student_number, className: placement.student?.class?.name })
 })));
 
 const { data: placementDetailData } = canReadPlacements ? usePlacementDetailQuery(selectedPlacementId) : { data: ref(undefined) };
@@ -186,16 +188,22 @@ const handleSelectDay = (day: StudentScheduleDay) => {
           <div class="p-2 rounded-lg bg-slate-100 text-teal-internity shrink-0">
             <UserRound class="w-5 h-5" />
           </div>
-          <div class="flex flex-col">
+          <div class="flex flex-col gap-0.5">
             <span class="text-sm font-bold text-navy-internity">{{ selectedPlacement?.student?.full_name || t('companyAdmin.studentSchedules.index.selectedStudent') }}</span>
-            <span class="text-xs text-slate-500">
-              <template v-if="selectedPlacement">
-                {{ selectedPlacement.student?.student_number || '-' }}
-                &middot; {{ selectedPlacement.company?.name || '-' }}
-                <template v-if="selectedPlacement.company_branch">&middot; {{ selectedPlacement.company_branch.name }}</template>
-              </template>
-              <template v-else>{{ t('companyAdmin.studentSchedules.index.placementNumber', { id: selectedPlacementId }) }}</template>
-            </span>
+            <template v-if="selectedPlacement">
+              <span class="flex gap-1.5 text-xs">
+                <span class="text-slate-400">{{ t('ui.studentIdentity.nis') }}</span>
+                <span class="text-slate-600">{{ selectedPlacement.student?.student_number || '-' }}</span>
+              </span>
+              <span v-if="selectedPlacement.student?.class" class="flex gap-1.5 text-xs">
+                <span class="text-slate-400">{{ t('ui.studentIdentity.class') }}</span>
+                <span class="text-slate-600">{{ selectedPlacement.student.class.name }}</span>
+              </span>
+              <span class="text-xs text-slate-500">
+                {{ selectedPlacement.company?.name || '-' }}<template v-if="selectedPlacement.company_branch"> &middot; {{ selectedPlacement.company_branch.name }}</template>
+              </span>
+            </template>
+            <span v-else class="text-xs text-slate-500">{{ t('companyAdmin.studentSchedules.index.placementNumber', { id: selectedPlacementId }) }}</span>
           </div>
         </div>
       </div>

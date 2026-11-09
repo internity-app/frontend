@@ -93,6 +93,8 @@
     "expand": "Expand Sidebar",
     "collapse": "Collapse Sidebar",
     "logoAlt": "Internity Logo",
-    "backgroundAlt": "Sidebar Background"
+    "backgroundAlt": "Sidebar Background",
+    "npsn": "NPSN {npsn}",
+    "companyLabel": "Partner Company"
   }
 }

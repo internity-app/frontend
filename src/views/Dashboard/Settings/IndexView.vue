@@ -278,11 +278,11 @@ const roleName = computed(() => {
 
             <div v-else class="space-y-4">
               <div class="flex gap-2">
-                <Button type="button" :variant="signatureMode === 'draw' ? 'navy' : 'navyOutline'" @click="setSignatureMode('draw')">
+                <Button type="button" :variant="signatureMode === 'draw' ? 'navy' : 'outline'" @click="setSignatureMode('draw')">
                   <PenTool class="size-4" />
                   {{ t('settings.signature.modeDraw') }}
                 </Button>
-                <Button type="button" :variant="signatureMode === 'upload' ? 'navy' : 'navyOutline'" @click="setSignatureMode('upload')">
+                <Button type="button" :variant="signatureMode === 'upload' ? 'navy' : 'outline'" @click="setSignatureMode('upload')">
                   <Upload class="size-4" />
                   {{ t('settings.signature.modeUpload') }}
                 </Button>
@@ -298,7 +298,7 @@ const roleName = computed(() => {
                 <p v-if="signatureError" class="text-xs text-red-600">{{ signatureError }}</p>
               </div>
               <div v-if="pendingSignature" class="mt-4 flex flex-col items-center gap-3">
-                <Button variant="teal" @click="handleUploadSignatureFile" :disabled="isUploadingSignature" class="cursor-pointer shadow-sm">
+                <Button variant="navy" @click="handleUploadSignatureFile" :disabled="isUploadingSignature" class="cursor-pointer shadow-sm">
                   <Save :size="14" />
                   {{ t('settings.signature.save') }}
                 </Button>

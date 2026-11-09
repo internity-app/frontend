@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n';
 import { formatDateTime, formatDateTimeShort } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
 import BaseTable from '@/components/ui/BaseTable.vue';
+import FilterContainer from '@/components/ui/FilterContainer.vue';
+import SearchInput from '@/components/ui/SearchInput.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -26,21 +28,19 @@ const actionLabel = (action: string) => {
   const key = `system.security.audit.actions.${action}`;
   return te(key) ? t(key) : action;
 };
-const props = defineProps<{
-  search: string;
-}>();
+const search = defineModel<string>('search', { required: true });
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 
 const queryFilters = computed<AuditLogFilters>(() => {
   const f: AuditLogFilters = { page: pageIndex.value, per_page: perPage.value };
-  if (props.search) f.search = props.search;
+  if (search.value) f.search = search.value;
   return f;
 });
 
 const { data, isLoading } = useAuditLogsQuery(queryFilters);
 
-watch(() => props.search, resetPage);
+watch(search, resetPage);
 
 const isModalOpen = ref(false);
 const selectedLogId = ref<number | null>(null);
@@ -99,7 +99,7 @@ const columns = computed<ColumnDef<AuditLog>[]>(() => [
       title: t('system.common.detail'),
       'aria-label': t('system.common.detail'),
       onClick: () => openDetail(row.original.id)
-    }, () => h(Eye, { class: 'size-4 text-teal-internity' }))
+    }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' }))
   }
 ]);
 </script>
@@ -118,7 +118,13 @@ const columns = computed<ColumnDef<AuditLog>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="search.trim() !== ''" @reset="search = ''">
+          <SearchInput v-model="search" :placeholder="t('system.security.audit.searchPlaceholder')" />
+        </FilterContainer>
+      </template>
+    </BaseTable>
 
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-2xl overflow-x-hidden">

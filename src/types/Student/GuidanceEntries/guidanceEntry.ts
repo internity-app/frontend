@@ -12,11 +12,18 @@ export interface GuidanceStaffSummary {
   full_name: string | null;
 }
 
+export interface GuidanceJournalStatus {
+  is_signed: boolean;
+  signed_at: string | null;
+  signer: GuidanceStaffSummary | null;
+}
+
 export interface GuidanceEntry {
   id: number;
   guidance_journal_id: number;
   internship_placement_id: number | null;
   report_title: string | null;
+  journal: GuidanceJournalStatus | null;
   student: GuidanceStudentSummary | null;
   company_name: string | null;
   entry_date: string;

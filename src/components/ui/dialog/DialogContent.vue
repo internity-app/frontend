@@ -45,7 +45,7 @@ const handlePointerDownOutside = (e: Event) => {
       v-bind="{ ...$attrs, ...forwarded }"
       :class="
         cn(
-          'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-1/2 left-1/2 z-50 grid max-h-11/12 w-11/12 -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-lg border p-4 shadow-lg duration-200 *:min-w-0 sm:w-full sm:max-w-lg sm:p-6',
+          'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-1/2 left-1/2 z-50 grid max-h-11/12 w-11/12 -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-2xl border border-slate-200 p-4 shadow-2xl duration-200 *:min-w-0 sm:w-full sm:max-w-lg sm:p-6',
           props.class,
         )"
       @pointer-down-outside="handlePointerDownOutside"

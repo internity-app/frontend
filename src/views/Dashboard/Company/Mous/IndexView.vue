@@ -88,7 +88,7 @@ const columns = computed<ColumnDef<CompanyMou>[]>(() => [
       size: 'icon',
       title: t('companyPortal.mous.index.view'),
       onClick: () => router.push({ name: 'company.mous.detail', params: { id: row.original.id } }),
-    }, () => h(Eye, { class: 'w-4 h-4' })),
+    }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
   },
 ]);
 </script>
@@ -100,21 +100,6 @@ const columns = computed<ColumnDef<CompanyMou>[]>(() => [
       :subtitle="t('companyPortal.mous.index.subtitle')"
       :icon="FileSignature"
     />
-
-    <FilterContainer v-if="canReadPartnerships" :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Select
-        :model-value="schoolId ? String(schoolId) : 'all'"
-        @update:model-value="(v) => schoolId = v === 'all' ? null : Number(v)"
-      >
-        <SelectTrigger>
-          <SelectValue :placeholder="t('companyPortal.mous.index.schoolPlaceholder')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('companyPortal.mous.index.allSchools') }}</SelectItem>
-          <SelectItem v-for="school in schools" :key="school.id" :value="String(school.id)">{{ school.name }}</SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -128,6 +113,23 @@ const columns = computed<ColumnDef<CompanyMou>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template v-if="canReadPartnerships" #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Select
+            :model-value="schoolId ? String(schoolId) : 'all'"
+            @update:model-value="(v) => schoolId = v === 'all' ? null : Number(v)"
+          >
+            <SelectTrigger>
+              <SelectValue :placeholder="t('companyPortal.mous.index.schoolPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('companyPortal.mous.index.allSchools') }}</SelectItem>
+              <SelectItem v-for="school in schools" :key="school.id" :value="String(school.id)">{{ school.name }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

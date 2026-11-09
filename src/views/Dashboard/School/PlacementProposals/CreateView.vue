@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
 import { toStr } from '@/lib/utils';
+import { studentOptionDetails } from '@/lib/display';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { usePlacementFormOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
+import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useAuthStore } from '@/stores/auth';
 import { useCreatePlacementProposalMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
 import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
@@ -32,6 +34,7 @@ const authStore = useAuthStore();
 const schema = computed(() => z.object({
   internship_period_id: z.number({ message: t('schoolPlacement.proposals.form.validation.periodRequired') }).min(1, t('schoolPlacement.proposals.form.validation.periodRequired')),
   company_id: z.number({ message: t('schoolPlacement.proposals.form.validation.companyRequired') }).min(1, t('schoolPlacement.proposals.form.validation.companyRequired')),
+  company_branch_id: z.number().nullable(),
   major_id: z.number().nullable(),
   student_ids: z.array(z.number()).min(1, t('schoolPlacement.proposals.form.validation.studentsRequired')),
   proposal_number: z.string().max(100, t('schoolPlacement.proposals.form.validation.numberMax')).nullable().optional(),
@@ -41,6 +44,7 @@ const schema = computed(() => z.object({
 interface ProposalFormValues {
   internship_period_id: number;
   company_id: number;
+  company_branch_id: number | null;
   major_id: number | null;
   student_ids: number[];
   proposal_number: string | null;
@@ -49,7 +53,7 @@ interface ProposalFormValues {
 
 const { handleSubmit, setFieldValue, values } = useForm<ProposalFormValues>({
   validationSchema: schema,
-  initialValues: { internship_period_id: 0, company_id: 0, major_id: authStore.user?.profile?.major_id ?? null, student_ids: [], proposal_number: null, notes: null },
+  initialValues: { internship_period_id: 0, company_id: 0, company_branch_id: null, major_id: authStore.user?.profile?.major_id ?? null, student_ids: [], proposal_number: null, notes: null },
 });
 
 const NONE = 'none';
@@ -78,6 +82,18 @@ watch(formOptions, (options) => {
 const companyOptions = computed(() => (formOptions.value?.data?.companies ?? []).map((o) => ({ value: o.id, label: o.name })));
 const companyLabel = ref('');
 
+const canReadBranches = authStore.hasPermission('company-branches:read');
+const branchFilters = computed(() => ({ company_id: values.company_id, per_page: 100 }));
+const hasCompany = computed(() => values.company_id > 0);
+const { data: branchesData } = canReadBranches ? useBranchesQuery(branchFilters, hasCompany) : { data: ref(undefined) };
+const branchOptions = computed(() => (hasCompany.value ? branchesData.value?.data?.data ?? [] : []));
+
+const changeCompany = (val: string | number | null) => {
+  companyLabel.value = companyOptions.value.find((o) => o.value === val)?.label ?? '';
+  setFieldValue('company_id', Number(val ?? 0));
+  setFieldValue('company_branch_id', null);
+};
+
 interface PickedStudent {
   id: number;
   label: string;
@@ -90,7 +106,8 @@ const studentOptions = computed(() => (formOptions.value?.data?.available_studen
   .filter((o) => !values.major_id || o.major_id === values.major_id)
   .map((o) => ({
     value: o.id,
-    label: [o.student_number, o.name].filter(Boolean).join(' - ') + (o.class_name ? ` (${o.class_name})` : ''),
+    label: o.name || '-',
+    details: studentOptionDetails({ nis: o.student_number, className: o.class_name }),
     majorId: o.major_id,
   })));
 
@@ -139,6 +156,7 @@ const onSubmit = handleSubmit((formValues) => {
   const payload: CreatePlacementProposalPayload = {
     internship_period_id: formValues.internship_period_id,
     company_id: formValues.company_id,
+    company_branch_id: formValues.company_branch_id,
     major_id: formValues.major_id,
     student_ids: formValues.student_ids,
     proposal_number: formValues.proposal_number?.trim() || null,
@@ -191,8 +209,28 @@ const onSubmit = handleSubmit((formValues) => {
               :selected-label="companyLabel"
               :loading="isFetchingOptions"
               :placeholder="t('schoolPlacement.proposals.form.companyPlaceholder')"
-              @update:model-value="(val) => { companyLabel = companyOptions.find((o) => o.value === val)?.label ?? ''; setFieldValue('company_id', Number(val ?? 0)); }"
+              @update:model-value="changeCompany"
             />
+            <FormMessage />
+          </FormItem>
+        </FormField>
+
+        <FormField v-if="canReadBranches" name="company_branch_id">
+          <FormItem>
+            <FormLabel>{{ t('schoolPlacement.proposals.form.branch') }}</FormLabel>
+            <Select
+              :model-value="values.company_branch_id ? toStr(values.company_branch_id) : NONE"
+              :disabled="branchOptions.length === 0"
+              @update:model-value="(val) => setFieldValue('company_branch_id', val === NONE ? null : Number(val))"
+            >
+              <FormControl>
+                <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
+              </FormControl>
+              <SelectContent>
+                <SelectItem :value="NONE">{{ t('schoolPlacement.proposals.form.branchNone') }}</SelectItem>
+                <SelectItem v-for="opt in branchOptions" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
+              </SelectContent>
+            </Select>
             <FormMessage />
           </FormItem>
         </FormField>
@@ -212,17 +250,6 @@ const onSubmit = handleSubmit((formValues) => {
                 <SelectItem v-for="opt in majorOptions" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
               </SelectContent>
             </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
-
-        <FormField v-slot="{ componentField }" name="proposal_number">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('schoolPlacement.proposals.form.number') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" :placeholder="t('schoolPlacement.proposals.form.numberPlaceholder')" />
-            </FormControl>
-            <p class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.form.numberHint') }}</p>
             <FormMessage />
           </FormItem>
         </FormField>
@@ -247,6 +274,17 @@ const onSubmit = handleSubmit((formValues) => {
               </Badge>
             </div>
             <p class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.form.studentsSelected', { count: values.student_ids.length }) }}</p>
+            <FormMessage />
+          </FormItem>
+        </FormField>
+
+        <FormField v-slot="{ componentField }" name="proposal_number">
+          <FormItem class="md:col-span-2">
+            <FormLabel>{{ t('schoolPlacement.proposals.form.number') }}</FormLabel>
+            <FormControl>
+              <Input v-bind="componentField" :placeholder="t('schoolPlacement.proposals.form.numberPlaceholder')" />
+            </FormControl>
+            <p class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.form.numberHint') }}</p>
             <FormMessage />
           </FormItem>
         </FormField>

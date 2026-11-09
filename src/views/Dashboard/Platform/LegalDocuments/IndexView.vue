@@ -133,7 +133,7 @@ const columns = computed<ColumnDef<LegalDocument>[]>(() => [
           size: 'icon',
           title: t('platform.legalDocuments.index.view'),
           onClick: () => handleView(row.original)
-        }, () => h(Eye, { class: 'w-4 h-4' })),
+        }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
         canUpdate.value && !row.original.is_published ? h(Button, {
           variant: 'outline',
           size: 'icon',
@@ -166,7 +166,7 @@ const columns = computed<ColumnDef<LegalDocument>[]>(() => [
       :icon="FileText"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'platform.legal-documents.create' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'platform.legal-documents.create' })">
           <Plus class="w-4 h-4" />
           {{ t('platform.legalDocuments.index.create') }}
         </Button>
@@ -181,29 +181,6 @@ const columns = computed<ColumnDef<LegalDocument>[]>(() => [
       </div>
     </div>
 
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Select v-model="filters.type">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('platform.legalDocuments.index.allTypes')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('platform.legalDocuments.index.allTypes') }}</SelectItem>
-          <SelectItem value="terms_and_conditions">{{ t('platform.legalDocuments.type.terms_and_conditions') }}</SelectItem>
-          <SelectItem value="privacy_policy">{{ t('platform.legalDocuments.type.privacy_policy') }}</SelectItem>
-        </SelectContent>
-      </Select>
-      <Select v-model="filters.is_published">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('platform.legalDocuments.index.allStatuses')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('platform.legalDocuments.index.allStatuses') }}</SelectItem>
-          <SelectItem value="1">{{ t('platform.legalDocuments.index.activePublished') }}</SelectItem>
-          <SelectItem value="0">{{ t('platform.legalDocuments.index.draft') }}</SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
-
     <BaseTable
       :columns="columns"
       :data="data?.data?.data || []"
@@ -216,7 +193,32 @@ const columns = computed<ColumnDef<LegalDocument>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Select v-model="filters.type">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('platform.legalDocuments.index.allTypes')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('platform.legalDocuments.index.allTypes') }}</SelectItem>
+              <SelectItem value="terms_and_conditions">{{ t('platform.legalDocuments.type.terms_and_conditions') }}</SelectItem>
+              <SelectItem value="privacy_policy">{{ t('platform.legalDocuments.type.privacy_policy') }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="filters.is_published">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('platform.legalDocuments.index.allStatuses')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('platform.legalDocuments.index.allStatuses') }}</SelectItem>
+              <SelectItem value="1">{{ t('platform.legalDocuments.index.activePublished') }}</SelectItem>
+              <SelectItem value="0">{{ t('platform.legalDocuments.index.draft') }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
 
     <Dialog :open="isDetailOpen" @update:open="isDetailOpen = $event">
       <DialogContent class="max-w-2xl flex flex-col">
@@ -255,19 +257,18 @@ const columns = computed<ColumnDef<LegalDocument>[]>(() => [
           </div>
         </div>
 
-        <DialogFooter class="border-t pt-4 flex sm:justify-between items-center gap-2">
+        <DialogFooter class="border-t pt-4 flex items-center gap-2">
+          <Button variant="outline" @click="isDetailOpen = false">
+            <X class="w-4 h-4" />
+            {{ t('ui.dialog.close') }}
+          </Button>
           <Button
             v-if="canPublish && selectedDocument && !selectedDocument.is_published"
-            variant="tealOutline"
+            variant="navy"
             @click="handlePublishFromModal"
           >
             <UploadCloud class="w-4 h-4" />
             {{ t('platform.legalDocuments.index.publish') }}
-          </Button>
-          <div v-else />
-          <Button variant="outline" @click="isDetailOpen = false">
-            <X class="w-4 h-4" />
-            {{ t('ui.dialog.close') }}
           </Button>
         </DialogFooter>
       </DialogContent>

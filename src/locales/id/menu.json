@@ -93,6 +93,8 @@
     "expand": "Perluas Sidebar",
     "collapse": "Ciutkan Sidebar",
     "logoAlt": "Logo Internity",
-    "backgroundAlt": "Latar Sidebar"
+    "backgroundAlt": "Latar Sidebar",
+    "npsn": "NPSN {npsn}",
+    "companyLabel": "Perusahaan Mitra"
   }
 }

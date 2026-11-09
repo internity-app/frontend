@@ -177,44 +177,46 @@ const columns = computed<ColumnDef<CoachingMonitoring>[]>(() => [
       :icon="MessageSquareText"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.coaching-monitoring.create' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.coaching-monitoring.create' })">
           <Plus class="w-4 h-4 " /> {{ t('schoolFeedback.coachingMonitoring.index.create') }}
         </Button>
       </template>
     </PageHeader>
 
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <AcademicPeriodFilter
-        :academic-years="filterOptions?.data?.academic_years || []"
-        :periods="filterOptions?.data?.internship_periods || []"
-        v-model:academic-year-id="academicYearId"
-        v-model:period-id="filters.internship_period_id"
-      />
-
-      <Input
-        v-model="filters.search"
-        :placeholder="t('schoolFeedback.coachingMonitoring.index.searchPlaceholder')"
-      />
-
-      <Select
-        :model-value="filters.category ?? 'all'"
-        @update:model-value="(v) => { filters.category = v === 'all' ? undefined : String(v); }"
-      >
-        <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.coachingMonitoring.index.categoryPlaceholder')" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('schoolFeedback.coachingMonitoring.index.allCategories') }}</SelectItem>
-          <SelectItem v-for="cat in filterOptions?.data?.categories || []" :key="cat.value" :value="cat.value">
-            {{ categoryLabel(cat.value, cat.label) }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
-
     <BaseTable
       :columns="columns"
       :data="rows"
       :is-loading="isLoading"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <AcademicPeriodFilter
+            :academic-years="filterOptions?.data?.academic_years || []"
+            :periods="filterOptions?.data?.internship_periods || []"
+            v-model:academic-year-id="academicYearId"
+            v-model:period-id="filters.internship_period_id"
+          />
+
+          <Input
+            v-model="filters.search"
+            :placeholder="t('schoolFeedback.coachingMonitoring.index.searchPlaceholder')"
+          />
+
+          <Select
+            :model-value="filters.category ?? 'all'"
+            @update:model-value="(v) => { filters.category = v === 'all' ? undefined : String(v); }"
+          >
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.coachingMonitoring.index.categoryPlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolFeedback.coachingMonitoring.index.allCategories') }}</SelectItem>
+              <SelectItem v-for="cat in filterOptions?.data?.categories || []" :key="cat.value" :value="cat.value">
+                {{ categoryLabel(cat.value, cat.label) }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
 
     <ImagePreviewDialog v-model:open="previewOpen" :images="previewImages" :start-index="previewStart" />
   </div>

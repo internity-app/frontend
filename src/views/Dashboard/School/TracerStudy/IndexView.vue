@@ -204,10 +204,10 @@ const columns = computed<ColumnDef<TracerStudy>[]>(() => [
     >
       <template #action>
         <div class="flex gap-2">
-          <Button v-if="canDownloadArchive" variant="navy" @click="showArchiveDialog = true">
+          <Button v-if="canDownloadArchive" variant="gradientTeal" @click="showArchiveDialog = true">
             <Archive class="w-4 h-4 " /> {{ t('schoolPeople.tracerStudy.index.downloadArchive') }}
           </Button>
-          <Button v-if="canExport" variant="tealOutline" :disabled="isExporting" @click="handleExport">
+          <Button v-if="canExport" variant="gradientTeal" :disabled="isExporting" @click="handleExport">
             <Loader2 v-if="isExporting" class="w-4 h-4 mr-2 animate-spin" />
             <Download v-else class="w-4 h-4 " />
             {{ t('schoolPeople.tracerStudy.index.export') }}

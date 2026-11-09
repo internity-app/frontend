@@ -5,11 +5,10 @@
   "heroDescription": "Hubungkan akun dengan kode pairing dari sekolah untuk melihat kehadiran, jurnal, dan nilai PKL anak Anda.",
   "code": {
     "label": "Kode Pairing",
-    "placeholder": "Contoh: K7X9PQ",
+    "subtitle": "Tautkan akun Anda ke data siswa dengan memasukkan kode pairing",
     "continue": "Lanjutkan",
     "hint": "Kode pairing diberikan oleh sekolah dan berlaku 7 hari, hanya untuk satu kali pemakaian.",
-    "required": "Kode pairing wajib diisi",
-    "maxLength": "Kode maksimal 64 karakter"
+    "length": "Kode pairing harus 6 karakter"
   },
   "claimed": {
     "title": "Berhasil Terhubung",

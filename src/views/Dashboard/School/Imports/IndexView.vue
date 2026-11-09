@@ -101,7 +101,7 @@ const columns = computed<ColumnDef<ImportBatch>[]>(() => [
             size: 'icon',
             title: t('schoolAcademic.imports.index.viewLog'),
             onClick: () => openErrorLog(row.original.id)
-          }, () => h(Eye, { class: 'w-4 h-4' }))
+          }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' }))
         ]);
       }
       if (row.original.status === 'completed') {
@@ -123,32 +123,6 @@ const columns = computed<ColumnDef<ImportBatch>[]>(() => [
       :icon="UploadCloud"
     />
 
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Select v-model="filters.type">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('schoolAcademic.imports.index.filters.allTypes')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('schoolAcademic.imports.index.filters.allTypes') }}</SelectItem>
-          <SelectItem value="students">{{ t('schoolAcademic.imports.index.types.students') }}</SelectItem>
-          <SelectItem value="school_users">{{ t('schoolAcademic.imports.index.types.schoolUsers') }}</SelectItem>
-          <SelectItem value="companies">{{ t('schoolAcademic.imports.index.types.companies') }}</SelectItem>
-        </SelectContent>
-      </Select>
-      <Select v-model="filters.status">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('schoolAcademic.imports.index.filters.allStatuses')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('schoolAcademic.imports.index.filters.allStatuses') }}</SelectItem>
-          <SelectItem value="pending">{{ t('schoolAcademic.imports.index.statuses.pending') }}</SelectItem>
-          <SelectItem value="processing">{{ t('schoolAcademic.imports.index.statuses.processing') }}</SelectItem>
-          <SelectItem value="completed">{{ t('schoolAcademic.imports.index.statuses.completed') }}</SelectItem>
-          <SelectItem value="failed">{{ t('schoolAcademic.imports.index.statuses.failed') }}</SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
-
     <BaseTable
       :columns="columns"
       :data="data?.data?.data || []"
@@ -161,7 +135,35 @@ const columns = computed<ColumnDef<ImportBatch>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Select v-model="filters.type">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('schoolAcademic.imports.index.filters.allTypes')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolAcademic.imports.index.filters.allTypes') }}</SelectItem>
+              <SelectItem value="students">{{ t('schoolAcademic.imports.index.types.students') }}</SelectItem>
+              <SelectItem value="school_users">{{ t('schoolAcademic.imports.index.types.schoolUsers') }}</SelectItem>
+              <SelectItem value="companies">{{ t('schoolAcademic.imports.index.types.companies') }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="filters.status">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('schoolAcademic.imports.index.filters.allStatuses')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolAcademic.imports.index.filters.allStatuses') }}</SelectItem>
+              <SelectItem value="pending">{{ t('schoolAcademic.imports.index.statuses.pending') }}</SelectItem>
+              <SelectItem value="processing">{{ t('schoolAcademic.imports.index.statuses.processing') }}</SelectItem>
+              <SelectItem value="completed">{{ t('schoolAcademic.imports.index.statuses.completed') }}</SelectItem>
+              <SelectItem value="failed">{{ t('schoolAcademic.imports.index.statuses.failed') }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
 
     <ErrorLogModal v-model:open="isErrorModalOpen" :batch-id="selectedBatchId" />
   </div>

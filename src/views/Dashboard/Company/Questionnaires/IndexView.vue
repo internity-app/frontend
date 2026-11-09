@@ -116,7 +116,7 @@ const columns = computed<ColumnDef<Questionnaire>[]>(() => [
         size: 'icon',
         title: t('companyAssessment.questionnaires.index.detail'),
         onClick: () => router.push({ name: 'company.questionnaires.detail', params: { id: row.original.id } })
-      }, () => h(Eye, { class: 'w-4 h-4 text-teal-600' })),
+      }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
       canUpdate.value && h(Button, {
         variant: 'outline',
         size: 'icon',
@@ -143,38 +143,11 @@ const columns = computed<ColumnDef<Questionnaire>[]>(() => [
       :icon="ClipboardList"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'company.questionnaires.create' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'company.questionnaires.create' })">
           <Plus class="w-4 h-4 mr-2" /> {{ t('companyAssessment.questionnaires.index.create') }}
         </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input v-model="search" :placeholder="t('companyAssessment.questionnaires.index.searchPlaceholder')" @update:model-value="resetPage" />
-
-      <AsyncSelect
-        v-if="showCompanyFilter"
-        v-model:search="companySearch"
-        :model-value="companyId ?? null"
-        :options="companyOptions"
-        :loading="isFetchingCompanies"
-        :placeholder="t('companyAssessment.questionnaires.index.companyPlaceholder')"
-        clearable
-        @update:model-value="(v) => { companyId = v === null ? undefined : Number(v); resetPage(); }"
-      />
-
-      <Select
-        :model-value="status"
-        @update:model-value="(v) => { status = String(v) as 'all' | 'active' | 'inactive'; resetPage(); }"
-      >
-        <SelectTrigger><SelectValue :placeholder="t('companyAssessment.questionnaires.index.statusPlaceholder')" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('companyAssessment.questionnaires.index.allStatuses') }}</SelectItem>
-          <SelectItem value="active">{{ t('companyAssessment.questionnaires.index.active') }}</SelectItem>
-          <SelectItem value="inactive">{{ t('companyAssessment.questionnaires.index.inactive') }}</SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -188,6 +161,35 @@ const columns = computed<ColumnDef<Questionnaire>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Input v-model="search" :placeholder="t('companyAssessment.questionnaires.index.searchPlaceholder')" @update:model-value="resetPage" />
+
+          <AsyncSelect
+            v-if="showCompanyFilter"
+            v-model:search="companySearch"
+            :model-value="companyId ?? null"
+            :options="companyOptions"
+            :loading="isFetchingCompanies"
+            :placeholder="t('companyAssessment.questionnaires.index.companyPlaceholder')"
+            clearable
+            @update:model-value="(v) => { companyId = v === null ? undefined : Number(v); resetPage(); }"
+          />
+
+          <Select
+            :model-value="status"
+            @update:model-value="(v) => { status = String(v) as 'all' | 'active' | 'inactive'; resetPage(); }"
+          >
+            <SelectTrigger><SelectValue :placeholder="t('companyAssessment.questionnaires.index.statusPlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('companyAssessment.questionnaires.index.allStatuses') }}</SelectItem>
+              <SelectItem value="active">{{ t('companyAssessment.questionnaires.index.active') }}</SelectItem>
+              <SelectItem value="inactive">{{ t('companyAssessment.questionnaires.index.inactive') }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

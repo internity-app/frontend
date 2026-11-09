@@ -55,8 +55,6 @@
       "loading": "Loading journal data...",
       "verify": "Verify",
       "student": "Student",
-      "nis": "Student ID {nis}",
-      "classMajor": "Class / Major",
       "placement": "Placement",
       "supervisor": "School Supervisor",
       "workHours": "Working Hours",

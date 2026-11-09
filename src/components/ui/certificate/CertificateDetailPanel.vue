@@ -42,7 +42,6 @@ const fileUrl = computed(() => resolveStorageUrl(props.certificate.file?.file_pa
 const typeLabel = computed(() => translateOrRaw(`studentServices.certificates.type.${props.certificate.type}`, props.certificate.type));
 const statusLabel = computed(() => translateOrRaw(`studentServices.certificates.status.${props.certificate.status}`, props.certificate.status));
 const studentName = computed(() => props.certificate.student_name || student.value?.user?.full_name || null);
-const classMajor = computed(() => [student.value?.class?.name, student.value?.class?.major?.name].filter(Boolean).join(' / '));
 const placementText = computed(() => [placement.value?.company?.name, placement.value?.company_branch?.name].filter(Boolean).join(' - '));
 const hasScore = computed(() => isSchool.value && props.certificate.final_score !== null);
 
@@ -85,7 +84,8 @@ const signatureSteps = computed<DetailStep[]>(() =>
         <DetailFieldGrid>
           <DetailField :label="t('ui.certificate.student')" :value="studentName" />
           <DetailField :label="t('ui.certificate.studentNumber')" :value="student?.student_number" />
-          <DetailField :label="t('ui.certificate.classMajor')" :value="classMajor" />
+          <DetailField :label="t('ui.studentIdentity.class')" :value="student?.class?.name" />
+          <DetailField :label="t('ui.studentIdentity.major')" :value="student?.class?.major?.name" />
           <DetailField :label="t('ui.certificate.placement')" :value="placementText" />
           <DetailField :label="t('ui.certificate.issueDate')" :value="certificate.issue_date ? formatDateLong(certificate.issue_date) : null" />
           <DetailField :label="t('ui.certificate.type')" :value="typeLabel" />
@@ -120,7 +120,7 @@ const signatureSteps = computed<DetailStep[]>(() =>
               <p class="break-all text-sm font-semibold text-navy-internity">{{ certificate.file.file_name || t('ui.certificate.fileDefaultName') }}</p>
               <p v-if="certificate.file.file_size" class="text-xs text-slate-500">{{ formatFileSize(certificate.file.file_size) }}</p>
             </div>
-            <Button as-child variant="outline" class="w-full">
+            <Button as-child variant="gradientTeal" class="w-full">
               <a :href="fileUrl" target="_blank" rel="noopener noreferrer">
                 <Download class="w-4 h-4" /> {{ t('ui.certificate.viewDownload') }}
               </a>

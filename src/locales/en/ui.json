@@ -5,6 +5,11 @@
     "loading": "Loading...",
     "clear": "Clear selection"
   },
+  "studentIdentity": {
+    "nis": "NIS",
+    "class": "Class",
+    "major": "Major"
+  },
   "toast": {
     "success": "Success",
     "error": "Failed",
@@ -23,7 +28,9 @@
     "showing": "Showing {range} of {total} entries",
     "show": "Show",
     "perPage": "per page",
-    "page": "Page {page} of {count}"
+    "page": "Page {page} of {count}",
+    "previous": "Previous page",
+    "next": "Next page"
   },
   "filters": {
     "academicYear": "Academic Year",
@@ -196,7 +203,6 @@
     "viewDownload": "View / Download",
     "noFile": "File not available yet.",
     "studentNumber": "Student ID",
-    "classMajor": "Class / Major",
     "sections": {
       "detail": "Certificate Details",
       "detailDescription": "Student and internship placement data on this certificate.",

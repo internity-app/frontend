@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { computed, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ShieldCheck, Activity, Users, Settings } from '@lucide/vue';
+import { ShieldCheck, Activity, Users, Settings, School, Building2, ArrowRight } from '@lucide/vue';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import type { DashboardResponseData } from '@/types/Dashboard/Overview/dashboard';
+import DashboardHeaderActions, { type DashboardAction } from './shared/DashboardHeaderActions.vue';
 
 defineProps<{
   data?: DashboardResponseData;
@@ -11,6 +13,47 @@ defineProps<{
 
 const { t } = useI18n();
 const authStore = useAuthStore();
+
+const headerActions = computed<DashboardAction[]>(() => [
+  { label: t('menu.items.platformAddSchool'), icon: School, to: '/dashboard/platform/schools/create', visible: authStore.hasPermission('platform-schools:create') },
+  { label: t('menu.items.platformAddCompany'), icon: Building2, to: '/dashboard/platform/companies/create', visible: authStore.hasPermission('platform-companies:create') },
+]);
+
+interface ShortcutCard {
+  title: string;
+  description: string;
+  icon: Component;
+  tile: string;
+  to: string;
+  visible: boolean;
+}
+
+const shortcuts = computed<ShortcutCard[]>(() => [
+  {
+    title: t('dashboard.generic.usersTitle'),
+    description: t('dashboard.generic.usersDescription'),
+    icon: Users,
+    tile: 'bg-teal-internity/10 text-teal-internity',
+    to: '/dashboard/system/users',
+    visible: authStore.hasPermission('school-users:read') || authStore.hasPermission('rbac:read') || authStore.hasPermission('companies:read'),
+  },
+  {
+    title: t('dashboard.generic.auditTitle'),
+    description: t('dashboard.generic.auditDescription'),
+    icon: Activity,
+    tile: 'bg-navy-internity/10 text-navy-internity',
+    to: '/dashboard/system/security',
+    visible: authStore.hasPermission('audit-logs:read'),
+  },
+  {
+    title: t('dashboard.generic.configTitle'),
+    description: t('dashboard.generic.configDescription'),
+    icon: Settings,
+    tile: 'bg-amber-100 text-amber-700',
+    to: '/dashboard/system/roles',
+    visible: authStore.hasPermission('rbac:read'),
+  },
+]);
 </script>
 
 <template>
@@ -22,32 +65,29 @@ const authStore = useAuthStore();
       :subtitle="t('dashboard.generic.subtitle')"
       :icon="ShieldCheck"
       :badge="t('dashboard.generic.badge')"
-    />
+    >
+      <template #action>
+        <DashboardHeaderActions :actions="headerActions" />
+      </template>
+    </PageHeader>
 
-    <div class="grid gap-6 md:grid-cols-3">
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col items-center justify-center text-center hover:border-teal-internity transition-colors cursor-pointer group">
-        <div class="h-14 w-14 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center mb-4 group-hover:bg-teal-internity group-hover:text-white transition-colors">
-          <Users :size="24" />
-        </div>
-        <h3 class="font-bold text-navy-internity">{{ t('dashboard.generic.usersTitle') }}</h3>
-        <p class="text-xs text-slate-500 mt-1">{{ t('dashboard.generic.usersDescription') }}</p>
-      </div>
-
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col items-center justify-center text-center hover:border-blue-500 transition-colors cursor-pointer group">
-        <div class="h-14 w-14 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-4 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-          <Activity :size="24" />
-        </div>
-        <h3 class="font-bold text-navy-internity">{{ t('dashboard.generic.auditTitle') }}</h3>
-        <p class="text-xs text-slate-500 mt-1">{{ t('dashboard.generic.auditDescription') }}</p>
-      </div>
-
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col items-center justify-center text-center hover:border-amber-500 transition-colors cursor-pointer group">
-        <div class="h-14 w-14 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mb-4 group-hover:bg-amber-500 group-hover:text-white transition-colors">
-          <Settings :size="24" />
-        </div>
-        <h3 class="font-bold text-navy-internity">{{ t('dashboard.generic.configTitle') }}</h3>
-        <p class="text-xs text-slate-500 mt-1">{{ t('dashboard.generic.configDescription') }}</p>
-      </div>
+    <div class="grid gap-4 md:grid-cols-3">
+      <component
+        :is="card.visible ? 'RouterLink' : 'div'"
+        v-for="card in shortcuts"
+        :key="card.to"
+        v-bind="card.visible ? { to: card.to } : {}"
+        :class="['group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow', card.visible ? 'hover:shadow-md' : 'opacity-60']"
+      >
+        <span :class="['flex size-12 shrink-0 items-center justify-center rounded-xl', card.tile]">
+          <component :is="card.icon" class="size-5" />
+        </span>
+        <span class="min-w-0 flex-1">
+          <span class="block font-bold text-navy-internity">{{ card.title }}</span>
+          <span class="mt-1 block text-sm text-slate-500">{{ card.description }}</span>
+        </span>
+        <ArrowRight v-if="card.visible" class="mt-1 size-4 shrink-0 text-slate-300 transition-colors group-hover:text-teal-internity" />
+      </component>
     </div>
   </div>
 </template>

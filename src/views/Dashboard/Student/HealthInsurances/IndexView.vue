@@ -110,7 +110,7 @@ const columns = computed<ColumnDef<HealthInsurance>[]>(() => [
       :icon="HeartPulse"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'student.health-insurances.create' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'student.health-insurances.create' })">
           <Plus class="w-4 h-4" /> {{ t('healthInsurance.index.create') }}
         </Button>
       </template>

@@ -20,6 +20,8 @@ import { cn } from '@/lib/utils';
 export interface AsyncSelectOption {
   value: string | number;
   label: string | null;
+  /** Keterangan di bawah label pada daftar pilihan, satu baris per item (misalnya NIS, kelas, jurusan). */
+  details?: Array<{ label: string; value: string }>;
 }
 
 /**
@@ -154,7 +156,14 @@ const showClear = computed(() => props.clearable && !props.disabled && model.val
             :value="option.value"
             class="data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground relative flex w-full cursor-default items-center rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none"
           >
-            <span class="truncate">{{ option.label }}</span>
+            <span v-if="!option.details?.length" class="truncate">{{ option.label }}</span>
+            <span v-else class="flex min-w-0 flex-col gap-0.5">
+              <span class="truncate font-medium">{{ option.label }}</span>
+              <span v-for="detail in option.details" :key="detail.label" class="flex min-w-0 gap-1.5 text-xs">
+                <span class="shrink-0 text-slate-400">{{ detail.label }}</span>
+                <span class="truncate text-slate-600">{{ detail.value }}</span>
+              </span>
+            </span>
             <span class="absolute right-2 flex size-3.5 items-center justify-center">
               <ComboboxItemIndicator>
                 <Check class="size-4" />

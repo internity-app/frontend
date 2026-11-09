@@ -46,12 +46,12 @@ useResizeObserver(container, updateIndicator);
   <div
     v-if="variant === 'pill'"
     ref="container"
-    class="relative flex w-full flex-col gap-1 rounded-lg bg-slate-50 p-1 md:inline-flex md:w-auto md:flex-row md:items-center"
+    class="relative flex w-full flex-col gap-1 rounded-xl bg-slate-100 p-1 md:inline-flex md:w-auto md:flex-row md:items-center"
   >
     <span
       v-if="indicator"
       aria-hidden="true"
-      class="pointer-events-none absolute left-0 top-0 rounded-md bg-linear-to-r from-navy-internity to-indigo-900 shadow-sm transition-all duration-300 ease-out motion-reduce:transition-none"
+      class="pointer-events-none absolute left-0 top-0 rounded-lg bg-white shadow-sm transition-all duration-300 ease-out motion-reduce:transition-none"
       :style="indicator"
     />
     <Button
@@ -62,12 +62,12 @@ useResizeObserver(container, updateIndicator);
       variant="ghost"
       :aria-pressed="model === tab.key"
       :class="[
-        'relative z-10 duration-300',
-        model === tab.key ? 'text-white hover:bg-transparent hover:text-white' : 'text-navy-internity',
+        'relative z-10 duration-300 hover:bg-transparent',
+        model === tab.key ? 'font-semibold text-navy-internity hover:text-navy-internity' : 'text-slate-500 hover:text-navy-internity',
       ]"
       @click="model = tab.key"
     >
-      <component :is="tab.icon" v-if="tab.icon" />
+      <component :is="tab.icon" v-if="tab.icon" :class="model === tab.key ? 'text-teal-internity' : ''" />
       {{ tab.label }}
     </Button>
   </div>

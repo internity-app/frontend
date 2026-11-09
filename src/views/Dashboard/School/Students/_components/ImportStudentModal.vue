@@ -102,7 +102,7 @@ const handleUpload = () => {
             <p class="text-sm font-semibold text-navy-internity">{{ t('schoolPeople.students.import.step1') }}</p>
             <p class="text-xs text-slate-500">{{ t('schoolPeople.students.import.step1Hint') }}</p>
           </div>
-          <Button type="button" variant="outline" size="sm" :disabled="isDownloading" @click="downloadTemplate()">
+          <Button type="button" variant="gradientTeal" size="sm" :disabled="isDownloading" @click="downloadTemplate()">
             <Loader2 v-if="isDownloading" class="w-4 h-4 animate-spin" />
             <Download v-else class="w-4 h-4" />
             {{ t('schoolPeople.students.import.downloadTemplate') }}

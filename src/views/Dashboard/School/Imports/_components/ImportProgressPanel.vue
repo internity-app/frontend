@@ -141,7 +141,7 @@ onBeforeUnmount(() => {
     </p>
 
     <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-      <Button v-if="isFinished" type="button" variant="teal" @click="emit('reset')">{{ t('schoolAcademic.imports.progress.importAgain') }}</Button>
+      <Button v-if="isFinished" type="button" variant="gradientNavy" @click="emit('reset')">{{ t('schoolAcademic.imports.progress.importAgain') }}</Button>
       <Button type="button" variant="navy" @click="emit('close')">{{ isFinished ? t('schoolAcademic.imports.progress.done') : t('ui.dialog.close') }}</Button>
     </div>
   </div>

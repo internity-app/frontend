@@ -154,7 +154,6 @@
     "approved": "Sudah disahkan",
     "notApproved": "Belum disahkan",
     "approvedBy": "Disahkan oleh {name} pada {date}.",
-    "statusNote": "Status awal pengesahan tidak tersedia dari server. Status muncul di sini setelah Anda menyimpan judul atau mengesahkan lembar bimbingan.",
     "downloadPdf": "Unduh PDF",
     "pdfNote": "Tanda tangan penutup dan tanggal pengesahan di PDF baru muncul setelah lembar bimbingan disahkan pembimbing.",
     "sign": "Sahkan Lembar Bimbingan",

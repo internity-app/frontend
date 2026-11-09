@@ -50,9 +50,8 @@ const proposal = computed(() => data.value?.data ?? null);
 const canReview = computed(() => authStore.hasPermission('placements:approve') && proposal.value?.status === 'Submitted');
 const canUpdate = computed(() => authStore.hasPermission('placements:update') && proposal.value?.status === 'Received');
 const canUploadLetter = computed(() => (
-  authStore.hasPermission('placements:create')
-  && !canReview.value
-  && (proposal.value?.status === 'Submitted' || proposal.value?.status === 'Received')
+  (authStore.hasPermission('placements:update') || authStore.hasPermission('placements:create'))
+  && (proposal.value?.status === 'Submitted' || proposal.value?.status === 'Received' || proposal.value?.status === 'Processed')
 ));
 
 const canManageCompanyStep = computed(() => authStore.hasPermission('placements:update') || authStore.hasPermission('placements:create'));
@@ -176,7 +175,7 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
       if (entry.disposition_status === 'Pending') {
         if (!canUpdate.value) return null;
         return h('div', { class: 'flex gap-2' }, [
-          h(Button, { variant: 'success', size: 'sm', onClick: () => openDisposition(entry, 'Accepted') }, () => [h(Check, { class: 'w-4 h-4' }), t('schoolPlacement.proposals.detail.accept')]),
+          h(Button, { variant: 'teal', size: 'sm', onClick: () => openDisposition(entry, 'Accepted') }, () => [h(Check, { class: 'w-4 h-4' }), t('schoolPlacement.proposals.detail.accept')]),
           h(Button, { variant: 'destructive', size: 'sm', onClick: () => openDisposition(entry, 'Rejected') }, () => [h(X, { class: 'w-4 h-4' }), t('schoolPlacement.proposals.detail.reject')]),
         ]);
       }
@@ -247,7 +246,10 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
             <DetailField :label="t('schoolPlacement.proposals.detail.period')" :value="proposal.internship_period?.name" />
             <DetailField :label="t('schoolPlacement.proposals.detail.createdAt')" :value="formatDate(proposal.created_at)" />
             <DetailField :label="t('schoolPlacement.proposals.detail.proposedBy')" :value="proposal.proposer?.full_name" />
-            <DetailField :label="t('schoolPlacement.proposals.detail.branch')" :value="proposal.company_branch?.name" />
+            <DetailField
+              :label="t('schoolPlacement.proposals.detail.branch')"
+              :value="`${proposal.company?.name || '-'} - ${proposal.company_branch?.name || t('schoolPlacement.proposals.detail.branchNone')}`"
+            />
             <DetailField :label="t('schoolPlacement.proposals.detail.major')" :value="proposal.major?.name" />
             <DetailField v-if="proposal.reviewer?.full_name" :label="t('schoolPlacement.proposals.detail.reviewedBy')" :value="proposal.reviewer.full_name" />
           </DetailFieldGrid>
@@ -381,6 +383,6 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
     />
 
     <ProposalDispositionDialog v-model:open="dialogOpen" :decision="dialogDecision" :entry="dialogEntry" />
-    <ProposalReviewDialog v-model:open="reviewOpen" :proposal-id="proposalId" :current-file-name="proposal?.application_file?.file_name ?? null" :current-number="proposal?.proposal_number ?? null" />
+    <ProposalReviewDialog v-model:open="reviewOpen" :proposal-id="proposalId" :current-number="proposal?.proposal_number ?? null" />
   </DetailPage>
 </template>

@@ -15,7 +15,7 @@ import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries'
 import { useManualAttendanceMutation } from '@/hooks/Student/Attendances/attendance.mutations';
 import { Loader2, Save, X } from '@lucide/vue';
 import type { AllocationFilters } from '@/types/Company/Allocations/allocation';
-import { getPlacementLocation } from '@/lib/display';
+import { getPlacementLocation, studentOptionDetails } from '@/lib/display';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 
 const props = defineProps<{
@@ -40,7 +40,14 @@ const { data: placementsData, isFetching: isFetchingPlacements } = usePlacements
 const studentChoices = computed(() => {
   const source = authStore.isCompanyUser ? allocationsData.value?.data?.data : placementsData.value?.data?.data;
   return (source ?? []).flatMap((pl) =>
-    pl.student ? [{ value: pl.student.id, label: `${pl.student.full_name || '-'} (${pl.student.student_number || '-'}) - ${getPlacementLocation(pl).title}` }] : []
+    pl.student ? [{
+      value: pl.student.id,
+      label: pl.student.full_name || '-',
+      details: [
+        ...studentOptionDetails({ nis: pl.student.student_number, className: pl.student.class?.name, majorName: pl.student.class?.major?.name }),
+        { label: t('studentAttendance.attendances.detail.placement'), value: getPlacementLocation(pl).title },
+      ],
+    }] : []
   );
 });
 const isLoadingChoices = computed(() => isFetchingAllocations.value || isFetchingPlacements.value);

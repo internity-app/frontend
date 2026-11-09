@@ -136,17 +136,22 @@ const onSubmit = handleSubmit((formValues) => {
             class="space-y-3 rounded-md border border-slate-200 p-4"
           >
             <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-              <div class="flex min-w-0 flex-col">
+              <div class="flex min-w-0 flex-col gap-0.5">
                 <span class="break-words font-bold text-navy-internity">{{ student.student?.full_name || '-' }}</span>
-                <span class="text-xs text-slate-500">
-                  {{ student.student?.student_number || '-' }}<template v-if="student.student?.class"> &middot; {{ student.student.class.name }}</template>
+                <span class="flex gap-1.5 text-xs">
+                  <span class="text-slate-400">{{ t('ui.studentIdentity.nis') }}</span>
+                  <span class="text-slate-600">{{ student.student?.student_number || '-' }}</span>
+                </span>
+                <span v-if="student.student?.class" class="flex gap-1.5 text-xs">
+                  <span class="text-slate-400">{{ t('ui.studentIdentity.class') }}</span>
+                  <span class="text-slate-600">{{ student.student.class.name }}</span>
                 </span>
               </div>
               <div class="flex gap-2">
                 <Button
                   type="button"
                   size="sm"
-                  :variant="values.responses?.[index]?.status === 'Accepted' ? 'success' : 'outline'"
+                  :variant="values.responses?.[index]?.status === 'Accepted' ? 'teal' : 'outline'"
                   :aria-pressed="values.responses?.[index]?.status === 'Accepted'"
                   @click="selectDecision(index, 'Accepted')"
                 >

@@ -110,23 +110,25 @@ const columns = computed<ColumnDef<GradeRule>[]>(() => [
       :icon="FileSignature"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.grade-rules.create' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.grade-rules.create' })">
           <Plus class="w-4 h-4 " /> {{ t('schoolAcademic.gradeRules.index.add') }}
         </Button>
       </template>
     </PageHeader>
 
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input
-        v-model="search"
-        :placeholder="t('schoolAcademic.gradeRules.index.searchPlaceholder')"
-      />
-    </FilterContainer>
-
     <BaseTable
       :columns="columns"
       :data="filteredRules"
       :is-loading="isLoading"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Input
+            v-model="search"
+            :placeholder="t('schoolAcademic.gradeRules.index.searchPlaceholder')"
+          />
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

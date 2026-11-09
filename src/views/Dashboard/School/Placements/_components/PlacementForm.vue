@@ -6,7 +6,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
 import { toStr } from '@/lib/utils';
-import { getPlacementStatusLabel } from '@/lib/display';
+import { getPlacementStatusLabel, studentOptionDetails } from '@/lib/display';
 import { refinePlacementTarget } from '@/lib/placementRules';
 import { Button } from '@/components/ui/button';
 import { DateInput } from '@/components/ui/date-input';
@@ -144,9 +144,10 @@ watch(formOptions, (options) => {
 
 const studentOptions = computed(() => (formOptions.value?.data?.available_students ?? []).map(o => ({
   value: o.id,
-  label: [o.student_number, o.name].filter(Boolean).join(' - ') + (o.class_name ? ` (${o.class_name})` : ''),
+  label: o.name || '-',
+  details: studentOptionDetails({ nis: o.student_number, className: o.class_name }),
 })));
-const studentLabel = ref([props.placement?.student?.student_number, props.placement?.student?.full_name].filter(Boolean).join(' - '));
+const studentLabel = ref(props.placement?.student?.full_name ?? '');
 
 const supervisorOptions = computed(() => (formOptions.value?.data?.supervisors ?? []).map(o => ({
   value: o.id,

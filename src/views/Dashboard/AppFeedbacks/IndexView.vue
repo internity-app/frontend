@@ -93,7 +93,7 @@ const columns = computed<ColumnDef<AppFeedback>[]>(() => [
           size: 'icon',
           title: t('feedback.index.detail'),
           onClick: () => router.push({ name: 'app-feedbacks.detail', params: { id: row.original.id } })
-        }, () => h(Eye, { class: 'w-4 h-4' }))
+        }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' }))
       ]);
     }
   }
@@ -109,52 +109,12 @@ const columns = computed<ColumnDef<AppFeedback>[]>(() => [
       :icon="MessageSquare"
     >
       <template #action>
-        <Button variant="teal" @click="router.push({ name: 'app-feedbacks.create' })">
+        <Button variant="navy" @click="router.push({ name: 'app-feedbacks.create' })">
           <Plus class="w-4 h-4" />
           {{ t('feedback.index.create') }}
         </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input
-        v-model="filters.search"
-        :placeholder="t('feedback.index.searchPlaceholder')"
-      />
-      <Select v-model="filters.category">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('feedback.index.allCategories')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('feedback.index.allCategories') }}</SelectItem>
-          <SelectItem value="bug">{{ t('feedback.category.bug') }}</SelectItem>
-          <SelectItem value="suggestion">{{ t('feedback.category.suggestion') }}</SelectItem>
-          <SelectItem value="other">{{ t('feedback.category.other') }}</SelectItem>
-        </SelectContent>
-      </Select>
-      <Select v-model="filters.status">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('feedback.index.allStatuses')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('feedback.index.allStatuses') }}</SelectItem>
-          <SelectItem value="pending">{{ t('feedback.status.pending') }}</SelectItem>
-          <SelectItem value="in_investigation">{{ t('feedback.status.in_investigation') }}</SelectItem>
-          <SelectItem value="resolved">{{ t('feedback.status.resolved') }}</SelectItem>
-          <SelectItem value="rejected">{{ t('feedback.status.rejected') }}</SelectItem>
-        </SelectContent>
-      </Select>
-      <Select v-model="filters.client_type">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('feedback.index.allClients')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('feedback.index.allClients') }}</SelectItem>
-          <SelectItem value="web">{{ t('feedback.client.web') }}</SelectItem>
-          <SelectItem value="mobile">{{ t('feedback.client.mobile') }}</SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -168,6 +128,48 @@ const columns = computed<ColumnDef<AppFeedback>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Input
+            v-model="filters.search"
+            :placeholder="t('feedback.index.searchPlaceholder')"
+          />
+          <Select v-model="filters.category">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('feedback.index.allCategories')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('feedback.index.allCategories') }}</SelectItem>
+              <SelectItem value="bug">{{ t('feedback.category.bug') }}</SelectItem>
+              <SelectItem value="suggestion">{{ t('feedback.category.suggestion') }}</SelectItem>
+              <SelectItem value="other">{{ t('feedback.category.other') }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="filters.status">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('feedback.index.allStatuses')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('feedback.index.allStatuses') }}</SelectItem>
+              <SelectItem value="pending">{{ t('feedback.status.pending') }}</SelectItem>
+              <SelectItem value="in_investigation">{{ t('feedback.status.in_investigation') }}</SelectItem>
+              <SelectItem value="resolved">{{ t('feedback.status.resolved') }}</SelectItem>
+              <SelectItem value="rejected">{{ t('feedback.status.rejected') }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="filters.client_type">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('feedback.index.allClients')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('feedback.index.allClients') }}</SelectItem>
+              <SelectItem value="web">{{ t('feedback.client.web') }}</SelectItem>
+              <SelectItem value="mobile">{{ t('feedback.client.mobile') }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

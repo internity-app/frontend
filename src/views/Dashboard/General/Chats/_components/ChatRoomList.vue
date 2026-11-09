@@ -102,7 +102,7 @@ const showOwnTicks = (room: ChatRoom): boolean =>
           v-for="option in CHAT_ROOM_TAB_OPTIONS"
           :key="option.value"
           type="button"
-          :variant="tab === option.value && !filterId ? 'teal' : 'secondary'"
+          :variant="tab === option.value && !filterId ? 'teal' : 'outline'"
           size="xs"
           class="rounded-full"
           @click="selectTab(option.value)"
@@ -113,7 +113,7 @@ const showOwnTicks = (room: ChatRoom): boolean =>
           v-for="filter in customFilters"
           :key="filter.id"
           type="button"
-          :variant="filterId === filter.id ? 'navy' : 'secondary'"
+          :variant="filterId === filter.id ? 'navy' : 'outline'"
           size="xs"
           class="rounded-full"
           @click="selectFilter(filter.id)"
@@ -139,8 +139,8 @@ const showOwnTicks = (room: ChatRoom): boolean =>
         v-for="room in rooms"
         :key="room.id"
         type="button"
-        :variant="activeRoomId === room.id ? 'secondary' : 'ghost'"
-        class="h-auto w-full justify-start gap-3 rounded-none border-b border-slate-100 px-3 py-3 font-normal"
+        variant="ghost"
+        :class="['h-auto w-full justify-start gap-3 rounded-none border-b border-slate-100 px-3 py-3 font-normal', activeRoomId === room.id ? 'bg-slate-100' : '']"
         @click="emit('select', room.id)"
       >
         <ChatAvatar

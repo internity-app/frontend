@@ -18,7 +18,7 @@ import { confirmThen } from '@/lib/confirm';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import ImportStudentModal from './_components/ImportStudentModal.vue';
-import { Users, Plus, Edit, FileUp, Eye, Trash2 } from '@lucide/vue';
+import { Users, Plus, Edit, Upload, Eye, Trash2 } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { STUDENT_STATUS_OPTIONS } from '@/types/School/Students/student';
 import type { Student, StudentFilters, StudentStatus } from '@/types/School/Students/student';
@@ -170,7 +170,7 @@ const columns = computed<ColumnDef<Student>[]>(() => [
           size: 'icon',
           title: t('schoolPeople.shared.detail'),
           onClick: () => router.push({ name: 'school.students.detail', params: { id: row.original.id } })
-        }, () => h(Eye, { class: 'w-4 h-4' })),
+        }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
@@ -199,60 +199,15 @@ const columns = computed<ColumnDef<Student>[]>(() => [
     >
       <template #action>
         <div class="flex gap-2">
-          <Button v-if="canCreate && authStore.hasPermission('classes:read')" variant="teal" @click="router.push({ name: 'school.students.create' })">
+          <Button v-if="canCreate && authStore.hasPermission('classes:read')" variant="navy" @click="router.push({ name: 'school.students.create' })">
             <Plus class="w-4 h-4 " /> {{ t('schoolPeople.students.index.add') }}
           </Button>
-          <Button v-if="canCreate" variant="navyOutline" @click="showImportModal = true">
-            <FileUp class="w-4 h-4 " /> {{ t('schoolPeople.students.index.import') }}
+          <Button v-if="canCreate" variant="gradientNavy" @click="showImportModal = true">
+            <Upload class="w-4 h-4 " /> {{ t('schoolPeople.students.index.import') }}
           </Button>
         </div>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input
-        v-model="filters.search"
-        :placeholder="t('schoolPeople.students.index.searchPlaceholder')"
-        @update:model-value="resetPage"
-      />
-
-      <AsyncSelect
-        v-if="canReadClasses"
-        v-model:search="majorSearch"
-        :model-value="filters.major_id ?? null"
-        :options="majorOptions"
-        :loading="isFetchingMajors"
-        :placeholder="t('schoolPeople.shared.major')"
-        clearable
-        @update:model-value="handleMajorChange"
-      />
-
-      <AsyncSelect
-        v-if="canReadClasses"
-        v-model:search="classSearch"
-        :model-value="filters.class_id ?? null"
-        :options="classOptions"
-        :loading="isFetchingClasses"
-        :placeholder="t('schoolPeople.shared.class')"
-        clearable
-        @update:model-value="handleClassChange"
-      />
-
-      <Select
-        :model-value="filters.status ?? 'all'"
-        @update:model-value="handleStatusChange"
-      >
-        <SelectTrigger>
-          <SelectValue :placeholder="t('schoolPeople.shared.status')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('schoolPeople.students.index.allStatuses') }}</SelectItem>
-          <SelectItem v-for="st in STUDENT_STATUS_OPTIONS" :key="st" :value="st">
-            {{ statusLabel(st) }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -266,7 +221,54 @@ const columns = computed<ColumnDef<Student>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Input
+            v-model="filters.search"
+            :placeholder="t('schoolPeople.students.index.searchPlaceholder')"
+            @update:model-value="resetPage"
+          />
+
+          <AsyncSelect
+            v-if="canReadClasses"
+            v-model:search="majorSearch"
+            :model-value="filters.major_id ?? null"
+            :options="majorOptions"
+            :loading="isFetchingMajors"
+            :placeholder="t('schoolPeople.shared.major')"
+            clearable
+            @update:model-value="handleMajorChange"
+          />
+
+          <AsyncSelect
+            v-if="canReadClasses"
+            v-model:search="classSearch"
+            :model-value="filters.class_id ?? null"
+            :options="classOptions"
+            :loading="isFetchingClasses"
+            :placeholder="t('schoolPeople.shared.class')"
+            clearable
+            @update:model-value="handleClassChange"
+          />
+
+          <Select
+            :model-value="filters.status ?? 'all'"
+            @update:model-value="handleStatusChange"
+          >
+            <SelectTrigger>
+              <SelectValue :placeholder="t('schoolPeople.shared.status')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolPeople.students.index.allStatuses') }}</SelectItem>
+              <SelectItem v-for="st in STUDENT_STATUS_OPTIONS" :key="st" :value="st">
+                {{ statusLabel(st) }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
 
     <ImportStudentModal v-model:open="showImportModal" />
   </div>

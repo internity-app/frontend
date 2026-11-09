@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
@@ -17,11 +17,12 @@ import {
 } from '@/hooks/School/GuidanceEntries/guidanceEntry.mutations';
 import { BookCheck, Download, Loader2, Save, Stamp } from '@lucide/vue';
 import { GUIDANCE_REPORT_TITLE_MAX_LENGTH } from '@/types/Student/GuidanceEntries/guidanceEntry';
-import type { GuidanceJournal } from '@/types/Student/GuidanceEntries/guidanceEntry';
+import type { GuidanceJournalStatus } from '@/types/Student/GuidanceEntries/guidanceEntry';
 
 const props = defineProps<{
   placementId: number;
   reportTitle: string | null;
+  status: GuidanceJournalStatus | null;
 }>();
 
 const { t } = useI18n();
@@ -33,12 +34,11 @@ const canEditTitle = computed(() => canApprove.value
   || authStore.hasPermission('guidance-journals:update')
   || authStore.hasPermission('guidance-journals:create'));
 
-/**
- * Backend tidak punya endpoint baca jurnal, jadi status pengesahan hanya diketahui dari respons aksi di halaman ini.
- */
-const journal = ref<GuidanceJournal | null>(null);
+const journal = ref<GuidanceJournalStatus | null>(props.status);
+watch(() => props.status, (status) => { journal.value = status; });
 
-const hasActions = computed(() => canRead.value || (canApprove.value && !journal.value?.is_signed));
+const isSigned = computed(() => !!journal.value?.is_signed);
+const hasActions = computed(() => canRead.value || (canApprove.value && !isSigned.value));
 
 const schema = computed(() => z.object({
   report_title: z
@@ -91,36 +91,32 @@ const handleSignJournal = () => {
             <FormMessage />
           </FormItem>
         </FormField>
-        <Button type="submit" variant="navyOutline" class="md:mt-6" :disabled="isSavingTitle">
+        <Button type="submit" variant="navy" class="md:mt-6" :disabled="isSavingTitle">
           <Loader2 v-if="isSavingTitle" class="w-4 h-4 animate-spin" />
           <Save v-else class="w-4 h-4" />
           {{ t('guidanceJournal.journal.saveTitle') }}
         </Button>
       </form>
 
-      <DetailCallout v-if="journal" :variant="journal.is_signed ? 'success' : 'warning'" :title="t('guidanceJournal.journal.statusLabel')">
-        <template v-if="journal.is_signed">
-          {{ t('guidanceJournal.journal.approvedBy', { name: journal.signer?.full_name || '-', date: formatDateTimeShort(journal.signed_at) }) }}
+      <DetailCallout :variant="isSigned ? 'success' : 'warning'" :title="t('guidanceJournal.journal.statusLabel')">
+        <template v-if="isSigned">
+          {{ t('guidanceJournal.journal.approvedBy', { name: journal?.signer?.full_name || '-', date: formatDateTimeShort(journal?.signed_at) }) }}
         </template>
         <template v-else>
-          {{ t('guidanceJournal.journal.notApproved') }}
+          <p>{{ t('guidanceJournal.journal.notApproved') }}</p>
+          <p class="mt-1">{{ t('guidanceJournal.journal.pdfNote') }}</p>
         </template>
-      </DetailCallout>
-
-      <DetailCallout variant="info">
-        <p>{{ t('guidanceJournal.journal.statusNote') }}</p>
-        <p>{{ t('guidanceJournal.journal.pdfNote') }}</p>
       </DetailCallout>
     </div>
 
     <template v-if="hasActions" #footer>
       <div class="flex flex-col gap-2 md:flex-row md:justify-end">
-        <Button v-if="canRead" type="button" variant="tealOutline" :disabled="isExporting" @click="exportPdf(placementId)">
+        <Button v-if="canRead" type="button" variant="gradientTeal" :disabled="isExporting" @click="exportPdf(placementId)">
           <Loader2 v-if="isExporting" class="w-4 h-4 animate-spin" />
           <Download v-else class="w-4 h-4" />
           {{ t('guidanceJournal.journal.downloadPdf') }}
         </Button>
-        <Button v-if="canApprove && !journal?.is_signed" type="button" variant="navy" :disabled="isSigning" @click="handleSignJournal">
+        <Button v-if="canApprove && !isSigned" type="button" variant="navy" :disabled="isSigning" @click="handleSignJournal">
           <Loader2 v-if="isSigning" class="w-4 h-4 animate-spin" />
           <Stamp v-else class="w-4 h-4" />
           {{ t('guidanceJournal.journal.sign') }}

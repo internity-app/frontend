@@ -135,39 +135,15 @@ const columns = computed<ColumnDef<AppVersion>[]>(() => [
     >
       <template #action>
         <div class="flex flex-wrap gap-2">
+          <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'platform.app-versions.create' })">
+            <Plus class="w-4 h-4" /> {{ t('platform.appVersions.index.add') }}
+          </Button>
           <Button variant="outline" @click="isCheckOpen = true">
             <FlaskConical class="w-4 h-4" /> {{ t('platform.appVersions.index.checkVersion') }}
-          </Button>
-          <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'platform.app-versions.create' })">
-            <Plus class="w-4 h-4" /> {{ t('platform.appVersions.index.add') }}
           </Button>
         </div>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Select
-        :model-value="platform ?? 'all'"
-        @update:model-value="(v) => { platform = v === 'all' ? undefined : (String(v) as AppVersionPlatform); resetPage(); }"
-      >
-        <SelectTrigger><SelectValue :placeholder="t('platform.appVersions.index.columns.platform')" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('platform.appVersions.index.allPlatforms') }}</SelectItem>
-          <SelectItem v-for="p in APP_VERSION_PLATFORM_OPTIONS" :key="p" :value="p">{{ APP_VERSION_PLATFORM_LABELS[p] }}</SelectItem>
-        </SelectContent>
-      </Select>
-      <Select
-        :model-value="status"
-        @update:model-value="(v) => { status = String(v) as 'all' | 'active' | 'inactive'; resetPage(); }"
-      >
-        <SelectTrigger><SelectValue :placeholder="t('platform.appVersions.index.columns.status')" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('platform.appVersions.index.allStatuses') }}</SelectItem>
-          <SelectItem value="active">{{ t('platform.appVersions.index.active') }}</SelectItem>
-          <SelectItem value="inactive">{{ t('platform.appVersions.index.inactive') }}</SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -181,7 +157,33 @@ const columns = computed<ColumnDef<AppVersion>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Select
+            :model-value="platform ?? 'all'"
+            @update:model-value="(v) => { platform = v === 'all' ? undefined : (String(v) as AppVersionPlatform); resetPage(); }"
+          >
+            <SelectTrigger><SelectValue :placeholder="t('platform.appVersions.index.columns.platform')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('platform.appVersions.index.allPlatforms') }}</SelectItem>
+              <SelectItem v-for="p in APP_VERSION_PLATFORM_OPTIONS" :key="p" :value="p">{{ APP_VERSION_PLATFORM_LABELS[p] }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select
+            :model-value="status"
+            @update:model-value="(v) => { status = String(v) as 'all' | 'active' | 'inactive'; resetPage(); }"
+          >
+            <SelectTrigger><SelectValue :placeholder="t('platform.appVersions.index.columns.status')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('platform.appVersions.index.allStatuses') }}</SelectItem>
+              <SelectItem value="active">{{ t('platform.appVersions.index.active') }}</SelectItem>
+              <SelectItem value="inactive">{{ t('platform.appVersions.index.inactive') }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
 
     <CheckVersionDialog v-model:open="isCheckOpen" />
   </div>

@@ -85,7 +85,7 @@ const fileUrl = computed(() => resolveStorageUrl(props.certificate.file?.file_pa
               <Eye class="w-4 h-4" /> {{ t('common.actions.detail') }}
             </RouterLink>
           </Button>
-          <Button v-if="certificate.file?.file_path" as-child variant="outline" size="sm">
+          <Button v-if="certificate.file?.file_path" as-child variant="gradientTeal" size="sm">
             <a :href="fileUrl" target="_blank" rel="noopener noreferrer">
               <Download class="w-4 h-4" /> {{ t('studentServices.certificates.card.download') }}
             </a>

@@ -119,7 +119,7 @@ const formatDate = (dateStr: string | null) => {
 
         <div class="flex items-center gap-2" v-if="canUpdate && selectedIds.length > 0">
           <span class="text-sm font-semibold text-slate-500">{{ t('notifications.selected', { count: selectedIds.length }) }}</span>
-          <Button variant="tealOutline" size="sm" @click="handleBatchRead" :disabled="isBatchReading" class="gap-1.5">
+          <Button variant="outline" size="sm" @click="handleBatchRead" :disabled="isBatchReading" class="gap-1.5">
             <CheckCheck :size="14" />
             {{ t('notifications.markRead') }}
           </Button>
@@ -194,7 +194,7 @@ const formatDate = (dateStr: string | null) => {
                   v-for="link in extractNotificationLinks(notif.content)"
                   :key="link.href"
                   as-child
-                  variant="tealOutline"
+                  variant="outline"
                   size="xs"
                 >
                   <a :href="link.href" target="_blank" rel="noopener noreferrer">
@@ -208,7 +208,7 @@ const formatDate = (dateStr: string | null) => {
                 <div v-if="canUpdate" class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity" @click.stop>
                   <Button 
                     v-if="!notif.is_read" 
-                    variant="tealOutline"
+                    variant="outline"
                     size="xs"
                     @click="handleMarkAsRead(Number(notif.id))"
                   >

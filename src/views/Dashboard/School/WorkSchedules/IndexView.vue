@@ -118,15 +118,11 @@ const columns = computed<ColumnDef<SchoolWorkSchedule>[]>(() => [
       :icon="CalendarClock"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.work-schedules.create' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.work-schedules.create' })">
           <Plus class="w-4 h-4 " /> {{ t('companyOps.workSchedules.index.add') }}
         </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input v-model="search" :placeholder="t('companyOps.workSchedules.index.searchPlaceholder')" @update:model-value="resetPage" />
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -140,6 +136,12 @@ const columns = computed<ColumnDef<SchoolWorkSchedule>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Input v-model="search" :placeholder="t('companyOps.workSchedules.index.searchPlaceholder')" @update:model-value="resetPage" />
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

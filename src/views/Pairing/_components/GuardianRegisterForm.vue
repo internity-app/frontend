@@ -13,6 +13,7 @@ import { PasswordInput } from '@/components/ui/password-input';
 import { RadioGroup } from '@/components/ui/radio-group';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Loader2, UserPlus } from '@lucide/vue';
+import { currentLocale } from '@/lib/locale';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import type { ClaimPairingResult } from '@/types/Pairing/pairing';
@@ -95,16 +96,16 @@ const handleGoogleCallback = (response: CallbackTypes.CredentialPopupResponse) =
 
 <template>
   <div>
-    <form class="grid gap-x-6 gap-y-4 lg:grid-cols-2" @submit="onSubmit">
+    <form class="grid gap-x-6 gap-y-4 md:grid-cols-2" @submit="onSubmit">
       <FormField v-slot="{ value, handleChange }" name="relationship">
-        <FormItem class="lg:col-span-2">
-          <FormLabel>{{ t('pairing.register.relationship') }}</FormLabel>
+        <FormItem class="md:col-span-2">
+          <FormLabel class="text-sm font-medium text-slate-900">{{ t('pairing.register.relationship') }}</FormLabel>
           <RadioGroup :model-value="value" class="grid-cols-3 gap-2" @update:model-value="handleChange">
             <RadioGroupItem
               v-for="option in RELATIONSHIPS"
               :key="option"
               :value="option"
-              class="h-11 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-internity/50 data-[state=checked]:border-navy-internity data-[state=checked]:bg-navy-internity data-[state=checked]:text-white"
+              class="h-11 rounded-md border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50 focus-visible:ring-3 focus-visible:ring-navy-internity/15 focus-visible:outline-none data-[state=checked]:border-navy-internity data-[state=checked]:bg-navy-internity data-[state=checked]:text-white"
             >
               {{ t(`pairing.register.relationshipOptions.${option}`) }}
             </RadioGroupItem>
@@ -115,9 +116,9 @@ const handleGoogleCallback = (response: CallbackTypes.CredentialPopupResponse) =
 
       <FormField v-slot="{ componentField }" name="full_name">
         <FormItem>
-          <FormLabel>{{ t('pairing.register.fullName') }}</FormLabel>
+          <FormLabel class="text-sm font-medium text-slate-900">{{ t('pairing.register.fullName') }}</FormLabel>
           <FormControl>
-            <Input :placeholder="t('pairing.register.fullNamePlaceholder')" class="h-11 w-full" autocomplete="name" v-bind="componentField" />
+            <Input :placeholder="t('pairing.register.fullNamePlaceholder')" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" autocomplete="name" v-bind="componentField" />
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -125,9 +126,9 @@ const handleGoogleCallback = (response: CallbackTypes.CredentialPopupResponse) =
 
       <FormField v-slot="{ componentField }" name="email">
         <FormItem>
-          <FormLabel>{{ t('pairing.register.email') }}</FormLabel>
+          <FormLabel class="text-sm font-medium text-slate-900">{{ t('pairing.register.email') }}</FormLabel>
           <FormControl>
-            <Input type="email" :placeholder="t('pairing.register.emailPlaceholder')" class="h-11 w-full" autocomplete="email" v-bind="componentField" />
+            <Input type="email" :placeholder="t('pairing.register.emailPlaceholder')" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" autocomplete="email" v-bind="componentField" />
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -135,9 +136,9 @@ const handleGoogleCallback = (response: CallbackTypes.CredentialPopupResponse) =
 
       <FormField v-slot="{ componentField }" name="phone_number">
         <FormItem>
-          <FormLabel>{{ t('pairing.register.phone') }}</FormLabel>
+          <FormLabel class="text-sm font-medium text-slate-900">{{ t('pairing.register.phone') }}</FormLabel>
           <FormControl>
-            <Input type="tel" :placeholder="t('pairing.register.phonePlaceholder')" class="h-11 w-full" autocomplete="tel" v-bind="componentField" />
+            <Input type="tel" :placeholder="t('pairing.register.phonePlaceholder')" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" autocomplete="tel" v-bind="componentField" />
           </FormControl>
           <FormMessage />
         </FormItem>
@@ -145,29 +146,34 @@ const handleGoogleCallback = (response: CallbackTypes.CredentialPopupResponse) =
 
       <FormField v-slot="{ componentField }" name="password">
         <FormItem>
-          <FormLabel>{{ t('pairing.register.password') }}</FormLabel>
+          <FormLabel class="text-sm font-medium text-slate-900">{{ t('pairing.register.password') }}</FormLabel>
           <FormControl>
-            <PasswordInput :placeholder="t('pairing.register.passwordPlaceholder')" class="h-11" autocomplete="new-password" v-bind="componentField" />
+            <PasswordInput :placeholder="t('pairing.register.passwordPlaceholder')" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" autocomplete="new-password" v-bind="componentField" />
           </FormControl>
           <FormMessage />
         </FormItem>
       </FormField>
 
-      <Button type="submit" variant="navy" class="h-11 w-full lg:col-span-2" :disabled="isPending">
+      <Button type="submit" variant="navy" class="h-11 w-full rounded-md text-sm font-semibold md:col-span-2" :disabled="isPending">
         <Loader2 v-if="isPending" class="size-4 animate-spin" />
         <UserPlus v-else class="size-4" />
         {{ t('pairing.register.submit') }}
       </Button>
 
-      <div class="relative lg:col-span-2">
+      <div class="relative py-1 md:col-span-2">
         <div class="absolute inset-0 flex items-center">
           <span class="w-full border-t border-slate-200" />
         </div>
-        <p class="relative mx-auto w-fit bg-white px-3 text-xs uppercase text-slate-400">{{ t('pairing.register.or') }}</p>
+        <p class="relative mx-auto w-fit bg-white px-3 text-xs text-slate-400 uppercase">{{ t('pairing.register.or') }}</p>
       </div>
 
-      <div ref="googleBox" class="flex h-11 w-full items-center justify-center lg:col-span-2">
-        <GoogleLogin v-if="googleWidth" :key="googleWidth" :callback="handleGoogleCallback" :button-config="{ width: googleWidth }" />
+      <div ref="googleBox" class="flex h-10 w-full items-center justify-center md:col-span-2">
+        <GoogleLogin
+          v-if="googleWidth"
+          :key="`${googleWidth}-${currentLocale}`"
+          :callback="handleGoogleCallback"
+          :button-config="{ width: googleWidth, shape: 'pill', theme: 'outline', size: 'large', text: 'signin_with', logo_alignment: 'center', locale: currentLocale }"
+        />
       </div>
     </form>
   </div>

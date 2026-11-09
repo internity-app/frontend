@@ -141,26 +141,12 @@ const columns = computed<ColumnDef<CertificateTemplate>[]>(() => [
       :icon="Award"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.certificate-templates.create' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.certificate-templates.create' })">
           <Plus class="w-4 h-4" />
           {{ t('schoolCertificateTemplates.index.add') }}
         </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input v-model="search" :placeholder="t('schoolCertificateTemplates.index.searchPlaceholder')" />
-      <Select v-model="filterStatus">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('schoolCertificateTemplates.index.statusPlaceholder')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('schoolCertificateTemplates.index.allStatuses') }}</SelectItem>
-          <SelectItem value="active">{{ t('schoolCertificateTemplates.status.active') }}</SelectItem>
-          <SelectItem value="inactive">{{ t('schoolCertificateTemplates.status.inactive') }}</SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -174,6 +160,22 @@ const columns = computed<ColumnDef<CertificateTemplate>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Input v-model="search" :placeholder="t('schoolCertificateTemplates.index.searchPlaceholder')" />
+          <Select v-model="filterStatus">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('schoolCertificateTemplates.index.statusPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolCertificateTemplates.index.allStatuses') }}</SelectItem>
+              <SelectItem value="active">{{ t('schoolCertificateTemplates.status.active') }}</SelectItem>
+              <SelectItem value="inactive">{{ t('schoolCertificateTemplates.status.inactive') }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

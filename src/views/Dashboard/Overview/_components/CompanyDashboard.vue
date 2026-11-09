@@ -1,20 +1,34 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { CompanyDashboardData } from '@/types/Dashboard/Overview/company';
-import { Users, FileText, CheckSquare, ClipboardList } from '@lucide/vue';
+import { Users, FileText, CheckSquare, ClipboardList, BookOpenCheck } from '@lucide/vue';
 import { useAuthStore } from '@/stores/auth';
-import StatCard from '@/components/ui/StatCard.vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import AttendanceTrendChart from './shared/AttendanceTrendChart.vue';
 import DashboardActivities from './shared/DashboardActivities.vue';
 import DashboardAnnouncements from './shared/DashboardAnnouncements.vue';
+import DashboardKpiStrip, { type KpiItem } from './shared/DashboardKpiStrip.vue';
+import DashboardHeaderActions, { type DashboardAction } from './shared/DashboardHeaderActions.vue';
 
-defineProps<{
+const props = defineProps<{
   data: CompanyDashboardData;
 }>();
 
 const { t } = useI18n();
 const authStore = useAuthStore();
+
+const headerActions = computed<DashboardAction[]>(() => [
+  { label: t('menu.items.companyReportAttendances'), icon: ClipboardList, to: '/dashboard/company/reports/attendances', visible: authStore.hasPermission('rekap-attendances:read') },
+  { label: t('menu.items.companyReportDailyReports'), icon: BookOpenCheck, to: '/dashboard/company/reports/daily-reports', visible: authStore.hasPermission('rekap-daily-reports:read') },
+]);
+
+const kpis = computed<KpiItem[]>(() => [
+  { title: t('dashboard.company.activeStudents'), value: props.data.active_students_count || 0, icon: Users, tone: 'teal' },
+  { title: t('dashboard.company.journalVerification'), value: props.data.pending_verification?.journals || 0, icon: FileText, tone: 'amber' },
+  { title: t('dashboard.company.attendanceVerification'), value: props.data.pending_verification?.attendances || 0, icon: CheckSquare, tone: 'success' },
+  { title: t('dashboard.company.leaveRequests'), value: props.data.pending_verification?.leaves || 0, icon: ClipboardList, tone: 'navy' },
+]);
 </script>
 
 <template>
@@ -25,43 +39,19 @@ const authStore = useAuthStore();
       :title="t('dashboard.welcome', { name: authStore.user?.full_name || t('dashboard.company.defaultName') })"
       :subtitle="t('dashboard.company.subtitle')"
       :badge="t('dashboard.company.badge')"
-    />
+    >
+      <template #action>
+        <DashboardHeaderActions :actions="headerActions" />
+      </template>
+    </PageHeader>
 
-    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-      <StatCard
-        :title="t('dashboard.company.activeStudents')"
-        :value="data.active_students_count || 0"
-        :icon="Users"
-        variant="teal-internity"
-      />
-
-      <StatCard
-        :title="t('dashboard.company.journalVerification')"
-        :value="data.pending_verification?.journals || 0"
-        :icon="FileText"
-        variant="amber"
-      />
-
-      <StatCard
-        :title="t('dashboard.company.attendanceVerification')"
-        :value="data.pending_verification?.attendances || 0"
-        :icon="CheckSquare"
-        variant="blue"
-      />
-
-      <StatCard
-        :title="t('dashboard.company.leaveRequests')"
-        :value="data.pending_verification?.leaves || 0"
-        :icon="ClipboardList"
-        variant="amber"
-      />
-    </div>
+    <DashboardKpiStrip :items="kpis" />
 
     <div class="grid gap-6 lg:grid-cols-3">
       <AttendanceTrendChart class="lg:col-span-2" :title="t('dashboard.company.trend')" :trend="data.attendance_trend" />
 
-      <div class="relative">
-        <DashboardAnnouncements class="lg:absolute lg:inset-0" :announcements="data.announcements" />
+      <div class="relative min-h-80">
+        <DashboardAnnouncements class="h-full lg:absolute lg:inset-0" :announcements="data.announcements" />
       </div>
     </div>
 

@@ -102,13 +102,13 @@ const columns = computed<ColumnDef<GuardianStudent>[]>(() => [
       :icon="UserCheck"
     >
       <template v-if="canUpdate" #actions>
-        <Button variant="outline" @click="router.push({ name: 'school.guardians.edit', params: { id: guardianId } })">
-          <Edit class="w-4 h-4" />
-          {{ t('schoolPeople.shared.edit') }}
-        </Button>
         <Button v-if="authStore.hasPermission('students:read')" variant="navy" @click="isAttachOpen = true">
           <Link2 class="w-4 h-4" />
           {{ t('schoolPeople.guardians.detail.attach') }}
+        </Button>
+        <Button variant="outline" @click="router.push({ name: 'school.guardians.edit', params: { id: guardianId } })">
+          <Edit class="w-4 h-4" />
+          {{ t('schoolPeople.shared.edit') }}
         </Button>
       </template>
     </DetailTopBar>

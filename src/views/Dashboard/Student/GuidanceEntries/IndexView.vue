@@ -129,7 +129,7 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
       h(Button, {
         variant: 'outline', size: 'icon', title: t('guidanceJournal.actions.view'),
         onClick: () => router.push({ name: 'student.guidance-entries.detail', params: { id: row.original.id } }),
-      }, () => h(Eye, { class: 'w-4 h-4' })),
+      }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
       canUpdate.value && !row.original.is_signed && h(Button, {
         variant: 'outline', size: 'icon', title: t('guidanceJournal.actions.edit'),
         onClick: () => router.push({ name: 'student.guidance-entries.edit', params: { id: row.original.id } }),
@@ -151,13 +151,13 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
       :icon="BookOpenCheck"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'student.guidance-entries.create' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'student.guidance-entries.create' })">
           <Plus class="w-4 h-4" /> {{ t('guidanceJournal.student.index.create') }}
         </Button>
-        <Button v-if="canEditTitle" variant="tealOutline" @click="showTitleDialog = true">
+        <Button v-if="canEditTitle" variant="outline" @click="showTitleDialog = true">
           <Type class="w-4 h-4" /> {{ t('guidanceJournal.student.index.editTitle') }}
         </Button>
-        <Button variant="navyOutline" :disabled="isExporting" @click="exportPdf(placementId)">
+        <Button variant="gradientTeal" :disabled="isExporting" @click="exportPdf(placementId)">
           <Loader2 v-if="isExporting" class="w-4 h-4 animate-spin" />
           <Download v-else class="w-4 h-4" />
           {{ t('guidanceJournal.student.index.downloadPdf') }}
@@ -166,45 +166,6 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
     </PageHeader>
 
     <p class="text-xs text-slate-500">{{ t('guidanceJournal.journal.pdfNote') }}</p>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Select
-        v-if="showPlacementFilter"
-        :model-value="placementId ? String(placementId) : 'all'"
-        @update:model-value="(v) => { placementId = v === 'all' ? undefined : Number(v); resetPage(); }"
-      >
-        <SelectTrigger class="w-full"><SelectValue :placeholder="t('guidanceJournal.filters.placement')" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('guidanceJournal.filters.allPlacements') }}</SelectItem>
-          <SelectItem v-for="option in placementOptions" :key="option.placementId" :value="String(option.placementId)">{{ option.label }}</SelectItem>
-        </SelectContent>
-      </Select>
-
-      <Select
-        :model-value="signedFilter"
-        @update:model-value="(v) => { signedFilter = v as SignedFilter; resetPage(); }"
-      >
-        <SelectTrigger class="w-full"><SelectValue :placeholder="t('guidanceJournal.filters.status')" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('guidanceJournal.filters.allStatus') }}</SelectItem>
-          <SelectItem value="signed">{{ t('guidanceJournal.status.signed') }}</SelectItem>
-          <SelectItem value="unsigned">{{ t('guidanceJournal.status.unsigned') }}</SelectItem>
-        </SelectContent>
-      </Select>
-
-      <div>
-        <label class="text-xs font-medium text-slate-600" for="guidance-start-date">{{ t('guidanceJournal.filters.startDate') }}</label>
-        <DateInput id="guidance-start-date" v-model="startDate" @update:model-value="resetPage" />
-      </div>
-      <div>
-        <label class="text-xs font-medium text-slate-600" for="guidance-end-date">{{ t('guidanceJournal.filters.endDate') }}</label>
-        <DateInput id="guidance-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
-      </div>
-
-      <template #messages>
-        <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
-      </template>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -218,7 +179,48 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Select
+            v-if="showPlacementFilter"
+            :model-value="placementId ? String(placementId) : 'all'"
+            @update:model-value="(v) => { placementId = v === 'all' ? undefined : Number(v); resetPage(); }"
+          >
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('guidanceJournal.filters.placement')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('guidanceJournal.filters.allPlacements') }}</SelectItem>
+              <SelectItem v-for="option in placementOptions" :key="option.placementId" :value="String(option.placementId)">{{ option.label }}</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select
+            :model-value="signedFilter"
+            @update:model-value="(v) => { signedFilter = v as SignedFilter; resetPage(); }"
+          >
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('guidanceJournal.filters.status')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('guidanceJournal.filters.allStatus') }}</SelectItem>
+              <SelectItem value="signed">{{ t('guidanceJournal.status.signed') }}</SelectItem>
+              <SelectItem value="unsigned">{{ t('guidanceJournal.status.unsigned') }}</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <div>
+            <label class="text-xs font-medium text-slate-600" for="guidance-start-date">{{ t('guidanceJournal.filters.startDate') }}</label>
+            <DateInput id="guidance-start-date" v-model="startDate" @update:model-value="resetPage" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-slate-600" for="guidance-end-date">{{ t('guidanceJournal.filters.endDate') }}</label>
+            <DateInput id="guidance-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
+          </div>
+
+          <template #messages>
+            <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
+          </template>
+        </FilterContainer>
+      </template>
+    </BaseTable>
 
     <ReportTitleDialog v-if="canEditTitle" v-model:open="showTitleDialog" :current-title="currentTitle" :placement-id="placementId" />
   </div>

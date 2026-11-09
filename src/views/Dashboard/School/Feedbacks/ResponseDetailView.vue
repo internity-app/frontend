@@ -15,7 +15,7 @@ import {
   DetailTopBar,
 } from '@/components/ui/detail';
 import { useFeedbackResponseDetailQuery } from '@/hooks/School/Feedbacks/feedback.queries';
-import { CalendarClock, ClipboardList, GraduationCap, MessageSquareText, School, UserRound } from '@lucide/vue';
+import { BookOpen, CalendarClock, ClipboardList, GraduationCap, MessageSquareText, School, UserRound } from '@lucide/vue';
 
 const { t, te } = useI18n();
 const route = useRoute();
@@ -31,11 +31,7 @@ const isMismatch = computed(() => !!response.value && response.value.school_feed
 
 const formatDateTime = (value: string | null | undefined) => formatDateTimeLocale(value) || '-';
 
-const classText = computed(() => {
-  const studentClass = response.value?.placement?.student?.class;
-  if (!studentClass) return null;
-  return studentClass.major ? `${studentClass.name} (${studentClass.major.code})` : studentClass.name;
-});
+const studentClass = computed(() => response.value?.placement?.student?.class ?? null);
 </script>
 
 <template>
@@ -65,7 +61,8 @@ const classText = computed(() => {
           <DetailMetaItem :label="t('schoolFeedback.feedbacks.response.responder')" :value="response.responder?.full_name" :icon="UserRound" />
           <DetailMetaItem :label="t('schoolFeedback.feedbacks.response.submitted')" :value="formatDateTime(response.submitted_at)" :icon="CalendarClock" />
           <DetailMetaItem :label="t('schoolFeedback.feedbacks.response.student')" :value="response.placement?.student?.full_name" :icon="GraduationCap" />
-          <DetailMetaItem :label="t('schoolFeedback.feedbacks.response.class')" :value="classText" :icon="School" />
+          <DetailMetaItem :label="t('schoolFeedback.feedbacks.response.class')" :value="studentClass?.name" :icon="School" />
+          <DetailMetaItem :label="t('ui.studentIdentity.major')" :value="studentClass?.major?.code" :icon="BookOpen" />
         </template>
       </DetailHero>
 

@@ -166,57 +166,12 @@ const columns = computed<ColumnDef<PlatformAnnouncement>[]>(() => [
       :icon="Megaphone"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'platform.announcements.create' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'platform.announcements.create' })">
           <Plus class="w-4 h-4" />
           {{ t('platform.announcements.index.create') }}
         </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Select v-model="filters.type">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('platform.announcements.index.allTypes')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('platform.announcements.index.allTypes') }}</SelectItem>
-          <SelectItem value="announcement">{{ t('platform.announcements.type.announcement') }}</SelectItem>
-          <SelectItem value="maintenance">{{ t('platform.announcements.type.maintenance') }}</SelectItem>
-          <SelectItem value="incident">{{ t('platform.announcements.type.incident') }}</SelectItem>
-        </SelectContent>
-      </Select>
-      <Select v-model="filters.severity">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('platform.announcements.index.allSeverities')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('platform.announcements.index.allSeverities') }}</SelectItem>
-          <SelectItem value="info">{{ t('platform.announcements.severity.info') }}</SelectItem>
-          <SelectItem value="warning">{{ t('platform.announcements.severity.warning') }}</SelectItem>
-          <SelectItem value="critical">{{ t('platform.announcements.severity.critical') }}</SelectItem>
-        </SelectContent>
-      </Select>
-      <Select v-model="filters.is_active">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('platform.announcements.index.allStatuses')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('platform.announcements.index.allStatuses') }}</SelectItem>
-          <SelectItem value="1">{{ t('platform.announcements.index.active') }}</SelectItem>
-          <SelectItem value="0">{{ t('platform.announcements.index.inactive') }}</SelectItem>
-        </SelectContent>
-      </Select>
-      <Select v-model="filters.is_blocking">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('platform.announcements.index.allBlocking')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('platform.announcements.index.allBlocking') }}</SelectItem>
-          <SelectItem value="1">{{ t('platform.announcements.index.blocking') }}</SelectItem>
-          <SelectItem value="0">{{ t('platform.announcements.index.nonBlocking') }}</SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -230,6 +185,53 @@ const columns = computed<ColumnDef<PlatformAnnouncement>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Select v-model="filters.type">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('platform.announcements.index.allTypes')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('platform.announcements.index.allTypes') }}</SelectItem>
+              <SelectItem value="announcement">{{ t('platform.announcements.type.announcement') }}</SelectItem>
+              <SelectItem value="maintenance">{{ t('platform.announcements.type.maintenance') }}</SelectItem>
+              <SelectItem value="incident">{{ t('platform.announcements.type.incident') }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="filters.severity">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('platform.announcements.index.allSeverities')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('platform.announcements.index.allSeverities') }}</SelectItem>
+              <SelectItem value="info">{{ t('platform.announcements.severity.info') }}</SelectItem>
+              <SelectItem value="warning">{{ t('platform.announcements.severity.warning') }}</SelectItem>
+              <SelectItem value="critical">{{ t('platform.announcements.severity.critical') }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="filters.is_active">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('platform.announcements.index.allStatuses')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('platform.announcements.index.allStatuses') }}</SelectItem>
+              <SelectItem value="1">{{ t('platform.announcements.index.active') }}</SelectItem>
+              <SelectItem value="0">{{ t('platform.announcements.index.inactive') }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="filters.is_blocking">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('platform.announcements.index.allBlocking')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('platform.announcements.index.allBlocking') }}</SelectItem>
+              <SelectItem value="1">{{ t('platform.announcements.index.blocking') }}</SelectItem>
+              <SelectItem value="0">{{ t('platform.announcements.index.nonBlocking') }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

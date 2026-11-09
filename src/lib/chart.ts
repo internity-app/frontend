@@ -2,7 +2,7 @@ import type { BarSeriesOption, EChartsOption, LineSeriesOption } from 'echarts';
 
 /** Warna status dipertahankan agar sama dengan kartu statistik; teal adalah warna utama merek. */
 export const CHART_COLORS = {
-  teal: '#267B9B',
+  teal: '#0F8389',
   amber: '#F59E0B',
   red: '#EF4444',
   blue: '#3B82F6',
@@ -48,6 +48,8 @@ interface ChartInput {
   solidBars?: boolean;
   barMaxWidth?: number;
   strongCategoryLabels?: boolean;
+  /** Semua seri ditumpuk menjadi satu batang per kategori. */
+  stacked?: boolean;
 }
 
 const withAlpha = (hex: string, alpha: number) => `${hex}${Math.round(alpha * 255).toString(16).padStart(2, '0')}`;
@@ -93,7 +95,7 @@ const frame = (input: ChartInput, axisPointer: 'line' | 'shadow'): EChartsOption
       extraCssText: 'border-radius: 10px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);',
       axisPointer: axisPointer === 'line'
         ? { type: 'line', lineStyle: { color: GRID, width: 1 } }
-        : { type: 'shadow', shadowStyle: { color: 'rgba(38, 123, 155, 0.06)' } },
+        : { type: 'shadow', shadowStyle: { color: 'rgba(15, 131, 137, 0.06)' } },
       ...(tooltip
         ? {
           formatter: (params: AxisTooltipParams | AxisTooltipParams[]) => {
@@ -127,18 +129,21 @@ const valueLabel = (show: boolean | undefined) => (show
 
 export const barOption = (input: ChartInput): EChartsOption => ({
   ...frame(input, 'shadow'),
-  series: input.series.map<BarSeriesOption>((item) => ({
+  series: input.series.map<BarSeriesOption>((item, seriesIndex) => ({
     type: 'bar',
     name: item.name,
+    stack: input.stacked ? 'total' : undefined,
     barMaxWidth: input.barMaxWidth ?? 36,
     barGap: '20%',
     label: valueLabel(input.valueLabels),
     emphasis: { focus: 'series' },
     data: item.data.map((value, index) => ({
       value,
-      itemStyle: input.solidBars
-        ? { color: input.colors?.[index] ?? item.color, borderRadius: 8 }
-        : { color: fade(input.colors?.[index] ?? item.color, 1, 0.72), borderRadius: [6, 6, 0, 0] },
+      itemStyle: input.stacked
+        ? { color: item.color, borderRadius: seriesIndex === input.series.length - 1 ? [6, 6, 0, 0] : 0 }
+        : input.solidBars
+          ? { color: input.colors?.[index] ?? item.color, borderRadius: 8 }
+          : { color: fade(input.colors?.[index] ?? item.color, 1, 0.72), borderRadius: [6, 6, 0, 0] },
     })),
   })),
 });

@@ -163,38 +163,11 @@ const columns = computed<ColumnDef<AssessmentTemplate>[]>(() => [
       :icon="ClipboardList"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.assessment-templates.create' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.assessment-templates.create' })">
           <Plus class="w-4 h-4" /> {{ t('assessment.templates.index.create') }}
         </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <AcademicPeriodFilter
-        :academic-years="filterOptions?.data?.academic_years || []"
-        :periods="filterOptions?.data?.internship_periods || []"
-        v-model:academic-year-id="academicYearId"
-        v-model:period-id="periodId"
-        @update:period-id="resetPage"
-      />
-
-      <Input v-model="search" :placeholder="t('assessment.templates.index.searchPlaceholder')" />
-      <Select v-model="modeFilter">
-        <SelectTrigger><SelectValue :placeholder="t('assessment.templates.index.allModes')" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('assessment.templates.index.allModes') }}</SelectItem>
-          <SelectItem v-for="mode in ASSESSOR_MODES" :key="mode" :value="mode">{{ t(`assessment.mode.${mode}`) }}</SelectItem>
-        </SelectContent>
-      </Select>
-      <Select v-model="statusFilter">
-        <SelectTrigger><SelectValue :placeholder="t('assessment.templates.index.allStatuses')" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('assessment.templates.index.allStatuses') }}</SelectItem>
-          <SelectItem value="active">{{ t('assessment.templates.status.active') }}</SelectItem>
-          <SelectItem value="inactive">{{ t('assessment.templates.status.inactive') }}</SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -208,6 +181,35 @@ const columns = computed<ColumnDef<AssessmentTemplate>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <AcademicPeriodFilter
+            :academic-years="filterOptions?.data?.academic_years || []"
+            :periods="filterOptions?.data?.internship_periods || []"
+            v-model:academic-year-id="academicYearId"
+            v-model:period-id="periodId"
+            @update:period-id="resetPage"
+          />
+
+          <Input v-model="search" :placeholder="t('assessment.templates.index.searchPlaceholder')" />
+          <Select v-model="modeFilter">
+            <SelectTrigger><SelectValue :placeholder="t('assessment.templates.index.allModes')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('assessment.templates.index.allModes') }}</SelectItem>
+              <SelectItem v-for="mode in ASSESSOR_MODES" :key="mode" :value="mode">{{ t(`assessment.mode.${mode}`) }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="statusFilter">
+            <SelectTrigger><SelectValue :placeholder="t('assessment.templates.index.allStatuses')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('assessment.templates.index.allStatuses') }}</SelectItem>
+              <SelectItem value="active">{{ t('assessment.templates.status.active') }}</SelectItem>
+              <SelectItem value="inactive">{{ t('assessment.templates.status.inactive') }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

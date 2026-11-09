@@ -87,7 +87,7 @@ const handleDownload = async (id: number) => {
             <Button
               v-if="job.type === 'export' && (job.details as { download_stream_url?: string })?.download_stream_url"
               size="sm"
-              variant="tealOutline"
+              variant="gradientTeal"
               @click="handleDownload(job.id)"
             >
               <Download class="w-3 h-3 mr-1 md:w-4 md:h-4" /> {{ t('layout.jobs.download') }}

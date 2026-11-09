@@ -154,7 +154,6 @@
     "approved": "Approved",
     "notApproved": "Not approved",
     "approvedBy": "Approved by {name} on {date}.",
-    "statusNote": "The initial approval status is not available from the server. It appears here after you save the title or approve the guidance sheet.",
     "downloadPdf": "Download PDF",
     "pdfNote": "The closing signature and approval date on the PDF only appear after the supervisor approves the guidance sheet.",
     "sign": "Approve Guidance Sheet",

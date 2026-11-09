@@ -9,7 +9,6 @@ import { usePagination } from '@/composables/Common/usePagination';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
-import TableSectionCard from '@/components/ui/TableSectionCard.vue';
 import SearchInput from '@/components/ui/SearchInput.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
@@ -200,30 +199,9 @@ const columns = computed<ColumnDef<InternshipPeriod>[]>(() => [
 </script>
 
 <template>
-  <TableSectionCard :title="t('schoolAcademic.academic.periods.heading')">
-    <template #controls>
-      <FilterContainer
-        class="w-full gap-2 border-0 bg-transparent p-0 shadow-none md:w-lg"
-        :has-active-filters="hasActiveFilters"
-        @reset="handleResetFilters"
-      >
-        <SearchInput v-model="filters.search" :placeholder="t('schoolAcademic.academic.periods.searchPlaceholder')" />
-        <AsyncSelect
-          v-model="filters.academic_year_id"
-          v-model:search="academicYearSearch"
-          :options="academicYearOptions"
-          :loading="isFetchingAcademicYears"
-          :placeholder="t('ui.filters.academicYear')"
-          clearable
-        />
-      </FilterContainer>
-      <Button v-if="canCreate" variant="teal" @click="openCreate">
-        <Plus class="w-4 h-4" />
-        {{ t('schoolAcademic.academic.periods.add') }}
-      </Button>
-    </template>
-
+  <div>
     <BaseTable
+      :title="t('schoolAcademic.academic.periods.heading')"
       :columns="columns"
       :data="data?.data?.data || []"
       :is-loading="isLoading"
@@ -234,7 +212,27 @@ const columns = computed<ColumnDef<InternshipPeriod>[]>(() => [
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <SearchInput v-model="filters.search" :placeholder="t('schoolAcademic.academic.periods.searchPlaceholder')" />
+          <AsyncSelect
+            v-model="filters.academic_year_id"
+            v-model:search="academicYearSearch"
+            :options="academicYearOptions"
+            :loading="isFetchingAcademicYears"
+            :placeholder="t('ui.filters.academicYear')"
+            clearable
+          />
+        </FilterContainer>
+      </template>
+      <template v-if="canCreate" #actions>
+        <Button variant="navy" @click="openCreate">
+          <Plus class="w-4 h-4" />
+          {{ t('schoolAcademic.academic.periods.add') }}
+        </Button>
+      </template>
+    </BaseTable>
 
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-lg">
@@ -305,5 +303,5 @@ const columns = computed<ColumnDef<InternshipPeriod>[]>(() => [
         </form>
       </DialogContent>
     </Dialog>
-  </TableSectionCard>
+  </div>
 </template>

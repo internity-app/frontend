@@ -186,45 +186,11 @@ const columns = computed<ColumnDef<CalendarOverride>[]>(() => [
       :icon="CalendarOff"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'company.calendar-overrides.create' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'company.calendar-overrides.create' })">
           <Plus class="w-4 h-4 " /> {{ t('companyOps.calendarOverrides.index.add') }}
         </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <AsyncSelect
-        v-if="showCompanyFilter"
-        v-model:search="companySearch"
-        :model-value="companyId ?? null"
-        :options="companyOptions"
-        :loading="isFetchingCompanies"
-        :placeholder="t('companyOps.shared.company')"
-        clearable
-        @update:model-value="handleCompanyChange"
-      />
-
-      <AsyncSelect
-        v-if="showBranchFilter"
-        v-model:search="branchSearch"
-        :model-value="branchId ?? null"
-        :options="branchOptions"
-        :loading="isFetchingBranches"
-        :placeholder="t('companyOps.shared.branch')"
-        clearable
-        @update:model-value="handleBranchChange"
-      />
-
-      <Select :model-value="overrideType ?? 'all'" @update:model-value="handleTypeChange">
-        <SelectTrigger><SelectValue :placeholder="t('companyOps.calendarOverrides.index.typePlaceholder')" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('companyOps.calendarOverrides.index.allTypes') }}</SelectItem>
-          <SelectItem v-for="opt in OVERRIDE_TYPE_OPTIONS" :key="opt.value" :value="opt.value">
-            {{ typeLabel(opt.value) }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -238,6 +204,42 @@ const columns = computed<ColumnDef<CalendarOverride>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <AsyncSelect
+            v-if="showCompanyFilter"
+            v-model:search="companySearch"
+            :model-value="companyId ?? null"
+            :options="companyOptions"
+            :loading="isFetchingCompanies"
+            :placeholder="t('companyOps.shared.company')"
+            clearable
+            @update:model-value="handleCompanyChange"
+          />
+
+          <AsyncSelect
+            v-if="showBranchFilter"
+            v-model:search="branchSearch"
+            :model-value="branchId ?? null"
+            :options="branchOptions"
+            :loading="isFetchingBranches"
+            :placeholder="t('companyOps.shared.branch')"
+            clearable
+            @update:model-value="handleBranchChange"
+          />
+
+          <Select :model-value="overrideType ?? 'all'" @update:model-value="handleTypeChange">
+            <SelectTrigger><SelectValue :placeholder="t('companyOps.calendarOverrides.index.typePlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('companyOps.calendarOverrides.index.allTypes') }}</SelectItem>
+              <SelectItem v-for="opt in OVERRIDE_TYPE_OPTIONS" :key="opt.value" :value="opt.value">
+                {{ typeLabel(opt.value) }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

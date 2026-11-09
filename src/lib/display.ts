@@ -4,6 +4,13 @@ import type { Placement, PlacementStatus } from '@/types/School/Placements/place
 
 const MS_PER_DAY = 86400000;
 
+/** Keterangan siswa untuk opsi AsyncSelect: NIS, kelas, dan jurusan masing-masing satu baris, yang kosong dilewati. */
+export const studentOptionDetails = (student: { nis?: string | null; className?: string | null; majorName?: string | null }) => [
+  { label: i18n.global.t('ui.studentIdentity.nis'), value: student.nis ?? '' },
+  { label: i18n.global.t('ui.studentIdentity.class'), value: student.className ?? '' },
+  { label: i18n.global.t('ui.studentIdentity.major'), value: student.majorName ?? '' },
+].filter((detail) => detail.value !== '');
+
 export const getScoreVariant = (score: number | null): BadgeVariants['variant'] => {
   if (score === null) return 'outline';
   if (score >= 85) return 'success';

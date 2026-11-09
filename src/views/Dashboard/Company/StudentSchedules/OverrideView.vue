@@ -155,17 +155,22 @@ const onSubmit = handleSubmit((formValues) => {
           <Loader2 v-if="isLoadingPlacement" class="w-5 h-5 animate-spin" />
           <UserRound v-else class="w-5 h-5" />
         </div>
-        <div class="flex flex-col">
+        <div class="flex flex-col gap-0.5">
           <span class="text-sm font-bold text-navy-internity">{{ placement?.student?.full_name || t('companyAdmin.studentSchedules.override.defaultStudent') }}</span>
-          <span class="text-xs text-slate-500">
-            <template v-if="placement">
-              {{ placement.student?.student_number || '-' }}
-              <template v-if="placement.student?.class">&middot; {{ placement.student.class.name }}</template>
-              &middot; {{ placement.company?.name || '-' }}
-              <template v-if="placement.company_branch">&middot; {{ placement.company_branch.name }}</template>
-            </template>
-            <template v-else>{{ t('companyAdmin.studentSchedules.override.placementNumber', { id: placementId }) }}</template>
-          </span>
+          <template v-if="placement">
+            <span class="flex gap-1.5 text-xs">
+              <span class="text-slate-400">{{ t('ui.studentIdentity.nis') }}</span>
+              <span class="text-slate-600">{{ placement.student?.student_number || '-' }}</span>
+            </span>
+            <span v-if="placement.student?.class" class="flex gap-1.5 text-xs">
+              <span class="text-slate-400">{{ t('ui.studentIdentity.class') }}</span>
+              <span class="text-slate-600">{{ placement.student.class.name }}</span>
+            </span>
+            <span class="text-xs text-slate-500">
+              {{ placement.company?.name || '-' }}<template v-if="placement.company_branch"> &middot; {{ placement.company_branch.name }}</template>
+            </span>
+          </template>
+          <span v-else class="text-xs text-slate-500">{{ t('companyAdmin.studentSchedules.override.placementNumber', { id: placementId }) }}</span>
         </div>
       </div>
 

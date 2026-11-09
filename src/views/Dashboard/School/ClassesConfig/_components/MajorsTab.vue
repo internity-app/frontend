@@ -9,7 +9,6 @@ import { Badge } from '@/components/ui/badge';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
-import TableSectionCard from '@/components/ui/TableSectionCard.vue';
 import SearchInput from '@/components/ui/SearchInput.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
@@ -197,22 +196,9 @@ const columns = computed<ColumnDef<Major>[]>(() => [
 </script>
 
 <template>
-  <TableSectionCard :title="t('schoolAcademic.classesConfig.majors.heading')">
-    <template #controls>
-      <FilterContainer
-        class="w-full gap-2 border-0 bg-transparent p-0 shadow-none md:w-72"
-        :has-active-filters="hasActiveFilters"
-        @reset="handleResetFilters"
-      >
-        <SearchInput v-model="filters.search" :placeholder="t('schoolAcademic.classesConfig.majors.searchPlaceholder')" />
-      </FilterContainer>
-      <Button v-if="canCreate" variant="teal" @click="openCreate">
-        <Plus class="w-4 h-4" />
-        {{ t('schoolAcademic.classesConfig.majors.add') }}
-      </Button>
-    </template>
-
+  <div>
     <BaseTable
+      :title="t('schoolAcademic.classesConfig.majors.heading')"
       :columns="columns"
       :data="data?.data?.data || []"
       :is-loading="isLoading"
@@ -223,7 +209,19 @@ const columns = computed<ColumnDef<Major>[]>(() => [
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <SearchInput v-model="filters.search" :placeholder="t('schoolAcademic.classesConfig.majors.searchPlaceholder')" />
+        </FilterContainer>
+      </template>
+      <template v-if="canCreate" #actions>
+        <Button variant="navy" @click="openCreate">
+          <Plus class="w-4 h-4" />
+          {{ t('schoolAcademic.classesConfig.majors.add') }}
+        </Button>
+      </template>
+    </BaseTable>
 
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-lg">
@@ -283,5 +281,5 @@ const columns = computed<ColumnDef<Major>[]>(() => [
         </form>
       </DialogContent>
     </Dialog>
-  </TableSectionCard>
+  </div>
 </template>

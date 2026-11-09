@@ -142,7 +142,6 @@
     "detail": {
       "title": "Detail Jurnal Harian",
       "nis": "NIS {nis}",
-      "classMajor": "Kelas / Jurusan",
       "workHours": "Jam Kerja",
       "activity": "Uraian Kegiatan",
       "tools": "Alat / Perangkat yang Digunakan",

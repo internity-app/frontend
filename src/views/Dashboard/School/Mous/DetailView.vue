@@ -43,13 +43,14 @@ const { mutate: approveMou, isPending: isApproving } = useApproveMouMutation();
 const { mutate: deleteMou, isPending: isDeleting } = useDeleteMouMutation();
 const rejectOpen = ref(false);
 
-const isEditable = computed(() => mou.value?.status === 'draft' || mou.value?.status === 'rejected');
-const canEdit = computed(() => isEditable.value && authStore.hasPermission('mous:update'));
-const canSubmit = computed(() => isEditable.value && (authStore.hasPermission('mous:update') || authStore.hasPermission('mous:create')));
-const canApprove = computed(() => mou.value?.status === 'in_review'
-  && authStore.hasPermission('mous:approve')
-  && mou.value.drafted_by_user?.id !== authStore.user?.id);
-const canReject = computed(() => mou.value?.status === 'in_review' && authStore.hasPermission('mous:approve'));
+const isDraft = computed(() => mou.value?.status === 'draft' || mou.value?.status === 'rejected');
+const isInReview = computed(() => mou.value?.status === 'in_review');
+const isDrafter = computed(() => mou.value?.drafted_by_user?.id === authStore.user?.id);
+
+const canEdit = computed(() => isDraft.value && authStore.hasPermission('mous:update'));
+const canSubmit = computed(() => isDraft.value && (authStore.hasPermission('mous:update') || authStore.hasPermission('mous:create')));
+const canApprove = computed(() => isInReview.value && !isDrafter.value && authStore.hasPermission('mous:approve'));
+const canReject = computed(() => isInReview.value && authStore.hasPermission('mous:approve'));
 const canDelete = computed(() => authStore.hasPermission('mous:delete'));
 const hasActions = computed(() => canEdit.value || canSubmit.value || canApprove.value || canReject.value || canDelete.value);
 
@@ -86,7 +87,7 @@ const steps = computed<DetailStep[]>(() => {
 });
 
 const handleSubmit = () => {
-  confirmThen({ title: t('ui.confirm.title'), message: t('schoolMous.detail.submitConfirm') }, () => submitMou(mouId.value));
+  confirmThen({ title: t('ui.confirm.title'), message: t('schoolMous.detail.submitConfirm'), confirmText: t('schoolMous.detail.submit'), variant: 'navy' }, () => submitMou(mouId.value));
 };
 const handleDelete = () => {
   confirmThen({ title: t('ui.confirm.title'), message: t('schoolMous.detail.deleteConfirm') }, () => {
@@ -94,7 +95,7 @@ const handleDelete = () => {
   });
 };
 const handleApprove = () => {
-  confirmThen({ title: t('ui.confirm.title'), message: t('schoolMous.detail.approveConfirm') }, () => approveMou(mouId.value));
+  confirmThen({ title: t('ui.confirm.title'), message: t('schoolMous.detail.approveConfirm'), confirmText: t('schoolMous.detail.approve'), variant: 'teal' }, () => approveMou(mouId.value));
 };
 </script>
 
@@ -107,25 +108,25 @@ const handleApprove = () => {
       :icon="FileSignature"
     >
       <template v-if="mou && hasActions" #actions>
-        <Button v-if="canDelete" variant="destructive" :disabled="isDeleting" @click="handleDelete">
-          <Trash2 class="w-4 h-4" />
-          {{ t('schoolMous.detail.delete') }}
+        <Button v-if="canSubmit" variant="navy" :disabled="isSubmitting" @click="handleSubmit">
+          <Send class="w-4 h-4" />
+          {{ t('schoolMous.detail.submit') }}
+        </Button>
+        <Button v-if="canApprove" variant="teal" :disabled="isApproving" @click="handleApprove">
+          <Check class="w-4 h-4" />
+          {{ t('schoolMous.detail.approve') }}
         </Button>
         <Button v-if="canEdit" variant="outline" @click="router.push({ name: 'school.mous.edit', params: { id: mou.id } })">
           <Edit class="w-4 h-4" />
           {{ t('schoolMous.detail.edit') }}
         </Button>
-        <Button v-if="canSubmit" variant="outline" :disabled="isSubmitting" @click="handleSubmit">
-          <Send class="w-4 h-4" />
-          {{ t('schoolMous.detail.submit') }}
-        </Button>
         <Button v-if="canReject" variant="destructive" @click="rejectOpen = true">
           <X class="w-4 h-4" />
           {{ t('schoolMous.detail.reject') }}
         </Button>
-        <Button v-if="canApprove" variant="navy" :disabled="isApproving" @click="handleApprove">
-          <Check class="w-4 h-4" />
-          {{ t('schoolMous.detail.approve') }}
+        <Button v-if="canDelete" variant="destructive" :disabled="isDeleting" @click="handleDelete">
+          <Trash2 class="w-4 h-4" />
+          {{ t('schoolMous.detail.delete') }}
         </Button>
       </template>
     </DetailTopBar>

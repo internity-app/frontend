@@ -107,16 +107,6 @@ const columns = computed<ColumnDef<AttendanceReport>[]>(() => [
       :icon="CalendarCheck"
     />
 
-    <CompanyReportFilters
-      v-model:search="search"
-      v-model:academic-year-id="academicYearId"
-      v-model:period-id="periodId"
-      v-model:start-date="startDate"
-      v-model:end-date="endDate"
-      :search-placeholder="t('companyAdmin.reports.attendances.searchPlaceholder')"
-      @change="resetPage"
-    />
-
     <BaseTable
       :columns="columns"
       :data="data?.data?.data || []"
@@ -129,6 +119,18 @@ const columns = computed<ColumnDef<AttendanceReport>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <CompanyReportFilters
+          v-model:search="search"
+          v-model:academic-year-id="academicYearId"
+          v-model:period-id="periodId"
+          v-model:start-date="startDate"
+          v-model:end-date="endDate"
+          :search-placeholder="t('companyAdmin.reports.attendances.searchPlaceholder')"
+          @change="resetPage"
+        />
+      </template>
+    </BaseTable>
   </div>
 </template>

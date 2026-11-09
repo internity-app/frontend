@@ -357,8 +357,8 @@ watch(
                 v-for="contact in addCandidates"
                 :key="contact.id"
                 type="button"
-                :variant="selectedNewMembers.some((item) => item.id === contact.id) ? 'secondary' : 'ghost'"
-                class="h-auto w-full justify-between px-2 py-1.5 font-normal"
+                variant="ghost"
+                :class="['h-auto w-full justify-between px-2 py-1.5 font-normal', selectedNewMembers.some((item) => item.id === contact.id) ? 'bg-slate-100' : '']"
                 @click="toggleNewMember(contact)"
               >
                 <span class="truncate">{{ contact.full_name }}</span>
@@ -431,7 +431,7 @@ watch(
               v-for="option in CHAT_MEDIA_TYPE_OPTIONS"
               :key="option.value"
               type="button"
-              :variant="mediaType === option.value ? 'teal' : 'secondary'"
+              :variant="mediaType === option.value ? 'teal' : 'outline'"
               size="xs"
               class="rounded-full"
               @click="mediaType = option.value"

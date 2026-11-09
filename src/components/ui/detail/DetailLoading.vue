@@ -12,7 +12,7 @@ const { t } = useI18n();
 
 <template>
   <div class="space-y-6" role="status" :aria-label="t('common.state.loading')">
-    <div class="animate-pulse overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+    <div class="animate-pulse overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div class="flex items-center gap-4 p-5">
         <div class="size-14 shrink-0 rounded-full bg-slate-100"></div>
         <div class="w-full space-y-3">

@@ -150,38 +150,12 @@ const columns = computed<ColumnDef<SchoolAnnouncement>[]>(() => [
       :icon="Megaphone"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.announcements.create' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.announcements.create' })">
           <Plus class="w-4 h-4" />
           {{ t('schoolFeedback.announcements.index.create') }}
         </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input
-        v-model="search"
-        :placeholder="t('schoolFeedback.announcements.index.searchPlaceholder')"
-      />
-      <Select v-model="filterType">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('schoolFeedback.announcements.index.allTypes')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('schoolFeedback.announcements.index.allTypes') }}</SelectItem>
-          <SelectItem value="announcement">{{ t('schoolFeedback.announcements.type.announcement') }}</SelectItem>
-          <SelectItem value="vacancy">{{ t('schoolFeedback.announcements.type.vacancy') }}</SelectItem>
-        </SelectContent>
-      </Select>
-      <Select v-model="filterStatus">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('schoolFeedback.announcements.index.allStatuses')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('schoolFeedback.announcements.index.allStatuses') }}</SelectItem>
-          <SelectItem v-for="opt in statusOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -195,7 +169,35 @@ const columns = computed<ColumnDef<SchoolAnnouncement>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Input
+            v-model="search"
+            :placeholder="t('schoolFeedback.announcements.index.searchPlaceholder')"
+          />
+          <Select v-model="filterType">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('schoolFeedback.announcements.index.allTypes')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolFeedback.announcements.index.allTypes') }}</SelectItem>
+              <SelectItem value="announcement">{{ t('schoolFeedback.announcements.type.announcement') }}</SelectItem>
+              <SelectItem value="vacancy">{{ t('schoolFeedback.announcements.type.vacancy') }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="filterStatus">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('schoolFeedback.announcements.index.allStatuses')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolFeedback.announcements.index.allStatuses') }}</SelectItem>
+              <SelectItem v-for="opt in statusOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>
 

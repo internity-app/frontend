@@ -13,8 +13,8 @@ import { DateInput } from '@/components/ui/date-input';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useSearchCompanyDirectoryQuery } from '@/hooks/School/Companies/company.queries';
 import { useAuthStore } from '@/stores/auth';
-import { Loader2, Save, Send, X } from '@lucide/vue';
-import type { Mou, MouPayload, MouSaveIntent } from '@/types/School/Mous/mou';
+import { Loader2, Save, X } from '@lucide/vue';
+import type { Mou, MouPayload } from '@/types/School/Mous/mou';
 
 /** Mengikuti StoreMouDraftRequest di backend: mimes:pdf, max:20480 (KB). */
 const MAX_FILE_SIZE = 20480 * 1024;
@@ -25,7 +25,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'submit', payload: MouPayload, intent: MouSaveIntent): void;
+  (e: 'submit', payload: MouPayload): void;
 }>();
 
 const { t } = useI18n();
@@ -45,7 +45,7 @@ const schema = computed(() => z.object({
   path: ['ends_at'],
 }));
 
-const { handleSubmit, values, setFieldValue, setFieldError } = useForm({
+const { handleSubmit, values, setFieldValue } = useForm({
   validationSchema: schema,
   initialValues: {
     company_id: props.mou?.company_id,
@@ -67,13 +67,7 @@ const onFilePicked = (files: File[]) => {
   setFieldValue('mou_file', files[0]);
 };
 
-const intent = ref<MouSaveIntent>('draft');
-
 const onSubmit = handleSubmit((formValues) => {
-  if (intent.value === 'submit' && !formValues.mou_file && !props.mou?.pdf_file) {
-    setFieldError('mou_file', t('schoolMous.validation.fileRequiredToSubmit'));
-    return;
-  }
   emit('submit', {
     company_id: formValues.company_id,
     mou_number: formValues.mou_number,
@@ -81,13 +75,8 @@ const onSubmit = handleSubmit((formValues) => {
     starts_at: formValues.starts_at,
     ends_at: formValues.ends_at,
     mou_file: formValues.mou_file,
-  }, intent.value);
+  });
 });
-
-const submitAs = (value: MouSaveIntent) => {
-  intent.value = value;
-  onSubmit();
-};
 </script>
 
 <template>
@@ -175,14 +164,10 @@ const submitAs = (value: MouSaveIntent) => {
         <X class="w-4 h-4" />
         {{ t('common.actions.cancel') }}
       </Button>
-      <Button type="button" variant="outline" :disabled="isPending" @click="submitAs('draft')">
-        <Save class="w-4 h-4" />
-        {{ t('schoolMous.form.saveDraft') }}
-      </Button>
-      <Button type="button" variant="navy" :disabled="isPending" @click="submitAs('submit')">
-        <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
-        <Send v-else class="w-4 h-4" />
-        {{ t('schoolMous.form.submitMou') }}
+      <Button type="submit" variant="navy" :disabled="isPending">
+        <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
+        <Save v-else class="w-4 h-4" />
+        {{ t('common.actions.save') }}
       </Button>
     </div>
   </form>

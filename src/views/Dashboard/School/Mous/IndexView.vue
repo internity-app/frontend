@@ -15,9 +15,11 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useMousQuery } from '@/hooks/School/Mous/mou.queries';
+import { useSubmitMouMutation } from '@/hooks/School/Mous/mou.mutations';
+import { confirmThen } from '@/lib/confirm';
 import { useSearchCompanyDirectoryQuery } from '@/hooks/School/Companies/company.queries';
 import { MOU_STATUS_OPTIONS, MOU_STATUS_VARIANTS } from '@/types/School/Mous/mou';
-import { FileSignature, Plus, Eye } from '@lucide/vue';
+import { FileSignature, Plus, Eye, Send } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Mou, MouFilters, MouStatus } from '@/types/School/Mous/mou';
 
@@ -26,6 +28,12 @@ const router = useRouter();
 const authStore = useAuthStore();
 
 const canCreate = computed(() => authStore.hasPermission('mous:create'));
+const canSubmit = computed(() => authStore.hasPermission('mous:update') || authStore.hasPermission('mous:create'));
+
+const { mutate: submitMou, isPending: isSubmitting } = useSubmitMouMutation();
+const handleSubmitRow = (id: number) => {
+  confirmThen({ title: t('ui.confirm.title'), message: t('schoolMous.detail.submitConfirm'), confirmText: t('schoolMous.detail.submit'), variant: 'navy' }, () => submitMou(id));
+};
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
@@ -87,12 +95,24 @@ const columns = computed<ColumnDef<Mou>[]>(() => [
   {
     id: 'actions',
     header: t('schoolMous.index.columns.actions'),
-    cell: ({ row }) => h(Button, {
-      variant: 'outline',
-      size: 'icon',
-      title: t('schoolMous.index.view'),
-      onClick: () => router.push({ name: 'school.mous.detail', params: { id: row.original.id } })
-    }, () => h(Eye, { class: 'w-4 h-4' })),
+    cell: ({ row }) => {
+      const mou = row.original;
+      return h('div', { class: 'flex gap-2' }, [
+        h(Button, {
+          variant: 'outline',
+          size: 'icon',
+          title: t('schoolMous.index.view'),
+          onClick: () => router.push({ name: 'school.mous.detail', params: { id: mou.id } })
+        }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
+        canSubmit.value && (mou.status === 'draft' || mou.status === 'rejected') && h(Button, {
+          variant: 'outline',
+          size: 'icon',
+          title: t('schoolMous.detail.submit'),
+          disabled: isSubmitting.value,
+          onClick: () => handleSubmitRow(mou.id),
+        }, () => h(Send, { class: 'w-4 h-4 text-teal-internity' })),
+      ]);
+    },
   }
 ]);
 </script>
@@ -105,34 +125,12 @@ const columns = computed<ColumnDef<Mou>[]>(() => [
       :icon="FileSignature"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.mous.create' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.mous.create' })">
           <Plus class="w-4 h-4" />
           {{ t('schoolMous.index.create') }}
         </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input v-model="search" :placeholder="t('schoolMous.index.searchPlaceholder')" />
-      <Select v-model="filterStatus">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('schoolMous.index.statusPlaceholder')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('schoolMous.index.allStatuses') }}</SelectItem>
-          <SelectItem v-for="status in MOU_STATUS_OPTIONS" :key="status" :value="status">{{ statusLabel(status) }}</SelectItem>
-        </SelectContent>
-      </Select>
-      <AsyncSelect
-        v-model:search="companySearch"
-        :model-value="companyId"
-        :options="companyOptions"
-        :loading="isFetchingCompanies"
-        :placeholder="t('schoolMous.index.companyPlaceholder')"
-        clearable
-        @update:model-value="(val) => companyId = val === null ? null : Number(val)"
-      />
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -146,6 +144,30 @@ const columns = computed<ColumnDef<Mou>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Input v-model="search" :placeholder="t('schoolMous.index.searchPlaceholder')" />
+          <Select v-model="filterStatus">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('schoolMous.index.statusPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolMous.index.allStatuses') }}</SelectItem>
+              <SelectItem v-for="status in MOU_STATUS_OPTIONS" :key="status" :value="status">{{ statusLabel(status) }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <AsyncSelect
+            v-model:search="companySearch"
+            :model-value="companyId"
+            :options="companyOptions"
+            :loading="isFetchingCompanies"
+            :placeholder="t('schoolMous.index.companyPlaceholder')"
+            clearable
+            @update:model-value="(val) => companyId = val === null ? null : Number(val)"
+          />
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

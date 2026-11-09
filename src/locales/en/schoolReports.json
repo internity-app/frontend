@@ -142,7 +142,6 @@
     "detail": {
       "title": "Daily Journal Details",
       "nis": "Student ID {nis}",
-      "classMajor": "Class / Major",
       "workHours": "Working Hours",
       "activity": "Activity Description",
       "tools": "Tools / Equipment Used",

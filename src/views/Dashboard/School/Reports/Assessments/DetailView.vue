@@ -20,7 +20,7 @@ import {
   DetailTopBar,
 } from '@/components/ui/detail';
 import AssessmentScoreEditor from '@/components/assessment/AssessmentScoreEditor.vue';
-import { Award, Building2, ClipboardList, Download, GraduationCap, Loader2, School } from '@lucide/vue';
+import { Award, BookOpen, Building2, ClipboardList, Download, GraduationCap, IdCard, Loader2, School, Users } from '@lucide/vue';
 import type { PlacementAssessment } from '@/types/School/Assessments/assessment';
 
 const { t } = useI18n();
@@ -33,8 +33,6 @@ const placementId = computed(() => Number(route.params.id));
 const { data, isLoading } = useAssessmentReportDetailQuery(placementId);
 const item = computed(() => data.value?.data ?? null);
 const { mutate: exportStudentSummary, isPending: isExporting } = useExportStudentSummaryMutation();
-
-const heroSubtitle = computed(() => [item.value?.student?.nis, item.value?.student?.class].filter(Boolean).join(' · '));
 
 const formatScore = (value: number | null | undefined) =>
   value === null || value === undefined ? '-' : value.toLocaleString(intlLocale(), { maximumFractionDigits: 2 });
@@ -55,7 +53,7 @@ const originalScores = (scores: PlacementAssessment['scores']) =>
       :icon="ClipboardList"
     >
       <template v-if="canRead && item?.student" #actions>
-        <Button variant="tealOutline" :disabled="isExporting" @click="exportStudentSummary(item.student.id)">
+        <Button variant="gradientTeal" :disabled="isExporting" @click="exportStudentSummary(item.student.id)">
           <Loader2 v-if="isExporting" class="w-4 h-4 animate-spin" />
           <Download v-else class="w-4 h-4" />
           {{ t('schoolReports.reports.assessments.downloadSummary') }}
@@ -68,10 +66,12 @@ const originalScores = (scores: PlacementAssessment['scores']) =>
     <template v-else-if="item">
       <DetailHero
         :title="item.student?.name || '-'"
-        :subtitle="heroSubtitle"
         :initials="getInitials(item.student?.name)"
       >
         <template #meta>
+          <DetailMetaItem :label="t('ui.studentIdentity.nis')" :value="item.student?.nis" :icon="IdCard" />
+          <DetailMetaItem :label="t('ui.studentIdentity.class')" :value="item.student?.class" :icon="Users" />
+          <DetailMetaItem :label="t('ui.studentIdentity.major')" :value="item.student?.major" :icon="BookOpen" />
           <DetailMetaItem :label="t('schoolReports.reports.assessments.schoolScore')" :value="formatScore(item.school_score)" :icon="School" />
           <DetailMetaItem :label="t('schoolReports.reports.assessments.companyScore')" :value="formatScore(item.company_score)" :icon="Building2" />
           <DetailMetaItem :label="t('schoolReports.reports.assessments.finalScore')" :value="formatScore(item.final_score)" :icon="GraduationCap" />

@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Menu, User as UserIcon, Bell, LogOut, MessageSquare, Settings, ChevronDown, ArrowRight, CircleHelp } from '@lucide/vue'
+import { Menu, User as UserIcon, Bell, LogOut, MessageSquare, Settings, ChevronDown, ArrowRight, CircleHelp, House } from '@lucide/vue'
 import { useAuthStore } from '@/stores/auth'
 import { Button } from '@/components/ui/button'
 import { useLogoutMutation } from '@/hooks/Authentication/auth.mutations'
@@ -132,17 +132,18 @@ const failedAvatarUrl = ref<string | null>(null)
 </script>
 
 <template>
-  <header class="relative z-30 flex h-18 items-center justify-between border-b border-slate-200 bg-white px-4 md:px-6 shadow-sm">
+  <header class="relative z-30 flex h-16 items-center justify-between rounded-2xl border border-slate-200 bg-white px-3 shadow-sm md:px-5">
     <div class="flex items-center gap-2.5 md:gap-4 overflow-hidden pr-2">
       <Button variant="ghost" size="icon" class="shrink-0 md:hidden" @click="$emit('toggle-sidebar')">
         <Menu class="size-5" />
       </Button>
 
-      <div class="hidden md:flex items-center gap-6 pl-2">
+      <div class="hidden md:flex items-center gap-6">
         <div class="animate-in slide-in-from-left-4 fade-in duration-300">
-          <h2 class="text-sm font-bold text-navy-internity flex items-center gap-2 tracking-tight">
+          <h2 class="text-sm font-semibold text-navy-internity flex items-center gap-2 tracking-tight">
+            <House class="size-4 shrink-0 text-slate-400" />
             <template v-for="(crumb, idx) in breadcrumbs" :key="idx">
-              <span v-if="idx > 0" class="text-slate-200 font-medium mx-1">/</span>
+              <span v-if="idx > 0" class="text-slate-300 font-medium mx-1">/</span>
               <span :class="idx === breadcrumbs.length - 1 ? 'text-navy-internity' : 'text-slate-500 font-medium'">
                 {{ crumb.name }}
               </span>
@@ -243,7 +244,7 @@ const failedAvatarUrl = ref<string | null>(null)
           class="relative z-30 h-auto gap-2 p-1.5 font-normal sm:gap-3 sm:p-2"
           @click="dropdownOpen = !dropdownOpen"
         >
-          <div class="flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-500 shrink-0 overflow-hidden">
+          <div class="flex size-9 items-center justify-center rounded-full bg-navy-internity text-white shrink-0 overflow-hidden">
             <img
               v-if="userAvatarUrl && userAvatarUrl !== failedAvatarUrl"
               :src="userAvatarUrl"
@@ -251,7 +252,7 @@ const failedAvatarUrl = ref<string | null>(null)
               class="h-full w-full object-cover"
               @error="failedAvatarUrl = userAvatarUrl"
             />
-            <UserIcon v-else class="size-5.5 md:size-6" />
+            <UserIcon v-else class="size-4.5" />
           </div>
   
           <div class="hidden text-left md:block">

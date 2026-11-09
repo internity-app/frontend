@@ -189,31 +189,16 @@ const columns = computed<ColumnDef<CompanyInvitation>[]>(() => [
       :icon="MailPlus"
     >
       <template #action>
+        <Button v-if="canDispatch" variant="navy" :disabled="isDispatching" @click="handleDispatchAll">
+          <Send class="w-4 h-4" />
+          {{ t('schoolPeople.companyInvitations.dispatchAll') }}
+        </Button>
         <Button variant="outline" @click="router.push({ name: 'school.companies' })">
           <ArrowLeft class="w-4 h-4" />
           {{ t('schoolPeople.companyInvitations.backToCompanies') }}
         </Button>
-        <Button v-if="canDispatch" variant="teal" :disabled="isDispatching" @click="handleDispatchAll">
-          <Send class="w-4 h-4" />
-          {{ t('schoolPeople.companyInvitations.dispatchAll') }}
-        </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input v-model="filters.search" :placeholder="t('schoolPeople.companyInvitations.searchPlaceholder')" />
-      <Select v-model="filters.status">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('schoolPeople.companyInvitations.allStatuses')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('schoolPeople.companyInvitations.allStatuses') }}</SelectItem>
-          <SelectItem v-for="st in COMPANY_INVITATION_STATUS_OPTIONS" :key="st.value" :value="st.value">
-            {{ statusLabel(st.value) }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -227,6 +212,23 @@ const columns = computed<ColumnDef<CompanyInvitation>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Input v-model="filters.search" :placeholder="t('schoolPeople.companyInvitations.searchPlaceholder')" />
+          <Select v-model="filters.status">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('schoolPeople.companyInvitations.allStatuses')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolPeople.companyInvitations.allStatuses') }}</SelectItem>
+              <SelectItem v-for="st in COMPANY_INVITATION_STATUS_OPTIONS" :key="st.value" :value="st.value">
+                {{ statusLabel(st.value) }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

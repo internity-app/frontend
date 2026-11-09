@@ -16,62 +16,27 @@ const props = withDefaults(defineProps<StatCardProps>(), {
   variant: 'teal-internity',
 });
 
-const variantStyles = {
-  "teal-internity": {
-    iconBg: "bg-teal-internity/10 text-teal-internity",
-    hover: "hover:shadow-md",
-  },
-  "navy-internity": {
-    iconBg: "bg-navy-internity/10 text-navy-internity",
-    hover: "hover:shadow-md",
-  },
-  blue: {
-    iconBg: "bg-blue-100 text-blue-700",
-    hover: "hover:shadow-md",
-  },
-  amber: {
-    iconBg: "bg-amber-100 text-amber-500",
-    hover: "hover:shadow-md",
-  },
-  success: {
-    iconBg: "bg-green-100 text-emerald-500",
-    hover: "hover:shadow-md",
-  },
-  danger: {
-    iconBg: "bg-red-100 text-red-500",
-    hover: "hover:shadow-md",
-  },
+const ICON_STYLES = {
+  "teal-internity": "bg-teal-internity/10 text-teal-internity",
+  "navy-internity": "bg-navy-internity/10 text-navy-internity",
+  blue: "bg-blue-100 text-blue-700",
+  amber: "bg-amber-100 text-amber-700",
+  success: "bg-green-100 text-green-700",
+  danger: "bg-red-100 text-red-700",
 };
 
-const v = computed(() => variantStyles[props.variant] || variantStyles["teal-internity"]);
+const iconClass = computed(() => ICON_STYLES[props.variant] || ICON_STYLES["teal-internity"]);
 </script>
 
 <template>
-  <div :class="cn('relative overflow-hidden rounded-2xl bg-white shadow-card transition-all duration-300 h-24 md:h-28', v.hover, props.class)">
-    <div class="relative z-10 flex h-full items-center gap-3 md:gap-4 px-4 md:px-5">
-      <div v-if="icon" :class="['flex size-11 md:size-12 shrink-0 items-center justify-center rounded-full', v.iconBg]">
-        <component :is="icon" class="size-5 md:size-6" :stroke-width="2.5" />
-      </div>
-      <div class="flex min-w-0 flex-col justify-center">
-        <span class="truncate text-xs font-bold uppercase tracking-wider text-navy-internity/90">
-          {{ title }}
-        </span>
-        <div class="text-2xl md:text-3xl font-extrabold tracking-tight text-navy-internity">
-          {{ value }}
-        </div>
-        <p v-if="scopeNote" class="truncate text-xs font-medium text-slate-500">
-          {{ scopeNote }}
-        </p>
-      </div>
+  <div :class="cn('flex items-center gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm transition-shadow duration-300 hover:shadow-md', props.class)">
+    <div v-if="icon" :class="['flex size-12 shrink-0 items-center justify-center rounded-full', iconClass]">
+      <component :is="icon" class="size-5" />
     </div>
-    
-    <!-- Background SVG wave -->
-    <img
-      src="/bg-stat-card.svg"
-      alt=""
-      width="200"
-      height="100"
-      class="absolute bottom-0 right-0 z-0 h-auto w-full opacity-90 pointer-events-none"
-    />
+    <div class="flex min-w-0 flex-col">
+      <span class="truncate text-xs font-medium text-slate-500 md:text-sm">{{ title }}</span>
+      <span class="text-2xl font-bold tracking-tight text-navy-internity md:text-3xl">{{ value }}</span>
+      <span v-if="scopeNote" class="truncate text-xs text-slate-400">{{ scopeNote }}</span>
+    </div>
   </div>
 </template>

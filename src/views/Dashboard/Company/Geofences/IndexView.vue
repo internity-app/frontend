@@ -149,27 +149,13 @@ const columns = computed<ColumnDef<Geofence>[]>(() => [
       <template #action>
         <Button
           v-if="canCreate"
-          variant="teal"
+          variant="navy"
           @click="router.push({ name: 'company.geofences.create', query: branchId ? { branch: String(branchId) } : undefined })"
         >
           <Plus class="w-4 h-4 " /> {{ t('companyOps.geofences.index.add') }}
         </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input v-model="search" :placeholder="t('companyOps.geofences.index.searchPlaceholder')" @update:model-value="resetPage" />
-
-      <AsyncSelect
-        v-model:search="branchSearch"
-        :model-value="branchId ?? null"
-        :options="branchOptions"
-        :loading="isFetchingBranches"
-        :placeholder="t('companyOps.shared.branch')"
-        clearable
-        @update:model-value="handleBranchChange"
-      />
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -183,6 +169,22 @@ const columns = computed<ColumnDef<Geofence>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Input v-model="search" :placeholder="t('companyOps.geofences.index.searchPlaceholder')" @update:model-value="resetPage" />
+
+          <AsyncSelect
+            v-model:search="branchSearch"
+            :model-value="branchId ?? null"
+            :options="branchOptions"
+            :loading="isFetchingBranches"
+            :placeholder="t('companyOps.shared.branch')"
+            clearable
+            @update:model-value="handleBranchChange"
+          />
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

@@ -163,26 +163,11 @@ const columns = computed<ColumnDef<Branch>[]>(() => [
       :icon="Store"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'company.branches.create' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'company.branches.create' })">
           <Plus class="w-4 h-4 " /> {{ t('companyOps.branches.index.add') }}
         </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input v-model="search" :placeholder="t('companyOps.branches.index.searchPlaceholder')" @update:model-value="resetPage" />
-
-      <AsyncSelect
-        v-if="showCompanyFilter"
-        v-model:search="companySearch"
-        :model-value="companyId ?? null"
-        :options="companyOptions"
-        :loading="isFetchingCompanies"
-        :placeholder="t('companyOps.shared.company')"
-        clearable
-        @update:model-value="handleCompanyChange"
-      />
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -196,6 +181,23 @@ const columns = computed<ColumnDef<Branch>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Input v-model="search" :placeholder="t('companyOps.branches.index.searchPlaceholder')" @update:model-value="resetPage" />
+
+          <AsyncSelect
+            v-if="showCompanyFilter"
+            v-model:search="companySearch"
+            :model-value="companyId ?? null"
+            :options="companyOptions"
+            :loading="isFetchingCompanies"
+            :placeholder="t('companyOps.shared.company')"
+            clearable
+            @update:model-value="handleCompanyChange"
+          />
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

@@ -3,7 +3,7 @@ export interface ConfirmOptions {
   message: string;
   confirmText?: string;
   cancelText?: string;
-  variant?: 'default' | 'destructive' | 'navy' | 'outline' | 'ghost' | 'secondary' | 'link';
+  variant?: 'destructive' | 'navy' | 'teal' | 'outline' | 'ghost' | 'link';
 }
 
 export const confirmDialog = (options: ConfirmOptions): Promise<boolean> => {

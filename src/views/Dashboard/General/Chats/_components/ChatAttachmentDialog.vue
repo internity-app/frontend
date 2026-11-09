@@ -40,7 +40,7 @@ const isPdf = computed(() => props.kind === 'document' && props.fileName?.toLowe
       </div>
 
       <div class="flex justify-end">
-        <Button as-child variant="navy">
+        <Button as-child variant="gradientTeal">
           <a :href="url" :download="fileName ?? undefined" target="_blank" rel="noopener noreferrer">
             <Download class="w-4 h-4" /> {{ t('chats.attachment.download') }}
           </a>

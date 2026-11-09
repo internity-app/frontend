@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n';
 import { formatDateTime, formatDateTimeNumeric } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
 import BaseTable from '@/components/ui/BaseTable.vue';
+import FilterContainer from '@/components/ui/FilterContainer.vue';
+import SearchInput from '@/components/ui/SearchInput.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -14,22 +16,20 @@ import { useLoginHistoriesQuery, useLoginHistoryDetailQuery } from '@/hooks/Syst
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { LoginHistory, LoginHistoryFilters } from '@/types/System/LoginHistories/loginHistory';
 
-const props = defineProps<{
-  search: string;
-}>();
+const search = defineModel<string>('search', { required: true });
 
 const { t } = useI18n();
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 
 const queryFilters = computed<LoginHistoryFilters>(() => {
   const f: LoginHistoryFilters = { page: pageIndex.value, per_page: perPage.value };
-  if (props.search) f.search = props.search;
+  if (search.value) f.search = search.value;
   return f;
 });
 
 const { data, isLoading } = useLoginHistoriesQuery(queryFilters);
 
-watch(() => props.search, resetPage);
+watch(search, resetPage);
 
 const isModalOpen = ref(false);
 const selectedHistoryId = ref<number | null>(null);
@@ -88,7 +88,7 @@ const columns = computed<ColumnDef<LoginHistory>[]>(() => [
       title: t('system.common.detail'),
       'aria-label': t('system.common.detail'),
       onClick: () => openDetail(row.original.id)
-    }, () => h(Eye, { class: 'size-4 text-teal-internity' }))
+    }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' }))
   }
 ]);
 </script>
@@ -107,7 +107,13 @@ const columns = computed<ColumnDef<LoginHistory>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="search.trim() !== ''" @reset="search = ''">
+          <SearchInput v-model="search" :placeholder="t('system.security.login.searchPlaceholder')" />
+        </FilterContainer>
+      </template>
+    </BaseTable>
 
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-xl">

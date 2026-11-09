@@ -8,7 +8,6 @@ import { usePagination } from '@/composables/Common/usePagination';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
-import TableSectionCard from '@/components/ui/TableSectionCard.vue';
 import SearchInput from '@/components/ui/SearchInput.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
@@ -216,39 +215,9 @@ const columns = computed<ColumnDef<SchoolClass>[]>(() => [
 </script>
 
 <template>
-  <TableSectionCard :title="t('schoolAcademic.classesConfig.classes.heading')">
-    <template #controls>
-      <FilterContainer
-        class="w-full gap-2 border-0 bg-transparent p-0 shadow-none md:w-xl"
-        :has-active-filters="hasActiveFilters"
-        @reset="handleResetFilters"
-      >
-        <SearchInput v-model="filters.search" :placeholder="t('schoolAcademic.classesConfig.classes.searchPlaceholder')" />
-        <AsyncSelect
-          v-model="filters.major_id"
-          v-model:search="majorSearch"
-          :options="majorOptions"
-          :loading="isFetchingMajors"
-          :placeholder="t('schoolAcademic.classesConfig.classes.filters.major')"
-          clearable
-        />
-        <Select v-model="filters.level">
-          <SelectTrigger class="w-full">
-            <SelectValue :placeholder="t('schoolAcademic.classesConfig.classes.filters.level')" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{{ t('schoolAcademic.classesConfig.classes.filters.allLevels') }}</SelectItem>
-            <SelectItem v-for="lvl in LEVEL_OPTIONS" :key="lvl" :value="lvl">{{ t('schoolAcademic.classesConfig.classes.levelLabel', { level: lvl }) }}</SelectItem>
-          </SelectContent>
-        </Select>
-      </FilterContainer>
-      <Button v-if="canCreate" variant="teal" @click="openCreate">
-        <Plus class="w-4 h-4" />
-        {{ t('schoolAcademic.classesConfig.classes.add') }}
-      </Button>
-    </template>
-
+  <div>
     <BaseTable
+      :title="t('schoolAcademic.classesConfig.classes.heading')"
       :columns="columns"
       :data="data?.data?.data || []"
       :is-loading="isLoading"
@@ -259,7 +228,36 @@ const columns = computed<ColumnDef<SchoolClass>[]>(() => [
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <SearchInput v-model="filters.search" :placeholder="t('schoolAcademic.classesConfig.classes.searchPlaceholder')" />
+          <AsyncSelect
+            v-model="filters.major_id"
+            v-model:search="majorSearch"
+            :options="majorOptions"
+            :loading="isFetchingMajors"
+            :placeholder="t('schoolAcademic.classesConfig.classes.filters.major')"
+            clearable
+          />
+          <Select v-model="filters.level">
+            <SelectTrigger class="w-full">
+              <SelectValue :placeholder="t('schoolAcademic.classesConfig.classes.filters.level')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolAcademic.classesConfig.classes.filters.allLevels') }}</SelectItem>
+              <SelectItem v-for="lvl in LEVEL_OPTIONS" :key="lvl" :value="lvl">{{ t('schoolAcademic.classesConfig.classes.levelLabel', { level: lvl }) }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+      <template v-if="canCreate" #actions>
+        <Button variant="navy" @click="openCreate">
+          <Plus class="w-4 h-4" />
+          {{ t('schoolAcademic.classesConfig.classes.add') }}
+        </Button>
+      </template>
+    </BaseTable>
 
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-lg">
@@ -335,5 +333,5 @@ const columns = computed<ColumnDef<SchoolClass>[]>(() => [
         </form>
       </DialogContent>
     </Dialog>
-  </TableSectionCard>
+  </div>
 </template>

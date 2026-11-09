@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { formatDateLong } from '@/lib/date';
+import { studentOptionDetails } from '@/lib/display';
 import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
@@ -61,7 +62,8 @@ const { data: studentsData, isFetching: isFetchingStudents } = canFilterStudent
 const studentOptions = computed(() =>
   (studentsData.value?.data?.data ?? []).map((student) => ({
     value: student.id,
-    label: [student.student_number, student.full_name].filter(Boolean).join(' - '),
+    label: student.full_name || '-',
+    details: studentOptionDetails({ nis: student.student_number, className: student.class?.name, majorName: student.class?.major?.name }),
   }))
 );
 
@@ -99,6 +101,9 @@ const showBatchDialog = ref(false);
 
 const checkboxClass = 'h-4 w-4 rounded border-slate-300 accent-navy-internity cursor-pointer';
 
+const identityLine = (label: string, value: string | null | undefined) =>
+  value ? h('span', { class: 'flex gap-1.5 text-xs' }, [h('span', { class: 'text-slate-400' }, label), h('span', { class: 'text-slate-600' }, value)]) : null;
+
 const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
   ...(canApprove.value ? [{
     id: 'select',
@@ -120,11 +125,17 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
     }),
   } satisfies ColumnDef<GuidanceEntry>] : []),
   {
+    id: 'no',
+    header: () => h('div', { class: 'text-center' }, t('guidanceJournal.columns.number')),
+    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
+  },
+  {
     id: 'student',
     header: t('guidanceJournal.columns.student'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
+    cell: ({ row }) => h('div', { class: 'flex flex-col gap-0.5' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.student?.full_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.student?.class_name || row.original.student?.student_number || '-'),
+      identityLine(t('ui.studentIdentity.nis'), row.original.student?.student_number),
+      identityLine(t('ui.studentIdentity.class'), row.original.student?.class_name),
     ]),
   },
   {
@@ -158,7 +169,7 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
       h(Button, {
         variant: 'outline', size: 'icon', title: t('guidanceJournal.actions.view'),
         onClick: () => router.push({ name: 'school.guidance-entries.detail', params: { id: row.original.id } }),
-      }, () => h(Eye, { class: 'w-4 h-4' })),
+      }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
     ]),
   },
 ]);
@@ -179,44 +190,6 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
       </template>
     </PageHeader>
 
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <AsyncSelect
-        v-if="canFilterStudent"
-        v-model:search="studentSearch"
-        :model-value="studentId"
-        :options="studentOptions"
-        :loading="isFetchingStudents"
-        :placeholder="t('guidanceJournal.filters.student')"
-        clearable
-        @update:model-value="(val) => { studentId = val === null ? null : Number(val); resetPage(); }"
-      />
-
-      <Select
-        :model-value="signedFilter"
-        @update:model-value="(v) => { signedFilter = v as SignedFilter; resetPage(); }"
-      >
-        <SelectTrigger class="w-full"><SelectValue :placeholder="t('guidanceJournal.filters.status')" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('guidanceJournal.filters.allStatus') }}</SelectItem>
-          <SelectItem value="signed">{{ t('guidanceJournal.status.signed') }}</SelectItem>
-          <SelectItem value="unsigned">{{ t('guidanceJournal.status.unsigned') }}</SelectItem>
-        </SelectContent>
-      </Select>
-
-      <div>
-        <label class="text-xs font-medium text-slate-600" for="guidance-start-date">{{ t('guidanceJournal.filters.startDate') }}</label>
-        <DateInput id="guidance-start-date" v-model="startDate" @update:model-value="resetPage" />
-      </div>
-      <div>
-        <label class="text-xs font-medium text-slate-600" for="guidance-end-date">{{ t('guidanceJournal.filters.endDate') }}</label>
-        <DateInput id="guidance-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
-      </div>
-
-      <template #messages>
-        <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
-      </template>
-    </FilterContainer>
-
     <BaseTable
       :columns="columns"
       :data="entries"
@@ -229,7 +202,47 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <AsyncSelect
+            v-if="canFilterStudent"
+            v-model:search="studentSearch"
+            :model-value="studentId"
+            :options="studentOptions"
+            :loading="isFetchingStudents"
+            :placeholder="t('guidanceJournal.filters.student')"
+            clearable
+            @update:model-value="(val) => { studentId = val === null ? null : Number(val); resetPage(); }"
+          />
+
+          <Select
+            :model-value="signedFilter"
+            @update:model-value="(v) => { signedFilter = v as SignedFilter; resetPage(); }"
+          >
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('guidanceJournal.filters.status')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('guidanceJournal.filters.allStatus') }}</SelectItem>
+              <SelectItem value="signed">{{ t('guidanceJournal.status.signed') }}</SelectItem>
+              <SelectItem value="unsigned">{{ t('guidanceJournal.status.unsigned') }}</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <div>
+            <label class="text-xs font-medium text-slate-600" for="guidance-start-date">{{ t('guidanceJournal.filters.startDate') }}</label>
+            <DateInput id="guidance-start-date" v-model="startDate" @update:model-value="resetPage" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-slate-600" for="guidance-end-date">{{ t('guidanceJournal.filters.endDate') }}</label>
+            <DateInput id="guidance-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
+          </div>
+
+          <template #messages>
+            <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
+          </template>
+        </FilterContainer>
+      </template>
+    </BaseTable>
 
     <BatchSignDialog
       v-if="canApprove"

@@ -24,7 +24,7 @@ const handleBack = () => {
 </script>
 
 <template>
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-white border border-slate-200 p-5 rounded-sm shadow-sm gap-4">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-white border border-slate-200 p-5 rounded-2xl shadow-sm gap-4">
     <div class="flex items-center gap-4">
       <Button
         v-if="backUrl"

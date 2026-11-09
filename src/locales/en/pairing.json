@@ -5,11 +5,10 @@
   "heroDescription": "Connect your account with the pairing code from the school to see your child's attendance, journals, and internship grades.",
   "code": {
     "label": "Pairing Code",
-    "placeholder": "Example: K7X9PQ",
+    "subtitle": "Link your account to a student by entering the pairing code",
     "continue": "Continue",
     "hint": "The pairing code is issued by the school, valid for 7 days, and can only be used once.",
-    "required": "Pairing code is required",
-    "maxLength": "The code must be at most 64 characters"
+    "length": "The pairing code must be 6 characters"
   },
   "claimed": {
     "title": "Successfully Linked",

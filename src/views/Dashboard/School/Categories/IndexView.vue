@@ -193,42 +193,20 @@ const columns = computed<ColumnDef<Category>[]>(() => [
   <div class="space-y-6">
     <PageHeader :title="t('schoolAcademic.categories.index.title')" :subtitle="t('schoolAcademic.categories.index.subtitle')">
       <template #action>
-        <Button v-if="canUpdate" variant="gradientTeal" @click="$router.push({ name: 'school.categories.map-majors' })">
-            <GitFork class="w-4 h-4" />
-            {{ t('schoolAcademic.categories.index.mapMajors') }}
-          </Button>
-          <Button v-if="canUpdate && canReadCompanies" variant="gradientNavy" @click="$router.push({ name: 'school.categories.map-companies' })">
-            <Building2 class="w-4 h-4" />
-            {{ t('schoolAcademic.categories.index.mapCompanies') }}
-          </Button>
-          <Button v-if="canCreate" variant="teal" @click="openCreate">
-            <Plus class="w-4 h-4" />
-            {{ t('schoolAcademic.categories.index.add') }}
-          </Button>
+        <Button v-if="canCreate" variant="navy" @click="openCreate">
+          <Plus class="w-4 h-4" />
+          {{ t('schoolAcademic.categories.index.add') }}
+        </Button>
+        <Button v-if="canUpdate" variant="outline" @click="$router.push({ name: 'school.categories.map-majors' })">
+          <GitFork class="w-4 h-4" />
+          {{ t('schoolAcademic.categories.index.mapMajors') }}
+        </Button>
+        <Button v-if="canUpdate && canReadCompanies" variant="outline" @click="$router.push({ name: 'school.categories.map-companies' })">
+          <Building2 class="w-4 h-4" />
+          {{ t('schoolAcademic.categories.index.mapCompanies') }}
+        </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="search.length > 0 || !!selectedMajor || !!selectedCompany" @reset="resetFilters">
-      <Input v-model="search" :placeholder="t('schoolAcademic.categories.index.searchPlaceholder')" />
-      <AsyncSelect
-        v-if="canReadMajors"
-        v-model="selectedMajor"
-        v-model:search="majorSearch"
-        :options="majorOptions"
-        :loading="isFetchingMajors"
-        :placeholder="t('schoolAcademic.categories.index.allMajors')"
-        clearable
-      />
-      <AsyncSelect
-        v-if="canReadCompanies"
-        v-model="selectedCompany"
-        v-model:search="companySearch"
-        :options="companyOptions"
-        :loading="isFetchingCompanies"
-        :placeholder="t('schoolAcademic.categories.index.allCompanies')"
-        clearable
-      />
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -241,7 +219,31 @@ const columns = computed<ColumnDef<Category>[]>(() => [
       :can-previous-page="pageIndex > 1"
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="search.length > 0 || !!selectedMajor || !!selectedCompany" @reset="resetFilters">
+          <Input v-model="search" :placeholder="t('schoolAcademic.categories.index.searchPlaceholder')" />
+          <AsyncSelect
+            v-if="canReadMajors"
+            v-model="selectedMajor"
+            v-model:search="majorSearch"
+            :options="majorOptions"
+            :loading="isFetchingMajors"
+            :placeholder="t('schoolAcademic.categories.index.allMajors')"
+            clearable
+          />
+          <AsyncSelect
+            v-if="canReadCompanies"
+            v-model="selectedCompany"
+            v-model:search="companySearch"
+            :options="companyOptions"
+            :loading="isFetchingCompanies"
+            :placeholder="t('schoolAcademic.categories.index.allCompanies')"
+            clearable
+          />
+        </FilterContainer>
+      </template>
+    </BaseTable>
 
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-lg">

@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { CalendarRange, Edit, MapPin, Phone, UserCheck, Users } from '@lucide/vue';
+import { BookOpen, CalendarRange, Edit, GraduationCap, IdCard, MapPin, Phone, UserCheck, Users } from '@lucide/vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -35,9 +35,6 @@ const { data, isLoading } = usePlacementDetailQuery(placementId);
 
 const placement = computed(() => data.value?.data);
 const location = computed(() => (placement.value ? getPlacementLocation(placement.value) : null));
-
-const classMajor = computed(() => [placement.value?.student?.class?.name, placement.value?.student?.class?.major?.name].filter(Boolean).join(' / '));
-const heroSubtitle = computed(() => [placement.value?.student?.student_number, classMajor.value].filter(Boolean).join(' · '));
 
 const durationText = computed(() => {
   const p = placement.value;
@@ -72,7 +69,6 @@ const schoolSupervisorText = computed(() => {
     <template v-else-if="placement && location">
       <DetailHero
         :title="placement.student?.full_name || '-'"
-        :subtitle="heroSubtitle"
         :initials="getInitials(placement.student?.full_name)"
       >
         <template #badges>
@@ -80,6 +76,9 @@ const schoolSupervisorText = computed(() => {
           <Badge variant="neutralSoft">{{ t(`schoolPlacement.placements.type.${placement.placement_type}.label`) }}</Badge>
         </template>
         <template #meta>
+          <DetailMetaItem :label="t('ui.studentIdentity.nis')" :value="placement.student?.student_number" :icon="IdCard" />
+          <DetailMetaItem :label="t('ui.studentIdentity.class')" :value="placement.student?.class?.name" :icon="GraduationCap" />
+          <DetailMetaItem :label="t('ui.studentIdentity.major')" :value="placement.student?.class?.major?.name" :icon="BookOpen" />
           <DetailMetaItem :label="t('schoolPlacement.placements.detail.location')" :value="location.title" :icon="MapPin" />
           <DetailMetaItem :label="t('schoolPlacement.placements.detail.period')" :value="placement.internship_period?.name" :icon="CalendarRange" />
           <DetailMetaItem :label="t('schoolPlacement.placements.detail.duration')" :value="durationText" :icon="CalendarRange" />
@@ -99,7 +98,8 @@ const schoolSupervisorText = computed(() => {
             <DetailField :label="t('schoolPlacement.placements.detail.period')" :value="placement.internship_period?.name" />
             <DetailField :label="t('schoolPlacement.placements.detail.duration')" :value="durationText" />
             <DetailField v-if="placement.actual_end_date" :label="t('schoolPlacement.placements.detail.actualEndDate')" :value="formatDate(placement.actual_end_date)" />
-            <DetailField :label="t('schoolPlacement.placements.detail.classMajor')" :value="classMajor" />
+            <DetailField :label="t('ui.studentIdentity.class')" :value="placement.student?.class?.name" />
+            <DetailField :label="t('ui.studentIdentity.major')" :value="placement.student?.class?.major?.name" />
           </DetailFieldGrid>
 
           <DetailCallout v-if="placement.notes" class="mt-6" :title="t('schoolPlacement.placements.detail.notes')">

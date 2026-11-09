@@ -111,7 +111,7 @@ const columns = computed<ColumnDef<Guardian>[]>(() => [
           size: 'icon',
           title: t('schoolPeople.shared.detail'),
           onClick: () => router.push({ name: 'school.guardians.detail', params: { id: row.original.id } })
-        }, () => h(Eye, { class: 'w-4 h-4' })),
+        }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',
@@ -139,21 +139,14 @@ const columns = computed<ColumnDef<Guardian>[]>(() => [
       :icon="UserCheck"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'school.guardians.create' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.guardians.create' })">
           <Plus class="w-4 h-4 " /> {{ t('schoolPeople.guardians.index.add') }}
         </Button>
-        <Button v-if="authStore.hasPermission('classes:read')" variant="gradientTeal" @click="router.push({ name: 'school.guardians.pairing' })">
+        <Button v-if="authStore.hasPermission('classes:read')" variant="outline" @click="router.push({ name: 'school.guardians.pairing' })">
           <Link2 class="w-4 h-4 " /> {{ t('schoolPeople.guardians.index.pairingStatus') }}
         </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input
-        v-model="filters.search"
-        :placeholder="t('schoolPeople.guardians.index.searchPlaceholder')"
-      />
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -167,6 +160,15 @@ const columns = computed<ColumnDef<Guardian>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Input
+            v-model="filters.search"
+            :placeholder="t('schoolPeople.guardians.index.searchPlaceholder')"
+          />
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

@@ -24,7 +24,7 @@ import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { useSchoolGuidanceEntryDetailQuery } from '@/hooks/School/GuidanceEntries/guidanceEntry.queries';
 import SignEntryForm from './_components/SignEntryForm.vue';
 import JournalSection from './_components/JournalSection.vue';
-import { BookOpenCheck, Building2, CalendarDays, FileText, NotebookPen, ShieldCheck, UserCheck } from '@lucide/vue';
+import { BookOpenCheck, Building2, CalendarDays, FileText, GraduationCap, IdCard, NotebookPen, ShieldCheck, UserCheck } from '@lucide/vue';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -38,7 +38,6 @@ const { open: previewOpen, images: previewImages, startIndex: previewStart, show
 
 const canSign = computed(() => authStore.hasPermission('guidance-journals:approve') && entry.value?.is_signed === false);
 
-const heroSubtitle = computed(() => [entry.value?.student?.student_number, entry.value?.student?.class_name].filter(Boolean).join(' · '));
 const statusLabel = computed(() => (entry.value?.is_signed ? t('guidanceJournal.status.signed') : t('guidanceJournal.status.unsigned')));
 </script>
 
@@ -56,13 +55,14 @@ const statusLabel = computed(() => (entry.value?.is_signed ? t('guidanceJournal.
     <template v-else-if="entry">
       <DetailHero
         :title="entry.student?.full_name || '-'"
-        :subtitle="heroSubtitle"
         :initials="getInitials(entry.student?.full_name)"
       >
         <template #badges>
           <Badge :variant="entry.is_signed ? 'success' : 'warning'">{{ statusLabel }}</Badge>
         </template>
         <template #meta>
+          <DetailMetaItem :label="t('ui.studentIdentity.nis')" :value="entry.student?.student_number" :icon="IdCard" />
+          <DetailMetaItem :label="t('ui.studentIdentity.class')" :value="entry.student?.class_name" :icon="GraduationCap" />
           <DetailMetaItem :label="t('guidanceJournal.detail.company')" :value="entry.company_name" :icon="Building2" />
           <DetailMetaItem :label="t('guidanceJournal.detail.entryDate')" :value="formatDateLong(entry.entry_date)" :icon="CalendarDays" />
           <DetailMetaItem :label="t('guidanceJournal.detail.status')" :value="statusLabel" :icon="ShieldCheck" />
@@ -94,6 +94,7 @@ const statusLabel = computed(() => (entry.value?.is_signed ? t('guidanceJournal.
           :key="entry.internship_placement_id"
           :placement-id="entry.internship_placement_id"
           :report-title="entry.report_title"
+          :status="entry.journal"
         />
 
         <template #aside>

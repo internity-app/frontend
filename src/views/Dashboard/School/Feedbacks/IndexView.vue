@@ -128,7 +128,7 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
           size: 'icon',
           title: t('schoolFeedback.feedbacks.index.detailResponse'),
           onClick: () => router.push({ name: 'school.feedbacks.detail', params: { id: row.original.id } }),
-        }, () => h(Eye, { class: 'w-4 h-4' })),
+        }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
         canManage.value && h(Button, {
           variant: 'outline',
           size: 'icon',
@@ -157,57 +157,12 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
     >
       <template #action>
         <div class="flex gap-2">
-          <Button v-if="canManage" variant="teal" @click="router.push({ name: 'school.feedbacks.create' })">
+          <Button v-if="canManage" variant="navy" @click="router.push({ name: 'school.feedbacks.create' })">
             <Plus class="w-4 h-4 " /> {{ t('schoolFeedback.feedbacks.index.create') }}
           </Button>
         </div>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <AcademicPeriodFilter
-        :academic-years="filterOptions?.data?.academic_years || []"
-        :periods="filterOptions?.data?.internship_periods || []"
-        v-model:academic-year-id="academicYearId"
-        v-model:period-id="filters.internship_period_id"
-        @update:period-id="resetPage"
-      />
-
-      <Input
-        v-model="filters.search"
-        :placeholder="t('schoolFeedback.feedbacks.index.searchPlaceholder')"
-        @update:model-value="resetPage"
-      />
-
-      <Select
-        :model-value="filters.target_role ?? 'all'"
-        @update:model-value="(v) => { filters.target_role = v === 'all' ? undefined : (String(v) as FeedbackTargetRole); resetPage(); }"
-      >
-        <SelectTrigger class="w-full">
-          <SelectValue :placeholder="t('schoolFeedback.feedbacks.index.targetPlaceholder')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('schoolFeedback.feedbacks.index.allTargets') }}</SelectItem>
-          <SelectItem v-for="role in FEEDBACK_TARGET_ROLE_OPTIONS" :key="role" :value="role">
-            {{ targetRoleLabel(role) }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-
-      <Select
-        :model-value="filters.is_active === undefined ? 'all' : String(filters.is_active)"
-        @update:model-value="(v) => { filters.is_active = v === 'all' ? undefined : (Number(v) === 1 ? 1 : 0); resetPage(); }"
-      >
-        <SelectTrigger class="w-full">
-          <SelectValue :placeholder="t('schoolFeedback.feedbacks.index.statusPlaceholder')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('schoolFeedback.feedbacks.index.allStatuses') }}</SelectItem>
-          <SelectItem value="1">{{ t('schoolFeedback.common.active') }}</SelectItem>
-          <SelectItem value="0">{{ t('schoolFeedback.common.inactive') }}</SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -221,6 +176,53 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <AcademicPeriodFilter
+            :academic-years="filterOptions?.data?.academic_years || []"
+            :periods="filterOptions?.data?.internship_periods || []"
+            v-model:academic-year-id="academicYearId"
+            v-model:period-id="filters.internship_period_id"
+            @update:period-id="resetPage"
+          />
+
+          <Input
+            v-model="filters.search"
+            :placeholder="t('schoolFeedback.feedbacks.index.searchPlaceholder')"
+            @update:model-value="resetPage"
+          />
+
+          <Select
+            :model-value="filters.target_role ?? 'all'"
+            @update:model-value="(v) => { filters.target_role = v === 'all' ? undefined : (String(v) as FeedbackTargetRole); resetPage(); }"
+          >
+            <SelectTrigger class="w-full">
+              <SelectValue :placeholder="t('schoolFeedback.feedbacks.index.targetPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolFeedback.feedbacks.index.allTargets') }}</SelectItem>
+              <SelectItem v-for="role in FEEDBACK_TARGET_ROLE_OPTIONS" :key="role" :value="role">
+                {{ targetRoleLabel(role) }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select
+            :model-value="filters.is_active === undefined ? 'all' : String(filters.is_active)"
+            @update:model-value="(v) => { filters.is_active = v === 'all' ? undefined : (Number(v) === 1 ? 1 : 0); resetPage(); }"
+          >
+            <SelectTrigger class="w-full">
+              <SelectValue :placeholder="t('schoolFeedback.feedbacks.index.statusPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolFeedback.feedbacks.index.allStatuses') }}</SelectItem>
+              <SelectItem value="1">{{ t('schoolFeedback.common.active') }}</SelectItem>
+              <SelectItem value="0">{{ t('schoolFeedback.common.inactive') }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

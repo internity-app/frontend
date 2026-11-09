@@ -176,52 +176,12 @@ const columns = computed<ColumnDef<User>[]>(() => [
       :icon="Users"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'system.users.create' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'system.users.create' })">
           <Plus class="w-4 h-4" />
           {{ t('system.users.index.create') }}
         </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Input
-        v-model="filters.search"
-        :placeholder="t('system.users.index.searchPlaceholder')"
-      />
-
-      <Select v-model="filters.role_type">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('system.users.index.allTypes')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('system.users.index.allTypes') }}</SelectItem>
-          <SelectItem
-            v-for="rt in filterOptions?.data?.role_types || []"
-            :key="rt.value"
-            :value="rt.value"
-            class="capitalize"
-          >
-            {{ rt.label }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-
-      <Select v-model="filters.role_id">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('system.users.index.allRoles')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('system.users.index.allRoles') }}</SelectItem>
-          <SelectItem
-            v-for="role in filterOptions?.data?.roles || []"
-            :key="role.id.toString()"
-            :value="role.id.toString()"
-          >
-            {{ role.name }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -235,7 +195,49 @@ const columns = computed<ColumnDef<User>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Input
+            v-model="filters.search"
+            :placeholder="t('system.users.index.searchPlaceholder')"
+          />
+
+          <Select v-model="filters.role_type">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('system.users.index.allTypes')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('system.users.index.allTypes') }}</SelectItem>
+              <SelectItem
+                v-for="rt in filterOptions?.data?.role_types || []"
+                :key="rt.value"
+                :value="rt.value"
+                class="capitalize"
+              >
+                {{ rt.label }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select v-model="filters.role_id">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('system.users.index.allRoles')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('system.users.index.allRoles') }}</SelectItem>
+              <SelectItem
+                v-for="role in filterOptions?.data?.roles || []"
+                :key="role.id.toString()"
+                :value="role.id.toString()"
+              >
+                {{ role.name }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
 
     <SuspendUserDialog v-model:open="showSuspendDialog" :user="suspendTarget" />
   </div>

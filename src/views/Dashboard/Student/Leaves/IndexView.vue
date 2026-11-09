@@ -149,9 +149,15 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
   ...(isStudent.value ? [] : [{
     id: 'student',
     header: t('studentServices.leaves.index.columns.student'),
-    cell: ({ row }: { row: { original: Leave } }) => h('div', { class: 'flex flex-col' }, [
+    cell: ({ row }: { row: { original: Leave } }) => h('div', { class: 'flex flex-col gap-0.5' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.internship_placement?.student?.full_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.internship_placement?.student?.class?.name || row.original.internship_placement?.student?.student_number || '-'),
+      ...[
+        { label: t('ui.studentIdentity.nis'), value: row.original.internship_placement?.student?.student_number },
+        { label: t('ui.studentIdentity.class'), value: row.original.internship_placement?.student?.class?.name },
+      ].filter((fact) => !!fact.value).map((fact) => h('span', { class: 'flex gap-1.5 text-xs' }, [
+        h('span', { class: 'text-slate-400' }, fact.label),
+        h('span', { class: 'text-slate-600' }, fact.value ?? ''),
+      ])),
     ]),
   } satisfies ColumnDef<Leave>]),
   {
@@ -190,7 +196,7 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
     header: t('studentServices.leaves.index.columns.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       h(Button, { variant: 'outline', size: 'icon', title: t('studentServices.leaves.index.actions.view'), onClick: () => openDetail(row.original) },
-        () => h(Eye, { class: 'w-4 h-4' })),
+        () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
       canVerify.value && isLeaveAwaitingVerification(row.original, isCompanyReviewer.value) && h(Button, { variant: 'outline', size: 'icon', title: t('studentServices.leaves.index.actions.verify'), onClick: () => openVerify(row.original) },
         () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
       canUpdate.value && isLeaveEditable(row.original) && h(Button, {
@@ -214,58 +220,11 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
       :icon="CalendarOff"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'student.leaves.create' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'student.leaves.create' })">
           <Plus class="w-4 h-4" /> {{ t('studentServices.leaves.index.create') }}
         </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <AcademicPeriodFilter
-        v-if="canReadPlacementOptions && (academicYears.length || periods.length)"
-        :academic-years="academicYears"
-        :periods="periods"
-        v-model:academic-year-id="academicYearId"
-        v-model:period-id="periodId"
-        @update:period-id="resetPage"
-      />
-
-      <Input v-model="search" :placeholder="t('studentServices.leaves.index.searchPlaceholder')" />
-
-      <Select
-        :model-value="schoolStatus ?? 'all'"
-        @update:model-value="(v) => { schoolStatus = v === 'all' ? undefined : (v as LeaveApprovalStatus); resetPage(); }"
-      >
-        <SelectTrigger><SelectValue :placeholder="t('studentServices.leaves.index.schoolApproval')" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('studentServices.leaves.index.allSchoolApproval') }}</SelectItem>
-          <SelectItem v-for="st in LEAVE_APPROVAL_STATUS_OPTIONS" :key="st" :value="st">{{ statusLabel(st) }}</SelectItem>
-        </SelectContent>
-      </Select>
-
-      <Select
-        :model-value="companyStatus ?? 'all'"
-        @update:model-value="(v) => { companyStatus = v === 'all' ? undefined : (v as LeaveApprovalStatus); resetPage(); }"
-      >
-        <SelectTrigger><SelectValue :placeholder="t('studentServices.leaves.index.companyApproval')" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('studentServices.leaves.index.allCompanyApproval') }}</SelectItem>
-          <SelectItem v-for="st in LEAVE_APPROVAL_STATUS_OPTIONS" :key="st" :value="st">{{ statusLabel(st) }}</SelectItem>
-        </SelectContent>
-      </Select>
-
-      <div>
-        <label class="text-xs font-medium text-slate-600" for="leave-start-date">{{ t('studentServices.leaves.index.startDate') }}</label>
-        <DateInput id="leave-start-date" v-model="startDate" @update:model-value="resetPage" />
-      </div>
-      <div>
-        <label class="text-xs font-medium text-slate-600" for="leave-end-date">{{ t('studentServices.leaves.index.endDate') }}</label>
-        <DateInput id="leave-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
-      </div>
-      <template #messages>
-        <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
-      </template>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -279,7 +238,56 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <AcademicPeriodFilter
+            v-if="canReadPlacementOptions && (academicYears.length || periods.length)"
+            :academic-years="academicYears"
+            :periods="periods"
+            v-model:academic-year-id="academicYearId"
+            v-model:period-id="periodId"
+            @update:period-id="resetPage"
+          />
+
+          <Input v-model="search" :placeholder="t('studentServices.leaves.index.searchPlaceholder')" />
+
+          <Select
+            :model-value="schoolStatus ?? 'all'"
+            @update:model-value="(v) => { schoolStatus = v === 'all' ? undefined : (v as LeaveApprovalStatus); resetPage(); }"
+          >
+            <SelectTrigger><SelectValue :placeholder="t('studentServices.leaves.index.schoolApproval')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('studentServices.leaves.index.allSchoolApproval') }}</SelectItem>
+              <SelectItem v-for="st in LEAVE_APPROVAL_STATUS_OPTIONS" :key="st" :value="st">{{ statusLabel(st) }}</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select
+            :model-value="companyStatus ?? 'all'"
+            @update:model-value="(v) => { companyStatus = v === 'all' ? undefined : (v as LeaveApprovalStatus); resetPage(); }"
+          >
+            <SelectTrigger><SelectValue :placeholder="t('studentServices.leaves.index.companyApproval')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('studentServices.leaves.index.allCompanyApproval') }}</SelectItem>
+              <SelectItem v-for="st in LEAVE_APPROVAL_STATUS_OPTIONS" :key="st" :value="st">{{ statusLabel(st) }}</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <div>
+            <label class="text-xs font-medium text-slate-600" for="leave-start-date">{{ t('studentServices.leaves.index.startDate') }}</label>
+            <DateInput id="leave-start-date" v-model="startDate" @update:model-value="resetPage" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-slate-600" for="leave-end-date">{{ t('studentServices.leaves.index.endDate') }}</label>
+            <DateInput id="leave-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
+          </div>
+          <template #messages>
+            <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
+          </template>
+        </FilterContainer>
+      </template>
+    </BaseTable>
 
     <VerifyLeaveDialog v-if="canVerify" v-model:open="showVerifyDialog" :leave="selectedLeave" />
   </div>

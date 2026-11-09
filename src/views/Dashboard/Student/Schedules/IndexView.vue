@@ -23,6 +23,7 @@ const { data: studentsData, isLoading: isLoadingStudents } = useMyStudentsQuery(
 const students = computed(() => (isGuardian.value ? studentsData.value?.data ?? [] : []));
 
 const selectedStudentId = ref<number | undefined>(undefined);
+const selectedStudent = computed(() => students.value.find((student) => student.id === selectedStudentId.value) ?? null);
 
 /** Pilih anak pertama secara default, dan pulihkan pilihan bila anak yang dipilih sudah tidak ada di daftar. */
 watch(students, (list) => {
@@ -80,11 +81,27 @@ const goToToday = () => {
         @update:model-value="(value) => { selectedStudentId = Number(value); }"
       >
         <SelectTrigger class="w-full">
-          <SelectValue :placeholder="t('studentAttendance.schedules.studentPlaceholder')" />
+          <SelectValue :placeholder="t('studentAttendance.schedules.studentPlaceholder')">
+            {{ selectedStudent?.full_name || t('studentAttendance.schedules.studentPlaceholder') }}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
-          <SelectItem v-for="student in students" :key="student.id" :value="String(student.id)">
-            {{ student.full_name || '-' }}<template v-if="student.class?.name"> - {{ student.class.name }}</template>
+          <SelectItem v-for="student in students" :key="student.id" :value="String(student.id)" :text-value="student.full_name || '-'">
+            <span class="flex min-w-0 flex-col items-start gap-0.5">
+              <span class="font-medium text-navy-internity">{{ student.full_name || '-' }}</span>
+              <span v-if="student.student_number" class="flex gap-1.5 text-xs">
+                <span class="text-slate-400">{{ t('ui.studentIdentity.nis') }}</span>
+                <span class="text-slate-600">{{ student.student_number }}</span>
+              </span>
+              <span v-if="student.class?.name" class="flex gap-1.5 text-xs">
+                <span class="text-slate-400">{{ t('ui.studentIdentity.class') }}</span>
+                <span class="text-slate-600">{{ student.class.name }}</span>
+              </span>
+              <span v-if="student.class?.major?.name" class="flex gap-1.5 text-xs">
+                <span class="text-slate-400">{{ t('ui.studentIdentity.major') }}</span>
+                <span class="text-slate-600">{{ student.class.major.name }}</span>
+              </span>
+            </span>
           </SelectItem>
         </SelectContent>
       </Select>

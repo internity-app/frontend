@@ -118,34 +118,6 @@ const columns = computed<ColumnDef<CompanyProposal>[]>(() => [
       :icon="FileText"
     />
 
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <Select
-        :model-value="periodId ? String(periodId) : 'all'"
-        @update:model-value="(v) => periodId = v === 'all' ? null : Number(v)"
-      >
-        <SelectTrigger>
-          <SelectValue :placeholder="t('companyPortal.proposals.index.periodPlaceholder')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('companyPortal.proposals.index.allPeriods') }}</SelectItem>
-          <SelectItem v-for="period in periodOptions" :key="period.id" :value="String(period.id)">{{ period.name }}</SelectItem>
-        </SelectContent>
-      </Select>
-
-      <Select
-        :model-value="status ?? 'all'"
-        @update:model-value="(v) => status = v === 'all' ? null : (String(v) as ProposalStatus)"
-      >
-        <SelectTrigger>
-          <SelectValue :placeholder="t('companyPortal.proposals.index.statusPlaceholder')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('companyPortal.proposals.index.allStatuses') }}</SelectItem>
-          <SelectItem v-for="option in PROPOSAL_STATUS_OPTIONS" :key="option" :value="option">{{ statusLabel(option) }}</SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
-
     <BaseTable
       :columns="columns"
       :data="data?.data?.data || []"
@@ -158,6 +130,36 @@ const columns = computed<ColumnDef<CompanyProposal>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <Select
+            :model-value="periodId ? String(periodId) : 'all'"
+            @update:model-value="(v) => periodId = v === 'all' ? null : Number(v)"
+          >
+            <SelectTrigger>
+              <SelectValue :placeholder="t('companyPortal.proposals.index.periodPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('companyPortal.proposals.index.allPeriods') }}</SelectItem>
+              <SelectItem v-for="period in periodOptions" :key="period.id" :value="String(period.id)">{{ period.name }}</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select
+            :model-value="status ?? 'all'"
+            @update:model-value="(v) => status = v === 'all' ? null : (String(v) as ProposalStatus)"
+          >
+            <SelectTrigger>
+              <SelectValue :placeholder="t('companyPortal.proposals.index.statusPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('companyPortal.proposals.index.allStatuses') }}</SelectItem>
+              <SelectItem v-for="option in PROPOSAL_STATUS_OPTIONS" :key="option" :value="option">{{ statusLabel(option) }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

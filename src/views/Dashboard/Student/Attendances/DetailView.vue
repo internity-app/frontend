@@ -44,6 +44,9 @@ import {
   TriangleAlert,
   Building2,
   Clock,
+  GraduationCap,
+  IdCard,
+  School,
 } from '@lucide/vue';
 import {
   ATTENDANCE_STATUS_VARIANTS,
@@ -134,7 +137,7 @@ const attendancePoints = computed<MapPoint[]>(() => {
 
 const studentName = computed(() => attendance.value?.internship_placement?.student?.full_name || t('studentAttendance.attendances.studentFallback'));
 const companyName = computed(() => attendance.value?.internship_placement?.company?.name ?? null);
-const heroSubtitle = computed(() => [attendance.value?.internship_placement?.student?.student_number, companyName.value].filter(Boolean).join(' · '));
+const placementStudent = computed(() => attendance.value?.internship_placement?.student ?? null);
 const dateLabel = computed(() => (attendance.value ? formatDateWithWeekday(attendance.value.attendance_date ?? attendance.value.created_at) : ''));
 
 const sessions = computed<AttendanceSession[]>(() => {
@@ -214,7 +217,7 @@ const steps = computed<DetailStep[]>(() => {
     <DetailLoading v-if="isLoading" />
 
     <template v-else-if="attendance">
-      <DetailHero :title="studentName" :subtitle="heroSubtitle" :initials="getInitials(studentName)">
+      <DetailHero :title="studentName" :initials="getInitials(studentName)">
         <template #badges>
           <Badge v-if="attendance.attendance_status" :variant="ATTENDANCE_STATUS_VARIANTS[attendance.attendance_status]">
             {{ labelOf('status', attendance.attendance_status) }}
@@ -242,6 +245,9 @@ const steps = computed<DetailStep[]>(() => {
           </Badge>
         </template>
         <template #meta>
+          <DetailMetaItem :label="t('ui.studentIdentity.nis')" :value="placementStudent?.student_number || '-'" :icon="IdCard" />
+          <DetailMetaItem v-if="placementStudent?.class?.name" :label="t('ui.studentIdentity.class')" :value="placementStudent.class.name" :icon="School" />
+          <DetailMetaItem v-if="placementStudent?.class?.major?.name" :label="t('ui.studentIdentity.major')" :value="placementStudent.class.major.name" :icon="GraduationCap" />
           <DetailMetaItem :label="t('studentAttendance.attendances.detail.date')" :value="dateLabel" :icon="CalendarCheck" />
           <DetailMetaItem :label="t('studentAttendance.attendances.detail.checkInTime')" :value="formatTime(attendance.check_in_at) || '-'" :icon="LogIn" />
           <DetailMetaItem :label="t('studentAttendance.attendances.detail.checkOutTime')" :value="attendance.check_out_at ? formatTime(attendance.check_out_at) : '-'" :icon="LogOut" />

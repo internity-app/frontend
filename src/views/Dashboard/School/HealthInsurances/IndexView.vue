@@ -115,18 +115,6 @@ const columns = computed<ColumnDef<HealthInsurance>[]>(() => [
       :icon="HeartPulse"
     />
 
-    <FilterContainer v-if="canReadStudents" :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <AsyncSelect
-        v-model:search="studentSearch"
-        :model-value="studentId ?? null"
-        :options="studentOptions"
-        :loading="isFetchingStudents"
-        :placeholder="t('healthInsurance.school.studentFilter')"
-        clearable
-        @update:model-value="handleStudentChange"
-      />
-    </FilterContainer>
-
     <BaseTable
       :columns="columns"
       :data="data?.data?.data || []"
@@ -139,6 +127,20 @@ const columns = computed<ColumnDef<HealthInsurance>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template v-if="canReadStudents" #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <AsyncSelect
+            v-model:search="studentSearch"
+            :model-value="studentId ?? null"
+            :options="studentOptions"
+            :loading="isFetchingStudents"
+            :placeholder="t('healthInsurance.school.studentFilter')"
+            clearable
+            @update:model-value="handleStudentChange"
+          />
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

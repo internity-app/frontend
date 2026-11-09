@@ -6,7 +6,11 @@ import { queryClient } from './plugins/vue-query'
 import router from './router'
 import { i18n } from './plugins/i18n'
 
-import '@fontsource/lexend'
+import '@fontsource/lexend/300.css'
+import '@fontsource/lexend/400.css'
+import '@fontsource/lexend/500.css'
+import '@fontsource/lexend/600.css'
+import '@fontsource/lexend/700.css'
 import './style.css'
 import App from './App.vue'
 

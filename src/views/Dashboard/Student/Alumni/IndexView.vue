@@ -69,12 +69,26 @@ const handleSubmit = (payload: StoreAlumniTracerPayload) => {
         <div class="sm:col-span-2">
           <p class="text-xs text-slate-500">{{ t('studentServices.alumni.index.name') }}</p>
           <p class="text-lg font-bold text-navy-internity">{{ profile.full_name || '-' }}</p>
-          <p class="text-xs text-slate-500">{{ t('studentServices.alumni.index.nis', { nis: profile.nis || '-' }) }} &middot; {{ profile.email || '-' }}</p>
+          <div class="mt-1 flex flex-col gap-0.5">
+            <p class="flex gap-1.5 text-xs">
+              <span class="text-slate-400">{{ t('ui.studentIdentity.nis') }}</span>
+              <span class="text-slate-600">{{ profile.nis || '-' }}</span>
+            </p>
+            <p class="flex min-w-0 gap-1.5 text-xs">
+              <span class="shrink-0 text-slate-400">{{ t('studentServices.alumni.index.email') }}</span>
+              <span class="min-w-0 break-words text-slate-600">{{ profile.email || '-' }}</span>
+            </p>
+          </div>
         </div>
-        <div>
-          <p class="text-xs text-slate-500">{{ t('studentServices.alumni.index.classMajor') }}</p>
-          <p class="font-semibold text-slate-700">{{ profile.class_name || '-' }}</p>
-          <p class="text-xs text-slate-500">{{ profile.major_name || '-' }}</p>
+        <div class="space-y-3">
+          <div>
+            <p class="text-xs text-slate-500">{{ t('ui.studentIdentity.class') }}</p>
+            <p class="font-semibold text-slate-700">{{ profile.class_name || '-' }}</p>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500">{{ t('ui.studentIdentity.major') }}</p>
+            <p class="font-semibold text-slate-700">{{ profile.major_name || '-' }}</p>
+          </div>
         </div>
         <div class="space-y-1">
           <p class="text-xs text-slate-500">{{ t('studentServices.alumni.index.status') }}</p>

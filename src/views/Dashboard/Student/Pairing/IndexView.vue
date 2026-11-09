@@ -141,6 +141,9 @@ const handleGenerate = async () => {
           </div>
 
           <div class="flex flex-wrap gap-2">
+            <Button v-if="canShare" variant="navy" @click="shareLink">
+              <Share2 class="w-4 h-4" /> {{ t('studentAttendance.pairing.share') }}
+            </Button>
             <Button variant="outline" @click="copyText(token.short_code, 'code')">
               <Check v-if="copied === 'code'" class="w-4 h-4 text-teal-internity" />
               <Copy v-else class="w-4 h-4" />
@@ -150,9 +153,6 @@ const handleGenerate = async () => {
               <Check v-if="copied === 'link'" class="w-4 h-4 text-teal-internity" />
               <Link2 v-else class="w-4 h-4" />
               {{ copied === 'link' ? t('studentAttendance.pairing.linkCopied') : t('studentAttendance.pairing.copyLink') }}
-            </Button>
-            <Button v-if="canShare" variant="teal" @click="shareLink">
-              <Share2 class="w-4 h-4" /> {{ t('studentAttendance.pairing.share') }}
             </Button>
             <Button variant="ghost" :disabled="isGenerating" @click="handleGenerate">
               <Loader2 v-if="isGenerating" class="w-4 h-4 animate-spin" />
@@ -165,7 +165,7 @@ const handleGenerate = async () => {
         <div v-else class="flex flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-6 py-10 text-center">
           <p class="font-bold text-navy-internity">{{ t('studentAttendance.pairing.noActiveCode') }}</p>
           <p class="max-w-sm text-sm text-slate-500">{{ t('studentAttendance.pairing.noActiveCodeHint') }}</p>
-          <Button variant="teal" :disabled="isGenerating" @click="handleGenerate">
+          <Button variant="navy" :disabled="isGenerating" @click="handleGenerate">
             <Loader2 v-if="isGenerating" class="w-4 h-4 animate-spin" />
             <KeyRound v-else class="w-4 h-4" />
             {{ t('studentAttendance.pairing.generate') }}

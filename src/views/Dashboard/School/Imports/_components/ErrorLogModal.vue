@@ -103,12 +103,12 @@ const handleDownload = (format: 'csv' | 'xlsx') => {
       </div>
 
       <div class="flex flex-wrap justify-end gap-2 mt-4">
-        <Button v-if="errorLogs.length > 0" variant="outline" :disabled="isDownloading" @click="handleDownload('csv')">
+        <Button v-if="errorLogs.length > 0" variant="gradientTeal" :disabled="isDownloading" @click="handleDownload('csv')">
           <Loader2 v-if="isDownloading" class="w-4 h-4 animate-spin" />
           <Download v-else class="w-4 h-4" />
           {{ t('schoolAcademic.imports.errorLog.downloadCsv') }}
         </Button>
-        <Button v-if="errorLogs.length > 0" variant="outline" :disabled="isDownloading" @click="handleDownload('xlsx')">
+        <Button v-if="errorLogs.length > 0" variant="gradientTeal" :disabled="isDownloading" @click="handleDownload('xlsx')">
           <Download class="w-4 h-4" />
           {{ t('schoolAcademic.imports.errorLog.downloadXlsx') }}
         </Button>

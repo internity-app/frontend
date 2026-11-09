@@ -46,15 +46,17 @@ onBeforeUnmount(() => window.clearTimeout(autoStartTimer))
 </script>
 
 <template>
-  <div :class="['flex bg-slate-50/50', isFullHeightPage ? 'h-dvh' : 'min-h-screen']">
+  <div :class="['flex bg-slate-50', isFullHeightPage ? 'h-dvh' : 'min-h-screen']">
     <Sidebar :is-open="layoutStore.isSidebarOpen" @close="layoutStore.closeSidebar()" />
 
     <main class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
-      <Topbar @toggle-sidebar="layoutStore.toggleSidebar()" />
+      <div class="relative z-30 px-4 pt-4">
+        <Topbar @toggle-sidebar="layoutStore.toggleSidebar()" />
+      </div>
 
       <PlatformAnnouncementBanner v-if="!authStore.mustChangePassword" />
 
-      <div :class="['flex-1 p-4 sm:p-6 lg:p-8', isFullHeightPage ? 'flex min-h-0 flex-col overflow-hidden' : 'overflow-auto']">
+      <div :class="['flex-1 px-4 pt-6 pb-8', isFullHeightPage ? 'flex min-h-0 flex-col overflow-hidden' : 'overflow-auto']">
         <CompanyLockedState v-if="isCompanyLocked" />
         <RequiredSetupGate v-else-if="isLocked && pending" :step="pending" />
         <RouterView v-else />

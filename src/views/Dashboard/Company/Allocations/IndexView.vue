@@ -154,37 +154,6 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
       :icon="UserCheck"
     />
 
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <AcademicPeriodFilter
-        :academic-years="[]"
-        :periods="periodOptions"
-        v-model:academic-year-id="academicYearId"
-        v-model:period-id="periodId"
-        @update:period-id="resetPage"
-      />
-
-      <Input
-        v-model="search"
-        :placeholder="t('companyOps.allocations.index.searchPlaceholder')"
-        @update:model-value="resetPage"
-      />
-
-      <Select
-        :model-value="status ?? 'all'"
-        @update:model-value="(v) => { status = v === 'all' ? undefined : String(v); resetPage(); }"
-      >
-        <SelectTrigger>
-          <SelectValue :placeholder="t('companyOps.allocations.index.statusPlaceholder')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('companyOps.allocations.index.allStatuses') }}</SelectItem>
-          <SelectItem v-for="st in statusOptions" :key="st.value" :value="st.value">
-            {{ st.label }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
-
     <BaseTable
       :columns="columns"
       :data="rows"
@@ -197,6 +166,39 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
       :can-next-page="pageIndex < lastPage"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <AcademicPeriodFilter
+            :academic-years="[]"
+            :periods="periodOptions"
+            v-model:academic-year-id="academicYearId"
+            v-model:period-id="periodId"
+            @update:period-id="resetPage"
+          />
+
+          <Input
+            v-model="search"
+            :placeholder="t('companyOps.allocations.index.searchPlaceholder')"
+            @update:model-value="resetPage"
+          />
+
+          <Select
+            :model-value="status ?? 'all'"
+            @update:model-value="(v) => { status = v === 'all' ? undefined : String(v); resetPage(); }"
+          >
+            <SelectTrigger>
+              <SelectValue :placeholder="t('companyOps.allocations.index.statusPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('companyOps.allocations.index.allStatuses') }}</SelectItem>
+              <SelectItem v-for="st in statusOptions" :key="st.value" :value="st.value">
+                {{ st.label }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

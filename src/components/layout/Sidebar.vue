@@ -2,12 +2,14 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { PanelLeftClose, PanelLeftOpen, X, ChevronDown, ChevronUp, Settings, LogOut } from '@lucide/vue'
+import { PanelLeftClose, PanelLeftOpen, X, ChevronDown, ChevronRight, LogOut, School, Building2, User as UserIcon } from '@lucide/vue'
 import { MENU_CONFIG, type MenuItem, type SubMenuItem } from '@/constants/menuConfig'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth'
 import { useLayoutStore } from '@/stores/layout'
 import { useLogoutMutation } from '@/hooks/Authentication/auth.mutations'
+import { useSchoolProfileQuery } from '@/hooks/School/Profile/schoolProfile.queries'
+import { resolveStorageUrl } from '@/lib/file'
 
 const props = defineProps<{
   isOpen: boolean
@@ -38,6 +40,32 @@ const handleSidebarLogout = () => {
   emit('close')
   logout()
 }
+
+const isSchoolUser = computed(() => authStore.user?.role_type === 'school' && authStore.hasPermission('school-profile:read'))
+const { data: schoolProfile } = useSchoolProfileQuery(isSchoolUser)
+
+const organization = computed(() => {
+  if (isSchoolUser.value && schoolProfile.value?.data) {
+    return { icon: School, name: schoolProfile.value.data.name, detail: t('menu.sidebar.npsn', { npsn: schoolProfile.value.data.npsn }) }
+  }
+  const companyName = authStore.user?.profile?.company_name
+  if (authStore.isCompanyUser && companyName) {
+    return { icon: Building2, name: companyName, detail: t('menu.sidebar.companyLabel') }
+  }
+  return null
+})
+
+const roleName = computed(() => {
+  const role = authStore.user?.roles?.[0]
+  if (!role) return t('layout.topbar.defaultUser')
+  return typeof role === 'string' ? role : role.name
+})
+
+const SETTINGS_PATH = '/dashboard/system/settings'
+const canOpenSettings = computed(() => authStore.hasPermission('auth:read') || !!authStore.user?.must_change_password)
+
+const avatarUrl = computed(() => resolveStorageUrl(authStore.user?.avatar))
+const failedAvatarUrl = ref<string | null>(null)
 
 const isActive = (path: string) => route.path === path || (path !== "/dashboard" && route.path.startsWith(path + "/"))
 
@@ -146,35 +174,29 @@ const textSpanClasses = computed(() => {
 <template>
   <div v-if="isOpen" @click="$emit('close')" class="fixed inset-0 z-40 bg-navy-internity/40 backdrop-blur-sm md:hidden"></div>
 
-  <div :class="['hidden md:block shrink-0 transition-all duration-300 ease-in-out', isCollapsed ? 'w-20' : 'w-71']"></div>
+  <div :class="['hidden md:block shrink-0 transition-all duration-300 ease-in-out', isCollapsed ? 'w-24' : 'w-68']"></div>
 
   <aside
     data-tour="sidebar"
     :class="[
-      'fixed inset-y-0 left-0 flex flex-col bg-slate-950 transition-all duration-300 ease-in-out h-dvh',
+      'fixed inset-y-0 left-0 flex flex-col overflow-hidden bg-navy-internity transition-all duration-300 ease-in-out h-dvh',
       isOpen ? 'translate-x-0 z-50' : '-translate-x-full z-50 md:translate-x-0',
-      isCollapsed ? 'w-71 md:w-20' : 'w-71',
-      'md:z-40 md:fixed md:left-0 md:top-0 md:bottom-0 md:overflow-x-hidden md:overflow-y-auto'
+      isCollapsed ? 'w-72 md:w-20' : 'w-72 md:w-64',
+      'md:z-40 md:inset-y-4 md:left-4 md:h-auto md:rounded-3xl md:shadow-2xl'
     ]"
   >
-    <div class="absolute inset-0 z-0 pointer-events-none opacity-80 md:opacity-100 transition-opacity">
+    <div class="absolute inset-0 z-0 pointer-events-none">
       <img src="/background-sidebar.svg" :alt="t('menu.sidebar.backgroundAlt')" class="w-full h-full object-cover object-bottom" />
     </div>
 
-    <div :class="['relative z-10 flex flex-col items-center justify-center border-b border-white/5 px-4 transition-all duration-300 shrink-0 py-4']">
-      <img
-        src="/InternityLogoWhiteBG.svg"
-        :alt="t('menu.sidebar.logoAlt')"
-        :class="['w-auto transition-all duration-300 drop-shadow-md rounded', isCollapsed ? 'h-10 md:h-8' : 'h-12']"
-      />
-      <span :class="['text-2xl font-extrabold text-white tracking-tight mt-2 transition-opacity duration-200 drop-shadow-md', isCollapsed ? 'opacity-100 md:hidden' : 'opacity-100 block']">
-        Internity
-      </span>
+    <div :class="['relative z-10 flex shrink-0 items-center gap-3 px-5 pt-5 pb-3', isCollapsed ? 'md:flex-col md:px-3' : '']">
+      <img src="/InternityLogoWhiteBG.svg" :alt="t('menu.sidebar.logoAlt')" class="size-8 shrink-0 rounded-md" />
+      <span :class="['flex-1 text-lg font-bold tracking-tight text-white', isCollapsed ? 'md:hidden' : '']">Internity</span>
 
       <Button
         variant="ghostInverse"
         size="icon-sm"
-        :class="['hidden md:flex rounded-full', isCollapsed ? 'mt-3' : 'absolute top-4 right-4']"
+        class="hidden md:flex"
         :title="isCollapsed ? t('menu.sidebar.expand') : t('menu.sidebar.collapse')"
         @click="toggleCollapse"
       >
@@ -182,17 +204,26 @@ const textSpanClasses = computed(() => {
         <PanelLeftClose v-else />
       </Button>
 
-      <Button
-        variant="ghostInverse"
-        size="icon-sm"
-        class="absolute top-4 right-4 rounded-full md:hidden"
-        @click="$emit('close')"
-      >
+      <Button variant="ghostInverse" size="icon-sm" class="md:hidden" @click="$emit('close')">
         <X class="size-4.5" />
       </Button>
     </div>
 
-    <nav class="relative z-10 flex-1 px-3 py-4 overflow-y-auto overflow-x-hidden flex flex-col gap-3">
+    <div
+      v-if="organization"
+      :title="isCollapsed ? organization.name : undefined"
+      :class="['relative z-10 mx-3 mb-2 flex shrink-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3', isCollapsed ? 'md:justify-center md:p-2' : '']"
+    >
+      <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-teal-internity text-white">
+        <component :is="organization.icon" class="size-4.5" />
+      </span>
+      <span :class="['min-w-0 flex-1', isCollapsed ? 'md:hidden' : '']">
+        <span class="block truncate text-sm font-semibold text-white">{{ organization.name }}</span>
+        <span class="block truncate text-xs text-white/60">{{ organization.detail }}</span>
+      </span>
+    </div>
+
+    <nav class="relative z-10 flex-1 px-3 py-2 overflow-y-auto overflow-x-hidden flex flex-col gap-2">
       <template v-for="item in visibleMenuItems" :key="item.name">
         <div v-if="item.isTitle" class="pt-2 pb-1">
           <span :class="['px-2 text-xs font-bold text-white/50 uppercase tracking-wider', isCollapsed ? 'block md:hidden' : 'block']">
@@ -206,30 +237,30 @@ const textSpanClasses = computed(() => {
             :data-tour="`menu-${item.name}`"
             :title="isCollapsed ? t(item.name) : undefined"
             :class="[
-              'relative z-10 w-full flex items-center justify-between gap-3 px-4 py-3 text-xs md:text-base font-semibold transition-all duration-300 cursor-pointer text-start',
+              'relative z-10 w-full flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-xs md:text-sm font-semibold transition-all duration-300 cursor-pointer text-start',
               isCollapsed ? 'md:justify-center' : '',
               isExpandedOrActive(item)
-                ? 'bg-linear-to-r from-teal-internity to-teal-deep-internity text-white shadow-md rounded-xl'
-                : 'text-white/70 hover:bg-white/10 hover:text-white rounded-xl'
+                ? 'bg-linear-to-r from-teal-internity to-teal-deep-internity text-white shadow-md'
+                : 'text-white/75 hover:bg-white/10 hover:text-white'
             ]"
           >
             <div class="flex items-center gap-3">
-              <component :is="item.icon" :size="20" class="shrink-0" />
+              <component :is="item.icon" :size="18" class="shrink-0" />
               <span :class="textSpanClasses">
                 {{ t(item.name) }}
               </span>
             </div>
 
-            <ChevronUp v-if="openMenus[item.name]" :size="16" :class="['text-white shrink-0', isCollapsed ? 'md:hidden' : '']" />
-            <ChevronDown v-else :size="16" :class="['text-white/60 shrink-0', isCollapsed ? 'md:hidden' : '']" />
+            <ChevronDown v-if="openMenus[item.name]" :size="16" :class="['text-white shrink-0', isCollapsed ? 'md:hidden' : '']" />
+            <ChevronRight v-else :size="16" :class="['text-white/50 shrink-0', isCollapsed ? 'md:hidden' : '']" />
           </button>
 
           <div :class="[
-            'relative z-0 bg-white rounded-b-2xl shadow-lg flex flex-col gap-1.5 overflow-hidden mx-2 px-2',
+            'relative ml-5 flex flex-col gap-1.5 overflow-hidden border-l border-white/15 pl-3',
             layoutStore.isTourRunning ? '' : 'transition-all duration-300 ease-in-out',
             openMenus[item.name]
-              ? '-mt-3 pt-5 pb-3 max-h-screen opacity-100'
-              : 'mt-0 pt-0 pb-0 max-h-0 opacity-0 pointer-events-none',
+              ? 'mt-2 max-h-screen opacity-100'
+              : 'mt-0 max-h-0 opacity-0 pointer-events-none',
             isCollapsed ? 'md:hidden' : ''
           ]">
             <RouterLink
@@ -239,15 +270,13 @@ const textSpanClasses = computed(() => {
               :data-tour="`menu-${sub.name}`"
               @click="$emit('close')"
               :class="[
-                'flex items-center px-3.5 py-2 rounded-xl text-xs md:text-sm transition-colors duration-200',
+                'flex items-center rounded-lg px-3 py-2 text-xs md:text-sm leading-snug transition-colors duration-200',
                 isSubActive(sub.href || '')
-                  ? 'text-navy-internity font-extrabold'
-                  : 'text-slate-500 hover:text-navy-internity font-bold'
+                  ? 'bg-white/10 font-semibold text-white'
+                  : 'text-white/65 hover:bg-white/5 hover:text-white'
               ]"
             >
-              <span class="transition-opacity duration-200 leading-snug whitespace-normal opacity-100 inline-block">
-                {{ t(sub.name) }}
-              </span>
+              {{ t(sub.name) }}
             </RouterLink>
           </div>
         </div>
@@ -259,14 +288,14 @@ const textSpanClasses = computed(() => {
           :title="isCollapsed ? t(item.name) : undefined"
           @click="$emit('close')"
           :class="[
-            'relative flex items-center gap-3 px-4 py-3 text-xs md:text-base font-semibold transition-all duration-300 rounded-2xl',
+            'relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs md:text-sm font-semibold transition-all duration-300',
             isCollapsed ? 'md:justify-center' : '',
             isActive(item.href || '')
-              ? 'bg-linear-to-r from-teal-internity to-teal-deep-internity text-white shadow-lg'
-              : 'text-white/70 hover:bg-white/10 hover:text-white'
+              ? 'bg-linear-to-r from-teal-internity to-teal-deep-internity text-white shadow-md'
+              : 'text-white/75 hover:bg-white/10 hover:text-white'
           ]"
         >
-          <component :is="item.icon" :size="20" class="shrink-0" />
+          <component :is="item.icon" :size="18" class="shrink-0" />
           <span :class="textSpanClasses">
             {{ t(item.name) }}
           </span>
@@ -274,36 +303,39 @@ const textSpanClasses = computed(() => {
       </template>
     </nav>
 
-    <div class="relative z-10 mx-3 mb-8 md:mb-6 mt-2 p-2 pb-3.5 flex flex-col gap-1 rounded-3xl bg-white/5 backdrop-blur-md border border-white/10 shadow-2xl shrink-0 transition-all duration-300">
-      <RouterLink
-        v-if="authStore.hasPermission('auth:read') || authStore.user?.must_change_password"
-        to="/dashboard/system/settings"
-        :title="isCollapsed ? t('menu.settings') : undefined"
-        @click="$emit('close')"
-        :class="[
-          'flex items-center gap-3.5 px-3 py-2.5 text-base font-semibold transition rounded-xl',
-          isCollapsed ? 'md:justify-center' : '',
-          route.path === '/dashboard/system/settings'
-            ? 'bg-white/20 text-white'
-            : 'text-white hover:bg-white/10'
-        ]"
+    <div :class="['relative z-10 mx-3 mt-3 mb-6 flex shrink-0 items-center gap-2 border-t border-white/10 pt-4', isCollapsed ? 'md:flex-col' : '']">
+      <component
+        :is="canOpenSettings ? RouterLink : 'div'"
+        v-bind="canOpenSettings ? { to: SETTINGS_PATH } : {}"
+        :title="canOpenSettings ? t('menu.settings') : undefined"
+        :class="['flex min-w-0 flex-1 items-center gap-3 rounded-md p-1.5', canOpenSettings ? 'transition-colors hover:bg-white/10' : '', isCollapsed ? 'md:flex-none' : '']"
+        @click="canOpenSettings && $emit('close')"
       >
-        <Settings :size="20" class="shrink-0" />
-        <span :class="textSpanClasses">
-          {{ t('menu.settings') }}
+        <span class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-teal-internity text-white ring-2 ring-white/20">
+          <img
+            v-if="avatarUrl && avatarUrl !== failedAvatarUrl"
+            :src="avatarUrl"
+            :alt="t('settings.profilePhotoAlt')"
+            class="size-full object-cover"
+            @error="failedAvatarUrl = avatarUrl"
+          />
+          <UserIcon v-else class="size-4.5" />
         </span>
-      </RouterLink>
+        <span :class="['min-w-0 flex-1', isCollapsed ? 'md:hidden' : '']">
+          <span class="block truncate text-sm font-semibold text-white">{{ authStore.user?.full_name || t('layout.topbar.defaultUser') }}</span>
+          <span class="block truncate text-xs text-white/60">{{ roleName }}</span>
+        </span>
+      </component>
       <Button
         type="button"
-        variant="destructive"
-        :title="isCollapsed ? t('menu.logout') : undefined"
-        :class="['h-auto w-full justify-start gap-3.5 rounded-xl px-3 py-2.5 text-base font-semibold shadow-sm', isCollapsed ? 'md:justify-center' : '']"
+        variant="ghostInverse"
+        size="icon-sm"
+        class="hover:bg-destructive hover:text-white"
+        :title="t('menu.logout')"
+        :aria-label="t('menu.logout')"
         @click="handleSidebarLogout"
       >
-        <LogOut :size="20" class="shrink-0" />
-        <span :class="textSpanClasses">
-          {{ t('menu.logout') }}
-        </span>
+        <LogOut />
       </Button>
     </div>
   </aside>

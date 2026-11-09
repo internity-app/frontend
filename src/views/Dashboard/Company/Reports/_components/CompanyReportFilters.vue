@@ -75,7 +75,7 @@ const handleReset = () => {
 </script>
 
 <template>
-  <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleReset">
+  <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleReset">
     <AcademicPeriodFilter
       v-if="academicYears.length || periods.length"
       :academic-years="academicYears"

@@ -94,10 +94,17 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
     header: t('companyAdmin.certificates.index.columns.student'),
     cell: ({ row }) => {
       const student = row.original.internship_placement?.student;
-      return h('div', { class: 'flex flex-col' }, [
+      const facts = [
+        { label: t('ui.studentIdentity.nis'), value: student?.student_number },
+        { label: t('ui.studentIdentity.class'), value: student?.class?.name },
+        { label: t('ui.studentIdentity.major'), value: student?.class?.major?.name }
+      ].filter((fact) => !!fact.value);
+      return h('div', { class: 'flex flex-col gap-0.5' }, [
         h('span', { class: 'font-bold text-navy-internity' }, row.original.student_name || '-'),
-        h('span', { class: 'text-xs text-slate-500' }, student?.student_number || '-'),
-        student?.class ? h('span', { class: 'text-xs text-slate-500' }, `${student.class.name}${student.class.major ? ` - ${student.class.major.name}` : ''}`) : null
+        ...facts.map((fact) => h('span', { class: 'flex gap-1.5 text-xs' }, [
+          h('span', { class: 'text-slate-400' }, fact.label),
+          h('span', { class: 'text-slate-600' }, fact.value ?? '')
+        ]))
       ]);
     }
   },
@@ -128,7 +135,7 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
         size: 'icon',
         title: t('companyAdmin.certificates.index.actions.detail'),
         onClick: () => router.push({ name: 'company.certificates.detail', params: { id: row.original.id } })
-      }, () => h(Eye, { class: 'w-4 h-4' })),
+      }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
       row.original.file?.file_path && h(Button, {
         variant: 'outline',
         size: 'icon',
@@ -155,37 +162,11 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
       :icon="Award"
     >
       <template #action>
-        <Button v-if="canCreate" variant="teal" @click="router.push({ name: 'company.certificates.upload' })">
+        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'company.certificates.upload' })">
           <Upload class="w-4 h-4" /> {{ t('companyAdmin.certificates.index.upload') }}
         </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <AcademicPeriodFilter
-        v-if="academicYears.length || periods.length"
-        :academic-years="academicYears"
-        :periods="periods"
-        v-model:academic-year-id="academicYearId"
-        v-model:period-id="periodId"
-        @update:period-id="resetPage"
-      />
-
-      <Input v-model="search" :placeholder="t('companyAdmin.certificates.index.searchPlaceholder')" />
-
-      <Select
-        :model-value="status ?? 'all'"
-        @update:model-value="(v) => { status = v === 'all' ? undefined : String(v); resetPage(); }"
-      >
-        <SelectTrigger><SelectValue :placeholder="t('companyAdmin.certificates.index.statusPlaceholder')" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('companyAdmin.certificates.index.allStatuses') }}</SelectItem>
-          <SelectItem v-for="st in statuses" :key="st.value" :value="st.value">
-            {{ statusLabel(st.value, st.label) }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -199,6 +180,34 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <AcademicPeriodFilter
+            v-if="academicYears.length || periods.length"
+            :academic-years="academicYears"
+            :periods="periods"
+            v-model:academic-year-id="academicYearId"
+            v-model:period-id="periodId"
+            @update:period-id="resetPage"
+          />
+
+          <Input v-model="search" :placeholder="t('companyAdmin.certificates.index.searchPlaceholder')" />
+
+          <Select
+            :model-value="status ?? 'all'"
+            @update:model-value="(v) => { status = v === 'all' ? undefined : String(v); resetPage(); }"
+          >
+            <SelectTrigger><SelectValue :placeholder="t('companyAdmin.certificates.index.statusPlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('companyAdmin.certificates.index.allStatuses') }}</SelectItem>
+              <SelectItem v-for="st in statuses" :key="st.value" :value="st.value">
+                {{ statusLabel(st.value, st.label) }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </template>
+    </BaseTable>
   </div>
 </template>

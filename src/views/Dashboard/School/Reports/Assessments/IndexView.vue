@@ -269,7 +269,7 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
         size: 'icon',
         title: t('schoolReports.reports.assessments.detailTitle'),
         onClick: () => openDetail(row.original),
-      }, () => h(Eye, { class: 'w-4 h-4' })),
+      }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
       canRead.value && row.original.student && h(Button, {
         variant: 'outline',
         size: 'icon',
@@ -290,129 +290,11 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
       :icon="ClipboardCheck"
     >
       <template #action>
-        <Button v-if="canExport" variant="tealOutline" :disabled="!!scoreError" @click="showExportDialog = true">
+        <Button v-if="canExport" variant="gradientTeal" :disabled="!!scoreError" @click="showExportDialog = true">
           <Download class="w-4 h-4 " /> {{ t('schoolReports.shared.export') }}
         </Button>
       </template>
     </PageHeader>
-
-    <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-      <AcademicPeriodFilter
-        :academic-years="filterOptions?.data?.academic_years || []"
-        :periods="filterOptions?.data?.internship_periods || []"
-        v-model:academic-year-id="academicYearId"
-        v-model:period-id="filters.internship_period_id"
-        @update:period-id="resetPage"
-      />
-
-      <Input
-        v-model="filters.search"
-        :placeholder="t('schoolReports.shared.searchStudentNis')"
-        @update:model-value="resetPage"
-      />
-
-      <AsyncSelect
-        v-if="canReadClasses"
-        v-model:search="majorSearch"
-        :model-value="filters.major_id ?? null"
-        :options="majorOptions"
-        :loading="isFetchingMajors"
-        :placeholder="t('schoolReports.shared.major')"
-        clearable
-        @update:model-value="(v) => { filters.major_id = v === null ? undefined : Number(v); filters.class_id = undefined; resetPage(); }"
-      />
-
-      <AsyncSelect
-        v-if="canReadClasses"
-        v-model:search="classSearch"
-        :model-value="filters.class_id ?? null"
-        :options="classOptions"
-        :loading="isFetchingClasses"
-        :placeholder="t('schoolReports.shared.class')"
-        clearable
-        @update:model-value="(v) => { filters.class_id = v === null ? undefined : Number(v); resetPage(); }"
-      />
-
-      <PlacementOptionSelect
-        v-model="filters.school_supervisor_id"
-        kind="supervisor"
-        :placeholder="t('schoolReports.shared.supervisor')"
-        @update:model-value="resetPage"
-      />
-
-      <PlacementOptionSelect
-        v-model="filters.company_id"
-        kind="company"
-        :placeholder="t('schoolReports.shared.company')"
-        @update:model-value="resetPage"
-      />
-
-      <Select
-        :model-value="filters.evaluation_status ?? 'all'"
-        @update:model-value="(v) => { filters.evaluation_status = v === 'all' ? undefined : (v as AssessmentEvaluationStatus); resetPage(); }"
-      >
-        <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.reports.assessments.evaluationStatus')" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('schoolReports.reports.assessments.allEvaluationStatus') }}</SelectItem>
-          <SelectItem v-for="ev in EVALUATION_STATUS_OPTIONS" :key="ev" :value="ev">
-            {{ evaluationStatusLabel(ev) }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-
-      <Input
-        v-model="minScoreInput"
-        type="number"
-        min="0"
-        max="100"
-        :placeholder="t('schoolReports.reports.assessments.minScore')"
-        @update:model-value="resetPage"
-      />
-
-      <Input
-        v-model="maxScoreInput"
-        type="number"
-        min="0"
-        max="100"
-        :placeholder="t('schoolReports.reports.assessments.maxScore')"
-        @update:model-value="resetPage"
-      />
-
-      <Select
-        v-if="canReadGradeRules"
-        :model-value="filters.predicate ?? 'all'"
-        @update:model-value="(v) => { filters.predicate = v === 'all' ? undefined : String(v); resetPage(); }"
-      >
-        <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.reports.assessments.predicate')" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('schoolReports.reports.assessments.allPredicates') }}</SelectItem>
-          <SelectItem v-for="pr in predicateOptions" :key="pr" :value="pr">{{ pr }}</SelectItem>
-        </SelectContent>
-      </Select>
-      <Input
-        v-else
-        v-model="filters.predicate"
-        maxlength="10"
-        :placeholder="t('schoolReports.reports.assessments.predicate')"
-        @update:model-value="resetPage"
-      />
-
-      <Select
-        :model-value="filters.sort_by ?? 'latest'"
-        @update:model-value="(v) => { filters.sort_by = v as AssessmentReportSortBy; resetPage(); }"
-      >
-        <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.reports.assessments.sortBy')" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem v-for="so in ASSESSMENT_SORT_OPTIONS" :key="so" :value="so">
-            {{ sortLabel(so) }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-
-      <template #messages>
-        <p v-if="scoreError" class="text-sm text-red-600">{{ scoreError }}</p>
-      </template>
-    </FilterContainer>
 
     <BaseTable
       :columns="columns"
@@ -426,7 +308,127 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
       :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
       @update:page-index="handlePageChange"
       @update:per-page="handlePerPageChange"
-    />
+    >
+      <template #toolbar>
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <AcademicPeriodFilter
+            :academic-years="filterOptions?.data?.academic_years || []"
+            :periods="filterOptions?.data?.internship_periods || []"
+            v-model:academic-year-id="academicYearId"
+            v-model:period-id="filters.internship_period_id"
+            @update:period-id="resetPage"
+          />
+
+          <Input
+            v-model="filters.search"
+            :placeholder="t('schoolReports.shared.searchStudentNis')"
+            @update:model-value="resetPage"
+          />
+
+          <AsyncSelect
+            v-if="canReadClasses"
+            v-model:search="majorSearch"
+            :model-value="filters.major_id ?? null"
+            :options="majorOptions"
+            :loading="isFetchingMajors"
+            :placeholder="t('schoolReports.shared.major')"
+            clearable
+            @update:model-value="(v) => { filters.major_id = v === null ? undefined : Number(v); filters.class_id = undefined; resetPage(); }"
+          />
+
+          <AsyncSelect
+            v-if="canReadClasses"
+            v-model:search="classSearch"
+            :model-value="filters.class_id ?? null"
+            :options="classOptions"
+            :loading="isFetchingClasses"
+            :placeholder="t('schoolReports.shared.class')"
+            clearable
+            @update:model-value="(v) => { filters.class_id = v === null ? undefined : Number(v); resetPage(); }"
+          />
+
+          <PlacementOptionSelect
+            v-model="filters.school_supervisor_id"
+            kind="supervisor"
+            :placeholder="t('schoolReports.shared.supervisor')"
+            @update:model-value="resetPage"
+          />
+
+          <PlacementOptionSelect
+            v-model="filters.company_id"
+            kind="company"
+            :placeholder="t('schoolReports.shared.company')"
+            @update:model-value="resetPage"
+          />
+
+          <Select
+            :model-value="filters.evaluation_status ?? 'all'"
+            @update:model-value="(v) => { filters.evaluation_status = v === 'all' ? undefined : (v as AssessmentEvaluationStatus); resetPage(); }"
+          >
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.reports.assessments.evaluationStatus')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolReports.reports.assessments.allEvaluationStatus') }}</SelectItem>
+              <SelectItem v-for="ev in EVALUATION_STATUS_OPTIONS" :key="ev" :value="ev">
+                {{ evaluationStatusLabel(ev) }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Input
+            v-model="minScoreInput"
+            type="number"
+            min="0"
+            max="100"
+            :placeholder="t('schoolReports.reports.assessments.minScore')"
+            @update:model-value="resetPage"
+          />
+
+          <Input
+            v-model="maxScoreInput"
+            type="number"
+            min="0"
+            max="100"
+            :placeholder="t('schoolReports.reports.assessments.maxScore')"
+            @update:model-value="resetPage"
+          />
+
+          <Select
+            v-if="canReadGradeRules"
+            :model-value="filters.predicate ?? 'all'"
+            @update:model-value="(v) => { filters.predicate = v === 'all' ? undefined : String(v); resetPage(); }"
+          >
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.reports.assessments.predicate')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolReports.reports.assessments.allPredicates') }}</SelectItem>
+              <SelectItem v-for="pr in predicateOptions" :key="pr" :value="pr">{{ pr }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Input
+            v-else
+            v-model="filters.predicate"
+            maxlength="10"
+            :placeholder="t('schoolReports.reports.assessments.predicate')"
+            @update:model-value="resetPage"
+          />
+
+          <Select
+            :model-value="filters.sort_by ?? 'latest'"
+            @update:model-value="(v) => { filters.sort_by = v as AssessmentReportSortBy; resetPage(); }"
+          >
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.reports.assessments.sortBy')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="so in ASSESSMENT_SORT_OPTIONS" :key="so" :value="so">
+                {{ sortLabel(so) }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+
+          <template #messages>
+            <p v-if="scoreError" class="text-sm text-red-600">{{ scoreError }}</p>
+          </template>
+        </FilterContainer>
+      </template>
+    </BaseTable>
 
     <ExportAssessmentDialog v-model:open="showExportDialog" :filters="activeFilters" />
   </div>

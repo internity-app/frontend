@@ -168,7 +168,7 @@ const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
         size: 'icon',
         title: t('schoolFeedback.feedbacks.detail.responseDetail'),
         onClick: () => router.push({ name: 'school.feedbacks.responses.detail', params: { id: feedbackId.value, responseId: row.original.id } }),
-      }, () => h(Eye, { class: 'w-4 h-4' })),
+      }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
     ]),
   },
 ]);
@@ -183,17 +183,17 @@ const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
       :icon="ClipboardList"
     >
       <template v-if="canExport || canManage" #actions>
-        <Button v-if="canExport" variant="tealOutline" :disabled="isExporting" @click="handleExport('excel')">
-          <Download class="w-4 h-4" />
-          {{ t('schoolFeedback.feedbacks.detail.exportExcel') }}
-        </Button>
-        <Button v-if="canExport" variant="tealOutline" :disabled="isExporting" @click="handleExport('pdf')">
-          <Download class="w-4 h-4" />
-          {{ t('schoolFeedback.feedbacks.detail.exportPdf') }}
-        </Button>
         <Button v-if="canManage" variant="navy" @click="router.push({ name: 'school.feedbacks.edit', params: { id: feedbackId } })">
           <Edit class="w-4 h-4" />
           {{ t('schoolFeedback.common.edit') }}
+        </Button>
+        <Button v-if="canExport" variant="gradientTeal" :disabled="isExporting" @click="handleExport('excel')">
+          <Download class="w-4 h-4" />
+          {{ t('schoolFeedback.feedbacks.detail.exportExcel') }}
+        </Button>
+        <Button v-if="canExport" variant="gradientTeal" :disabled="isExporting" @click="handleExport('pdf')">
+          <Download class="w-4 h-4" />
+          {{ t('schoolFeedback.feedbacks.detail.exportPdf') }}
         </Button>
       </template>
     </DetailTopBar>
@@ -296,7 +296,7 @@ const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
     >
       <div>
         <div class="border-b border-slate-100 p-5 md:p-6">
-        <FilterContainer class="border-0 p-0 shadow-none" :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <AcademicPeriodFilter
             :academic-years="filterOptions?.data?.academic_years || []"
             :periods="periodOptions"

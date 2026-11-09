@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
@@ -10,23 +10,14 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import {
-  useReceiveProposalMutation,
-  useRejectProposalMutation,
-  useUploadProposalLetterMutation,
-} from '@/hooks/School/PlacementProposals/placementProposal.mutations';
-import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
+import { useReceiveProposalMutation, useRejectProposalMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
 import { Check, Loader2, X } from '@lucide/vue';
-
-/** Mengikuti UploadProposalLetterRequest di backend: mimes:pdf,jpg,jpeg,png, max:10240 (KB). */
-const MAX_LETTER_SIZE = 10 * 1024 * 1024;
 
 type ReviewDecision = 'receive' | 'reject';
 
 const props = defineProps<{
   open: boolean;
   proposalId: number | null;
-  currentFileName: string | null;
   currentNumber: string | null;
 }>();
 
@@ -50,48 +41,23 @@ const { handleSubmit, resetForm, setFieldValue, values } = useForm<{ decision: R
   initialValues: { decision: 'receive', proposal_number: '', reason: '' },
 });
 
-const letterFile = ref<File | null>(null);
-const letterError = ref<string | null>(null);
-
 watch(() => props.open, (isOpen) => {
   if (!isOpen) return;
   resetForm({ values: { decision: 'receive', proposal_number: props.currentNumber ?? '', reason: '' } });
-  letterFile.value = null;
-  letterError.value = null;
 });
 
-const onLetterPicked = (file: File | null) => {
-  if (!file) {
-    letterFile.value = null;
-    letterError.value = null;
-    return;
-  }
-  if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) {
-    letterError.value = t('schoolPlacement.proposals.detail.letterInvalidFormat');
-    return;
-  }
-  if (file.size > MAX_LETTER_SIZE) {
-    letterError.value = t('schoolPlacement.proposals.detail.letterTooLarge');
-    return;
-  }
-  letterError.value = null;
-  letterFile.value = file;
-};
+const { mutate: receiveProposal, isPending: isReceiving } = useReceiveProposalMutation();
+const { mutate: rejectProposal, isPending: isRejecting } = useRejectProposalMutation();
+const isBusy = computed(() => isReceiving.value || isRejecting.value);
 
-const { mutateAsync: uploadLetter, isPending: isUploading } = useUploadProposalLetterMutation();
-const { mutateAsync: receiveProposal, isPending: isReceiving } = useReceiveProposalMutation();
-const { mutateAsync: rejectProposal, isPending: isRejecting } = useRejectProposalMutation();
-const isBusy = computed(() => isUploading.value || isReceiving.value || isRejecting.value);
+const close = () => emit('update:open', false);
 
-const onSubmit = handleSubmit(async (formValues) => {
+const onSubmit = handleSubmit((formValues) => {
   if (!props.proposalId) return;
-  try {
-    if (letterFile.value) await uploadLetter({ id: props.proposalId, file: letterFile.value });
-    if (formValues.decision === 'receive') await receiveProposal({ id: props.proposalId, proposalNumber: formValues.proposal_number.trim() || null });
-    else await rejectProposal({ id: props.proposalId, reason: formValues.reason.trim() });
-    emit('update:open', false);
-  } catch {
-    // Pesan galat sudah ditampilkan oleh toast pada mutation.
+  if (formValues.decision === 'receive') {
+    receiveProposal({ id: props.proposalId, proposalNumber: formValues.proposal_number.trim() || null }, { onSuccess: close });
+  } else {
+    rejectProposal({ id: props.proposalId, reason: formValues.reason.trim() }, { onSuccess: close });
   }
 });
 </script>
@@ -105,20 +71,6 @@ const onSubmit = handleSubmit(async (formValues) => {
       </DialogHeader>
 
       <form id="proposal-review-form" class="space-y-4" @submit.prevent="onSubmit">
-        <div class="space-y-2">
-          <Label>{{ t('schoolPlacement.proposals.review.file') }}</Label>
-          <FileAttachmentPicker
-            :model-value="letterFile ? [letterFile] : []"
-            accept=".pdf,.jpg,.jpeg,.png"
-            :hint="t('schoolPlacement.proposals.detail.uploadHint')"
-            :max-files="1"
-            @update:model-value="(files) => onLetterPicked(files[0] ?? null)"
-          />
-          <p v-if="currentFileName && !letterFile" class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.review.currentFile', { name: currentFileName }) }}</p>
-          <p v-else-if="!currentFileName && !letterFile" class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.detail.noLetter') }}</p>
-          <p v-if="letterError" class="text-sm text-destructive">{{ letterError }}</p>
-        </div>
-
         <div class="space-y-2">
           <Label>{{ t('schoolPlacement.proposals.review.decision') }}</Label>
           <RadioGroup :model-value="values.decision" class="grid grid-cols-1 gap-2 md:grid-cols-2" @update:model-value="(val) => setFieldValue('decision', val as ReviewDecision)">
@@ -162,11 +114,11 @@ const onSubmit = handleSubmit(async (formValues) => {
       </form>
 
       <DialogFooter>
-        <Button type="button" variant="outline" @click="emit('update:open', false)">
+        <Button type="button" variant="outline" @click="close">
           <X class="w-4 h-4" />
           {{ t('common.actions.cancel') }}
         </Button>
-        <Button type="submit" form="proposal-review-form" :variant="values.decision === 'receive' ? 'success' : 'destructive'" :disabled="isBusy">
+        <Button type="submit" form="proposal-review-form" :variant="values.decision === 'receive' ? 'teal' : 'destructive'" :disabled="isBusy">
           <Loader2 v-if="isBusy" class="w-4 h-4 animate-spin" />
           <Check v-else-if="values.decision === 'receive'" class="w-4 h-4" />
           <X v-else class="w-4 h-4" />

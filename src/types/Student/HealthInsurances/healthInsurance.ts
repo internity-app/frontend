@@ -42,6 +42,9 @@ export interface HealthInsurancePayload {
 
 export type UpdateHealthInsurancePayload = Partial<HealthInsurancePayload>;
 
+/** Nama resmi penyelenggara, bukan teks tampilan, jadi tidak diterjemahkan. */
+export const HEALTH_INSURANCE_BPJS_PROVIDER = 'BPJS Kesehatan';
+
 export const HEALTH_INSURANCE_PROVIDER_MAX = 100;
 export const HEALTH_INSURANCE_CARD_NUMBER_MAX = 50;
 export const HEALTH_INSURANCE_COVERAGE_CLASS_MAX = 20;

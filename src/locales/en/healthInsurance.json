@@ -44,6 +44,7 @@
     "insuranceTypePlaceholder": "Select insurance type",
     "providerName": "Provider Name",
     "providerNamePlaceholder": "Example: Prudential",
+    "providerNameOptional": "Provider Name (Optional)",
     "cardNumber": "Card Number",
     "cardNumberPlaceholder": "Enter card or policy number",
     "coverageClass": "Coverage Class",

@@ -5,6 +5,12 @@ import { ATTENDANCE_STATUS_VARIANTS, type AttendanceStatus } from '@/types/Stude
 type Translate = (key: string) => string;
 type HasTranslation = (key: string) => boolean;
 
+/** Label status presensi yang mudah dipahami siswa; nilai backend yang tidak dikenal tetap ditampilkan apa adanya. */
+export const attendanceStatusLabel = (status: string | null | undefined, t: Translate, te: HasTranslation): string => {
+  const key = `dashboard.attendanceStatus.${status || 'none'}`;
+  return te(key) ? t(key) : (status ?? '-');
+};
+
 export const placementTypeLabel = (type: string | null | undefined, t: Translate, te: HasTranslation): string => {
   if (!type) return '-';
   const key = `dashboard.placementTypes.${type}`;

@@ -40,7 +40,7 @@ const BLINK_CLOSED = 0.6;          // skor eyeBlink saat mata tertutup
 const EYES_OPEN = 0.3;             // skor eyeBlink maksimum saat mata terbuka
 const MIN_FACE_WIDTH = 0.25;       // lebar wajah minimum relatif terhadap lebar frame
 const FACE_LOST_GRACE_FRAMES = 12; // toleransi frame tanpa wajah sebelum tantangan diulang
-const COUNTDOWN_MS = 2000;         // tahan posisi sebelum foto otomatis diambil
+const COUNTDOWN_MS = 1000;         // jeda setelah kedip sebelum foto otomatis diambil
 const MOTION_STD_DEV = 0.02;       // variasi akselerometer minimum (HP dipegang manusia, bukan diletakkan)
 
 type LivenessStep = 'face' | 'blink' | 'ready';
@@ -91,7 +91,25 @@ const canCapture = computed(() =>
   !props.isLoading
 );
 
+/**
+ * Syarat foto otomatis tidak ikut memeriksa ukuran wajah: ukuran sudah diperiksa sebelum kedip dihitung,
+ * dan bila ikut diperiksa, gerakan kecil kepala membuat hitung mundur terus diulang dari awal.
+ */
+const canAutoCapture = computed(() =>
+  modelState.value === 'ready' &&
+  !cameraError.value &&
+  faceCount.value === 1 &&
+  blinked.value &&
+  !!location.value &&
+  motionValid.value &&
+  !props.isLoading
+);
+
 const isCountingDown = ref(false);
+/** Hitung mundur selesai tetapi wajah sedang tidak terlihat; foto diambil di frame berikutnya yang menampilkan wajah. */
+let captureDue = false;
+/** `faceCount` masih 1 selama masa toleransi setelah wajah hilang, jadi foto memakai penanda frame terakhir ini. */
+let faceInFrame = false;
 
 const instruction = computed(() => {
   if (faceCount.value > 1) return t('ui.camera.multipleFaces');
@@ -120,6 +138,14 @@ const ovalClass = computed(() => {
 
 const processResult = (result: FaceLandmarkerResult) => {
   const faces = result.faceLandmarks.length;
+  faceInFrame = faces === 1;
+
+  if (faceInFrame && captureDue) {
+    captureDue = false;
+    isCountingDown.value = false;
+    capture();
+    return;
+  }
 
   if (faces === 0) {
     lostFrames += 1;
@@ -260,7 +286,7 @@ const capture = () => {
   const video = videoRef.value;
   const canvas = canvasRef.value;
   const loc = location.value;
-  if (!video || !canvas || !loc || !canCapture.value) return;
+  if (!video || !canvas || !loc || !(canCapture.value || canAutoCapture.value)) return;
 
   canvas.width = video.videoWidth;
   canvas.height = video.videoHeight;
@@ -289,16 +315,22 @@ const capture = () => {
 const clearCountdown = () => {
   if (countdownTimer) clearTimeout(countdownTimer);
   countdownTimer = null;
+  captureDue = false;
   isCountingDown.value = false;
 };
 
-watch(canCapture, (ready) => {
+watch(canAutoCapture, (ready) => {
   clearCountdown();
   if (!ready || !props.autoCapture) return;
   isCountingDown.value = true;
   countdownTimer = setTimeout(() => {
-    isCountingDown.value = false;
-    capture();
+    countdownTimer = null;
+    if (faceInFrame) {
+      isCountingDown.value = false;
+      capture();
+    } else {
+      captureDue = true;
+    }
   }, COUNTDOWN_MS);
 });
 

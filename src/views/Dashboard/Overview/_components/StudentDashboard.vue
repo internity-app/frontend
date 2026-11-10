@@ -9,7 +9,7 @@ import PageHeader from '@/components/ui/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
 import BaseChart from '@/components/ui/chart/BaseChart.vue';
 import { barOption, CHART_COLORS } from '@/lib/chart';
-import { attendanceStatusVariant, placementDisplay, placementTypeLabel } from '@/lib/dashboard';
+import { attendanceStatusLabel, attendanceStatusVariant, placementDisplay, placementTypeLabel } from '@/lib/dashboard';
 import DashboardAnnouncements from './shared/DashboardAnnouncements.vue';
 import DashboardCardHeader from './shared/DashboardCardHeader.vue';
 import DashboardKpiStrip, { type KpiItem } from './shared/DashboardKpiStrip.vue';
@@ -182,8 +182,8 @@ const journalChartOption = computed(() => {
           </div>
           <div class="flex justify-between items-center">
             <span class="text-sm text-slate-500 font-medium">{{ t('dashboard.student.yourStatus') }}</span>
-            <Badge :variant="attendanceStatusVariant(data.today_attendance.attendance?.attendance_status)" class="uppercase tracking-wider">
-              {{ data.today_attendance.attendance?.attendance_status || t('dashboard.notCheckedIn') }}
+            <Badge :variant="attendanceStatusVariant(data.today_attendance.attendance?.attendance_status)">
+              {{ attendanceStatusLabel(data.today_attendance.attendance?.attendance_status, t, te) }}
             </Badge>
           </div>
         </div>

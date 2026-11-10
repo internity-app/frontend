@@ -9,6 +9,14 @@
   "absent": "Absent",
   "attendance": "Attendance",
   "notCheckedIn": "NOT CHECKED IN",
+  "attendanceStatus": {
+    "none": "Not Checked In Yet",
+    "Present": "On Time",
+    "Late": "Checked In Late",
+    "Absent": "Absent",
+    "Leave": "On Leave",
+    "Compensation": "Make-up Day"
+  },
   "days": {
     "Mon": "Mon",
     "Tue": "Tue",

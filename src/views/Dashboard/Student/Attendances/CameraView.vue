@@ -14,6 +14,8 @@ import MobileOnlyNotice from './_components/MobileOnlyNotice.vue';
 import { useTodayAttendanceQuery } from '@/hooks/Student/Attendances/attendance.queries';
 import { useCheckInMutation, useCheckOutMutation } from '@/hooks/Student/Attendances/attendance.mutations';
 import { isMobileDevice } from '@/lib/device';
+import { formatClock } from '@/lib/date';
+import { useIntervalFn, useNow } from '@vueuse/core';
 import { findNearestArea } from './_components/geo';
 import { Camera, Loader2, MapPin, RotateCcw, Send, TriangleAlert, CheckCircle2 } from '@lucide/vue';
 import { ATTENDANCE_LOCATION_OPTIONS } from '@/types/Student/Attendances/attendance';
@@ -90,10 +92,51 @@ const nearest = computed(() => {
   return findNearestArea(captured.value.latitude, captured.value.longitude, today.value.geofences);
 });
 
+const OVERTIME_GRACE_MS = 30 * 60 * 1000;
+
+/** Jam HP dipakai untuk petunjuk saja; backend menghitung ulang dengan zona waktu cabang dan tetap menjadi penentu. */
+const now = useNow({ scheduler: (cb) => useIntervalFn(cb, 30_000) });
+
+const parseLocal = (date: string, time: string) => {
+  const [hour, minute] = time.slice(0, 5).split(':').map(Number);
+  const [year, month, day] = date.split('-').map(Number);
+  return new Date(year, month - 1, day, hour, minute);
+};
+
+/** Sama seperti backend: shift yang berakhir lewat tengah malam berakhir di hari setelah check-in. */
+const shiftEnd = computed<Date | null>(() => {
+  const schedule = today.value?.work_schedule;
+  if (!schedule || !today.value) return null;
+  const start = schedule.work_start_time.slice(0, 5);
+  const end = schedule.work_end_time.slice(0, 5);
+  const checkIn = attendance.value?.check_in_at ? new Date(attendance.value.check_in_at) : null;
+  if (end <= start && checkIn) {
+    const sameDay = parseLocal(`${checkIn.getFullYear()}-${checkIn.getMonth() + 1}-${checkIn.getDate()}`, end);
+    if (sameDay <= checkIn) sameDay.setDate(sameDay.getDate() + 1);
+    return sameDay;
+  }
+  return parseLocal(today.value.schedule_date, end);
+});
+
+const isRegularCheckOut = computed(() => isCheckedIn.value && !isOvertimeSession.value);
+const isEarlyLeave = computed(() => isRegularCheckOut.value && !!shiftEnd.value && now.value < shiftEnd.value);
+const canDeclareOvertime = computed(() => isRegularCheckOut.value && !!shiftEnd.value && now.value.getTime() > shiftEnd.value.getTime() + OVERTIME_GRACE_MS);
+const isMockLocation = computed(() => !!captured.value?.isMockLocation);
+const notesRequired = computed(() => isCheckedIn.value && (isEarlyLeave.value || isMockLocation.value));
+const notesRequiredHint = computed(() => {
+  if (!notesRequired.value) return null;
+  if (isMockLocation.value) return t('studentAttendance.attendances.camera.notesRequiredMock');
+  return t('studentAttendance.attendances.camera.notesRequiredEarly', { time: formatClock(today.value?.work_schedule?.work_end_time) });
+});
+
 const schema = computed(() => z.object({
   notes: z.string().max(1000, t('studentAttendance.attendances.camera.validation.notesMax')),
   is_overtime_declared: z.boolean(),
   overtime_notes: z.string().max(500, t('studentAttendance.attendances.camera.validation.overtimeNotesMax')),
+}).superRefine((data, ctx) => {
+  if (notesRequired.value && !data.notes.trim()) {
+    ctx.addIssue({ code: 'custom', path: ['notes'], message: t('studentAttendance.attendances.camera.validation.notesRequired') });
+  }
 }));
 
 const { handleSubmit, setFieldValue, values } = useForm({
@@ -124,8 +167,8 @@ const onSubmit = handleSubmit((formValues) => {
   if (isCheckedIn.value) {
     checkOut({
       ...base,
-      is_overtime_declared: formValues.is_overtime_declared,
-      overtime_notes: formValues.is_overtime_declared ? formValues.overtime_notes.trim() || null : null,
+      is_overtime_declared: canDeclareOvertime.value && formValues.is_overtime_declared,
+      overtime_notes: canDeclareOvertime.value && formValues.is_overtime_declared ? formValues.overtime_notes.trim() || null : null,
     }, { onSuccess: goToday });
   } else {
     checkIn({ ...base, attendance_location: locationType.value }, { onSuccess: goToday });
@@ -170,7 +213,14 @@ const onSubmit = handleSubmit((formValues) => {
 
       <FormField v-slot="{ componentField }" name="notes">
         <FormItem>
-          <FormLabel>{{ t('studentAttendance.attendances.camera.notesLabelOptional') }}</FormLabel>
+          <FormLabel>
+            {{ t('studentAttendance.attendances.camera.notesLabelOptional') }}
+            <span v-if="notesRequired" class="text-red-500">*</span>
+          </FormLabel>
+          <p v-if="notesRequiredHint" class="flex items-start gap-1.5 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            <TriangleAlert class="mt-0.5 size-3.5 shrink-0" />
+            {{ notesRequiredHint }}
+          </p>
           <FormControl>
             <Textarea v-bind="componentField" rows="3" :disabled="isSubmitting" :placeholder="t('studentAttendance.attendances.camera.notesPlaceholder')" />
           </FormControl>
@@ -179,7 +229,7 @@ const onSubmit = handleSubmit((formValues) => {
         </FormItem>
       </FormField>
 
-      <div v-if="isCheckedIn && !isOvertimeSession" class="space-y-3 rounded-xl border border-slate-200 p-3">
+      <div v-if="canDeclareOvertime" class="space-y-3 rounded-xl border border-slate-200 p-3">
         <div class="flex items-start gap-2">
           <input
             id="is_overtime_declared"

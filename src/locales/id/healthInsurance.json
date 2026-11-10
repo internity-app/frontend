@@ -44,6 +44,7 @@
     "insuranceTypePlaceholder": "Pilih jenis asuransi",
     "providerName": "Nama Penyedia",
     "providerNamePlaceholder": "Contoh: Prudential",
+    "providerNameOptional": "Nama Penyedia (Opsional)",
     "cardNumber": "Nomor Kartu",
     "cardNumberPlaceholder": "Masukkan nomor kartu atau polis",
     "coverageClass": "Kelas Layanan",

@@ -15,6 +15,16 @@ const running = ref(false);
 
 
 const isMobile = () => window.matchMedia('(max-width: 767px)').matches;
+
+const STAGE_PADDING = 6;
+const STAGE_RADIUS = 12;
+/** Mengikuti sudut sidebar melayang di desktop (rounded-3xl); di HP sidebar berupa drawer tanpa sudut. */
+const SIDEBAR_STAGE_RADIUS = 24;
+/**
+ * Tunggu drawer sidebar HP selesai bergeser (300 ms) dan transisi langkah driver.js selesai (400 ms).
+ * Refresh lebih awal masih memakai elemen langkah sebelumnya, sehingga kartu tergambar di tengah layar.
+ */
+const DRAWER_SETTLE_MS = 450;
 const isVisible = (element: Element) => element.getClientRects().length > 0;
 
 const findTarget = (targets: string[]): Element | undefined => {
@@ -139,6 +149,24 @@ export const useGuidedTour = () => {
 
       const resolveDescription = (key: string | string[]) => t(Array.isArray(key) ? (key.find((item) => te(item)) ?? key[0]) : key);
 
+      /**
+       * Sorotan seluruh sidebar dibuat rapat dan mengikuti sudutnya; dengan jarak dan sudut bawaan,
+       * latar halaman yang terang terlihat seperti bingkai putih di sekeliling sidebar.
+       */
+      const applyStage = (step: TourStepDefinition) => {
+        if (!driverObj) return;
+        const wholeSidebar = step.targets?.includes('sidebar') ?? false;
+        const stagePadding = wholeSidebar ? 0 : STAGE_PADDING;
+        const stageRadius = wholeSidebar ? (isMobile() ? 0 : SIDEBAR_STAGE_RADIUS) : STAGE_RADIUS;
+        const config = driverObj.getConfig();
+        if (config.stagePadding === stagePadding && config.stageRadius === stageRadius) return;
+        driverObj.setConfig({ ...config, stagePadding, stageRadius });
+      };
+
+      /** Di HP sisi kanan sidebar hanya tersisa sedikit ruang, jadi kartu di kanan akan menutupi menu. */
+      const resolveSide = (step: TourStepDefinition) => (step.sidebar && isMobile() ? 'bottom' : step.side);
+      const resolveAlign = (step: TourStepDefinition) => (step.sidebar && isMobile() ? 'center' : step.align);
+
       const steps = activeSteps.flatMap<DriveStep>((step) => {
         const element = resolveElement(step);
         if (element === null) return [];
@@ -150,17 +178,18 @@ export const useGuidedTour = () => {
           popover: {
             title: t(step.titleKey),
             description: resolveDescription(step.descriptionKey),
-            side: step.side,
-            align: step.align,
+            side: resolveSide(step),
+            align: resolveAlign(step),
             ...(step.nextLabelKey ? { nextBtnText: t(step.nextLabelKey) } : {}),
             onNextClick: () => void go(index, 1),
             onPrevClick: () => void go(index, -1),
           },
           onHighlightStarted: () => {
+            applyStage(step);
             if (!isMobile()) return;
             if (step.sidebar) {
               layoutStore.openSidebar();
-              window.setTimeout(() => driverObj?.refresh(), 350);
+              window.setTimeout(() => driverObj?.refresh(), DRAWER_SETTLE_MS);
             } else {
               layoutStore.closeSidebar();
             }
@@ -187,8 +216,8 @@ export const useGuidedTour = () => {
         prevBtnText: t('tour.ui.previous'),
         doneBtnText: t('tour.ui.done'),
         closeBtnLabel: t('tour.ui.close'),
-        stagePadding: 6,
-        stageRadius: 12,
+        stagePadding: STAGE_PADDING,
+        stageRadius: STAGE_RADIUS,
         popoverOffset: 20,
         animate: !reduceMotion,
         smoothScroll: !reduceMotion,

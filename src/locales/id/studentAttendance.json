@@ -152,6 +152,8 @@
       "insideRadiusOf": "Dalam radius {area} ({meters} m)",
       "outsideRadiusOf": "Di luar radius {area} ({meters} m)",
       "notesLabelOptional": "Catatan",
+      "notesRequiredEarly": "Wajib diisi karena Anda pulang sebelum jam kerja berakhir ({time}).",
+      "notesRequiredMock": "Wajib diisi karena lokasi Anda terdeteksi tidak wajar.",
       "notesPlaceholder": "Tuliskan keterangan kehadiran Anda...",
       "charCount": "{count}/1000 karakter",
       "overtimeDeclare": "Saya lembur",
@@ -162,6 +164,7 @@
       "submit": "Kirim",
       "validation": {
         "notesMax": "Catatan maksimal 1000 karakter",
+        "notesRequired": "Catatan wajib diisi",
         "overtimeNotesMax": "Catatan lembur maksimal 500 karakter"
       }
     },

@@ -9,6 +9,14 @@
   "absent": "Tidak Hadir",
   "attendance": "Kehadiran",
   "notCheckedIn": "BELUM PRESENSI",
+  "attendanceStatus": {
+    "none": "Belum Presensi",
+    "Present": "Hadir Tepat Waktu",
+    "Late": "Hadir Terlambat",
+    "Absent": "Tidak Hadir",
+    "Leave": "Sedang Izin",
+    "Compensation": "Hari Pengganti"
+  },
   "days": {
     "Mon": "Sen",
     "Tue": "Sel",

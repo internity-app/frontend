@@ -14,6 +14,7 @@ import { Loader2, Save, X } from '@lucide/vue';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import {
+  HEALTH_INSURANCE_BPJS_PROVIDER,
   HEALTH_INSURANCE_CARD_NUMBER_MAX,
   HEALTH_INSURANCE_COVERAGE_CLASS_MAX,
   HEALTH_INSURANCE_NOTES_MAX,
@@ -45,7 +46,7 @@ const schema = computed(() => z.object({
     required_error: t('healthInsurance.form.validation.insuranceTypeRequired'),
     invalid_type_error: t('healthInsurance.form.validation.insuranceTypeRequired'),
   }),
-  provider_name: z.string().trim().max(HEALTH_INSURANCE_PROVIDER_MAX, t('healthInsurance.form.validation.providerNameMax', { max: HEALTH_INSURANCE_PROVIDER_MAX })),
+  provider_name: z.string().trim().max(HEALTH_INSURANCE_PROVIDER_MAX, t('healthInsurance.form.validation.providerNameMax', { max: HEALTH_INSURANCE_PROVIDER_MAX })).optional(),
   card_number: z.string({ required_error: t('healthInsurance.form.validation.cardNumberRequired') })
     .trim()
     .min(1, t('healthInsurance.form.validation.cardNumberRequired'))
@@ -81,7 +82,7 @@ defineExpose({ applyBackendErrors });
 
 interface HealthInsuranceFormValues {
   insurance_type: HealthInsuranceType | undefined;
-  provider_name: string;
+  provider_name?: string;
   card_number: string;
   coverage_class: string;
   valid_until: string;
@@ -105,7 +106,9 @@ const { handleSubmit, setFieldValue, setFieldError, values } = useForm<HealthIns
 const isBpjs = computed(() => values.insurance_type === 'BPJS');
 
 watch(isBpjs, (bpjs) => {
-  if (bpjs) setFieldValue('provider_name', '');
+  const provider = values.provider_name?.trim() ?? '';
+  if (bpjs && !provider) setFieldValue('provider_name', HEALTH_INSURANCE_BPJS_PROVIDER);
+  if (!bpjs && provider === HEALTH_INSURANCE_BPJS_PROVIDER) setFieldValue('provider_name', '');
 });
 
 const onSubmit = handleSubmit((formValues) => {
@@ -113,7 +116,7 @@ const onSubmit = handleSubmit((formValues) => {
 
   const payload: HealthInsurancePayload = {
     insurance_type: formValues.insurance_type,
-    provider_name: formValues.insurance_type === 'BPJS' ? null : formValues.provider_name.trim() || null,
+    provider_name: formValues.provider_name?.trim() || null,
     card_number: formValues.card_number.trim(),
     coverage_class: formValues.coverage_class.trim() || null,
     valid_until: formValues.valid_until || null,
@@ -147,11 +150,11 @@ const onSubmit = handleSubmit((formValues) => {
           </FormItem>
         </FormField>
 
-        <FormField v-if="!isBpjs" v-slot="{ componentField }" name="provider_name">
+        <FormField v-slot="{ componentField }" name="provider_name">
           <FormItem>
-            <FormLabel>{{ t('healthInsurance.form.providerName') }}</FormLabel>
+            <FormLabel>{{ isBpjs ? t('healthInsurance.form.providerNameOptional') : t('healthInsurance.form.providerName') }}</FormLabel>
             <FormControl>
-              <Input v-bind="componentField" :placeholder="t('healthInsurance.form.providerNamePlaceholder')" />
+              <Input v-bind="componentField" :placeholder="isBpjs ? HEALTH_INSURANCE_BPJS_PROVIDER : t('healthInsurance.form.providerNamePlaceholder')" />
             </FormControl>
             <FormMessage />
           </FormItem>

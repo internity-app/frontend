@@ -152,6 +152,8 @@
       "insideRadiusOf": "Inside radius of {area} ({meters} m)",
       "outsideRadiusOf": "Outside radius of {area} ({meters} m)",
       "notesLabelOptional": "Notes",
+      "notesRequiredEarly": "Required because you are leaving before work ends ({time}).",
+      "notesRequiredMock": "Required because your location looks unusual.",
       "notesPlaceholder": "Write a note about your attendance...",
       "charCount": "{count}/1000 characters",
       "overtimeDeclare": "I worked overtime",
@@ -162,6 +164,7 @@
       "submit": "Submit",
       "validation": {
         "notesMax": "Notes must be at most 1000 characters",
+        "notesRequired": "Notes are required",
         "overtimeNotesMax": "Overtime notes must be at most 500 characters"
       }
     },

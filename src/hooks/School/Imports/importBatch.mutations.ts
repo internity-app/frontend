@@ -1,14 +1,14 @@
 import { useMutation } from '@tanstack/vue-query';
 import { ImportBatchService } from '@/services/School/Imports/importBatch.service';
 import { saveDownloadedFile } from '@/lib/file';
-import type { ImportErrorFormat } from '@/types/School/Imports/importBatch';
+import type { DownloadImportReportParams } from '@/types/School/Imports/importBatch';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
 
-export const useDownloadImportErrorsMutation = () => {
+export const useDownloadImportReportMutation = () => {
   return useMutation({
-    mutationFn: ({ id, format }: { id: number; format: ImportErrorFormat }) => ImportBatchService.downloadErrors(id, format),
+    mutationFn: ({ id, ...params }: { id: number } & DownloadImportReportParams) => ImportBatchService.downloadReport(id, params),
     onSuccess: (file) => {
       saveDownloadedFile(file);
     },

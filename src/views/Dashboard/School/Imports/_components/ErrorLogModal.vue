@@ -2,11 +2,14 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { AlertCircle, Download, Loader2, X } from '@lucide/vue';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { AlertCircle, ChevronDown, Download, Loader2, X } from '@lucide/vue';
 import { useImportBatchDetailQuery } from '@/hooks/School/Imports/importBatch.queries';
-import { useDownloadImportErrorsMutation } from '@/hooks/School/Imports/importBatch.mutations';
+import { useDownloadImportReportMutation } from '@/hooks/School/Imports/importBatch.mutations';
+import { summarizeImportRow } from '@/lib/importReport';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import type { DownloadImportReportParams } from '@/types/School/Imports/importBatch';
 
 const { t } = useI18n();
 const props = defineProps<{
@@ -26,10 +29,27 @@ const errorLogs = computed(() => {
 
 const skippedLogs = computed(() => data.value?.data?.skipped_logs || []);
 
-const { mutate: downloadErrors, isPending: isDownloading } = useDownloadImportErrorsMutation();
-const handleDownload = (format: 'csv' | 'xlsx') => {
-  if (props.batchId) downloadErrors({ id: props.batchId, format });
+const { mutate: downloadReport, isPending: isDownloading } = useDownloadImportReportMutation();
+const handleDownload = (params: DownloadImportReportParams) => {
+  if (props.batchId) downloadReport({ id: props.batchId, ...params });
 };
+
+const reportOptions = computed(() => {
+  const hasErrors = errorLogs.value.length > 0;
+  const hasSkipped = skippedLogs.value.length > 0;
+  const options: { key: string; label: string; params: DownloadImportReportParams }[] = [];
+  if (hasErrors) {
+    options.push({ key: 'failed', label: t('schoolAcademic.imports.errorLog.download.failed'), params: { format: 'csv', type: 'failed' } });
+    options.push({ key: 'reasons', label: t('schoolAcademic.imports.errorLog.download.reasons'), params: { format: 'csv', type: 'reasons' } });
+  }
+  if (hasSkipped) {
+    options.push({ key: 'skipped', label: t('schoolAcademic.imports.errorLog.download.skipped'), params: { format: 'csv', type: 'skipped' } });
+  }
+  if (hasErrors || hasSkipped) {
+    options.push({ key: 'full', label: t('schoolAcademic.imports.errorLog.download.full'), params: { format: 'xlsx' } });
+  }
+  return options;
+});
 </script>
 
 <template>
@@ -55,6 +75,7 @@ const handleDownload = (format: 'csv' | 'xlsx') => {
             <TableHeader class="bg-slate-100">
               <TableRow>
                 <TableHead class="px-4 py-3 text-xs uppercase text-slate-600">{{ t('schoolAcademic.imports.errorLog.rowNumber') }}</TableHead>
+                <TableHead class="px-4 py-3 text-xs uppercase text-slate-600">{{ t('schoolAcademic.imports.errorLog.data') }}</TableHead>
                 <TableHead class="px-4 py-3 text-xs uppercase text-slate-600">{{ t('schoolAcademic.imports.errorLog.message') }}</TableHead>
               </TableRow>
             </TableHeader>
@@ -66,6 +87,13 @@ const handleDownload = (format: 'csv' | 'xlsx') => {
               >
                 <TableCell class="px-4 py-3 font-mono font-medium text-slate-700">
                   {{ log.row }}
+                </TableCell>
+                <TableCell class="px-4 py-3">
+                  <template v-if="summarizeImportRow(log.data).name || summarizeImportRow(log.data).identity">
+                    <p class="font-semibold text-navy-internity">{{ summarizeImportRow(log.data).name || '-' }}</p>
+                    <p class="text-xs text-slate-500">{{ summarizeImportRow(log.data).identity || '-' }}</p>
+                  </template>
+                  <span v-else class="text-slate-400">-</span>
                 </TableCell>
                 <TableCell class="px-4 py-3">
                   <p class="text-red-600">{{ log.error }}</p>
@@ -88,12 +116,20 @@ const handleDownload = (format: 'csv' | 'xlsx') => {
               <TableHeader class="bg-slate-100">
                 <TableRow>
                   <TableHead class="px-4 py-3 text-xs uppercase text-slate-600">{{ t('schoolAcademic.imports.errorLog.rowNumber') }}</TableHead>
+                  <TableHead class="px-4 py-3 text-xs uppercase text-slate-600">{{ t('schoolAcademic.imports.errorLog.data') }}</TableHead>
                   <TableHead class="px-4 py-3 text-xs uppercase text-slate-600">{{ t('schoolAcademic.imports.errorLog.skippedReason') }}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 <TableRow v-for="(log, idx) in skippedLogs" :key="idx" class="last:border-b-0 hover:bg-slate-50">
                   <TableCell class="px-4 py-3 font-mono font-medium text-slate-700">{{ log.row }}</TableCell>
+                  <TableCell class="px-4 py-3">
+                    <template v-if="summarizeImportRow(log.data).name || summarizeImportRow(log.data).identity">
+                      <p class="font-semibold text-navy-internity">{{ summarizeImportRow(log.data).name || '-' }}</p>
+                      <p class="text-xs text-slate-500">{{ summarizeImportRow(log.data).identity || '-' }}</p>
+                    </template>
+                    <span v-else class="text-slate-400">-</span>
+                  </TableCell>
                   <TableCell class="px-4 py-3 text-slate-600">{{ log.reason }}</TableCell>
                 </TableRow>
               </TableBody>
@@ -102,16 +138,31 @@ const handleDownload = (format: 'csv' | 'xlsx') => {
         </div>
       </div>
 
+      <p v-if="!isLoading && errorLogs.length > 0" class="mt-4 text-xs text-slate-500">
+        {{ t('schoolAcademic.imports.errorLog.fixHint') }}
+      </p>
+
       <div class="flex flex-wrap justify-end gap-2 mt-4">
-        <Button v-if="errorLogs.length > 0" variant="gradientTeal" :disabled="isDownloading" @click="handleDownload('csv')">
-          <Loader2 v-if="isDownloading" class="w-4 h-4 animate-spin" />
-          <Download v-else class="w-4 h-4" />
-          {{ t('schoolAcademic.imports.errorLog.downloadCsv') }}
-        </Button>
-        <Button v-if="errorLogs.length > 0" variant="gradientTeal" :disabled="isDownloading" @click="handleDownload('xlsx')">
-          <Download class="w-4 h-4" />
-          {{ t('schoolAcademic.imports.errorLog.downloadXlsx') }}
-        </Button>
+        <DropdownMenu v-if="reportOptions.length > 0" :modal="false">
+          <DropdownMenuTrigger as-child>
+            <Button variant="gradientTeal" :disabled="isDownloading">
+              <Loader2 v-if="isDownloading" class="w-4 h-4 animate-spin" />
+              <Download v-else class="w-4 h-4" />
+              {{ t('schoolAcademic.imports.errorLog.download.label') }}
+              <ChevronDown class="w-4 h-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" class="w-72 rounded-xl p-1.5">
+            <DropdownMenuItem
+              v-for="option in reportOptions"
+              :key="option.key"
+              class="cursor-pointer rounded-lg text-slate-600 focus:bg-slate-100 focus:text-navy-internity"
+              @click="handleDownload(option.params)"
+            >
+              {{ option.label }}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
         <DialogClose as-child>
           <Button variant="outline">
             <X class="w-4 h-4" />

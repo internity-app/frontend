@@ -292,12 +292,19 @@
       "title": "Log Error Impor Data",
       "description": "Berikut adalah rincian baris Excel yang gagal diimpor beserta alasan penolakannya oleh sistem.",
       "rowNumber": "Baris Ke-",
+      "data": "Data",
       "message": "Pesan Error / Kendala",
       "empty": "Tidak ada log error yang ditemukan atau data berhasil diproses 100%.",
       "skippedTitle": "Baris yang dilewati ({count})",
       "skippedReason": "Alasan dilewati",
-      "downloadCsv": "Unduh CSV",
-      "downloadXlsx": "Unduh XLSX"
+      "fixHint": "Unduh baris yang gagal, perbaiki di spreadsheet, lalu impor ulang dengan template yang sama.",
+      "download": {
+        "label": "Unduh Laporan",
+        "failed": "Baris gagal untuk diperbaiki (CSV)",
+        "reasons": "Alasan gagal (CSV)",
+        "skipped": "Baris dilewati (CSV)",
+        "full": "Laporan lengkap, tiga sheet (XLSX)"
+      }
     },
     "progress": {
       "status": { "pending": "Menunggu antrean", "processing": "Sedang memproses", "completed": "Selesai", "failed": "Gagal diproses" },

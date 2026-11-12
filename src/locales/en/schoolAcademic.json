@@ -292,12 +292,19 @@
       "title": "Data Import Error Log",
       "description": "Below are the details of Excel rows that failed to import, along with the reason the system rejected them.",
       "rowNumber": "Row No.",
+      "data": "Data",
       "message": "Error Message / Issue",
       "empty": "No error logs found, or the data was processed 100% successfully.",
       "skippedTitle": "Skipped rows ({count})",
       "skippedReason": "Reason skipped",
-      "downloadCsv": "Download CSV",
-      "downloadXlsx": "Download XLSX"
+      "fixHint": "Download the failed rows, fix them in a spreadsheet, then import them again with the same template.",
+      "download": {
+        "label": "Download Report",
+        "failed": "Failed rows to fix (CSV)",
+        "reasons": "Failure reasons (CSV)",
+        "skipped": "Skipped rows (CSV)",
+        "full": "Full report, three sheets (XLSX)"
+      }
     },
     "progress": {
       "status": { "pending": "Waiting in queue", "processing": "Processing", "completed": "Completed", "failed": "Processing failed" },

@@ -3,6 +3,7 @@ import type { ApiResponse } from '@/types/api';
 import type {
   Questionnaire,
   QuestionnaireResponseResult,
+  StudentQuestionnaireParams,
   SubmitQuestionnaireResponsePayload,
 } from '@/types/Student/Questionnaires/questionnaire';
 
@@ -12,8 +13,8 @@ export const StudentQuestionnaireService = {
     return response.data;
   },
 
-  getQuestionnaireById: async (id: number) => {
-    const response = await api.get<ApiResponse<Questionnaire>>(`v1/student/questionnaire-responses/${id}`);
+  getQuestionnaireById: async (id: number, params?: StudentQuestionnaireParams) => {
+    const response = await api.get<ApiResponse<Questionnaire>>(`v1/student/questionnaire-responses/${id}`, { params });
     return response.data;
   },
 

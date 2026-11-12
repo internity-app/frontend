@@ -54,7 +54,7 @@
       "class": "By Class"
     },
     "exportFormat": {
-      "excel": "Excel (.xlsx)",
+      "xlsx": "Excel (.xlsx)",
       "pdf": "PDF"
     },
     "index": {

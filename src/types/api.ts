@@ -41,6 +41,8 @@ export interface DownloadedFile {
   filename: string;
 }
 
+export type ReportExportFormat = 'xlsx' | 'pdf';
+
 export interface ApiPaginationResponse<T> {
   data: T[];
   links: PaginationLinks;

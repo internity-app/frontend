@@ -21,7 +21,7 @@ export const AttendanceReportService = {
   },
 
   exportAttendanceReports: async (params: AttendanceReportExportParams) => {
-    const response = await api.get<ApiResponse<ExportBatch>>('v1/school/reports/attendances/export', { params });
+    const response = await api.post<ApiResponse<ExportBatch>>('v1/school/reports/attendances/export', params);
     return response.data;
   },
 };

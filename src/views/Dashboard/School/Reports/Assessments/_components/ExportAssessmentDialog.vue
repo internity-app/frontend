@@ -9,7 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useExportAssessmentReportMutation } from '@/hooks/School/Reports/Assessments/assessmentReport.mutations';
 import { ASSESSMENT_EXPORT_FORMAT_OPTIONS } from '@/types/School/Reports/Assessments/assessmentReport';
-import type { AssessmentExportParams, AssessmentExportFormat } from '@/types/School/Reports/Assessments/assessmentReport';
+import type { ReportExportFormat } from '@/types/api';
+import type { AssessmentExportParams } from '@/types/School/Reports/Assessments/assessmentReport';
 import { Download, Loader2, X } from '@lucide/vue';
 
 const props = defineProps<{
@@ -25,7 +26,7 @@ const { t } = useI18n();
 
 const schema = computed(() =>
   z.object({
-    format: z.enum(['excel', 'pdf'], {
+    format: z.enum(['xlsx', 'pdf'], {
       required_error: t('schoolReports.reports.assessments.export.formatRequired'),
       invalid_type_error: t('schoolReports.reports.assessments.export.formatInvalid'),
     }),
@@ -34,7 +35,7 @@ const schema = computed(() =>
 
 const { handleSubmit, resetForm } = useForm({
   validationSchema: schema,
-  initialValues: { format: 'excel' as AssessmentExportFormat },
+  initialValues: { format: 'xlsx' as ReportExportFormat },
 });
 
 const { mutate: exportReport, isPending } = useExportAssessmentReportMutation();

@@ -54,6 +54,7 @@ const questions = computed<FeedbackQuestion[]>(() => feedback.value?.questions ?
  * sehingga bisa menampilkan jawaban siswa lain.
  */
 const isSubmitted = computed(() => !!selectedPlacementId.value && !!feedback.value?.is_submitted);
+const canSubmit = useAuthStore().hasPermission('feedback-responses:create');
 
 const submittedAnswers = computed(() => {
   const map: Record<number, string> = {};
@@ -203,7 +204,7 @@ const setAnswer = (questionId: number, val: unknown) => {
           <X class="w-4 h-4 " />
           {{ isSubmitted ? t('common.actions.back') : t('common.actions.cancel') }}
         </Button>
-        <Button v-if="!isSubmitted" type="submit" variant="navy" :disabled="isPending">
+        <Button v-if="!isSubmitted && canSubmit" type="submit" variant="navy" :disabled="isPending">
           <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
           <Save v-else class="w-4 h-4 " />
           {{ t('companyAssessment.feedbackResponses.fill.submit') }}

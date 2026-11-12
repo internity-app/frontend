@@ -75,7 +75,7 @@ const { data: placementDetailData } = canReadPlacements ? usePlacementDetailQuer
 const selectedPlacement = computed<SchedulePlacement | null>(() => placementDetailData.value?.data ?? null);
 
 const monthlyParams = computed<MonthlyScheduleParams | null>(() =>
-  selectedPlacementId.value ? { placement_id: selectedPlacementId.value, year: year.value, month: month.value } : null
+  selectedPlacementId.value ? { internship_placement_id: selectedPlacementId.value, year: year.value, month: month.value } : null
 );
 const { data: scheduleData, isLoading: isLoadingSchedule } = useMonthlyScheduleQuery(monthlyParams);
 const scheduleDays = computed(() => scheduleData.value?.data?.days ?? []);

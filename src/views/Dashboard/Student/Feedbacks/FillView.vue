@@ -15,6 +15,7 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const feedbackId = computed(() => Number(route.params.id));
+const canSubmit = useAuthStore().hasPermission('feedback-responses:create');
 
 const { options: placementOptions } = useAuthStore().hasPermission('placements:read') ? useOwnPlacementOptionsQuery(['Active', 'Completed']) : { options: computed(() => []) };
 const queryPlacement = computed(() => {
@@ -79,6 +80,7 @@ const handleSubmit = (answers: AnswerPayload[]) => {
         :submitted-answers="submittedAnswers"
         :is-pending="isPending"
         :submit-label="t('studentServices.feedbacks.fill.submit')"
+        :can-submit="canSubmit"
         @submit="handleSubmit"
         @cancel="goBack"
       />

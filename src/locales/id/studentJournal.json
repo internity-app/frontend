@@ -16,6 +16,7 @@
       "subtitleStaff": "Pantau dan verifikasi jurnal harian siswa PKL.",
       "write": "Tulis Jurnal",
       "export": "Ekspor Data",
+      "exportPdf": "Unduh PDF",
       "downloadZip": "Unduh Dokumentasi (ZIP)",
       "searchStudent": "Cari uraian, kendala, atau solusi...",
       "searchStaff": "Cari nama siswa, NIS, atau uraian...",

@@ -21,12 +21,12 @@ export const AssessmentReportService = {
   },
 
   exportAssessmentReport: async (params: AssessmentExportParams) => {
-    const response = await api.get<ApiResponse<ExportBatch>>('v1/school/reports/assessments/export', { params });
+    const response = await api.post<ApiResponse<ExportBatch>>('v1/school/reports/assessments/export', params);
     return response.data;
   },
 
   exportStudentSummary: async (studentId: number) => {
-    const response = await api.get<ApiResponse<ExportBatch>>(`v1/school/reports/students/${studentId}`);
+    const response = await api.post<ApiResponse<ExportBatch>>(`v1/school/reports/students/${studentId}/export`);
     return response.data;
   },
 };

@@ -19,7 +19,7 @@ import { DateInput } from '@/components/ui/date-input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useStudentDailyReportsQuery } from '@/hooks/Student/DailyReports/dailyReport.queries';
-import { useDeleteStudentDailyReportMutation } from '@/hooks/Student/DailyReports/dailyReport.mutations';
+import { useDeleteStudentDailyReportMutation, useExportStudentDailyReportsPdfMutation } from '@/hooks/Student/DailyReports/dailyReport.mutations';
 import { useExportDailyReportsZipMutation } from '@/hooks/School/Reports/DailyReports/dailyReport.mutations';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import VerifyDailyReportDialog from './_components/VerifyDailyReportDialog.vue';
@@ -27,10 +27,10 @@ import ExportDailyReportDialog from '@/views/Dashboard/School/Reports/DailyRepor
 import {
   getDailyReportStatusVariant,
 } from '@/views/Dashboard/School/Reports/DailyReports/_components/dailyReportHelpers';
-import { BookOpen, Download, FolderArchive, Loader2, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from '@lucide/vue';
+import { BookOpen, Download, FileDown, FolderArchive, Loader2, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { DAILY_REPORT_STATUS_OPTIONS } from '@/types/Student/DailyReports/dailyReport';
-import type { DailyReport, DailyReportFilters, DailyReportStatus } from '@/types/Student/DailyReports/dailyReport';
+import type { DailyReport, DailyReportExportPdfParams, DailyReportFilters, DailyReportStatus } from '@/types/Student/DailyReports/dailyReport';
 import type { DailyReportFilters as DailyReportExportFilters } from '@/types/School/Reports/DailyReports/dailyReport';
 
 const { t } = useI18n();
@@ -44,6 +44,7 @@ const canDelete = computed(() => authStore.hasPermission('daily-reports:delete')
 const canVerify = computed(() => authStore.hasPermission('validate-daily-reports:approve'));
 
 const canExport = computed(() => authStore.hasPermission('daily-reports:read'));
+const canExportPdf = computed(() => isStudent.value && authStore.hasPermission('daily-reports:export'));
 const showExport = ref(false);
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
@@ -85,7 +86,18 @@ const exportFilters = computed<DailyReportExportFilters>(() => {
   return f;
 });
 
+const pdfParams = computed<DailyReportExportPdfParams>(() => {
+  const f: DailyReportExportPdfParams = {};
+  if (placementId.value) f.internship_placement_id = placementId.value;
+  if (isDateRangeValid.value) {
+    if (startDate.value) f.start_date = startDate.value;
+    if (endDate.value) f.end_date = endDate.value;
+  }
+  return f;
+});
+
 const { mutate: downloadZip, isPending: isDownloadingZip } = useExportDailyReportsZipMutation();
+const { mutate: exportPdf, isPending: isExportingPdf } = useExportStudentDailyReportsPdfMutation();
 
 const { data, isLoading } = useStudentDailyReportsQuery(queryFilters);
 const { mutate: deleteReport, isPending: isDeleting } = useDeleteStudentDailyReportMutation();
@@ -234,6 +246,11 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
           </Button>
           <Button v-if="canExport" variant="gradientTeal" @click="showExport = true">
             <Download class="w-4 h-4" /> {{ t('studentJournal.dailyReports.index.export') }}
+          </Button>
+          <Button v-if="canExportPdf" variant="gradientTeal" :disabled="isExportingPdf" @click="exportPdf(pdfParams)">
+            <Loader2 v-if="isExportingPdf" class="w-4 h-4 animate-spin" />
+            <FileDown v-else class="w-4 h-4" />
+            {{ t('studentJournal.dailyReports.index.exportPdf') }}
           </Button>
         </div>
       </template>

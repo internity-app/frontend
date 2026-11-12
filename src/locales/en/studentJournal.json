@@ -16,6 +16,7 @@
       "subtitleStaff": "Monitor and verify students' daily internship journals.",
       "write": "Write Journal",
       "export": "Export Data",
+      "exportPdf": "Download PDF",
       "downloadZip": "Download Documentation (ZIP)",
       "searchStudent": "Search description, obstacles, or solutions...",
       "searchStaff": "Search student name, student ID, or description...",

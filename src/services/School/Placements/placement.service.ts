@@ -58,7 +58,7 @@ export const PlacementService = {
   },
 
   exportPlacements: async (params: PlacementExportParams) => {
-    const response = await api.get<ApiResponse<ExportBatch>>('v1/school/reports/placements/export', { params });
+    const response = await api.post<ApiResponse<ExportBatch>>('v1/school/reports/placements/export', params);
     return response.data;
   },
 

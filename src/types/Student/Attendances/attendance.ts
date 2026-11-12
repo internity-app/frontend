@@ -125,6 +125,8 @@ export interface AttendanceFilters {
   internship_placement_id?: number;
 }
 
+export type AttendanceExportPdfParams = Pick<AttendanceFilters, 'internship_placement_id' | 'start_date' | 'end_date'>;
+
 export interface TodayAttendanceParams {
   internship_placement_id?: number;
 }

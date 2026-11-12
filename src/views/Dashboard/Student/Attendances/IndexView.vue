@@ -19,18 +19,19 @@ import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import type { PreviewImage } from '@/types/Common/imagePreview';
 import { useAttendancesQuery, useAttendanceFilterOptionsQuery } from '@/hooks/Student/Attendances/attendance.queries';
+import { useExportStudentAttendancePdfMutation } from '@/hooks/Student/Attendances/attendance.mutations';
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
 import ManualAttendanceDialog from './_components/ManualAttendanceDialog.vue';
 import ExportAttendanceDialog from '@/views/Dashboard/School/Reports/Attendances/_components/ExportDialog.vue';
 import { formatDateWithWeekday, formatTime } from '@/lib/date';
 import { LOCATION_BADGE } from './_components/attendanceHelpers';
-import { CalendarCheck, Camera, CircleAlert, CircleCheck, Download, Eye, Plus, CheckCircle, TriangleAlert } from '@lucide/vue';
+import { CalendarCheck, Camera, CircleAlert, CircleCheck, Download, Eye, FileDown, Loader2, Plus, CheckCircle, TriangleAlert } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import {
   ATTENDANCE_STATUS_VARIANTS,
   ATTENDANCE_VERIFICATION_VARIANTS,
 } from '@/types/Student/Attendances/attendance';
-import type { Attendance, AttendanceFile, AttendanceFilterOptionsParams, AttendanceFilters, AttendanceLocation } from '@/types/Student/Attendances/attendance';
+import type { Attendance, AttendanceExportPdfParams, AttendanceFile, AttendanceFilterOptionsParams, AttendanceFilters, AttendanceLocation } from '@/types/Student/Attendances/attendance';
 import type { AttendanceReportExportParams } from '@/types/School/Reports/Attendances/attendanceReport';
 
 const { t, te } = useI18n();
@@ -45,12 +46,14 @@ const authStore = useAuthStore();
 const isStudent = computed(() => authStore.hasRoleType('Student'));
 const canCheckIn = computed(() => isStudent.value && authStore.hasPermission('attendances:create'));
 const canValidate = computed(() => authStore.hasPermission('validate-attendances:approve'));
+
 /** Daftar siswa pada dialog absen manual: alokasi untuk akun perusahaan, penempatan untuk akun lain. */
 const canManualInput = computed(() =>
   canValidate.value && authStore.hasPermission(authStore.isCompanyUser ? 'mentor-allocations:read' : 'placements:read')
 );
 
 const canExport = computed(() => authStore.hasPermission('attendances:read'));
+const canExportPdf = computed(() => isStudent.value && authStore.hasPermission('attendances:export'));
 const showExport = ref(false);
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
@@ -89,6 +92,18 @@ const exportFilters = computed<AttendanceReportExportParams>(() => {
   }
   return f;
 });
+
+const pdfParams = computed<AttendanceExportPdfParams>(() => {
+  const f: AttendanceExportPdfParams = {};
+  if (placementId.value) f.internship_placement_id = placementId.value;
+  if (isDateRangeValid.value) {
+    if (startDate.value) f.start_date = startDate.value;
+    if (endDate.value) f.end_date = endDate.value;
+  }
+  return f;
+});
+
+const { mutate: exportPdf, isPending: isExportingPdf } = useExportStudentAttendancePdfMutation();
 
 const optionParams = computed<AttendanceFilterOptionsParams>(() => (academicYearId.value ? { academic_year_id: academicYearId.value } : {}));
 
@@ -232,7 +247,7 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       h(Button, { variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.viewDetail'), onClick: () => openDetail(row.original) },
         () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-      canValidate.value && h(Button, {
+      canValidate.value && row.original.verification_status === 'Pending' && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.validate'), onClick: () => openVerify(row.original)
       }, () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
     ]),
@@ -257,6 +272,11 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
           </Button>
           <Button v-if="canExport" variant="gradientTeal" @click="showExport = true">
             <Download class="w-4 h-4" /> {{ t('studentAttendance.attendances.index.export') }}
+          </Button>
+          <Button v-if="canExportPdf" variant="gradientTeal" :disabled="isExportingPdf" @click="exportPdf(pdfParams)">
+            <Loader2 v-if="isExportingPdf" class="w-4 h-4 animate-spin" />
+            <FileDown v-else class="w-4 h-4" />
+            {{ t('studentAttendance.attendances.index.exportPdf') }}
           </Button>
         </div>
       </template>

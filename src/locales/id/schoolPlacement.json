@@ -54,7 +54,7 @@
       "class": "Per Kelas"
     },
     "exportFormat": {
-      "excel": "Excel (.xlsx)",
+      "xlsx": "Excel (.xlsx)",
       "pdf": "PDF"
     },
     "index": {

@@ -30,7 +30,7 @@ export interface StudentScheduleDay {
 }
 
 export interface MonthlyStudentSchedule {
-  placement_id: number;
+  internship_placement_id: number;
   year: number;
   month: number;
   total_working_days: number;
@@ -38,7 +38,7 @@ export interface MonthlyStudentSchedule {
 }
 
 export interface MonthlyScheduleParams {
-  placement_id: number;
+  internship_placement_id: number;
   year: number;
   month: number;
 }

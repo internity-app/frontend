@@ -1,3 +1,4 @@
+import type { ReportExportFormat } from '@/types/api';
 import type { Company } from '@/types/School/Companies/company';
 
 export type PlacementType = 'Industry' | 'School';
@@ -149,7 +150,6 @@ export interface FilterOptions {
 }
 
 export type PlacementGroupType = 'student' | 'major' | 'company' | 'class';
-export type PlacementExportFormat = 'excel' | 'pdf';
 
 export const PLACEMENT_GROUP_OPTIONS: Array<{ value: PlacementGroupType }> = [
   { value: 'student' },
@@ -158,14 +158,14 @@ export const PLACEMENT_GROUP_OPTIONS: Array<{ value: PlacementGroupType }> = [
   { value: 'class' },
 ];
 
-export const PLACEMENT_EXPORT_FORMAT_OPTIONS: Array<{ value: PlacementExportFormat; label: string }> = [
-  { value: 'excel', label: 'Excel (.xlsx)' },
+export const PLACEMENT_EXPORT_FORMAT_OPTIONS: Array<{ value: ReportExportFormat; label: string }> = [
+  { value: 'xlsx', label: 'Excel (.xlsx)' },
   { value: 'pdf', label: 'PDF' },
 ];
 
 export interface PlacementExportParams {
   group_by?: PlacementGroupType;
-  format?: PlacementExportFormat;
+  format?: ReportExportFormat;
   class_id?: number;
   major_id?: number;
   company_id?: number;

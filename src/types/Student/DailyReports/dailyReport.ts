@@ -28,6 +28,8 @@ export interface DailyReportFilters {
   status?: DailyReportStatus;
 }
 
+export type DailyReportExportPdfParams = Pick<DailyReportFilters, 'internship_placement_id' | 'start_date' | 'end_date'>;
+
 export interface DailyReportPayload {
   /**
    * Hanya dikirim saat membuat jurnal untuk siswa dengan lebih dari satu penempatan aktif.

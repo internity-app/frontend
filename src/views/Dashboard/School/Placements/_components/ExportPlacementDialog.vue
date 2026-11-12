@@ -11,11 +11,11 @@ import { useExportPlacementsMutation } from '@/hooks/School/Placements/placement
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { FileDown, Loader2, X } from '@lucide/vue';
+import type { ReportExportFormat } from '@/types/api';
 import type { MajorFilters } from '@/types/School/Majors/major';
 import {
   PLACEMENT_GROUP_OPTIONS,
   PLACEMENT_EXPORT_FORMAT_OPTIONS,
-  type PlacementExportFormat,
   type PlacementExportParams,
   type PlacementGroupType,
 } from '@/types/School/Placements/placement';
@@ -32,7 +32,7 @@ const emit = defineEmits<{
 const { t } = useI18n();
 
 const groupBy = ref<PlacementGroupType>('student');
-const format = ref<PlacementExportFormat>('excel');
+const format = ref<ReportExportFormat>('xlsx');
 const classId = ref<number | undefined>(undefined);
 const majorId = ref<number | undefined>(undefined);
 
@@ -59,7 +59,7 @@ const { mutate: exportPlacements, isPending } = useExportPlacementsMutation();
 watch(() => props.open, (isOpen) => {
   if (isOpen) {
     groupBy.value = 'student';
-    format.value = 'excel';
+    format.value = 'xlsx';
     classId.value = undefined;
     classLabel.value = '';
     classSearch.value = '';
@@ -112,7 +112,7 @@ const handleSubmit = () => {
 
         <div class="space-y-2">
           <Label>{{ t('schoolPlacement.placements.export.format') }}</Label>
-          <Select :model-value="format" @update:model-value="(v) => { format = String(v) as PlacementExportFormat; }">
+          <Select :model-value="format" @update:model-value="(v) => { format = String(v) as ReportExportFormat; }">
             <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem v-for="opt in PLACEMENT_EXPORT_FORMAT_OPTIONS" :key="opt.value" :value="opt.value">

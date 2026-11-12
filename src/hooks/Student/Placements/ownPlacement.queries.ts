@@ -7,15 +7,17 @@ import type { StudentPlacementFilters } from '@/types/Student/Placements/student
 export interface OwnPlacementOption {
   placementId: number;
   studentName: string;
+  companyId: number | null;
   companyName: string;
+  status: PlacementStatus;
   periodId: number | null;
   periodName: string | null;
 }
 
 /**
  * Penempatan milik akun yang login dari `GET v1/student/placements` (siswa: miliknya, wali: anak-anaknya),
- * disaring ke status yang diminta. Dibutuhkan karena backend mewajibkan `internship_placement_id`
- * saat mengirim data siswa, jawaban survei, dan kuesioner.
+ * disaring ke status yang diminta. Backend memilih sendiri bila hanya satu penempatan yang cocok,
+ * dan menjawab 422 bila lebih dari satu tanpa `internship_placement_id`.
  */
 export const useOwnPlacementOptionsQuery = (statuses: PlacementStatus[] = ['Active']) => {
   const filters = ref<StudentPlacementFilters>({ per_page: 50 });
@@ -27,13 +29,20 @@ export const useOwnPlacementOptionsQuery = (statuses: PlacementStatus[] = ['Acti
       .map((placement) => ({
         placementId: placement.id,
         studentName: placement.student?.full_name ?? '',
+        companyId: placement.company?.id ?? null,
         companyName: getPlacementLocation(placement).title,
+        status: placement.status,
         periodId: placement.internship_period?.id ?? null,
         periodName: placement.internship_period?.name ?? null,
       }))
   );
 
-  return { ...query, options };
+  const placementForCompany = (companyId: number | null | undefined) => {
+    const matches = options.value.filter((option) => option.companyId === companyId);
+    return matches.find((option) => option.status === 'Active') ?? matches[0];
+  };
+
+  return { ...query, options, placementForCompany };
 };
 
 export interface ActivePlacementOption {

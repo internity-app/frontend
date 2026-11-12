@@ -1,7 +1,9 @@
 import api from '@/plugins/axios';
-import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
+import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
+import type { ApiResponse, ApiPaginationResponse, DownloadedFile } from '@/types/api';
 import type {
   DailyReport,
+  DailyReportExportPdfParams,
   DailyReportFilters,
   DailyReportPayload,
   UpdateDailyReportPayload,
@@ -62,5 +64,14 @@ export const StudentDailyReportService = {
   verifyDailyReport: async (id: number, payload: VerifyDailyReportPayload) => {
     const response = await api.post<ApiResponse<DailyReport>>(`v1/student/daily-reports/${id}/verify`, payload);
     return response.data;
+  },
+
+  exportPdf: async (params: DailyReportExportPdfParams): Promise<DownloadedFile> => {
+    try {
+      const response = await api.get<Blob>('v1/student/daily-reports/export-pdf', { params, responseType: 'blob' });
+      return toDownloadedFile(response, 'Rekap_Jurnal_Harian.pdf');
+    } catch (error) {
+      return unwrapBlobError(error);
+    }
   },
 };

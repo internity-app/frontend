@@ -9,7 +9,8 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/comp
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useExportDailyReportsMutation } from '@/hooks/School/Reports/DailyReports/dailyReport.mutations';
 import { DAILY_REPORT_EXPORT_FORMAT_OPTIONS } from '@/types/School/Reports/DailyReports/dailyReport';
-import type { DailyReportFilters, DailyReportExportFormat } from '@/types/School/Reports/DailyReports/dailyReport';
+import type { ReportExportFormat } from '@/types/api';
+import type { DailyReportFilters } from '@/types/School/Reports/DailyReports/dailyReport';
 import { Download, Loader2, X } from '@lucide/vue';
 
 const props = defineProps<{
@@ -22,20 +23,20 @@ const emit = defineEmits<{
 }>();
 
 interface ExportFormValues {
-  format: DailyReportExportFormat;
+  format: ReportExportFormat;
 }
 
 const { t } = useI18n();
 
 const schema = computed(() =>
   z.object({
-    format: z.enum(['excel', 'pdf'], { message: t('schoolReports.dailyReports.export.formatRequired') }),
+    format: z.enum(['xlsx', 'pdf'], { message: t('schoolReports.dailyReports.export.formatRequired') }),
   })
 );
 
 const form = useForm<ExportFormValues>({
   validationSchema: schema,
-  initialValues: { format: 'excel' },
+  initialValues: { format: 'xlsx' },
 });
 
 const { mutate: exportReports, isPending } = useExportDailyReportsMutation();

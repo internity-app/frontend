@@ -12,16 +12,20 @@ import FeedbackCard from '@/components/ui/FeedbackCard.vue';
 const { t } = useI18n();
 const router = useRouter();
 
-const { options: placementOptions, isLoading: isLoadingPlacements } = useAuthStore().hasPermission('placements:read')
-  ? useOwnPlacementOptionsQuery()
-  : { options: computed(() => []), isLoading: ref(false) };
-const placementId = computed(() => placementOptions.value[0]?.placementId);
+const { options: placementOptions, isLoading: isLoadingPlacements, placementForCompany } = useAuthStore().hasPermission('placements:read')
+  ? useOwnPlacementOptionsQuery(['Active', 'Completed'])
+  : { options: computed(() => []), isLoading: ref(false), placementForCompany: () => undefined };
 
 const { data, isLoading } = useStudentQuestionnairesQuery();
 const rows = computed(() => data.value?.data ?? []);
 
 const openFill = (questionnaire: Questionnaire) => {
-  router.push({ name: 'student.questionnaires.fill', params: { id: questionnaire.id } });
+  const placement = placementForCompany(questionnaire.company_id);
+  router.push({
+    name: 'student.questionnaires.fill',
+    params: { id: questionnaire.id },
+    query: placement ? { placement: String(placement.placementId) } : undefined,
+  });
 };
 </script>
 
@@ -49,7 +53,7 @@ const openFill = (questionnaire: Questionnaire) => {
         v-for="questionnaire in rows"
         :key="questionnaire.id"
         :feedback="questionnaire"
-        :can-fill="!!placementId"
+        :can-fill="!!placementForCompany(questionnaire.company_id)"
         :fill-label="t('studentServices.questionnaires.index.fill')"
         view-submitted
         @fill="openFill(questionnaire)"

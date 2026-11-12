@@ -1,4 +1,4 @@
-import type { FileAttachment } from '@/types/api';
+import type { FileAttachment, ReportExportFormat } from '@/types/api';
 import type { Category } from '@/types/School/Categories/category';
 
 export type PartnershipStatus = 'Active' | 'Pending' | 'Expired' | 'Suspended';
@@ -42,6 +42,10 @@ export type CompanyFilters = {
   has_categories?: boolean;
   scope?: 'all';
 };
+
+export interface CompanyExportParams extends Omit<CompanyFilters, 'page' | 'per_page'> {
+  format: ReportExportFormat;
+}
 
 export interface CompanyBranch {
   id: number;

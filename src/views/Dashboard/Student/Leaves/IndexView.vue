@@ -19,14 +19,14 @@ import { DateInput } from '@/components/ui/date-input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useStudentLeavesQuery } from '@/hooks/Student/Leaves/leave.queries';
-import { useDeleteStudentLeaveMutation } from '@/hooks/Student/Leaves/leave.mutations';
-import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
+import { useDeleteStudentLeaveMutation, useExportLeavesMutation } from '@/hooks/Student/Leaves/leave.mutations';
+import ExportFormatMenu from '@/components/ui/ExportFormatMenu.vue';import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import VerifyLeaveDialog from './_components/VerifyLeaveDialog.vue';
 import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getLeaveStatusVariant, isLeaveAwaitingVerification, isLeaveEditable, isLeaveFullyApproved, needsCompanyApproval } from './_components/leaveHelpers';
 import { CalendarOff, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { LEAVE_APPROVAL_STATUS_OPTIONS } from '@/types/Student/Leaves/leave';
-import type { BulkResult } from '@/types/api';
+import type { BulkResult, ReportExportFormat } from '@/types/api';
 import type { Leave, LeaveApprovalStatus, LeaveFilters, LeaveType } from '@/types/Student/Leaves/leave';
 
 const { t, te } = useI18n();
@@ -59,6 +59,7 @@ const canManageOwnRows = computed(() => isStudent.value || isGuardian.value || a
 const canUpdate = computed(() => canManageOwnRows.value && authStore.hasPermission('leaves:update'));
 const canDelete = computed(() => authStore.hasPermission('leaves:delete'));
 const canVerify = computed(() => authStore.hasPermission('leaves:approve'));
+const canExport = computed(() => authStore.hasPermission('leaves:export'));
 const isCompanyReviewer = computed(() => authStore.hasRoleType('Company'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
@@ -89,6 +90,12 @@ const queryFilters = computed<LeaveFilters>(() => {
 
 const { data, isLoading } = useStudentLeavesQuery(queryFilters);
 const { mutate: deleteLeave, isPending: isDeleting } = useDeleteStudentLeaveMutation();
+const { mutate: exportLeaves, isPending: isExporting } = useExportLeavesMutation();
+
+const handleExport = (format: ReportExportFormat) => {
+  const { page, per_page, ...activeFilters } = queryFilters.value;
+  exportLeaves({ ...activeFilters, format });
+};
 
 const canReadPlacementOptions = computed(() => authStore.hasPermission('placements:read'));
 const { data: placementOptions } = canReadPlacementOptions.value ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
@@ -253,6 +260,7 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
       :icon="CalendarOff"
     >
       <template #action>
+        <ExportFormatMenu v-if="canExport" :label="t('studentServices.leaves.index.export')" :loading="isExporting" @select="handleExport" />
         <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'student.leaves.create' })">
           <Plus class="w-4 h-4" /> {{ t('studentServices.leaves.index.create') }}
         </Button>

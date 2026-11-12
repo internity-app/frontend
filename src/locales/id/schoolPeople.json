@@ -51,6 +51,7 @@
       "title": "Manajemen Siswa",
       "subtitle": "Kelola data siswa, informasi kelas, dan status keaktifan.",
       "import": "Impor Excel",
+      "export": "Ekspor",
       "add": "Tambah Siswa",
       "searchPlaceholder": "Cari nama atau NIS...",
       "allStatuses": "Semua Status",

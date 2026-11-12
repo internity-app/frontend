@@ -1,3 +1,4 @@
+import type { ReportExportFormat } from '@/types/api';
 import type { Placement } from '@/types/School/Placements/placement';
 
 export type LeaveType =
@@ -77,6 +78,10 @@ export interface LeaveFilters {
   end_date?: string;
   school_approval_status?: LeaveApprovalStatus;
   company_approval_status?: LeaveApprovalStatus;
+}
+
+export interface LeaveExportParams extends Omit<LeaveFilters, 'page' | 'per_page'> {
+  format: ReportExportFormat;
 }
 
 export interface LeavePayload {

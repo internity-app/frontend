@@ -19,11 +19,12 @@ import ImportCompanyModal from './_components/ImportCompanyModal.vue';
 
 import { useSchoolCompaniesQuery } from '@/hooks/School/Companies/company.queries';
 import { useSchoolCategoriesListQuery } from '@/hooks/School/Categories/category.queries';
-import { useDeleteCompanyMutation } from '@/hooks/School/Companies/company.mutations';
-import type { ColumnDef } from '@tanstack/vue-table';
+import { useDeleteCompanyMutation, useExportCompaniesMutation } from '@/hooks/School/Companies/company.mutations';
+import ExportFormatMenu from '@/components/ui/ExportFormatMenu.vue';import type { ColumnDef } from '@tanstack/vue-table';
 import { Badge } from '@/components/ui/badge';
 import { PARTNERSHIP_STATUS_BADGE, type PartnershipStatus } from '@/types/School/Companies/company';
 import type { Company, CompanyFilters } from '@/types/School/Companies/company';
+import type { ReportExportFormat } from '@/types/api';
 
 const router = useRouter();
 const { t, te } = useI18n();
@@ -33,6 +34,7 @@ const canCreate = computed(() => authStore.hasPermission('companies:create'));
 const canUpdate = computed(() => authStore.hasPermission('companies:update'));
 const canDelete = computed(() => authStore.hasPermission('companies:delete'));
 const canConnect = computed(() => canCreate.value || canUpdate.value);
+const canExport = computed(() => authStore.hasPermission('companies:export'));
 const isImportModalOpen = ref(false);
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
@@ -97,6 +99,12 @@ const MAX_VISIBLE_CATEGORIES = 2;
 
 const { data, isLoading } = useSchoolCompaniesQuery(queryFilters);
 const deleteMutation = useDeleteCompanyMutation();
+const { mutate: exportCompanies, isPending: isExporting } = useExportCompaniesMutation();
+
+const handleExport = (format: ReportExportFormat) => {
+  const { page, per_page, ...activeFilters } = queryFilters.value;
+  exportCompanies({ ...activeFilters, format });
+};
 
 const openCreate = () => {
   router.push({ name: 'school.companies.create' });
@@ -254,6 +262,7 @@ const columns = computed<ColumnDef<Company>[]>(() => [
   <div class="space-y-6">
     <PageHeader :title="t('schoolPlacement.companies.index.title')" :subtitle="t('schoolPlacement.companies.index.subtitle')">
       <template #action>
+        <ExportFormatMenu v-if="canExport" :label="t('schoolPlacement.companies.index.export')" :loading="isExporting" @select="handleExport" />
         <Button v-if="canCreate" variant="navy" @click="openCreate">
           <Plus class="w-4 h-4" />
           {{ t('schoolPlacement.companies.index.add') }}

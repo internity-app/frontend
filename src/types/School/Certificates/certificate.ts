@@ -1,4 +1,5 @@
 import type { BadgeVariants } from '@/components/ui/badge';
+import type { ReportExportFormat } from '@/types/api';
 
 export type CertificateStatus = 'Draft' | 'Active' | 'Revoked';
 
@@ -69,6 +70,10 @@ export interface CertificateFilters {
   status?: string;
   internship_period_id?: number;
   internship_placement_id?: number;
+}
+
+export interface CertificateExportParams extends Omit<CertificateFilters, 'page' | 'per_page' | 'internship_placement_id'> {
+  format: ReportExportFormat;
 }
 
 export interface BulkGenerateCertificatePayload {

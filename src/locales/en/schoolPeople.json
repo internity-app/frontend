@@ -51,6 +51,7 @@
       "title": "Student Management",
       "subtitle": "Manage student data, class information, and activity status.",
       "import": "Import Excel",
+      "export": "Export",
       "add": "Add Student",
       "searchPlaceholder": "Search by name or student ID...",
       "allStatuses": "All Statuses",

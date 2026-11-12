@@ -82,7 +82,8 @@
     "guardians": "Wali Murid",
     "roles": "Manajemen Peran",
     "security": "Keamanan & Audit",
-    "fileTrash": "Sampah File"
+    "fileTrash": "Sampah File",
+    "exportHistory": "Riwayat Ekspor"
   },
   "breadcrumb": {
     "create": "Buat Baru",

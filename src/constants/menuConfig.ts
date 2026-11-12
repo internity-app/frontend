@@ -1,5 +1,6 @@
-import { LayoutDashboard, Megaphone, MessageSquare, FileText, ShieldCheck, Users, Building2, ClipboardCheck, BarChart3, Factory, BookOpen, Award } from "@lucide/vue";
+import { LayoutDashboard, Megaphone, MessageSquare, FileText, ShieldCheck, Users, Building2, ClipboardCheck, BarChart3, Factory, BookOpen, Award, FileDown } from "@lucide/vue";
 import type { Component } from "vue";
+import { EXPORT_HISTORY_PERMISSIONS } from "@/constants/exportHistory";
 
 export interface SubMenuItem {
   name: string;
@@ -443,6 +444,12 @@ const COMMON_MENUS: MenuItem[] = [
         show: (_checkRole, checkPerm) => checkPerm('file-trash:read')
       }
     ]
+  },
+  {
+    name: "menu.items.exportHistory",
+    icon: FileDown,
+    href: "/dashboard/exports",
+    show: (_checkRole, checkPerm) => EXPORT_HISTORY_PERMISSIONS.some(checkPerm)
   },
   {
     name: "menu.myFeedback",

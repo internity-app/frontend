@@ -2,7 +2,8 @@ import api from '@/plugins/axios';
 import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
 import type { ApiResponse, ApiPaginationResponse, DownloadedFile, ImportFileFormat } from '@/types/api';
 import type { ImportBatch } from '@/types/School/Imports/importBatch';
-import type { Student,StudentFilters, StudentPayload } from '@/types/School/Students/student';
+import type { ExportBatch } from '@/types/System/BackgroundJobs/job';
+import type { Student, StudentExportParams, StudentFilters, StudentPayload } from '@/types/School/Students/student';
 
 export const StudentService = {
   getStudents: async (params?: StudentFilters) => {
@@ -27,6 +28,11 @@ export const StudentService = {
 
   deleteStudent: async (id: number) => {
     const response = await api.delete<ApiResponse<null>>(`v1/school/students/${id}`);
+    return response.data;
+  },
+
+  exportStudents: async (params: StudentExportParams) => {
+    const response = await api.post<ApiResponse<ExportBatch>>('v1/school/reports/students/export', params);
     return response.data;
   },
 

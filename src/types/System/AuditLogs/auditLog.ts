@@ -20,6 +20,10 @@ export interface AuditLog {
 
 export interface AuditLogFilters {
   search?: string;
+  start_date?: string;
+  end_date?: string;
   page?: number;
   per_page?: number;
 }
+
+export type AuditLogExportParams = Omit<AuditLogFilters, 'page' | 'per_page'>;

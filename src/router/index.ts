@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { EXPORT_HISTORY_PERMISSIONS } from '@/constants/exportHistory'
 
 /**
  * Siswa, Orang Tua, dan Perusahaan memegang sebagian permission yang sama (mis. placements:read),
@@ -1135,6 +1136,12 @@ const router = createRouter({
           name: 'platform.legal-documents.edit',
           component: () => import('@/views/Dashboard/Platform/LegalDocuments/EditView.vue'),
           meta: { permission: 'legal-documents:update' }
+        },
+        {
+          path: 'exports',
+          name: 'exports.history',
+          component: () => import('@/views/Dashboard/System/ExportHistory/IndexView.vue'),
+          meta: { permission: EXPORT_HISTORY_PERMISSIONS }
         },
         {
           path: 'system/notifications',

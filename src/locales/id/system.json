@@ -7,6 +7,50 @@
     "ipAddress": "IP Address",
     "userAgent": "User Agent"
   },
+  "exportHistory": {
+    "title": "Riwayat Ekspor",
+    "subtitle": "Daftar ekspor yang pernah Anda buat. Berkas hanya tersedia sampai batas waktu berlaku.",
+    "refresh": "Segarkan",
+    "download": "Unduh",
+    "allTypes": "Semua Jenis",
+    "allStatuses": "Semua Status",
+    "columns": {
+      "type": "Jenis",
+      "status": "Status",
+      "createdAt": "Dibuat",
+      "expiresAt": "Berlaku Sampai",
+      "actions": "Aksi"
+    },
+    "status": {
+      "pending": "Menunggu",
+      "processing": "Diproses",
+      "completed": "Selesai",
+      "failed": "Gagal"
+    },
+    "types": {
+      "excel_attendance": "Rekap Presensi (Excel)",
+      "pdf_attendance": "Rekap Presensi (PDF)",
+      "excel_daily_report": "Rekap Jurnal Harian (Excel)",
+      "pdf_daily_report": "Rekap Jurnal Harian (PDF)",
+      "pdf_student_summary": "Ringkasan Siswa (PDF)",
+      "excel_placement": "Penempatan (Excel)",
+      "pdf_placement": "Penempatan (PDF)",
+      "excel_assessment": "Laporan Penilaian (Excel)",
+      "pdf_assessment": "Laporan Penilaian (PDF)",
+      "excel_feedback": "Respon Survei (Excel)",
+      "pdf_feedback": "Respon Survei (PDF)",
+      "zip_alumni_archive": "Arsip Alumni (ZIP)",
+      "excel_leave_recap": "Rekap Izin (Excel)",
+      "pdf_leave_recap": "Rekap Izin (PDF)",
+      "excel_student_list": "Daftar Siswa (Excel)",
+      "pdf_student_list": "Daftar Siswa (PDF)",
+      "excel_partner_company_list": "Perusahaan Mitra (Excel)",
+      "pdf_partner_company_list": "Perusahaan Mitra (PDF)",
+      "excel_certificate_register": "Register Sertifikat (Excel)",
+      "pdf_certificate_register": "Register Sertifikat (PDF)",
+      "excel_audit_log": "Log Aktivitas (Excel)"
+    }
+  },
   "fileTrash": {
     "title": "Sampah File",
     "subtitle": "Kelola file yang dihapus. File akan dimusnahkan permanen secara otomatis setelah masa retensi 30 hari berakhir.",
@@ -107,6 +151,10 @@
     },
     "audit": {
       "searchPlaceholder": "Cari nama/username user, aksi, tabel, atau IP...",
+      "startDate": "Tanggal Mulai",
+      "endDate": "Tanggal Akhir",
+      "dateRangeError": "Tanggal akhir tidak boleh lebih awal dari tanggal mulai",
+      "export": "Ekspor Log Aktivitas",
       "columns": {
         "user": "Pengguna",
         "action": "Status",

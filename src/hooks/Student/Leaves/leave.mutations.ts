@@ -1,9 +1,28 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { StudentLeaveService } from '@/services/Student/Leaves/leave.service';
-import type { BulkVerifyLeavePayload, LeavePayload, UpdateLeavePayload, VerifyLeavePayload } from '@/types/Student/Leaves/leave';
+import type { BulkVerifyLeavePayload, LeaveExportParams, LeavePayload, UpdateLeavePayload, VerifyLeavePayload } from '@/types/Student/Leaves/leave';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
+import { i18n } from '@/plugins/i18n';
+import { useJobTrackerStore } from '@/stores/jobTracker';
+
+export const useExportLeavesMutation = () => {
+  const jobStore = useJobTrackerStore();
+
+  return useMutation({
+    mutationFn: (params: LeaveExportParams) => StudentLeaveService.exportLeaves(params),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      if (res.data?.id) {
+        jobStore.addJob(res.data.id, 'export', i18n.global.t('layout.jobs.titles.leaveRecapExport'));
+      }
+    },
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+    }
+  });
+};
 
 const onError = (error: AxiosError<ApiErrorResponse>) => {
   toast.error(error.response?.data?.message as string);

@@ -144,6 +144,10 @@
       "announcement": "Pengumuman"
     }
   },
+  "exportFormat": {
+    "xlsx": "Excel (.xlsx)",
+    "pdf": "PDF (.pdf)"
+  },
   "importTemplate": {
     "xlsx": "Excel (.xlsx)",
     "csv": "CSV (.csv)"

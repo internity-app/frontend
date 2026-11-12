@@ -37,7 +37,13 @@
       "assessmentReportExport": "Ekspor Laporan Penilaian",
       "studentSummaryPdf": "Ringkasan Siswa (PDF)",
       "attendanceReportExport": "Ekspor Rekap Presensi",
-      "dailyReportExport": "Ekspor Rekap Jurnal Harian"
+      "dailyReportExport": "Ekspor Rekap Jurnal Harian",
+      "alumniArchiveExport": "Ekspor Arsip Alumni",
+      "leaveRecapExport": "Ekspor Rekap Izin",
+      "studentListExport": "Ekspor Daftar Siswa",
+      "partnerCompanyListExport": "Ekspor Perusahaan Mitra",
+      "certificateRegisterExport": "Ekspor Register Sertifikat",
+      "auditLogExport": "Ekspor Log Aktivitas"
     }
   },
   "announcementBanner": {

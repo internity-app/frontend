@@ -30,6 +30,7 @@
       "dateRangeError": "Tanggal akhir tidak boleh lebih awal dari tanggal mulai",
       "selectAllPending": "Pilih semua pengajuan yang menunggu verifikasi di halaman ini",
       "verifySelected": "Verifikasi Terpilih",
+      "export": "Ekspor",
       "cancelTitle": "Batalkan Pengajuan Izin",
       "cancelMessage": "Batalkan pengajuan {type} ({period})? Tindakan ini tidak dapat dibatalkan.",
       "cancelApprovedMessage": "Batalkan pengajuan {type} ({period}) yang sudah disetujui? Presensi yang sudah disinkronkan dari izin ini akan dikembalikan. Tindakan ini tidak dapat dibatalkan.",

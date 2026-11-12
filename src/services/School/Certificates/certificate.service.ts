@@ -4,13 +4,20 @@ import type {
   BulkGenerateCertificatePayload,
   BulkSignCertificatePayload,
   Certificate,
+  CertificateExportParams,
   CertificateFilters,
   GenerateCertificatePayload
 } from '@/types/School/Certificates/certificate';
+import type { ExportBatch } from '@/types/System/BackgroundJobs/job';
 
 export const CertificateService = {
   getCertificates: async (params?: CertificateFilters) => {
     const response = await api.get<ApiResponse<ApiPaginationResponse<Certificate>>>('v1/school/certificates', { params });
+    return response.data;
+  },
+
+  exportCertificates: async (params: CertificateExportParams) => {
+    const response = await api.post<ApiResponse<ExportBatch>>('v1/school/reports/certificates/export', params);
     return response.data;
   },
 

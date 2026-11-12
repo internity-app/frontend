@@ -1,9 +1,28 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { CertificateService } from '@/services/School/Certificates/certificate.service';
-import type { BulkGenerateCertificatePayload, BulkSignCertificatePayload, GenerateCertificatePayload } from '@/types/School/Certificates/certificate';
+import type { BulkGenerateCertificatePayload, BulkSignCertificatePayload, CertificateExportParams, GenerateCertificatePayload } from '@/types/School/Certificates/certificate';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
+import { i18n } from '@/plugins/i18n';
+import { useJobTrackerStore } from '@/stores/jobTracker';
+
+export const useExportCertificatesMutation = () => {
+  const jobStore = useJobTrackerStore();
+
+  return useMutation({
+    mutationFn: (params: CertificateExportParams) => CertificateService.exportCertificates(params),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      if (res.data?.id) {
+        jobStore.addJob(res.data.id, 'export', i18n.global.t('layout.jobs.titles.certificateRegisterExport'));
+      }
+    },
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+    }
+  });
+};
 
 export const useGenerateCertificateMutation = () => {
   const queryClient = useQueryClient();

@@ -7,6 +7,50 @@
     "ipAddress": "IP Address",
     "userAgent": "User Agent"
   },
+  "exportHistory": {
+    "title": "Export History",
+    "subtitle": "The exports you have created. Files are only available until their expiry time.",
+    "refresh": "Refresh",
+    "download": "Download",
+    "allTypes": "All Types",
+    "allStatuses": "All Statuses",
+    "columns": {
+      "type": "Type",
+      "status": "Status",
+      "createdAt": "Created",
+      "expiresAt": "Valid Until",
+      "actions": "Actions"
+    },
+    "status": {
+      "pending": "Waiting",
+      "processing": "Processing",
+      "completed": "Completed",
+      "failed": "Failed"
+    },
+    "types": {
+      "excel_attendance": "Attendance Recap (Excel)",
+      "pdf_attendance": "Attendance Recap (PDF)",
+      "excel_daily_report": "Daily Journal Recap (Excel)",
+      "pdf_daily_report": "Daily Journal Recap (PDF)",
+      "pdf_student_summary": "Student Summary (PDF)",
+      "excel_placement": "Placements (Excel)",
+      "pdf_placement": "Placements (PDF)",
+      "excel_assessment": "Assessment Report (Excel)",
+      "pdf_assessment": "Assessment Report (PDF)",
+      "excel_feedback": "Survey Responses (Excel)",
+      "pdf_feedback": "Survey Responses (PDF)",
+      "zip_alumni_archive": "Alumni Archive (ZIP)",
+      "excel_leave_recap": "Leave Recap (Excel)",
+      "pdf_leave_recap": "Leave Recap (PDF)",
+      "excel_student_list": "Student List (Excel)",
+      "pdf_student_list": "Student List (PDF)",
+      "excel_partner_company_list": "Partner Companies (Excel)",
+      "pdf_partner_company_list": "Partner Companies (PDF)",
+      "excel_certificate_register": "Certificate Register (Excel)",
+      "pdf_certificate_register": "Certificate Register (PDF)",
+      "excel_audit_log": "Activity Log (Excel)"
+    }
+  },
   "fileTrash": {
     "title": "File Trash",
     "subtitle": "Manage deleted files. Files are permanently destroyed automatically once the 30-day retention period ends.",
@@ -107,6 +151,10 @@
     },
     "audit": {
       "searchPlaceholder": "Search user name/username, action, table, or IP...",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "dateRangeError": "The end date cannot be earlier than the start date",
+      "export": "Export Activity Log",
       "columns": {
         "user": "User",
         "action": "Status",

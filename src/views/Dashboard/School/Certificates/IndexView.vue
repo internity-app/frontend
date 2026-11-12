@@ -13,8 +13,8 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useCertificatesQuery } from '@/hooks/School/Certificates/certificate.queries';
-import { useSignCertificateMutation, useDeleteCertificateMutation, useBulkSignCertificatesMutation } from '@/hooks/School/Certificates/certificate.mutations';
-import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
+import { useSignCertificateMutation, useDeleteCertificateMutation, useBulkSignCertificatesMutation, useExportCertificatesMutation } from '@/hooks/School/Certificates/certificate.mutations';
+import ExportFormatMenu from '@/components/ui/ExportFormatMenu.vue';import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
 import { useRouter } from 'vue-router';
 import { Award, Plus, Trash2, PenLine, Download, Eye } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
@@ -23,7 +23,7 @@ import { useAuthStore } from '@/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import { BULK_MAX_ITEMS, bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
 import type { ColumnDef } from '@tanstack/vue-table';
-import type { BulkResult } from '@/types/api';
+import type { BulkResult, ReportExportFormat } from '@/types/api';
 import { CERTIFICATE_STATUS_OPTIONS, CERTIFICATE_STATUS_VARIANTS } from '@/types/School/Certificates/certificate';
 import type { Certificate, CertificateFilters, CertificateStatus } from '@/types/School/Certificates/certificate';
 
@@ -34,6 +34,7 @@ const router = useRouter();
 const canCreate = computed(() => authStore.hasPermission('certificates:create'));
 const canSign = computed(() => authStore.hasPermission('certificates:approve'));
 const canDelete = computed(() => authStore.hasPermission('certificates:delete'));
+const canExport = computed(() => authStore.hasPermission('certificates:export'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
@@ -55,6 +56,12 @@ const queryFilters = computed(() => {
 });
 
 const { data, isLoading } = useCertificatesQuery(queryFilters);
+const { mutate: exportCertificates, isPending: isExporting } = useExportCertificatesMutation();
+
+const handleExport = (format: ReportExportFormat) => {
+  const { page, per_page, ...activeFilters } = queryFilters.value;
+  exportCertificates({ ...activeFilters, format });
+};
 const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 const { mutate: signCertificate, isPending: isSigning } = useSignCertificateMutation();
 const { mutate: deleteCertificate, isPending: isDeleting } = useDeleteCertificateMutation();
@@ -241,6 +248,7 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
     >
       <template #action>
         <div class="flex flex-wrap gap-2">
+          <ExportFormatMenu v-if="canExport" :label="t('schoolPlacement.certificates.index.export')" :loading="isExporting" @select="handleExport" />
           <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.certificates.generate' })">
             <Plus class="w-4 h-4 " /> {{ t('schoolPlacement.certificates.index.create') }}
           </Button>

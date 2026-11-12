@@ -2,7 +2,8 @@ import api from '@/plugins/axios';
 import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
 import type { ApiResponse, ApiPaginationResponse, DownloadedFile, ImportFileFormat } from '@/types/api';
 import type { ImportBatch } from '@/types/School/Imports/importBatch';
-import type { Company, CreateCompanyPayload, UpdateCompanyPayload, ConnectPartnerPayload, ImportCompanyPayload } from '@/types/School/Companies/company';
+import type { ExportBatch } from '@/types/System/BackgroundJobs/job';
+import type { Company, CompanyExportParams, CreateCompanyPayload, UpdateCompanyPayload, ConnectPartnerPayload, ImportCompanyPayload } from '@/types/School/Companies/company';
 
 export const CompanyService = {
   async getCompanies(params?: Record<string, string | number | boolean | unknown>) {
@@ -57,6 +58,11 @@ export const CompanyService = {
 
   async severAdmin(id: number) {
     const response = await api.post<ApiResponse<void>>(`v1/school/companies/${id}/sever-admin`);
+    return response.data;
+  },
+
+  async exportCompanies(params: CompanyExportParams) {
+    const response = await api.post<ApiResponse<ExportBatch>>('v1/school/reports/companies/export', params);
     return response.data;
   },
 

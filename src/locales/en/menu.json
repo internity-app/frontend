@@ -82,7 +82,8 @@
     "guardians": "Guardians",
     "roles": "Role Management",
     "security": "Security & Audit",
-    "fileTrash": "File Trash"
+    "fileTrash": "File Trash",
+    "exportHistory": "Export History"
   },
   "breadcrumb": {
     "create": "Create New",

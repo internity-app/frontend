@@ -164,7 +164,7 @@ const columns = computed<ColumnDef<AuditLog>[]>(() => [
             </template>
           </FilterContainer>
           <div v-if="canExport" class="flex justify-end">
-            <Button type="button" variant="outline" :disabled="isExporting" @click="handleExport">
+            <Button type="button" variant="gradientTeal" :disabled="isExporting" @click="handleExport">
               <Loader2 v-if="isExporting" class="w-4 h-4 animate-spin" />
               <Download v-else class="w-4 h-4" />
               {{ t('system.security.audit.export') }}

@@ -136,7 +136,7 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
     header: t('schoolPeople.supervisors.index.columns.accountStatus'),
     cell: ({ row }) => {
       const isActive = row.original.is_active;
-      return h(Badge, { variant: isActive ? 'default' : 'secondary' }, () => (isActive ? t('schoolPeople.shared.active') : t('schoolPeople.shared.inactive')));
+      return h(Badge, { variant: isActive ? 'success' : 'destructive' }, () => (isActive ? t('schoolPeople.shared.active') : t('schoolPeople.shared.inactive')));
     }
   },
   {

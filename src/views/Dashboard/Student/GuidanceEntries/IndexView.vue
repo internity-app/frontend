@@ -60,7 +60,7 @@ const { mutate: deleteEntry, isPending: isDeleting } = useDeleteStudentGuidanceE
 const { mutate: exportPdf, isPending: isExporting } = useExportStudentGuidancePdfMutation();
 
 const { options: placementOptions } = authStore.hasPermission('placements:read')
-  ? useOwnActivePlacementsQuery()
+  ? useOwnActivePlacementsQuery(['Active', 'Completed'])
   : { options: computed(() => []) };
 const showPlacementFilter = computed(() => placementOptions.value.length > 1);
 

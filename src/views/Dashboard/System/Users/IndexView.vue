@@ -66,6 +66,9 @@ const { mutate: bulkUnsuspend, isPending: isBulkUnsuspending } = useBulkUnsuspen
 const users = computed<User[]>(() => data.value?.data?.data ?? []);
 const selection = useBulkSelection();
 const { selectedIds } = selection;
+const selectedUsers = computed(() => users.value.filter((user) => selectedIds.value.includes(user.id)));
+const canBulkSuspend = computed(() => selectedUsers.value.every((user) => !user.is_suspended));
+const canBulkUnsuspend = computed(() => selectedUsers.value.every((user) => user.is_suspended));
 const isBulkSuspend = ref(false);
 const bulkResult = ref<BulkResult | null>(null);
 const showResult = ref(false);
@@ -168,7 +171,7 @@ const columns = computed<ColumnDef<User>[]>(() => [
           row.original.suspension_reason && h('span', { class: 'text-xs text-slate-500 line-clamp-2', title: row.original.suspension_reason }, row.original.suspension_reason)
         ]);
       }
-      return h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => (row.original.is_active ? t('system.users.status.active') : t('system.users.status.inactive')));
+      return h(Badge, { variant: row.original.is_active ? 'success' : 'destructive' }, () => (row.original.is_active ? t('system.users.status.active') : t('system.users.status.inactive')));
     }
   },
   {
@@ -225,10 +228,10 @@ const columns = computed<ColumnDef<User>[]>(() => [
     </PageHeader>
 
     <BulkActionBar v-if="canSuspend" :count="selectedIds.length" :limit-reached="selection.limitReached.value" @clear="selection.clear">
-      <Button variant="destructive" @click="openBulkSuspend">
+      <Button variant="destructive" :disabled="!canBulkSuspend" :title="canBulkSuspend ? undefined : t('system.users.index.bulkSuspendBlocked')" @click="openBulkSuspend">
         <Ban class="w-4 h-4" /> {{ t('system.users.index.suspendSelected') }}
       </Button>
-      <Button variant="navy" :disabled="isBulkUnsuspending" @click="handleBulkUnsuspend">
+      <Button variant="navy" :disabled="isBulkUnsuspending || !canBulkUnsuspend" :title="canBulkUnsuspend ? undefined : t('system.users.index.bulkUnsuspendBlocked')" @click="handleBulkUnsuspend">
         <CheckCircle class="w-4 h-4" /> {{ t('system.users.index.unsuspendSelected') }}
       </Button>
     </BulkActionBar>

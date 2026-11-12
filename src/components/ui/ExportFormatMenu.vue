@@ -22,7 +22,7 @@ const FORMATS: ReportExportFormat[] = ['xlsx', 'pdf'];
 <template>
   <DropdownMenu :modal="false">
     <DropdownMenuTrigger as-child>
-      <Button type="button" variant="outline" :disabled="loading">
+      <Button type="button" variant="gradientTeal" :disabled="loading">
         <Loader2 v-if="loading" class="w-4 h-4 animate-spin" />
         <Download v-else class="w-4 h-4" />
         {{ label }}

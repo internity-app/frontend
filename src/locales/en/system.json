@@ -202,6 +202,8 @@
       "unsuspendTitle": "Restore Account",
       "unsuspendMessage": "Restore the account of {name}? The user will be able to sign in again.",
       "selectAll": "Select all users on this page",
+      "bulkSuspendBlocked": "Some selected accounts are already suspended.",
+      "bulkUnsuspendBlocked": "Some selected accounts are not suspended.",
       "suspendSelected": "Suspend Selected",
       "unsuspendSelected": "Restore Selected",
       "bulkUnsuspendMessage": "Restore {count} selected accounts? The users will be able to sign in again.",

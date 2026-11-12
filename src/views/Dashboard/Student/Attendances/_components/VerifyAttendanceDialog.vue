@@ -92,13 +92,6 @@ const onSubmit = handleSubmit((formValues) => {
 
   if (isBulk.value) {
     const notes = formValues.notes.trim() || null;
-    if (props.bulkIds.length === 1) {
-      verifyAttendance(
-        { id: props.bulkIds[0], payload: { verification_status: formValues.verification_status, is_overtime: false, notes, check_out_time: null } },
-        { onSuccess: () => { emit('update:open', false); emit('verified', null); } }
-      );
-      return;
-    }
     bulkVerify(
       { attendance_ids: props.bulkIds, verification_status: formValues.verification_status, notes },
       { onSuccess: (res) => { emit('update:open', false); emit('verified', res.data); } }

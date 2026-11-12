@@ -51,15 +51,15 @@ export interface ActivePlacementOption {
 }
 
 /**
- * Seluruh penempatan aktif siswa yang login, dipakai untuk memilih penempatan saat siswa punya lebih dari satu.
+ * Seluruh penempatan siswa yang login pada status yang diminta (bawaan: aktif), dipakai untuk memilih penempatan saat siswa punya lebih dari satu.
  */
-export const useOwnActivePlacementsQuery = () => {
+export const useOwnActivePlacementsQuery = (statuses: PlacementStatus[] = ['Active']) => {
   const filters = ref<StudentPlacementFilters>({ per_page: 50 });
   const query = useStudentPlacementsQuery(filters);
 
   const options = computed<ActivePlacementOption[]>(() =>
     (query.data.value?.data?.data ?? [])
-      .filter((placement) => placement.status === 'Active')
+      .filter((placement) => statuses.includes(placement.status))
       .map((placement) => {
         const location = getPlacementLocation(placement);
         return {

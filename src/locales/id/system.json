@@ -202,6 +202,8 @@
       "unsuspendTitle": "Pulihkan Akun",
       "unsuspendMessage": "Pulihkan akun {name}? Pengguna dapat masuk kembali.",
       "selectAll": "Pilih semua pengguna di halaman ini",
+      "bulkSuspendBlocked": "Ada akun terpilih yang sudah ditangguhkan.",
+      "bulkUnsuspendBlocked": "Ada akun terpilih yang belum ditangguhkan.",
       "suspendSelected": "Tangguhkan Terpilih",
       "unsuspendSelected": "Pulihkan Terpilih",
       "bulkUnsuspendMessage": "Pulihkan {count} akun terpilih? Pengguna dapat masuk kembali.",

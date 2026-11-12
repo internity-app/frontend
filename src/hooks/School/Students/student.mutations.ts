@@ -3,7 +3,7 @@ import { StudentService } from '@/services/School/Students/student.service';
 import { saveDownloadedFile } from '@/lib/file';
 import type { StudentPayload } from '@/types/School/Students/student';
 import type { AxiosError } from 'axios';
-import type { ApiErrorResponse } from '@/types/api';
+import type { ApiErrorResponse, ImportFileFormat } from '@/types/api';
 import { toast } from '@/lib/toast';
 
 export const useCreateStudentMutation = () => {
@@ -71,7 +71,7 @@ export const useDeleteStudentMutation = () => {
 
 export const useDownloadStudentImportTemplateMutation = () => {
   return useMutation({
-    mutationFn: () => StudentService.downloadImportTemplate(),
+    mutationFn: (format: ImportFileFormat) => StudentService.downloadImportTemplate(format),
     onSuccess: (file) => {
       saveDownloadedFile(file);
     },

@@ -3,7 +3,7 @@ import { CompanyService } from '@/services/School/Companies/company.service';
 import { toast } from '@/lib/toast';
 import { saveDownloadedFile } from '@/lib/file';
 import type { CreateCompanyPayload, UpdateCompanyPayload, ConnectPartnerPayload, ImportCompanyPayload } from '@/types/School/Companies/company';
-import type { ApiErrorResponse } from '@/types/api';
+import type { ApiErrorResponse, ImportFileFormat } from '@/types/api';
 import type { AxiosError } from 'axios';
 
 const invalidateCompanies = (queryClient: ReturnType<typeof useQueryClient>) => {
@@ -108,7 +108,7 @@ export const useImportCompanyMutation = () => {
 
 export const useDownloadCompanyImportTemplateMutation = () => {
   return useMutation({
-    mutationFn: () => CompanyService.downloadImportTemplate(),
+    mutationFn: (format: ImportFileFormat) => CompanyService.downloadImportTemplate(format),
     onSuccess: (file) => {
       saveDownloadedFile(file);
     },

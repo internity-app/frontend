@@ -144,6 +144,10 @@
       "announcement": "Pengumuman"
     }
   },
+  "importTemplate": {
+    "xlsx": "Excel (.xlsx)",
+    "csv": "CSV (.csv)"
+  },
   "importFile": {
     "required": "Pilih file terlebih dahulu.",
     "invalidFormat": "Format file harus .xlsx, .xls, atau .csv.",

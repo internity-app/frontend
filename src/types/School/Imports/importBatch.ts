@@ -1,4 +1,5 @@
 import type { BadgeVariants } from '@/components/ui/badge';
+import type { ImportFileFormat } from '@/types/api';
 
 export type ImportBatchStatus = 'pending' | 'processing' | 'completed' | 'failed';
 
@@ -23,12 +24,10 @@ export interface ImportBatchSkipped {
   data?: ImportRowData;
 }
 
-export type ImportErrorFormat = 'csv' | 'xlsx';
-
 export type ImportReportType = 'failed' | 'reasons' | 'skipped';
 
 export interface DownloadImportReportParams {
-  format: ImportErrorFormat;
+  format: ImportFileFormat;
   type?: ImportReportType;
 }
 

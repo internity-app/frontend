@@ -152,7 +152,7 @@ const reportOptions = computed(() => {
               <ChevronDown class="w-4 h-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" class="w-72 rounded-xl p-1.5">
+          <DropdownMenuContent align="end" class="z-60 w-72 rounded-xl p-1.5">
             <DropdownMenuItem
               v-for="option in reportOptions"
               :key="option.key"

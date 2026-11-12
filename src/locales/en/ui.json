@@ -144,6 +144,10 @@
       "announcement": "Announcement"
     }
   },
+  "importTemplate": {
+    "xlsx": "Excel (.xlsx)",
+    "csv": "CSV (.csv)"
+  },
   "importFile": {
     "required": "Please choose a file first.",
     "invalidFormat": "The file must be .xlsx, .xls, or .csv.",

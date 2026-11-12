@@ -34,8 +34,12 @@ export interface Company {
 }
 
 export type CompanyFilters = {
+  page?: number;
   per_page?: number;
   search?: string;
+  partnership_status?: PartnershipStatus;
+  category_id?: number;
+  has_categories?: boolean;
   scope?: 'all';
 };
 

@@ -149,6 +149,7 @@
       "guideText": "Specify the skill fields offered by this company. The system will recommend students from relevant majors to be placed at this company during the internship period.",
       "selectLabel": "Select Company *",
       "selectPlaceholder": "Select Company...",
+      "onlyUnmapped": "Only companies not mapped yet",
       "linkedLabel": "Linked Sector Skill Categories ({count} selected)",
       "selectAll": "Select All",
       "resetSelection": "Clear Selection",

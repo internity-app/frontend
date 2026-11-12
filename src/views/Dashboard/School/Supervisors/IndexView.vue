@@ -10,6 +10,7 @@ import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { useSupervisorsQuery } from '@/hooks/School/Supervisors/supervisor.queries';
 import { useDeleteSupervisorMutation } from '@/hooks/School/Supervisors/supervisor.mutations';
@@ -33,6 +34,8 @@ const filters = ref<SupervisorFilters>({
   search: ''
 });
 
+const filterRole = ref<'all' | 'with' | 'without'>('all');
+
 const debouncedSearch = useDebounce(toRef(() => filters.value.search ?? ''), 400);
 
 watch(debouncedSearch, resetPage);
@@ -40,6 +43,7 @@ watch(debouncedSearch, resetPage);
 const queryFilters = computed<SupervisorFilters>(() => {
   const f: SupervisorFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
+  if (filterRole.value !== 'all') f.has_role = filterRole.value === 'with';
   return f;
 });
 
@@ -47,12 +51,18 @@ const { data, isLoading } = useSupervisorsQuery(queryFilters);
 const { mutate: deleteSupervisor, isPending: isDeleting } = useDeleteSupervisorMutation();
 
 const hasActiveFilters = computed(() => {
-  return (filters.value.search !== undefined && filters.value.search.trim() !== '');
+  return (filters.value.search !== undefined && filters.value.search.trim() !== '') || filterRole.value !== 'all';
 });
 
 const handleResetFilters = () => {
   filters.value = { search: '' };
+  filterRole.value = 'all';
   resetPagination();
+};
+
+const handleRoleChange = (value: unknown) => {
+  filterRole.value = value === 'with' || value === 'without' ? value : 'all';
+  resetPage();
 };
 
 const handleEdit = (id: number) => {
@@ -163,6 +173,16 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
             v-model="filters.search"
             :placeholder="t('schoolPeople.supervisors.index.searchPlaceholder')"
           />
+          <Select :model-value="filterRole" @update:model-value="handleRoleChange">
+            <SelectTrigger class="w-full">
+              <SelectValue :placeholder="t('schoolPeople.supervisors.index.rolePlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolPeople.supervisors.index.allRoles') }}</SelectItem>
+              <SelectItem value="with">{{ t('schoolPeople.supervisors.index.withRole') }}</SelectItem>
+              <SelectItem value="without">{{ t('schoolPeople.supervisors.index.withoutRole') }}</SelectItem>
+            </SelectContent>
+          </Select>
         </FilterContainer>
       </template>
     </BaseTable>

@@ -26,7 +26,13 @@ const authStore = useAuthStore();
 const canReadCategories = authStore.hasPermission('categories:read');
 const { data: categoriesData, isLoading: isLoadingCategories } = canReadCategories ? useSchoolCategoriesListQuery() : { data: ref(undefined), isLoading: ref(false) };
 const companySearch = ref('');
-const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined, scope: 'all' }));
+const onlyUnmapped = ref(false);
+const companyFilters = computed<CompanyFilters>(() => ({
+  per_page: 20,
+  search: companySearch.value || undefined,
+  scope: 'all',
+  has_categories: onlyUnmapped.value ? false : undefined,
+}));
 const { data: companiesData, isFetching: isFetchingCompanies } = authStore.hasPermission('companies:read')
   ? useSchoolCompaniesQuery(companyFilters)
   : { data: ref(undefined), isFetching: ref(false) };
@@ -151,6 +157,10 @@ const onSubmit = handleSubmit(async (formValues) => {
             :placeholder="t('schoolAcademic.categories.mapCompanies.selectPlaceholder')"
             @update:model-value="(val) => setFieldValue('company_id', val === null ? '' : String(val))"
           />
+          <label class="flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
+            <input v-model="onlyUnmapped" type="checkbox" class="size-4 accent-teal-600 cursor-pointer" :disabled="mapCompanyMutation.isPending.value" />
+            {{ t('schoolAcademic.categories.mapCompanies.onlyUnmapped') }}
+          </label>
           <p v-if="errors.company_id" class="text-xs text-red-600 font-medium mt-1">{{ errors.company_id }}</p>
         </div>
 

@@ -149,6 +149,7 @@
       "guideText": "Tentukan sektor bidang keahlian yang dibuka oleh perusahaan ini. Sistem akan merekomendasikan siswa jurusan yang relevan untuk ditempatkan pada perusahaan ini saat periode PKL.",
       "selectLabel": "Pilih Perusahaan *",
       "selectPlaceholder": "Pilih Perusahaan...",
+      "onlyUnmapped": "Hanya yang belum dipetakan",
       "linkedLabel": "Kategori Keahlian Sektor Terhubung ({count} terpilih)",
       "selectAll": "Pilih Semua",
       "resetSelection": "Reset Pilihan",

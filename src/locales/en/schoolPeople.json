@@ -249,6 +249,10 @@
       "add": "Add Supervisor",
       "import": "Import Data",
       "searchPlaceholder": "Search by name or employee ID...",
+      "rolePlaceholder": "Account Role",
+      "allRoles": "All Accounts",
+      "withRole": "Has a Role",
+      "withoutRole": "No Role Yet",
       "columns": {
         "name": "Supervisor Name",
         "accountStatus": "Account Status"

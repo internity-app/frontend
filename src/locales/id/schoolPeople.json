@@ -249,6 +249,10 @@
       "add": "Tambah Pembimbing",
       "import": "Impor Data",
       "searchPlaceholder": "Cari nama atau NIP...",
+      "rolePlaceholder": "Peran Akun",
+      "allRoles": "Semua Akun",
+      "withRole": "Sudah Punya Peran",
+      "withoutRole": "Belum Punya Peran",
       "columns": {
         "name": "Nama Pembimbing",
         "accountStatus": "Status Akun"

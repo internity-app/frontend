@@ -135,15 +135,12 @@
       "adviceMax": "Saran pembimbing maksimal {max} karakter."
     }
   },
-  "batchSign": {
+  "bulkSign": {
     "title": "Paraf Catatan Terpilih",
     "description": "{count} catatan akan diparaf sekaligus. Catatan yang bukan wewenang Anda atau sudah diparaf akan dilewati.",
-    "doneDescription": "Proses paraf massal selesai.",
-    "result": "{signed} dari {total} catatan berhasil diparaf.",
-    "skippedHint": "Sisanya dilewati karena bukan bimbingan Anda atau sudah diparaf sebelumnya.",
+    "resultTitle": "Hasil Paraf Massal",
     "advice": "Saran pembimbing (opsional)",
     "advicePlaceholder": "Saran yang sama akan dipakai untuk semua catatan terpilih",
-    "close": "Tutup",
     "submit": "Paraf Sekarang"
   },
   "journal": {

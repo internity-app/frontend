@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { StudentLeaveService } from '@/services/Student/Leaves/leave.service';
-import type { LeavePayload, UpdateLeavePayload, VerifyLeavePayload } from '@/types/Student/Leaves/leave';
+import type { BulkVerifyLeavePayload, LeavePayload, UpdateLeavePayload, VerifyLeavePayload } from '@/types/Student/Leaves/leave';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
@@ -46,6 +46,19 @@ export const useDeleteStudentLeaveMutation = () => {
 
   return useMutation({
     mutationFn: (id: number) => StudentLeaveService.deleteLeave(id),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      invalidateRelated(queryClient);
+    },
+    onError,
+  });
+};
+
+export const useBulkVerifyStudentLeavesMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: BulkVerifyLeavePayload) => StudentLeaveService.bulkVerifyLeaves(payload),
     onSuccess: (res) => {
       toast.success(res.message);
       invalidateRelated(queryClient);

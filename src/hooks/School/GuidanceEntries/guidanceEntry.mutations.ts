@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { SchoolGuidanceEntryService } from '@/services/School/GuidanceEntries/guidanceEntry.service';
 import { saveDownloadedFile } from '@/lib/file';
 import type {
-  BatchSignGuidanceEntriesPayload,
+  BulkSignGuidanceEntriesPayload,
   SchoolReportTitlePayload,
   SignGuidanceEntryPayload,
 } from '@/types/School/GuidanceEntries/guidanceEntry';
@@ -27,11 +27,11 @@ export const useSignSchoolGuidanceEntryMutation = () => {
   });
 };
 
-export const useBatchSignSchoolGuidanceEntriesMutation = () => {
+export const useBulkSignSchoolGuidanceEntriesMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: BatchSignGuidanceEntriesPayload) => SchoolGuidanceEntryService.batchSign(payload),
+    mutationFn: (payload: BulkSignGuidanceEntriesPayload) => SchoolGuidanceEntryService.bulkSign(payload),
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['school-guidance-entries'] });

@@ -1,7 +1,8 @@
 import api from '@/plugins/axios';
 import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
-import type { ApiResponse, ApiPaginationResponse, DownloadedFile } from '@/types/api';
+import type { ApiResponse, ApiPaginationResponse, BulkResult, DownloadedFile } from '@/types/api';
 import type {
+  BulkVerifyDailyReportPayload,
   DailyReport,
   DailyReportExportPdfParams,
   DailyReportFilters,
@@ -63,6 +64,11 @@ export const StudentDailyReportService = {
 
   verifyDailyReport: async (id: number, payload: VerifyDailyReportPayload) => {
     const response = await api.post<ApiResponse<DailyReport>>(`v1/student/daily-reports/${id}/verify`, payload);
+    return response.data;
+  },
+
+  bulkVerifyDailyReports: async (payload: BulkVerifyDailyReportPayload) => {
+    const response = await api.post<ApiResponse<BulkResult>>('v1/student/daily-reports/bulk-verify', payload);
     return response.data;
   },
 

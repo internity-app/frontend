@@ -150,6 +150,12 @@
       "selectLabel": "Pilih Perusahaan *",
       "selectPlaceholder": "Pilih Perusahaan...",
       "onlyUnmapped": "Hanya yang belum dipetakan",
+      "bulkNote": "Kategori lama setiap perusahaan terpilih akan diganti dengan kategori yang Anda pilih di bawah.",
+      "bulkConfirm": {
+        "title": "Petakan Kategori ke Beberapa Perusahaan",
+        "message": "Kategori {count} perusahaan terpilih akan diganti dengan kategori yang Anda pilih. Kategori lama tidak dipertahankan. Lanjutkan?"
+      },
+      "bulkResultTitle": "Hasil Pemetaan Massal",
       "linkedLabel": "Kategori Keahlian Sektor Terhubung ({count} terpilih)",
       "selectAll": "Pilih Semua",
       "resetSelection": "Reset Pilihan",
@@ -169,6 +175,12 @@
       "noPermission": "Anda tidak memiliki izin melihat daftar jurusan, sehingga pemetaan tidak dapat dilakukan.",
       "selectLabel": "Pilih Jurusan Sekolah *",
       "selectPlaceholder": "Pilih Jurusan...",
+      "bulkNote": "Kategori lama setiap jurusan terpilih akan diganti dengan kategori yang Anda pilih di bawah.",
+      "bulkConfirm": {
+        "title": "Petakan Kategori ke Beberapa Jurusan",
+        "message": "Kategori {count} jurusan terpilih akan diganti dengan kategori yang Anda pilih. Kategori lama tidak dipertahankan. Lanjutkan?"
+      },
+      "bulkResultTitle": "Hasil Pemetaan Massal",
       "linkedLabel": "Kategori Keahlian Sektor Terhubung ({count} terpilih)",
       "selectAll": "Pilih Semua",
       "resetSelection": "Reset Pilihan",

@@ -3,6 +3,7 @@ import { AttendanceService } from '@/services/Student/Attendances/attendance.ser
 import { saveDownloadedFile } from '@/lib/file';
 import type {
   AttendanceExportPdfParams,
+  BulkVerifyAttendancePayload,
   CheckInPayload,
   CheckOutPayload,
   ManualAttendancePayload,
@@ -53,6 +54,19 @@ export const useVerifyAttendanceMutation = () => {
 
   return useMutation({
     mutationFn: ({ id, payload }: { id: number; payload: VerifyAttendancePayload }) => AttendanceService.verifyAttendance(id, payload),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      invalidateRelated(queryClient);
+    },
+    onError,
+  });
+};
+
+export const useBulkVerifyAttendanceMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: BulkVerifyAttendancePayload) => AttendanceService.bulkVerifyAttendances(payload),
     onSuccess: (res) => {
       toast.success(res.message);
       invalidateRelated(queryClient);

@@ -258,11 +258,6 @@ export interface ChatFilterPayload {
   room_ids?: number[];
 }
 
-export interface BatchDeleteResult {
-  affected_count: number;
-  processed_ids: number[];
-}
-
 export interface DeliveredResult {
   room_id: number;
   delivered_ids: number[];
@@ -282,7 +277,7 @@ export interface MessageDeliveredEvent {
   delivered_at: string;
 }
 
-export interface MessagesBatchDeletedEvent {
+export interface MessagesBulkDeletedEvent {
   room_id: number;
   deleted_message_ids: number[];
   deleted_by_user_id: number;

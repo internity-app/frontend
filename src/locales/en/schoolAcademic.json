@@ -150,6 +150,12 @@
       "selectLabel": "Select Company *",
       "selectPlaceholder": "Select Company...",
       "onlyUnmapped": "Only companies not mapped yet",
+      "bulkNote": "The existing categories of every selected company will be replaced by the categories you choose below.",
+      "bulkConfirm": {
+        "title": "Map Categories to Several Companies",
+        "message": "The categories of the {count} selected companies will be replaced by the categories you chose. Existing categories are not kept. Continue?"
+      },
+      "bulkResultTitle": "Bulk Mapping Result",
       "linkedLabel": "Linked Sector Skill Categories ({count} selected)",
       "selectAll": "Select All",
       "resetSelection": "Clear Selection",
@@ -169,6 +175,12 @@
       "noPermission": "You do not have permission to view the major list, so mapping cannot be done.",
       "selectLabel": "Select School Major *",
       "selectPlaceholder": "Select Major...",
+      "bulkNote": "The existing categories of every selected major will be replaced by the categories you choose below.",
+      "bulkConfirm": {
+        "title": "Map Categories to Several Majors",
+        "message": "The categories of the {count} selected majors will be replaced by the categories you chose. Existing categories are not kept. Continue?"
+      },
+      "bulkResultTitle": "Bulk Mapping Result",
       "linkedLabel": "Linked Sector Skill Categories ({count} selected)",
       "selectAll": "Select All",
       "resetSelection": "Clear Selection",

@@ -6,7 +6,10 @@ import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
 import { confirmThen } from '@/lib/confirm';
 import { usePagination } from '@/composables/Common/usePagination';
+import { bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
 import PageHeader from '@/components/ui/PageHeader.vue';
+import BulkActionBar from '@/components/ui/BulkActionBar.vue';
+import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -23,6 +26,7 @@ import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getLeaveStatusV
 import { CalendarOff, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { LEAVE_APPROVAL_STATUS_OPTIONS } from '@/types/Student/Leaves/leave';
+import type { BulkResult } from '@/types/api';
 import type { Leave, LeaveApprovalStatus, LeaveFilters, LeaveType } from '@/types/Student/Leaves/leave';
 
 const { t, te } = useI18n();
@@ -119,9 +123,32 @@ const openDetail = (leave: Leave) => {
   router.push({ name: 'student.leaves.detail', params: { id: leave.id } });
 };
 
+const leaves = computed<Leave[]>(() => data.value?.data?.data ?? []);
+const selection = useBulkSelection();
+const { selectedIds } = selection;
+const isBulkVerify = ref(false);
+const bulkResult = ref<BulkResult | null>(null);
+const showResult = ref(false);
+
+watch(queryFilters, selection.clear);
+
 const openVerify = (leave: Leave) => {
   selectedLeave.value = leave;
+  isBulkVerify.value = false;
   showVerifyDialog.value = true;
+};
+
+const openBulkVerify = () => {
+  isBulkVerify.value = true;
+  showVerifyDialog.value = true;
+};
+
+const handleVerified = (result: BulkResult | null) => {
+  selection.clear();
+  if (result && result.skipped.length > 0) {
+    bulkResult.value = result;
+    showResult.value = true;
+  }
 };
 
 const handleDelete = (leave: Leave) => {
@@ -141,6 +168,12 @@ const renderStatusBadge = (status: LeaveApprovalStatus) =>
   ]);
 
 const columns = computed<ColumnDef<Leave>[]>(() => [
+  ...(canVerify.value ? [bulkSelectColumn<Leave>({
+    selection,
+    rows: () => leaves.value,
+    title: t('studentServices.leaves.index.selectAllPending'),
+    isSelectable: (leave) => isLeaveAwaitingVerification(leave, isCompanyReviewer.value)
+  })] : []),
   {
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('studentServices.leaves.index.columns.number')),
@@ -226,6 +259,12 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
       </template>
     </PageHeader>
 
+    <BulkActionBar v-if="canVerify" :count="selectedIds.length" :limit-reached="selection.limitReached.value" @clear="selection.clear">
+      <Button variant="navy" @click="openBulkVerify">
+        <CheckCircle class="w-4 h-4" /> {{ t('studentServices.leaves.index.verifySelected') }}
+      </Button>
+    </BulkActionBar>
+
     <BaseTable
       :columns="columns"
       :data="data?.data?.data || []"
@@ -289,6 +328,18 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
       </template>
     </BaseTable>
 
-    <VerifyLeaveDialog v-if="canVerify" v-model:open="showVerifyDialog" :leave="selectedLeave" />
+    <VerifyLeaveDialog
+      v-if="canVerify"
+      v-model:open="showVerifyDialog"
+      :leave="selectedLeave"
+      :bulk-ids="isBulkVerify ? selectedIds : []"
+      @verified="handleVerified"
+    />
+    <BulkResultDialog
+      v-model:open="showResult"
+      :title="t('ui.bulk.verifyResultTitle')"
+      entity="leave"
+      :result="bulkResult"
+    />
   </div>
 </template>

@@ -1,9 +1,8 @@
 import api from '@/plugins/axios';
-import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
+import type { ApiResponse, ApiPaginationResponse, BulkResult } from '@/types/api';
 import type {
-  BatchCertificateResult,
-  BatchGenerateCertificatePayload,
-  BatchSignCertificatePayload,
+  BulkGenerateCertificatePayload,
+  BulkSignCertificatePayload,
   Certificate,
   CertificateFilters,
   GenerateCertificatePayload
@@ -25,13 +24,13 @@ export const CertificateService = {
     return response.data;
   },
 
-  batchGenerateCertificates: async (payload: BatchGenerateCertificatePayload) => {
-    const response = await api.post<ApiResponse<BatchCertificateResult>>('v1/school/certificates/batch-generate', payload);
+  bulkGenerateCertificates: async (payload: BulkGenerateCertificatePayload) => {
+    const response = await api.post<ApiResponse<BulkResult>>('v1/school/certificates/bulk-generate', payload);
     return response.data;
   },
 
-  batchSignCertificates: async (payload: BatchSignCertificatePayload) => {
-    const response = await api.post<ApiResponse<BatchCertificateResult>>('v1/school/certificates/batch-sign', payload);
+  bulkSignCertificates: async (payload: BulkSignCertificatePayload) => {
+    const response = await api.post<ApiResponse<BulkResult>>('v1/school/certificates/bulk-sign', payload);
     return response.data;
   },
 

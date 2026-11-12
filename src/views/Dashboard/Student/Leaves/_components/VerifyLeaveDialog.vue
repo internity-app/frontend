@@ -7,21 +7,26 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from '@/components/ui/button';
 import { FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { useVerifyStudentLeaveMutation } from '@/hooks/Student/Leaves/leave.mutations';
+import { useBulkVerifyStudentLeavesMutation, useVerifyStudentLeaveMutation } from '@/hooks/Student/Leaves/leave.mutations';
 import { Loader2, CheckCheck, X } from '@lucide/vue';
+import type { BulkResult } from '@/types/api';
 import type { Leave, LeaveApprovalStatus, LeaveType } from '@/types/Student/Leaves/leave';
 import { formatLeavePeriod } from './leaveHelpers';
 
 const { t, te } = useI18n();
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   open: boolean;
   leave: Leave | null;
-}>();
+  bulkIds?: number[];
+}>(), { bulkIds: () => [] });
 
 const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
+  (e: 'verified', result: BulkResult | null): void;
 }>();
+
+const isBulk = computed(() => props.bulkIds.length > 0);
 
 const decisions = computed<Array<{ value: LeaveApprovalStatus; label: string; description: string }>>(() => [
   { value: 'Approved', label: t('studentServices.leaves.verify.approve'), description: t('studentServices.leaves.verify.approveDescription') },
@@ -44,13 +49,30 @@ const form = useForm({
   validationSchema: formSchema,
 });
 
-const { mutate: verifyLeave, isPending } = useVerifyStudentLeaveMutation();
+const { mutate: verifyLeave, isPending: isVerifying } = useVerifyStudentLeaveMutation();
+const { mutate: bulkVerify, isPending: isBulkVerifying } = useBulkVerifyStudentLeavesMutation();
+const isPending = computed(() => isVerifying.value || isBulkVerifying.value);
 
 watch(() => props.open, (isOpen) => {
   if (isOpen) form.resetForm();
 });
 
 const handleSubmit = form.handleSubmit((values) => {
+  if (isBulk.value) {
+    if (props.bulkIds.length === 1) {
+      verifyLeave(
+        { id: props.bulkIds[0], payload: { status: values.status } },
+        { onSuccess: () => { emit('update:open', false); emit('verified', null); } }
+      );
+      return;
+    }
+    bulkVerify(
+      { leave_ids: props.bulkIds, status: values.status },
+      { onSuccess: (res) => { emit('update:open', false); emit('verified', res.data); } }
+    );
+    return;
+  }
+
   if (!props.leave) return;
   verifyLeave(
     { id: props.leave.id, payload: { status: values.status } },
@@ -64,7 +86,10 @@ const handleSubmit = form.handleSubmit((values) => {
     <DialogContent class="sm:max-w-lg">
       <DialogHeader>
         <DialogTitle>{{ t('studentServices.leaves.verify.title') }}</DialogTitle>
-        <DialogDescription>
+        <DialogDescription v-if="isBulk">
+          {{ t('studentServices.leaves.verify.bulkDescription', { count: bulkIds.length }) }}
+        </DialogDescription>
+        <DialogDescription v-else>
           {{ leave?.internship_placement?.student?.full_name || t('studentServices.leaves.verify.studentFallback') }}
           <template v-if="leave"> &middot; {{ typeLabel(leave.leave_type) }} &middot; {{ formatLeavePeriod(leave) }}</template>
         </DialogDescription>

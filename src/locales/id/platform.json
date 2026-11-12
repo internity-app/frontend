@@ -31,6 +31,12 @@
       "confirmDelete": "Yakin ingin menghapus pengumuman ini?",
       "confirmActivate": "Yakin ingin mengaktifkan pengumuman ini?",
       "confirmDeactivate": "Yakin ingin menonaktifkan pengumuman ini?",
+      "selectAll": "Pilih semua pengumuman di halaman ini",
+      "activateSelected": "Aktifkan Terpilih",
+      "deactivateSelected": "Nonaktifkan Terpilih",
+      "confirmBulkActivate": "Yakin ingin mengaktifkan {count} pengumuman terpilih?",
+      "confirmBulkDeactivate": "Yakin ingin menonaktifkan {count} pengumuman terpilih?",
+      "bulkResultTitle": "Hasil Aksi Massal Pengumuman",
       "columns": {
         "number": "No",
         "title": "Judul",

@@ -114,7 +114,7 @@ export const useDeleteChatMessagesMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ messageIds }: { roomId: number; messageIds: number[] }) => ChatService.batchDeleteMessages(messageIds),
+    mutationFn: ({ messageIds }: { roomId: number; messageIds: number[] }) => ChatService.bulkDeleteMessages(messageIds),
     onSuccess: (res, variables) => {
       toast.success(res.message);
       markChatMessagesDeleted(queryClient, variables.roomId, res.data.processed_ids);

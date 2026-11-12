@@ -6,22 +6,23 @@ import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
-import BatchCertificateResultDialog from './_components/BatchCertificateResultDialog.vue';
+import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAssessmentReportQuery } from '@/hooks/School/Reports/Assessments/assessmentReport.queries';
-import { useGenerateCertificateMutation, useBatchGenerateCertificatesMutation } from '@/hooks/School/Certificates/certificate.mutations';
+import { useGenerateCertificateMutation, useBulkGenerateCertificatesMutation } from '@/hooks/School/Certificates/certificate.mutations';
 import { useCertificateTemplatesQuery } from '@/hooks/School/CertificateTemplates/certificateTemplate.queries';
 import { useAuthStore } from '@/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
+import { BULK_MAX_ITEMS, bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
 import { getScoreVariant } from '@/lib/display';
 import { Award, FilePlus2, Loader2 } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
+import type { BulkResult } from '@/types/api';
 import type { AssessmentReportFilters, AssessmentReportItem } from '@/types/School/Reports/Assessments/assessmentReport';
-import type { BatchCertificateResult } from '@/types/School/Certificates/certificate';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -34,7 +35,8 @@ const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } =
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
 const templateChoice = ref(USE_ACTIVE_TEMPLATE);
-const selectedIds = ref<number[]>([]);
+const selection = useBulkSelection();
+const { selectedIds } = selection;
 
 const queryFilters = computed<AssessmentReportFilters>(() => {
   const f: AssessmentReportFilters = { page: pageIndex.value, per_page: perPage.value, status: 'Active' };
@@ -56,34 +58,14 @@ const lacksActiveTemplate = computed(() => templatesData.value !== undefined
   && !templates.value.some((tpl) => tpl.is_active));
 
 const { mutate: generateCertificate, isPending: isGenerating } = useGenerateCertificateMutation();
-const { mutate: batchGenerate, isPending: isBatchGenerating } = useBatchGenerateCertificatesMutation();
-const isPending = computed(() => isGenerating.value || isBatchGenerating.value);
+const { mutate: bulkGenerate, isPending: isBulkGenerating } = useBulkGenerateCertificatesMutation();
+const isPending = computed(() => isGenerating.value || isBulkGenerating.value);
 
 const rows = computed<AssessmentReportItem[]>(() => data.value?.data?.data ?? []);
 
 /** Backend melewati penempatan Cancelled/Dropped dan yang penilaiannya belum lengkap, jadi baris itu tidak bisa dipilih. */
 const isSelectable = (item: AssessmentReportItem) =>
   item.id !== null && item.is_complete && item.status !== 'Cancelled' && item.status !== 'Dropped';
-
-const pageSelectableIds = computed(() => rows.value.filter(isSelectable).map((item) => item.id as number));
-const allPageSelected = computed(
-  () => pageSelectableIds.value.length > 0 && pageSelectableIds.value.every((id) => selectedIds.value.includes(id))
-);
-const somePageSelected = computed(
-  () => !allPageSelected.value && pageSelectableIds.value.some((id) => selectedIds.value.includes(id))
-);
-
-const toggleOne = (id: number) => {
-  selectedIds.value = selectedIds.value.includes(id)
-    ? selectedIds.value.filter((item) => item !== id)
-    : [...selectedIds.value, id];
-};
-
-const toggleAllOnPage = () => {
-  selectedIds.value = allPageSelected.value
-    ? selectedIds.value.filter((id) => !pageSelectableIds.value.includes(id))
-    : Array.from(new Set([...selectedIds.value, ...pageSelectableIds.value]));
-};
 
 const hasActiveFilters = computed(() => search.value.trim() !== '');
 
@@ -94,7 +76,7 @@ const handleResetFilters = () => {
   resetPage();
 };
 
-const batchResult = ref<BatchCertificateResult | null>(null);
+const bulkResult = ref<BulkResult | null>(null);
 const showResult = ref(false);
 
 const goToList = () => router.push({ name: 'school.certificates' });
@@ -108,9 +90,13 @@ const onSubmit = () => {
     generateCertificate({ internship_placement_id: selectedIds.value[0], ...templatePayload }, { onSuccess: goToList });
     return;
   }
-  batchGenerate({ internship_placement_ids: selectedIds.value, ...templatePayload }, {
+  bulkGenerate({ internship_placement_ids: selectedIds.value, ...templatePayload }, {
     onSuccess: (res) => {
-      batchResult.value = res.data;
+      if (res.data.skipped.length === 0) {
+        goToList();
+        return;
+      }
+      bulkResult.value = res.data;
       showResult.value = true;
     }
   });
@@ -120,25 +106,13 @@ const identityLine = (label: string, value: string | null | undefined) =>
   value ? h('span', { class: 'flex gap-1.5 text-xs' }, [h('span', { class: 'text-slate-400' }, label), h('span', { class: 'text-slate-600' }, value)]) : null;
 
 const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
-  {
-    id: 'select',
-    header: () => h('input', {
-      type: 'checkbox',
-      class: 'size-4 accent-teal-600 cursor-pointer',
-      title: t('schoolPlacement.certificates.generate.selectAll'),
-      checked: allPageSelected.value,
-      indeterminate: somePageSelected.value,
-      disabled: pageSelectableIds.value.length === 0 || isPending.value,
-      onChange: toggleAllOnPage
-    }),
-    cell: ({ row }) => h('input', {
-      type: 'checkbox',
-      class: 'size-4 accent-teal-600 cursor-pointer',
-      checked: row.original.id !== null && selectedIds.value.includes(row.original.id),
-      disabled: !isSelectable(row.original) || isPending.value,
-      onChange: () => toggleOne(row.original.id as number)
-    })
-  },
+  bulkSelectColumn<AssessmentReportItem>({
+    selection,
+    rows: () => rows.value,
+    title: t('schoolPlacement.certificates.generate.selectAll'),
+    isSelectable,
+    isDisabled: () => isPending.value
+  }),
   {
     id: 'student',
     header: t('schoolPlacement.certificates.generate.columns.student'),
@@ -209,7 +183,10 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
       <p class="text-xs text-slate-500">{{ t('schoolPlacement.certificates.generate.numberingHint') }}</p>
 
       <div class="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-        <span class="text-sm font-semibold text-navy-internity">{{ t('schoolPlacement.certificates.generate.selectedCount', { count: selectedIds.length }) }}</span>
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="text-sm font-semibold text-navy-internity">{{ t('schoolPlacement.certificates.generate.selectedCount', { count: selectedIds.length }) }}</span>
+          <span v-if="selection.limitReached.value" class="text-xs text-slate-600">{{ t('ui.bulk.limitReached', { max: BULK_MAX_ITEMS }) }}</span>
+        </div>
         <div class="flex flex-wrap gap-3">
           <Button type="button" variant="outline" @click="goToList">{{ t('schoolPlacement.certificates.generate.cancel') }}</Button>
           <Button type="button" variant="navy" :disabled="selectedIds.length === 0 || isPending || lacksActiveTemplate" @click="onSubmit">
@@ -241,10 +218,11 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
       </template>
     </BaseTable>
 
-    <BatchCertificateResultDialog
+    <BulkResultDialog
       v-model:open="showResult"
-      kind="generate"
-      :result="batchResult"
+      :title="t('schoolPlacement.certificates.bulk.result.generateTitle')"
+      entity="placement"
+      :result="bulkResult"
       @update:open="(open) => { if (!open) goToList(); }"
     />
   </div>

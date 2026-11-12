@@ -71,16 +71,6 @@ export interface PlacementFilters {
  */
 export const FINALIZABLE_STATUS_OPTIONS: PlacementStatus[] = ['Active', 'Pending', 'Draft', 'Cancelled', 'Dropped'];
 
-/**
- * `skipped` berupa map placement_id -> alasan (array kosong jika tidak ada yang dilewati).
- */
-export interface BatchFinalizePlacementResult {
-  total_requested: number;
-  total_finalized: number;
-  finalized_ids: number[];
-  skipped: Record<string, string> | string[];
-}
-
 export interface PlacementPayload {
   internship_period_id: number;
   student_id: number;

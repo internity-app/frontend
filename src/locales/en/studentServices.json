@@ -28,6 +28,8 @@
       "startDate": "Start Date",
       "endDate": "End Date",
       "dateRangeError": "The end date cannot be earlier than the start date",
+      "selectAllPending": "Select all requests awaiting verification on this page",
+      "verifySelected": "Verify Selected",
       "cancelTitle": "Cancel Leave Request",
       "cancelMessage": "Cancel the {type} request ({period})? This action cannot be undone.",
       "cancelApprovedMessage": "Cancel the approved {type} request ({period})? Attendance records synced from this leave will be restored. This action cannot be undone.",
@@ -125,6 +127,7 @@
     },
     "verify": {
       "title": "Verify Leave Request",
+      "bulkDescription": "The {count} selected leave requests will be decided with the same decision.",
       "studentFallback": "Student",
       "approve": "Approve",
       "approveDescription": "Leave approved. Once both supervisors have approved, the student's schedule is updated automatically.",

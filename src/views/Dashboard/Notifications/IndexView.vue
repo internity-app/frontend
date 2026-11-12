@@ -4,7 +4,7 @@ import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime } from '@/lib/date';
 import { useNotificationsQuery } from '@/hooks/Notifications/notification.queries';
-import { useBatchReadMutation, useBatchDeleteMutation, useDeleteNotificationMutation, useMarkAsReadMutation } from '@/hooks/Notifications/notification.mutations';
+import { useBulkReadMutation, useBulkDeleteMutation, useDeleteNotificationMutation, useMarkAsReadMutation } from '@/hooks/Notifications/notification.mutations';
 import { useNotificationNavigation } from '@/composables/Notifications/useNotificationNavigation';
 import { useAuthStore } from '@/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
@@ -67,8 +67,8 @@ const toggleSelection = (id: number) => {
 };
 
 const { mutate: markAsRead } = useMarkAsReadMutation();
-const { mutate: batchRead, isPending: isBatchReading } = useBatchReadMutation();
-const { mutate: batchDelete, isPending: isBatchDeleting } = useBatchDeleteMutation();
+const { mutate: bulkRead, isPending: isBulkReading } = useBulkReadMutation();
+const { mutate: bulkDelete, isPending: isBulkDeleting } = useBulkDeleteMutation();
 const { mutate: deleteNotification } = useDeleteNotificationMutation();
 
 const handleMarkAsRead = (id: number) => {
@@ -79,16 +79,16 @@ const handleDelete = (id: number) => {
   confirmThen({ title: t('notifications.confirmTitle'), message: t('notifications.confirmDelete') }, () => deleteNotification(id));
 };
 
-const handleBatchRead = () => {
+const handleBulkRead = () => {
   if (selectedIds.value.length === 0) return;
-  batchRead({ notification_ids: selectedIds.value });
+  bulkRead({ notification_ids: selectedIds.value });
   selectedIds.value = [];
 };
 
-const handleBatchDelete = () => {
+const handleBulkDelete = () => {
   if (selectedIds.value.length === 0) return;
-  confirmThen({ title: t('notifications.confirmTitle'), message: t('notifications.confirmBatchDelete', { count: selectedIds.value.length }) }, () => {
-    batchDelete({ notification_ids: selectedIds.value });
+  confirmThen({ title: t('notifications.confirmTitle'), message: t('notifications.confirmBulkDelete', { count: selectedIds.value.length }) }, () => {
+    bulkDelete({ notification_ids: selectedIds.value });
     selectedIds.value = [];
   });
 };
@@ -119,11 +119,11 @@ const formatDate = (dateStr: string | null) => {
 
         <div class="flex items-center gap-2" v-if="canUpdate && selectedIds.length > 0">
           <span class="text-sm font-semibold text-slate-500">{{ t('notifications.selected', { count: selectedIds.length }) }}</span>
-          <Button variant="outline" size="sm" @click="handleBatchRead" :disabled="isBatchReading" class="gap-1.5">
+          <Button variant="outline" size="sm" @click="handleBulkRead" :disabled="isBulkReading" class="gap-1.5">
             <CheckCheck :size="14" />
             {{ t('notifications.markRead') }}
           </Button>
-          <Button variant="destructive" size="sm" @click="handleBatchDelete" :disabled="isBatchDeleting" class="gap-1.5">
+          <Button variant="destructive" size="sm" @click="handleBulkDelete" :disabled="isBulkDeleting" class="gap-1.5">
             <Trash2 :size="14" />
             {{ t('notifications.delete') }}
           </Button>

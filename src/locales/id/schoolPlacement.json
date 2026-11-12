@@ -126,17 +126,13 @@
         "message": "Finalisasi penempatan {name}? {effect}",
         "confirmText": "Finalisasi"
       },
-      "confirmBatch": {
+      "confirmBulk": {
         "title": "Finalisasi Penempatan Terpilih",
         "message": "Finalisasi {count} penempatan terpilih? {effect} Penempatan yang tidak memenuhi syarat akan dilewati.",
         "confirmText": "Finalisasi Semua"
       },
       "result": {
-        "title": "Hasil Finalisasi Massal",
-        "summary": "{finalized} dari {requested} penempatan berhasil difinalisasi.",
-        "skipped": "Dilewati ({count})",
-        "item": "Penempatan #{id}: {reason}",
-        "close": "Tutup"
+        "title": "Hasil Finalisasi Massal"
       }
     },
     "form": {
@@ -615,7 +611,7 @@
     "detail": {
       "title": "Detail Sertifikat Sekolah"
     },
-    "batch": {
+    "bulk": {
       "selectAll": "Pilih semua draf di halaman ini",
       "signSelected": "Tanda Tangani Terpilih ({count})",
       "signConfirm": {
@@ -624,12 +620,7 @@
       },
       "result": {
         "generateTitle": "Hasil Pembuatan Sertifikat Massal",
-        "signTitle": "Hasil Tanda Tangan Massal",
-        "summary": "{processed} dari {requested} sertifikat berhasil diproses.",
-        "skipped": "Dilewati ({count})",
-        "generateItem": "Penempatan #{id}: {reason}",
-        "signItem": "Sertifikat #{id}: {reason}",
-        "close": "Tutup"
+        "signTitle": "Hasil Tanda Tangan Massal"
       }
     },
     "generate": {

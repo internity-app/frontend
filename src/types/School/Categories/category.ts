@@ -20,3 +20,11 @@ export interface UpdateCategoryPayload {
 export interface MapCategoriesPayload {
   category_ids: number[];
 }
+
+export interface BulkMapCompanyCategoriesPayload extends MapCategoriesPayload {
+  company_ids: number[];
+}
+
+export interface BulkMapMajorCategoriesPayload extends MapCategoriesPayload {
+  major_ids: number[];
+}

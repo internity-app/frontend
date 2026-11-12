@@ -253,6 +253,8 @@
       "allRoles": "All Accounts",
       "withRole": "Has a Role",
       "withoutRole": "No Role Yet",
+      "selectAll": "Select all supervisors on this page",
+      "assignRoles": "Assign Roles",
       "columns": {
         "name": "Supervisor Name",
         "accountStatus": "Account Status"
@@ -260,6 +262,21 @@
       "deleteConfirm": {
         "title": "Delete Supervisor",
         "message": "Are you sure you want to delete this supervising teacher account?"
+      }
+    },
+    "assignRoles": {
+      "title": "Assign Roles",
+      "description": "Choose roles for the {count} selected supervisor accounts.",
+      "empty": "No school roles are available to assign yet.",
+      "replaceNote": "The selected roles replace all existing roles on the selected accounts.",
+      "submit": "Assign",
+      "resultTitle": "Role Assignment Result",
+      "validation": {
+        "roleRequired": "Select at least one role."
+      },
+      "confirm": {
+        "title": "Replace Account Roles",
+        "message": "Existing roles on {count} accounts will be replaced with the selected roles. Continue?"
       }
     },
     "import": {
@@ -331,7 +348,13 @@
     "cancelConfirm": {
       "title": "Cancel Invitation",
       "message": "Cancel the invitation for {email}? The activation link that was already sent can no longer be used."
-    }
+    },
+    "selectAll": "Select all invitations on this page",
+    "resendSelected": "Resend Selected",
+    "cancelSelected": "Cancel Selected",
+    "bulkResendConfirm": "Resend {count} selected invitations? Old links will be replaced with new links valid for 7 days.",
+    "bulkCancelConfirm": "Cancel {count} selected invitations? Activation links that were already sent can no longer be used.",
+    "bulkResultTitle": "Bulk Invitation Action Result"
   },
   "tracerStudy": {
     "months": "{count} months",

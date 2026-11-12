@@ -126,17 +126,13 @@
         "message": "Finalize the placement of {name}? {effect}",
         "confirmText": "Finalize"
       },
-      "confirmBatch": {
+      "confirmBulk": {
         "title": "Finalize Selected Placements",
         "message": "Finalize {count} selected placements? {effect} Placements that do not meet the requirements will be skipped.",
         "confirmText": "Finalize All"
       },
       "result": {
-        "title": "Bulk Finalization Result",
-        "summary": "{finalized} of {requested} placements were finalized successfully.",
-        "skipped": "Skipped ({count})",
-        "item": "Placement #{id}: {reason}",
-        "close": "Close"
+        "title": "Bulk Finalization Result"
       }
     },
     "form": {
@@ -615,7 +611,7 @@
     "detail": {
       "title": "School Certificate Details"
     },
-    "batch": {
+    "bulk": {
       "selectAll": "Select all drafts on this page",
       "signSelected": "Sign Selected ({count})",
       "signConfirm": {
@@ -623,13 +619,8 @@
         "message": "Sign the {count} selected certificates with your digital signature? Ineligible certificates will be skipped."
       },
       "result": {
-        "generateTitle": "Batch Certificate Creation Result",
-        "signTitle": "Batch Signing Result",
-        "summary": "{processed} of {requested} certificates processed.",
-        "skipped": "Skipped ({count})",
-        "generateItem": "Placement #{id}: {reason}",
-        "signItem": "Certificate #{id}: {reason}",
-        "close": "Close"
+        "generateTitle": "Bulk Certificate Creation Result",
+        "signTitle": "Bulk Signing Result"
       }
     },
     "generate": {

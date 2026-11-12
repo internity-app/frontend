@@ -1,7 +1,7 @@
 import api from '@/plugins/axios';
-import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
+import type { ApiResponse, ApiPaginationResponse, BulkResult } from '@/types/api';
 import type { ExportBatch } from '@/types/System/BackgroundJobs/job';
-import type { Placement, PlacementBulkPayload, PlacementFilters, PlacementPayload, FormOptions, FormOptionsParams, FilterOptions, FilterOptionsParams,BatchFinalizePlacementResult, PlacementExportParams, RecommendedCompany } from '@/types/School/Placements/placement';
+import type { Placement, PlacementBulkPayload, PlacementFilters, PlacementPayload, FormOptions, FormOptionsParams, FilterOptions, FilterOptionsParams, PlacementExportParams, RecommendedCompany } from '@/types/School/Placements/placement';
 
 export const PlacementService = {
   getPlacements: async (params?: PlacementFilters) => {
@@ -39,8 +39,8 @@ export const PlacementService = {
     return response.data;
   },
 
-  batchFinalizePlacements: async (placementIds: number[], excludeIds: number[] = []) => {
-    const response = await api.post<ApiResponse<BatchFinalizePlacementResult>>('v1/school/placements/batch-finalize', {
+  bulkFinalizePlacements: async (placementIds: number[], excludeIds: number[] = []) => {
+    const response = await api.post<ApiResponse<BulkResult>>('v1/school/placements/bulk-finalize', {
       placement_ids: placementIds,
       exclude_placement_ids: excludeIds
     });

@@ -6,8 +6,11 @@ import { formatClock, formatDateLong } from '@/lib/date';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
+import { bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
 import { confirmThen } from '@/lib/confirm';
 import PageHeader from '@/components/ui/PageHeader.vue';
+import BulkActionBar from '@/components/ui/BulkActionBar.vue';
+import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import PlacementFilter from '@/components/ui/PlacementFilter.vue';
@@ -32,6 +35,7 @@ import type { ColumnDef } from '@tanstack/vue-table';
 import { DAILY_REPORT_STATUS_OPTIONS } from '@/types/Student/DailyReports/dailyReport';
 import type { DailyReport, DailyReportExportPdfParams, DailyReportFilters, DailyReportStatus } from '@/types/Student/DailyReports/dailyReport';
 import type { DailyReportFilters as DailyReportExportFilters } from '@/types/School/Reports/DailyReports/dailyReport';
+import type { BulkResult } from '@/types/api';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -138,9 +142,32 @@ const openDetail = (report: DailyReport) => {
   router.push({ name: 'student.daily-reports.detail', params: { id: report.id } });
 };
 
+const reports = computed<DailyReport[]>(() => data.value?.data?.data ?? []);
+const selection = useBulkSelection();
+const { selectedIds } = selection;
+const isBulkVerify = ref(false);
+const bulkResult = ref<BulkResult | null>(null);
+const showResult = ref(false);
+
+watch(queryFilters, selection.clear);
+
 const openVerify = (report: DailyReport) => {
   selectedReport.value = report;
+  isBulkVerify.value = false;
   showVerifyDialog.value = true;
+};
+
+const openBulkVerify = () => {
+  isBulkVerify.value = true;
+  showVerifyDialog.value = true;
+};
+
+const handleVerified = (result: BulkResult | null) => {
+  selection.clear();
+  if (result && result.skipped.length > 0) {
+    bulkResult.value = result;
+    showResult.value = true;
+  }
 };
 
 const handleDelete = (report: DailyReport) => {
@@ -157,6 +184,12 @@ const canModify = (report: DailyReport) =>
   !isLocked(report) && (authStore.hasPermission('daily-reports:scope-school') || isOwnReport(report));
 
 const columns = computed<ColumnDef<DailyReport>[]>(() => [
+  ...(canVerify.value ? [bulkSelectColumn<DailyReport>({
+    selection,
+    rows: () => reports.value,
+    title: t('studentJournal.dailyReports.index.selectAllPending'),
+    isSelectable: (report) => report.report_status === 'Submitted'
+  })] : []),
   {
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('studentJournal.dailyReports.index.columns.no')),
@@ -256,6 +289,12 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
       </template>
     </PageHeader>
 
+    <BulkActionBar v-if="canVerify" :count="selectedIds.length" :limit-reached="selection.limitReached.value" @clear="selection.clear">
+      <Button variant="navy" @click="openBulkVerify">
+        <CheckCircle class="w-4 h-4" /> {{ t('studentJournal.dailyReports.index.verifySelected') }}
+      </Button>
+    </BulkActionBar>
+
     <BaseTable
       :columns="columns"
       :data="data?.data?.data || []"
@@ -315,7 +354,19 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
       </template>
     </BaseTable>
 
-    <VerifyDailyReportDialog v-if="canVerify" v-model:open="showVerifyDialog" :report="selectedReport" />
+    <VerifyDailyReportDialog
+      v-if="canVerify"
+      v-model:open="showVerifyDialog"
+      :report="selectedReport"
+      :bulk-ids="isBulkVerify ? selectedIds : []"
+      @verified="handleVerified"
+    />
+    <BulkResultDialog
+      v-model:open="showResult"
+      :title="t('ui.bulk.verifyResultTitle')"
+      entity="dailyReport"
+      :result="bulkResult"
+    />
     <ExportDailyReportDialog v-if="canExport" v-model:open="showExport" :filters="exportFilters" />
   </div>
 </template>

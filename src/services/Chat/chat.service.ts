@@ -1,7 +1,6 @@
 import api from '@/plugins/axios';
-import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
+import type { ApiResponse, ApiPaginationResponse, BulkResult } from '@/types/api';
 import type {
-  BatchDeleteResult,
   ChatContact,
   ChatContactFilters,
   ChatFilter,
@@ -126,8 +125,8 @@ export const ChatService = {
     return response.data;
   },
 
-  batchDeleteMessages: async (messageIds: number[]) => {
-    const response = await api.post<ApiResponse<BatchDeleteResult>>('v1/chats/messages/batch-delete', { message_ids: messageIds });
+  bulkDeleteMessages: async (messageIds: number[]) => {
+    const response = await api.post<ApiResponse<BulkResult>>('v1/chats/messages/bulk-delete', { message_ids: messageIds });
     return response.data;
   },
 

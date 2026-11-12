@@ -2,9 +2,10 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { PlatformAnnouncementService } from '@/services/Platform/Announcements/platformAnnouncement.service';
 import { toast } from '@/lib/toast';
 import type { AxiosError } from 'axios';
-import type { ApiErrorResponse } from '@/types/api';
+import type { ApiErrorResponse, ApiResponse, BulkResult } from '@/types/api';
 import type {
   ActivePlatformAnnouncementResponse,
+  BulkPlatformAnnouncementsPayload,
   UpdatePlatformAnnouncementPayload
 } from '@/types/Platform/Announcements/platformAnnouncement';
 
@@ -107,6 +108,29 @@ export const useActivatePlatformAnnouncementMutation = () => {
     },
   });
 };
+
+const useBulkAnnouncementMutation = (mutationFn: (payload: BulkPlatformAnnouncementsPayload) => Promise<ApiResponse<BulkResult>>) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn,
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.invalidateQueries({ queryKey: ['platformAnnouncements'] });
+      queryClient.invalidateQueries({ queryKey: ['platformAnnouncement'] });
+      queryClient.invalidateQueries({ queryKey: ['platformAnnouncementActive'] });
+    },
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+    },
+  });
+};
+
+export const useBulkActivatePlatformAnnouncementsMutation = () =>
+  useBulkAnnouncementMutation(PlatformAnnouncementService.bulkActivateAnnouncements);
+
+export const useBulkDeactivatePlatformAnnouncementsMutation = () =>
+  useBulkAnnouncementMutation(PlatformAnnouncementService.bulkDeactivateAnnouncements);
 
 export const useDeactivatePlatformAnnouncementMutation = () => {
   const queryClient = useQueryClient();

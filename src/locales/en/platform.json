@@ -31,6 +31,12 @@
       "confirmDelete": "Are you sure you want to delete this announcement?",
       "confirmActivate": "Are you sure you want to activate this announcement?",
       "confirmDeactivate": "Are you sure you want to deactivate this announcement?",
+      "selectAll": "Select all announcements on this page",
+      "activateSelected": "Activate Selected",
+      "deactivateSelected": "Deactivate Selected",
+      "confirmBulkActivate": "Are you sure you want to activate the {count} selected announcements?",
+      "confirmBulkDeactivate": "Are you sure you want to deactivate the {count} selected announcements?",
+      "bulkResultTitle": "Bulk Announcement Action Result",
       "columns": {
         "number": "No",
         "title": "Title",

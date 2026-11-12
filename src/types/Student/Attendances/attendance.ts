@@ -181,6 +181,12 @@ export interface VerifyAttendancePayload {
   check_out_time?: string | null;
 }
 
+export interface BulkVerifyAttendancePayload {
+  attendance_ids: number[];
+  verification_status: AttendanceVerificationStatus;
+  notes?: string | null;
+}
+
 export interface ManualAttendancePayload {
   student_id: number;
   date: string;

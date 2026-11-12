@@ -84,12 +84,12 @@ export const useFinalizePlacementMutation = () => {
   });
 };
 
-export const useBatchFinalizePlacementMutation = () => {
+export const useBulkFinalizePlacementMutation = () => {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
-    mutationFn: ({ placementIds, excludeIds }: { placementIds: number[]; excludeIds?: number[] }) => 
-      PlacementService.batchFinalizePlacements(placementIds, excludeIds),
+    mutationFn: ({ placementIds, excludeIds }: { placementIds: number[]; excludeIds?: number[] }) =>
+      PlacementService.bulkFinalizePlacements(placementIds, excludeIds),
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['school-placements'] });

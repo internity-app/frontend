@@ -121,6 +121,29 @@
     "wita": "WITA (Asia/Makassar)",
     "wit": "WIT (Asia/Jayapura)"
   },
+  "bulk": {
+    "selected": "{count} dipilih",
+    "clear": "Batal Pilih",
+    "limitReached": "Maksimal {max} item per aksi.",
+    "summary": "{processed} diproses, {skipped} dilewati.",
+    "skipped": "Dilewati ({count})",
+    "item": "{entity} #{id}: {reason}",
+    "close": "Tutup",
+    "verifyResultTitle": "Hasil Verifikasi Massal",
+    "entities": {
+      "placement": "Penempatan",
+      "certificate": "Sertifikat",
+      "guidanceEntry": "Catatan bimbingan",
+      "attendance": "Presensi",
+      "dailyReport": "Jurnal",
+      "leave": "Izin",
+      "company": "Perusahaan",
+      "major": "Jurusan",
+      "user": "Akun",
+      "invitation": "Undangan",
+      "announcement": "Pengumuman"
+    }
+  },
   "importFile": {
     "required": "Pilih file terlebih dahulu.",
     "invalidFormat": "Format file harus .xlsx, .xls, atau .csv.",

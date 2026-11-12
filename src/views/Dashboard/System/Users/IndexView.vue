@@ -2,11 +2,14 @@
 import { confirmThen } from '@/lib/confirm';
 import { getRoleTypeVariant } from '@/lib/display';
 import { usePagination } from '@/composables/Common/usePagination';
+import { bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
+import BulkActionBar from '@/components/ui/BulkActionBar.vue';
+import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
@@ -16,9 +19,10 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from '@/components/ui/select';
 import { useUsersQuery, useUserFilterOptionsQuery } from '@/hooks/System/Users/user.queries';
-import { useDeleteUserMutation, useUnsuspendUserMutation } from '@/hooks/System/Users/user.mutations';
+import { useBulkUnsuspendUsersMutation, useDeleteUserMutation, useUnsuspendUserMutation } from '@/hooks/System/Users/user.mutations';
 import { Users, Plus, Edit, Trash2, Ban, CheckCircle } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
+import type { BulkResult } from '@/types/api';
 import type { User, UserFilters } from '@/types/System/Users/user';
 import SuspendUserDialog from './_components/SuspendUserDialog.vue';
 
@@ -57,6 +61,36 @@ const { data: filterOptions } = useUserFilterOptionsQuery();
 const { data, isLoading } = useUsersQuery(queryFilters);
 const { mutate: deleteUser, isPending: isDeleting } = useDeleteUserMutation();
 const { mutate: unsuspendUser, isPending: isUnsuspending } = useUnsuspendUserMutation();
+const { mutate: bulkUnsuspend, isPending: isBulkUnsuspending } = useBulkUnsuspendUsersMutation();
+
+const users = computed<User[]>(() => data.value?.data?.data ?? []);
+const selection = useBulkSelection();
+const { selectedIds } = selection;
+const isBulkSuspend = ref(false);
+const bulkResult = ref<BulkResult | null>(null);
+const showResult = ref(false);
+
+watch(queryFilters, selection.clear);
+
+const showResultIfSkipped = (result: BulkResult | null) => {
+  selection.clear();
+  if (result && result.skipped.length > 0) {
+    bulkResult.value = result;
+    showResult.value = true;
+  }
+};
+
+const openBulkSuspend = () => {
+  isBulkSuspend.value = true;
+  showSuspendDialog.value = true;
+};
+
+const handleBulkUnsuspend = () => {
+  confirmThen(
+    { title: t('system.users.index.unsuspendTitle'), message: t('system.users.index.bulkUnsuspendMessage', { count: selectedIds.value.length }) },
+    () => bulkUnsuspend({ user_ids: selectedIds.value }, { onSuccess: (res) => showResultIfSkipped(res.data) })
+  );
+};
 
 const hasActiveFilters = computed(() => {
   return (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
@@ -77,6 +111,7 @@ const handleDelete = (id: number) => {
 
 const openSuspendDialog = (user: User) => {
   suspendTarget.value = user;
+  isBulkSuspend.value = false;
   showSuspendDialog.value = true;
 };
 
@@ -85,6 +120,12 @@ const handleUnsuspend = (user: User) => {
 };
 
 const columns = computed<ColumnDef<User>[]>(() => [
+  ...(canSuspend.value ? [bulkSelectColumn<User>({
+    selection,
+    rows: () => users.value,
+    title: t('system.users.index.selectAll'),
+    isSelectable: (user) => user.id !== authStore.user?.id
+  })] : []),
   {
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('system.common.no')),
@@ -183,6 +224,15 @@ const columns = computed<ColumnDef<User>[]>(() => [
       </template>
     </PageHeader>
 
+    <BulkActionBar v-if="canSuspend" :count="selectedIds.length" :limit-reached="selection.limitReached.value" @clear="selection.clear">
+      <Button variant="destructive" @click="openBulkSuspend">
+        <Ban class="w-4 h-4" /> {{ t('system.users.index.suspendSelected') }}
+      </Button>
+      <Button variant="navy" :disabled="isBulkUnsuspending" @click="handleBulkUnsuspend">
+        <CheckCircle class="w-4 h-4" /> {{ t('system.users.index.unsuspendSelected') }}
+      </Button>
+    </BulkActionBar>
+
     <BaseTable
       :columns="columns"
       :data="data?.data?.data || []"
@@ -239,6 +289,17 @@ const columns = computed<ColumnDef<User>[]>(() => [
       </template>
     </BaseTable>
 
-    <SuspendUserDialog v-model:open="showSuspendDialog" :user="suspendTarget" />
+    <SuspendUserDialog
+      v-model:open="showSuspendDialog"
+      :user="suspendTarget"
+      :bulk-ids="isBulkSuspend ? selectedIds : []"
+      @done="showResultIfSkipped"
+    />
+    <BulkResultDialog
+      v-model:open="showResult"
+      :title="t('system.users.index.bulkResultTitle')"
+      entity="user"
+      :result="bulkResult"
+    />
   </div>
 </template>

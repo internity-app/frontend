@@ -7,7 +7,7 @@ import { useAuthStore } from '@/stores/auth'
 import { Button } from '@/components/ui/button'
 import { stripNotificationLinks } from '@/lib/notification'
 import { useNotificationsQuery, useUnreadCountQuery } from '@/hooks/Notifications/notification.queries'
-import { useBatchReadMutation } from '@/hooks/Notifications/notification.mutations'
+import { useBulkReadMutation } from '@/hooks/Notifications/notification.mutations'
 import { useNotificationNavigation } from '@/composables/Notifications/useNotificationNavigation'
 import type { AppNotification } from '@/types/Notifications/notification'
 import TopbarPanel from './TopbarPanel.vue'
@@ -22,7 +22,7 @@ const canUpdate = computed(() => authStore.hasPermission('auth:update'))
 const notificationFilters = ref({ page: 1, per_page: 5 })
 const { data: notificationsData, isLoading: isLoadingNotifications } = useNotificationsQuery(notificationFilters)
 const { data: unreadCountData } = useUnreadCountQuery()
-const { mutate: markAllAsRead, isPending: isMarkingAllRead } = useBatchReadMutation()
+const { mutate: markAllAsRead, isPending: isMarkingAllRead } = useBulkReadMutation()
 const { handleNotificationClick: navigateToNotificationTarget } = useNotificationNavigation()
 
 const unreadCount = computed(() => unreadCountData.value?.data?.unread_count || 0)

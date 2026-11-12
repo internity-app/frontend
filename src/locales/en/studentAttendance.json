@@ -40,6 +40,8 @@
       "checkInToday": "Check In Today",
       "export": "Export Data",
       "exportPdf": "Download PDF",
+      "selectAllPending": "Select all attendance records awaiting validation on this page",
+      "verifySelected": "Validate Selected",
       "manualInput": "Manual Entry",
       "searchPlaceholder": "Search student name or student ID...",
       "startDate": "Start Date",
@@ -187,6 +189,7 @@
     },
     "verifyDialog": {
       "title": "Validate Attendance",
+      "bulkDescription": "The {count} selected attendance records will be validated with the same decision and note.",
       "studentFallback": "Student",
       "decision": "Decision",
       "approve": "Approve Attendance",

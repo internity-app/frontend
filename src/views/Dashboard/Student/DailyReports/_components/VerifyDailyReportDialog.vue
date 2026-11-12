@@ -12,21 +12,26 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
 import { useAuthStore } from '@/stores/auth';
-import { useVerifyStudentDailyReportMutation } from '@/hooks/Student/DailyReports/dailyReport.mutations';
+import { useBulkVerifyStudentDailyReportsMutation, useVerifyStudentDailyReportMutation } from '@/hooks/Student/DailyReports/dailyReport.mutations';
 import { Loader2, CheckCheck, TriangleAlert, X } from '@lucide/vue';
 import { VERIFY_DAILY_REPORT_STATUS_OPTIONS } from '@/types/Student/DailyReports/dailyReport';
+import type { BulkResult } from '@/types/api';
 import type { DailyReport, DailyReportStatus } from '@/types/Student/DailyReports/dailyReport';
 
 const { t } = useI18n();
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   open: boolean;
   report: DailyReport | null;
-}>();
+  bulkIds?: number[];
+}>(), { bulkIds: () => [] });
 
 const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
+  (e: 'verified', result: BulkResult | null): void;
 }>();
+
+const isBulk = computed(() => props.bulkIds.length > 0);
 
 const schema = computed(() => z.object({
   report_status: z.enum(['Approved', 'Revision', 'Rejected'], {
@@ -46,7 +51,9 @@ const { handleSubmit, setFieldValue, resetForm, values } = useForm<VerifyFormVal
   initialValues: { report_status: undefined, feedback: '' },
 });
 
-const { mutate: verifyReport, isPending } = useVerifyStudentDailyReportMutation();
+const { mutate: verifyReport, isPending: isVerifying } = useVerifyStudentDailyReportMutation();
+const { mutate: bulkVerify, isPending: isBulkVerifying } = useBulkVerifyStudentDailyReportsMutation();
+const isPending = computed(() => isVerifying.value || isBulkVerifying.value);
 
 /**
  * Tanda tangan master dibaca lewat `auth:read`. Tanpa izin itu, persetujuan tetap dikirim
@@ -61,7 +68,25 @@ watch(() => props.open, (isOpen) => {
 });
 
 const onSubmit = handleSubmit((formValues) => {
-  if (!props.report || !formValues.report_status) return;
+  if (!formValues.report_status) return;
+
+  if (isBulk.value) {
+    const feedback = formValues.feedback.trim() || null;
+    if (props.bulkIds.length === 1) {
+      verifyReport(
+        { id: props.bulkIds[0], payload: { report_status: formValues.report_status, feedback } },
+        { onSuccess: () => { emit('update:open', false); emit('verified', null); } }
+      );
+      return;
+    }
+    bulkVerify(
+      { daily_report_ids: props.bulkIds, report_status: formValues.report_status, feedback },
+      { onSuccess: (res) => { emit('update:open', false); emit('verified', res.data); } }
+    );
+    return;
+  }
+
+  if (!props.report) return;
 
   verifyReport(
     { id: props.report.id, payload: { report_status: formValues.report_status, feedback: formValues.feedback.trim() || null } },
@@ -75,7 +100,10 @@ const onSubmit = handleSubmit((formValues) => {
     <DialogContent class="sm:max-w-lg">
       <DialogHeader>
         <DialogTitle>{{ t('studentJournal.dailyReports.verifyDialog.title') }}</DialogTitle>
-        <DialogDescription>
+        <DialogDescription v-if="isBulk">
+          {{ t('studentJournal.dailyReports.verifyDialog.bulkDescription', { count: bulkIds.length }) }}
+        </DialogDescription>
+        <DialogDescription v-else>
           {{ report?.student_name || t('studentJournal.dailyReports.verifyDialog.studentFallback') }} &middot; {{ report ? formatDateLong(report.report_date) : '-' }}
         </DialogDescription>
       </DialogHeader>

@@ -56,6 +56,10 @@ export interface VerifyDailyReportPayload {
   feedback?: string | null;
 }
 
+export interface BulkVerifyDailyReportPayload extends VerifyDailyReportPayload {
+  daily_report_ids: number[];
+}
+
 export const VERIFY_DAILY_REPORT_STATUS_OPTIONS: Array<{ value: DailyReportStatus }> = [
   { value: 'Approved' },
   { value: 'Revision' },

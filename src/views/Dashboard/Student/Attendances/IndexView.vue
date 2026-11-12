@@ -5,7 +5,10 @@ import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
+import { bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
 import PageHeader from '@/components/ui/PageHeader.vue';
+import BulkActionBar from '@/components/ui/BulkActionBar.vue';
+import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import PlacementFilter from '@/components/ui/PlacementFilter.vue';
@@ -33,6 +36,7 @@ import {
 } from '@/types/Student/Attendances/attendance';
 import type { Attendance, AttendanceExportPdfParams, AttendanceFile, AttendanceFilterOptionsParams, AttendanceFilters, AttendanceLocation } from '@/types/Student/Attendances/attendance';
 import type { AttendanceReportExportParams } from '@/types/School/Reports/Attendances/attendanceReport';
+import type { BulkResult } from '@/types/api';
 
 const { t, te } = useI18n();
 const router = useRouter();
@@ -142,9 +146,32 @@ const openDetail = (attendance: Attendance) => {
   router.push({ name: 'student.attendances.detail', params: { id: attendance.id } });
 };
 
+const attendances = computed<Attendance[]>(() => data.value?.data?.data ?? []);
+const selection = useBulkSelection();
+const { selectedIds } = selection;
+const isBulkVerify = ref(false);
+const bulkResult = ref<BulkResult | null>(null);
+const showResult = ref(false);
+
+watch(queryFilters, selection.clear);
+
 const openVerify = (attendance: Attendance) => {
   selectedAttendance.value = attendance;
+  isBulkVerify.value = false;
   showVerifyDialog.value = true;
+};
+
+const openBulkVerify = () => {
+  isBulkVerify.value = true;
+  showVerifyDialog.value = true;
+};
+
+const handleVerified = (result: BulkResult | null) => {
+  selection.clear();
+  if (result && result.skipped.length > 0) {
+    bulkResult.value = result;
+    showResult.value = true;
+  }
 };
 
 const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
@@ -172,6 +199,12 @@ const photoTime = (attendance: Attendance, kind: 'in' | 'out', label: string, co
 };
 
 const columns = computed<ColumnDef<Attendance>[]>(() => [
+  ...(canValidate.value ? [bulkSelectColumn<Attendance>({
+    selection,
+    rows: () => attendances.value,
+    title: t('studentAttendance.attendances.index.selectAllPending'),
+    isSelectable: (attendance) => attendance.verification_status === 'Pending'
+  })] : []),
   {
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('studentAttendance.attendances.index.columns.no')),
@@ -282,6 +315,12 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
       </template>
     </PageHeader>
 
+    <BulkActionBar v-if="canValidate" :count="selectedIds.length" :limit-reached="selection.limitReached.value" @clear="selection.clear">
+      <Button variant="navy" @click="openBulkVerify">
+        <CheckCircle class="w-4 h-4" /> {{ t('studentAttendance.attendances.index.verifySelected') }}
+      </Button>
+    </BulkActionBar>
+
     <BaseTable
       :columns="columns"
       :data="data?.data?.data || []"
@@ -329,7 +368,19 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
       </template>
     </BaseTable>
 
-    <VerifyAttendanceDialog v-if="canValidate" v-model:open="showVerifyDialog" :attendance="selectedAttendance" />
+    <VerifyAttendanceDialog
+      v-if="canValidate"
+      v-model:open="showVerifyDialog"
+      :attendance="selectedAttendance"
+      :bulk-ids="isBulkVerify ? selectedIds : []"
+      @verified="handleVerified"
+    />
+    <BulkResultDialog
+      v-model:open="showResult"
+      :title="t('ui.bulk.verifyResultTitle')"
+      entity="attendance"
+      :result="bulkResult"
+    />
     <ManualAttendanceDialog v-if="canManualInput" v-model:open="showManualDialog" />
     <ExportAttendanceDialog v-if="canExport" v-model:open="showExport" :filters="exportFilters" />
     <ImagePreviewDialog v-model:open="previewOpen" :images="previewImages" :start-index="previewStart" />

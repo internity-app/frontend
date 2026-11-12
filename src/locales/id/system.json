@@ -152,7 +152,12 @@
       "allRoles": "Semua Peran",
       "confirmDelete": "Yakin ingin menghapus pengguna ini?",
       "unsuspendTitle": "Pulihkan Akun",
-      "unsuspendMessage": "Pulihkan akun {name}? Pengguna dapat masuk kembali."
+      "unsuspendMessage": "Pulihkan akun {name}? Pengguna dapat masuk kembali.",
+      "selectAll": "Pilih semua pengguna di halaman ini",
+      "suspendSelected": "Tangguhkan Terpilih",
+      "unsuspendSelected": "Pulihkan Terpilih",
+      "bulkUnsuspendMessage": "Pulihkan {count} akun terpilih? Pengguna dapat masuk kembali.",
+      "bulkResultTitle": "Hasil Aksi Massal Pengguna"
     },
     "columns": {
       "name": "Nama Pengguna",
@@ -242,6 +247,7 @@
       "description": "{name} tidak akan bisa masuk dan semua sesi yang sedang aktif diakhiri. Alasan akan dicatat dan ditampilkan kepada pengguna saat mencoba masuk.",
       "reason": "Alasan Penangguhan",
       "reasonPlaceholder": "Jelaskan alasan penangguhan akun...",
+      "bulkDescription": "Berikan alasan penangguhan untuk {count} akun terpilih.",
       "submit": "Tangguhkan",
       "reasonRequired": "Alasan wajib diisi",
       "reasonMin": "Alasan minimal 5 karakter",

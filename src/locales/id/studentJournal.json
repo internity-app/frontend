@@ -17,6 +17,8 @@
       "write": "Tulis Jurnal",
       "export": "Ekspor Data",
       "exportPdf": "Unduh PDF",
+      "selectAllPending": "Pilih semua jurnal yang menunggu verifikasi di halaman ini",
+      "verifySelected": "Verifikasi Terpilih",
       "downloadZip": "Unduh Dokumentasi (ZIP)",
       "searchStudent": "Cari uraian, kendala, atau solusi...",
       "searchStaff": "Cari nama siswa, NIS, atau uraian...",
@@ -92,6 +94,7 @@
     },
     "verifyDialog": {
       "title": "Verifikasi Jurnal Harian",
+      "bulkDescription": "{count} jurnal terpilih akan diverifikasi dengan keputusan dan catatan yang sama.",
       "studentFallback": "Siswa",
       "decision": "Keputusan",
       "options": {

@@ -71,21 +71,13 @@ export interface CertificateFilters {
   internship_placement_id?: number;
 }
 
-export interface BatchGenerateCertificatePayload {
+export interface BulkGenerateCertificatePayload {
   internship_placement_ids: number[];
   certificate_template_id?: number;
 }
 
-export interface BatchSignCertificatePayload {
+export interface BulkSignCertificatePayload {
   certificate_ids: number[];
-}
-
-/** Respons `batch-generate` dan `batch-sign`; `skipped` berisi alasan per id (kosong berupa objek kosong atau array). */
-export interface BatchCertificateResult {
-  total_requested: number;
-  total_processed: number;
-  processed_ids: number[];
-  skipped: Record<string, string> | string[];
 }
 
 export interface GenerateCertificatePayload {

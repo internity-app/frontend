@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { CertificateService } from '@/services/School/Certificates/certificate.service';
-import type { BatchGenerateCertificatePayload, BatchSignCertificatePayload, GenerateCertificatePayload } from '@/types/School/Certificates/certificate';
+import type { BulkGenerateCertificatePayload, BulkSignCertificatePayload, GenerateCertificatePayload } from '@/types/School/Certificates/certificate';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
@@ -20,11 +20,11 @@ export const useGenerateCertificateMutation = () => {
   });
 };
 
-export const useBatchGenerateCertificatesMutation = () => {
+export const useBulkGenerateCertificatesMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: BatchGenerateCertificatePayload) => CertificateService.batchGenerateCertificates(payload),
+    mutationFn: (payload: BulkGenerateCertificatePayload) => CertificateService.bulkGenerateCertificates(payload),
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['school-certificates'] });
@@ -35,11 +35,11 @@ export const useBatchGenerateCertificatesMutation = () => {
   });
 };
 
-export const useBatchSignCertificatesMutation = () => {
+export const useBulkSignCertificatesMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: BatchSignCertificatePayload) => CertificateService.batchSignCertificates(payload),
+    mutationFn: (payload: BulkSignCertificatePayload) => CertificateService.bulkSignCertificates(payload),
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['school-certificates'] });

@@ -1,10 +1,9 @@
 import api from '@/plugins/axios';
 import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
-import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
+import type { ApiResponse, ApiPaginationResponse, BulkResult } from '@/types/api';
 import type { GuidanceEntry, GuidanceJournal } from '@/types/Student/GuidanceEntries/guidanceEntry';
 import type {
-  BatchSignGuidanceEntriesPayload,
-  BatchSignGuidanceEntriesResult,
+  BulkSignGuidanceEntriesPayload,
   SchoolGuidanceEntryFilters,
   SchoolReportTitlePayload,
   SignGuidanceEntryPayload,
@@ -26,8 +25,8 @@ export const SchoolGuidanceEntryService = {
     return response.data;
   },
 
-  batchSign: async (payload: BatchSignGuidanceEntriesPayload) => {
-    const response = await api.post<ApiResponse<BatchSignGuidanceEntriesResult>>('v1/school/guidance-entries/batch-sign', payload);
+  bulkSign: async (payload: BulkSignGuidanceEntriesPayload) => {
+    const response = await api.post<ApiResponse<BulkResult>>('v1/school/guidance-entries/bulk-sign', payload);
     return response.data;
   },
 

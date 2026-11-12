@@ -13,17 +13,19 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useCertificatesQuery } from '@/hooks/School/Certificates/certificate.queries';
-import { useSignCertificateMutation, useDeleteCertificateMutation, useBatchSignCertificatesMutation } from '@/hooks/School/Certificates/certificate.mutations';
-import BatchCertificateResultDialog from './_components/BatchCertificateResultDialog.vue';
+import { useSignCertificateMutation, useDeleteCertificateMutation, useBulkSignCertificatesMutation } from '@/hooks/School/Certificates/certificate.mutations';
+import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
 import { useRouter } from 'vue-router';
 import { Award, Plus, Trash2, PenLine, Download, Eye } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
 import { resolveStorageUrl } from '@/lib/file';
 import { useAuthStore } from '@/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
+import { BULK_MAX_ITEMS, bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
 import type { ColumnDef } from '@tanstack/vue-table';
+import type { BulkResult } from '@/types/api';
 import { CERTIFICATE_STATUS_OPTIONS, CERTIFICATE_STATUS_VARIANTS } from '@/types/School/Certificates/certificate';
-import type { BatchCertificateResult, Certificate, CertificateFilters, CertificateStatus } from '@/types/School/Certificates/certificate';
+import type { Certificate, CertificateFilters, CertificateStatus } from '@/types/School/Certificates/certificate';
 
 const { t, te } = useI18n();
 const authStore = useAuthStore();
@@ -57,50 +59,28 @@ const { data: filterOptions } = authStore.hasPermission('placements:read') ? use
 const { mutate: signCertificate, isPending: isSigning } = useSignCertificateMutation();
 const { mutate: deleteCertificate, isPending: isDeleting } = useDeleteCertificateMutation();
 
-const { mutate: batchSign, isPending: isBatchSigning } = useBatchSignCertificatesMutation();
+const { mutate: bulkSign, isPending: isBulkSigning } = useBulkSignCertificatesMutation();
 
 const certificates = computed<Certificate[]>(() => data.value?.data?.data || []);
 const isSelectable = (certificate: Certificate) => certificate.status === 'Draft';
-const selectedIds = ref<number[]>([]);
-const pageSelectableIds = computed(() => certificates.value.filter(isSelectable).map((c) => c.id));
-const allPageSelected = computed(
-  () => pageSelectableIds.value.length > 0 && pageSelectableIds.value.every((id) => selectedIds.value.includes(id))
-);
-const somePageSelected = computed(
-  () => !allPageSelected.value && pageSelectableIds.value.some((id) => selectedIds.value.includes(id))
-);
+const selection = useBulkSelection();
+const { selectedIds } = selection;
 
-const toggleOne = (id: number) => {
-  selectedIds.value = selectedIds.value.includes(id)
-    ? selectedIds.value.filter((item) => item !== id)
-    : [...selectedIds.value, id];
-};
-
-const toggleAllOnPage = () => {
-  selectedIds.value = allPageSelected.value
-    ? selectedIds.value.filter((id) => !pageSelectableIds.value.includes(id))
-    : Array.from(new Set([...selectedIds.value, ...pageSelectableIds.value]));
-};
-
-const batchResult = ref<BatchCertificateResult | null>(null);
-const batchKind = ref<'generate' | 'sign'>('sign');
+const bulkResult = ref<BulkResult | null>(null);
 const showResult = ref(false);
 
-const showBatchResult = (kind: 'generate' | 'sign', result: BatchCertificateResult) => {
-  batchKind.value = kind;
-  batchResult.value = result;
-  showResult.value = true;
-};
-
-const handleBatchSign = () => {
+const handleBulkSign = () => {
   if (selectedIds.value.length === 0) return;
   confirmThen({
-    title: t('schoolPlacement.certificates.batch.signConfirm.title'),
-    message: t('schoolPlacement.certificates.batch.signConfirm.message', { count: selectedIds.value.length })
-  }, () => batchSign({ certificate_ids: selectedIds.value }, {
+    title: t('schoolPlacement.certificates.bulk.signConfirm.title'),
+    message: t('schoolPlacement.certificates.bulk.signConfirm.message', { count: selectedIds.value.length })
+  }, () => bulkSign({ certificate_ids: selectedIds.value }, {
     onSuccess: (res) => {
-      selectedIds.value = [];
-      showBatchResult('sign', res.data);
+      selection.clear();
+      if (res.data.skipped.length > 0) {
+        bulkResult.value = res.data;
+        showResult.value = true;
+      }
     }
   }));
 };
@@ -151,25 +131,13 @@ const identityLine = (label: string, value: string | null | undefined) =>
   value ? h('span', { class: 'flex gap-1.5 text-xs' }, [h('span', { class: 'text-slate-400' }, label), h('span', { class: 'text-slate-600' }, value)]) : null;
 
 const columns = computed<ColumnDef<Certificate>[]>(() => [
-  ...(canSign.value ? [{
-    id: 'select',
-    header: () => h('input', {
-      type: 'checkbox',
-      class: 'size-4 accent-teal-600 cursor-pointer',
-      title: t('schoolPlacement.certificates.batch.selectAll'),
-      checked: allPageSelected.value,
-      indeterminate: somePageSelected.value,
-      disabled: pageSelectableIds.value.length === 0 || isBatchSigning.value,
-      onChange: toggleAllOnPage
-    }),
-    cell: ({ row }: { row: { original: Certificate } }) => h('input', {
-      type: 'checkbox',
-      class: 'size-4 accent-teal-600 cursor-pointer',
-      checked: selectedIds.value.includes(row.original.id),
-      disabled: !isSelectable(row.original) || isBatchSigning.value,
-      onChange: () => toggleOne(row.original.id)
-    })
-  }] : []),
+  ...(canSign.value ? [bulkSelectColumn<Certificate>({
+    selection,
+    rows: () => certificates.value,
+    title: t('schoolPlacement.certificates.bulk.selectAll'),
+    isSelectable,
+    isDisabled: () => isBulkSigning.value
+  })] : []),
   {
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolPlacement.certificates.index.columns.no')),
@@ -276,8 +244,9 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
           <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.certificates.generate' })">
             <Plus class="w-4 h-4 " /> {{ t('schoolPlacement.certificates.index.create') }}
           </Button>
-          <Button v-if="canSign" variant="outline" :disabled="selectedIds.length === 0 || isBatchSigning" @click="handleBatchSign">
-            <PenLine class="w-4 h-4" /> {{ t('schoolPlacement.certificates.batch.signSelected', { count: selectedIds.length }) }}
+          <span v-if="canSign && selection.limitReached.value" class="self-center text-xs text-slate-600">{{ t('ui.bulk.limitReached', { max: BULK_MAX_ITEMS }) }}</span>
+          <Button v-if="canSign" variant="outline" :disabled="selectedIds.length === 0 || isBulkSigning" @click="handleBulkSign">
+            <PenLine class="w-4 h-4" /> {{ t('schoolPlacement.certificates.bulk.signSelected', { count: selectedIds.length }) }}
           </Button>
         </div>
       </template>
@@ -328,6 +297,11 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
       </template>
     </BaseTable>
 
-    <BatchCertificateResultDialog v-model:open="showResult" :kind="batchKind" :result="batchResult" />
+    <BulkResultDialog
+      v-model:open="showResult"
+      :title="t('schoolPlacement.certificates.bulk.result.signTitle')"
+      entity="certificate"
+      :result="bulkResult"
+    />
   </div>
 </template>

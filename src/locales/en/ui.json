@@ -121,6 +121,29 @@
     "wita": "WITA (Asia/Makassar)",
     "wit": "WIT (Asia/Jayapura)"
   },
+  "bulk": {
+    "selected": "{count} selected",
+    "clear": "Clear Selection",
+    "limitReached": "At most {max} items per action.",
+    "summary": "{processed} processed, {skipped} skipped.",
+    "skipped": "Skipped ({count})",
+    "item": "{entity} #{id}: {reason}",
+    "close": "Close",
+    "verifyResultTitle": "Bulk Verification Result",
+    "entities": {
+      "placement": "Placement",
+      "certificate": "Certificate",
+      "guidanceEntry": "Guidance note",
+      "attendance": "Attendance",
+      "dailyReport": "Journal",
+      "leave": "Leave",
+      "company": "Company",
+      "major": "Major",
+      "user": "Account",
+      "invitation": "Invitation",
+      "announcement": "Announcement"
+    }
+  },
   "importFile": {
     "required": "Please choose a file first.",
     "invalidFormat": "The file must be .xlsx, .xls, or .csv.",

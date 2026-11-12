@@ -17,6 +17,8 @@
       "write": "Write Journal",
       "export": "Export Data",
       "exportPdf": "Download PDF",
+      "selectAllPending": "Select all journals awaiting verification on this page",
+      "verifySelected": "Verify Selected",
       "downloadZip": "Download Documentation (ZIP)",
       "searchStudent": "Search description, obstacles, or solutions...",
       "searchStaff": "Search student name, student ID, or description...",
@@ -92,6 +94,7 @@
     },
     "verifyDialog": {
       "title": "Verify Daily Journal",
+      "bulkDescription": "The {count} selected journals will be verified with the same decision and feedback.",
       "studentFallback": "Student",
       "decision": "Decision",
       "options": {

@@ -34,6 +34,10 @@ export interface DispatchCompanyInvitationsPayload {
   invitation_ids?: number[];
 }
 
+export interface BulkCompanyInvitationsPayload {
+  invitation_ids: number[];
+}
+
 export interface DispatchCompanyInvitationsResult {
   queued_count: number;
 }

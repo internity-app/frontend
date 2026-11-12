@@ -1,7 +1,8 @@
 import api from '@/plugins/axios';
-import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
+import type { ApiResponse, ApiPaginationResponse, BulkResult } from '@/types/api';
 import type {
   ActivePlatformAnnouncementResponse,
+  BulkPlatformAnnouncementsPayload,
   PlatformAnnouncement,
   PlatformAnnouncementFilters,
   StorePlatformAnnouncementPayload,
@@ -51,6 +52,16 @@ export const PlatformAnnouncementService = {
 
   async deactivateAnnouncement(id: number | string): Promise<ApiResponse<PlatformAnnouncement>> {
     const response = await api.post<ApiResponse<PlatformAnnouncement>>(`/v1/platform/announcements/${id}/deactivate`);
+    return response.data;
+  },
+
+  async bulkActivateAnnouncements(payload: BulkPlatformAnnouncementsPayload): Promise<ApiResponse<BulkResult>> {
+    const response = await api.post<ApiResponse<BulkResult>>('/v1/platform/announcements/bulk-activate', payload);
+    return response.data;
+  },
+
+  async bulkDeactivateAnnouncements(payload: BulkPlatformAnnouncementsPayload): Promise<ApiResponse<BulkResult>> {
+    const response = await api.post<ApiResponse<BulkResult>>('/v1/platform/announcements/bulk-deactivate', payload);
     return response.data;
   },
 };

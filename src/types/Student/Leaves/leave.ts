@@ -102,6 +102,10 @@ export interface VerifyLeavePayload {
   status: LeaveApprovalStatus;
 }
 
+export interface BulkVerifyLeavePayload extends VerifyLeavePayload {
+  leave_ids: number[];
+}
+
 export const LEAVE_MAX_ATTACHMENTS = 5;
 export const LEAVE_MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024;
 export const LEAVE_ATTACHMENT_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];

@@ -46,6 +46,18 @@ export const useUserFilterOptionsQuery = () => {
   });
 };
 
+export const useAssignableRolesQuery = (enabled: Ref<boolean>) => {
+  return useQuery({
+    queryKey: ['assignableRoles'],
+    queryFn: () => UserService.getAssignableRoles(),
+    enabled,
+    throwOnError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+      return false;
+    }
+  });
+};
+
 export const useUserFormOptionsQuery = () => {
   return useQuery({
     queryKey: ['userFormOptions'],

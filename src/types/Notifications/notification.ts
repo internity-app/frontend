@@ -15,12 +15,12 @@ export interface FcmTokenPayload {
   fcm_token: string;
 }
 
-export interface BatchReadNotificationsPayload {
+export interface BulkReadNotificationsPayload {
   notification_ids?: number[];
   all?: boolean;
 }
 
-export interface BatchDeleteNotificationsPayload {
+export interface BulkDeleteNotificationsPayload {
   notification_ids?: number[];
   clear_read?: boolean;
 }

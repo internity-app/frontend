@@ -68,6 +68,10 @@ export interface StorePlatformAnnouncementPayload {
   ends_at?: string | null;
 }
 
+export interface BulkPlatformAnnouncementsPayload {
+  announcement_ids: number[];
+}
+
 export interface UpdatePlatformAnnouncementPayload extends Partial<StorePlatformAnnouncementPayload> {}
 
 export interface PlatformAnnouncementFilters {

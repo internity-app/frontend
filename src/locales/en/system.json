@@ -152,7 +152,12 @@
       "allRoles": "All Roles",
       "confirmDelete": "Are you sure you want to delete this user?",
       "unsuspendTitle": "Restore Account",
-      "unsuspendMessage": "Restore the account of {name}? The user will be able to sign in again."
+      "unsuspendMessage": "Restore the account of {name}? The user will be able to sign in again.",
+      "selectAll": "Select all users on this page",
+      "suspendSelected": "Suspend Selected",
+      "unsuspendSelected": "Restore Selected",
+      "bulkUnsuspendMessage": "Restore {count} selected accounts? The users will be able to sign in again.",
+      "bulkResultTitle": "Bulk User Action Result"
     },
     "columns": {
       "name": "User Name",
@@ -242,6 +247,7 @@
       "description": "{name} will not be able to sign in and all active sessions will be ended. The reason will be recorded and shown to the user when they try to sign in.",
       "reason": "Suspension Reason",
       "reasonPlaceholder": "Explain the reason for suspending the account...",
+      "bulkDescription": "Provide a suspension reason for the {count} selected accounts.",
       "submit": "Suspend",
       "reasonRequired": "Reason is required",
       "reasonMin": "Reason must be at least 5 characters",

@@ -1,9 +1,10 @@
 import api from '@/plugins/axios';
 import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
-import type { ApiResponse, ApiPaginationResponse, DownloadedFile } from '@/types/api';
+import type { ApiResponse, ApiPaginationResponse, BulkResult, DownloadedFile } from '@/types/api';
 import type {
   Attendance,
   AttendanceExportPdfParams,
+  BulkVerifyAttendancePayload,
   AttendanceFilterOptions,
   AttendanceFilterOptionsParams,
   AttendanceFilters,
@@ -67,6 +68,11 @@ export const AttendanceService = {
 
   verifyAttendance: async (id: number, payload: VerifyAttendancePayload) => {
     const response = await api.post<ApiResponse<null>>(`v1/student/attendance/${id}/verify`, payload);
+    return response.data;
+  },
+
+  bulkVerifyAttendances: async (payload: BulkVerifyAttendancePayload) => {
+    const response = await api.post<ApiResponse<BulkResult>>('v1/student/attendance/bulk-verify', payload);
     return response.data;
   },
 

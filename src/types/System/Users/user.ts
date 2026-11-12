@@ -51,6 +51,19 @@ export interface SuspendUserPayload {
   reason: string;
 }
 
+export interface BulkAssignRolesPayload {
+  user_ids: number[];
+  role_ids: number[];
+}
+
+export interface BulkSuspendUsersPayload extends SuspendUserPayload {
+  user_ids: number[];
+}
+
+export interface BulkUnsuspendUsersPayload {
+  user_ids: number[];
+}
+
 export interface UserFilters {
   search?: string;
   role_id?: number | string | 'all';

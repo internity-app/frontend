@@ -43,6 +43,30 @@ export interface DownloadedFile {
 
 export type ReportExportFormat = 'xlsx' | 'pdf';
 
+export interface BulkSkippedItem {
+  id: number;
+  reason: string;
+}
+
+export interface BulkResult {
+  processed_count: number;
+  processed_ids: number[];
+  skipped: BulkSkippedItem[];
+}
+
+export type BulkEntity =
+  | 'placement'
+  | 'certificate'
+  | 'guidanceEntry'
+  | 'attendance'
+  | 'dailyReport'
+  | 'leave'
+  | 'company'
+  | 'major'
+  | 'user'
+  | 'invitation'
+  | 'announcement';
+
 export interface ApiPaginationResponse<T> {
   data: T[];
   links: PaginationLinks;

@@ -40,6 +40,8 @@
       "checkInToday": "Presensi Hari Ini",
       "export": "Ekspor Data",
       "exportPdf": "Unduh PDF",
+      "selectAllPending": "Pilih semua presensi yang menunggu validasi di halaman ini",
+      "verifySelected": "Validasi Terpilih",
       "manualInput": "Input Manual",
       "searchPlaceholder": "Cari nama siswa atau NIS...",
       "startDate": "Tanggal Mulai",
@@ -187,6 +189,7 @@
     },
     "verifyDialog": {
       "title": "Validasi Presensi",
+      "bulkDescription": "{count} presensi terpilih akan divalidasi dengan keputusan dan catatan yang sama.",
       "studentFallback": "Siswa",
       "decision": "Keputusan",
       "approve": "Setujui Kehadiran",

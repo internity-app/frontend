@@ -20,7 +20,8 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useStudentLeavesQuery } from '@/hooks/Student/Leaves/leave.queries';
 import { useDeleteStudentLeaveMutation, useExportLeavesMutation } from '@/hooks/Student/Leaves/leave.mutations';
-import ExportFormatMenu from '@/components/ui/ExportFormatMenu.vue';import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
+import ExportFormatMenu from '@/components/ui/ExportFormatMenu.vue';
+import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import VerifyLeaveDialog from './_components/VerifyLeaveDialog.vue';
 import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getLeaveStatusVariant, isLeaveAwaitingVerification, isLeaveEditable, isLeaveFullyApproved, needsCompanyApproval } from './_components/leaveHelpers';
 import { CalendarOff, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from '@lucide/vue';
@@ -201,6 +202,11 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
     ]),
   } satisfies ColumnDef<Leave>]),
   {
+    id: 'placement',
+    header: t('studentServices.leaves.index.columns.placement'),
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, row.original.internship_placement?.company?.name || '-'),
+  },
+  {
     id: 'leave_type',
     header: t('studentServices.leaves.index.columns.typeAndTime'),
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
@@ -345,9 +351,7 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
     />
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('ui.bulk.verifyResultTitle')"
-      entity="leave"
-      :result="bulkResult"
+      :title="t('ui.bulk.verifyResultTitle')"      :result="bulkResult"
     />
   </div>
 </template>

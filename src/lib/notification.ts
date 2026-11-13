@@ -1,5 +1,5 @@
-/** Backend menulis tautan di isi notifikasi dengan format markdown `[label](https://...)`. */
-const MARKDOWN_LINK = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g
+/** Backend menulis tautan di isi notifikasi dengan format markdown `[label](https://...)`; di lokal berupa `http://` (MinIO). */
+const MARKDOWN_LINK = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g
 
 export interface NotificationLink {
   label: string

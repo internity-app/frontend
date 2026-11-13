@@ -58,19 +58,6 @@ export interface BulkResult {
   skipped: BulkSkippedItem[];
 }
 
-export type BulkEntity =
-  | 'placement'
-  | 'certificate'
-  | 'guidanceEntry'
-  | 'attendance'
-  | 'dailyReport'
-  | 'leave'
-  | 'company'
-  | 'major'
-  | 'user'
-  | 'invitation'
-  | 'announcement';
-
 export interface ApiPaginationResponse<T> {
   data: T[];
   links: PaginationLinks;

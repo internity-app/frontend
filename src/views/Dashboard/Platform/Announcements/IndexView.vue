@@ -288,9 +288,7 @@ const columns = computed<ColumnDef<PlatformAnnouncement>[]>(() => [
 
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('platform.announcements.index.bulkResultTitle')"
-      entity="announcement"
-      :result="bulkResult"
+      :title="t('platform.announcements.index.bulkResultTitle')"      :result="bulkResult"
     />
   </div>
 </template>

@@ -1,14 +1,19 @@
 {
   "index": {
     "connectionWarning": "Realtime connection is not established. New messages may be delayed until it reconnects.",
+    "title": "Messages",
+    "selectTitle": "Select a conversation",
     "selectPrompt": "Select a conversation or start a new one.",
+    "startChat": "Start a conversation",
     "loadMore": "Load more"
   },
   "list": {
     "searchPlaceholder": "Search conversations...",
     "newChat": "New conversation",
     "manageFilters": "Manage filters",
-    "empty": "No conversations yet. Start a new conversation with the button above.",
+    "emptyTitle": "No conversations yet",
+    "empty": "Start a new conversation with a supervisor, a student, or a group.",
+    "noMatch": "No conversations match.",
     "groupCreated": "Group created",
     "you": "You: {text}",
     "senderPreview": "{name}: {text}",
@@ -28,13 +33,17 @@
     "searchPlaceholder": "Search messages (at least {min} characters)",
     "searching": "Searching...",
     "noSearchResults": "No matching messages.",
-    "empty": "No messages yet. Start the conversation now.",
+    "emptyTitle": "No messages yet",
+    "empty": "Send the first message to start the conversation.",
+    "closeSearch": "Close search",
+    "scrollToBottom": "Jump to latest",
     "selectedCount": "{count} selected",
     "selectHint": "· tap your messages to select them",
     "left": "You are no longer a member of this conversation.",
     "deleteTitle": "Delete Message",
     "deleteOne": "This message will be deleted for all members of the conversation.",
-    "deleteMany": "{count} messages will be deleted for all members of the conversation."
+    "deleteMany": "{count} messages will be deleted for all members of the conversation.",
+    "deleteResultTitle": "Delete Messages Result"
   },
   "bubble": {
     "deleted": "This message has been deleted.",
@@ -63,6 +72,7 @@
     "cancel": "Cancel",
     "send": "Send",
     "attach": "Attach file",
+    "removeAttachment": "Remove attachment",
     "placeholder": "Type a message...",
     "record": "Record voice message",
     "saveChanges": "Save changes"

@@ -86,8 +86,6 @@
     "detail": {
       "title": "Internship Placement Detail",
       "subtitle": "Complete information about the student's internship placement.",
-      "loading": "Loading placement details...",
-      "studentNumber": "Student ID",
       "placementType": "Placement Type",
       "period": "Period",
       "duration": "Internship Period",
@@ -313,7 +311,6 @@
         "pending": "Reply letter to follow"
       },
       "answerSource": {
-        "company": "Answered by the company in the app",
         "school": "Recorded by the school"
       },
       "companyAnswerNone": "Not answered by the company yet",
@@ -420,7 +417,6 @@
     "detail": {
       "title": "Company Details",
       "subtitle": "Complete information about the partner company.",
-      "loading": "Loading company details...",
       "joinedSince": "Joined since: {date}",
       "partnershipStatus": "Partnership Status",
       "website": "Website",

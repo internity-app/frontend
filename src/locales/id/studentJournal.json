@@ -55,13 +55,10 @@
     },
     "detail": {
       "title": "Detail Jurnal Harian",
-      "loading": "Memuat data jurnal...",
       "verify": "Verifikasi",
-      "student": "Siswa",
       "placement": "Penempatan",
       "supervisor": "Guru Pembimbing",
       "workHours": "Jam Kerja",
-      "status": "Status",
       "sections": {
         "workDescription": "Uraian Kegiatan",
         "tools": "Alat / Perangkat yang Digunakan",

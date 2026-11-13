@@ -8,6 +8,10 @@ export interface StudentPlacement {
   branch_name: string | null;
   start_date: string;
   end_date: string;
+  /** Hanya dikirim untuk `active_placements` pada dashboard orang tua. */
+  attendance_summary?: AttendanceSummary | null;
+  journal_summary?: JournalSummary | null;
+  today_attendance?: TodayAttendance | null;
 }
 
 export interface AttendanceSummary {

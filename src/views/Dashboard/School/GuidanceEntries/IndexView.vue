@@ -261,9 +261,7 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
 
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('guidanceJournal.bulkSign.resultTitle')"
-      entity="guidanceEntry"
-      :result="bulkResult"
+      :title="t('guidanceJournal.bulkSign.resultTitle')"      :result="bulkResult"
     />
   </div>
 </template>

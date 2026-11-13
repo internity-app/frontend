@@ -128,7 +128,6 @@
     "detail": {
       "title": "Feedback Details",
       "subtitle": "View complete information about the user report.",
-      "loading": "Loading details...",
       "reportInfo": "Report Information",
       "user": "User",
       "category": "Category",

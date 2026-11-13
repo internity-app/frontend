@@ -305,9 +305,7 @@ const onSubmit = handleSubmit(async (formValues) => {
 
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('schoolAcademic.categories.mapCompanies.bulkResultTitle')"
-      entity="company"
-      :result="bulkResult"
+      :title="t('schoolAcademic.categories.mapCompanies.bulkResultTitle')"      :result="bulkResult"
       @update:open="(open) => { if (!open) goToCategories(); }"
     />
   </div>

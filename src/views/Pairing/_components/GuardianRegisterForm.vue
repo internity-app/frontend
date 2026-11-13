@@ -96,9 +96,9 @@ const handleGoogleCallback = (response: CallbackTypes.CredentialPopupResponse) =
 
 <template>
   <div>
-    <form class="grid gap-x-6 gap-y-4 md:grid-cols-2" @submit="onSubmit">
+    <form class="grid gap-x-6 gap-y-0 md:grid-cols-2" @submit="onSubmit">
       <FormField v-slot="{ value, handleChange }" name="relationship">
-        <FormItem class="md:col-span-2">
+        <FormItem class="relative pb-5 md:col-span-2">
           <FormLabel class="text-sm font-medium text-slate-900">{{ t('pairing.register.relationship') }}</FormLabel>
           <RadioGroup :model-value="value" class="grid-cols-3 gap-2" @update:model-value="handleChange">
             <RadioGroupItem
@@ -110,47 +110,47 @@ const handleGoogleCallback = (response: CallbackTypes.CredentialPopupResponse) =
               {{ t(`pairing.register.relationshipOptions.${option}`) }}
             </RadioGroupItem>
           </RadioGroup>
-          <FormMessage />
+          <FormMessage class="absolute bottom-0 left-0 text-xs leading-4" />
         </FormItem>
       </FormField>
 
       <FormField v-slot="{ componentField }" name="full_name">
-        <FormItem>
+        <FormItem class="relative pb-5">
           <FormLabel class="text-sm font-medium text-slate-900">{{ t('pairing.register.fullName') }}</FormLabel>
           <FormControl>
             <Input :placeholder="t('pairing.register.fullNamePlaceholder')" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" autocomplete="name" v-bind="componentField" />
           </FormControl>
-          <FormMessage />
+          <FormMessage class="absolute bottom-0 left-0 text-xs leading-4" />
         </FormItem>
       </FormField>
 
       <FormField v-slot="{ componentField }" name="email">
-        <FormItem>
+        <FormItem class="relative pb-5">
           <FormLabel class="text-sm font-medium text-slate-900">{{ t('pairing.register.email') }}</FormLabel>
           <FormControl>
             <Input type="email" :placeholder="t('pairing.register.emailPlaceholder')" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" autocomplete="email" v-bind="componentField" />
           </FormControl>
-          <FormMessage />
+          <FormMessage class="absolute bottom-0 left-0 text-xs leading-4" />
         </FormItem>
       </FormField>
 
       <FormField v-slot="{ componentField }" name="phone_number">
-        <FormItem>
+        <FormItem class="relative pb-5">
           <FormLabel class="text-sm font-medium text-slate-900">{{ t('pairing.register.phone') }}</FormLabel>
           <FormControl>
             <Input type="tel" :placeholder="t('pairing.register.phonePlaceholder')" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" autocomplete="tel" v-bind="componentField" />
           </FormControl>
-          <FormMessage />
+          <FormMessage class="absolute bottom-0 left-0 text-xs leading-4" />
         </FormItem>
       </FormField>
 
       <FormField v-slot="{ componentField }" name="password">
-        <FormItem>
+        <FormItem class="relative pb-5">
           <FormLabel class="text-sm font-medium text-slate-900">{{ t('pairing.register.password') }}</FormLabel>
           <FormControl>
             <PasswordInput :placeholder="t('pairing.register.passwordPlaceholder')" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" autocomplete="new-password" v-bind="componentField" />
           </FormControl>
-          <FormMessage />
+          <FormMessage class="absolute bottom-0 left-0 text-xs leading-4" />
         </FormItem>
       </FormField>
 

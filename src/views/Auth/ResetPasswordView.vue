@@ -141,9 +141,9 @@ const onSubmit = form.handleSubmit(async (values) => {
             class="h-11 w-12 rounded-md border border-slate-200 bg-white text-center text-xl font-bold text-navy-internity uppercase shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-navy-internity focus-visible:ring-3 focus-visible:ring-navy-internity/15 disabled:opacity-50"
           />
         </PinInputRoot>
-        <p v-if="otpForm.errors.value.token" class="mt-2 text-center text-sm font-medium text-destructive">{{ otpForm.errors.value.token }}</p>
+        <p class="mt-2 h-5 text-center text-sm font-medium text-destructive">{{ otpForm.errors.value.token }}</p>
 
-        <Button type="submit" variant="navy" class="mt-8 h-12 w-full rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isVerifying">
+        <Button type="submit" variant="navy" class="mt-1 h-12 w-full rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isVerifying">
           <Loader2 v-if="isVerifying" class="size-5 animate-spin" />
           <span v-else>{{ t('auth.reset.verify') }}</span>
         </Button>
@@ -161,9 +161,9 @@ const onSubmit = form.handleSubmit(async (values) => {
         </p>
       </form>
 
-      <form v-else class="mt-8 space-y-4" @submit="onSubmit">
+      <form v-else class="mt-8 space-y-0" @submit="onSubmit">
         <FormField v-slot="{ componentField }" name="password">
-          <FormItem>
+          <FormItem class="relative pb-5">
             <FormControl>
               <PasswordInput
                 autocomplete="new-password"
@@ -173,12 +173,12 @@ const onSubmit = form.handleSubmit(async (values) => {
                 class="h-12 rounded-full border-slate-200 bg-white px-5 placeholder:text-slate-400"
               />
             </FormControl>
-            <FormMessage class="ml-5" />
+            <FormMessage class="absolute bottom-0 left-5 text-xs leading-4" />
           </FormItem>
         </FormField>
 
         <FormField v-slot="{ componentField }" name="confirmPassword">
-          <FormItem>
+          <FormItem class="relative pb-5">
             <FormControl>
               <PasswordInput
                 autocomplete="new-password"
@@ -188,7 +188,7 @@ const onSubmit = form.handleSubmit(async (values) => {
                 class="h-12 rounded-full border-slate-200 bg-white px-5 placeholder:text-slate-400"
               />
             </FormControl>
-            <FormMessage class="ml-5" />
+            <FormMessage class="absolute bottom-0 left-5 text-xs leading-4" />
           </FormItem>
         </FormField>
 

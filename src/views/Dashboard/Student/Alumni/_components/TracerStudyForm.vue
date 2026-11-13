@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InfoNote from '@/components/ui/InfoNote.vue';
 import { computed, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm, useFieldArray } from 'vee-validate';
@@ -200,7 +201,7 @@ const onSubmit = handleSubmit((formValues) => {
 <template>
   <form class="space-y-6" @submit.prevent="onSubmit">
     <fieldset :disabled="disabled" class="space-y-6 disabled:opacity-60">
-      <p class="text-xs text-slate-500">{{ t('studentServices.alumni.form.yearlyHint', { year: new Date().getFullYear() }) }}</p>
+      <InfoNote>{{ t('studentServices.alumni.form.yearlyHint', { year: new Date().getFullYear() }) }}</InfoNote>
 
       <div class="space-y-4">
         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">

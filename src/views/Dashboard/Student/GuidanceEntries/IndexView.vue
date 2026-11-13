@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InfoNote from '@/components/ui/InfoNote.vue';
 import { h, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -165,7 +166,7 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
       </template>
     </PageHeader>
 
-    <p class="text-xs text-slate-500">{{ t('guidanceJournal.journal.pdfNote') }}</p>
+    <InfoNote>{{ t('guidanceJournal.journal.pdfNote') }}</InfoNote>
 
     <BaseTable
       :columns="columns"
@@ -188,7 +189,7 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
             @update:model-value="(v) => { placementId = v === 'all' ? undefined : Number(v); resetPage(); }"
           >
             <SelectTrigger class="w-full"><SelectValue :placeholder="t('guidanceJournal.filters.placement')" /></SelectTrigger>
-            <SelectContent>
+            <SelectContent class="w-(--reka-select-trigger-width)">
               <SelectItem value="all">{{ t('guidanceJournal.filters.allPlacements') }}</SelectItem>
               <SelectItem v-for="option in placementOptions" :key="option.placementId" :value="String(option.placementId)">{{ option.label }}</SelectItem>
             </SelectContent>

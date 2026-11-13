@@ -4,7 +4,8 @@ import { useForm } from 'vee-validate';
 import * as z from 'zod';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { Check, ImagePlus, Loader2, Search, Users, X } from '@lucide/vue';
+import { Check, ImagePlus, Loader2, MessageSquare, Search, Users, X } from '@lucide/vue';
+import PageTabs from '@/components/ui/PageTabs.vue';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -31,6 +32,10 @@ const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 const tab = ref<'private' | 'group'>('private');
+const tabs = computed(() => [
+  { key: 'private' as const, label: t('chats.newChat.tabPrivate'), icon: MessageSquare },
+  { key: 'group' as const, label: t('chats.newChat.tabGroup'), icon: Users },
+]);
 const searchInput = ref('');
 const debouncedSearch = useDebounce(searchInput, 400);
 const isOpen = computed(() => props.open);
@@ -114,14 +119,7 @@ const handleCreateGroup = form.handleSubmit((values) => {
         <DialogDescription>{{ t('chats.newChat.description') }}</DialogDescription>
       </DialogHeader>
 
-      <div class="flex gap-1 rounded-lg bg-slate-100 p-1">
-        <Button type="button" :variant="tab === 'private' ? 'outline' : 'ghost'" size="sm" class="flex-1" @click="tab = 'private'">
-          {{ t('chats.newChat.tabPrivate') }}
-        </Button>
-        <Button type="button" :variant="tab === 'group' ? 'outline' : 'ghost'" size="sm" class="flex-1" @click="tab = 'group'">
-          {{ t('chats.newChat.tabGroup') }}
-        </Button>
-      </div>
+      <PageTabs v-model="tab" :tabs="tabs" variant="pill" full />
 
       <form v-if="tab === 'group'" id="new-group-form" class="space-y-4" @submit="handleCreateGroup">
         <div class="flex items-start gap-3">
@@ -168,7 +166,7 @@ const handleCreateGroup = form.handleSubmit((values) => {
           type="button"
           variant="ghost"
           :disabled="tab === 'private' && isCreatingPrivate"
-          class="h-auto w-full justify-start gap-3 px-2 py-2 font-normal"
+          class="h-auto w-full justify-start gap-3 px-2 py-2 text-left font-normal"
           @click="tab === 'private' ? handlePrivate(contact) : toggleContact(contact)"
         >
           <ChatAvatar :name="contact.full_name" :src="contact.avatar ?? contact.avatar_url" size="sm" />

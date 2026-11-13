@@ -30,7 +30,6 @@
     },
     "detail": {
       "title": "Industry Certificate Details",
-      "loading": "Loading certificate data...",
       "notFound": "Certificate not found."
     },
     "upload": {
@@ -174,7 +173,6 @@
       "regularShort": "Regular",
       "overrideShort": "Ovr",
       "leaveShort": "Leave",
-      "leavePartialShort": "Partial leave",
       "legend": {
         "regular": "Regular working day",
         "override": "Override (student / location)",

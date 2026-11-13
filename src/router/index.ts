@@ -396,7 +396,7 @@ const router = createRouter({
           path: 'school/placements/finalize',
           name: 'school.placements.finalize',
           component: () => import('@/views/Dashboard/School/Placements/FinalizeView.vue'),
-          meta: { permission: ['alumni-archive:update', 'alumni-archive:approve'], roleType: ['School'] }
+          meta: { permission: ['alumni-archive:update', 'alumni-archive:approve', 'placements:update'], roleType: ['School'] }
         },
         {
           path: 'school/placements/:id',
@@ -439,6 +439,12 @@ const router = createRouter({
           name: 'school.coaching-monitoring.create',
           component: () => import('@/views/Dashboard/School/CoachingMonitoring/CreateView.vue'),
           meta: { permission: 'coaching-monitoring:create', roleType: ['School'] }
+        },
+        {
+          path: 'school/coaching-monitoring/:id',
+          name: 'school.coaching-monitoring.detail',
+          component: () => import('@/views/Dashboard/School/CoachingMonitoring/DetailView.vue'),
+          meta: { permission: 'coaching-monitoring:read', roleType: ['School'] }
         },
         {
           path: 'school/coaching-monitoring/:id/edit',

@@ -1,8 +1,11 @@
 import { computed, ref } from 'vue';
 import { useStudentPlacementsQuery } from '@/hooks/Student/Placements/studentPlacement.queries';
 import { getPlacementLocation } from '@/lib/display';
-import type { PlacementStatus } from '@/types/School/Placements/placement';
+import type { Placement, PlacementStatus } from '@/types/School/Placements/placement';
 import type { StudentPlacementFilters } from '@/types/Student/Placements/studentPlacement';
+
+/** Penempatan yang paling awal dimulai di depan, sama dengan penempatan bawaan dashboard di backend. */
+const byEarliestStart = (a: Placement, b: Placement) => (a.start_date ?? '').localeCompare(b.start_date ?? '') || a.id - b.id;
 
 export interface OwnPlacementOption {
   placementId: number;
@@ -26,6 +29,7 @@ export const useOwnPlacementOptionsQuery = (statuses: PlacementStatus[] = ['Acti
   const options = computed<OwnPlacementOption[]>(() =>
     (query.data.value?.data?.data ?? [])
       .filter((placement) => statuses.includes(placement.status))
+      .sort(byEarliestStart)
       .map((placement) => ({
         placementId: placement.id,
         studentName: placement.student?.full_name ?? '',
@@ -60,6 +64,7 @@ export const useOwnActivePlacementsQuery = (statuses: PlacementStatus[] = ['Acti
   const options = computed<ActivePlacementOption[]>(() =>
     (query.data.value?.data?.data ?? [])
       .filter((placement) => statuses.includes(placement.status))
+      .sort(byEarliestStart)
       .map((placement) => {
         const location = getPlacementLocation(placement);
         return {

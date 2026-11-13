@@ -10,8 +10,11 @@ import { Button } from '@/components/ui/button';
 const props = withDefaults(defineProps<{
   tabs: Array<{ key: T; label: string; icon?: Component }>;
   variant?: 'underline' | 'pill';
+  /** Gaya `pill` memenuhi lebar induk dan tiap tab dibagi rata. */
+  full?: boolean;
 }>(), {
   variant: 'underline',
+  full: false,
 });
 
 const model = defineModel<T>({ required: true });
@@ -46,7 +49,10 @@ useResizeObserver(container, updateIndicator);
   <div
     v-if="variant === 'pill'"
     ref="container"
-    class="relative flex w-full flex-col gap-1 rounded-xl bg-slate-100 p-1 md:inline-flex md:w-auto md:flex-row md:items-center"
+    :class="[
+      'relative flex w-full flex-col gap-1 rounded-xl bg-slate-100 p-1 md:flex-row md:items-center',
+      full ? '' : 'md:inline-flex md:w-auto',
+    ]"
   >
     <span
       v-if="indicator"
@@ -63,6 +69,7 @@ useResizeObserver(container, updateIndicator);
       :aria-pressed="model === tab.key"
       :class="[
         'relative z-10 duration-300 hover:bg-transparent',
+        full ? 'md:flex-1' : '',
         model === tab.key ? 'font-semibold text-navy-internity hover:text-navy-internity' : 'text-slate-500 hover:text-navy-internity',
       ]"
       @click="model = tab.key"

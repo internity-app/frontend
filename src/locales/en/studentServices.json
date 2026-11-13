@@ -37,6 +37,7 @@
       "columns": {
         "number": "No",
         "student": "Student",
+        "placement": "Placement",
         "typeAndTime": "Type & Time",
         "reason": "Reason",
         "school": "School",
@@ -52,11 +53,9 @@
     },
     "detail": {
       "title": "Leave Request Details",
-      "loading": "Loading request data...",
       "exchangeHolidayDate": "Swapped Holiday",
       "targetWorkDate": "Replacement Workday",
       "verify": "Verify",
-      "student": "Student",
       "placement": "Placement",
       "type": "Type",
       "period": "Leave Period",
@@ -89,8 +88,10 @@
     },
     "form": {
       "detailsTitle": "Request Details",
-      "student": "Student",
-      "studentPlaceholder": "Select student",
+      "student": "Child",
+      "studentPlaceholder": "Select child",
+      "placement": "Placement",
+      "placementPlaceholder": "Select placement",
       "leaveType": "Leave Type",
       "leaveTypePlaceholder": "Select leave type",
       "compensationHint": "Applies to one day: set the holiday being swapped and the replacement workday.",
@@ -123,7 +124,8 @@
         "attachmentType": "Attachment {name} must be in JPG, PNG, or PDF format",
         "attachmentSize": "Attachment {name} must be at most 5 MB",
         "attachmentCount": "You can attach at most {max} files",
-        "studentRequired": "Student is required"
+        "studentRequired": "Child is required",
+        "placementRequired": "Placement is required"
       }
     },
     "verify": {
@@ -243,12 +245,17 @@
     },
     "detail": {
       "title": "Certificate Details",
-      "loading": "Loading certificate data...",
       "notFound": "Certificate not found."
     },
     "card": {
-      "issued": "Issued {date}",
-      "signedBy": "Digitally signed by {name}",
+      "awardedTo": "Awarded to",
+      "location": "Location",
+      "signer": "Signed by",
+      "status": {
+        "Draft": "Draft",
+        "Active": "Active",
+        "Revoked": "Revoked"
+      },
       "download": "Download"
     }
   },

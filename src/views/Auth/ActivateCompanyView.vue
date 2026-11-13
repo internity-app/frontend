@@ -121,54 +121,54 @@ const onSubmit = form.handleSubmit((values) => {
         </li>
       </ul>
 
-      <form class="mt-6 grid gap-x-6 gap-y-4 md:grid-cols-2" @submit="onSubmit">
+      <form class="mt-6 grid gap-x-6 gap-y-0 md:grid-cols-2" @submit="onSubmit">
         <FormField v-slot="{ componentField }" name="admin_name">
-          <FormItem class="md:col-span-2">
+          <FormItem class="relative pb-5 md:col-span-2">
             <FormLabel class="text-sm font-medium text-slate-900">{{ t('auth.activate.adminName') }}</FormLabel>
             <FormControl>
               <Input v-bind="componentField" autocomplete="name" :placeholder="t('auth.activate.fullNamePlaceholder')" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
             </FormControl>
-            <FormMessage />
+            <FormMessage class="absolute bottom-0 left-0 text-xs leading-4" />
           </FormItem>
         </FormField>
 
         <FormField v-slot="{ componentField }" name="position">
-          <FormItem>
+          <FormItem class="relative pb-5">
             <FormLabel class="text-sm font-medium text-slate-900">{{ t('auth.activate.position') }}</FormLabel>
             <FormControl>
               <Input v-bind="componentField" :placeholder="t('auth.activate.positionPlaceholder')" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
             </FormControl>
-            <FormMessage />
+            <FormMessage class="absolute bottom-0 left-0 text-xs leading-4" />
           </FormItem>
         </FormField>
 
         <FormField v-slot="{ componentField }" name="phone">
-          <FormItem>
+          <FormItem class="relative pb-5">
             <FormLabel class="text-sm font-medium text-slate-900">{{ t('auth.activate.phone') }}</FormLabel>
             <FormControl>
               <Input v-bind="componentField" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
             </FormControl>
-            <FormMessage />
+            <FormMessage class="absolute bottom-0 left-0 text-xs leading-4" />
           </FormItem>
         </FormField>
 
         <FormField v-slot="{ componentField }" name="password">
-          <FormItem>
+          <FormItem class="relative pb-5">
             <FormLabel class="text-sm font-medium text-slate-900">{{ t('auth.activate.password') }}</FormLabel>
             <FormControl>
               <PasswordInput v-bind="componentField" autocomplete="new-password" :placeholder="t('auth.activate.passwordPlaceholder')" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
             </FormControl>
-            <FormMessage />
+            <FormMessage class="absolute bottom-0 left-0 text-xs leading-4" />
           </FormItem>
         </FormField>
 
         <FormField v-slot="{ componentField }" name="password_confirmation">
-          <FormItem>
+          <FormItem class="relative pb-5">
             <FormLabel class="text-sm font-medium text-slate-900">{{ t('auth.activate.confirm') }}</FormLabel>
             <FormControl>
               <PasswordInput v-bind="componentField" autocomplete="new-password" :placeholder="t('auth.activate.confirmPlaceholder')" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
             </FormControl>
-            <FormMessage />
+            <FormMessage class="absolute bottom-0 left-0 text-xs leading-4" />
           </FormItem>
         </FormField>
 

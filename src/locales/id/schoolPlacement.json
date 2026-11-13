@@ -86,8 +86,6 @@
     "detail": {
       "title": "Detail Penempatan PKL",
       "subtitle": "Informasi lengkap penempatan PKL siswa.",
-      "loading": "Memuat detail penempatan...",
-      "studentNumber": "NIS",
       "placementType": "Tipe Penempatan",
       "period": "Periode",
       "duration": "Waktu PKL",
@@ -313,7 +311,6 @@
         "pending": "Surat balasan menyusul"
       },
       "answerSource": {
-        "company": "Dijawab perusahaan di aplikasi",
         "school": "Dicatat sekolah"
       },
       "companyAnswerNone": "Belum dijawab perusahaan",
@@ -420,7 +417,6 @@
     "detail": {
       "title": "Detail Perusahaan",
       "subtitle": "Informasi lengkap mengenai mitra perusahaan.",
-      "loading": "Memuat detail perusahaan...",
       "joinedSince": "Bergabung sejak: {date}",
       "partnershipStatus": "Status Kemitraan",
       "website": "Website",

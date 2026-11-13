@@ -362,7 +362,7 @@ const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.certificatesAlumni",
     icon: Award,
-    show: (_checkRole, checkPerm, checkRoleType) => checkPerm('certificates:read') || checkPerm('tracer-study:read') || checkPerm('alumni-archive:update') || checkPerm('alumni-archive:approve') || (checkPerm('industry-certificates:read') && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true)),
+    show: (_checkRole, checkPerm, checkRoleType) => checkPerm('certificates:read') || checkPerm('tracer-study:read') || checkPerm('alumni-archive:update') || checkPerm('alumni-archive:approve') || (checkPerm('placements:update') && checkRoleType?.('School') === true) || (checkPerm('industry-certificates:read') && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true)),
     subItems: [
       {
         name: "menu.items.schoolCertificates",
@@ -382,7 +382,7 @@ const COMMON_MENUS: MenuItem[] = [
       {
         name: "menu.items.finalizePlacements",
         href: "/dashboard/school/placements/finalize",
-        show: (_checkRole, checkPerm, checkRoleType) => (checkPerm('alumni-archive:update') || checkPerm('alumni-archive:approve')) && checkRoleType?.('School') === true
+        show: (_checkRole, checkPerm, checkRoleType) => (checkPerm('alumni-archive:update') || checkPerm('alumni-archive:approve') || checkPerm('placements:update')) && checkRoleType?.('School') === true
       },
       {
         name: "menu.items.tracerStudy",

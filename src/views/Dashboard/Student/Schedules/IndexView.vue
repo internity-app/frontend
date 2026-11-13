@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import StudentScheduleCalendar from '@/views/Dashboard/Company/StudentSchedules/_components/StudentScheduleCalendar.vue';
 import { useStudentMonthlyScheduleQuery } from '@/hooks/Student/Schedules/schedule.queries';
 import { useMyStudentsQuery } from '@/hooks/Guardian/myStudent.queries';
+import { useOwnActivePlacementsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
 import { CalendarDays } from '@lucide/vue';
 import type { StudentMonthlyScheduleParams } from '@/types/Student/Schedules/schedule';
 
@@ -32,14 +33,22 @@ watch(students, (list) => {
   }
 }, { immediate: true });
 
+const { options: placementOptions, isLoading: isLoadingPlacements } = !isGuardian.value && authStore.hasPermission('placements:read')
+  ? useOwnActivePlacementsQuery()
+  : { options: computed(() => []), isLoading: ref(false) };
+const selectedPlacementId = ref<number | undefined>(undefined);
+const placementId = computed(() => selectedPlacementId.value ?? placementOptions.value[0]?.placementId);
+const showPlacementPicker = computed(() => placementOptions.value.length > 1);
+
 const params = computed<StudentMonthlyScheduleParams>(() => ({
   year: year.value,
   month: month.value,
   ...(isGuardian.value && selectedStudentId.value ? { student_id: selectedStudentId.value } : {}),
+  ...(placementId.value ? { internship_placement_id: placementId.value } : {}),
 }));
 
 /** Wali baru boleh meminta jadwal setelah anak dipilih, supaya backend tidak menolak karena student_id kosong. */
-const scheduleEnabled = computed(() => !isGuardian.value || selectedStudentId.value !== undefined);
+const scheduleEnabled = computed(() => (!isGuardian.value || selectedStudentId.value !== undefined) && !isLoadingPlacements.value);
 const { data, isLoading } = useStudentMonthlyScheduleQuery(params, scheduleEnabled);
 
 const days = computed(() => data.value?.data?.days ?? []);
@@ -74,7 +83,7 @@ const goToToday = () => {
       :icon="CalendarDays"
     />
 
-    <div v-if="showStudentPicker" class="bg-white rounded-md border shadow-sm p-4 space-y-2 sm:max-w-sm">
+    <div v-if="showStudentPicker" class="bg-white rounded-md border shadow-sm p-4 space-y-2">
       <p class="text-xs font-medium text-slate-600">{{ t('studentAttendance.schedules.studentLabel') }}</p>
       <Select
         :model-value="selectedStudentId !== undefined ? String(selectedStudentId) : undefined"
@@ -103,6 +112,21 @@ const goToToday = () => {
               </span>
             </span>
           </SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+
+    <div v-if="showPlacementPicker" class="bg-white rounded-md border shadow-sm p-4 space-y-2">
+      <p class="text-xs font-medium text-slate-600">{{ t('studentAttendance.schedules.placementLabel') }}</p>
+      <Select
+        :model-value="placementId !== undefined ? String(placementId) : undefined"
+        @update:model-value="(value) => { selectedPlacementId = Number(value); }"
+      >
+        <SelectTrigger class="w-full">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem v-for="option in placementOptions" :key="option.placementId" :value="String(option.placementId)">{{ option.label }}</SelectItem>
         </SelectContent>
       </Select>
     </div>

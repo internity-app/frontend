@@ -127,22 +127,9 @@
     "limitReached": "At most {max} items per action.",
     "summary": "{processed} processed, {skipped} skipped.",
     "skipped": "Skipped ({count})",
-    "item": "{entity} #{id}: {reason}",
+    "item": "#{id}: {reason}",
     "close": "Close",
-    "verifyResultTitle": "Bulk Verification Result",
-    "entities": {
-      "placement": "Placement",
-      "certificate": "Certificate",
-      "guidanceEntry": "Guidance note",
-      "attendance": "Attendance",
-      "dailyReport": "Journal",
-      "leave": "Leave",
-      "company": "Company",
-      "major": "Major",
-      "user": "Account",
-      "invitation": "Invitation",
-      "announcement": "Announcement"
-    }
+    "verifyResultTitle": "Bulk Verification Result"
   },
   "exportFormat": {
     "xlsx": "Excel (.xlsx)",

@@ -128,7 +128,6 @@
     "detail": {
       "title": "Detail Umpan Balik",
       "subtitle": "Lihat informasi lengkap tentang laporan pengguna.",
-      "loading": "Memuat detail...",
       "reportInfo": "Informasi Laporan",
       "user": "Pengguna",
       "category": "Kategori",

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InfoNote from '@/components/ui/InfoNote.vue';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -210,7 +211,7 @@ const onSubmit = handleSubmit((formValues) => {
             <span class="text-xs text-slate-400">{{ formatSize(file.file_size) }}</span>
           </li>
         </ul>
-        <p class="text-xs text-amber-700">{{ t('schoolFeedback.coachingMonitoring.form.replaceNote') }}</p>
+        <InfoNote variant="warning">{{ t('schoolFeedback.coachingMonitoring.form.replaceNote') }}</InfoNote>
       </div>
 
       <FormField name="attachments">

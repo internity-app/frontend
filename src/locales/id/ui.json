@@ -127,22 +127,9 @@
     "limitReached": "Maksimal {max} item per aksi.",
     "summary": "{processed} diproses, {skipped} dilewati.",
     "skipped": "Dilewati ({count})",
-    "item": "{entity} #{id}: {reason}",
+    "item": "#{id}: {reason}",
     "close": "Tutup",
-    "verifyResultTitle": "Hasil Verifikasi Massal",
-    "entities": {
-      "placement": "Penempatan",
-      "certificate": "Sertifikat",
-      "guidanceEntry": "Catatan bimbingan",
-      "attendance": "Presensi",
-      "dailyReport": "Jurnal",
-      "leave": "Izin",
-      "company": "Perusahaan",
-      "major": "Jurusan",
-      "user": "Akun",
-      "invitation": "Undangan",
-      "announcement": "Pengumuman"
-    }
+    "verifyResultTitle": "Hasil Verifikasi Massal"
   },
   "exportFormat": {
     "xlsx": "Excel (.xlsx)",

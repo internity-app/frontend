@@ -307,9 +307,7 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
 
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('schoolPlacement.certificates.bulk.result.signTitle')"
-      entity="certificate"
-      :result="bulkResult"
+      :title="t('schoolPlacement.certificates.bulk.result.signTitle')"      :result="bulkResult"
     />
   </div>
 </template>

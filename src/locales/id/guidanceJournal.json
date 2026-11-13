@@ -50,8 +50,7 @@
     },
     "detail": {
       "title": "Detail Catatan Bimbingan",
-      "subtitle": "Lihat isi catatan, saran, dan status paraf pembimbing.",
-      "loading": "Memuat catatan..."
+      "subtitle": "Lihat isi catatan, saran, dan status paraf pembimbing."
     }
   },
   "school": {
@@ -64,8 +63,7 @@
     },
     "detail": {
       "title": "Detail Catatan Bimbingan",
-      "subtitle": "Tinjau catatan siswa dan beri saran serta paraf sebagai pembimbing.",
-      "loading": "Memuat catatan..."
+      "subtitle": "Tinjau catatan siswa dan beri saran serta paraf sebagai pembimbing."
     }
   },
   "form": {

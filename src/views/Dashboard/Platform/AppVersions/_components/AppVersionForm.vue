@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InfoNote from '@/components/ui/InfoNote.vue';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -134,7 +135,7 @@ const onSubmit = handleSubmit((formValues) => {
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <div>
         <h3 class="text-lg font-bold text-navy-internity">{{ t('platform.appVersions.form.identity.title') }}</h3>
-        <p v-if="isEdit" class="text-sm text-slate-500">{{ t('platform.appVersions.form.identity.lockedHint') }}</p>
+        <InfoNote v-if="isEdit" class="mt-3">{{ t('platform.appVersions.form.identity.lockedHint') }}</InfoNote>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

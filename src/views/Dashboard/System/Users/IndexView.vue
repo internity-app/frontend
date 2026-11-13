@@ -300,9 +300,7 @@ const columns = computed<ColumnDef<User>[]>(() => [
     />
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('system.users.index.bulkResultTitle')"
-      entity="user"
-      :result="bulkResult"
+      :title="t('system.users.index.bulkResultTitle')"      :result="bulkResult"
     />
   </div>
 </template>

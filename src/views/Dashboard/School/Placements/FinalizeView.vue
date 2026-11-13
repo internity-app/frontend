@@ -35,7 +35,8 @@ const authStore = useAuthStore();
 
 const canFinalize = computed(() =>
   authStore.hasPermission('alumni-archive:update') ||
-  authStore.hasPermission('alumni-archive:approve')
+  authStore.hasPermission('alumni-archive:approve') ||
+  authStore.hasPermission('placements:update')
 );
 
 const DEFAULT_STATUS: PlacementStatus = 'Active';
@@ -354,9 +355,7 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
 
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('schoolPlacement.placements.finalize.result.title')"
-      entity="placement"
-      :result="bulkResult"
+      :title="t('schoolPlacement.placements.finalize.result.title')"      :result="bulkResult"
     />
   </div>
 </template>

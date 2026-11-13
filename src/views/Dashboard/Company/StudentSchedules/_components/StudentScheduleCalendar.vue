@@ -216,7 +216,7 @@ const handleSelect = (day: StudentScheduleDay) => {
             <Clock class="w-3 h-3 text-teal-internity" /> {{ timeRange(day) }}
           </span>
 
-          <Badge v-if="getState(day) === 'leave'" variant="navyOutline">{{ leaveLabel(day) }}</Badge>
+          <Badge v-if="getState(day) === 'leave'" class="border-transparent bg-blue-100 text-blue-700">{{ leaveLabel(day) }}</Badge>
           <Badge v-else-if="getState(day) === 'off'" variant="destructive">{{ t('companyAdmin.studentSchedules.calendar.holiday') }}</Badge>
           <Badge v-else-if="getState(day) === 'override'" variant="warning">
             {{ day.override_source === 'student' ? t('companyAdmin.studentSchedules.calendar.overrideStudent') : t('companyAdmin.studentSchedules.calendar.overrideBranch') }}
@@ -249,32 +249,28 @@ const handleSelect = (day: StudentScheduleDay) => {
           <div
             v-for="day in days"
             :key="day.date"
-            class="min-h-24 p-2 flex flex-col gap-1 border-r border-b border-slate-200 transition-colors"
+            class="min-h-28 p-2 flex flex-col items-start gap-1.5 border-r border-b border-slate-200 transition-colors"
             :class="[cellClass(day), canOverride ? 'cursor-pointer hover:bg-slate-50' : '']"
             @click="handleSelect(day)"
           >
-            <div class="flex items-center justify-between gap-1">
-              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold font-mono" :class="numberClass(day)">
-                {{ dayNumber(day) }}
-              </span>
-              <Badge v-if="getState(day) === 'leave'" variant="navyOutline">{{ leaveLabel(day) }}</Badge>
-              <Badge v-else-if="getState(day) === 'override'" variant="warning">{{ t('companyAdmin.studentSchedules.calendar.overrideShort') }}</Badge>
-            </div>
+            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold font-mono" :class="numberClass(day)">
+              {{ dayNumber(day) }}
+            </span>
+
+            <Badge v-if="getState(day) === 'leave'" class="max-w-full border-transparent bg-blue-100 text-blue-700">{{ leaveLabel(day) }}</Badge>
+            <Badge v-else-if="getState(day) === 'off'" variant="destructive" class="max-w-full">{{ t('companyAdmin.studentSchedules.calendar.holiday') }}</Badge>
+            <Badge v-else-if="getState(day) === 'override'" variant="warning" class="max-w-full">{{ t('companyAdmin.studentSchedules.calendar.overrideShort') }}</Badge>
 
             <template v-if="getState(day) === 'leave'">
-              <span class="text-xs font-bold text-blue-700 leading-tight line-clamp-2" :title="day.leave_info?.reason ?? ''">
-                {{ day.leave_info?.reason || (day.leave_info?.is_full_day ? t('companyAdmin.studentSchedules.calendar.leaveShort') : t('companyAdmin.studentSchedules.calendar.leavePartialShort')) }}
-              </span>
+              <span v-if="day.leave_info?.reason" class="w-full text-xs text-blue-800 leading-tight line-clamp-2" :title="day.leave_info.reason">{{ day.leave_info.reason }}</span>
               <span v-if="!day.leave_info?.is_full_day && day.work_schedule" class="text-xs font-mono text-slate-500">{{ timeRange(day) }}</span>
             </template>
-            <span v-else-if="getState(day) === 'off'" class="text-xs font-bold text-red-600 leading-tight line-clamp-2">
-              {{ day.notes || t('companyAdmin.studentSchedules.calendar.holiday') }}
-            </span>
+            <span v-else-if="getState(day) === 'off'" class="w-full text-xs text-red-700 leading-tight line-clamp-2" :title="day.notes ?? ''">{{ day.notes }}</span>
             <template v-else>
-              <span class="text-xs font-bold text-navy-internity leading-tight truncate">
+              <span v-if="day.work_schedule" class="text-xs font-mono font-semibold text-navy-internity">{{ timeRange(day) }}</span>
+              <span class="w-full text-xs text-slate-500 leading-tight line-clamp-2" :title="day.work_schedule?.name ?? ''">
                 {{ day.work_schedule?.name || t('companyAdmin.studentSchedules.calendar.regularShort') }}
               </span>
-              <span v-if="day.work_schedule" class="text-xs font-mono text-slate-500">{{ timeRange(day) }}</span>
             </template>
           </div>
 

@@ -377,9 +377,7 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
     />
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('ui.bulk.verifyResultTitle')"
-      entity="attendance"
-      :result="bulkResult"
+      :title="t('ui.bulk.verifyResultTitle')"      :result="bulkResult"
     />
     <ManualAttendanceDialog v-if="canManualInput" v-model:open="showManualDialog" />
     <ExportAttendanceDialog v-if="canExport" v-model:open="showExport" :filters="exportFilters" />

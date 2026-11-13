@@ -84,9 +84,9 @@ const onSubmit = form.handleSubmit(async (values) => {
         <p class="mt-2 text-sm font-medium text-slate-400">{{ t('auth.login.subtitle') }}</p>
       </div>
 
-      <form class="mt-8 space-y-4" @submit="onSubmit">
+      <form class="mt-8 space-y-0" @submit="onSubmit">
         <FormField v-slot="{ componentField }" name="login">
-          <FormItem>
+          <FormItem class="relative pb-5">
             <FormControl>
               <Input
                 type="text"
@@ -97,12 +97,12 @@ const onSubmit = form.handleSubmit(async (values) => {
                 class="h-12 rounded-full border-slate-200 bg-white px-5 placeholder:text-slate-400"
               />
             </FormControl>
-            <FormMessage class="ml-5" />
+            <FormMessage class="absolute bottom-0 left-5 text-xs leading-4" />
           </FormItem>
         </FormField>
 
         <FormField v-slot="{ componentField }" name="password">
-          <FormItem>
+          <FormItem class="relative pb-5">
             <FormControl>
               <PasswordInput
                 autocomplete="current-password"
@@ -112,7 +112,7 @@ const onSubmit = form.handleSubmit(async (values) => {
                 class="h-12 rounded-full border-slate-200 bg-white px-5 placeholder:text-slate-400"
               />
             </FormControl>
-            <FormMessage class="ml-5" />
+            <FormMessage class="absolute bottom-0 left-5 text-xs leading-4" />
           </FormItem>
         </FormField>
 
@@ -133,7 +133,7 @@ const onSubmit = form.handleSubmit(async (values) => {
           </FormItem>
         </FormField>
 
-        <Button type="submit" variant="navy" class="h-12 w-full rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isLoading">
+        <Button type="submit" variant="navy" class="mt-4 h-12 w-full rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isLoading">
           <Loader2 v-if="isLoading" class="size-5 animate-spin" />
           <span v-else>{{ t('auth.login.submit') }}</span>
         </Button>

@@ -3,12 +3,11 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import type { BulkEntity, BulkResult } from '@/types/api';
+import type { BulkResult } from '@/types/api';
 
 const props = defineProps<{
   open: boolean;
   title: string;
-  entity: BulkEntity;
   result: BulkResult | null;
 }>();
 
@@ -35,7 +34,7 @@ const skipped = computed(() => props.result?.skipped ?? []);
         <p class="text-sm font-semibold text-navy-internity">{{ t('ui.bulk.skipped', { count: skipped.length }) }}</p>
         <ul class="space-y-1 text-sm text-slate-600 max-h-60 overflow-y-auto">
           <li v-for="item in skipped" :key="item.id">
-            {{ t('ui.bulk.item', { entity: t(`ui.bulk.entities.${entity}`), id: item.id, reason: item.reason }) }}
+            {{ t('ui.bulk.item', { id: item.id, reason: item.reason }) }}
           </li>
         </ul>
       </div>

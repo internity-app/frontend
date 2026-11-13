@@ -1,7 +1,7 @@
 {
-  "title": "My Students",
-  "subtitle": "The list of students linked to your guardian account.",
-  "empty": "No students are linked to your account yet.",
+  "title": "My Children",
+  "subtitle": "The list of children linked to your guardian account.",
+  "empty": "No children are linked to your account yet.",
   "status": {
     "Active": "Active",
     "Alumni": "Alumni",

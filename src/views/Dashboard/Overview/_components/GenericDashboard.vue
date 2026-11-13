@@ -58,8 +58,6 @@ const shortcuts = computed<ShortcutCard[]>(() => [
 
 <template>
   <div class="space-y-6 animate-in fade-in zoom-in-95 duration-500">
-    <slot name="filters" />
-
     <PageHeader
       :title="t('dashboard.welcome', { name: authStore.user?.full_name || t('dashboard.generic.defaultName') })"
       :subtitle="t('dashboard.generic.subtitle')"
@@ -70,6 +68,8 @@ const shortcuts = computed<ShortcutCard[]>(() => [
         <DashboardHeaderActions :actions="headerActions" />
       </template>
     </PageHeader>
+
+    <slot name="filters" />
 
     <div class="grid gap-4 md:grid-cols-3">
       <component

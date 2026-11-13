@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InfoNote from '@/components/ui/InfoNote.vue';
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
@@ -102,7 +103,7 @@ const onSubmit = handleSubmit((formValues) => {
             <FormMessage />
           </FormItem>
         </FormField>
-        <p class="text-xs text-slate-500">{{ t('schoolPeople.supervisors.assignRoles.replaceNote') }}</p>
+        <InfoNote variant="warning">{{ t('schoolPeople.supervisors.assignRoles.replaceNote') }}</InfoNote>
       </form>
 
       <DialogFooter>

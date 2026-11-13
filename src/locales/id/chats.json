@@ -1,14 +1,19 @@
 {
   "index": {
     "connectionWarning": "Koneksi realtime belum tersambung. Pesan baru mungkin tertunda sampai tersambung kembali.",
+    "title": "Pesan",
+    "selectTitle": "Pilih percakapan",
     "selectPrompt": "Pilih percakapan atau mulai percakapan baru.",
+    "startChat": "Mulai percakapan",
     "loadMore": "Muat lebih banyak"
   },
   "list": {
     "searchPlaceholder": "Cari percakapan...",
     "newChat": "Percakapan baru",
     "manageFilters": "Kelola filter",
-    "empty": "Belum ada percakapan. Mulai percakapan baru dengan tombol di atas.",
+    "emptyTitle": "Belum ada percakapan",
+    "empty": "Mulai percakapan baru dengan pembimbing, siswa, atau grup Anda.",
+    "noMatch": "Tidak ada percakapan yang cocok.",
     "groupCreated": "Grup dibuat",
     "you": "Anda: {text}",
     "senderPreview": "{name}: {text}",
@@ -28,13 +33,17 @@
     "searchPlaceholder": "Cari pesan (minimal {min} karakter)",
     "searching": "Mencari...",
     "noSearchResults": "Tidak ada pesan yang cocok.",
-    "empty": "Belum ada pesan. Mulai percakapan sekarang.",
+    "emptyTitle": "Belum ada pesan",
+    "empty": "Kirim pesan pertama untuk memulai percakapan.",
+    "closeSearch": "Tutup pencarian",
+    "scrollToBottom": "Ke pesan terbaru",
     "selectedCount": "{count} dipilih",
     "selectHint": "· ketuk pesan Anda untuk memilih",
     "left": "Anda sudah tidak menjadi anggota percakapan ini.",
     "deleteTitle": "Hapus Pesan",
     "deleteOne": "Pesan ini akan dihapus untuk semua anggota percakapan.",
-    "deleteMany": "{count} pesan akan dihapus untuk semua anggota percakapan."
+    "deleteMany": "{count} pesan akan dihapus untuk semua anggota percakapan.",
+    "deleteResultTitle": "Hasil Hapus Pesan"
   },
   "bubble": {
     "deleted": "Pesan ini telah dihapus.",
@@ -63,6 +72,7 @@
     "cancel": "Batal",
     "send": "Kirim",
     "attach": "Lampirkan berkas",
+    "removeAttachment": "Hapus lampiran",
     "placeholder": "Tulis pesan...",
     "record": "Rekam pesan suara",
     "saveChanges": "Simpan perubahan"

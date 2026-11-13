@@ -363,9 +363,7 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
     />
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('ui.bulk.verifyResultTitle')"
-      entity="dailyReport"
-      :result="bulkResult"
+      :title="t('ui.bulk.verifyResultTitle')"      :result="bulkResult"
     />
     <ExportDailyReportDialog v-if="canExport" v-model:open="showExport" :filters="exportFilters" />
   </div>

@@ -7,6 +7,7 @@ import { Building2, ClipboardList, Clock, Activity, FileCheck2, AlertCircle, Cal
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import BaseChart from '@/components/ui/chart/BaseChart.vue';
 import { barOption, CHART_COLORS } from '@/lib/chart';
 import { attendanceStatusLabel, attendanceStatusVariant, placementDisplay, placementTypeLabel } from '@/lib/dashboard';
@@ -18,6 +19,8 @@ import DashboardHeaderActions, { type DashboardAction } from './shared/Dashboard
 const props = defineProps<{
   data: StudentDashboardData;
 }>();
+
+const placementId = defineModel<number | undefined>('placementId');
 
 const { t, te } = useI18n();
 const authStore = useAuthStore();
@@ -44,6 +47,13 @@ const kpis = computed<KpiItem[]>(() => [
 const shownPlacement = computed(() => props.data.placement ?? props.data.latest_placement);
 const isLatestOnly = computed(() => !props.data.placement && !!props.data.latest_placement);
 const placementInfo = computed(() => (shownPlacement.value ? placementDisplay(shownPlacement.value, t, te) : null));
+const placementOptions = computed(() =>
+  (props.data.active_placements ?? []).map((placement) => {
+    const display = placementDisplay(placement, t, te);
+    return { id: placement.id, label: `${display.name} - ${display.location}` };
+  }),
+);
+const selectedPlacementId = computed(() => placementId.value ?? props.data.placement?.id);
 const otherPlacements = computed(() =>
   (props.data.active_placements ?? [])
     .filter((placement) => placement.id !== props.data.placement?.id)
@@ -107,8 +117,6 @@ const journalChartOption = computed(() => {
 
 <template>
   <div class="space-y-6 animate-in fade-in zoom-in-95 duration-500">
-    <slot name="filters" />
-
     <PageHeader
       :title="t('dashboard.welcome', { name: data.student_name ?? '' })"
       :subtitle="t('dashboard.student.subtitle')"
@@ -118,6 +126,20 @@ const journalChartOption = computed(() => {
         <DashboardHeaderActions :actions="headerActions" />
       </template>
     </PageHeader>
+
+    <slot name="filters" />
+
+    <div v-if="placementOptions.length > 1" class="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between md:gap-4">
+      <span class="text-sm font-semibold text-navy-internity">{{ t('dashboard.student.shownPlacement') }}</span>
+      <Select :model-value="selectedPlacementId ? String(selectedPlacementId) : undefined" @update:model-value="(value) => { placementId = Number(value); }">
+        <SelectTrigger class="w-full md:w-96">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent class="w-(--reka-select-trigger-width)">
+          <SelectItem v-for="option in placementOptions" :key="option.id" :value="String(option.id)">{{ option.label }}</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
 
     <DashboardKpiStrip :items="kpis" />
 

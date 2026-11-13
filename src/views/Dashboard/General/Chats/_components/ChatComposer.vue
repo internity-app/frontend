@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
 import { useI18n } from 'vue-i18n';
-import { FileText, Loader2, Mic, Paperclip, Send, Square, X } from '@lucide/vue';
+import { FileText, Loader2, Mic, Paperclip, Pencil, Send, Square, X } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
@@ -173,48 +173,51 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="border-t border-slate-200 bg-white p-3">
-    <div v-if="isEditing" class="mb-2 flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-      <span>{{ t('chats.composer.editing') }}</span>
-      <Button type="button" variant="ghost" size="icon-xs" @click="emit('cancel-edit')">
-        <X class="size-4" />
+  <div class="space-y-2 border-t border-slate-200 bg-white p-3">
+    <div v-if="isEditing" class="flex items-center justify-between gap-2 rounded-lg bg-teal-internity/10 px-3 py-2 text-xs">
+      <span class="flex items-center gap-1.5 font-medium text-navy-internity">
+        <Pencil class="size-3.5 text-teal-internity" /> {{ t('chats.composer.editing') }}
+      </span>
+      <Button type="button" variant="ghost" size="icon-xs" :title="t('chats.composer.cancel')" @click="emit('cancel-edit')">
+        <X />
       </Button>
     </div>
 
-    <div v-if="attachments.length > 0" class="mb-2 flex flex-wrap gap-2">
-      <div v-for="(file, index) in attachments" :key="`${file.name}-${index}`" class="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs">
-        <FileText class="w-4 h-4 text-teal-internity" />
-        <span class="max-w-32 truncate">{{ file.name }}</span>
+    <div v-if="attachments.length > 0" class="flex flex-wrap gap-2">
+      <div v-for="(file, index) in attachments" :key="`${file.name}-${index}`" class="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 py-1 pl-2 pr-1 text-xs">
+        <FileText class="size-4 shrink-0 text-teal-internity" />
+        <span class="max-w-32 truncate font-medium text-navy-internity">{{ file.name }}</span>
         <span class="text-slate-400">{{ formatFileSize(file.size) }}</span>
-        <Button type="button" variant="destructive" size="icon-xs" @click="removeAttachment(index)">
-          <X class="size-3.5" />
+        <Button type="button" variant="ghost" size="icon-xs" :title="t('chats.composer.removeAttachment')" @click="removeAttachment(index)">
+          <X />
         </Button>
       </div>
     </div>
 
-    <div v-if="isRecording" class="flex items-center gap-3">
-      <span class="h-3 w-3 animate-pulse rounded-full bg-red-500"></span>
-      <span class="text-sm font-medium text-slate-700">{{ t('chats.composer.recording', { duration: formatDuration(recordingSeconds) }) }}</span>
+    <div v-if="isRecording" class="flex items-center gap-3 rounded-2xl bg-red-50 px-4 py-2">
+      <span class="size-3 animate-pulse rounded-full bg-red-500 motion-reduce:animate-none"></span>
+      <span class="text-sm font-medium text-red-700">{{ t('chats.composer.recording', { duration: formatDuration(recordingSeconds) }) }}</span>
       <div class="ml-auto flex items-center gap-2">
         <Button type="button" variant="outline" size="sm" @click="cancelRecording">{{ t('chats.composer.cancel') }}</Button>
         <Button type="button" variant="navy" size="sm" @click="stopRecording">
-          <Square class="w-4 h-4" /> {{ t('chats.composer.send') }}
+          <Square /> {{ t('chats.composer.send') }}
         </Button>
       </div>
     </div>
 
-    <form v-else class="flex items-end gap-2" @submit.prevent="submit">
+    <form v-else class="flex items-end gap-1.5" @submit.prevent="submit">
       <template v-if="!isEditing">
         <input ref="fileInput" type="file" multiple class="hidden" @change="handleFilesSelected" />
         <Button
           type="button"
-          variant="outline"
-          size="icon"
+          variant="ghost"
+          size="icon-lg"
+          class="rounded-full text-slate-500"
           :title="t('chats.composer.attach')"
           :disabled="disabled || attachments.length >= CHAT_MAX_ATTACHMENTS"
           @click="fileInput?.click()"
         >
-          <Paperclip class="w-4 h-4" />
+          <Paperclip />
         </Button>
       </template>
 
@@ -224,7 +227,7 @@ onBeforeUnmount(() => {
             <Textarea
               :model-value="form.values.message"
               rows="1"
-              class="max-h-32 min-h-10 resize-none"
+              class="max-h-32 min-h-10 resize-none rounded-2xl bg-slate-50 px-4"
               :disabled="disabled"
               :placeholder="t('chats.composer.placeholder')"
               @update:model-value="form.setFieldValue('message', String($event))"
@@ -235,12 +238,12 @@ onBeforeUnmount(() => {
         </FormItem>
       </FormField>
 
-      <Button v-if="!isEditing && !hasContent && canRecord" type="button" variant="outline" size="icon" :title="t('chats.composer.record')" :disabled="disabled" @click="startRecording">
-        <Mic class="w-4 h-4" />
+      <Button v-if="!isEditing && !hasContent && canRecord" type="button" variant="teal" size="icon-lg" class="rounded-full" :title="t('chats.composer.record')" :disabled="disabled" @click="startRecording">
+        <Mic />
       </Button>
-      <Button v-else type="submit" variant="navy" size="icon" :title="isEditing ? t('chats.composer.saveChanges') : t('chats.composer.send')" :disabled="disabled || isSaving || !hasContent">
-        <Loader2 v-if="isSaving" class="w-4 h-4 animate-spin" />
-        <Send v-else class="w-4 h-4" />
+      <Button v-else type="submit" variant="navy" size="icon-lg" class="rounded-full" :title="isEditing ? t('chats.composer.saveChanges') : t('chats.composer.send')" :disabled="disabled || isSaving || !hasContent">
+        <Loader2 v-if="isSaving" class="animate-spin" />
+        <Send v-else />
       </Button>
     </form>
   </div>

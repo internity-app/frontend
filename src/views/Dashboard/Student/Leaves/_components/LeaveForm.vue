@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InfoNote from '@/components/ui/InfoNote.vue';
 import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -43,8 +44,11 @@ const { t, te } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 const isEdit = computed(() => !!props.leave);
-const needsChildPicker = !props.leave && !authStore.hasRoleType('Student');
-const { options: placementOptions } = needsChildPicker && authStore.hasPermission('placements:read') ? useOwnPlacementOptionsQuery() : { options: computed(() => []) };
+const isStudent = authStore.hasRoleType('Student');
+const canPickPlacement = !props.leave && authStore.hasPermission('placements:read');
+const { options: placementOptions } = canPickPlacement ? useOwnPlacementOptionsQuery() : { options: computed(() => []) };
+/** Wali selalu memilih penempatan anak; siswa baru memilih bila punya lebih dari satu penempatan aktif. */
+const needsChildPicker = computed(() => canPickPlacement && (!isStudent || placementOptions.value.length > 1));
 
 const typeLabel = (type: LeaveType) => {
   const key = `studentServices.leaves.type.${type}`;
@@ -80,8 +84,8 @@ const schema = computed(() => {
       }
     }),
   }).superRefine((data, ctx) => {
-    if (needsChildPicker && !data.internship_placement_id) {
-      ctx.addIssue({ code: 'custom', path: ['internship_placement_id'], message: t('studentServices.leaves.form.validation.studentRequired') });
+    if (needsChildPicker.value && !data.internship_placement_id) {
+      ctx.addIssue({ code: 'custom', path: ['internship_placement_id'], message: t(isStudent ? 'studentServices.leaves.form.validation.placementRequired' : 'studentServices.leaves.form.validation.studentRequired') });
     }
   });
 });
@@ -150,7 +154,7 @@ const endTimeLabel = computed(() => t(values.leave_type === 'EarlyLeave' ? 'stud
 watch(
   placementOptions,
   (options) => {
-    if (needsChildPicker && options.length === 1 && !values.internship_placement_id) {
+    if (needsChildPicker.value && options.length === 1 && !values.internship_placement_id) {
       setFieldValue('internship_placement_id', options[0].placementId);
     }
   },
@@ -195,7 +199,7 @@ const onSubmit = handleSubmit((formValues) => {
     payload.exchange_holiday_date = formValues.exchange_holiday_date || null;
   }
   if (formValues.attachments.length > 0) payload.attachments = formValues.attachments;
-  if (needsChildPicker && formValues.internship_placement_id) payload.internship_placement_id = formValues.internship_placement_id;
+  if (needsChildPicker.value && formValues.internship_placement_id) payload.internship_placement_id = formValues.internship_placement_id;
 
   if (isEdit.value) {
     emit('update', payload);
@@ -211,19 +215,19 @@ const onSubmit = handleSubmit((formValues) => {
       <h3 class="text-lg font-bold text-navy-internity">{{ t('studentServices.leaves.form.detailsTitle') }}</h3>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField v-if="needsChildPicker && authStore.hasPermission('placements:read')" name="internship_placement_id">
+        <FormField v-if="needsChildPicker" name="internship_placement_id">
           <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('studentServices.leaves.form.student') }}</FormLabel>
+            <FormLabel>{{ t(isStudent ? 'studentServices.leaves.form.placement' : 'studentServices.leaves.form.student') }}</FormLabel>
             <Select
               :model-value="values.internship_placement_id ? String(values.internship_placement_id) : undefined"
               @update:model-value="(val) => setFieldValue('internship_placement_id', Number(val))"
             >
               <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentServices.leaves.form.studentPlaceholder')" /></SelectTrigger>
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t(isStudent ? 'studentServices.leaves.form.placementPlaceholder' : 'studentServices.leaves.form.studentPlaceholder')" /></SelectTrigger>
               </FormControl>
               <SelectContent>
                 <SelectItem v-for="option in placementOptions" :key="option.placementId" :value="String(option.placementId)">
-                  {{ option.studentName }} · {{ option.companyName }}
+                  {{ isStudent ? option.companyName : `${option.studentName} · ${option.companyName}` }}
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -339,7 +343,7 @@ const onSubmit = handleSubmit((formValues) => {
             <span class="text-xs text-slate-400">{{ formatSize(file.file_size) }}</span>
           </li>
         </ul>
-        <p class="text-xs text-amber-700">{{ t('studentServices.leaves.form.replaceNotice') }}</p>
+        <InfoNote variant="warning">{{ t('studentServices.leaves.form.replaceNotice') }}</InfoNote>
       </div>
 
       <FormField name="attachments">

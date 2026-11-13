@@ -220,9 +220,7 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
 
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('schoolPlacement.certificates.bulk.result.generateTitle')"
-      entity="placement"
-      :result="bulkResult"
+      :title="t('schoolPlacement.certificates.bulk.result.generateTitle')"      :result="bulkResult"
       @update:open="(open) => { if (!open) goToList(); }"
     />
   </div>

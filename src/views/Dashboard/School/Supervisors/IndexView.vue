@@ -225,9 +225,7 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
     <AssignRolesDialog v-if="canUpdate" v-model:open="showAssignRoles" :user-ids="selectedIds" @assigned="handleAssigned" />
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('schoolPeople.supervisors.assignRoles.resultTitle')"
-      entity="user"
-      :result="bulkResult"
+      :title="t('schoolPeople.supervisors.assignRoles.resultTitle')"      :result="bulkResult"
     />
   </div>
 </template>

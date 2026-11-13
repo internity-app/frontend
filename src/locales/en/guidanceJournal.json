@@ -50,8 +50,7 @@
     },
     "detail": {
       "title": "Guidance Note Details",
-      "subtitle": "View the note, advice, and the supervisor's initial status.",
-      "loading": "Loading note..."
+      "subtitle": "View the note, advice, and the supervisor's initial status."
     }
   },
   "school": {
@@ -64,8 +63,7 @@
     },
     "detail": {
       "title": "Guidance Note Details",
-      "subtitle": "Review the student's note and give advice and initials as the supervisor.",
-      "loading": "Loading note..."
+      "subtitle": "Review the student's note and give advice and initials as the supervisor."
     }
   },
   "form": {

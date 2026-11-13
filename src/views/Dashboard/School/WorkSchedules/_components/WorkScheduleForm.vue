@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InfoNote from '@/components/ui/InfoNote.vue';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -157,7 +158,7 @@ const onSubmit = handleSubmit((formValues) => {
           <label :for="`school-schedule-${day.key}`" class="text-sm font-medium cursor-pointer">{{ t(`companyOps.workSchedules.days.${day.key}.label`) }}</label>
         </div>
       </div>
-      <p v-if="!hasWorkingDay" class="text-xs text-amber-600">{{ t('companyOps.workSchedules.form.noWorkDayWarning') }}</p>
+      <InfoNote v-if="!hasWorkingDay" variant="warning">{{ t('companyOps.workSchedules.form.noWorkDayWarning') }}</InfoNote>
     </div>
 
     <div class="space-y-4">

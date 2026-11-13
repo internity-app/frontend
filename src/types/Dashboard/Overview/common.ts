@@ -5,6 +5,7 @@ export const DASHBOARD_ROLE_OPTIONS: DashboardRole[] = ['admin', 'school', 'comp
 export interface DashboardParams {
   period_id?: number;
   role_type?: DashboardRole;
+  internship_placement_id?: number;
 }
 
 export interface DashboardAnnouncement {

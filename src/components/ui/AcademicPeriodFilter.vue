@@ -25,8 +25,6 @@ const props = defineProps<{
   academicYearId?: number;
   periodId?: number;
   disabled?: boolean;
-  /** Kedua pilihan selebar isinya, untuk bilah rata kanan di atas dashboard. */
-  compact?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -94,9 +92,9 @@ watch(
 );
 </script>
 
-<!-- Dua sel tanpa pembungkus: di FilterContainer keduanya langsung menjadi item grid, di bilah dashboard menjadi item flex. -->
+<!-- Dua sel tanpa pembungkus: di FilterContainer keduanya langsung menjadi item grid. -->
 <template>
-  <div :class="compact ? 'w-full sm:w-52' : 'w-full'">
+  <div class="w-full">
     <Select :model-value="toModel(yearValue)" :disabled="disabled" @update:model-value="onYearChange">
       <SelectTrigger class="w-full"><SelectValue :placeholder="t('ui.filters.academicYear')" /></SelectTrigger>
       <SelectContent>
@@ -107,7 +105,7 @@ watch(
     </Select>
   </div>
 
-  <div :class="compact ? 'w-full sm:w-52' : 'w-full'">
+  <div class="w-full">
     <Select :model-value="toModel(periodId)" :disabled="disabled" @update:model-value="onPeriodChange">
       <SelectTrigger class="w-full"><SelectValue :placeholder="t('ui.filters.period')" /></SelectTrigger>
       <SelectContent>

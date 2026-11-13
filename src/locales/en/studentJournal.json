@@ -55,13 +55,10 @@
     },
     "detail": {
       "title": "Daily Journal Details",
-      "loading": "Loading journal data...",
       "verify": "Verify",
-      "student": "Student",
       "placement": "Placement",
       "supervisor": "School Supervisor",
       "workHours": "Working Hours",
-      "status": "Status",
       "sections": {
         "workDescription": "Activity Description",
         "tools": "Tools / Equipment Used",

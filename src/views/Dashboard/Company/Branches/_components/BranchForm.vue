@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InfoNote from '@/components/ui/InfoNote.vue';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -171,8 +172,7 @@ const onSubmit = handleSubmit((formValues) => {
                 </SelectItem>
               </SelectContent>
             </Select>
-            <p class="text-xs text-slate-500">{{ policyText(values.holiday_policy, 'description') }}</p>
-            <p class="text-xs text-slate-500">{{ t('companyOps.branches.form.holidayPolicyNote') }}</p>
+            <InfoNote :title="policyText(values.holiday_policy, 'description')">{{ t('companyOps.branches.form.holidayPolicyNote') }}</InfoNote>
             <FormMessage />
           </FormItem>
         </FormField>

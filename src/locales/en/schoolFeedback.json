@@ -187,7 +187,7 @@
     },
     "index": {
       "title": "Internship Student Documentation",
-      "subtitle": "Records of the school's activities with internship students and their follow-ups: Drop-off (taking the student to the placement), Monitoring (checking on the student at the placement), Coaching (guidance for the student), and Pick-up (collecting the student when the internship ends).",
+      "subtitle": "Records of drop-off, monitoring, coaching, and pick-up of internship students, with their follow-ups.",
       "create": "Add Note",
       "searchPlaceholder": "Search student or company name...",
       "categoryPlaceholder": "Category",
@@ -201,6 +201,7 @@
       },
       "photoCount": "{count} photos",
       "photoAlt": "Internship student documentation photo",
+      "view": "View Details",
       "deleteTitle": "Delete Note",
       "deleteMessage": "Are you sure you want to delete this documentation?"
     },
@@ -208,6 +209,20 @@
       "title": "Add Internship Student Documentation",
       "subtitle": "Record the result of a drop-off, monitoring, coaching, or pick-up of a student, with the follow-up.",
       "submit": "Save Note"
+    },
+    "detail": {
+      "title": "Internship Student Documentation Details",
+      "description": "The school's record of its activity with the internship student, with the follow-up.",
+      "student": "Student",
+      "class": "Class",
+      "company": "Company",
+      "recordedBy": "Recorded by",
+      "recordedAt": "Recorded at",
+      "content": "Notes",
+      "followUp": "Follow-up",
+      "noFollowUp": "No follow-up yet.",
+      "photos": "Photos ({count})",
+      "noPhotos": "No photos attached."
     },
     "edit": {
       "title": "Edit Internship Student Documentation",

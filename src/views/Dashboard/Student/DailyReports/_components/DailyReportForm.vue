@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InfoNote from '@/components/ui/InfoNote.vue';
 import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -287,7 +288,7 @@ const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} K
             <span class="text-xs text-slate-400">{{ formatSize(file.file_size) }}</span>
           </li>
         </ul>
-        <p class="text-xs text-amber-700">{{ t('studentJournal.dailyReports.form.replaceNote') }}</p>
+        <InfoNote variant="warning">{{ t('studentJournal.dailyReports.form.replaceNote') }}</InfoNote>
       </div>
 
       <FormField name="attachments">

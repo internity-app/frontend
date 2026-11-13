@@ -50,8 +50,7 @@
     },
     "detail": {
       "title": "Guidance Note Details",
-      "subtitle": "View the note, advice, and the supervisor's initial status.",
-      "loading": "Loading note..."
+      "subtitle": "View the note, advice, and the supervisor's initial status."
     }
   },
   "school": {
@@ -64,8 +63,7 @@
     },
     "detail": {
       "title": "Guidance Note Details",
-      "subtitle": "Review the student's note and give advice and initials as the supervisor.",
-      "loading": "Loading note..."
+      "subtitle": "Review the student's note and give advice and initials as the supervisor."
     }
   },
   "form": {
@@ -135,15 +133,12 @@
       "adviceMax": "Supervisor advice can be at most {max} characters."
     }
   },
-  "batchSign": {
+  "bulkSign": {
     "title": "Initial Selected Notes",
     "description": "{count} notes will be initialed at once. Notes you are not authorized for, or that are already initialed, will be skipped.",
-    "doneDescription": "Bulk initialing is complete.",
-    "result": "{signed} of {total} notes were initialed.",
-    "skippedHint": "The rest were skipped because they are not under your supervision or were already initialed.",
+    "resultTitle": "Bulk Initialing Result",
     "advice": "Supervisor advice (optional)",
     "advicePlaceholder": "The same advice will be used for all selected notes",
-    "close": "Close",
     "submit": "Initial Now"
   },
   "journal": {

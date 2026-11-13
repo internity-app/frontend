@@ -13,27 +13,30 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import PlacementOptionSelect from '@/components/ui/async-select/PlacementOptionSelect.vue';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
 import { usePlacementsQuery, usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
-import { useFinalizePlacementMutation, useBatchFinalizePlacementMutation } from '@/hooks/School/Placements/placement.mutations';
+import { useFinalizePlacementMutation, useBulkFinalizePlacementMutation } from '@/hooks/School/Placements/placement.mutations';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { GraduationCap, CheckCheck, CheckCircle } from '@lucide/vue';
 import { usePagination } from '@/composables/Common/usePagination';
+import { BULK_MAX_ITEMS, bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
 import { confirmDialog } from '@/lib/confirm';
 import { getDurationDays, getPlacementLocation, getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/display';
 import { useAuthStore } from '@/stores/auth';
 import type { ColumnDef } from '@tanstack/vue-table';
+import type { BulkResult } from '@/types/api';
 import type { MajorFilters } from '@/types/School/Majors/major';
 import { FINALIZABLE_STATUS_OPTIONS } from '@/types/School/Placements/placement';
-import type { Placement, PlacementFilters, PlacementStatus, BatchFinalizePlacementResult } from '@/types/School/Placements/placement';
+import type { Placement, PlacementFilters, PlacementStatus } from '@/types/School/Placements/placement';
 
 const { t } = useI18n();
 const authStore = useAuthStore();
 
 const canFinalize = computed(() =>
   authStore.hasPermission('alumni-archive:update') ||
-  authStore.hasPermission('alumni-archive:approve')
+  authStore.hasPermission('alumni-archive:approve') ||
+  authStore.hasPermission('placements:update')
 );
 
 const DEFAULT_STATUS: PlacementStatus = 'Active';
@@ -88,44 +91,18 @@ const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m)
 const { data: classesData, isFetching: isFetchingClasses } = canReadClasses ? useSchoolClassesQuery(classQueryFilters) : { data: ref(undefined), isFetching: ref(false) };
 const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 const { mutate: finalizePlacement, isPending: isFinalizing } = useFinalizePlacementMutation();
-const { mutate: batchFinalize, isPending: isBatchFinalizing } = useBatchFinalizePlacementMutation();
+const { mutate: bulkFinalize, isPending: isBulkFinalizing } = useBulkFinalizePlacementMutation();
 
-const isProcessing = computed(() => isFinalizing.value || isBatchFinalizing.value);
+const isProcessing = computed(() => isFinalizing.value || isBulkFinalizing.value);
 
 const placements = computed<Placement[]>(() => data.value?.data?.data || []);
 
 const isSelectable = (placement: Placement) => placement.status !== 'Completed';
 
-const selectedIds = ref<number[]>([]);
-const batchResult = ref<BatchFinalizePlacementResult | null>(null);
+const selection = useBulkSelection();
+const { selectedIds } = selection;
+const bulkResult = ref<BulkResult | null>(null);
 const showResult = ref(false);
-
-const pageSelectableIds = computed(() => placements.value.filter(isSelectable).map((p) => p.id));
-const allPageSelected = computed(
-  () => pageSelectableIds.value.length > 0 && pageSelectableIds.value.every((id) => selectedIds.value.includes(id))
-);
-const somePageSelected = computed(
-  () => !allPageSelected.value && pageSelectableIds.value.some((id) => selectedIds.value.includes(id))
-);
-
-const toggleOne = (id: number) => {
-  selectedIds.value = selectedIds.value.includes(id)
-    ? selectedIds.value.filter((item) => item !== id)
-    : [...selectedIds.value, id];
-};
-
-const toggleAllOnPage = () => {
-  if (allPageSelected.value) {
-    selectedIds.value = selectedIds.value.filter((id) => !pageSelectableIds.value.includes(id));
-  } else {
-    const merged = new Set([...selectedIds.value, ...pageSelectableIds.value]);
-    selectedIds.value = Array.from(merged);
-  }
-};
-
-const clearSelection = () => {
-  selectedIds.value = [];
-};
 
 const hasActiveFilters = computed(() => {
   return (
@@ -179,52 +156,40 @@ const handleFinalizeOne = async (placement: Placement) => {
 const handleFinalizeSelected = async () => {
   if (selectedIds.value.length === 0) return;
   const confirmed = await confirmDialog({
-    title: t('schoolPlacement.placements.finalize.confirmBatch.title'),
-    message: t('schoolPlacement.placements.finalize.confirmBatch.message', {
+    title: t('schoolPlacement.placements.finalize.confirmBulk.title'),
+    message: t('schoolPlacement.placements.finalize.confirmBulk.message', {
       count: selectedIds.value.length,
       effect: t('schoolPlacement.placements.finalize.effect')
     }),
-    confirmText: t('schoolPlacement.placements.finalize.confirmBatch.confirmText'),
+    confirmText: t('schoolPlacement.placements.finalize.confirmBulk.confirmText'),
     variant: 'navy'
   });
   if (!confirmed) return;
-  batchFinalize(
+  bulkFinalize(
     { placementIds: selectedIds.value },
     {
       onSuccess: (res) => {
-        batchResult.value = res.data;
-        showResult.value = true;
-        clearSelection();
+        selection.clear();
+        if (res.data.skipped.length > 0) {
+          bulkResult.value = res.data;
+          showResult.value = true;
+        }
       }
     }
   );
 };
 
-const skippedEntries = computed(() => Object.entries(batchResult.value?.skipped ?? {}));
-
 const identityLine = (label: string, value: string | null | undefined) =>
   value ? h('span', { class: 'flex gap-1.5 text-xs' }, [h('span', { class: 'text-slate-400' }, label), h('span', { class: 'text-slate-600' }, value)]) : null;
 
 const columns = computed<ColumnDef<Placement>[]>(() => [
-  {
-    id: 'select',
-    header: () => h('input', {
-      type: 'checkbox',
-      class: 'size-4 accent-teal-600 cursor-pointer',
-      title: t('schoolPlacement.placements.finalize.selectAll'),
-      checked: allPageSelected.value,
-      indeterminate: somePageSelected.value,
-      disabled: pageSelectableIds.value.length === 0 || isProcessing.value,
-      onChange: toggleAllOnPage
-    }),
-    cell: ({ row }) => h('input', {
-      type: 'checkbox',
-      class: 'size-4 accent-teal-600 cursor-pointer',
-      checked: selectedIds.value.includes(row.original.id),
-      disabled: !isSelectable(row.original) || isProcessing.value,
-      onChange: () => toggleOne(row.original.id)
-    })
-  },
+  bulkSelectColumn<Placement>({
+    selection,
+    rows: () => placements.value,
+    title: t('schoolPlacement.placements.finalize.selectAll'),
+    isSelectable,
+    isDisabled: () => isProcessing.value
+  }),
   {
     id: 'student',
     header: t('schoolPlacement.placements.columns.student'),
@@ -294,6 +259,7 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
     >
       <template #action>
         <div class="flex gap-2">
+          <span v-if="canFinalize && selection.limitReached.value" class="self-center text-xs text-slate-600">{{ t('ui.bulk.limitReached', { max: BULK_MAX_ITEMS }) }}</span>
           <Button
             v-if="canFinalize"
             variant="navy"
@@ -387,28 +353,9 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
       </template>
     </BaseTable>
 
-    <Dialog :open="showResult" @update:open="showResult = $event">
-      <DialogContent class="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{{ t('schoolPlacement.placements.finalize.result.title') }}</DialogTitle>
-          <DialogDescription>
-            {{ t('schoolPlacement.placements.finalize.result.summary', { finalized: batchResult?.total_finalized ?? 0, requested: batchResult?.total_requested ?? 0 }) }}
-          </DialogDescription>
-        </DialogHeader>
-
-        <div v-if="skippedEntries.length > 0" class="space-y-2 py-2">
-          <p class="text-sm font-semibold text-navy-internity">{{ t('schoolPlacement.placements.finalize.result.skipped', { count: skippedEntries.length }) }}</p>
-          <ul class="space-y-1 text-sm text-slate-600 max-h-60 overflow-y-auto">
-            <li v-for="[id, reason] in skippedEntries" :key="id">
-              {{ t('schoolPlacement.placements.finalize.result.item', { id, reason }) }}
-            </li>
-          </ul>
-        </div>
-
-        <div class="flex justify-end mt-4">
-          <Button variant="navy" @click="showResult = false">{{ t('schoolPlacement.placements.finalize.result.close') }}</Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <BulkResultDialog
+      v-model:open="showResult"
+      :title="t('schoolPlacement.placements.finalize.result.title')"      :result="bulkResult"
+    />
   </div>
 </template>

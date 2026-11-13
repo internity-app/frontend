@@ -84,7 +84,7 @@ const dateParts = computed(() => {
 });
 const monthlyParams = computed<MonthlyScheduleParams | null>(() =>
   placementId.value && dateParts.value
-    ? { placement_id: placementId.value, year: dateParts.value.year, month: dateParts.value.month }
+    ? { internship_placement_id: placementId.value, year: dateParts.value.year, month: dateParts.value.month }
     : null
 );
 const { data: monthlyData } = useMonthlyScheduleQuery(monthlyParams);

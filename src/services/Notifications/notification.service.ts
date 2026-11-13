@@ -2,8 +2,8 @@ import api from '@/plugins/axios';
 import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
 import type {
   AppNotification,
-  BatchDeleteNotificationsPayload,
-  BatchReadNotificationsPayload,
+  BulkDeleteNotificationsPayload,
+  BulkReadNotificationsPayload,
   FcmTokenPayload,
   NotificationFilters,
 } from '@/types/Notifications/notification';
@@ -24,13 +24,13 @@ export const NotificationService = {
     return response.data;
   },
 
-  async batchRead(payload: BatchReadNotificationsPayload): Promise<ApiResponse> {
-    const response = await api.post<ApiResponse>('/v1/notifications/batch-read', payload);
+  async bulkRead(payload: BulkReadNotificationsPayload): Promise<ApiResponse> {
+    const response = await api.post<ApiResponse>('/v1/notifications/bulk-read', payload);
     return response.data;
   },
 
-  async batchDelete(payload: BatchDeleteNotificationsPayload): Promise<ApiResponse> {
-    const response = await api.post<ApiResponse>('/v1/notifications/batch-delete', payload);
+  async bulkDelete(payload: BulkDeleteNotificationsPayload): Promise<ApiResponse> {
+    const response = await api.post<ApiResponse>('/v1/notifications/bulk-delete', payload);
     return response.data;
   },
 

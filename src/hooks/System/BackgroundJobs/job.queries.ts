@@ -1,13 +1,27 @@
 import { useIntervalFn } from '@vueuse/core';
-import { useQueryClient } from '@tanstack/vue-query';
+import { useQuery, useQueryClient } from '@tanstack/vue-query';
+import { toast } from '@/lib/toast';
+import { unref, type Ref } from 'vue';
 import { useJobTrackerStore } from '@/stores/jobTracker';
 import { JobTrackingService } from '@/services/System/BackgroundJobs/job.service';
 import { isTransientRequestError } from '@/lib/http';
-import type { ImportBatch, TrackedJob } from '@/types/System/BackgroundJobs/job';
+import type { ExportBatchFilters, ImportBatch, TrackedJob } from '@/types/System/BackgroundJobs/job';
 import type { ApiErrorResponse } from '@/types/api';
 import type { AxiosError } from 'axios';
 
 const POLL_INTERVAL_MS = 5000;
+
+export const useExportHistoryQuery = (filters: Ref<ExportBatchFilters>) => {
+  return useQuery({
+    queryKey: ['exportHistory', filters],
+    queryFn: () => JobTrackingService.getExports(unref(filters)),
+    placeholderData: (previousData) => previousData,
+    throwOnError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+      return false;
+    }
+  });
+};
 
 const IMPORT_QUERY_KEYS: Record<string, string[]> = {
   students: ['school-students'],

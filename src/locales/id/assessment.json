@@ -72,7 +72,6 @@
   "detail": {
     "nis": "NIS: {value}",
     "template": "Template: {value}",
-    "submittedUpdated": "Dikirim {submitted}, diperbarui {updated}",
     "notes": "Catatan"
   },
   "school": {

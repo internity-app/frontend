@@ -6,7 +6,10 @@ import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
 import { confirmThen } from '@/lib/confirm';
 import { usePagination } from '@/composables/Common/usePagination';
+import { bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
 import PageHeader from '@/components/ui/PageHeader.vue';
+import BulkActionBar from '@/components/ui/BulkActionBar.vue';
+import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
@@ -16,13 +19,15 @@ import { DateInput } from '@/components/ui/date-input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useStudentLeavesQuery } from '@/hooks/Student/Leaves/leave.queries';
-import { useDeleteStudentLeaveMutation } from '@/hooks/Student/Leaves/leave.mutations';
+import { useDeleteStudentLeaveMutation, useExportLeavesMutation } from '@/hooks/Student/Leaves/leave.mutations';
+import ExportFormatMenu from '@/components/ui/ExportFormatMenu.vue';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import VerifyLeaveDialog from './_components/VerifyLeaveDialog.vue';
 import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getLeaveStatusVariant, isLeaveAwaitingVerification, isLeaveEditable, isLeaveFullyApproved, needsCompanyApproval } from './_components/leaveHelpers';
 import { CalendarOff, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { LEAVE_APPROVAL_STATUS_OPTIONS } from '@/types/Student/Leaves/leave';
+import type { BulkResult, ReportExportFormat } from '@/types/api';
 import type { Leave, LeaveApprovalStatus, LeaveFilters, LeaveType } from '@/types/Student/Leaves/leave';
 
 const { t, te } = useI18n();
@@ -55,6 +60,7 @@ const canManageOwnRows = computed(() => isStudent.value || isGuardian.value || a
 const canUpdate = computed(() => canManageOwnRows.value && authStore.hasPermission('leaves:update'));
 const canDelete = computed(() => authStore.hasPermission('leaves:delete'));
 const canVerify = computed(() => authStore.hasPermission('leaves:approve'));
+const canExport = computed(() => authStore.hasPermission('leaves:export'));
 const isCompanyReviewer = computed(() => authStore.hasRoleType('Company'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
@@ -85,6 +91,12 @@ const queryFilters = computed<LeaveFilters>(() => {
 
 const { data, isLoading } = useStudentLeavesQuery(queryFilters);
 const { mutate: deleteLeave, isPending: isDeleting } = useDeleteStudentLeaveMutation();
+const { mutate: exportLeaves, isPending: isExporting } = useExportLeavesMutation();
+
+const handleExport = (format: ReportExportFormat) => {
+  const { page, per_page, ...activeFilters } = queryFilters.value;
+  exportLeaves({ ...activeFilters, format });
+};
 
 const canReadPlacementOptions = computed(() => authStore.hasPermission('placements:read'));
 const { data: placementOptions } = canReadPlacementOptions.value ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
@@ -119,9 +131,32 @@ const openDetail = (leave: Leave) => {
   router.push({ name: 'student.leaves.detail', params: { id: leave.id } });
 };
 
+const leaves = computed<Leave[]>(() => data.value?.data?.data ?? []);
+const selection = useBulkSelection();
+const { selectedIds } = selection;
+const isBulkVerify = ref(false);
+const bulkResult = ref<BulkResult | null>(null);
+const showResult = ref(false);
+
+watch(queryFilters, selection.clear);
+
 const openVerify = (leave: Leave) => {
   selectedLeave.value = leave;
+  isBulkVerify.value = false;
   showVerifyDialog.value = true;
+};
+
+const openBulkVerify = () => {
+  isBulkVerify.value = true;
+  showVerifyDialog.value = true;
+};
+
+const handleVerified = (result: BulkResult | null) => {
+  selection.clear();
+  if (result && result.skipped.length > 0) {
+    bulkResult.value = result;
+    showResult.value = true;
+  }
 };
 
 const handleDelete = (leave: Leave) => {
@@ -141,6 +176,12 @@ const renderStatusBadge = (status: LeaveApprovalStatus) =>
   ]);
 
 const columns = computed<ColumnDef<Leave>[]>(() => [
+  ...(canVerify.value ? [bulkSelectColumn<Leave>({
+    selection,
+    rows: () => leaves.value,
+    title: t('studentServices.leaves.index.selectAllPending'),
+    isSelectable: (leave) => isLeaveAwaitingVerification(leave, isCompanyReviewer.value)
+  })] : []),
   {
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('studentServices.leaves.index.columns.number')),
@@ -160,6 +201,11 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
       ])),
     ]),
   } satisfies ColumnDef<Leave>]),
+  {
+    id: 'placement',
+    header: t('studentServices.leaves.index.columns.placement'),
+    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, row.original.internship_placement?.company?.name || '-'),
+  },
   {
     id: 'leave_type',
     header: t('studentServices.leaves.index.columns.typeAndTime'),
@@ -220,11 +266,18 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
       :icon="CalendarOff"
     >
       <template #action>
+        <ExportFormatMenu v-if="canExport" :label="t('studentServices.leaves.index.export')" :loading="isExporting" @select="handleExport" />
         <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'student.leaves.create' })">
           <Plus class="w-4 h-4" /> {{ t('studentServices.leaves.index.create') }}
         </Button>
       </template>
     </PageHeader>
+
+    <BulkActionBar v-if="canVerify" :count="selectedIds.length" :limit-reached="selection.limitReached.value" @clear="selection.clear">
+      <Button variant="navy" @click="openBulkVerify">
+        <CheckCircle class="w-4 h-4" /> {{ t('studentServices.leaves.index.verifySelected') }}
+      </Button>
+    </BulkActionBar>
 
     <BaseTable
       :columns="columns"
@@ -289,6 +342,16 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
       </template>
     </BaseTable>
 
-    <VerifyLeaveDialog v-if="canVerify" v-model:open="showVerifyDialog" :leave="selectedLeave" />
+    <VerifyLeaveDialog
+      v-if="canVerify"
+      v-model:open="showVerifyDialog"
+      :leave="selectedLeave"
+      :bulk-ids="isBulkVerify ? selectedIds : []"
+      @verified="handleVerified"
+    />
+    <BulkResultDialog
+      v-model:open="showResult"
+      :title="t('ui.bulk.verifyResultTitle')"      :result="bulkResult"
+    />
   </div>
 </template>

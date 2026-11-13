@@ -4,7 +4,7 @@ import { resolveStorageUrl } from '@/lib/file';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { Award, Building2, CalendarDays, Download, Eye, ShieldCheck } from '@lucide/vue';
+import { Award, CalendarDays, Download, Eye, MapPin, PenLine, QrCode } from '@lucide/vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { Certificate } from '@/types/Student/Certificates/certificate';
@@ -16,82 +16,101 @@ const props = defineProps<{
 
 const { t, te } = useI18n();
 
+const STATUS_VARIANTS = { Active: 'success', Draft: 'warning', Revoked: 'destructive' } as const;
+
 const typeLabel = computed(() => {
   const key = `studentServices.certificates.type.${props.certificate.type}`;
   return te(key) ? t(key) : props.certificate.type;
 });
 const statusLabel = computed(() => {
-  const key = `studentServices.certificates.status.${props.certificate.status}`;
+  const key = `studentServices.certificates.card.status.${props.certificate.status}`;
   return te(key) ? t(key) : props.certificate.status;
 });
+const statusVariant = computed(() => STATUS_VARIANTS[props.certificate.status as keyof typeof STATUS_VARIANTS] ?? 'secondary');
 
 const isSchool = computed(() => props.certificate.type === 'School');
 const placement = computed(() => props.certificate.internship_placement);
+const companyName = computed(() => placement.value?.company?.name || '-');
+const branchName = computed(() => placement.value?.company_branch?.name ?? null);
 const signer = computed(() => props.certificate.digital_signatures?.find((s) => s.signer_name)?.signer_name ?? null);
 const fileUrl = computed(() => resolveStorageUrl(props.certificate.file?.file_path));
+const hasScore = computed(() => isSchool.value && props.certificate.final_score !== null);
 </script>
 
 <template>
-  <article class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-    <div class="flex items-start gap-3 p-5" :class="isSchool ? 'bg-navy-internity text-white' : 'bg-teal-internity text-white'">
-      <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15">
-        <Award class="w-6 h-6" />
+  <article class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
+    <div :class="['space-y-4 p-5 text-white', isSchool ? 'bg-navy-internity' : 'bg-teal-internity']">
+      <div class="flex items-center justify-between gap-2">
+        <Badge class="border-transparent bg-white/15 text-white">{{ typeLabel }}</Badge>
+        <Badge :variant="statusVariant">{{ statusLabel }}</Badge>
       </div>
-      <div class="min-w-0">
-        <p class="text-xs font-semibold uppercase tracking-wider text-white/80">
-          {{ typeLabel }}
-        </p>
-        <p class="truncate font-mono text-sm font-bold" :title="certificate.certificate_number ?? ''">
-          {{ certificate.certificate_number || t('ui.certificate.numberUnavailable') }}
-        </p>
-        <p v-if="certificate.verification_code" class="truncate font-mono text-xs text-white/80" :title="t('ui.certificate.verificationCode')">
-          {{ certificate.verification_code }}
-        </p>
+
+      <div class="flex items-center gap-3">
+        <div class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25">
+          <Award class="size-6" />
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-medium text-white/75">
+            {{ showStudent ? t('studentServices.certificates.card.awardedTo') : t('ui.certificate.placement') }}
+          </p>
+          <h3 class="truncate text-base font-bold leading-tight" :title="showStudent ? (certificate.student_name ?? '') : companyName">
+            {{ showStudent ? (certificate.student_name || '-') : companyName }}
+          </h3>
+          <p v-if="showStudent" class="truncate text-xs text-white/80">{{ companyName }}</p>
+        </div>
       </div>
     </div>
 
-    <div class="flex flex-1 flex-col gap-3 p-5 text-sm">
-      <div v-if="showStudent" class="font-bold text-navy-internity">{{ certificate.student_name || '-' }}</div>
-
-      <div class="flex items-center gap-2 text-slate-600">
-        <Building2 class="w-4 h-4 shrink-0 text-slate-400" />
-        <span class="truncate">{{ placement?.company?.name || '-' }}{{ placement?.company_branch?.name ? ` · ${placement.company_branch.name}` : '' }}</span>
-      </div>
-
-      <div class="flex items-center gap-2 text-slate-600">
-        <CalendarDays class="w-4 h-4 shrink-0 text-slate-400" />
-        <span>{{ t('studentServices.certificates.card.issued', { date: formatDate(certificate.issue_date) }) }}</span>
-      </div>
-
-      <div v-if="isSchool && certificate.final_score !== null" class="flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2">
+    <div class="flex flex-1 flex-col gap-4 p-5">
+      <div v-if="hasScore" class="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3">
         <div>
           <p class="text-xs text-slate-500">{{ t('ui.certificate.finalScore') }}</p>
-          <p class="text-lg font-bold text-navy-internity">{{ certificate.final_score.toFixed(1) }}</p>
+          <p class="text-2xl font-bold leading-none text-navy-internity">{{ certificate.final_score?.toFixed(1) }}</p>
         </div>
-        <Badge v-if="certificate.predicate" variant="navy" class="ml-auto">{{ t('ui.certificate.predicate', { value: certificate.predicate }) }}</Badge>
+        <Badge v-if="certificate.predicate" variant="navy">{{ t('ui.certificate.predicate', { value: certificate.predicate }) }}</Badge>
       </div>
 
-      <div v-if="signer" class="flex items-center gap-2 text-xs text-slate-500">
-        <ShieldCheck class="w-4 h-4 text-teal-internity" />
-        {{ t('studentServices.certificates.card.signedBy', { name: signer }) }}
-      </div>
-
-      <div class="mt-auto flex items-center justify-between gap-2 pt-2">
-        <Badge v-if="certificate.status !== 'Active'" variant="warning">{{ statusLabel }}</Badge>
-        <span v-else />
-        <div class="flex items-center gap-2">
-          <Button as-child variant="navy" size="sm">
-            <RouterLink :to="{ name: 'student.certificates.detail', params: { id: certificate.id } }">
-              <Eye class="w-4 h-4" /> {{ t('common.actions.detail') }}
-            </RouterLink>
-          </Button>
-          <Button v-if="certificate.file?.file_path" as-child variant="gradientTeal" size="sm">
-            <a :href="fileUrl" target="_blank" rel="noopener noreferrer">
-              <Download class="w-4 h-4" /> {{ t('studentServices.certificates.card.download') }}
-            </a>
-          </Button>
+      <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+        <div class="col-span-2 min-w-0">
+          <dt class="text-xs text-slate-500">{{ t('ui.certificate.number') }}</dt>
+          <dd class="truncate font-mono font-semibold text-navy-internity" :title="certificate.certificate_number ?? ''">
+            {{ certificate.certificate_number || t('ui.certificate.numberUnavailable') }}
+          </dd>
         </div>
-      </div>
+
+        <div class="min-w-0">
+          <dt class="flex items-center gap-1 text-xs text-slate-500"><CalendarDays class="size-3.5" /> {{ t('ui.certificate.issueDate') }}</dt>
+          <dd class="font-medium text-slate-700">{{ formatDate(certificate.issue_date) }}</dd>
+        </div>
+
+        <div v-if="branchName" class="min-w-0">
+          <dt class="flex items-center gap-1 text-xs text-slate-500"><MapPin class="size-3.5" /> {{ t('studentServices.certificates.card.location') }}</dt>
+          <dd class="truncate font-medium text-slate-700" :title="branchName">{{ branchName }}</dd>
+        </div>
+
+        <div v-if="signer" class="col-span-2 min-w-0">
+          <dt class="flex items-center gap-1 text-xs text-slate-500"><PenLine class="size-3.5" /> {{ t('studentServices.certificates.card.signer') }}</dt>
+          <dd class="truncate font-medium text-slate-700" :title="signer">{{ signer }}</dd>
+        </div>
+
+        <div v-if="certificate.verification_code" class="col-span-2 min-w-0">
+          <dt class="flex items-center gap-1 text-xs text-slate-500"><QrCode class="size-3.5" /> {{ t('ui.certificate.verificationCode') }}</dt>
+          <dd class="truncate font-mono font-medium text-slate-700" :title="certificate.verification_code">{{ certificate.verification_code }}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2 border-t border-slate-100 p-4">
+      <Button as-child variant="outline" :class="certificate.file?.file_path ? '' : 'col-span-2'">
+        <RouterLink :to="{ name: 'student.certificates.detail', params: { id: certificate.id } }">
+          <Eye /> {{ t('common.actions.detail') }}
+        </RouterLink>
+      </Button>
+      <Button v-if="certificate.file?.file_path" as-child variant="gradientTeal">
+        <a :href="fileUrl" target="_blank" rel="noopener noreferrer">
+          <Download /> {{ t('studentServices.certificates.card.download') }}
+        </a>
+      </Button>
     </div>
   </article>
 </template>

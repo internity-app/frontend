@@ -28,7 +28,7 @@ import type {
   ChatMessage,
   MessageDeliveredEvent,
   MessageReadEvent,
-  MessagesBatchDeletedEvent,
+  MessagesBulkDeletedEvent,
   RoomUpdatedEvent,
 } from '@/types/Chat/chat';
 
@@ -92,7 +92,7 @@ export const useChatRealtime = () => {
     if (event.user_id !== userId.value) markChatUserOnline(queryClient, event.user_id);
   };
 
-  const handleMessagesDeleted = (event: MessagesBatchDeletedEvent) => {
+  const handleMessagesDeleted = (event: MessagesBulkDeletedEvent) => {
     markChatMessagesDeleted(queryClient, event.room_id, event.deleted_message_ids);
     queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.rooms });
   };
@@ -123,7 +123,7 @@ export const useChatRealtime = () => {
       .listen('.MessageSent', handleMessageSent)
       .listen('.MessageRead', handleMessageRead)
       .listen('.MessageDelivered', handleMessageDelivered)
-      .listen('.MessagesBatchDeleted', handleMessagesDeleted)
+      .listen('.MessagesBulkDeleted', handleMessagesDeleted)
       .listen('.RoomUpdated', handleRoomUpdated);
 
     subscribedRoomIds.add(roomId);

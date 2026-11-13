@@ -106,7 +106,7 @@ const showClear = computed(() => props.clearable && !props.disabled && model.val
 
 <template>
   <ComboboxRoot
-    :model-value="model ?? undefined"
+    :model-value="model ?? ''"
     :disabled="disabled"
     ignore-filter
     open-on-click

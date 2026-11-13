@@ -33,8 +33,6 @@ const kpis = computed<KpiItem[]>(() => [
 
 <template>
   <div class="space-y-6 animate-in fade-in zoom-in-95 duration-500">
-    <slot name="filters" />
-
     <PageHeader
       :title="t('dashboard.welcome', { name: authStore.user?.full_name || t('dashboard.company.defaultName') })"
       :subtitle="t('dashboard.company.subtitle')"
@@ -44,6 +42,8 @@ const kpis = computed<KpiItem[]>(() => [
         <DashboardHeaderActions :actions="headerActions" />
       </template>
     </PageHeader>
+
+    <slot name="filters" />
 
     <DashboardKpiStrip :items="kpis" />
 

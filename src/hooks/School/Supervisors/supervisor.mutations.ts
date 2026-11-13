@@ -4,7 +4,7 @@ import { saveDownloadedFile } from '@/lib/file';
 import type { DuplicateStrategy } from '@/types/School/Companies/company';
 import type { SupervisorPayload } from '@/types/School/Supervisors/supervisor';
 import type { AxiosError } from 'axios';
-import type { ApiErrorResponse } from '@/types/api';
+import type { ApiErrorResponse, ImportFileFormat } from '@/types/api';
 import { toast } from '@/lib/toast';
 
 export const useCreateSupervisorMutation = () => {
@@ -73,7 +73,7 @@ export const useImportSupervisorMutation = () => {
 
 export const useDownloadSupervisorImportTemplateMutation = () => {
   return useMutation({
-    mutationFn: () => SupervisorService.downloadImportTemplate(),
+    mutationFn: (format: ImportFileFormat) => SupervisorService.downloadImportTemplate(format),
     onSuccess: (file) => {
       saveDownloadedFile(file);
     },

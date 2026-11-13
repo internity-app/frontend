@@ -51,6 +51,7 @@
       "title": "Manajemen Siswa",
       "subtitle": "Kelola data siswa, informasi kelas, dan status keaktifan.",
       "import": "Impor Excel",
+      "export": "Ekspor",
       "add": "Tambah Siswa",
       "searchPlaceholder": "Cari nama atau NIS...",
       "allStatuses": "Semua Status",
@@ -249,6 +250,12 @@
       "add": "Tambah Pembimbing",
       "import": "Impor Data",
       "searchPlaceholder": "Cari nama atau NIP...",
+      "rolePlaceholder": "Peran Akun",
+      "allRoles": "Semua Akun",
+      "withRole": "Sudah Punya Peran",
+      "withoutRole": "Belum Punya Peran",
+      "selectAll": "Pilih semua pembimbing di halaman ini",
+      "assignRoles": "Tetapkan Peran",
       "columns": {
         "name": "Nama Pembimbing",
         "accountStatus": "Status Akun"
@@ -256,6 +263,21 @@
       "deleteConfirm": {
         "title": "Hapus Pembimbing",
         "message": "Apakah Anda yakin ingin menghapus akun guru pembimbing ini?"
+      }
+    },
+    "assignRoles": {
+      "title": "Tetapkan Peran",
+      "description": "Pilih peran untuk {count} akun pembimbing terpilih.",
+      "empty": "Belum ada peran sekolah yang dapat ditetapkan.",
+      "replaceNote": "Peran yang dipilih akan menggantikan semua peran lama pada akun terpilih.",
+      "submit": "Tetapkan",
+      "resultTitle": "Hasil Penetapan Peran",
+      "validation": {
+        "roleRequired": "Pilih minimal satu peran."
+      },
+      "confirm": {
+        "title": "Ganti Peran Akun",
+        "message": "Peran lama pada {count} akun akan diganti dengan peran yang dipilih. Lanjutkan?"
       }
     },
     "import": {
@@ -327,7 +349,13 @@
     "cancelConfirm": {
       "title": "Batalkan Undangan",
       "message": "Batalkan undangan untuk {email}? Tautan aktivasi yang sudah dikirim tidak dapat dipakai lagi."
-    }
+    },
+    "selectAll": "Pilih semua undangan di halaman ini",
+    "resendSelected": "Kirim Ulang Terpilih",
+    "cancelSelected": "Batalkan Terpilih",
+    "bulkResendConfirm": "Kirim ulang {count} undangan terpilih? Tautan lama akan diganti dengan tautan baru yang berlaku 7 hari.",
+    "bulkCancelConfirm": "Batalkan {count} undangan terpilih? Tautan aktivasi yang sudah dikirim tidak dapat dipakai lagi.",
+    "bulkResultTitle": "Hasil Aksi Massal Undangan"
   },
   "tracerStudy": {
     "months": "{count} bulan",

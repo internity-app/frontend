@@ -28,12 +28,16 @@
       "startDate": "Tanggal Mulai",
       "endDate": "Tanggal Akhir",
       "dateRangeError": "Tanggal akhir tidak boleh lebih awal dari tanggal mulai",
+      "selectAllPending": "Pilih semua pengajuan yang menunggu verifikasi di halaman ini",
+      "verifySelected": "Verifikasi Terpilih",
+      "export": "Ekspor",
       "cancelTitle": "Batalkan Pengajuan Izin",
       "cancelMessage": "Batalkan pengajuan {type} ({period})? Tindakan ini tidak dapat dibatalkan.",
       "cancelApprovedMessage": "Batalkan pengajuan {type} ({period}) yang sudah disetujui? Presensi yang sudah disinkronkan dari izin ini akan dikembalikan. Tindakan ini tidak dapat dibatalkan.",
       "columns": {
         "number": "No",
         "student": "Siswa",
+        "placement": "Penempatan",
         "typeAndTime": "Jenis & Waktu",
         "reason": "Alasan",
         "school": "Sekolah",
@@ -49,11 +53,9 @@
     },
     "detail": {
       "title": "Detail Pengajuan Izin",
-      "loading": "Memuat data pengajuan...",
       "exchangeHolidayDate": "Hari Libur yang Ditukar",
       "targetWorkDate": "Hari Kerja Pengganti",
       "verify": "Verifikasi",
-      "student": "Siswa",
       "placement": "Penempatan",
       "type": "Jenis",
       "period": "Waktu Izin",
@@ -86,8 +88,10 @@
     },
     "form": {
       "detailsTitle": "Detail Pengajuan",
-      "student": "Siswa",
-      "studentPlaceholder": "Pilih siswa",
+      "student": "Anak",
+      "studentPlaceholder": "Pilih anak",
+      "placement": "Penempatan",
+      "placementPlaceholder": "Pilih penempatan",
       "leaveType": "Jenis Izin",
       "leaveTypePlaceholder": "Pilih jenis izin",
       "singleDayHint": "Jenis ini hanya berlaku pada satu hari.",
@@ -120,11 +124,13 @@
         "attachmentType": "Lampiran {name} harus berformat JPG, PNG, atau PDF",
         "attachmentSize": "Ukuran lampiran {name} maksimal 5 MB",
         "attachmentCount": "Lampiran maksimal {max} berkas",
-        "studentRequired": "Siswa wajib dipilih"
+        "studentRequired": "Anak wajib dipilih",
+        "placementRequired": "Penempatan wajib dipilih"
       }
     },
     "verify": {
       "title": "Verifikasi Pengajuan Izin",
+      "bulkDescription": "{count} pengajuan izin terpilih akan diputuskan dengan keputusan yang sama.",
       "studentFallback": "Siswa",
       "approve": "Setujui",
       "approveDescription": "Izin disetujui. Jika kedua pembimbing sudah menyetujui, jadwal siswa diperbarui otomatis.",
@@ -239,12 +245,17 @@
     },
     "detail": {
       "title": "Detail Sertifikat",
-      "loading": "Memuat data sertifikat...",
       "notFound": "Sertifikat tidak ditemukan."
     },
     "card": {
-      "issued": "Terbit {date}",
-      "signedBy": "Ditandatangani digital oleh {name}",
+      "awardedTo": "Diberikan kepada",
+      "location": "Lokasi",
+      "signer": "Ditandatangani oleh",
+      "status": {
+        "Draft": "Draf",
+        "Active": "Aktif",
+        "Revoked": "Dicabut"
+      },
       "download": "Unduh"
     }
   },

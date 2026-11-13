@@ -1,13 +1,17 @@
 import api from '@/plugins/axios';
-import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
+import type { ApiResponse, ApiPaginationResponse, BulkResult } from '@/types/api';
 import type {
+  BulkAssignRolesPayload,
+  BulkSuspendUsersPayload,
+  BulkUnsuspendUsersPayload,
   User,
   SuspendUserPayload,
   StoreUserPayload,
-  UpdateUserPayload, 
-  UserFilters, 
-  UserFilterOptions, 
-  UserFormOptions 
+  UpdateUserPayload,
+  UserFilters,
+  UserFilterOptions,
+  UserFormOptions,
+  UserRoleOption
 } from '@/types/System/Users/user';
 
 export const UserService = {
@@ -43,6 +47,26 @@ export const UserService = {
 
   async unsuspendUser(id: number | string): Promise<ApiResponse<User>> {
     const response = await api.post<ApiResponse<User>>(`/v1/system/users/${id}/unsuspend`);
+    return response.data;
+  },
+
+  async bulkAssignRoles(payload: BulkAssignRolesPayload): Promise<ApiResponse<BulkResult>> {
+    const response = await api.post<ApiResponse<BulkResult>>('/v1/system/users/bulk-assign-roles', payload);
+    return response.data;
+  },
+
+  async bulkSuspendUsers(payload: BulkSuspendUsersPayload): Promise<ApiResponse<BulkResult>> {
+    const response = await api.post<ApiResponse<BulkResult>>('/v1/system/users/bulk-suspend', payload);
+    return response.data;
+  },
+
+  async bulkUnsuspendUsers(payload: BulkUnsuspendUsersPayload): Promise<ApiResponse<BulkResult>> {
+    const response = await api.post<ApiResponse<BulkResult>>('/v1/system/users/bulk-unsuspend', payload);
+    return response.data;
+  },
+
+  async getAssignableRoles(): Promise<ApiResponse<UserRoleOption[]>> {
+    const response = await api.get<ApiResponse<UserRoleOption[]>>('/v1/system/assignable-roles');
     return response.data;
   },
 

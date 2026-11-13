@@ -12,8 +12,8 @@ import { Input } from '@/components/ui/input';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import { useStudentsQuery } from '@/hooks/School/Students/student.queries';
-import { useDeleteStudentMutation } from '@/hooks/School/Students/student.mutations';
+import ExportFormatMenu from '@/components/ui/ExportFormatMenu.vue';import { useStudentsQuery } from '@/hooks/School/Students/student.queries';
+import { useDeleteStudentMutation, useExportStudentsMutation } from '@/hooks/School/Students/student.mutations';
 import { confirmThen } from '@/lib/confirm';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
@@ -22,6 +22,7 @@ import { Users, Plus, Edit, Upload, Eye, Trash2 } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { STUDENT_STATUS_OPTIONS } from '@/types/School/Students/student';
 import type { Student, StudentFilters, StudentStatus } from '@/types/School/Students/student';
+import type { ReportExportFormat } from '@/types/api';
 import type { MajorFilters } from '@/types/School/Majors/major';
 
 const { t } = useI18n();
@@ -31,6 +32,7 @@ const authStore = useAuthStore();
 const canCreate = computed(() => authStore.hasPermission('students:create'));
 const canUpdate = computed(() => authStore.hasPermission('students:update'));
 const canDelete = computed(() => authStore.hasPermission('students:delete'));
+const canExport = computed(() => authStore.hasPermission('students:export'));
 const showImportModal = ref(false);
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
@@ -48,6 +50,12 @@ const queryFilters = computed<StudentFilters>(() => {
 });
 
 const { data, isLoading } = useStudentsQuery(queryFilters);
+const { mutate: exportStudents, isPending: isExporting } = useExportStudentsMutation();
+
+const handleExport = (format: ReportExportFormat) => {
+  const { page, per_page, ...activeFilters } = queryFilters.value;
+  exportStudents({ ...activeFilters, format });
+};
 
 const majorSearch = ref('');
 const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
@@ -198,7 +206,8 @@ const columns = computed<ColumnDef<Student>[]>(() => [
       :icon="Users"
     >
       <template #action>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
+          <ExportFormatMenu v-if="canExport" :label="t('schoolPeople.students.index.export')" :loading="isExporting" @select="handleExport" />
           <Button v-if="canCreate && authStore.hasPermission('classes:read')" variant="navy" @click="router.push({ name: 'school.students.create' })">
             <Plus class="w-4 h-4 " /> {{ t('schoolPeople.students.index.add') }}
           </Button>

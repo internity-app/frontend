@@ -19,6 +19,7 @@ export interface SupervisorFilters {
   search?: string;
   permission?: string;
   role_id?: number;
+  has_role?: boolean;
 }
 
 export interface SupervisorPayload {

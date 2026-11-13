@@ -18,10 +18,10 @@ export const useStudentQuestionnairesQuery = () => {
   });
 };
 
-export const useStudentQuestionnaireDetailQuery = (id: Ref<number | null>) => {
+export const useStudentQuestionnaireDetailQuery = (id: Ref<number | null>, placementId: Ref<number | undefined>) => {
   return useQuery({
-    queryKey: ['student-questionnaires', 'detail', id],
-    queryFn: () => StudentQuestionnaireService.getQuestionnaireById(id.value as number),
+    queryKey: ['student-questionnaires', 'detail', id, placementId],
+    queryFn: () => StudentQuestionnaireService.getQuestionnaireById(id.value as number, placementId.value ? { internship_placement_id: placementId.value } : undefined),
     enabled: () => !!id.value,
     throwOnError: onQueryError,
   });

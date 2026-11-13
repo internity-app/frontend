@@ -16,6 +16,9 @@
       "subtitleStaff": "Pantau dan verifikasi jurnal harian siswa PKL.",
       "write": "Tulis Jurnal",
       "export": "Ekspor Data",
+      "exportPdf": "Unduh PDF",
+      "selectAllPending": "Pilih semua jurnal yang menunggu verifikasi di halaman ini",
+      "verifySelected": "Verifikasi Terpilih",
       "downloadZip": "Unduh Dokumentasi (ZIP)",
       "searchStudent": "Cari uraian, kendala, atau solusi...",
       "searchStaff": "Cari nama siswa, NIS, atau uraian...",
@@ -52,13 +55,10 @@
     },
     "detail": {
       "title": "Detail Jurnal Harian",
-      "loading": "Memuat data jurnal...",
       "verify": "Verifikasi",
-      "student": "Siswa",
       "placement": "Penempatan",
       "supervisor": "Guru Pembimbing",
       "workHours": "Jam Kerja",
-      "status": "Status",
       "sections": {
         "workDescription": "Uraian Kegiatan",
         "tools": "Alat / Perangkat yang Digunakan",
@@ -91,6 +91,7 @@
     },
     "verifyDialog": {
       "title": "Verifikasi Jurnal Harian",
+      "bulkDescription": "{count} jurnal terpilih akan diverifikasi dengan keputusan dan catatan yang sama.",
       "studentFallback": "Siswa",
       "decision": "Keputusan",
       "options": {

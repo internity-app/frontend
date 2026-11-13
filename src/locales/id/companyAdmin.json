@@ -30,7 +30,6 @@
     },
     "detail": {
       "title": "Detail Sertifikat Industri",
-      "loading": "Memuat data sertifikat...",
       "notFound": "Sertifikat tidak ditemukan."
     },
     "upload": {
@@ -174,7 +173,6 @@
       "regularShort": "Reguler",
       "overrideShort": "Ovr",
       "leaveShort": "Izin",
-      "leavePartialShort": "Izin sebagian",
       "legend": {
         "regular": "Hari kerja reguler",
         "override": "Override (siswa / lokasi)",

@@ -1,13 +1,13 @@
+import type { ReportExportFormat } from '@/types/api';
+
 export type DailyReportStatus = 'Draft' | 'Submitted' | 'Approved' | 'Revision' | 'Rejected';
 
 export type DailyReportPlacementType = 'Industry' | 'School';
 
-export type DailyReportExportFormat = 'excel' | 'pdf';
-
 export const DAILY_REPORT_STATUS_OPTIONS: DailyReportStatus[] = ['Draft', 'Submitted', 'Approved', 'Revision', 'Rejected'];
 
-export const DAILY_REPORT_EXPORT_FORMAT_OPTIONS: Array<{ value: DailyReportExportFormat; label: string }> = [
-  { value: 'excel', label: 'Excel (.xlsx)' },
+export const DAILY_REPORT_EXPORT_FORMAT_OPTIONS: Array<{ value: ReportExportFormat; label: string }> = [
+  { value: 'xlsx', label: 'Excel (.xlsx)' },
   { value: 'pdf', label: 'PDF (.pdf)' },
 ];
 
@@ -70,7 +70,7 @@ export interface DailyReportFilters {
 }
 
 export interface DailyReportExportParams extends Omit<DailyReportFilters, 'page' | 'per_page'> {
-  format: DailyReportExportFormat;
+  format: ReportExportFormat;
 }
 
 export type DailyReportZipParams = Omit<DailyReportFilters, 'page' | 'per_page'>;

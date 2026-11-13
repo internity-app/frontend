@@ -44,7 +44,7 @@ export const StudentGuidanceEntryService = {
   exportPdf: async (placementId?: number) => {
     try {
       const response = await api.get<Blob>('v1/student/guidance-entries/export-pdf', {
-        params: placementId ? { placement_id: placementId } : undefined,
+        params: placementId ? { internship_placement_id: placementId } : undefined,
         responseType: 'blob',
       });
       return toDownloadedFile(response, 'Jurnal_Bimbingan_PKL.pdf');

@@ -122,7 +122,7 @@ const columns = computed<ColumnDef<GuardianStudent>[]>(() => [
         :initials="getInitials(guardian.full_name)"
       >
         <template #badges>
-          <Badge :variant="guardian.is_active ? 'success' : 'secondary'">{{ accountStatusText }}</Badge>
+          <Badge :variant="guardian.is_active ? 'success' : 'destructive'">{{ accountStatusText }}</Badge>
         </template>
         <template #meta>
           <DetailMetaItem :label="t('schoolPeople.shared.relationship')" :value="guardian.relationship" :icon="Heart" />

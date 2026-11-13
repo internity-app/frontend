@@ -51,9 +51,9 @@ const onSubmit = form.handleSubmit(async (values) => {
         <p class="mt-2 text-sm text-slate-400">{{ t('auth.forgot.subtitle') }}</p>
       </div>
 
-      <form class="mt-8 space-y-6" @submit="onSubmit">
+      <form class="mt-8 space-y-1" @submit="onSubmit">
         <FormField v-slot="{ componentField }" name="email">
-          <FormItem>
+          <FormItem class="relative pb-5">
             <FormControl>
               <Input
                 type="email"
@@ -64,7 +64,7 @@ const onSubmit = form.handleSubmit(async (values) => {
                 class="h-12 rounded-full border-slate-200 bg-white px-5 placeholder:text-slate-400"
               />
             </FormControl>
-            <FormMessage class="ml-5" />
+            <FormMessage class="absolute bottom-0 left-5 text-xs leading-4" />
           </FormItem>
         </FormField>
 

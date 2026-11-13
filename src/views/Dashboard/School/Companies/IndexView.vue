@@ -19,11 +19,12 @@ import ImportCompanyModal from './_components/ImportCompanyModal.vue';
 
 import { useSchoolCompaniesQuery } from '@/hooks/School/Companies/company.queries';
 import { useSchoolCategoriesListQuery } from '@/hooks/School/Categories/category.queries';
-import { useDeleteCompanyMutation } from '@/hooks/School/Companies/company.mutations';
-import type { ColumnDef } from '@tanstack/vue-table';
+import { useDeleteCompanyMutation, useExportCompaniesMutation } from '@/hooks/School/Companies/company.mutations';
+import ExportFormatMenu from '@/components/ui/ExportFormatMenu.vue';import type { ColumnDef } from '@tanstack/vue-table';
 import { Badge } from '@/components/ui/badge';
 import { PARTNERSHIP_STATUS_BADGE, type PartnershipStatus } from '@/types/School/Companies/company';
-import type { Company } from '@/types/School/Companies/company';
+import type { Company, CompanyFilters } from '@/types/School/Companies/company';
+import type { ReportExportFormat } from '@/types/api';
 
 const router = useRouter();
 const { t, te } = useI18n();
@@ -33,12 +34,14 @@ const canCreate = computed(() => authStore.hasPermission('companies:create'));
 const canUpdate = computed(() => authStore.hasPermission('companies:update'));
 const canDelete = computed(() => authStore.hasPermission('companies:delete'));
 const canConnect = computed(() => canCreate.value || canUpdate.value);
+const canExport = computed(() => authStore.hasPermission('companies:export'));
 const isImportModalOpen = ref(false);
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const filterStatus = ref<PartnershipStatus | 'all'>('all');
 const filterCategory = ref<string>('all');
+const filterMapping = ref<'all' | 'mapped' | 'unmapped'>('all');
 const isMajorHead = computed(() => (authStore.user?.profile?.head_of_major_ids?.length ?? 0) > 0);
 const defaultScope = isMajorHead.value ? 'majors' : 'all';
 const filterScope = ref<'majors' | 'all'>(defaultScope);
@@ -50,22 +53,24 @@ const { data: categoriesData } = canReadCategories ? useSchoolCategoriesListQuer
 const categoryOptions = computed(() => categoriesData.value?.data?.data ?? []);
 
 const queryFilters = computed(() => {
-  const f: Record<string, string | number> = { page: pageIndex.value, per_page: perPage.value };
+  const f: CompanyFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filterStatus.value !== 'all') f.partnership_status = filterStatus.value;
   if (filterCategory.value !== 'all') f.category_id = Number(filterCategory.value);
+  if (filterMapping.value !== 'all') f.has_categories = filterMapping.value === 'mapped';
   if (filterScope.value === 'all') f.scope = 'all';
   return f;
 });
 
 const hasActiveFilters = computed(() =>
-  search.value.trim() !== '' || filterStatus.value !== 'all' || filterCategory.value !== 'all' || filterScope.value !== defaultScope
+  search.value.trim() !== '' || filterStatus.value !== 'all' || filterCategory.value !== 'all' || filterMapping.value !== 'all' || filterScope.value !== defaultScope
 );
 
 const handleResetFilters = () => {
   search.value = '';
   filterStatus.value = 'all';
   filterCategory.value = 'all';
+  filterMapping.value = 'all';
   filterScope.value = defaultScope;
   resetPage();
 };
@@ -80,6 +85,11 @@ const handleCategoryChange = (value: unknown) => {
   resetPage();
 };
 
+const handleMappingChange = (value: unknown) => {
+  filterMapping.value = value === 'mapped' || value === 'unmapped' ? value : 'all';
+  resetPage();
+};
+
 const handleScopeChange = (value: unknown) => {
   filterScope.value = value === 'all' ? 'all' : 'majors';
   resetPage();
@@ -89,6 +99,12 @@ const MAX_VISIBLE_CATEGORIES = 2;
 
 const { data, isLoading } = useSchoolCompaniesQuery(queryFilters);
 const deleteMutation = useDeleteCompanyMutation();
+const { mutate: exportCompanies, isPending: isExporting } = useExportCompaniesMutation();
+
+const handleExport = (format: ReportExportFormat) => {
+  const { page, per_page, ...activeFilters } = queryFilters.value;
+  exportCompanies({ ...activeFilters, format });
+};
 
 const openCreate = () => {
   router.push({ name: 'school.companies.create' });
@@ -246,6 +262,7 @@ const columns = computed<ColumnDef<Company>[]>(() => [
   <div class="space-y-6">
     <PageHeader :title="t('schoolPlacement.companies.index.title')" :subtitle="t('schoolPlacement.companies.index.subtitle')">
       <template #action>
+        <ExportFormatMenu v-if="canExport" :label="t('schoolPlacement.companies.index.export')" :loading="isExporting" @select="handleExport" />
         <Button v-if="canCreate" variant="navy" @click="openCreate">
           <Plus class="w-4 h-4" />
           {{ t('schoolPlacement.companies.index.add') }}
@@ -301,6 +318,16 @@ const columns = computed<ColumnDef<Company>[]>(() => [
               <SelectItem v-for="category in categoryOptions" :key="category.id" :value="String(category.id)">
                 {{ category.name }}
               </SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-if="canReadCategories" :model-value="filterMapping" @update:model-value="handleMappingChange">
+            <SelectTrigger class="w-full">
+              <SelectValue :placeholder="t('schoolPlacement.companies.index.mappingPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolPlacement.companies.index.allMappings') }}</SelectItem>
+              <SelectItem value="mapped">{{ t('schoolPlacement.companies.index.mapped') }}</SelectItem>
+              <SelectItem value="unmapped">{{ t('schoolPlacement.companies.index.unmapped') }}</SelectItem>
             </SelectContent>
           </Select>
           <Select v-if="isMajorHead" :model-value="filterScope" @update:model-value="handleScopeChange">

@@ -22,7 +22,7 @@ export const DailyReportService = {
   },
 
   exportDailyReports: async (params: DailyReportExportParams) => {
-    const response = await api.get<ApiResponse<ExportBatch>>('v1/school/reports/daily-reports/export', { params });
+    const response = await api.post<ApiResponse<ExportBatch>>('v1/school/reports/daily-reports/export', params);
     return response.data;
   },
 

@@ -1,6 +1,7 @@
 import api from '@/plugins/axios';
-import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
-import type { Leave, LeaveFilters, LeavePayload, UpdateLeavePayload, VerifyLeavePayload } from '@/types/Student/Leaves/leave';
+import type { ApiResponse, ApiPaginationResponse, BulkResult } from '@/types/api';
+import type { ExportBatch } from '@/types/System/BackgroundJobs/job';
+import type { BulkVerifyLeavePayload, Leave, LeaveExportParams, LeaveFilters, LeavePayload, UpdateLeavePayload, VerifyLeavePayload } from '@/types/Student/Leaves/leave';
 
 const toFormData = (payload: UpdateLeavePayload) => {
   const formData = new FormData();
@@ -51,6 +52,16 @@ export const StudentLeaveService = {
 
   verifyLeave: async (id: number, payload: VerifyLeavePayload) => {
     const response = await api.post<ApiResponse<Leave>>(`v1/student/leaves/${id}/verify`, payload);
+    return response.data;
+  },
+
+  exportLeaves: async (params: LeaveExportParams) => {
+    const response = await api.post<ApiResponse<ExportBatch>>('v1/school/reports/leaves/export', params);
+    return response.data;
+  },
+
+  bulkVerifyLeaves: async (payload: BulkVerifyLeavePayload) => {
+    const response = await api.post<ApiResponse<BulkResult>>('v1/student/leaves/bulk-verify', payload);
     return response.data;
   },
 };

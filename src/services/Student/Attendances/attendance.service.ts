@@ -1,7 +1,10 @@
 import api from '@/plugins/axios';
-import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
+import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
+import type { ApiResponse, ApiPaginationResponse, BulkResult, DownloadedFile } from '@/types/api';
 import type {
   Attendance,
+  AttendanceExportPdfParams,
+  BulkVerifyAttendancePayload,
   AttendanceFilterOptions,
   AttendanceFilterOptionsParams,
   AttendanceFilters,
@@ -68,8 +71,22 @@ export const AttendanceService = {
     return response.data;
   },
 
+  bulkVerifyAttendances: async (payload: BulkVerifyAttendancePayload) => {
+    const response = await api.post<ApiResponse<BulkResult>>('v1/student/attendance/bulk-verify', payload);
+    return response.data;
+  },
+
   storeManual: async (payload: ManualAttendancePayload) => {
     const response = await api.post<ApiResponse<Attendance>>('v1/student/attendance/manual', payload);
     return response.data;
+  },
+
+  exportPdf: async (params: AttendanceExportPdfParams): Promise<DownloadedFile> => {
+    try {
+      const response = await api.get<Blob>('v1/student/attendance/export-pdf', { params, responseType: 'blob' });
+      return toDownloadedFile(response, 'Rekap_Presensi.pdf');
+    } catch (error) {
+      return unwrapBlobError(error);
+    }
   },
 };

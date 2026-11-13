@@ -7,18 +7,23 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { useSuspendUserMutation } from '@/hooks/System/Users/user.mutations';
+import { useBulkSuspendUsersMutation, useSuspendUserMutation } from '@/hooks/System/Users/user.mutations';
 import { Loader2, Ban, X } from '@lucide/vue';
+import type { BulkResult } from '@/types/api';
 import type { User } from '@/types/System/Users/user';
 
 const props = defineProps<{
   open: boolean;
   user: User | null;
+  bulkIds?: number[];
 }>();
 
 const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
+  (e: 'done', result: BulkResult | null): void;
 }>();
+
+const isBulk = computed(() => (props.bulkIds?.length ?? 0) > 0);
 
 const { t } = useI18n();
 
@@ -34,17 +39,26 @@ const form = useForm({
   initialValues: { reason: '' },
 });
 
-const { mutate: suspendUser, isPending } = useSuspendUserMutation();
+const { mutate: suspendUser, isPending: isSuspending } = useSuspendUserMutation();
+const { mutate: bulkSuspendUsers, isPending: isBulkSuspending } = useBulkSuspendUsersMutation();
+const isPending = computed(() => isSuspending.value || isBulkSuspending.value);
 
 watch(() => props.open, (isOpen) => {
   if (isOpen) form.resetForm();
 });
 
 const onSubmit = form.handleSubmit((values) => {
+  if (isBulk.value) {
+    bulkSuspendUsers(
+      { user_ids: props.bulkIds ?? [], reason: values.reason },
+      { onSuccess: (res) => { emit('update:open', false); emit('done', res.data); } }
+    );
+    return;
+  }
   if (!props.user) return;
   suspendUser(
     { id: props.user.id, payload: { reason: values.reason } },
-    { onSuccess: () => emit('update:open', false) }
+    { onSuccess: () => { emit('update:open', false); emit('done', null); } }
   );
 });
 </script>
@@ -55,7 +69,9 @@ const onSubmit = form.handleSubmit((values) => {
       <DialogHeader>
         <DialogTitle>{{ t('system.users.suspend.title') }}</DialogTitle>
         <DialogDescription>
-          {{ t('system.users.suspend.description', { name: user?.full_name ?? '' }) }}
+          {{ isBulk
+            ? t('system.users.suspend.bulkDescription', { count: bulkIds?.length ?? 0 })
+            : t('system.users.suspend.description', { name: user?.full_name ?? '' }) }}
         </DialogDescription>
       </DialogHeader>
 

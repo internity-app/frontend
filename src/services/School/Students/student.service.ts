@@ -1,8 +1,9 @@
 import api from '@/plugins/axios';
 import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
-import type { ApiResponse, ApiPaginationResponse, DownloadedFile } from '@/types/api';
+import type { ApiResponse, ApiPaginationResponse, DownloadedFile, ImportFileFormat } from '@/types/api';
 import type { ImportBatch } from '@/types/School/Imports/importBatch';
-import type { Student,StudentFilters, StudentPayload } from '@/types/School/Students/student';
+import type { ExportBatch } from '@/types/System/BackgroundJobs/job';
+import type { Student, StudentExportParams, StudentFilters, StudentPayload } from '@/types/School/Students/student';
 
 export const StudentService = {
   getStudents: async (params?: StudentFilters) => {
@@ -30,10 +31,15 @@ export const StudentService = {
     return response.data;
   },
 
-  downloadImportTemplate: async (): Promise<DownloadedFile> => {
+  exportStudents: async (params: StudentExportParams) => {
+    const response = await api.post<ApiResponse<ExportBatch>>('v1/school/reports/students/export', params);
+    return response.data;
+  },
+
+  downloadImportTemplate: async (format: ImportFileFormat): Promise<DownloadedFile> => {
     try {
-      const response = await api.get<Blob>('v1/school/students/import-template', { responseType: 'blob' });
-      return toDownloadedFile(response, 'Template_Import_Siswa.xlsx');
+      const response = await api.get<Blob>('v1/school/students/import-template', { params: { format }, responseType: 'blob' });
+      return toDownloadedFile(response, `Template_Import_Siswa.${format}`);
     } catch (error) {
       return unwrapBlobError(error);
     }

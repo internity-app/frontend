@@ -15,12 +15,19 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const questionnaireId = computed(() => Number(route.params.id));
+const canSubmit = useAuthStore().hasPermission('questionnaire-responses:create');
 
-const { options: placementOptions } = useAuthStore().hasPermission('placements:read') ? useOwnPlacementOptionsQuery() : { options: computed(() => []) };
-const placementId = computed(() => placementOptions.value[0]?.placementId);
+const { placementForCompany } = useAuthStore().hasPermission('placements:read')
+  ? useOwnPlacementOptionsQuery(['Active', 'Completed'])
+  : { placementForCompany: () => undefined };
+const queryPlacement = computed(() => {
+  const parsed = Number(Array.isArray(route.query.placement) ? route.query.placement[0] : route.query.placement);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
+});
 
-const { data, isLoading } = useStudentQuestionnaireDetailQuery(questionnaireId);
+const { data, isLoading } = useStudentQuestionnaireDetailQuery(questionnaireId, queryPlacement);
 const questionnaire = computed(() => data.value?.data);
+const placementId = computed(() => queryPlacement.value ?? placementForCompany(questionnaire.value?.company_id)?.placementId);
 
 const submittedAnswers = computed<Record<number, string> | null>(() => {
   if (!questionnaire.value?.is_submitted) return null;
@@ -65,6 +72,7 @@ const handleSubmit = (answers: AnswerPayload[]) => {
         :submitted-answers="submittedAnswers"
         :is-pending="isPending"
         :submit-label="t('studentServices.questionnaires.fill.submit')"
+        :can-submit="canSubmit"
         @submit="handleSubmit"
         @cancel="goBack"
       />

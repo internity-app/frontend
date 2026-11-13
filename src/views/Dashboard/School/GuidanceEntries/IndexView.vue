@@ -6,7 +6,9 @@ import { useAuthStore } from '@/stores/auth';
 import { formatDateLong } from '@/lib/date';
 import { studentOptionDetails } from '@/lib/display';
 import { usePagination } from '@/composables/Common/usePagination';
+import { BULK_MAX_ITEMS, useBulkSelection } from '@/composables/Common/useBulkSelection';
 import PageHeader from '@/components/ui/PageHeader.vue';
+import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
@@ -16,9 +18,10 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useSchoolGuidanceEntriesQuery } from '@/hooks/School/GuidanceEntries/guidanceEntry.queries';
 import { useStudentsQuery } from '@/hooks/School/Students/student.queries';
-import BatchSignDialog from './_components/BatchSignDialog.vue';
+import BulkSignDialog from './_components/BulkSignDialog.vue';
 import { BookOpenCheck, Eye, PenLine } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
+import type { BulkResult } from '@/types/api';
 import type { GuidanceEntry } from '@/types/Student/GuidanceEntries/guidanceEntry';
 import type { SchoolGuidanceEntryFilters } from '@/types/School/GuidanceEntries/guidanceEntry';
 import type { StudentFilters } from '@/types/School/Students/student';
@@ -69,20 +72,22 @@ const studentOptions = computed(() =>
 
 const entries = computed(() => data.value?.data?.data ?? []);
 
-const selectedIds = ref<number[]>([]);
+const selection = useBulkSelection();
+const { selectedIds } = selection;
 const selectableIds = computed(() => entries.value.filter((entry) => !entry.is_signed).map((entry) => entry.id));
-const allSelected = computed(() => selectableIds.value.length > 0 && selectableIds.value.every((id) => selectedIds.value.includes(id)));
+const allSelected = computed(() => selectableIds.value.length > 0 && selectableIds.value.every(selection.isSelected));
 
-watch(queryFilters, () => {
-  selectedIds.value = [];
-});
+watch(queryFilters, selection.clear);
 
-const toggleOne = (id: number, checked: boolean) => {
-  selectedIds.value = checked ? [...selectedIds.value, id] : selectedIds.value.filter((selected) => selected !== id);
-};
+const bulkResult = ref<BulkResult | null>(null);
+const showResult = ref(false);
 
-const toggleAll = (checked: boolean) => {
-  selectedIds.value = checked ? [...selectableIds.value] : [];
+const handleSigned = (result: BulkResult) => {
+  selection.clear();
+  if (result.skipped.length > 0) {
+    bulkResult.value = result;
+    showResult.value = true;
+  }
 };
 
 const hasActiveFilters = computed(() =>
@@ -97,7 +102,7 @@ const handleResetFilters = () => {
   resetPage();
 };
 
-const showBatchDialog = ref(false);
+const showBulkDialog = ref(false);
 
 const checkboxClass = 'h-4 w-4 rounded border-slate-300 accent-navy-internity cursor-pointer';
 
@@ -113,15 +118,15 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
       checked: allSelected.value,
       disabled: selectableIds.value.length === 0,
       'aria-label': t('guidanceJournal.school.index.selectAll'),
-      onChange: (event: Event) => toggleAll((event.target as HTMLInputElement).checked),
+      onChange: () => selection.toggleMany(selectableIds.value),
     }),
     cell: ({ row }: { row: { original: GuidanceEntry } }) => h('input', {
       type: 'checkbox',
       class: checkboxClass,
-      checked: selectedIds.value.includes(row.original.id),
-      disabled: row.original.is_signed,
+      checked: selection.isSelected(row.original.id),
+      disabled: row.original.is_signed || (!selection.isSelected(row.original.id) && selection.limitReached.value),
       'aria-label': t('guidanceJournal.school.index.selectRow'),
-      onChange: (event: Event) => toggleOne(row.original.id, (event.target as HTMLInputElement).checked),
+      onChange: () => selection.toggle(row.original.id),
     }),
   } satisfies ColumnDef<GuidanceEntry>] : []),
   {
@@ -183,10 +188,13 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
       :icon="BookOpenCheck"
     >
       <template #action>
-        <Button v-if="canApprove" variant="navy" :disabled="selectedIds.length === 0" @click="showBatchDialog = true">
-          <PenLine class="w-4 h-4" />
-          {{ t('guidanceJournal.school.index.signSelected', { count: selectedIds.length }) }}
-        </Button>
+        <div class="flex flex-wrap items-center gap-3">
+          <span v-if="canApprove && selection.limitReached.value" class="text-xs text-slate-600">{{ t('ui.bulk.limitReached', { max: BULK_MAX_ITEMS }) }}</span>
+          <Button v-if="canApprove" variant="navy" :disabled="selectedIds.length === 0" @click="showBulkDialog = true">
+            <PenLine class="w-4 h-4" />
+            {{ t('guidanceJournal.school.index.signSelected', { count: selectedIds.length }) }}
+          </Button>
+        </div>
       </template>
     </PageHeader>
 
@@ -244,11 +252,16 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
       </template>
     </BaseTable>
 
-    <BatchSignDialog
+    <BulkSignDialog
       v-if="canApprove"
-      v-model:open="showBatchDialog"
+      v-model:open="showBulkDialog"
       :entry-ids="selectedIds"
-      @signed="selectedIds = []"
+      @signed="handleSigned"
+    />
+
+    <BulkResultDialog
+      v-model:open="showResult"
+      :title="t('guidanceJournal.bulkSign.resultTitle')"      :result="bulkResult"
     />
   </div>
 </template>

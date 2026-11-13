@@ -56,6 +56,7 @@ const placementSelectOptions = computed(() => placementOptions.value.map((pl) =>
 
 const questions = computed<FeedbackQuestion[]>(() => feedback.value?.questions ?? []);
 const isSubmitted = computed(() => !!selectedPlacementId.value && !!feedback.value?.is_submitted);
+const canSubmit = computed(() => authStore.hasPermission('feedback-responses:create'));
 
 const submittedAnswers = computed(() => {
   const map: Record<number, string> = {};
@@ -206,7 +207,7 @@ const setAnswer = (questionId: number, val: unknown) => {
           <X class="w-4 h-4 " />
           {{ isSubmitted ? t('schoolFeedback.common.back') : t('schoolFeedback.common.cancel') }}
         </Button>
-        <Button v-if="!isSubmitted" type="submit" variant="navy" :disabled="isPending || !selectedPlacementId">
+        <Button v-if="!isSubmitted && canSubmit" type="submit" variant="navy" :disabled="isPending || !selectedPlacementId">
           <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
           <Save v-else class="w-4 h-4 " />
           {{ t('schoolFeedback.feedbacks.fill.form.submit') }}

@@ -5,7 +5,10 @@ import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
+import { bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
 import PageHeader from '@/components/ui/PageHeader.vue';
+import BulkActionBar from '@/components/ui/BulkActionBar.vue';
+import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
 import PlacementFilter from '@/components/ui/PlacementFilter.vue';
@@ -19,19 +22,21 @@ import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import type { PreviewImage } from '@/types/Common/imagePreview';
 import { useAttendancesQuery, useAttendanceFilterOptionsQuery } from '@/hooks/Student/Attendances/attendance.queries';
+import { useExportStudentAttendancePdfMutation } from '@/hooks/Student/Attendances/attendance.mutations';
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
 import ManualAttendanceDialog from './_components/ManualAttendanceDialog.vue';
 import ExportAttendanceDialog from '@/views/Dashboard/School/Reports/Attendances/_components/ExportDialog.vue';
 import { formatDateWithWeekday, formatTime } from '@/lib/date';
 import { LOCATION_BADGE } from './_components/attendanceHelpers';
-import { CalendarCheck, Camera, CircleAlert, CircleCheck, Download, Eye, Plus, CheckCircle, TriangleAlert } from '@lucide/vue';
+import { CalendarCheck, Camera, CircleAlert, CircleCheck, Download, Eye, FileDown, Loader2, Plus, CheckCircle, TriangleAlert } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import {
   ATTENDANCE_STATUS_VARIANTS,
   ATTENDANCE_VERIFICATION_VARIANTS,
 } from '@/types/Student/Attendances/attendance';
-import type { Attendance, AttendanceFile, AttendanceFilterOptionsParams, AttendanceFilters, AttendanceLocation } from '@/types/Student/Attendances/attendance';
+import type { Attendance, AttendanceExportPdfParams, AttendanceFile, AttendanceFilterOptionsParams, AttendanceFilters, AttendanceLocation } from '@/types/Student/Attendances/attendance';
 import type { AttendanceReportExportParams } from '@/types/School/Reports/Attendances/attendanceReport';
+import type { BulkResult } from '@/types/api';
 
 const { t, te } = useI18n();
 const router = useRouter();
@@ -45,12 +50,14 @@ const authStore = useAuthStore();
 const isStudent = computed(() => authStore.hasRoleType('Student'));
 const canCheckIn = computed(() => isStudent.value && authStore.hasPermission('attendances:create'));
 const canValidate = computed(() => authStore.hasPermission('validate-attendances:approve'));
+
 /** Daftar siswa pada dialog absen manual: alokasi untuk akun perusahaan, penempatan untuk akun lain. */
 const canManualInput = computed(() =>
   canValidate.value && authStore.hasPermission(authStore.isCompanyUser ? 'mentor-allocations:read' : 'placements:read')
 );
 
 const canExport = computed(() => authStore.hasPermission('attendances:read'));
+const canExportPdf = computed(() => isStudent.value && authStore.hasPermission('attendances:export'));
 const showExport = ref(false);
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
@@ -90,6 +97,18 @@ const exportFilters = computed<AttendanceReportExportParams>(() => {
   return f;
 });
 
+const pdfParams = computed<AttendanceExportPdfParams>(() => {
+  const f: AttendanceExportPdfParams = {};
+  if (placementId.value) f.internship_placement_id = placementId.value;
+  if (isDateRangeValid.value) {
+    if (startDate.value) f.start_date = startDate.value;
+    if (endDate.value) f.end_date = endDate.value;
+  }
+  return f;
+});
+
+const { mutate: exportPdf, isPending: isExportingPdf } = useExportStudentAttendancePdfMutation();
+
 const optionParams = computed<AttendanceFilterOptionsParams>(() => (academicYearId.value ? { academic_year_id: academicYearId.value } : {}));
 
 const { data, isLoading } = useAttendancesQuery(queryFilters);
@@ -127,9 +146,32 @@ const openDetail = (attendance: Attendance) => {
   router.push({ name: 'student.attendances.detail', params: { id: attendance.id } });
 };
 
+const attendances = computed<Attendance[]>(() => data.value?.data?.data ?? []);
+const selection = useBulkSelection();
+const { selectedIds } = selection;
+const isBulkVerify = ref(false);
+const bulkResult = ref<BulkResult | null>(null);
+const showResult = ref(false);
+
+watch(queryFilters, selection.clear);
+
 const openVerify = (attendance: Attendance) => {
   selectedAttendance.value = attendance;
+  isBulkVerify.value = false;
   showVerifyDialog.value = true;
+};
+
+const openBulkVerify = () => {
+  isBulkVerify.value = true;
+  showVerifyDialog.value = true;
+};
+
+const handleVerified = (result: BulkResult | null) => {
+  selection.clear();
+  if (result && result.skipped.length > 0) {
+    bulkResult.value = result;
+    showResult.value = true;
+  }
 };
 
 const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
@@ -157,6 +199,12 @@ const photoTime = (attendance: Attendance, kind: 'in' | 'out', label: string, co
 };
 
 const columns = computed<ColumnDef<Attendance>[]>(() => [
+  ...(canValidate.value ? [bulkSelectColumn<Attendance>({
+    selection,
+    rows: () => attendances.value,
+    title: t('studentAttendance.attendances.index.selectAllPending'),
+    isSelectable: (attendance) => attendance.verification_status === 'Pending'
+  })] : []),
   {
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('studentAttendance.attendances.index.columns.no')),
@@ -232,7 +280,7 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       h(Button, { variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.viewDetail'), onClick: () => openDetail(row.original) },
         () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-      canValidate.value && h(Button, {
+      canValidate.value && row.original.verification_status === 'Pending' && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.validate'), onClick: () => openVerify(row.original)
       }, () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
     ]),
@@ -258,9 +306,20 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
           <Button v-if="canExport" variant="gradientTeal" @click="showExport = true">
             <Download class="w-4 h-4" /> {{ t('studentAttendance.attendances.index.export') }}
           </Button>
+          <Button v-if="canExportPdf" variant="gradientTeal" :disabled="isExportingPdf" @click="exportPdf(pdfParams)">
+            <Loader2 v-if="isExportingPdf" class="w-4 h-4 animate-spin" />
+            <FileDown v-else class="w-4 h-4" />
+            {{ t('studentAttendance.attendances.index.exportPdf') }}
+          </Button>
         </div>
       </template>
     </PageHeader>
+
+    <BulkActionBar v-if="canValidate" :count="selectedIds.length" :limit-reached="selection.limitReached.value" @clear="selection.clear">
+      <Button variant="navy" @click="openBulkVerify">
+        <CheckCircle class="w-4 h-4" /> {{ t('studentAttendance.attendances.index.verifySelected') }}
+      </Button>
+    </BulkActionBar>
 
     <BaseTable
       :columns="columns"
@@ -309,7 +368,17 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
       </template>
     </BaseTable>
 
-    <VerifyAttendanceDialog v-if="canValidate" v-model:open="showVerifyDialog" :attendance="selectedAttendance" />
+    <VerifyAttendanceDialog
+      v-if="canValidate"
+      v-model:open="showVerifyDialog"
+      :attendance="selectedAttendance"
+      :bulk-ids="isBulkVerify ? selectedIds : []"
+      @verified="handleVerified"
+    />
+    <BulkResultDialog
+      v-model:open="showResult"
+      :title="t('ui.bulk.verifyResultTitle')"      :result="bulkResult"
+    />
     <ManualAttendanceDialog v-if="canManualInput" v-model:open="showManualDialog" />
     <ExportAttendanceDialog v-if="canExport" v-model:open="showExport" :filters="exportFilters" />
     <ImagePreviewDialog v-model:open="previewOpen" :images="previewImages" :start-index="previewStart" />

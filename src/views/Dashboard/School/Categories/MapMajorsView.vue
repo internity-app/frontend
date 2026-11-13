@@ -10,11 +10,14 @@ import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import AsyncMultiSelect, { type AsyncMultiSelectOption } from '@/components/ui/async-select/AsyncMultiSelect.vue';
+import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
 
 import { useSchoolCategoriesListQuery, useCategoriesByMajorQuery } from '@/hooks/School/Categories/category.queries';
-import { useMapMajorCategoriesMutation } from '@/hooks/School/Categories/category.mutations';
+import { useBulkMapMajorCategoriesMutation, useMapMajorCategoriesMutation } from '@/hooks/School/Categories/category.mutations';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
+import { confirmThen } from '@/lib/confirm';
+import type { BulkResult } from '@/types/api';
 import type { Category } from '@/types/School/Categories/category';
 import type { Major, MajorFilters } from '@/types/School/Majors/major';
 import { useAuthStore } from '@/stores/auth';
@@ -47,7 +50,7 @@ const majorOptions = computed(() => {
 
 const schema = computed(() =>
   z.object({
-    major_id: z.string().min(1, t('schoolAcademic.categories.mapMajors.validation.majorRequired')),
+    major_ids: z.array(z.number()).min(1, t('schoolAcademic.categories.mapMajors.validation.majorRequired')),
     category_ids: z.array(z.number()).min(1, t('schoolAcademic.categories.mapMajors.validation.categoryMin')),
   })
 );
@@ -55,12 +58,15 @@ const schema = computed(() =>
 const { handleSubmit, errors, setFieldValue, values } = useForm({
   validationSchema: schema,
   initialValues: {
-    major_id: '',
+    major_ids: [] as number[],
     category_ids: [] as number[],
   },
 });
 
-const selectedMajorRef = computed(() => values.major_id || null);
+const pickedMajors = ref<AsyncMultiSelectOption[]>([]);
+watch(pickedMajors, (list) => setFieldValue('major_ids', list.map((major) => major.value)));
+
+const selectedMajorRef = computed(() => (pickedMajors.value.length === 1 ? String(pickedMajors.value[0].value) : null));
 const { data: mappedCategoriesData, isFetching: isFetchingMapped } = useCategoriesByMajorQuery(selectedMajorRef);
 
 watch(mappedCategoriesData, (newData) => {
@@ -103,16 +109,42 @@ const handleClearAll = () => {
 };
 
 const mapMajorMutation = useMapMajorCategoriesMutation();
+const bulkMapMutation = useBulkMapMajorCategoriesMutation();
+const isSaving = computed(() => mapMajorMutation.isPending.value || bulkMapMutation.isPending.value);
+
+const bulkResult = ref<BulkResult | null>(null);
+const showResult = ref(false);
+const goToCategories = () => router.push({ name: 'school.categories' });
 
 const onSubmit = handleSubmit(async (formValues) => {
-  try {
-    await mapMajorMutation.mutateAsync({
-      majorId: Number(formValues.major_id),
-      payload: { category_ids: formValues.category_ids },
-    });
-    router.push({ name: 'school.categories' });
-  } catch (error) {
+  if (formValues.major_ids.length === 1) {
+    try {
+      await mapMajorMutation.mutateAsync({
+        majorId: formValues.major_ids[0],
+        payload: { category_ids: formValues.category_ids },
+      });
+      goToCategories();
+    } catch (error) {
+    }
+    return;
   }
+
+  confirmThen({
+    title: t('schoolAcademic.categories.mapMajors.bulkConfirm.title'),
+    message: t('schoolAcademic.categories.mapMajors.bulkConfirm.message', { count: formValues.major_ids.length }),
+  }, () => bulkMapMutation.mutate(
+    { major_ids: formValues.major_ids, category_ids: formValues.category_ids },
+    {
+      onSuccess: (res) => {
+        if (res.data.skipped.length === 0) {
+          goToCategories();
+          return;
+        }
+        bulkResult.value = res.data;
+        showResult.value = true;
+      },
+    },
+  ));
 });
 </script>
 
@@ -143,16 +175,16 @@ const onSubmit = handleSubmit(async (formValues) => {
             <BookOpen :size="16" class="text-teal-internity" />
             {{ t('schoolAcademic.categories.mapMajors.selectLabel') }}
           </label>
-          <AsyncSelect
+          <AsyncMultiSelect
+            v-model="pickedMajors"
             v-model:search="majorSearch"
-            :model-value="values.major_id ? Number(values.major_id) : null"
             :options="majorOptions"
             :loading="isFetchingMajors"
-            :disabled="mapMajorMutation.isPending.value"
+            :disabled="isSaving"
             :placeholder="t('schoolAcademic.categories.mapMajors.selectPlaceholder')"
-            @update:model-value="(val) => setFieldValue('major_id', val === null ? '' : String(val))"
           />
-          <p v-if="errors.major_id" class="text-xs text-red-600 font-medium mt-1">{{ errors.major_id }}</p>
+          <p v-if="pickedMajors.length > 1" class="text-xs text-amber-700">{{ t('schoolAcademic.categories.mapMajors.bulkNote') }}</p>
+          <p v-if="errors.major_ids" class="text-xs text-red-600 font-medium mt-1">{{ errors.major_ids }}</p>
         </div>
 
         <div class="space-y-3 pt-2 border-t border-slate-200">
@@ -162,7 +194,7 @@ const onSubmit = handleSubmit(async (formValues) => {
               {{ t('schoolAcademic.categories.mapMajors.linkedLabel', { count: (values.category_ids || []).length }) }}
               <Loader2 v-if="isFetchingMapped" class="w-4 h-4 ml-2 animate-spin text-teal-internity" />
             </label>
-            <div v-if="values.major_id && allCategories.length > 0" class="flex items-center gap-2">
+            <div v-if="pickedMajors.length > 0 && allCategories.length > 0" class="flex items-center gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -183,7 +215,7 @@ const onSubmit = handleSubmit(async (formValues) => {
             </div>
           </div>
 
-          <FilterContainer v-if="values.major_id && allCategories.length > 6" :has-active-filters="inPageSearch.length > 0" @reset="inPageSearch = ''">
+          <FilterContainer v-if="pickedMajors.length > 0 && allCategories.length > 6" :has-active-filters="inPageSearch.length > 0" @reset="inPageSearch = ''">
             <div class="relative items-center">
               <Search class="absolute left-2.5 top-2.5 h-4 w-4 text-slate-500" />
               <Input v-model="inPageSearch" :placeholder="t('schoolAcademic.categories.mapMajors.searchPlaceholder')" class="pl-9" />
@@ -195,7 +227,7 @@ const onSubmit = handleSubmit(async (formValues) => {
             <span class="text-xs font-medium">{{ t('schoolAcademic.categories.mapMajors.loadingCategories') }}</span>
           </div>
           
-          <div v-else-if="!values.major_id" class="p-8 text-center text-slate-500 text-xs border border-dashed border-slate-200 rounded-lg bg-slate-50/50">
+          <div v-else-if="pickedMajors.length === 0" class="p-8 text-center text-slate-500 text-xs border border-dashed border-slate-200 rounded-lg bg-slate-50/50">
             <BookOpen :size="24" class="mx-auto mb-2 text-slate-500 opacity-50" />
             {{ t('schoolAcademic.categories.mapMajors.selectFirst') }}
           </div>
@@ -243,7 +275,7 @@ const onSubmit = handleSubmit(async (formValues) => {
             type="button"
             variant="outline"
             @click="router.push({ name: 'school.categories' })"
-            :disabled="mapMajorMutation.isPending.value"
+            :disabled="isSaving"
           >
             <X class="w-4 h-4" />
             {{ t('common.actions.cancel') }}
@@ -251,15 +283,21 @@ const onSubmit = handleSubmit(async (formValues) => {
           <Button
             type="submit"
             variant="navy"
-            :is-loading="mapMajorMutation.isPending.value"
-            :disabled="!values.major_id || !values.category_ids?.length || mapMajorMutation.isPending.value"
+            :is-loading="isSaving"
+            :disabled="pickedMajors.length === 0 || !values.category_ids?.length || isSaving"
           >
-            <Loader2 v-if="mapMajorMutation.isPending.value" class="w-4 h-4 animate-spin" />
+            <Loader2 v-if="isSaving" class="w-4 h-4 animate-spin" />
             <Save v-else class="w-4 h-4" />
             {{ t('schoolAcademic.categories.mapMajors.submit') }}
           </Button>
         </div>
       </form>
     </div>
+
+    <BulkResultDialog
+      v-model:open="showResult"
+      :title="t('schoolAcademic.categories.mapMajors.bulkResultTitle')"      :result="bulkResult"
+      @update:open="(open) => { if (!open) goToCategories(); }"
+    />
   </div>
 </template>

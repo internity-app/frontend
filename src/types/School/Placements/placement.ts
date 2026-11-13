@@ -1,3 +1,4 @@
+import type { ReportExportFormat } from '@/types/api';
 import type { Company } from '@/types/School/Companies/company';
 
 export type PlacementType = 'Industry' | 'School';
@@ -70,16 +71,6 @@ export interface PlacementFilters {
  */
 export const FINALIZABLE_STATUS_OPTIONS: PlacementStatus[] = ['Active', 'Pending', 'Draft', 'Cancelled', 'Dropped'];
 
-/**
- * `skipped` berupa map placement_id -> alasan (array kosong jika tidak ada yang dilewati).
- */
-export interface BatchFinalizePlacementResult {
-  total_requested: number;
-  total_finalized: number;
-  finalized_ids: number[];
-  skipped: Record<string, string> | string[];
-}
-
 export interface PlacementPayload {
   internship_period_id: number;
   student_id: number;
@@ -149,7 +140,6 @@ export interface FilterOptions {
 }
 
 export type PlacementGroupType = 'student' | 'major' | 'company' | 'class';
-export type PlacementExportFormat = 'excel' | 'pdf';
 
 export const PLACEMENT_GROUP_OPTIONS: Array<{ value: PlacementGroupType }> = [
   { value: 'student' },
@@ -158,14 +148,14 @@ export const PLACEMENT_GROUP_OPTIONS: Array<{ value: PlacementGroupType }> = [
   { value: 'class' },
 ];
 
-export const PLACEMENT_EXPORT_FORMAT_OPTIONS: Array<{ value: PlacementExportFormat; label: string }> = [
-  { value: 'excel', label: 'Excel (.xlsx)' },
+export const PLACEMENT_EXPORT_FORMAT_OPTIONS: Array<{ value: ReportExportFormat; label: string }> = [
+  { value: 'xlsx', label: 'Excel (.xlsx)' },
   { value: 'pdf', label: 'PDF' },
 ];
 
 export interface PlacementExportParams {
   group_by?: PlacementGroupType;
-  format?: PlacementExportFormat;
+  format?: ReportExportFormat;
   class_id?: number;
   major_id?: number;
   company_id?: number;

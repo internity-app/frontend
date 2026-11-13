@@ -1,4 +1,5 @@
 import type { BadgeVariants } from '@/components/ui/badge';
+import type { ImportFileFormat } from '@/types/api';
 
 export type ImportBatchStatus = 'pending' | 'processing' | 'completed' | 'failed';
 
@@ -9,17 +10,26 @@ export const IMPORT_BATCH_STATUS_VARIANTS: Record<ImportBatchStatus, BadgeVarian
   failed: 'destructive',
 };
 
+export type ImportRowData = Record<string, string | number | null>;
+
 export interface ImportBatchError {
   row: number;
   error: string;
+  data?: ImportRowData;
 }
 
 export interface ImportBatchSkipped {
   row: number;
   reason: string;
+  data?: ImportRowData;
 }
 
-export type ImportErrorFormat = 'csv' | 'xlsx';
+export type ImportReportType = 'failed' | 'reasons' | 'skipped';
+
+export interface DownloadImportReportParams {
+  format: ImportFileFormat;
+  type?: ImportReportType;
+}
 
 export type ImportBatchType ='students' | 'school_users' | 'companies';
 

@@ -5,13 +5,15 @@ import { useForm } from 'vee-validate';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import ImportTemplateMenu from '@/components/ui/ImportTemplateMenu.vue';
+import { useAuthStore } from '@/stores/auth';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import ImportFileField from '@/components/ui/ImportFileField.vue';
 import ImportPasswordField from '@/components/ui/ImportPasswordField.vue';
 import ImportProgressPanel from '@/views/Dashboard/School/Imports/_components/ImportProgressPanel.vue';
 import { useImportSupervisorMutation, useDownloadSupervisorImportTemplateMutation } from '@/hooks/School/Supervisors/supervisor.mutations';
-import { Download, Upload, Loader2, FileSpreadsheet, X } from '@lucide/vue';
+import { Upload, Loader2, FileSpreadsheet, X } from '@lucide/vue';
 import type { DuplicateStrategy } from '@/types/School/Companies/company';
 
 const props = defineProps<{
@@ -23,6 +25,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const canDownloadTemplate = useAuthStore().hasPermission('school-users:read');
 
 const DUPLICATE_OPTIONS = computed<Array<{ value: DuplicateStrategy; label: string; description: string }>>(() => [
   {
@@ -120,11 +123,7 @@ const handleImport = () => {
             <p class="text-sm font-semibold text-navy-internity">{{ t('schoolPeople.supervisors.import.step1') }}</p>
             <p class="text-xs text-slate-500">{{ t('schoolPeople.supervisors.import.step1Hint') }}</p>
           </div>
-          <Button type="button" variant="gradientTeal" size="sm" :disabled="isDownloading" @click="downloadTemplate()">
-            <Loader2 v-if="isDownloading" class="w-4 h-4 animate-spin" />
-            <Download v-else class="w-4 h-4" />
-            {{ t('schoolPeople.supervisors.import.downloadTemplate') }}
-          </Button>
+          <ImportTemplateMenu v-if="canDownloadTemplate" :label="t('schoolPeople.supervisors.import.downloadTemplate')" :loading="isDownloading" @select="downloadTemplate" />
         </div>
 
         <div class="space-y-2">

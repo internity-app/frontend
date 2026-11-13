@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InfoNote from '@/components/ui/InfoNote.vue';
 import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -218,7 +219,7 @@ const onSubmit = handleSubmit((formValues) => {
 
 <template>
   <form class="bg-white rounded-md border shadow-sm p-6 space-y-8" @submit.prevent="onSubmit">
-    <p v-if="readonly" class="p-4 bg-amber-50 text-amber-800 rounded-lg text-sm">{{ t('assessment.templates.form.readonlyNotice') }}</p>
+    <InfoNote v-if="readonly" variant="warning">{{ t('assessment.templates.form.readonlyNotice') }}</InfoNote>
 
     <fieldset :disabled="readonly" class="min-w-0 space-y-8">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b border-slate-100">

@@ -19,11 +19,11 @@ export const useMarkAsReadMutation = () => {
   });
 };
 
-export const useBatchReadMutation = () => {
+export const useBulkReadMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: NotificationService.batchRead,
+    mutationFn: NotificationService.bulkRead,
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
@@ -34,11 +34,11 @@ export const useBatchReadMutation = () => {
   });
 };
 
-export const useBatchDeleteMutation = () => {
+export const useBulkDeleteMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: NotificationService.batchDelete,
+    mutationFn: NotificationService.bulkDelete,
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['notifications'] });

@@ -2,17 +2,19 @@
 import { h, ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime, formatDateTimeShort } from '@/lib/date';
-import { usePagination } from '@/composables/Common/usePagination';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import { usePagination } from '@/composables/Common/usePagination';import BaseTable from '@/components/ui/BaseTable.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import SearchInput from '@/components/ui/SearchInput.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { DateInput } from '@/components/ui/date-input';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
 } from '@/components/ui/dialog';
-import { Eye, Activity } from '@lucide/vue';
+import { Eye, Activity, Download, Loader2 } from '@lucide/vue';
+import { useAuthStore } from '@/stores/auth';
 import { useAuditLogsQuery, useAuditLogDetailQuery } from '@/hooks/System/AuditLogs/auditLog.queries';
+import { useExportAuditLogsMutation } from '@/hooks/System/AuditLogs/auditLog.mutations';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { AuditLog, AuditLogFilters } from '@/types/System/AuditLogs/auditLog';
 
@@ -32,15 +34,41 @@ const search = defineModel<string>('search', { required: true });
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 
+const authStore = useAuthStore();
+const canExport = computed(() => authStore.hasPermission('audit-logs:export'));
+
+const startDate = ref('');
+const endDate = ref('');
+const isDateRangeValid = computed(() => !startDate.value || !endDate.value || endDate.value >= startDate.value);
+const dateRangeError = computed(() => (isDateRangeValid.value ? '' : t('system.security.audit.dateRangeError')));
+
 const queryFilters = computed<AuditLogFilters>(() => {
   const f: AuditLogFilters = { page: pageIndex.value, per_page: perPage.value };
   if (search.value) f.search = search.value;
+  if (isDateRangeValid.value) {
+    if (startDate.value) f.start_date = startDate.value;
+    if (endDate.value) f.end_date = endDate.value;
+  }
   return f;
 });
 
 const { data, isLoading } = useAuditLogsQuery(queryFilters);
+const { mutate: exportAuditLogs, isPending: isExporting } = useExportAuditLogsMutation();
 
-watch(search, resetPage);
+const handleExport = () => {
+  const { page, per_page, ...activeFilters } = queryFilters.value;
+  exportAuditLogs(activeFilters);
+};
+
+const hasActiveFilters = computed(() => search.value.trim() !== '' || startDate.value !== '' || endDate.value !== '');
+
+const handleResetFilters = () => {
+  search.value = '';
+  startDate.value = '';
+  endDate.value = '';
+};
+
+watch([search, startDate, endDate], resetPage);
 
 const isModalOpen = ref(false);
 const selectedLogId = ref<number | null>(null);
@@ -120,9 +148,29 @@ const columns = computed<ColumnDef<AuditLog>[]>(() => [
       @update:per-page="handlePerPageChange"
     >
       <template #toolbar>
-        <FilterContainer embedded :has-active-filters="search.trim() !== ''" @reset="search = ''">
-          <SearchInput v-model="search" :placeholder="t('system.security.audit.searchPlaceholder')" />
-        </FilterContainer>
+        <div class="space-y-4">
+          <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+            <SearchInput v-model="search" :placeholder="t('system.security.audit.searchPlaceholder')" />
+            <div>
+              <label class="text-xs font-medium text-slate-600" for="audit-start-date">{{ t('system.security.audit.startDate') }}</label>
+              <DateInput id="audit-start-date" v-model="startDate" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-slate-600" for="audit-end-date">{{ t('system.security.audit.endDate') }}</label>
+              <DateInput id="audit-end-date" v-model="endDate" :min="startDate || undefined" />
+            </div>
+            <template #messages>
+              <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
+            </template>
+          </FilterContainer>
+          <div v-if="canExport" class="flex justify-end">
+            <Button type="button" variant="gradientTeal" :disabled="isExporting" @click="handleExport">
+              <Loader2 v-if="isExporting" class="w-4 h-4 animate-spin" />
+              <Download v-else class="w-4 h-4" />
+              {{ t('system.security.audit.export') }}
+            </Button>
+          </div>
+        </div>
       </template>
     </BaseTable>
 

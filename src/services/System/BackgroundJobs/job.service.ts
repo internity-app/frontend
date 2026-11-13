@@ -1,10 +1,15 @@
 import axios from 'axios';
 import api from '@/plugins/axios';
-import type { ApiResponse, DownloadedFile } from '@/types/api';
+import type { ApiResponse, ApiPaginationResponse, DownloadedFile } from '@/types/api';
 import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
-import type { ExportBatch, ImportBatch } from '@/types/System/BackgroundJobs/job';
+import type { ExportBatch, ExportBatchFilters, ImportBatch } from '@/types/System/BackgroundJobs/job';
 
 export const JobTrackingService = {
+  async getExports(filters?: ExportBatchFilters): Promise<ApiResponse<ApiPaginationResponse<ExportBatch>>> {
+    const response = await api.get<ApiResponse<ApiPaginationResponse<ExportBatch>>>('/v1/system/exports', { params: filters });
+    return response.data;
+  },
+
   async getExportStatus(id: number | string): Promise<ApiResponse<ExportBatch>> {
     const response = await api.get<ApiResponse<ExportBatch>>(`/v1/system/exports/${id}`);
     return response.data;

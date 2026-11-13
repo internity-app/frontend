@@ -54,7 +54,7 @@
       "class": "By Class"
     },
     "exportFormat": {
-      "excel": "Excel (.xlsx)",
+      "xlsx": "Excel (.xlsx)",
       "pdf": "PDF"
     },
     "index": {
@@ -86,8 +86,6 @@
     "detail": {
       "title": "Internship Placement Detail",
       "subtitle": "Complete information about the student's internship placement.",
-      "loading": "Loading placement details...",
-      "studentNumber": "Student ID",
       "placementType": "Placement Type",
       "period": "Period",
       "duration": "Internship Period",
@@ -126,17 +124,13 @@
         "message": "Finalize the placement of {name}? {effect}",
         "confirmText": "Finalize"
       },
-      "confirmBatch": {
+      "confirmBulk": {
         "title": "Finalize Selected Placements",
         "message": "Finalize {count} selected placements? {effect} Placements that do not meet the requirements will be skipped.",
         "confirmText": "Finalize All"
       },
       "result": {
-        "title": "Bulk Finalization Result",
-        "summary": "{finalized} of {requested} placements were finalized successfully.",
-        "skipped": "Skipped ({count})",
-        "item": "Placement #{id}: {reason}",
-        "close": "Close"
+        "title": "Bulk Finalization Result"
       }
     },
     "form": {
@@ -317,7 +311,6 @@
         "pending": "Reply letter to follow"
       },
       "answerSource": {
-        "company": "Answered by the company in the app",
         "school": "Recorded by the school"
       },
       "companyAnswerNone": "Not answered by the company yet",
@@ -385,6 +378,7 @@
       "subtitle": "Manage partner company data and the school's partnership status.",
       "invitations": "Partner Invitations",
       "importExcel": "Import Excel",
+      "export": "Export",
       "searchDirectory": "Search from Directory",
       "add": "Add Company",
       "searchPlaceholder": "Search company name...",
@@ -392,6 +386,10 @@
       "allStatuses": "All Statuses",
       "categoryPlaceholder": "Category",
       "allCategories": "All Categories",
+      "mappingPlaceholder": "Category Mapping",
+      "allMappings": "All Mappings",
+      "mapped": "Mapped",
+      "unmapped": "Not Mapped",
       "scopeMajors": "My Majors",
       "scopeAll": "All School Partners",
       "noCategory": "No category yet",
@@ -419,7 +417,6 @@
     "detail": {
       "title": "Company Details",
       "subtitle": "Complete information about the partner company.",
-      "loading": "Loading company details...",
       "joinedSince": "Joined since: {date}",
       "partnershipStatus": "Partnership Status",
       "website": "Website",
@@ -581,6 +578,7 @@
       "title": "School Certificates",
       "subtitle": "Issue, sign, and manage students' internship certificates.",
       "create": "Create Certificate",
+      "export": "Export",
       "searchPlaceholder": "Search student or company name...",
       "statusPlaceholder": "Status",
       "allStatuses": "All Statuses",
@@ -611,7 +609,7 @@
     "detail": {
       "title": "School Certificate Details"
     },
-    "batch": {
+    "bulk": {
       "selectAll": "Select all drafts on this page",
       "signSelected": "Sign Selected ({count})",
       "signConfirm": {
@@ -619,13 +617,8 @@
         "message": "Sign the {count} selected certificates with your digital signature? Ineligible certificates will be skipped."
       },
       "result": {
-        "generateTitle": "Batch Certificate Creation Result",
-        "signTitle": "Batch Signing Result",
-        "summary": "{processed} of {requested} certificates processed.",
-        "skipped": "Skipped ({count})",
-        "generateItem": "Placement #{id}: {reason}",
-        "signItem": "Certificate #{id}: {reason}",
-        "close": "Close"
+        "generateTitle": "Bulk Certificate Creation Result",
+        "signTitle": "Bulk Signing Result"
       }
     },
     "generate": {

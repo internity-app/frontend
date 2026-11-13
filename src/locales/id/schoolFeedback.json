@@ -187,7 +187,7 @@
     },
     "index": {
       "title": "Dokumentasi Siswa PKL",
-      "subtitle": "Catatan kegiatan sekolah terhadap siswa PKL beserta tindak lanjutnya: Pengantaran (siswa diantar ke tempat PKL), Monitoring (pemantauan di tempat PKL), Pembinaan (bimbingan kepada siswa), dan Penjemputan (siswa dijemput saat PKL berakhir).",
+      "subtitle": "Catatan pengantaran, monitoring, pembinaan, dan penjemputan siswa PKL beserta tindak lanjutnya.",
       "create": "Tambah Catatan",
       "searchPlaceholder": "Cari nama siswa atau perusahaan...",
       "categoryPlaceholder": "Kategori",
@@ -201,6 +201,7 @@
       },
       "photoCount": "{count} foto",
       "photoAlt": "Foto dokumentasi siswa PKL",
+      "view": "Lihat Detail",
       "deleteTitle": "Hapus Catatan",
       "deleteMessage": "Apakah Anda yakin ingin menghapus dokumentasi ini?"
     },
@@ -208,6 +209,20 @@
       "title": "Tambah Dokumentasi Siswa PKL",
       "subtitle": "Catat hasil pengantaran, monitoring, pembinaan, atau penjemputan siswa beserta tindak lanjutnya.",
       "submit": "Simpan Catatan"
+    },
+    "detail": {
+      "title": "Detail Dokumentasi Siswa PKL",
+      "description": "Catatan kegiatan sekolah terhadap siswa PKL beserta tindak lanjutnya.",
+      "student": "Siswa",
+      "class": "Kelas",
+      "company": "Perusahaan",
+      "recordedBy": "Dicatat oleh",
+      "recordedAt": "Waktu pencatatan",
+      "content": "Catatan",
+      "followUp": "Tindak Lanjut",
+      "noFollowUp": "Belum ada tindak lanjut.",
+      "photos": "Foto ({count})",
+      "noPhotos": "Tidak ada foto terlampir."
     },
     "edit": {
       "title": "Edit Dokumentasi Siswa PKL",

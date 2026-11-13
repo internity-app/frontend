@@ -56,7 +56,7 @@ export const FeedbackService = {
   },
 
   exportFeedbackResponses: async (params: FeedbackExportParams) => {
-    const response = await api.get<ApiResponse<ExportBatch>>('v1/school/reports/feedbacks/export', { params });
+    const response = await api.post<ApiResponse<ExportBatch>>('v1/school/reports/feedbacks/export', params);
     return response.data;
   },
 

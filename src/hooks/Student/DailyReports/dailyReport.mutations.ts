@@ -1,6 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { StudentDailyReportService } from '@/services/Student/DailyReports/dailyReport.service';
+import { saveDownloadedFile } from '@/lib/file';
 import type {
+  BulkVerifyDailyReportPayload,
+  DailyReportExportPdfParams,
   DailyReportPayload,
   UpdateDailyReportPayload,
   VerifyDailyReportPayload,
@@ -66,6 +69,30 @@ export const useVerifyStudentDailyReportMutation = () => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['student-daily-reports'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+    onError,
+  });
+};
+
+export const useBulkVerifyStudentDailyReportsMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: BulkVerifyDailyReportPayload) => StudentDailyReportService.bulkVerifyDailyReports(payload),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.invalidateQueries({ queryKey: ['student-daily-reports'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+    onError,
+  });
+};
+
+export const useExportStudentDailyReportsPdfMutation = () => {
+  return useMutation({
+    mutationFn: (params: DailyReportExportPdfParams) => StudentDailyReportService.exportPdf(params),
+    onSuccess: (file) => {
+      saveDownloadedFile(file);
     },
     onError,
   });

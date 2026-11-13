@@ -1,8 +1,9 @@
 import api from '@/plugins/axios';
 import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
-import type { ApiResponse, ApiPaginationResponse, DownloadedFile } from '@/types/api';
+import type { ApiResponse, ApiPaginationResponse, DownloadedFile, ImportFileFormat } from '@/types/api';
 import type { ImportBatch } from '@/types/School/Imports/importBatch';
-import type { Company, CreateCompanyPayload, UpdateCompanyPayload, ConnectPartnerPayload, ImportCompanyPayload } from '@/types/School/Companies/company';
+import type { ExportBatch } from '@/types/System/BackgroundJobs/job';
+import type { Company, CompanyExportParams, CreateCompanyPayload, UpdateCompanyPayload, ConnectPartnerPayload, ImportCompanyPayload } from '@/types/School/Companies/company';
 
 export const CompanyService = {
   async getCompanies(params?: Record<string, string | number | boolean | unknown>) {
@@ -60,10 +61,15 @@ export const CompanyService = {
     return response.data;
   },
 
-  async downloadImportTemplate(): Promise<DownloadedFile> {
+  async exportCompanies(params: CompanyExportParams) {
+    const response = await api.post<ApiResponse<ExportBatch>>('v1/school/reports/companies/export', params);
+    return response.data;
+  },
+
+  async downloadImportTemplate(format: ImportFileFormat): Promise<DownloadedFile> {
     try {
-      const response = await api.get<Blob>('v1/school/companies/import-template', { responseType: 'blob' });
-      return toDownloadedFile(response, 'Template_Import_Perusahaan.xlsx');
+      const response = await api.get<Blob>('v1/school/companies/import-template', { params: { format }, responseType: 'blob' });
+      return toDownloadedFile(response, `Template_Import_Perusahaan.${format}`);
     } catch (error) {
       return unwrapBlobError(error);
     }

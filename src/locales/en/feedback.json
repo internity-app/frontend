@@ -59,8 +59,6 @@
     "title": "Feedback Details",
     "subtitle": "View the report details and the administrator's response.",
     "sentAt": "Sent on {date}",
-    "description": "Description:",
-    "attachment": "Image Attachment:",
     "adminResponse": "Administrator Response",
     "additionalInfo": "Additional Information",
     "category": "Category",

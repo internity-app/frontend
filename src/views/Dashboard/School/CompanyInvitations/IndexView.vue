@@ -7,7 +7,10 @@ import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/stores/auth';
 import { confirmThen } from '@/lib/confirm';
 import { usePagination } from '@/composables/Common/usePagination';
+import { bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
 import PageHeader from '@/components/ui/PageHeader.vue';
+import BulkActionBar from '@/components/ui/BulkActionBar.vue';
+import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
@@ -16,12 +19,15 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCompanyInvitationsQuery } from '@/hooks/School/CompanyInvitations/companyInvitation.queries';
 import {
+  useBulkCancelCompanyInvitationsMutation,
+  useBulkResendCompanyInvitationsMutation,
   useCancelCompanyInvitationMutation,
   useDispatchCompanyInvitationsMutation,
   useResendCompanyInvitationMutation,
 } from '@/hooks/School/CompanyInvitations/companyInvitation.mutations';
 import { MailPlus, Send, ArrowLeft, Ban } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
+import type { BulkResult } from '@/types/api';
 import {
   COMPANY_INVITATION_STATUS_OPTIONS,
   type CompanyInvitation,
@@ -61,6 +67,38 @@ const { data, isLoading } = useCompanyInvitationsQuery(queryFilters);
 const { mutate: dispatchInvitations, isPending: isDispatching } = useDispatchCompanyInvitationsMutation();
 const { mutate: resendInvitation, isPending: isResending } = useResendCompanyInvitationMutation();
 const { mutate: cancelInvitation, isPending: isCancelling } = useCancelCompanyInvitationMutation();
+const { mutate: bulkResend, isPending: isBulkResending } = useBulkResendCompanyInvitationsMutation();
+const { mutate: bulkCancel, isPending: isBulkCancelling } = useBulkCancelCompanyInvitationsMutation();
+
+const invitations = computed<CompanyInvitation[]>(() => data.value?.data?.data ?? []);
+const selection = useBulkSelection();
+const { selectedIds } = selection;
+const bulkResult = ref<BulkResult | null>(null);
+const showResult = ref(false);
+
+watch(queryFilters, selection.clear);
+
+const handleBulkDone = (res: { data: BulkResult }) => {
+  selection.clear();
+  if (res.data.skipped.length > 0) {
+    bulkResult.value = res.data;
+    showResult.value = true;
+  }
+};
+
+const handleBulkResend = () => {
+  confirmThen({
+    title: t('schoolPeople.companyInvitations.resendConfirm.title'),
+    message: t('schoolPeople.companyInvitations.bulkResendConfirm', { count: selectedIds.value.length })
+  }, () => bulkResend({ invitation_ids: selectedIds.value }, { onSuccess: handleBulkDone }));
+};
+
+const handleBulkCancel = () => {
+  confirmThen({
+    title: t('schoolPeople.companyInvitations.cancelConfirm.title'),
+    message: t('schoolPeople.companyInvitations.bulkCancelConfirm', { count: selectedIds.value.length })
+  }, () => bulkCancel({ invitation_ids: selectedIds.value }, { onSuccess: handleBulkDone }));
+};
 
 const hasActiveFilters = computed(() => {
   return (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
@@ -117,6 +155,12 @@ const canResendRow = (invitation: CompanyInvitation) =>
   invitation.status !== 'Accepted' && invitation.status !== 'Cancelled';
 
 const columns = computed<ColumnDef<CompanyInvitation>[]>(() => [
+  ...(canResend.value ? [bulkSelectColumn<CompanyInvitation>({
+    selection,
+    rows: () => invitations.value,
+    title: t('schoolPeople.companyInvitations.selectAll'),
+    isSelectable: canResendRow
+  })] : []),
   {
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('schoolPeople.shared.no')),
@@ -200,6 +244,15 @@ const columns = computed<ColumnDef<CompanyInvitation>[]>(() => [
       </template>
     </PageHeader>
 
+    <BulkActionBar v-if="canResend" :count="selectedIds.length" :limit-reached="selection.limitReached.value" @clear="selection.clear">
+      <Button variant="navy" :disabled="isBulkResending" @click="handleBulkResend">
+        <Send class="w-4 h-4" /> {{ t('schoolPeople.companyInvitations.resendSelected') }}
+      </Button>
+      <Button variant="destructive" :disabled="isBulkCancelling" @click="handleBulkCancel">
+        <Ban class="w-4 h-4" /> {{ t('schoolPeople.companyInvitations.cancelSelected') }}
+      </Button>
+    </BulkActionBar>
+
     <BaseTable
       :columns="columns"
       :data="data?.data?.data || []"
@@ -230,5 +283,10 @@ const columns = computed<ColumnDef<CompanyInvitation>[]>(() => [
         </FilterContainer>
       </template>
     </BaseTable>
+
+    <BulkResultDialog
+      v-model:open="showResult"
+      :title="t('schoolPeople.companyInvitations.bulkResultTitle')"      :result="bulkResult"
+    />
   </div>
 </template>

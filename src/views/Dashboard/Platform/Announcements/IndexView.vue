@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { confirmThen } from '@/lib/confirm';
 import { usePagination } from '@/composables/Common/usePagination';
+import { bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
 import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate, formatDateTime } from '@/lib/date';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
+import BulkActionBar from '@/components/ui/BulkActionBar.vue';
+import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
 import FilterContainer from '@/components/ui/FilterContainer.vue';
 import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
@@ -15,7 +18,9 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue 
 } from '@/components/ui/select';
 import { usePlatformAnnouncementsQuery } from '@/hooks/Platform/Announcements/platformAnnouncement.queries';
-import { 
+import {
+  useBulkActivatePlatformAnnouncementsMutation,
+  useBulkDeactivatePlatformAnnouncementsMutation,
   useDeletePlatformAnnouncementMutation,
   useActivatePlatformAnnouncementMutation,
   useDeactivatePlatformAnnouncementMutation 
@@ -24,6 +29,7 @@ import { Megaphone, Plus, Trash2, Edit, CheckCircle, Ban } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { PLATFORM_ANNOUNCEMENT_SEVERITY_VARIANTS } from '@/types/Platform/Announcements/platformAnnouncement';
 import type { PlatformAnnouncement } from '@/types/Platform/Announcements/platformAnnouncement';
+import type { BulkResult } from '@/types/api';
 
 const router = useRouter();
 const { t, te } = useI18n();
@@ -51,6 +57,38 @@ const { data, isLoading } = usePlatformAnnouncementsQuery(queryFilters);
 const { mutate: deleteAnnouncement } = useDeletePlatformAnnouncementMutation();
 const { mutate: activateAnnouncement } = useActivatePlatformAnnouncementMutation();
 const { mutate: deactivateAnnouncement } = useDeactivatePlatformAnnouncementMutation();
+const { mutate: bulkActivate, isPending: isBulkActivating } = useBulkActivatePlatformAnnouncementsMutation();
+const { mutate: bulkDeactivate, isPending: isBulkDeactivating } = useBulkDeactivatePlatformAnnouncementsMutation();
+
+const announcements = computed<PlatformAnnouncement[]>(() => data.value?.data?.data ?? []);
+const selection = useBulkSelection();
+const { selectedIds } = selection;
+const bulkResult = ref<BulkResult | null>(null);
+const showResult = ref(false);
+
+watch(queryFilters, selection.clear);
+
+const handleBulkDone = (res: { data: BulkResult }) => {
+  selection.clear();
+  if (res.data.skipped.length > 0) {
+    bulkResult.value = res.data;
+    showResult.value = true;
+  }
+};
+
+const handleBulkActivate = () => {
+  confirmThen(
+    { title: t('ui.confirm.title'), message: t('platform.announcements.index.confirmBulkActivate', { count: selectedIds.value.length }) },
+    () => bulkActivate({ announcement_ids: selectedIds.value }, { onSuccess: handleBulkDone })
+  );
+};
+
+const handleBulkDeactivate = () => {
+  confirmThen(
+    { title: t('ui.confirm.title'), message: t('platform.announcements.index.confirmBulkDeactivate', { count: selectedIds.value.length }) },
+    () => bulkDeactivate({ announcement_ids: selectedIds.value }, { onSuccess: handleBulkDone })
+  );
+};
 
 const hasActiveFilters = computed(() => {
   return (filters.value.type !== undefined && filters.value.type !== 'all') ||
@@ -82,6 +120,11 @@ const typeLabel = (value: string) => (te(`platform.announcements.type.${value}`)
 const severityLabel = (value: string) => (te(`platform.announcements.severity.${value}`) ? t(`platform.announcements.severity.${value}`) : value);
 
 const columns = computed<ColumnDef<PlatformAnnouncement>[]>(() => [
+  ...(canUpdate.value ? [bulkSelectColumn<PlatformAnnouncement>({
+    selection,
+    rows: () => announcements.value,
+    title: t('platform.announcements.index.selectAll')
+  })] : []),
   {
     id: 'no',
     header: () => h('div', { class: 'text-center' }, t('platform.announcements.index.columns.number')),
@@ -173,6 +216,15 @@ const columns = computed<ColumnDef<PlatformAnnouncement>[]>(() => [
       </template>
     </PageHeader>
 
+    <BulkActionBar v-if="canUpdate" :count="selectedIds.length" :limit-reached="selection.limitReached.value" @clear="selection.clear">
+      <Button variant="navy" :disabled="isBulkActivating" @click="handleBulkActivate">
+        <CheckCircle class="w-4 h-4" /> {{ t('platform.announcements.index.activateSelected') }}
+      </Button>
+      <Button variant="destructive" :disabled="isBulkDeactivating" @click="handleBulkDeactivate">
+        <Ban class="w-4 h-4" /> {{ t('platform.announcements.index.deactivateSelected') }}
+      </Button>
+    </BulkActionBar>
+
     <BaseTable
       :columns="columns"
       :data="data?.data?.data || []"
@@ -233,5 +285,10 @@ const columns = computed<ColumnDef<PlatformAnnouncement>[]>(() => [
         </FilterContainer>
       </template>
     </BaseTable>
+
+    <BulkResultDialog
+      v-model:open="showResult"
+      :title="t('platform.announcements.index.bulkResultTitle')"      :result="bulkResult"
+    />
   </div>
 </template>

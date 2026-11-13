@@ -168,7 +168,7 @@ const columns = computed<ColumnDef<Guardian>[]>(() => [
             <DetailField :label="t('schoolPeople.shared.form.email')" :value="student.email" />
             <DetailField :label="t('schoolPeople.shared.phone')" :value="student.phone_number" />
             <DetailField :label="t('schoolPeople.students.detail.accountStatus')">
-              <Badge :variant="student.is_active ? 'success' : 'secondary'">{{ accountStatusText }}</Badge>
+              <Badge :variant="student.is_active ? 'success' : 'destructive'">{{ accountStatusText }}</Badge>
             </DetailField>
           </DetailFieldGrid>
         </DetailSection>

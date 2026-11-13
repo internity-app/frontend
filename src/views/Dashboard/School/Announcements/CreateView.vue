@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InfoNote from '@/components/ui/InfoNote.vue';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -179,7 +180,7 @@ const onSubmit = handleSubmit((formValues) => {
 
       <div v-if="values.target_type === 'specific_majors' && canReadClasses" class="space-y-3 p-4 border rounded-md bg-slate-50">
         <Label>{{ t('schoolFeedback.announcements.form.selectMajors') }}</Label>
-        <p v-if="isKaprog" class="text-xs text-slate-500">{{ t('schoolFeedback.announcements.form.kaprogMajorsHint') }}</p>
+        <InfoNote v-if="isKaprog">{{ t('schoolFeedback.announcements.form.kaprogMajorsHint') }}</InfoNote>
         <div v-if="isLoadingMajors" class="text-sm text-slate-500 flex items-center">
           <Loader2 class="w-4 h-4 animate-spin" /> {{ t('schoolFeedback.announcements.form.loadingMajors') }}
         </div>

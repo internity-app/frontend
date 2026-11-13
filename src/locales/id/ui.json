@@ -121,6 +121,24 @@
     "wita": "WITA (Asia/Makassar)",
     "wit": "WIT (Asia/Jayapura)"
   },
+  "bulk": {
+    "selected": "{count} dipilih",
+    "clear": "Batal Pilih",
+    "limitReached": "Maksimal {max} item per aksi.",
+    "summary": "{processed} diproses, {skipped} dilewati.",
+    "skipped": "Dilewati ({count})",
+    "item": "#{id}: {reason}",
+    "close": "Tutup",
+    "verifyResultTitle": "Hasil Verifikasi Massal"
+  },
+  "exportFormat": {
+    "xlsx": "Excel (.xlsx)",
+    "pdf": "PDF (.pdf)"
+  },
+  "importTemplate": {
+    "xlsx": "Excel (.xlsx)",
+    "csv": "CSV (.csv)"
+  },
   "importFile": {
     "required": "Pilih file terlebih dahulu.",
     "invalidFormat": "Format file harus .xlsx, .xls, atau .csv.",

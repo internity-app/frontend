@@ -8,6 +8,7 @@ import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
 import { i18n } from '@/plugins/i18n';
+import { useJobTrackerStore } from '@/stores/jobTracker';
 import { saveDownloadedFile as saveFile } from '@/lib/file';
 
 export const useExportTracerStudyMutation = () => {
@@ -22,15 +23,19 @@ export const useExportTracerStudyMutation = () => {
   });
 };
 
-/** ZIP dikirim bertahap, jadi galat di tengah jalan memutus koneksi tanpa pesan dari backend. */
 export const useExportAlumniArchiveMutation = () => {
+  const jobStore = useJobTrackerStore();
+
   return useMutation({
     mutationFn: (payload: AlumniArchiveExportPayload) => TracerStudyService.exportArchiveZip(payload),
-    onSuccess: (file) => {
-      saveFile(file);
+    onSuccess: (res) => {
+      toast.success(res.message);
+      if (res.data?.id) {
+        jobStore.addJob(res.data.id, 'export', i18n.global.t('layout.jobs.titles.alumniArchiveExport'));
+      }
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
-      toast.error(error.response?.data?.message ?? i18n.global.t('ui.download.interrupted'));
+      toast.error(error.response?.data?.message as string);
     }
   });
 };

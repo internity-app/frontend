@@ -1,13 +1,13 @@
-export type AttendanceReportPlacementType = 'Industry' | 'School';
+import type { ReportExportFormat } from '@/types/api';
 
-export type AttendanceReportExportFormat = 'excel' | 'pdf';
+export type AttendanceReportPlacementType = 'Industry' | 'School';
 
 export type AttendanceReportExportLayout = 'daily' | 'summary';
 
 export const ATTENDANCE_REPORT_EXPORT_LAYOUTS: AttendanceReportExportLayout[] = ['daily', 'summary'];
 
-export const ATTENDANCE_REPORT_EXPORT_FORMAT_OPTIONS: Array<{ value: AttendanceReportExportFormat; label: string }> = [
-  { value: 'excel', label: 'Excel (.xlsx)' },
+export const ATTENDANCE_REPORT_EXPORT_FORMAT_OPTIONS: Array<{ value: ReportExportFormat; label: string }> = [
+  { value: 'xlsx', label: 'Excel (.xlsx)' },
   { value: 'pdf', label: 'PDF (.pdf)' },
 ];
 
@@ -49,7 +49,7 @@ export interface AttendanceReportFilters {
 }
 
 export interface AttendanceReportExportParams extends Omit<AttendanceReportFilters, 'page' | 'per_page'> {
-  format?: AttendanceReportExportFormat;
+  format?: ReportExportFormat;
   layout?: AttendanceReportExportLayout;
 }
 

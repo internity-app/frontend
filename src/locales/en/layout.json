@@ -37,7 +37,13 @@
       "assessmentReportExport": "Export Assessment Report",
       "studentSummaryPdf": "Student Summary (PDF)",
       "attendanceReportExport": "Export Attendance Recap",
-      "dailyReportExport": "Export Daily Journal Recap"
+      "dailyReportExport": "Export Daily Journal Recap",
+      "alumniArchiveExport": "Export Alumni Archive",
+      "leaveRecapExport": "Export Leave Recap",
+      "studentListExport": "Export Student List",
+      "partnerCompanyListExport": "Export Partner Companies",
+      "certificateRegisterExport": "Export Certificate Register",
+      "auditLogExport": "Export Activity Log"
     }
   },
   "announcementBanner": {

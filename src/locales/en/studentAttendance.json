@@ -39,6 +39,9 @@
       "subtitleStaff": "Monitor and validate daily attendance of internship students.",
       "checkInToday": "Check In Today",
       "export": "Export Data",
+      "exportPdf": "Download PDF",
+      "selectAllPending": "Select all attendance records awaiting validation on this page",
+      "verifySelected": "Validate Selected",
       "manualInput": "Manual Entry",
       "searchPlaceholder": "Search student name or student ID...",
       "startDate": "Start Date",
@@ -186,6 +189,7 @@
     },
     "verifyDialog": {
       "title": "Validate Attendance",
+      "bulkDescription": "The {count} selected attendance records will be validated with the same decision and note.",
       "studentFallback": "Student",
       "decision": "Decision",
       "approve": "Approve Attendance",
@@ -213,9 +217,10 @@
     "title": "Internship Schedule",
     "subtitle": "View your daily work schedule, holidays, and leave in a calendar view.",
     "subtitleGuardian": "View your child's daily work schedule, holidays, and leave in a calendar view.",
-    "studentLabel": "Student",
-    "studentPlaceholder": "Select a student",
-    "noStudents": "No students are linked to your account yet."
+    "studentLabel": "Child",
+    "studentPlaceholder": "Select a child",
+    "placementLabel": "Placement",
+    "noStudents": "No children are linked to your account yet."
   },
   "pairing": {
     "title": "Connect Guardian",

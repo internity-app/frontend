@@ -1,3 +1,4 @@
+import type { ReportExportFormat } from '@/types/api';
 import type { Placement } from '@/types/School/Placements/placement';
 
 export type LeaveType =
@@ -79,6 +80,10 @@ export interface LeaveFilters {
   company_approval_status?: LeaveApprovalStatus;
 }
 
+export interface LeaveExportParams extends Omit<LeaveFilters, 'page' | 'per_page'> {
+  format: ReportExportFormat;
+}
+
 export interface LeavePayload {
   internship_placement_id?: number;
   leave_type: LeaveType;
@@ -100,6 +105,10 @@ export type UpdateLeavePayload = Partial<LeavePayload>;
 
 export interface VerifyLeavePayload {
   status: LeaveApprovalStatus;
+}
+
+export interface BulkVerifyLeavePayload extends VerifyLeavePayload {
+  leave_ids: number[];
 }
 
 export const LEAVE_MAX_ATTACHMENTS = 5;

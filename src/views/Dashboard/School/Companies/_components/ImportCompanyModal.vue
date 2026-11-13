@@ -4,11 +4,12 @@ import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import ImportTemplateMenu from '@/components/ui/ImportTemplateMenu.vue';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import ImportFileField from '@/components/ui/ImportFileField.vue';
 import ImportProgressPanel from '@/views/Dashboard/School/Imports/_components/ImportProgressPanel.vue';
-import { Download, Upload, Loader2, FileSpreadsheet, X, Info } from '@lucide/vue';
+import { Upload, Loader2, FileSpreadsheet, X, Info } from '@lucide/vue';
 import { useImportCompanyMutation, useDownloadCompanyImportTemplateMutation } from '@/hooks/School/Companies/company.mutations';
 import { useAuthStore } from '@/stores/auth';
 import type { DuplicateStrategy } from '@/types/School/Companies/company';
@@ -23,7 +24,9 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const canMapCategories = useAuthStore().hasPermission('categories:update');
+const authStore = useAuthStore();
+const canMapCategories = authStore.hasPermission('categories:update');
+const canDownloadTemplate = authStore.hasPermission('companies:read');
 
 const DUPLICATE_OPTIONS = computed<Array<{ value: DuplicateStrategy; label: string; description: string }>>(() => [
   {
@@ -126,11 +129,7 @@ const handleImport = () => {
             <p class="text-sm font-semibold text-navy-internity">{{ t('schoolPlacement.companies.import.step1') }}</p>
             <p class="text-xs text-slate-500">{{ t('schoolPlacement.companies.import.step1Hint') }}</p>
           </div>
-          <Button type="button" variant="gradientTeal" size="sm" :disabled="isDownloading" @click="downloadTemplate()">
-            <Loader2 v-if="isDownloading" class="w-4 h-4 animate-spin" />
-            <Download v-else class="w-4 h-4" />
-            {{ t('schoolPlacement.companies.import.downloadTemplate') }}
-          </Button>
+          <ImportTemplateMenu v-if="canDownloadTemplate" :label="t('schoolPlacement.companies.import.downloadTemplate')" :loading="isDownloading" @select="downloadTemplate" />
         </div>
 
         <div class="space-y-2">

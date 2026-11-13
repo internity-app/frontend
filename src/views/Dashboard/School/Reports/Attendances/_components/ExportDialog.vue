@@ -12,8 +12,8 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/comp
 import { useExportAttendanceReportMutation } from '@/hooks/School/Reports/Attendances/attendanceReport.mutations';
 import { Loader2, Download, X } from '@lucide/vue';
 import { ATTENDANCE_REPORT_EXPORT_FORMAT_OPTIONS, ATTENDANCE_REPORT_EXPORT_LAYOUTS } from '@/types/School/Reports/Attendances/attendanceReport';
+import type { ReportExportFormat } from '@/types/api';
 import type {
-  AttendanceReportExportFormat,
   AttendanceReportExportLayout,
   AttendanceReportExportParams,
 } from '@/types/School/Reports/Attendances/attendanceReport';
@@ -30,19 +30,19 @@ const emit = defineEmits<{
 const { t } = useI18n();
 
 const schema = computed(() => z.object({
-  format: z.enum(['excel', 'pdf'], { required_error: t('schoolReports.reports.attendances.export.formatRequired') }),
+  format: z.enum(['xlsx', 'pdf'], { required_error: t('schoolReports.reports.attendances.export.formatRequired') }),
   layout: z.enum(['daily', 'summary'])
 }));
 
 const { handleSubmit, setFieldValue, resetForm } = useForm({
   validationSchema: schema,
-  initialValues: { format: 'excel' as AttendanceReportExportFormat, layout: 'daily' as AttendanceReportExportLayout }
+  initialValues: { format: 'xlsx' as ReportExportFormat, layout: 'daily' as AttendanceReportExportLayout }
 });
 
 const { mutate: exportReport, isPending } = useExportAttendanceReportMutation();
 
 watch(() => props.open, (isOpen) => {
-  if (isOpen) resetForm({ values: { format: 'excel', layout: 'daily' } });
+  if (isOpen) resetForm({ values: { format: 'xlsx', layout: 'daily' } });
 });
 
 const onSubmit = handleSubmit((values) => {
@@ -68,7 +68,7 @@ const onSubmit = handleSubmit((values) => {
             <FormLabel>{{ t('schoolReports.reports.attendances.export.fileFormat') }}</FormLabel>
             <Select
               :model-value="componentField.modelValue"
-              @update:model-value="(val) => setFieldValue('format', val === 'pdf' ? 'pdf' : 'excel')"
+              @update:model-value="(val) => setFieldValue('format', val === 'pdf' ? 'pdf' : 'xlsx')"
             >
               <FormControl>
                 <SelectTrigger class="w-full">

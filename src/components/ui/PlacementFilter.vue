@@ -23,7 +23,7 @@ const onChange = (val: unknown) => {
   <div class="w-full">
     <Select :model-value="placementId ? String(placementId) : 'all'" @update:model-value="onChange">
       <SelectTrigger class="w-full"><SelectValue :placeholder="t('ui.filters.placement')" /></SelectTrigger>
-      <SelectContent>
+      <SelectContent class="w-(--reka-select-trigger-width)">
         <SelectItem value="all">{{ t('ui.filters.allPlacements') }}</SelectItem>
         <SelectItem v-for="option in options" :key="option.placementId" :value="String(option.placementId)">{{ option.label }}</SelectItem>
       </SelectContent>

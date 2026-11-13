@@ -16,10 +16,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useCoachingMonitoringQuery, useCoachingMonitoringFilterOptionsQuery } from '@/hooks/School/CoachingMonitoring/coachingMonitoring.queries';
 import { useDeleteCoachingMonitoringMutation } from '@/hooks/School/CoachingMonitoring/coachingMonitoring.mutations';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
-import { MessageSquareText, Plus, Edit, Trash2, Images } from '@lucide/vue';
+import { MessageSquareText, Plus, Edit, Eye, Trash2, Images } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
-import { COACHING_MONITORING_CATEGORY_BADGE } from './_components/coachingMonitoringHelpers';
-import type { ColumnDef } from '@tanstack/vue-table';
+import { COACHING_MONITORING_CATEGORY_BADGE } from './_components/coachingMonitoringHelpers';import type { ColumnDef } from '@tanstack/vue-table';
 import type { CoachingMonitoring, CoachingMonitoringFilters } from '@/types/School/CoachingMonitoring/coachingMonitoring';
 
 const { t, te } = useI18n();
@@ -81,6 +80,10 @@ const handleResetFilters = () => {
 
 const handleEdit = (id: number) => {
   router.push({ name: 'school.coaching-monitoring.edit', params: { id } });
+};
+
+const openDetail = (id: number) => {
+  router.push({ name: 'school.coaching-monitoring.detail', params: { id } });
 };
 
 const handleDelete = (id: number) => {
@@ -150,6 +153,12 @@ const columns = computed<ColumnDef<CoachingMonitoring>[]>(() => [
     header: t('schoolFeedback.common.actions'),
     cell: ({ row }) => {
       return h('div', { class: 'flex gap-2' }, [
+        h(Button, {
+          variant: 'outline',
+          size: 'icon',
+          title: t('schoolFeedback.coachingMonitoring.index.view'),
+          onClick: () => openDetail(row.original.id)
+        }, () => h(Eye, { class: 'w-4 h-4' })),
         canUpdate.value && h(Button, {
           variant: 'outline',
           size: 'icon',

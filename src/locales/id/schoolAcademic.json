@@ -149,6 +149,13 @@
       "guideText": "Tentukan sektor bidang keahlian yang dibuka oleh perusahaan ini. Sistem akan merekomendasikan siswa jurusan yang relevan untuk ditempatkan pada perusahaan ini saat periode PKL.",
       "selectLabel": "Pilih Perusahaan *",
       "selectPlaceholder": "Pilih Perusahaan...",
+      "onlyUnmapped": "Hanya yang belum dipetakan",
+      "bulkNote": "Kategori lama setiap perusahaan terpilih akan diganti dengan kategori yang Anda pilih di bawah.",
+      "bulkConfirm": {
+        "title": "Petakan Kategori ke Beberapa Perusahaan",
+        "message": "Kategori {count} perusahaan terpilih akan diganti dengan kategori yang Anda pilih. Kategori lama tidak dipertahankan. Lanjutkan?"
+      },
+      "bulkResultTitle": "Hasil Pemetaan Massal",
       "linkedLabel": "Kategori Keahlian Sektor Terhubung ({count} terpilih)",
       "selectAll": "Pilih Semua",
       "resetSelection": "Reset Pilihan",
@@ -168,6 +175,12 @@
       "noPermission": "Anda tidak memiliki izin melihat daftar jurusan, sehingga pemetaan tidak dapat dilakukan.",
       "selectLabel": "Pilih Jurusan Sekolah *",
       "selectPlaceholder": "Pilih Jurusan...",
+      "bulkNote": "Kategori lama setiap jurusan terpilih akan diganti dengan kategori yang Anda pilih di bawah.",
+      "bulkConfirm": {
+        "title": "Petakan Kategori ke Beberapa Jurusan",
+        "message": "Kategori {count} jurusan terpilih akan diganti dengan kategori yang Anda pilih. Kategori lama tidak dipertahankan. Lanjutkan?"
+      },
+      "bulkResultTitle": "Hasil Pemetaan Massal",
       "linkedLabel": "Kategori Keahlian Sektor Terhubung ({count} terpilih)",
       "selectAll": "Pilih Semua",
       "resetSelection": "Reset Pilihan",
@@ -279,12 +292,19 @@
       "title": "Log Error Impor Data",
       "description": "Berikut adalah rincian baris Excel yang gagal diimpor beserta alasan penolakannya oleh sistem.",
       "rowNumber": "Baris Ke-",
+      "data": "Data",
       "message": "Pesan Error / Kendala",
       "empty": "Tidak ada log error yang ditemukan atau data berhasil diproses 100%.",
       "skippedTitle": "Baris yang dilewati ({count})",
       "skippedReason": "Alasan dilewati",
-      "downloadCsv": "Unduh CSV",
-      "downloadXlsx": "Unduh XLSX"
+      "fixHint": "Unduh baris yang gagal, perbaiki di spreadsheet, lalu impor ulang dengan template yang sama.",
+      "download": {
+        "label": "Unduh Laporan",
+        "failed": "Baris gagal untuk diperbaiki (CSV)",
+        "reasons": "Alasan gagal (CSV)",
+        "skipped": "Baris dilewati (CSV)",
+        "full": "Laporan lengkap, tiga sheet (XLSX)"
+      }
     },
     "progress": {
       "status": { "pending": "Menunggu antrean", "processing": "Sedang memproses", "completed": "Selesai", "failed": "Gagal diproses" },

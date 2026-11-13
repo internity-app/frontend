@@ -26,12 +26,13 @@ export interface AnswerPayload {
   answer_text: string;
 }
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   questions: AnswerableQuestion[];
   submittedAnswers?: Record<number, string> | null;
   isPending?: boolean;
   submitLabel: string;
-}>();
+  canSubmit?: boolean;
+}>(), { canSubmit: true });
 
 const emit = defineEmits<{
   (e: 'submit', answers: AnswerPayload[]): void;
@@ -142,7 +143,7 @@ const onSubmit = handleSubmit((formValues) => {
         <X class="w-4 h-4" />
         {{ isReadonly ? t('ui.question.back') : t('ui.question.cancel') }}
       </Button>
-      <Button v-if="!isReadonly" type="submit" variant="navy" :disabled="isPending">
+      <Button v-if="!isReadonly && canSubmit" type="submit" variant="navy" :disabled="isPending">
         <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
         <Save v-else class="w-4 h-4" />
         {{ submitLabel }}

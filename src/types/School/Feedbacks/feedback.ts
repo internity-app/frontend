@@ -1,3 +1,5 @@
+import type { ReportExportFormat } from '@/types/api';
+
 export type FeedbackTargetRole = 'Student' | 'Parent' | 'SchoolSupervisor' | 'CompanySupervisor';
 export type FeedbackQuestionType = 'Options' | 'Essay' | 'Scale';
 
@@ -125,10 +127,8 @@ export interface FeedbackResponseFilters {
   target_role?: FeedbackTargetRole;
 }
 
-export type FeedbackExportFormat = 'excel' | 'pdf';
-
 export interface FeedbackExportParams extends Omit<FeedbackResponseFilters, 'page' | 'per_page'> {
-  format?: FeedbackExportFormat;
+  format?: ReportExportFormat;
 }
 
 export interface SubmitFeedbackResponsePayload {

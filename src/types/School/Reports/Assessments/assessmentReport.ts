@@ -1,4 +1,5 @@
 import type { BadgeVariants } from '@/components/ui/badge';
+import type { ReportExportFormat } from '@/types/api';
 import type { PlacementStatus } from '@/types/School/Placements/placement';
 import type { PlacementAssessment } from '@/types/School/Assessments/assessment';
 
@@ -21,8 +22,6 @@ export type AssessmentReportSortBy =
   | 'student_name_desc'
   | 'nis_asc';
 
-export type AssessmentExportFormat = 'excel' | 'pdf';
-
 export const EVALUATION_STATUS_OPTIONS: AssessmentEvaluationStatus[] = [
   'completed',
   'pending_school',
@@ -40,8 +39,8 @@ export const ASSESSMENT_SORT_OPTIONS: AssessmentReportSortBy[] = [
   'nis_asc',
 ];
 
-export const ASSESSMENT_EXPORT_FORMAT_OPTIONS: Array<{ value: AssessmentExportFormat; label: string }> = [
-  { value: 'excel', label: 'Excel (.xlsx)' },
+export const ASSESSMENT_EXPORT_FORMAT_OPTIONS: Array<{ value: ReportExportFormat; label: string }> = [
+  { value: 'xlsx', label: 'Excel (.xlsx)' },
   { value: 'pdf', label: 'PDF' },
 ];
 
@@ -65,7 +64,7 @@ export interface AssessmentReportFilters {
 }
 
 export interface AssessmentExportParams extends Omit<AssessmentReportFilters, 'page' | 'per_page'> {
-  format?: AssessmentExportFormat;
+  format?: ReportExportFormat;
 }
 
 export interface AssessmentReportItem {

@@ -2,9 +2,28 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { CompanyService } from '@/services/School/Companies/company.service';
 import { toast } from '@/lib/toast';
 import { saveDownloadedFile } from '@/lib/file';
-import type { CreateCompanyPayload, UpdateCompanyPayload, ConnectPartnerPayload, ImportCompanyPayload } from '@/types/School/Companies/company';
-import type { ApiErrorResponse } from '@/types/api';
+import type { CompanyExportParams, CreateCompanyPayload, UpdateCompanyPayload, ConnectPartnerPayload, ImportCompanyPayload } from '@/types/School/Companies/company';
+import type { ApiErrorResponse, ImportFileFormat } from '@/types/api';
 import type { AxiosError } from 'axios';
+import { i18n } from '@/plugins/i18n';
+import { useJobTrackerStore } from '@/stores/jobTracker';
+
+export const useExportCompaniesMutation = () => {
+  const jobStore = useJobTrackerStore();
+
+  return useMutation({
+    mutationFn: (params: CompanyExportParams) => CompanyService.exportCompanies(params),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      if (res.data?.id) {
+        jobStore.addJob(res.data.id, 'export', i18n.global.t('layout.jobs.titles.partnerCompanyListExport'));
+      }
+    },
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+    }
+  });
+};
 
 const invalidateCompanies = (queryClient: ReturnType<typeof useQueryClient>) => {
   queryClient.invalidateQueries({ queryKey: ['school-companies'] });
@@ -108,7 +127,7 @@ export const useImportCompanyMutation = () => {
 
 export const useDownloadCompanyImportTemplateMutation = () => {
   return useMutation({
-    mutationFn: () => CompanyService.downloadImportTemplate(),
+    mutationFn: (format: ImportFileFormat) => CompanyService.downloadImportTemplate(format),
     onSuccess: (file) => {
       saveDownloadedFile(file);
     },

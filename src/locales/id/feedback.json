@@ -59,8 +59,6 @@
     "title": "Detail Umpan Balik",
     "subtitle": "Lihat rincian laporan dan tanggapan dari administrator.",
     "sentAt": "Dikirim pada {date}",
-    "description": "Deskripsi:",
-    "attachment": "Lampiran Gambar:",
     "adminResponse": "Tanggapan Administrator",
     "additionalInfo": "Informasi Tambahan",
     "category": "Kategori",

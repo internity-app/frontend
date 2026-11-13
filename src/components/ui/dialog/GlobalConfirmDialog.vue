@@ -42,7 +42,7 @@ onBeforeUnmount(() => {
 
 <template>
   <Dialog :open="isOpen" @update:open="val => { if (!val) handleCancel(); }">
-    <DialogContent class="sm:max-w-md">
+    <DialogContent class="z-70 sm:max-w-md" overlay-class="z-70">
       <div class="flex items-start gap-4">
         <span :class="['flex size-11 shrink-0 items-center justify-center rounded-xl', isDestructive ? 'bg-red-50 text-red-600' : 'bg-teal-internity/10 text-teal-internity']">
           <Trash2 v-if="isDestructive" class="size-5" />

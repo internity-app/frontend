@@ -163,10 +163,8 @@ const isExpandedOrActive = (item: MenuItem) => {
 
 const textSpanClasses = computed(() => {
   return [
-    'transition-opacity duration-200 leading-snug',
-    isCollapsed.value
-      ? 'whitespace-nowrap opacity-100 md:hidden'
-      : 'whitespace-normal opacity-100 inline-block'
+    'transition-opacity duration-200 leading-snug whitespace-normal opacity-100',
+    isCollapsed.value ? 'md:hidden' : 'inline-block'
   ]
 })
 </script>
@@ -174,14 +172,14 @@ const textSpanClasses = computed(() => {
 <template>
   <div v-if="isOpen" @click="$emit('close')" class="fixed inset-0 z-40 bg-navy-internity/40 backdrop-blur-sm md:hidden"></div>
 
-  <div :class="['hidden md:block shrink-0 transition-all duration-300 ease-in-out', isCollapsed ? 'w-24' : 'w-68']"></div>
+  <div :class="['hidden md:block shrink-0 transition-all duration-300 ease-in-out', isCollapsed ? 'w-24' : 'w-76']"></div>
 
   <aside
     data-tour="sidebar"
     :class="[
       'fixed inset-y-0 left-0 flex flex-col overflow-hidden bg-navy-internity transition-all duration-300 ease-in-out h-dvh',
       isOpen ? 'translate-x-0 z-50' : '-translate-x-full z-50 md:translate-x-0',
-      isCollapsed ? 'w-72 md:w-20' : 'w-72 md:w-64',
+      isCollapsed ? 'w-72 md:w-20' : 'w-72',
       'md:z-40 md:inset-y-4 md:left-4 md:h-auto md:rounded-3xl md:shadow-2xl'
     ]"
   >
@@ -244,7 +242,7 @@ const textSpanClasses = computed(() => {
                 : 'text-white/75 hover:bg-white/10 hover:text-white'
             ]"
           >
-            <div class="flex items-center gap-3">
+            <div class="flex min-w-0 items-center gap-3">
               <component :is="item.icon" :size="18" class="shrink-0" />
               <span :class="textSpanClasses">
                 {{ t(item.name) }}

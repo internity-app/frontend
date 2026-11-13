@@ -30,10 +30,11 @@ export const useAttendanceFilterOptionsQuery = (params: Ref<AttendanceFilterOpti
   });
 };
 
-export const useTodayAttendanceQuery = (placementId?: Ref<number | undefined>) => {
+export const useTodayAttendanceQuery = (placementId?: Ref<number | undefined>, enabled?: Ref<boolean>) => {
   return useQuery({
     queryKey: ['student-attendances', 'today', placementId],
     queryFn: () => AttendanceService.getToday(placementId?.value ? { internship_placement_id: placementId.value } : undefined),
+    enabled,
     throwOnError: onQueryError,
   });
 };

@@ -34,12 +34,12 @@ import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { CalendarRange, ChartColumn, ClipboardList, Edit, Eye, Download, ListChecks, MessageSquareText, Users } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
+import type { ReportExportFormat } from '@/types/api';
 import type { MajorFilters } from '@/types/School/Majors/major';
 import type {
   FeedbackReportQuestion,
   FeedbackResponse,
   FeedbackResponseFilters,
-  FeedbackExportFormat,
 } from '@/types/School/Feedbacks/feedback';
 
 const { t, te } = useI18n();
@@ -123,7 +123,7 @@ const handleResetFilters = () => {
   resetPagination();
 };
 
-const handleExport = (format: FeedbackExportFormat) => {
+const handleExport = (format: ReportExportFormat) => {
   exportResponses({ ...baseFilters.value, format });
 };
 
@@ -187,7 +187,7 @@ const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
           <Edit class="w-4 h-4" />
           {{ t('schoolFeedback.common.edit') }}
         </Button>
-        <Button v-if="canExport" variant="gradientTeal" :disabled="isExporting" @click="handleExport('excel')">
+        <Button v-if="canExport" variant="gradientTeal" :disabled="isExporting" @click="handleExport('xlsx')">
           <Download class="w-4 h-4" />
           {{ t('schoolFeedback.feedbacks.detail.exportExcel') }}
         </Button>

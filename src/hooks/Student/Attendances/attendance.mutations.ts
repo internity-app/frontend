@@ -1,6 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { AttendanceService } from '@/services/Student/Attendances/attendance.service';
+import { saveDownloadedFile } from '@/lib/file';
 import type {
+  AttendanceExportPdfParams,
+  BulkVerifyAttendancePayload,
   CheckInPayload,
   CheckOutPayload,
   ManualAttendancePayload,
@@ -59,6 +62,19 @@ export const useVerifyAttendanceMutation = () => {
   });
 };
 
+export const useBulkVerifyAttendanceMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: BulkVerifyAttendancePayload) => AttendanceService.bulkVerifyAttendances(payload),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      invalidateRelated(queryClient);
+    },
+    onError,
+  });
+};
+
 export const useManualAttendanceMutation = () => {
   const queryClient = useQueryClient();
 
@@ -67,6 +83,16 @@ export const useManualAttendanceMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message);
       invalidateRelated(queryClient);
+    },
+    onError,
+  });
+};
+
+export const useExportStudentAttendancePdfMutation = () => {
+  return useMutation({
+    mutationFn: (params: AttendanceExportPdfParams) => AttendanceService.exportPdf(params),
+    onSuccess: (file) => {
+      saveDownloadedFile(file);
     },
     onError,
   });

@@ -1,6 +1,6 @@
 import api from '@/plugins/axios';
-import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
-import type { Category, CreateCategoryPayload, UpdateCategoryPayload, MapCategoriesPayload } from '@/types/School/Categories/category';
+import type { ApiResponse, ApiPaginationResponse, BulkResult } from '@/types/api';
+import type { BulkMapCompanyCategoriesPayload, BulkMapMajorCategoriesPayload, Category, CreateCategoryPayload, UpdateCategoryPayload, MapCategoriesPayload } from '@/types/School/Categories/category';
 
 export const CategoryService = {
   async getCategories(params?: Record<string, string | number | boolean | unknown>) {
@@ -35,6 +35,16 @@ export const CategoryService = {
 
   async mapCompanyCategories(companyId: number, payload: MapCategoriesPayload) {
     const response = await api.post<ApiResponse<void>>(`v1/school/companies/${companyId}/map-categories`, payload);
+    return response.data;
+  },
+
+  async bulkMapMajorCategories(payload: BulkMapMajorCategoriesPayload) {
+    const response = await api.post<ApiResponse<BulkResult>>('v1/school/majors/bulk-map-categories', payload);
+    return response.data;
+  },
+
+  async bulkMapCompanyCategories(payload: BulkMapCompanyCategoriesPayload) {
+    const response = await api.post<ApiResponse<BulkResult>>('v1/school/companies/bulk-map-categories', payload);
     return response.data;
   },
 };

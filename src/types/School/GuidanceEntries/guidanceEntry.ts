@@ -8,15 +8,9 @@ export interface SignGuidanceEntryPayload {
   supervisor_advice: string;
 }
 
-export interface BatchSignGuidanceEntriesPayload {
+export interface BulkSignGuidanceEntriesPayload {
   entry_ids: number[];
   supervisor_advice?: string | null;
-}
-
-export interface BatchSignGuidanceEntriesResult {
-  total_requested: number;
-  signed_count: number;
-  signed_entry_ids: number[];
 }
 
 export interface SchoolReportTitlePayload {

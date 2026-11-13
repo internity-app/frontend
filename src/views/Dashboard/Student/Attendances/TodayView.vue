@@ -30,13 +30,13 @@ const labelOf = (section: string, value: string): string => {
 };
 const isMobile = isMobileDevice();
 
-const { options: placementOptions } = useAuthStore().hasPermission('placements:read') ? useOwnActivePlacementsQuery() : { options: computed(() => []) };
+const { options: placementOptions, isLoading: isLoadingPlacements } = useAuthStore().hasPermission('placements:read') ? useOwnActivePlacementsQuery() : { options: computed(() => []), isLoading: ref(false) };
 const queryPlacementId = Array.isArray(route.query.internship_placement_id) ? route.query.internship_placement_id[0] : route.query.internship_placement_id;
 const selectedPlacementId = ref<number | undefined>(queryPlacementId ? Number(queryPlacementId) : undefined);
 const placementId = computed(() => selectedPlacementId.value ?? placementOptions.value[0]?.placementId);
 const hasMultiplePlacements = computed(() => placementOptions.value.length > 1);
 
-const { data, isLoading } = useTodayAttendanceQuery(placementId);
+const { data, isLoading } = useTodayAttendanceQuery(placementId, computed(() => !isLoadingPlacements.value));
 const today = computed(() => data.value?.data ?? null);
 const attendance = computed(() => today.value?.attendance ?? null);
 

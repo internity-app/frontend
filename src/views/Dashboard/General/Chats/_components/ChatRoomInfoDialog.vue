@@ -272,10 +272,10 @@ watch(
       </div>
 
       <template v-else>
-        <div class="flex items-center gap-3">
+        <div class="flex flex-col items-center gap-2 text-center">
           <ChatAvatar :name="room.name" :src="room.avatar" :is-group="isGroup" size="lg" />
-          <div class="min-w-0">
-            <p class="truncate text-base font-bold text-navy-internity">{{ room.name }}</p>
+          <div class="min-w-0 max-w-full">
+            <p class="truncate text-lg font-bold text-navy-internity">{{ room.name }}</p>
             <p class="text-xs text-slate-500">
               {{ isGroup ? t('chats.roomInfo.groupSummary', { count: room.members_count }) : t('chats.roomInfo.privateChat') }}
               <template v-if="isGroup && room.creator_name"> · {{ t('chats.roomInfo.createdBy', { name: room.creator_name }) }}</template>
@@ -283,7 +283,7 @@ watch(
           </div>
         </div>
 
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap justify-center gap-2">
           <Button type="button" variant="outline" size="sm" @click="handlePin">
             <PinOff v-if="room.is_pinned" class="w-4 h-4" />
             <Pin v-else class="w-4 h-4" />
@@ -358,7 +358,7 @@ watch(
                 :key="contact.id"
                 type="button"
                 variant="ghost"
-                :class="['h-auto w-full justify-between px-2 py-1.5 font-normal', selectedNewMembers.some((item) => item.id === contact.id) ? 'bg-slate-100' : '']"
+                :class="['h-auto w-full justify-between px-2 py-1.5 text-left font-normal', selectedNewMembers.some((item) => item.id === contact.id) ? 'bg-slate-100' : '']"
                 @click="toggleNewMember(contact)"
               >
                 <span class="truncate">{{ contact.full_name }}</span>

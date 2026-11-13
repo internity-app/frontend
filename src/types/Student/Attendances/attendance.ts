@@ -125,6 +125,8 @@ export interface AttendanceFilters {
   internship_placement_id?: number;
 }
 
+export type AttendanceExportPdfParams = Pick<AttendanceFilters, 'internship_placement_id' | 'start_date' | 'end_date'>;
+
 export interface TodayAttendanceParams {
   internship_placement_id?: number;
 }
@@ -177,6 +179,12 @@ export interface VerifyAttendancePayload {
   is_overtime?: boolean;
   notes?: string | null;
   check_out_time?: string | null;
+}
+
+export interface BulkVerifyAttendancePayload {
+  attendance_ids: number[];
+  verification_status: AttendanceVerificationStatus;
+  notes?: string | null;
 }
 
 export interface ManualAttendancePayload {

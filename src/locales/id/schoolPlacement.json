@@ -54,7 +54,7 @@
       "class": "Per Kelas"
     },
     "exportFormat": {
-      "excel": "Excel (.xlsx)",
+      "xlsx": "Excel (.xlsx)",
       "pdf": "PDF"
     },
     "index": {
@@ -86,8 +86,6 @@
     "detail": {
       "title": "Detail Penempatan PKL",
       "subtitle": "Informasi lengkap penempatan PKL siswa.",
-      "loading": "Memuat detail penempatan...",
-      "studentNumber": "NIS",
       "placementType": "Tipe Penempatan",
       "period": "Periode",
       "duration": "Waktu PKL",
@@ -126,17 +124,13 @@
         "message": "Finalisasi penempatan {name}? {effect}",
         "confirmText": "Finalisasi"
       },
-      "confirmBatch": {
+      "confirmBulk": {
         "title": "Finalisasi Penempatan Terpilih",
         "message": "Finalisasi {count} penempatan terpilih? {effect} Penempatan yang tidak memenuhi syarat akan dilewati.",
         "confirmText": "Finalisasi Semua"
       },
       "result": {
-        "title": "Hasil Finalisasi Massal",
-        "summary": "{finalized} dari {requested} penempatan berhasil difinalisasi.",
-        "skipped": "Dilewati ({count})",
-        "item": "Penempatan #{id}: {reason}",
-        "close": "Tutup"
+        "title": "Hasil Finalisasi Massal"
       }
     },
     "form": {
@@ -317,7 +311,6 @@
         "pending": "Surat balasan menyusul"
       },
       "answerSource": {
-        "company": "Dijawab perusahaan di aplikasi",
         "school": "Dicatat sekolah"
       },
       "companyAnswerNone": "Belum dijawab perusahaan",
@@ -385,6 +378,7 @@
       "subtitle": "Kelola data perusahaan mitra dan status kemitraan sekolah.",
       "invitations": "Undangan Mitra",
       "importExcel": "Import Excel",
+      "export": "Ekspor",
       "searchDirectory": "Cari dari Direktori",
       "add": "Tambah Perusahaan",
       "searchPlaceholder": "Cari nama perusahaan...",
@@ -392,6 +386,10 @@
       "allStatuses": "Semua Status",
       "categoryPlaceholder": "Kategori",
       "allCategories": "Semua Kategori",
+      "mappingPlaceholder": "Pemetaan Kategori",
+      "allMappings": "Semua Pemetaan",
+      "mapped": "Sudah Dipetakan",
+      "unmapped": "Belum Dipetakan",
       "scopeMajors": "Jurusan Saya",
       "scopeAll": "Semua Mitra Sekolah",
       "noCategory": "Belum ada kategori",
@@ -419,7 +417,6 @@
     "detail": {
       "title": "Detail Perusahaan",
       "subtitle": "Informasi lengkap mengenai mitra perusahaan.",
-      "loading": "Memuat detail perusahaan...",
       "joinedSince": "Bergabung sejak: {date}",
       "partnershipStatus": "Status Kemitraan",
       "website": "Website",
@@ -581,6 +578,7 @@
       "title": "Sertifikat Sekolah",
       "subtitle": "Terbitkan, tandatangani, dan kelola sertifikat PKL siswa.",
       "create": "Buat Sertifikat",
+      "export": "Ekspor",
       "searchPlaceholder": "Cari nama siswa atau perusahaan...",
       "statusPlaceholder": "Status",
       "allStatuses": "Semua Status",
@@ -611,7 +609,7 @@
     "detail": {
       "title": "Detail Sertifikat Sekolah"
     },
-    "batch": {
+    "bulk": {
       "selectAll": "Pilih semua draf di halaman ini",
       "signSelected": "Tanda Tangani Terpilih ({count})",
       "signConfirm": {
@@ -620,12 +618,7 @@
       },
       "result": {
         "generateTitle": "Hasil Pembuatan Sertifikat Massal",
-        "signTitle": "Hasil Tanda Tangan Massal",
-        "summary": "{processed} dari {requested} sertifikat berhasil diproses.",
-        "skipped": "Dilewati ({count})",
-        "generateItem": "Penempatan #{id}: {reason}",
-        "signItem": "Sertifikat #{id}: {reason}",
-        "close": "Tutup"
+        "signTitle": "Hasil Tanda Tangan Massal"
       }
     },
     "generate": {

@@ -1,6 +1,7 @@
 import api from '@/plugins/axios';
-import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
+import type { ApiResponse, ApiPaginationResponse, BulkResult } from '@/types/api';
 import type {
+  BulkCompanyInvitationsPayload,
   CompanyInvitation,
   CompanyInvitationFilters,
   DispatchCompanyInvitationsPayload,
@@ -25,6 +26,16 @@ export const CompanyInvitationService = {
 
   cancelInvitation: async (id: number) => {
     const response = await api.post<ApiResponse<CompanyInvitation>>(`v1/school/companies/invitations/${id}/cancel`);
+    return response.data;
+  },
+
+  bulkResendInvitations: async (payload: BulkCompanyInvitationsPayload) => {
+    const response = await api.post<ApiResponse<BulkResult>>('v1/school/companies/invitations/bulk-resend', payload);
+    return response.data;
+  },
+
+  bulkCancelInvitations: async (payload: BulkCompanyInvitationsPayload) => {
+    const response = await api.post<ApiResponse<BulkResult>>('v1/school/companies/invitations/bulk-cancel', payload);
     return response.data;
   },
 };

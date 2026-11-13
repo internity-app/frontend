@@ -1,6 +1,7 @@
 import api from '@/plugins/axios';
 import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
 import type { ApiResponse, ApiPaginationResponse, DownloadedFile } from '@/types/api';
+import type { ExportBatch } from '@/types/System/BackgroundJobs/job';
 import type {
   TracerStudy,
   TracerStudyFilters,
@@ -29,12 +30,8 @@ export const TracerStudyService = {
     }
   },
 
-  exportArchiveZip: async (payload: AlumniArchiveExportPayload): Promise<DownloadedFile> => {
-    try {
-      const response = await api.post<Blob>('v1/school/alumni/export-archive-zip', payload, { responseType: 'blob' });
-      return toDownloadedFile(response, 'arsip-alumni.zip');
-    } catch (error) {
-      return unwrapBlobError(error);
-    }
+  exportArchiveZip: async (payload: AlumniArchiveExportPayload) => {
+    const response = await api.post<ApiResponse<ExportBatch>>('v1/school/alumni/export-archive-zip', payload);
+    return response.data;
   },
 };

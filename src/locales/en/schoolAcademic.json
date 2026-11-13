@@ -149,6 +149,13 @@
       "guideText": "Specify the skill fields offered by this company. The system will recommend students from relevant majors to be placed at this company during the internship period.",
       "selectLabel": "Select Company *",
       "selectPlaceholder": "Select Company...",
+      "onlyUnmapped": "Only companies not mapped yet",
+      "bulkNote": "The existing categories of every selected company will be replaced by the categories you choose below.",
+      "bulkConfirm": {
+        "title": "Map Categories to Several Companies",
+        "message": "The categories of the {count} selected companies will be replaced by the categories you chose. Existing categories are not kept. Continue?"
+      },
+      "bulkResultTitle": "Bulk Mapping Result",
       "linkedLabel": "Linked Sector Skill Categories ({count} selected)",
       "selectAll": "Select All",
       "resetSelection": "Clear Selection",
@@ -168,6 +175,12 @@
       "noPermission": "You do not have permission to view the major list, so mapping cannot be done.",
       "selectLabel": "Select School Major *",
       "selectPlaceholder": "Select Major...",
+      "bulkNote": "The existing categories of every selected major will be replaced by the categories you choose below.",
+      "bulkConfirm": {
+        "title": "Map Categories to Several Majors",
+        "message": "The categories of the {count} selected majors will be replaced by the categories you chose. Existing categories are not kept. Continue?"
+      },
+      "bulkResultTitle": "Bulk Mapping Result",
       "linkedLabel": "Linked Sector Skill Categories ({count} selected)",
       "selectAll": "Select All",
       "resetSelection": "Clear Selection",
@@ -279,12 +292,19 @@
       "title": "Data Import Error Log",
       "description": "Below are the details of Excel rows that failed to import, along with the reason the system rejected them.",
       "rowNumber": "Row No.",
+      "data": "Data",
       "message": "Error Message / Issue",
       "empty": "No error logs found, or the data was processed 100% successfully.",
       "skippedTitle": "Skipped rows ({count})",
       "skippedReason": "Reason skipped",
-      "downloadCsv": "Download CSV",
-      "downloadXlsx": "Download XLSX"
+      "fixHint": "Download the failed rows, fix them in a spreadsheet, then import them again with the same template.",
+      "download": {
+        "label": "Download Report",
+        "failed": "Failed rows to fix (CSV)",
+        "reasons": "Failure reasons (CSV)",
+        "skipped": "Skipped rows (CSV)",
+        "full": "Full report, three sheets (XLSX)"
+      }
     },
     "progress": {
       "status": { "pending": "Waiting in queue", "processing": "Processing", "completed": "Completed", "failed": "Processing failed" },

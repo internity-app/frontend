@@ -13,21 +13,26 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
 import { useAuthStore } from '@/stores/auth';
-import { useVerifyAttendanceMutation } from '@/hooks/Student/Attendances/attendance.mutations';
+import { useBulkVerifyAttendanceMutation, useVerifyAttendanceMutation } from '@/hooks/Student/Attendances/attendance.mutations';
 import { CheckCheck, Loader2, TriangleAlert, X } from '@lucide/vue';
+import type { BulkResult } from '@/types/api';
 import type { Attendance, AttendanceVerificationStatus } from '@/types/Student/Attendances/attendance';
 import { formatDateWithWeekday } from '@/lib/date';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   open: boolean;
   attendance: Attendance | null;
-}>();
+  bulkIds?: number[];
+}>(), { bulkIds: () => [] });
 
 const emit = defineEmits<{
   (e: 'update:open', value: boolean): void;
+  (e: 'verified', result: BulkResult | null): void;
 }>();
 
 const { t } = useI18n();
+
+const isBulk = computed(() => props.bulkIds.length > 0);
 
 const decisions = computed<Array<{ value: AttendanceVerificationStatus; label: string; description: string }>>(() => [
   { value: 'Approved', label: t('studentAttendance.attendances.verifyDialog.approve'), description: t('studentAttendance.attendances.verifyDialog.approveDescription') },
@@ -66,7 +71,9 @@ const canReadSignature = useAuthStore().hasPermission('auth:read');
 const { data: signatureUrl } = canReadSignature ? useMasterSignatureQuery() : { data: ref(undefined) };
 const missingSignature = computed(() => canReadSignature && values.verification_status === 'Approved' && !signatureUrl.value);
 
-const { mutate: verifyAttendance, isPending } = useVerifyAttendanceMutation();
+const { mutate: verifyAttendance, isPending: isVerifying } = useVerifyAttendanceMutation();
+const { mutate: bulkVerify, isPending: isBulkVerifying } = useBulkVerifyAttendanceMutation();
+const isPending = computed(() => isVerifying.value || isBulkVerifying.value);
 
 watch(() => props.open, (isOpen) => {
   if (!isOpen) return;
@@ -81,7 +88,18 @@ watch(() => props.open, (isOpen) => {
 });
 
 const onSubmit = handleSubmit((formValues) => {
-  if (!props.attendance || !formValues.verification_status) return;
+  if (!formValues.verification_status) return;
+
+  if (isBulk.value) {
+    const notes = formValues.notes.trim() || null;
+    bulkVerify(
+      { attendance_ids: props.bulkIds, verification_status: formValues.verification_status, notes },
+      { onSuccess: (res) => { emit('update:open', false); emit('verified', res.data); } }
+    );
+    return;
+  }
+
+  if (!props.attendance) return;
   const approved = formValues.verification_status === 'Approved';
 
   verifyAttendance(
@@ -104,7 +122,10 @@ const onSubmit = handleSubmit((formValues) => {
     <DialogContent class="sm:max-w-lg">
       <DialogHeader>
         <DialogTitle>{{ t('studentAttendance.attendances.verifyDialog.title') }}</DialogTitle>
-        <DialogDescription>
+        <DialogDescription v-if="isBulk">
+          {{ t('studentAttendance.attendances.verifyDialog.bulkDescription', { count: bulkIds.length }) }}
+        </DialogDescription>
+        <DialogDescription v-else>
           {{ attendance?.internship_placement?.student?.full_name || t('studentAttendance.attendances.verifyDialog.studentFallback') }} &middot; {{ formatDateWithWeekday(attendance?.attendance_date ?? attendance?.created_at) }}
         </DialogDescription>
       </DialogHeader>
@@ -155,7 +176,7 @@ const onSubmit = handleSubmit((formValues) => {
             </FormItem>
           </FormField>
 
-          <FormField name="is_overtime">
+          <FormField v-if="!isBulk" name="is_overtime">
             <FormItem>
               <FormLabel>{{ t('studentAttendance.attendances.verifyDialog.overtime') }}</FormLabel>
               <Select :model-value="values.is_overtime" @update:model-value="(val) => setFieldValue('is_overtime', val === 'yes' ? 'yes' : 'no')">

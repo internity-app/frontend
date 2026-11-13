@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InfoNote from '@/components/ui/InfoNote.vue';
 import { computed, ref, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -201,7 +202,7 @@ const onSubmit = handleSubmit((formValues) => {
 
       <div v-if="values.target_type === 'specific_majors' && canReadClasses" class="space-y-3 p-4 border rounded-md bg-slate-50">
         <Label>{{ t('schoolFeedback.announcements.form.selectMajors') }}</Label>
-        <p v-if="isKaprog" class="text-xs text-slate-500">{{ t('schoolFeedback.announcements.form.kaprogMajorsHint') }}</p>
+        <InfoNote v-if="isKaprog">{{ t('schoolFeedback.announcements.form.kaprogMajorsHint') }}</InfoNote>
         <div v-if="isLoadingMajors" class="text-sm text-slate-500 flex items-center">
           <Loader2 class="w-4 h-4 animate-spin" /> {{ t('schoolFeedback.announcements.form.loadingMajors') }}
         </div>
@@ -257,7 +258,7 @@ const onSubmit = handleSubmit((formValues) => {
               <FileAttachmentLink :file="file" :gallery="detailData.data.attachments" />
             </li>
           </ul>
-          <p class="text-xs text-amber-700">{{ t('schoolFeedback.announcements.edit.replaceNotice') }}</p>
+          <InfoNote variant="warning">{{ t('schoolFeedback.announcements.edit.replaceNotice') }}</InfoNote>
         </div>
 
         <FileAttachmentPicker

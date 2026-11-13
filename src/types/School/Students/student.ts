@@ -1,3 +1,5 @@
+import type { ReportExportFormat } from '@/types/api';
+
 export interface Student {
   id: number;
   user_id: number;
@@ -44,6 +46,10 @@ export interface StudentFilters {
   class_id?: number;
   major_id?: number;
   status?: StudentStatus;
+}
+
+export interface StudentExportParams extends Omit<StudentFilters, 'page' | 'per_page'> {
+  format: ReportExportFormat;
 }
 
 export interface StudentPayload {

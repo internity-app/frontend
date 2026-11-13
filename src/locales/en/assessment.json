@@ -72,7 +72,6 @@
   "detail": {
     "nis": "Student ID: {value}",
     "template": "Template: {value}",
-    "submittedUpdated": "Submitted {submitted}, updated {updated}",
     "notes": "Notes"
   },
   "school": {

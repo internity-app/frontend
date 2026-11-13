@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InfoNote from '@/components/ui/InfoNote.vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -273,8 +274,8 @@ const onSubmit = handleSubmit((formValues) => {
           <FormMessage />
         </FormItem>
       </FormField>
-      <p class="md:col-span-2 -mt-4 text-xs text-slate-500">{{ t('schoolCertificateTemplates.form.canvasHint') }}</p>
-      <p v-if="ratioMismatch" class="md:col-span-2 -mt-4 text-xs font-medium text-amber-600">{{ t('schoolCertificateTemplates.form.canvasRatioWarning') }}</p>
+      <InfoNote class="md:col-span-2 -mt-2">{{ t('schoolCertificateTemplates.form.canvasHint') }}</InfoNote>
+      <InfoNote v-if="ratioMismatch" variant="warning" class="md:col-span-2 -mt-2">{{ t('schoolCertificateTemplates.form.canvasRatioWarning') }}</InfoNote>
 
       <FormField name="background_file">
         <FormItem class="md:col-span-2">

@@ -8,6 +8,7 @@ import StudentScheduleCalendar from '@/views/Dashboard/Company/StudentSchedules/
 import { useStudentMonthlyScheduleQuery } from '@/hooks/Student/Schedules/schedule.queries';
 import { useMyStudentsQuery } from '@/hooks/Guardian/myStudent.queries';
 import { useOwnActivePlacementsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
+import type { ActivePlacementOption } from '@/hooks/Student/Placements/ownPlacement.queries';
 import { CalendarDays } from '@lucide/vue';
 import type { StudentMonthlyScheduleParams } from '@/types/Student/Schedules/schedule';
 
@@ -33,11 +34,15 @@ watch(students, (list) => {
   }
 }, { immediate: true });
 
-const { options: placementOptions, isLoading: isLoadingPlacements } = !isGuardian.value && authStore.hasPermission('placements:read')
+const { options: allPlacementOptions, isLoading: isLoadingPlacements } = authStore.hasPermission('placements:read')
   ? useOwnActivePlacementsQuery()
-  : { options: computed(() => []), isLoading: ref(false) };
+  : { options: computed<ActivePlacementOption[]>(() => []), isLoading: ref(false) };
+/** Wali menerima penempatan semua anaknya, jadi daftar disaring ke anak yang sedang dipilih. */
+const placementOptions = computed(() => (isGuardian.value
+  ? allPlacementOptions.value.filter((option) => option.studentId === selectedStudentId.value)
+  : allPlacementOptions.value));
 const selectedPlacementId = ref<number | undefined>(undefined);
-const placementId = computed(() => selectedPlacementId.value ?? placementOptions.value[0]?.placementId);
+const placementId = computed(() => placementOptions.value.find((option) => option.placementId === selectedPlacementId.value)?.placementId ?? placementOptions.value[0]?.placementId);
 const showPlacementPicker = computed(() => placementOptions.value.length > 1);
 
 const params = computed<StudentMonthlyScheduleParams>(() => ({

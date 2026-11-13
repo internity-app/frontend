@@ -51,6 +51,7 @@ export const useOwnPlacementOptionsQuery = (statuses: PlacementStatus[] = ['Acti
 
 export interface ActivePlacementOption {
   placementId: number;
+  studentId: number | null;
   label: string;
 }
 
@@ -69,6 +70,7 @@ export const useOwnActivePlacementsQuery = (statuses: PlacementStatus[] = ['Acti
         const location = getPlacementLocation(placement);
         return {
           placementId: placement.id,
+          studentId: placement.student?.id ?? null,
           label: location.subtitle ? `${location.title} - ${location.subtitle}` : location.title,
         };
       })

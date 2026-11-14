@@ -30,6 +30,11 @@ export interface AllocationFilterOptions {
   statuses: Array<{ value: PlacementStatus; label: string }>;
 }
 
+export interface AllocationFormOptionsParams {
+  company_branch_id?: number;
+  company_id?: number;
+}
+
 export interface AllocationFormOptions {
   branches: Array<{ id: number; company_id: number; name: string; address: string | null }>;
   supervisors: Array<{ id: number; name: string | null; position: string | null }>;

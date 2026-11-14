@@ -73,7 +73,7 @@ const s = props.supervisor;
 const { handleSubmit, setFieldValue, values } = useForm<SupervisorFormValues>({
   validationSchema: schema,
   initialValues: {
-    company_id: null,
+    company_id: s?.company_id ?? null,
     full_name: s?.full_name ?? '',
     username: s?.username ?? '',
     email: s?.email ?? '',

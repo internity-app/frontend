@@ -178,20 +178,17 @@ const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.companySettings",
     icon: Factory,
-    show: (_checkRole, checkPerm, checkRoleType) => checkPerm('company-branches:read') || checkPerm('geofences:read') || checkPerm('work-schedules:read') || checkPerm('schedules-override:read') || checkPerm('mentor-allocations:read') ||checkPerm('company-questionnaires:read') || (checkPerm('company-staffs:read') && checkRoleType?.('Company') === true),
+    show: (_checkRole, checkPerm) => checkPerm('company-branches:read') || checkPerm('geofences:read') || checkPerm('work-schedules:read') || checkPerm('schedules-override:read') || checkPerm('mentor-allocations:read') || checkPerm('company-questionnaires:read') || checkPerm('company-staffs:read'),
     subItems: [
       {
         name: "menu.items.companyStaff",
         href: "/dashboard/company/supervisors",
-        /**
-         * Backend (resolveCompanyId) hanya melayani akun perusahaan.
-         */
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('company-staffs:read') && checkRoleType?.('Company') === true
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('company-staffs:read') && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true)
       },
       {
         name: "menu.items.allocations",
         href: "/dashboard/company/allocations",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('mentor-allocations:read') && checkRoleType?.('Company') === true
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('mentor-allocations:read') && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true)
       },
       {
         name: "menu.items.companyBranches",

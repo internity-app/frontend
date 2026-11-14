@@ -6,6 +6,7 @@ import type {
   AllocationFilterOptions,
   AllocationFilterOptionsParams,
   AllocationFormOptions,
+  AllocationFormOptionsParams,
   AllocationPayload,
 } from '@/types/Company/Allocations/allocation';
 
@@ -30,9 +31,12 @@ export const AllocationService = {
     return response.data;
   },
 
-  getFormOptions: async (companyBranchId?: number) => {
+  getFormOptions: async (companyBranchId?: number, companyId?: number) => {
+    const params: AllocationFormOptionsParams = {};
+    if (companyBranchId) params.company_branch_id = companyBranchId;
+    if (companyId) params.company_id = companyId;
     const response = await api.get<ApiResponse<AllocationFormOptions>>('v1/company/allocations/form-options', {
-      params: companyBranchId ? { company_branch_id: companyBranchId } : undefined,
+      params: Object.keys(params).length > 0 ? params : undefined,
     });
     return response.data;
   },

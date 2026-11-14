@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { h, ref, computed } from 'vue';
+import { h, ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
@@ -13,37 +13,55 @@ import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useSupervisorsQuery } from '@/hooks/Company/Supervisors/supervisor.queries';
 import { useDeleteSupervisorMutation } from '@/hooks/Company/Supervisors/supervisor.mutations';
 import { UserCog, Plus, Edit, Trash2 } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Supervisor, SupervisorFilters } from '@/types/Company/Supervisors/supervisor';
+import type { CompanyFilters } from '@/types/School/Companies/company';
 
 const router = useRouter();
 const authStore = useAuthStore();
 const { t } = useI18n();
 
-const canCreate = computed(() => authStore.hasPermission('company-staffs:create'));
-const canUpdate = computed(() => authStore.hasPermission('company-staffs:update'));
-const canDelete = computed(() => authStore.hasPermission('company-staffs:delete'));
+const canCreate = computed(() => authStore.canManageCompanySettings && authStore.hasPermission('company-staffs:create'));
+const canUpdate = computed(() => authStore.canManageCompanySettings && authStore.hasPermission('company-staffs:update'));
+const canDelete = computed(() => authStore.canManageCompanySettings && authStore.hasPermission('company-staffs:delete'));
+
+const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.hasPermission('companies:read'));
+const companySearch = ref('');
+const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
+const { data: companiesData, isFetching: isFetchingCompanies } = showCompanyFilter.value ? useCompanyOptionsQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };
+const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
+watch(debouncedSearch, resetPage);
+const companyId = ref<number | undefined>(undefined);
 
 const queryFilters = computed<SupervisorFilters>(() => {
   const f: SupervisorFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
+  if (companyId.value) f.company_id = companyId.value;
   return f;
 });
 
 const { data, isLoading } = useSupervisorsQuery(queryFilters);
 const { mutate: deleteSupervisor, isPending: isDeleting } = useDeleteSupervisorMutation();
 
-const hasActiveFilters = computed(() => search.value.trim() !== '');
+const hasActiveFilters = computed(() => search.value.trim() !== '' || companyId.value !== undefined);
 
 const handleResetFilters = () => {
   search.value = '';
+  companyId.value = undefined;
+  resetPage();
+};
+
+const handleCompanyChange = (value: unknown) => {
+  companyId.value = value === null ? undefined : Number(value);
   resetPage();
 };
 
@@ -66,6 +84,9 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
     cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
       h('span', { class: 'font-bold text-navy-internity' }, row.original.full_name || '-'),
       h('span', { class: 'text-xs text-slate-500' }, row.original.position || '-'),
+      showCompanyFilter.value && row.original.company
+        ? h('span', { class: 'text-xs text-slate-400 line-clamp-1' }, row.original.company.name)
+        : null,
     ])
   },
   {
@@ -150,6 +171,17 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
       <template #toolbar>
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input v-model="search" :placeholder="t('companyAdmin.supervisors.index.searchPlaceholder')" @update:model-value="resetPage" />
+
+          <AsyncSelect
+            v-if="showCompanyFilter"
+            v-model:search="companySearch"
+            :model-value="companyId ?? null"
+            :options="companyOptions"
+            :loading="isFetchingCompanies"
+            :placeholder="t('companyAdmin.supervisors.form.company')"
+            clearable
+            @update:model-value="handleCompanyChange"
+          />
         </FilterContainer>
       </template>
     </BaseTable>

@@ -43,10 +43,10 @@ export const useAllocationFilterOptionsQuery = (params: Ref<AllocationFilterOpti
   });
 };
 
-export const useAllocationFormOptionsQuery = (companyBranchId: Ref<number | undefined>) => {
+export const useAllocationFormOptionsQuery = (companyBranchId: Ref<number | undefined>, companyId?: Ref<number | undefined>) => {
   return useQuery({
-    queryKey: ['company-allocations', 'form-options', companyBranchId],
-    queryFn: () => AllocationService.getFormOptions(companyBranchId.value),
+    queryKey: ['company-allocations', 'form-options', companyBranchId, companyId],
+    queryFn: () => AllocationService.getFormOptions(companyBranchId.value, companyId?.value),
     placeholderData: (previousData) => previousData,
     throwOnError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);

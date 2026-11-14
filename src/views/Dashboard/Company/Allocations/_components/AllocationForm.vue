@@ -58,7 +58,8 @@ const { handleSubmit, setFieldValue, values } = useForm<AllocationFormValues>({
 });
 
 const selectedBranch = computed(() => values.company_branch_id ?? undefined);
-const { data: optionsData, isLoading: isLoadingOptions } = useAllocationFormOptionsQuery(selectedBranch);
+const allocationCompanyId = computed(() => props.allocation.company?.id);
+const { data: optionsData, isLoading: isLoadingOptions } = useAllocationFormOptionsQuery(selectedBranch, allocationCompanyId);
 
 const branches = computed(() => optionsData.value?.data?.branches ?? []);
 const supervisors = computed(() => optionsData.value?.data?.supervisors ?? []);

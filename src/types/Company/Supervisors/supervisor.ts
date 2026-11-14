@@ -4,6 +4,7 @@
 export interface Supervisor {
   id: number;
   company_id: number | null;
+  company?: { id: number; name: string } | null;
   company_branches: Array<{ id: number; name: string }>;
   user_id: number;
   username: string | null;

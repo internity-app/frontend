@@ -642,13 +642,13 @@ const router = createRouter({
           path: 'company/allocations',
           name: 'company.allocations',
           component: () => import('@/views/Dashboard/Company/Allocations/IndexView.vue'),
-          meta: { permission: 'mentor-allocations:read', roleType: ['Company'] }
+          meta: { permission: 'mentor-allocations:read', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/allocations/:id/edit',
           name: 'company.allocations.edit',
           component: () => import('@/views/Dashboard/Company/Allocations/UpdateView.vue'),
-          meta: { permission: 'mentor-allocations:update', roleType: ['Company'] }
+          meta: { permission: 'mentor-allocations:update', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/assessments',
@@ -907,19 +907,19 @@ const router = createRouter({
           path: 'company/supervisors',
           name: 'company.supervisors',
           component: () => import('@/views/Dashboard/Company/Supervisors/IndexView.vue'),
-          meta: { permission: 'company-staffs:read', roleType: ['Company'] }
+          meta: { permission: 'company-staffs:read', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/supervisors/create',
           name: 'company.supervisors.create',
           component: () => import('@/views/Dashboard/Company/Supervisors/CreateView.vue'),
-          meta: { permission: 'company-staffs:create', roleType: ['Company'] }
+          meta: { permission: 'company-staffs:create', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/supervisors/:id/edit',
           name: 'company.supervisors.edit',
           component: () => import('@/views/Dashboard/Company/Supervisors/EditView.vue'),
-          meta: { permission: 'company-staffs:update', roleType: ['Company'] }
+          meta: { permission: 'company-staffs:update', roleType: ['Company', 'School'] }
         },
 
         {

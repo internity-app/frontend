@@ -15,17 +15,26 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { getDurationDays, getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/display';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useAllocationsQuery, useAllocationFilterOptionsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { UserCheck, Edit } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import type { Placement } from '@/types/School/Placements/placement';
+import type { CompanyFilters } from '@/types/School/Companies/company';
 import { ALLOCATION_STATUS_OPTIONS, type AllocationFilters, type AllocationFilterOptionsParams } from '@/types/Company/Allocations/allocation';
 
 const router = useRouter();
 const { t } = useI18n();
 const authStore = useAuthStore();
 
-const canUpdate = computed(() => authStore.hasPermission('mentor-allocations:update'));
+const canUpdate = computed(() => authStore.canManageCompanySettings && authStore.hasPermission('mentor-allocations:update'));
+
+const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.hasPermission('companies:read'));
+const companySearch = ref('');
+const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
+const { data: companiesData, isFetching: isFetchingCompanies } = showCompanyFilter.value ? useCompanyOptionsQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };
+const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
@@ -34,16 +43,18 @@ watch(debouncedSearch, resetPage);
 const status = ref<string | undefined>(undefined);
 const periodId = ref<number | undefined>(undefined);
 const academicYearId = ref<number | undefined>(undefined);
+const companyId = ref<number | undefined>(undefined);
 
 const queryFilters = computed<AllocationFilters>(() => {
   const f: AllocationFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (status.value) f.status = status.value;
   if (periodId.value) f.internship_period_id = periodId.value;
+  if (companyId.value) f.company_id = companyId.value;
   return f;
 });
 
-const optionsParams = computed<AllocationFilterOptionsParams>(() => ({}));
+const optionsParams = computed<AllocationFilterOptionsParams>(() => companyId.value ? { company_id: companyId.value } : {});
 
 const { data: allocationData, isLoading } = useAllocationsQuery(queryFilters);
 const { data: allocationOptions } = useAllocationFilterOptionsQuery(optionsParams);
@@ -64,7 +75,8 @@ const statusOptions = computed(() =>
 
 const hasActiveFilters = computed(() =>
   search.value.trim() !== '' ||
-  status.value !== undefined
+  status.value !== undefined ||
+  companyId.value !== undefined
 );
 
 const handleResetFilters = () => {
@@ -72,6 +84,12 @@ const handleResetFilters = () => {
   status.value = undefined;
   periodId.value = undefined;
   academicYearId.value = undefined;
+  companyId.value = undefined;
+  resetPage();
+};
+
+const handleCompanyChange = (value: unknown) => {
+  companyId.value = value === null ? undefined : Number(value);
   resetPage();
 };
 
@@ -181,6 +199,17 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
             v-model="search"
             :placeholder="t('companyOps.allocations.index.searchPlaceholder')"
             @update:model-value="resetPage"
+          />
+
+          <AsyncSelect
+            v-if="showCompanyFilter"
+            v-model:search="companySearch"
+            :model-value="companyId ?? null"
+            :options="companyOptions"
+            :loading="isFetchingCompanies"
+            :placeholder="t('companyOps.shared.company')"
+            clearable
+            @update:model-value="handleCompanyChange"
           />
 
           <Select

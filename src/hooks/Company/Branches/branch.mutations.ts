@@ -44,7 +44,6 @@ export const useDeleteBranchMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['company-branches'] });
-      queryClient.invalidateQueries({ queryKey: ['company-geofences'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);

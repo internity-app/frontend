@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import AllocationForm from './_components/AllocationForm.vue';
+import AdditionalLocationsSection from './_components/AdditionalLocationsSection.vue';
 import { useAllocationDetailQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { useUpdateAllocationMutation } from '@/hooks/Company/Allocations/allocation.mutations';
 import { UserCheck, Loader2 } from '@lucide/vue';
@@ -39,12 +40,17 @@ const handleSubmit = (payload: AllocationPayload) => {
       <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
     </div>
 
-    <AllocationForm
-      v-else
-      :key="detailData.data.id"
-      :allocation="detailData.data"
-      :is-pending="isPending"
-      @submit="handleSubmit"
-    />
+    <template v-else>
+      <AllocationForm
+        :key="detailData.data.id"
+        :allocation="detailData.data"
+        :is-pending="isPending"
+        @submit="handleSubmit"
+      />
+      <AdditionalLocationsSection
+        :placement-id="detailData.data.id"
+        :primary-branch-id="detailData.data.company_branch?.id ?? null"
+      />
+    </template>
   </div>
 </template>

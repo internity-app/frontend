@@ -101,7 +101,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   /**
    * Akun perusahaan mengelola perusahaannya sendiri; akun sekolah dengan izin company-settings:update
-   * mengelola cabang, geofence, jadwal kerja, dan libur milik perusahaan mitra aktifnya.
+   * mengelola cabang, jadwal kerja, dan libur milik perusahaan mitra aktifnya.
    */
   const canManageCompanySettings = computed(
     () => user.value?.role_type === 'company' || (user.value?.role_type === 'school' && hasPermission('company-settings:update')),

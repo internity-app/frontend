@@ -54,3 +54,15 @@ export const useAllocationFormOptionsQuery = (companyBranchId: Ref<number | unde
     }
   });
 };
+
+export const useAllocationAttendanceLocationsQuery = (placementId: Ref<number | null>, enabled?: Ref<boolean>) => {
+  return useQuery({
+    queryKey: ['company-allocations', 'attendance-locations', placementId],
+    queryFn: () => AllocationService.getAttendanceLocations(placementId.value as number),
+    enabled: () => !!placementId.value && (enabled ? enabled.value : true),
+    throwOnError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+      return false;
+    }
+  });
+};

@@ -27,7 +27,6 @@ const authStore = useAuthStore();
 const canCreate = computed(() => authStore.canManageCompanySettings && authStore.hasPermission('company-branches:create'));
 const canUpdate = computed(() => authStore.canManageCompanySettings && authStore.hasPermission('company-branches:update'));
 const canDelete = computed(() => authStore.canManageCompanySettings && authStore.hasPermission('company-branches:delete'));
-const canViewGeofences = computed(() => authStore.hasPermission('geofences:read'));
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.hasPermission('companies:read'));
 const companySearch = ref('');
@@ -131,12 +130,6 @@ const columns = computed<ColumnDef<Branch>[]>(() => [
     id: 'actions',
     header: t('companyOps.shared.actions'),
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      canViewGeofences.value && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('companyOps.branches.index.viewGeofences'),
-        onClick: () => router.push({ name: 'company.geofences', query: { branch: String(row.original.id) } })
-      }, () => h(MapPin, { class: 'w-4 h-4' })),
       canUpdate.value && h(Button, {
         variant: 'outline',
         size: 'icon',

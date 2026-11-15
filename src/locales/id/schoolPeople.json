@@ -122,7 +122,7 @@
       "title": "Impor Data Siswa",
       "description": "Unggah file Excel/CSV untuk menambahkan data siswa secara massal. Proses berjalan di latar belakang dan progresnya dapat dipantau.",
       "step1": "1. Unduh template",
-      "step1Hint": "Isi data siswa sesuai kolom pada template.",
+      "step1Hint": "Isi data siswa sesuai kolom pada template. Baris dengan NISN yang sudah terdaftar akan dilewati otomatis.",
       "downloadTemplate": "Unduh Template",
       "step2": "2. Pilih file impor",
       "process": "Proses Impor"

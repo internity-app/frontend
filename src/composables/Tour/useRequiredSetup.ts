@@ -6,14 +6,12 @@ import { resolveTourRole } from '@/constants/tours';
 import { SIGNATURE_ROLES } from '@/constants/tours/layout';
 import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
-import { useGeofencesQuery } from '@/hooks/Company/Geofences/geofence.queries';
 import { useWorkSchedulesQuery } from '@/hooks/Company/WorkSchedules/workSchedule.queries';
 import { useSupervisorsQuery } from '@/hooks/Company/Supervisors/supervisor.queries';
 
-/** Urutan penting: geofence dan jadwal kerja butuh cabang, pembimbing butuh cabang untuk dipilih. */
+/** Urutan penting: jadwal kerja dan pembimbing butuh cabang untuk dipilih. */
 const COMPANY_SETUP = [
   { id: 'branches', route: 'company.branches', resource: 'company-branches' },
-  { id: 'geofences', route: 'company.geofences', resource: 'geofences' },
   { id: 'workSchedules', route: 'company.work-schedules', resource: 'work-schedules' },
   { id: 'supervisors', route: 'company.supervisors', resource: 'company-staffs' },
 ] as const;
@@ -41,7 +39,6 @@ export const useRequiredSetup = () => {
   const filters = ref({ per_page: 1 });
   const totals = {
     branches: useBranchesQuery(filters, enabledFor('branches')).data,
-    geofences: useGeofencesQuery(filters, enabledFor('geofences')).data,
     workSchedules: useWorkSchedulesQuery(filters, enabledFor('workSchedules')).data,
     supervisors: useSupervisorsQuery(filters, enabledFor('supervisors')).data,
   };

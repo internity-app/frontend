@@ -30,6 +30,7 @@ const onError = (error: AxiosError<ApiErrorResponse>) => {
 
 const invalidateRelated = (queryClient: ReturnType<typeof useQueryClient>) => {
   queryClient.invalidateQueries({ queryKey: ['student-leaves'] });
+  queryClient.invalidateQueries({ queryKey: ['student-attendances'] });
   queryClient.invalidateQueries({ queryKey: ['student-schedules'] });
   queryClient.invalidateQueries({ queryKey: ['dashboard'] });
 };

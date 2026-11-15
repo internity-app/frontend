@@ -122,7 +122,7 @@
       "title": "Import Student Data",
       "description": "Upload an Excel/CSV file to add student data in bulk. The process runs in the background and its progress can be monitored.",
       "step1": "1. Download the template",
-      "step1Hint": "Fill in the student data according to the template columns.",
+      "step1Hint": "Fill in the student data according to the template columns. Rows with an already registered student ID will be skipped automatically.",
       "downloadTemplate": "Download Template",
       "step2": "2. Select the import file",
       "process": "Start Import"

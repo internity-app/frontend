@@ -68,7 +68,6 @@
       "school": "Lokasi penempatan di perusahaan mitra, yaitu tempat siswa bekerja saat PKL.",
       "company": "Lokasi penempatan di perusahaan Anda, yaitu tempat siswa PKL bekerja, misalnya kantor pusat atau kantor cabang."
     },
-    "geofences": { "all": "Area presensi di tiap lokasi penempatan. Siswa hanya bisa presensi di dalam area ini." },
     "workSchedules": {
       "school": "Jadwal kerja yang dipakai perusahaan mitra untuk siswa PKL.",
       "company": "Hari dan jam kerja siswa PKL di perusahaan Anda."

@@ -13,6 +13,9 @@ export const useOverrideScheduleMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['company-student-schedules'] });
+      queryClient.invalidateQueries({ queryKey: ['student-attendances'] });
+      queryClient.invalidateQueries({ queryKey: ['student-schedules'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);

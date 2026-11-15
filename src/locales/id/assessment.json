@@ -51,7 +51,7 @@
   },
   "notice": {
     "loading": "Memuat template penilaian...",
-    "periodNotEnded": "Periode PKL siswa ini belum berakhir, jadi penilaian belum bisa diisi.",
+    "periodNotEnded": "Penilaian baru dapat diisi mulai 14 hari sebelum masa PKL siswa berakhir.",
     "locked": "Sertifikat siswa ini sudah ditandatangani, jadi nilai tidak bisa dikirim atau diubah lagi.",
     "noTemplate": "Belum ada template penilaian yang cocok untuk siswa ini. Minta sekolah membuat template untuk periode PKL tersebut.",
     "sideDoneSchool": "Nilai jurusan untuk template ini sudah dikirim. Gunakan koreksi nilai bila ada yang perlu diubah.",

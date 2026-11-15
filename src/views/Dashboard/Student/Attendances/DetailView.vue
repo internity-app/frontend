@@ -95,24 +95,8 @@ const openPhoto = (index: number) => {
   showPreview(photos, index);
 };
 
-/** Area presensi dikirim backend bersama detail presensi; kosong untuk presensi tanpa pengecekan lokasi. */
-const area = computed(() => {
-  const item = attendance.value?.geofence;
-  if (!item) return null;
-  const latitude = Number(item.latitude);
-  const longitude = Number(item.longitude);
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
-  return {
-    latitude,
-    longitude,
-    radius: item.radius_meter,
-    label: item.name || t('studentAttendance.attendances.detail.pointOffice'),
-    radiusLabel: t('studentAttendance.attendances.detail.geofenceRadius', { meter: item.radius_meter }),
-    branchName: item.company_branch?.name ?? null,
-  };
-});
-
-const areaDetails = computed(() => (area.value ? [area.value.radiusLabel, ...(area.value.branchName ? [area.value.branchName] : [])] : []));
+/** Pengecekan radius hanya tersedia bila backend mencatat jarak (presensi kantor). */
+const hasLocationCheck = computed(() => attendance.value?.distance_meter !== null && attendance.value?.distance_meter !== undefined);
 
 const attendancePoints = computed<MapPoint[]>(() => {
   const item = attendance.value;
@@ -136,7 +120,11 @@ const attendancePoints = computed<MapPoint[]>(() => {
 });
 
 const studentName = computed(() => attendance.value?.internship_placement?.student?.full_name || t('studentAttendance.attendances.studentFallback'));
-const companyName = computed(() => attendance.value?.internship_placement?.company?.name ?? null);
+const placementLabel = computed(() => {
+  const placement = attendance.value?.internship_placement;
+  const parts = [placement?.company?.name, placement?.company_branch?.name].filter((part): part is string => !!part);
+  return parts.length > 0 ? parts.join(' · ') : null;
+});
 const placementStudent = computed(() => attendance.value?.internship_placement?.student ?? null);
 const dateLabel = computed(() => (attendance.value ? formatDateWithWeekday(attendance.value.attendance_date ?? attendance.value.created_at) : ''));
 
@@ -233,9 +221,9 @@ const steps = computed<DetailStep[]>(() => {
             <component :is="LOCATION_BADGE[attendance.attendance_location].icon" class="w-3.5 h-3.5" />
             {{ labelOf('location', attendance.attendance_location) }}
           </Badge>
-          <Badge v-if="attendance.geofence_id" :variant="attendance.is_inside_geofence ? 'success' : 'warning'" class="gap-1.5 px-2.5 py-1">
+          <Badge v-if="hasLocationCheck" :variant="attendance.is_inside_geofence ? 'success' : 'warning'" class="gap-1.5 px-2.5 py-1">
             <component :is="attendance.is_inside_geofence ? CircleCheck : CircleAlert" class="w-3.5 h-3.5" />
-            {{ attendance.is_inside_geofence ? t('studentAttendance.attendances.insideRadius') : t('studentAttendance.attendances.outsideRadius') }}{{ attendance.distance_meter !== null ? ` (${attendance.distance_meter} m)` : '' }}
+            {{ attendance.is_inside_geofence ? t('studentAttendance.attendances.insideRadius') : t('studentAttendance.attendances.outsideRadius') }} ({{ attendance.distance_meter }} m)
           </Badge>
           <Badge v-if="attendance.is_overtime" variant="teal">{{ t('studentAttendance.attendances.overtime') }}</Badge>
           <Badge v-if="attendance.session_type === 'Overtime'" variant="secondary">{{ t('studentAttendance.attendances.sessionOvertime') }}</Badge>
@@ -251,7 +239,7 @@ const steps = computed<DetailStep[]>(() => {
           <DetailMetaItem :label="t('studentAttendance.attendances.detail.date')" :value="dateLabel" :icon="CalendarCheck" />
           <DetailMetaItem :label="t('studentAttendance.attendances.detail.checkInTime')" :value="formatTime(attendance.check_in_at) || '-'" :icon="LogIn" />
           <DetailMetaItem :label="t('studentAttendance.attendances.detail.checkOutTime')" :value="attendance.check_out_at ? formatTime(attendance.check_out_at) : '-'" :icon="LogOut" />
-          <DetailMetaItem :label="t('studentAttendance.attendances.detail.placement')" :value="companyName" :icon="Building2" />
+          <DetailMetaItem :label="t('studentAttendance.attendances.detail.placement')" :value="placementLabel" :icon="Building2" />
         </template>
       </DetailHero>
 
@@ -308,26 +296,17 @@ const steps = computed<DetailStep[]>(() => {
         </DetailSection>
 
         <DetailSection
-          v-if="attendancePoints.length > 0 || area"
+          v-if="attendancePoints.length > 0"
           :title="t('studentAttendance.attendances.detail.mapLocation')"
           :description="t('studentAttendance.attendances.detail.sections.mapDescription')"
           :icon="MapPin"
         >
           <div class="space-y-3">
             <MapPicker
-              :latitude="area?.latitude"
-              :longitude="area?.longitude"
-              :radius="area?.radius"
-              :main-label="area?.label"
-              :main-details="areaDetails"
-              :radius-label="area?.radiusLabel"
               :points="attendancePoints"
               readonly
             />
             <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500">
-              <span v-if="area" class="inline-flex items-center gap-1.5">
-                <MapPin class="w-4 h-4 text-teal-internity" />{{ area.label }}
-              </span>
               <span class="inline-flex items-center gap-1.5">
                 <MapPin class="w-4 h-4 text-emerald-500" />{{ t('studentAttendance.attendances.detail.pointCheckIn') }}
               </span>
@@ -351,15 +330,13 @@ const steps = computed<DetailStep[]>(() => {
           </DetailSection>
 
           <DetailSection
-            v-if="attendance.geofence_id || area"
+            v-if="hasLocationCheck"
             :title="t('studentAttendance.attendances.detail.sections.geofence')"
             :description="t('studentAttendance.attendances.detail.sections.geofenceDescription')"
             :icon="Radar"
           >
             <DetailFieldGrid :columns="1">
-              <DetailField :label="t('studentAttendance.attendances.detail.area')" :value="area?.label" />
-              <DetailField :label="t('studentAttendance.attendances.detail.radius')" :value="area ? `${area.radius} m` : null" />
-              <DetailField :label="t('studentAttendance.attendances.detail.distance')" :value="attendance.distance_meter !== null ? `${attendance.distance_meter} m` : null" />
+              <DetailField :label="t('studentAttendance.attendances.detail.distance')" :value="`${attendance.distance_meter} m`" />
               <DetailField :label="t('studentAttendance.attendances.detail.geofenceResult')">
                 <Badge :variant="attendance.is_inside_geofence ? 'success' : 'warning'">
                   {{ attendance.is_inside_geofence ? t('studentAttendance.attendances.insideRadius') : t('studentAttendance.attendances.outsideRadius') }}

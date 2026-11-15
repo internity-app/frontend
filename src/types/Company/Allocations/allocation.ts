@@ -35,6 +35,18 @@ export interface AllocationFormOptionsParams {
   company_id?: number;
 }
 
+export interface PlacementAttendanceLocation {
+  id: number;
+  company_branch_id: number;
+  company_branch_name: string | null;
+  added_by_user_id: number | null;
+  created_at: string | null;
+}
+
+export interface AddPlacementAttendanceLocationPayload {
+  company_branch_id: number;
+}
+
 export interface AllocationFormOptions {
   branches: Array<{ id: number; company_id: number; name: string; address: string | null }>;
   supervisors: Array<{ id: number; name: string | null; position: string | null }>;

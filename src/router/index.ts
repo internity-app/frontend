@@ -573,24 +573,6 @@ const router = createRouter({
           meta: { permission: 'company-branches:update', roleType: ['Company', 'School'] }
         },
         {
-          path: 'company/geofences',
-          name: 'company.geofences',
-          component: () => import('@/views/Dashboard/Company/Geofences/IndexView.vue'),
-          meta: { permission: 'geofences:read', roleType: ['Company', 'School'] }
-        },
-        {
-          path: 'company/geofences/create',
-          name: 'company.geofences.create',
-          component: () => import('@/views/Dashboard/Company/Geofences/CreateView.vue'),
-          meta: { permission: 'geofences:create', roleType: ['Company', 'School'] }
-        },
-        {
-          path: 'company/geofences/:id/edit',
-          name: 'company.geofences.edit',
-          component: () => import('@/views/Dashboard/Company/Geofences/EditView.vue'),
-          meta: { permission: 'geofences:update', roleType: ['Company', 'School'] }
-        },
-        {
           path: 'company/work-schedules',
           name: 'company.work-schedules',
           component: () => import('@/views/Dashboard/Company/WorkSchedules/IndexView.vue'),

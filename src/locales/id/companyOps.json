@@ -65,6 +65,17 @@
         "scheduleRequired": "Jadwal kerja wajib dipilih",
         "reasonMax": "Alasan maksimal 255 karakter"
       }
+    },
+    "additionalLocations": {
+      "title": "Lokasi Presensi Tambahan",
+      "description": "Izinkan siswa melakukan presensi di lokasi cabang lain (termasuk cabang perusahaan mitra aktif lain yang ditetapkan sekolah) selain lokasi penempatan utama.",
+      "selectPlaceholder": "Cari dan pilih lokasi tambahan...",
+      "add": "Tambah Lokasi",
+      "empty": "Belum ada lokasi presensi tambahan. Siswa hanya dapat presensi di lokasi penempatan utama.",
+      "addedAt": "Ditambahkan {date}",
+      "readOnlyHint": "Anda hanya memiliki akses lihat untuk lokasi presensi tambahan pada penempatan ini.",
+      "removeTitle": "Hapus Lokasi Tambahan",
+      "removeMessage": "Hapus {name} dari daftar lokasi presensi tambahan siswa ini?"
     }
   },
   "branches": {
@@ -74,9 +85,8 @@
       "add": "Tambah Lokasi",
       "searchPlaceholder": "Cari nama lokasi, alamat, atau perusahaan...",
       "notSet": "Belum diatur",
-      "viewGeofences": "Lihat Geofence Lokasi",
       "deleteTitle": "Hapus Lokasi",
-      "deleteMessage": "Hapus lokasi {name}? Lokasi yang masih memiliki geofence, jadwal kerja, atau penempatan tidak dapat dihapus."
+      "deleteMessage": "Hapus lokasi {name}? Lokasi yang masih memiliki jadwal kerja atau penempatan tidak dapat dihapus."
     },
     "columns": {
       "address": "Alamat",
@@ -132,53 +142,6 @@
         "radiusInt": "Radius harus bilangan bulat",
         "radiusMin": "Radius minimal 1 meter",
         "companyRequired": "Perusahaan wajib dipilih"
-      }
-    }
-  },
-  "geofences": {
-    "index": {
-      "title": "Geofence Presensi",
-      "subtitle": "Kelola area lokasi presensi siswa per lokasi penempatan PKL.",
-      "add": "Tambah Geofence",
-      "searchPlaceholder": "Cari nama area...",
-      "deleteTitle": "Hapus Geofence",
-      "deleteMessage": "Hapus geofence {name}?",
-      "unnamed": "Tanpa nama"
-    },
-    "columns": {
-      "area": "Area",
-      "coordinates": "Koordinat",
-      "radius": "Radius"
-    },
-    "create": {
-      "title": "Tambah Geofence",
-      "subtitle": "Tentukan titik lokasi dan radius area presensi untuk sebuah lokasi."
-    },
-    "edit": {
-      "title": "Edit Geofence",
-      "subtitle": "Perbarui lokasi dan radius area presensi."
-    },
-    "form": {
-      "info": "Informasi Geofence",
-      "areaName": "Nama Area (Opsional)",
-      "areaNamePlaceholder": "Contoh: Gedung Utama",
-      "latitude": "Latitude",
-      "longitude": "Longitude",
-      "radius": "Radius (meter)",
-      "activeLabel": "Geofence aktif (Opsional)",
-      "saveChanges": "Simpan Perubahan",
-      "validation": {
-        "branchRequired": "Lokasi wajib dipilih",
-        "nameMax": "Nama maksimal 100 karakter",
-        "latitudeRequired": "Latitude wajib diisi",
-        "latitudeMin": "Latitude minimal -90",
-        "latitudeMax": "Latitude maksimal 90",
-        "longitudeRequired": "Longitude wajib diisi",
-        "longitudeMin": "Longitude minimal -180",
-        "longitudeMax": "Longitude maksimal 180",
-        "radiusRequired": "Radius wajib diisi",
-        "radiusInt": "Radius harus bilangan bulat",
-        "radiusMin": "Radius minimal 1 meter"
       }
     }
   },

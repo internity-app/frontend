@@ -1,6 +1,7 @@
 import api from '@/plugins/axios';
 import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
 import type {
+  AddPlacementAttendanceLocationPayload,
   Allocation,
   AllocationFilters,
   AllocationFilterOptions,
@@ -8,6 +9,7 @@ import type {
   AllocationFormOptions,
   AllocationFormOptionsParams,
   AllocationPayload,
+  PlacementAttendanceLocation,
 } from '@/types/Company/Allocations/allocation';
 
 export const AllocationService = {
@@ -38,6 +40,21 @@ export const AllocationService = {
     const response = await api.get<ApiResponse<AllocationFormOptions>>('v1/company/allocations/form-options', {
       params: Object.keys(params).length > 0 ? params : undefined,
     });
+    return response.data;
+  },
+
+  getAttendanceLocations: async (placementId: number) => {
+    const response = await api.get<ApiResponse<PlacementAttendanceLocation[]>>(`v1/company/allocations/${placementId}/attendance-locations`);
+    return response.data;
+  },
+
+  addAttendanceLocation: async (placementId: number, payload: AddPlacementAttendanceLocationPayload) => {
+    const response = await api.post<ApiResponse<PlacementAttendanceLocation>>(`v1/company/allocations/${placementId}/attendance-locations`, payload);
+    return response.data;
+  },
+
+  removeAttendanceLocation: async (placementId: number, locationId: number) => {
+    const response = await api.delete<ApiResponse<null>>(`v1/company/allocations/${placementId}/attendance-locations/${locationId}`);
     return response.data;
   },
 };

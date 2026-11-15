@@ -80,13 +80,8 @@
       },
       "branches": {
         "title": "Tambahkan lokasi penempatan dulu",
-        "description": "Lokasi penempatan adalah tempat siswa PKL bekerja di perusahaan Anda, misalnya kantor pusat atau kantor cabang. Data ini dipakai oleh area presensi, jadwal kerja, dan pembimbing.",
+        "description": "Lokasi penempatan adalah tempat siswa PKL bekerja di perusahaan Anda, misalnya kantor pusat atau kantor cabang. Data ini dipakai untuk area presensi, jadwal kerja, dan pembimbing.",
         "action": "Tambah lokasi penempatan"
-      },
-      "geofences": {
-        "title": "Tentukan area presensi",
-        "description": "Siswa hanya bisa presensi di dalam area ini. Tentukan area untuk lokasi penempatan Anda.",
-        "action": "Tambah geofence"
       },
       "workSchedules": {
         "title": "Atur jadwal kerja",

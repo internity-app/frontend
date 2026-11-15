@@ -65,6 +65,17 @@
         "scheduleRequired": "Work schedule is required",
         "reasonMax": "Reason must be at most 255 characters"
       }
+    },
+    "additionalLocations": {
+      "title": "Additional Attendance Locations",
+      "description": "Allow the student to check in at additional locations (including other active partner companies' locations assigned by the school) besides the primary placement location.",
+      "selectPlaceholder": "Search and select an additional location...",
+      "add": "Add Location",
+      "empty": "No additional attendance locations yet. The student can only check in at the primary placement location.",
+      "addedAt": "Added {date}",
+      "readOnlyHint": "You only have read-only access to additional attendance locations on this placement.",
+      "removeTitle": "Remove Additional Location",
+      "removeMessage": "Remove {name} from this student's additional attendance locations?"
     }
   },
   "branches": {
@@ -74,9 +85,8 @@
       "add": "Add Location",
       "searchPlaceholder": "Search location name, address, or company...",
       "notSet": "Not set",
-      "viewGeofences": "View Location Geofences",
       "deleteTitle": "Delete Location",
-      "deleteMessage": "Delete location {name}? Locations that still have geofences, work schedules, or placements cannot be deleted."
+      "deleteMessage": "Delete location {name}? Locations that still have work schedules or placements cannot be deleted."
     },
     "columns": {
       "address": "Address",
@@ -132,53 +142,6 @@
         "radiusInt": "Radius must be a whole number",
         "radiusMin": "Radius must be at least 1 meter",
         "companyRequired": "Company is required"
-      }
-    }
-  },
-  "geofences": {
-    "index": {
-      "title": "Attendance Geofences",
-      "subtitle": "Manage student attendance location areas per internship placement location.",
-      "add": "Add Geofence",
-      "searchPlaceholder": "Search area name...",
-      "deleteTitle": "Delete Geofence",
-      "deleteMessage": "Delete geofence {name}?",
-      "unnamed": "Unnamed"
-    },
-    "columns": {
-      "area": "Area",
-      "coordinates": "Coordinates",
-      "radius": "Radius"
-    },
-    "create": {
-      "title": "Add Geofence",
-      "subtitle": "Set the location point and attendance area radius for a location."
-    },
-    "edit": {
-      "title": "Edit Geofence",
-      "subtitle": "Update the attendance area location and radius."
-    },
-    "form": {
-      "info": "Geofence Information",
-      "areaName": "Area Name (Optional)",
-      "areaNamePlaceholder": "Example: Main Building",
-      "latitude": "Latitude",
-      "longitude": "Longitude",
-      "radius": "Radius (meters)",
-      "activeLabel": "Geofence active (Optional)",
-      "saveChanges": "Save Changes",
-      "validation": {
-        "branchRequired": "Location is required",
-        "nameMax": "Name must be at most 100 characters",
-        "latitudeRequired": "Latitude is required",
-        "latitudeMin": "Latitude must be at least -90",
-        "latitudeMax": "Latitude must be at most 90",
-        "longitudeRequired": "Longitude is required",
-        "longitudeMin": "Longitude must be at least -180",
-        "longitudeMax": "Longitude must be at most 180",
-        "radiusRequired": "Radius is required",
-        "radiusInt": "Radius must be a whole number",
-        "radiusMin": "Radius must be at least 1 meter"
       }
     }
   },

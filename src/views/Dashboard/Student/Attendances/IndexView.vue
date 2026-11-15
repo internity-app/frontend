@@ -231,7 +231,7 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
             labelOf('location', row.original.attendance_location as AttendanceLocation),
           ])
           : null,
-        row.original.geofence_id
+        row.original.distance_meter !== null && row.original.distance_meter !== undefined
           ? h(Badge, { variant: row.original.is_inside_geofence ? 'success' : 'warning', class: 'gap-1.5 px-2.5 py-1' }, () => [
             h(row.original.is_inside_geofence ? CircleCheck : CircleAlert, { class: 'w-3.5 h-3.5' }),
             row.original.is_inside_geofence ? t('studentAttendance.attendances.insideRadius') : t('studentAttendance.attendances.outsideRadius'),

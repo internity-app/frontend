@@ -178,7 +178,7 @@ const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.companySettings",
     icon: Factory,
-    show: (_checkRole, checkPerm) => checkPerm('company-branches:read') || checkPerm('geofences:read') || checkPerm('work-schedules:read') || checkPerm('schedules-override:read') || checkPerm('mentor-allocations:read') || checkPerm('company-questionnaires:read') || checkPerm('company-staffs:read'),
+    show: (_checkRole, checkPerm) => checkPerm('company-branches:read') || checkPerm('work-schedules:read') || checkPerm('schedules-override:read') || checkPerm('mentor-allocations:read') || checkPerm('company-questionnaires:read') || checkPerm('company-staffs:read'),
     subItems: [
       {
         name: "menu.items.companyStaff",
@@ -194,11 +194,6 @@ const COMMON_MENUS: MenuItem[] = [
         name: "menu.items.companyBranches",
         href: "/dashboard/company/branches",
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('company-branches:read') && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true)
-      },
-      {
-        name: "menu.items.geofences",
-        href: "/dashboard/company/geofences",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('geofences:read') && (checkRoleType?.('Company') === true || checkRoleType?.('School') === true)
       },
       {
         name: "menu.items.workSchedules",

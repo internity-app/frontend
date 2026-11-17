@@ -1,3 +1,9 @@
+export interface MajorSkillProgram {
+  id: number;
+  code: string;
+  name: string;
+}
+
 export interface MajorHeadOf {
   id: number;
   full_name: string | null;
@@ -7,6 +13,8 @@ export interface MajorHeadOf {
 export interface Major {
   id: number;
   school_id?: number | null;
+  skill_program_id?: number | null;
+  skill_program?: MajorSkillProgram | null;
   code: string;
   name: string;
   description: string | null;
@@ -20,6 +28,7 @@ export type MajorFilters = {
 };
 
 export interface CreateMajorPayload {
+  skill_program_id: number;
   code: string;
   name: string;
   description?: string | null;
@@ -27,6 +36,7 @@ export interface CreateMajorPayload {
 }
 
 export interface UpdateMajorPayload {
+  skill_program_id: number;
   code: string;
   name: string;
   description?: string | null;

@@ -629,7 +629,7 @@
       "useActiveTemplate": "Use the active template",
       "noActiveTemplate": "The school has no active certificate template, so certificates cannot be issued.",
       "openTemplates": "Open Certificate Templates",
-      "numberingHint": "The certificate number is generated automatically. Make sure the Certificate numbering format is active in the Letter Numbering menu. Only students with a complete assessment can be selected.",
+      "numberingHint": "The certificate number is generated automatically. Make sure the Certificate numbering format is active, the Internship Period is linked to an Academic Year, Grade Rules are configured, the Major is linked to a Skill Program, and the Placement has an Industry Supervisor assigned for Score Sheet generation. Only students with complete assessments can be selected.",
       "selectAll": "Select all on this page",
       "selectedCount": "{count} students selected",
       "assessmentComplete": "Complete",

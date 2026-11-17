@@ -53,7 +53,7 @@
     "schoolAnnouncements": { "all": "Pengumuman dan lowongan untuk siswa di sekolah Anda." },
     "schoolProfile": { "all": "Profil sekolah, termasuk lokasi sekolah untuk presensi." },
     "academicConfig": { "all": "Tahun ajaran dan periode PKL. Periode yang aktif dipakai di banyak halaman lain." },
-    "classesConfig": { "all": "Daftar jurusan dan kelas di sekolah." },
+    "classesConfig": { "all": "Daftar program keahlian, jurusan, dan kelas di sekolah." },
     "categories": { "all": "Bidang dan keahlian untuk mengelompokkan perusahaan mitra." },
     "schoolAssessmentTemplates": { "all": "Template penilaian yang dipakai untuk menilai siswa PKL." },
     "certificateTemplates": { "all": "Tampilan sertifikat PKL yang diterbitkan untuk siswa." },

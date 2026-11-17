@@ -53,9 +53,34 @@
   },
   "classesConfig": {
     "index": {
-      "title": "Majors & Classes",
-      "subtitle": "Manage the school's majors and classes.",
-      "tabs": { "majors": "Majors", "classes": "Classes" }
+      "title": "Skill Programs, Majors & Classes",
+      "subtitle": "Manage the school's skill programs, majors, and classes.",
+      "tabs": { "skillPrograms": "Skill Programs", "majors": "Majors", "classes": "Classes" }
+    },
+    "skillPrograms": {
+      "heading": "Skill Program List",
+      "add": "Add Skill Program",
+      "searchPlaceholder": "Search skill programs...",
+      "columns": { "no": "No", "code": "Code", "name": "Skill Program Name", "description": "Description", "actions": "Actions" },
+      "editTitle": "Edit Skill Program",
+      "deleteTitle": "Delete Skill Program",
+      "dialog": { "editDesc": "Update the skill program data.", "addDesc": "Enter the new skill program data." },
+      "form": {
+        "code": "Program Code",
+        "codePlaceholder": "Example: PPLG",
+        "name": "Skill Program Name",
+        "namePlaceholder": "Example: Software and Game Development",
+        "description": "Description (Optional)",
+        "descriptionPlaceholder": "Skill program description"
+      },
+      "submitAdd": "Add",
+      "confirmDelete": "Are you sure you want to delete this skill program?",
+      "validation": {
+        "codeRequired": "Skill program code is required",
+        "codeMax": "Skill program code must be at most 20 characters",
+        "nameRequired": "Skill program name is required",
+        "nameMax": "Skill program name must be at most 100 characters"
+      }
     },
     "classes": {
       "heading": "Class List",
@@ -90,11 +115,15 @@
       "heading": "Major List",
       "add": "Add Major",
       "searchPlaceholder": "Search majors...",
-      "columns": { "no": "No", "code": "Code", "name": "Major Name", "headOfMajor": "Head of Program", "actions": "Actions" },
+      "columns": { "no": "No", "code": "Code", "name": "Major Name", "skillProgram": "Skill Program", "headOfMajor": "Head of Program", "actions": "Actions" },
       "editTitle": "Edit Major",
       "deleteTitle": "Delete Major",
       "dialog": { "editDesc": "Update the major data.", "addDesc": "Enter the new major data." },
       "form": {
+        "skillProgram": "Skill Program",
+        "skillProgramPlaceholder": "Select Skill Program",
+        "skillProgramEmptyHint": "No skill programs registered yet. Create a skill program first before adding a major.",
+        "openSkillPrograms": "Open Skill Programs",
         "code": "Major Code",
         "codePlaceholder": "Example: RPL",
         "name": "Major Name",
@@ -107,6 +136,7 @@
       "submitAdd": "Add",
       "confirmDelete": "Are you sure you want to delete this major?",
       "validation": {
+        "skillProgramRequired": "Skill program is required",
         "codeRequired": "Major code is required",
         "codeMax": "Major code must be at most 20 characters",
         "nameRequired": "Major name is required",

@@ -53,7 +53,7 @@
     "schoolAnnouncements": { "all": "Announcements and vacancies for students at your school." },
     "schoolProfile": { "all": "The school profile, including the school location used for attendance." },
     "academicConfig": { "all": "Academic years and internship periods. The active period is used on many other pages." },
-    "classesConfig": { "all": "The list of majors and classes at the school." },
+    "classesConfig": { "all": "The list of skill programs, majors, and classes at the school." },
     "categories": { "all": "Fields and skills used to group partner companies." },
     "schoolAssessmentTemplates": { "all": "The assessment templates used to grade interns." },
     "certificateTemplates": { "all": "The look of the internship certificates issued to students." },

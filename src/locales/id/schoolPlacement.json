@@ -629,7 +629,7 @@
       "useActiveTemplate": "Gunakan template aktif",
       "noActiveTemplate": "Sekolah belum punya template sertifikat aktif, sehingga sertifikat tidak bisa diterbitkan.",
       "openTemplates": "Buka Template Sertifikat",
-      "numberingHint": "Nomor sertifikat dibuat otomatis. Pastikan format penomoran Sertifikat sudah aktif di menu Penomoran Surat. Hanya siswa dengan penilaian lengkap yang bisa dipilih.",
+      "numberingHint": "Nomor sertifikat dibuat otomatis. Pastikan format penomoran Sertifikat aktif, Periode PKL terhubung ke Tahun Ajaran, Aturan Nilai sudah dikonfigurasi, Jurusan terhubung ke Program Keahlian, dan Penempatan memiliki Pembimbing Industri untuk pencetakan Daftar Nilai. Hanya siswa dengan penilaian lengkap yang bisa dipilih.",
       "selectAll": "Pilih semua di halaman ini",
       "selectedCount": "{count} siswa dipilih",
       "assessmentComplete": "Lengkap",

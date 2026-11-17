@@ -53,9 +53,34 @@
   },
   "classesConfig": {
     "index": {
-      "title": "Jurusan & Kelas",
-      "subtitle": "Kelola data jurusan dan kelas sekolah.",
-      "tabs": { "majors": "Jurusan", "classes": "Kelas" }
+      "title": "Program, Jurusan & Kelas",
+      "subtitle": "Kelola data program keahlian, jurusan, dan kelas sekolah.",
+      "tabs": { "skillPrograms": "Program Keahlian", "majors": "Jurusan", "classes": "Kelas" }
+    },
+    "skillPrograms": {
+      "heading": "Daftar Program Keahlian",
+      "add": "Tambah Program Keahlian",
+      "searchPlaceholder": "Cari program keahlian...",
+      "columns": { "no": "No", "code": "Kode", "name": "Nama Program Keahlian", "description": "Deskripsi", "actions": "Aksi" },
+      "editTitle": "Edit Program Keahlian",
+      "deleteTitle": "Hapus Program Keahlian",
+      "dialog": { "editDesc": "Perbarui data program keahlian.", "addDesc": "Masukkan data program keahlian baru." },
+      "form": {
+        "code": "Kode Program",
+        "codePlaceholder": "Contoh: PPLG",
+        "name": "Nama Program Keahlian",
+        "namePlaceholder": "Contoh: Pengembangan Perangkat Lunak dan Gim",
+        "description": "Deskripsi (Opsional)",
+        "descriptionPlaceholder": "Deskripsi program keahlian"
+      },
+      "submitAdd": "Tambah",
+      "confirmDelete": "Yakin ingin menghapus program keahlian ini?",
+      "validation": {
+        "codeRequired": "Kode program keahlian wajib diisi",
+        "codeMax": "Kode program keahlian maksimal 20 karakter",
+        "nameRequired": "Nama program keahlian wajib diisi",
+        "nameMax": "Nama program keahlian maksimal 100 karakter"
+      }
     },
     "classes": {
       "heading": "Daftar Kelas",
@@ -90,11 +115,15 @@
       "heading": "Daftar Jurusan",
       "add": "Tambah Jurusan",
       "searchPlaceholder": "Cari jurusan...",
-      "columns": { "no": "No", "code": "Kode", "name": "Nama Jurusan", "headOfMajor": "Kepala Program", "actions": "Aksi" },
+      "columns": { "no": "No", "code": "Kode", "name": "Nama Jurusan", "skillProgram": "Program Keahlian", "headOfMajor": "Kepala Program", "actions": "Aksi" },
       "editTitle": "Edit Jurusan",
       "deleteTitle": "Hapus Jurusan",
       "dialog": { "editDesc": "Perbarui data jurusan.", "addDesc": "Masukkan data jurusan baru." },
       "form": {
+        "skillProgram": "Program Keahlian",
+        "skillProgramPlaceholder": "Pilih Program Keahlian",
+        "skillProgramEmptyHint": "Belum ada program keahlian terdaftar. Buat program keahlian terlebih dahulu sebelum menambahkan jurusan.",
+        "openSkillPrograms": "Buka Program Keahlian",
         "code": "Kode Jurusan",
         "codePlaceholder": "Contoh: RPL",
         "name": "Nama Jurusan",
@@ -107,6 +136,7 @@
       "submitAdd": "Tambah",
       "confirmDelete": "Yakin ingin menghapus jurusan ini?",
       "validation": {
+        "skillProgramRequired": "Program keahlian wajib dipilih",
         "codeRequired": "Kode jurusan wajib diisi",
         "codeMax": "Kode jurusan maksimal 20 karakter",
         "nameRequired": "Nama jurusan wajib diisi",

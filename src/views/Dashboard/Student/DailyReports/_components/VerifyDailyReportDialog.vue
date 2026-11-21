@@ -33,12 +33,24 @@ const emit = defineEmits<{
 
 const isBulk = computed(() => props.bulkIds.length > 0);
 
+const isFeedbackRequired = computed(() =>
+  values.report_status === 'Revision' || values.report_status === 'Rejected',
+);
+
 const schema = computed(() => z.object({
   report_status: z.enum(['Approved', 'Revision', 'Rejected'], {
     required_error: t('studentJournal.dailyReports.verifyDialog.validation.decisionRequired'),
     invalid_type_error: t('studentJournal.dailyReports.verifyDialog.validation.decisionRequired'),
   }),
   feedback: z.string().max(2000, t('studentJournal.dailyReports.verifyDialog.validation.feedbackMax')),
+}).superRefine((val, ctx) => {
+  if ((val.report_status === 'Revision' || val.report_status === 'Rejected') && val.feedback.trim() === '') {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['feedback'],
+      message: t('studentJournal.dailyReports.verifyDialog.validation.feedbackRequired'),
+    });
+  }
 }));
 
 interface VerifyFormValues {
@@ -144,7 +156,10 @@ const onSubmit = handleSubmit((formValues) => {
 
         <FormField v-slot="{ componentField }" name="feedback">
           <FormItem>
-            <FormLabel>{{ t('studentJournal.dailyReports.verifyDialog.feedbackLabel') }}</FormLabel>
+            <FormLabel>
+              {{ t('studentJournal.dailyReports.verifyDialog.feedbackLabel') }}
+              <span v-if="isFeedbackRequired" class="text-red-500">*</span>
+            </FormLabel>
             <FormControl>
               <Textarea v-bind="componentField" rows="3" :placeholder="t('studentJournal.dailyReports.verifyDialog.feedbackPlaceholder')" />
             </FormControl>

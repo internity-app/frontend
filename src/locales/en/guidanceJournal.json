@@ -37,7 +37,8 @@
       "editTitle": "Report Title",
       "downloadPdf": "Download PDF",
       "deleteTitle": "Delete this guidance note?",
-      "deleteMessage": "The guidance note dated {date} will be deleted and cannot be restored."
+      "deleteMessage": "The guidance note dated {date} will be deleted and cannot be restored.",
+      "lockedNotice": "The guidance journal has been signed off by your supervisor, so entries and the report title are now locked."
     },
     "create": {
       "title": "Add Guidance Note",

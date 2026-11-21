@@ -595,6 +595,7 @@
       "actionDetail": "Detail Sertifikat",
       "actionFile": "Lihat / Unduh Sertifikat",
       "actionSign": "Tanda Tangan",
+      "actionRevoke": "Cabut Sertifikat",
       "actionDelete": "Hapus",
       "signConfirm": {
         "title": "Tanda Tangan Sertifikat",

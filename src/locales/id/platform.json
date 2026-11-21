@@ -453,5 +453,9 @@
         "phoneMax": "Nomor telepon maksimal 30 karakter"
       }
     }
+  },
+  "settings": {
+    "title": "Pengaturan Platform",
+    "subtitle": "Konfigurasi parameter operasional default di seluruh sistem platform."
   }
 }

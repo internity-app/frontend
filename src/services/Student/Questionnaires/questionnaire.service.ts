@@ -22,4 +22,9 @@ export const StudentQuestionnaireService = {
     const response = await api.post<ApiResponse<QuestionnaireResponseResult>>('v1/student/questionnaire-responses', payload);
     return response.data;
   },
+
+  updateQuestionnaire: async (payload: SubmitQuestionnaireResponsePayload) => {
+    const response = await api.patch<ApiResponse<QuestionnaireResponseResult>>('v1/student/questionnaire-responses', payload);
+    return response.data;
+  },
 };

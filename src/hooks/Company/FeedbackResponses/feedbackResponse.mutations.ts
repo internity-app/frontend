@@ -21,3 +21,16 @@ export const useSubmitCompanyFeedbackResponseMutation = () => {
     onError: onMutationError,
   });
 };
+
+export const useUpdateCompanyFeedbackResponseMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: SubmitFeedbackResponsePayload) => CompanyFeedbackResponseService.updateFeedbackResponse(payload),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.invalidateQueries({ queryKey: ['company-fillable-feedbacks'] });
+    },
+    onError: onMutationError,
+  });
+};

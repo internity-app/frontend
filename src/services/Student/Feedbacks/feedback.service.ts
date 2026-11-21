@@ -22,4 +22,9 @@ export const StudentFeedbackService = {
     const response = await api.post<ApiResponse<FeedbackResponse>>('v1/student/feedback-responses', payload);
     return response.data;
   },
+
+  updateFeedback: async (payload: SubmitFeedbackResponsePayload) => {
+    const response = await api.patch<ApiResponse<FeedbackResponse>>('v1/student/feedback-responses', payload);
+    return response.data;
+  },
 };

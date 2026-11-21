@@ -6,7 +6,8 @@ import type {
   Certificate,
   CertificateExportParams,
   CertificateFilters,
-  GenerateCertificatePayload
+  GenerateCertificatePayload,
+  RevokeCertificatePayload
 } from '@/types/School/Certificates/certificate';
 import type { ExportBatch } from '@/types/System/BackgroundJobs/job';
 
@@ -43,6 +44,11 @@ export const CertificateService = {
 
   signCertificate: async (id: number) => {
     const response = await api.post<ApiResponse<Certificate>>(`v1/school/certificates/${id}/sign`);
+    return response.data;
+  },
+
+  revokeCertificate: async (id: number, payload: RevokeCertificatePayload) => {
+    const response = await api.post<ApiResponse<Certificate>>(`v1/school/certificates/${id}/revoke`, payload);
     return response.data;
   },
 

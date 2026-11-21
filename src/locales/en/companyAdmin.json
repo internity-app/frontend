@@ -25,7 +25,8 @@
       },
       "actions": {
         "detail": "Certificate Details",
-        "viewDownload": "View / Download Certificate"
+        "viewDownload": "View / Download Certificate",
+        "revoke": "Revoke Certificate"
       }
     },
     "detail": {

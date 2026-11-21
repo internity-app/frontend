@@ -111,6 +111,11 @@
       "viewOnMap": "View location on map",
       "mapLocation": "Attendance Location",
       "supervisorNotes": "Supervisor Notes",
+      "overtimeNotes": "Student Overtime Notes",
+      "voidedLeaveTitle": "Attendance Voided by Leave",
+      "voidedLeaveDescription": "The student's approved leave voided the prior attendance record for this day.",
+      "voidedOriginalCheckIn": "Original recorded time",
+      "voidedAt": "Voided at",
       "pointCheckIn": "Check-in",
       "pointCheckOut": "Check-out",
       "pointOffice": "Attendance location",
@@ -208,6 +213,7 @@
       "submit": "Save Validation",
       "validation": {
         "decisionRequired": "Select a validation decision",
+        "checkOutRequired": "Check-out time is required to approve an open attendance",
         "timeInvalid": "Invalid time format",
         "notesMax": "Notes must be at most 2000 characters"
       }

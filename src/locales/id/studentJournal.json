@@ -81,6 +81,15 @@
       "verifiedBy": "Diverifikasi oleh:",
       "verifiedAt": "Waktu: {time}",
       "supervisorNote": "Catatan Pembimbing",
+      "attendanceConflictTitle": "Konflik Status Presensi pada Tanggal Jurnal",
+      "conflictBadge": {
+        "Absent": "Presensi: Alpa",
+        "Leave": "Presensi: Izin/Cuti"
+      },
+      "attendanceConflict": {
+        "Absent": "Pada tanggal {date}, status presensi siswa tercatat Alpa. Pastikan keabsahan kegiatan sebelum menyetujui jurnal ini.",
+        "Leave": "Pada tanggal {date}, siswa tercatat Izin/Cuti. Pastikan kesesuaian pengisian jurnal harian pada hari cuti ini."
+      },
       "date": "Tanggal",
       "notFoundTitle": "Jurnal tidak ditemukan",
       "notFoundDescription": "Jurnal ini tidak tersedia atau sudah dihapus.",
@@ -116,6 +125,7 @@
       "submit": "Simpan Keputusan",
       "validation": {
         "decisionRequired": "Pilih keputusan verifikasi",
+        "feedbackRequired": "Catatan umpan balik wajib diisi untuk revisi atau penolakan",
         "feedbackMax": "Catatan maksimal 2000 karakter"
       }
     },

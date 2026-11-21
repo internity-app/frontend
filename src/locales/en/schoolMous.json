@@ -29,6 +29,9 @@
     "draftedBy": "Drafted by",
     "approvedBy": "Approved by",
     "approvedAt": "Approved at",
+    "supersededTitle": "This MoU Has Been Superseded",
+    "supersededDescription": "This MoU is no longer active because it has been replaced by a newer cooperation agreement.",
+    "viewReplacement": "View Replacement MoU",
     "pdf": "PDF file",
     "pdfAvailable": "PDF file available",
     "noPdf": "No PDF file yet",
@@ -90,7 +93,8 @@
     "in_review": "In review",
     "approved": "Approved",
     "rejected": "Rejected",
-    "expired": "Expired"
+    "expired": "Expired",
+    "superseded": "Superseded"
   },
   "validation": {
     "companyRequired": "Company is required",

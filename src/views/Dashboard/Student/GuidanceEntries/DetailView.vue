@@ -37,8 +37,9 @@ const { mutate: deleteEntry, isPending: isDeleting } = useDeleteStudentGuidanceE
 
 const entry = computed(() => data.value?.data ?? null);
 const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
-const canUpdate = computed(() => authStore.hasPermission('guidance-journals:update') && entry.value?.is_signed === false);
-const canDelete = computed(() => authStore.hasPermission('guidance-journals:delete') && entry.value?.is_signed === false);
+const isLocked = computed(() => entry.value?.is_signed === true || entry.value?.journal?.is_signed === true);
+const canUpdate = computed(() => authStore.hasPermission('guidance-journals:update') && !isLocked.value);
+const canDelete = computed(() => authStore.hasPermission('guidance-journals:delete') && !isLocked.value);
 const statusLabel = computed(() => (entry.value?.is_signed ? t('guidanceJournal.status.signed') : t('guidanceJournal.status.unsigned')));
 
 const handleDelete = () => {

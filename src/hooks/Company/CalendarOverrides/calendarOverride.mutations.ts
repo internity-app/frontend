@@ -13,6 +13,9 @@ export const useCreateCalendarOverrideMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['company-calendar-overrides'] });
+      queryClient.invalidateQueries({ queryKey: ['student-attendances'] });
+      queryClient.invalidateQueries({ queryKey: ['student-attendance'] });
+      queryClient.invalidateQueries({ queryKey: ['today-attendance'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
@@ -29,6 +32,9 @@ export const useUpdateCalendarOverrideMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['company-calendar-overrides'] });
+      queryClient.invalidateQueries({ queryKey: ['student-attendances'] });
+      queryClient.invalidateQueries({ queryKey: ['student-attendance'] });
+      queryClient.invalidateQueries({ queryKey: ['today-attendance'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
@@ -44,6 +50,9 @@ export const useDeleteCalendarOverrideMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['company-calendar-overrides'] });
+      queryClient.invalidateQueries({ queryKey: ['student-attendances'] });
+      queryClient.invalidateQueries({ queryKey: ['student-attendance'] });
+      queryClient.invalidateQueries({ queryKey: ['today-attendance'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);

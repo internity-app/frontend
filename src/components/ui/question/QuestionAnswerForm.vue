@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
@@ -29,10 +29,11 @@ export interface AnswerPayload {
 const props = withDefaults(defineProps<{
   questions: AnswerableQuestion[];
   submittedAnswers?: Record<number, string> | null;
+  editMode?: boolean;
   isPending?: boolean;
   submitLabel: string;
   canSubmit?: boolean;
-}>(), { canSubmit: true });
+}>(), { canSubmit: true, editMode: false });
 
 const emit = defineEmits<{
   (e: 'submit', answers: AnswerPayload[]): void;
@@ -41,7 +42,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const isReadonly = computed(() => !!props.submittedAnswers);
+const isReadonly = computed(() => !!props.submittedAnswers && !props.editMode);
 
 /** Kunci jawaban `q<id>` agar aman sebagai nama field vee-validate. */
 const answerKey = (id: number) => `q${id}`;
@@ -59,10 +60,23 @@ const schema = computed(() => z.object({
   ),
 }));
 
-const { handleSubmit, setFieldValue, values } = useForm({
+const { handleSubmit, setFieldValue, resetForm, values } = useForm({
   validationSchema: schema,
   initialValues: { answers: {} },
 });
+
+watch(
+  [() => props.submittedAnswers, () => props.editMode],
+  ([submitted, editing]) => {
+    if (!editing || !submitted) return;
+    const prefilled: Record<string, string> = {};
+    for (const [id, text] of Object.entries(submitted)) {
+      prefilled[answerKey(Number(id))] = text;
+    }
+    resetForm({ values: { answers: prefilled } });
+  },
+  { immediate: true },
+);
 
 const answers = computed(() => (values.answers ?? {}) as Record<string, string | undefined>);
 const answeredCount = computed(() => props.questions.filter((q) => (answers.value[answerKey(q.id)] ?? '').trim() !== '').length);

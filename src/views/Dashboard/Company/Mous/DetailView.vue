@@ -6,6 +6,7 @@ import { Building2, CalendarRange, FileSignature, FileText, School, ShieldCheck 
 import { Badge } from '@/components/ui/badge';
 import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
 import {
+  DetailCallout,
   DetailEmptyState,
   DetailField,
   DetailFieldGrid,
@@ -58,6 +59,19 @@ const periodText = computed(() => (mou.value ? `${formatDate(mou.value.starts_at
       </DetailHero>
 
       <DetailLayout>
+        <DetailCallout v-if="mou.status === 'superseded'" variant="warning" :title="t('companyPortal.mous.detail.supersededTitle')">
+          <div class="flex flex-wrap items-center gap-2">
+            <span>{{ t('companyPortal.mous.detail.supersededDescription') }}</span>
+            <RouterLink
+              v-if="mou.superseded_by_mou_id"
+              :to="{ name: 'company.mous.detail', params: { id: mou.superseded_by_mou_id } }"
+              class="font-semibold underline"
+            >
+              {{ t('companyPortal.mous.detail.viewReplacement') }}
+            </RouterLink>
+          </div>
+        </DetailCallout>
+
         <DetailSection
           :title="t('companyPortal.mous.detail.sections.agreement')"
           :description="t('companyPortal.mous.detail.sections.agreementDescription')"

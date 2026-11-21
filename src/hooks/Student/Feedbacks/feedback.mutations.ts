@@ -19,3 +19,18 @@ export const useSubmitStudentFeedbackMutation = () => {
     }
   });
 };
+
+export const useUpdateStudentFeedbackMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: SubmitFeedbackResponsePayload) => StudentFeedbackService.updateFeedback(payload),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.invalidateQueries({ queryKey: ['student-feedbacks'] });
+    },
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+    }
+  });
+};

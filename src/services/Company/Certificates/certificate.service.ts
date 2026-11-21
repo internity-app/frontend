@@ -1,5 +1,6 @@
 import api from '@/plugins/axios';
 import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
+import type { RevokeCertificatePayload } from '@/types/School/Certificates/certificate';
 import type {
   Certificate,
   CompanyCertificateFilters,
@@ -33,6 +34,11 @@ export const CompanyCertificateService = {
     const response = await api.post<ApiResponse<Certificate>>('v1/company/certificates', formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
+    return response.data;
+  },
+
+  revokeCertificate: async (id: number, payload: RevokeCertificatePayload) => {
+    const response = await api.post<ApiResponse<Certificate>>(`v1/company/certificates/${id}/revoke`, payload);
     return response.data;
   },
 

@@ -165,6 +165,10 @@
   },
   "question": {
     "submittedTitle": "Answers submitted",
+    "editResponse": "Edit Answers",
+    "cancelEdit": "Cancel Edit",
+    "saveChanges": "Save Changes",
+    "editGraceHint": "You can still update your answers while the school's edit grace period is still active.",
     "optionPlaceholder": "Option {letter}",
     "addOption": "Add Option",
     "removeOption": "Remove option",
@@ -226,6 +230,76 @@
       "detailDescription": "Student and internship placement data on this certificate.",
       "signaturesDescription": "Digital signing history of this certificate.",
       "fileDescription": "Certificate file you can view or download."
+    },
+    "revokedCalloutTitle": "This Certificate Has Been Revoked",
+    "revokedReason": "Revocation reason",
+    "revokedBy": "Revoked by",
+    "revokedAt": "Revoked at",
+    "supersededBy": "Superseded by certificate",
+    "revokeDialog": {
+      "title": "Revoke Certificate",
+      "description": "Certificate {number} will be marked as Revoked and will no longer be valid.",
+      "warning": "Active certificates cannot be permanently deleted and must be revoked with an official reason. This action cannot be undone.",
+      "reasonLabel": "Revocation Reason",
+      "reasonPlaceholder": "Enter the reason for revoking this certificate (minimum 5 characters)...",
+      "characters": "{count}/{max} characters",
+      "submit": "Revoke Certificate",
+      "validation": {
+        "required": "Revocation reason is required",
+        "min": "Revocation reason must be at least 5 characters",
+        "max": "Revocation reason must be at most 500 characters"
+      }
+    }
+  },
+  "settings": {
+    "platformTitle": "Global Platform Settings",
+    "platformSubtitle": "These defaults apply across all schools unless a school configures an explicit override.",
+    "schoolTitle": "School Operational Settings",
+    "schoolSubtitle": "Customize internship operational rules for your school or leave them using platform defaults.",
+    "customized": "Customized",
+    "systemDefault": "Default: {value} {unit}",
+    "lastUpdated": "Updated: {date}",
+    "notePlaceholder": "Optional note (max 500 characters)...",
+    "allowedRange": "Allowed range: {min}–{max} {unit}",
+    "units": {
+      "minutes": "minutes",
+      "hours": "hours",
+      "days": "days"
+    },
+    "validation": {
+      "required": "Value is required",
+      "integer": "Value must be an integer",
+      "range": "Value must be between {min} and {max}"
+    },
+    "keys": {
+      "leave_void_min_worked_minutes": {
+        "label": "Minimum Worked Minutes Before Leave Voids Attendance",
+        "description": "Minimum worked duration (minutes) before an approved leave voids that day's recorded attendance."
+      },
+      "attendance_checkout_grace_hours": {
+        "label": "Attendance Check-Out Grace Window",
+        "description": "Extra tolerance hours after scheduled work end time before checkout is closed."
+      },
+      "assessment_window_days_before_end": {
+        "label": "Assessment Window Opening Before Internship Ends",
+        "description": "Number of days before internship period end date when student assessments open."
+      },
+      "trash_retention_days": {
+        "label": "File Trash Retention Period",
+        "description": "Number of days deleted files remain restorable in trash before permanent purge."
+      },
+      "daily_report_backdate_grace_days": {
+        "label": "Daily Report Backdate Grace Limit",
+        "description": "Maximum days in the past students are allowed to submit a daily report (0 = today only)."
+      },
+      "guidance_backdate_grace_days": {
+        "label": "Guidance Entry Backdate Grace Limit",
+        "description": "Maximum days in the past allowed when recording internship guidance entries (0 = today only)."
+      },
+      "feedback_response_edit_grace_minutes": {
+        "label": "Survey Response Edit Grace Window",
+        "description": "Duration (minutes) after submission during which respondents may edit their feedback or questionnaire answers (0 = no edits allowed)."
+      }
     }
   }
 }

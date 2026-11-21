@@ -13,7 +13,7 @@ import QuestionScaleAnswer from '@/components/ui/question/QuestionScaleAnswer.vu
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useFillableFeedbackDetailQuery } from '@/hooks/School/Feedbacks/feedback.queries';
-import { useSubmitFeedbackResponseMutation } from '@/hooks/School/Feedbacks/feedback.mutations';
+import { useSubmitFeedbackResponseMutation, useUpdateFeedbackResponseMutation } from '@/hooks/School/Feedbacks/feedback.mutations';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useAuthStore } from '@/stores/auth';
 import SubmittedNotice from '@/components/ui/question/SubmittedNotice.vue';
@@ -91,15 +91,39 @@ const { handleSubmit, setFieldValue, setValues, errors } = useForm({
   initialValues: { answers: {} },
 });
 
-const { mutate: submitResponse, isPending } = useSubmitFeedbackResponseMutation();
+const { mutate: submitResponse, isPending: isSubmitting } = useSubmitFeedbackResponseMutation();
+const { mutate: updateResponse, isPending: isUpdating } = useUpdateFeedbackResponseMutation();
+const isPending = computed(() => isSubmitting.value || isUpdating.value);
+const isEditing = ref(false);
+
+const enterEditMode = () => {
+  if (!selectedPlacementId.value) return;
+  const prefilled: Record<string, string> = {};
+  for (const [id, text] of Object.entries(submittedAnswers.value)) {
+    prefilled[answerKey(Number(id))] = text;
+  }
+  setValues({ internship_placement_id: selectedPlacementId.value, answers: prefilled });
+  isEditing.value = true;
+};
 
 const onSubmit = handleSubmit((values) => {
   const answers = questions.value
     .map((q) => ({ question_id: q.id, answer_text: String((values.answers as Record<string, string | undefined>)[answerKey(q.id)] ?? '').trim() }))
     .filter((a) => a.answer_text !== '');
 
+  const payload = { school_feedback_id: feedbackId.value, internship_placement_id: values.internship_placement_id, answers };
+  if (isEditing.value) {
+    updateResponse(payload, {
+      onSuccess: () => {
+        isEditing.value = false;
+        router.push({ name: 'school.feedbacks.fill' });
+      },
+    });
+    return;
+  }
+
   submitResponse(
-    { school_feedback_id: feedbackId.value, internship_placement_id: values.internship_placement_id, answers },
+    payload,
     { onSuccess: () => router.push({ name: 'school.feedbacks.fill' }) },
   );
 });
@@ -107,7 +131,8 @@ const onSubmit = handleSubmit((values) => {
 const handlePlacementChange = (val: string | number | null) => {
   const id = val === null ? undefined : Number(val);
   selectedPlacementId.value = id;
-  setValues({ internship_placement_id: id });
+  isEditing.value = false;
+  setValues({ internship_placement_id: id, answers: {} });
 };
 
 const setAnswer = (questionId: number, val: unknown) => {
@@ -155,7 +180,15 @@ const setAnswer = (questionId: number, val: unknown) => {
       </div>
 
       <template v-else>
-      <SubmittedNotice v-if="isSubmitted" :message="t('schoolFeedback.feedbacks.fill.form.submittedNotice')" />
+      <SubmittedNotice
+        v-if="isSubmitted"
+        :message="t('schoolFeedback.feedbacks.fill.form.submittedNotice')"
+        :can-edit="canSubmit"
+        :is-editing="isEditing"
+        :edit-hint="t('ui.question.editGraceHint')"
+        @edit="enterEditMode"
+        @cancel-edit="isEditing = false"
+      />
 
       <div v-for="(q, idx) in questions" :key="q.id" class="bg-white rounded-md border shadow-sm p-5 space-y-3">
         <div class="flex items-start justify-between gap-3">
@@ -167,7 +200,7 @@ const setAnswer = (questionId: number, val: unknown) => {
         </div>
 
         <p
-          v-if="isSubmitted"
+          v-if="isSubmitted && !isEditing"
           class="text-sm text-slate-700 rounded-md bg-slate-50 border border-slate-200 px-3 py-2 whitespace-pre-line"
         >
           {{ q.question_type === 'Scale' ? scaleLabel(submittedAnswers[q.id]) : submittedAnswers[q.id] }}
@@ -199,18 +232,18 @@ const setAnswer = (questionId: number, val: unknown) => {
           </FormItem>
         </FormField>
       </div>
-      <p v-if="!isSubmitted && errors.answers" class="text-sm text-red-500">{{ errors.answers }}</p>
+      <p v-if="(!isSubmitted || isEditing) && errors.answers" class="text-sm text-red-500">{{ errors.answers }}</p>
       </template>
 
       <div class="pt-2 flex justify-end gap-3">
-        <Button type="button" variant="outline" @click="router.push({ name: 'school.feedbacks.fill' })">
+        <Button type="button" variant="outline" @click="isEditing ? (isEditing = false) : router.push({ name: 'school.feedbacks.fill' })">
           <X class="w-4 h-4 " />
-          {{ isSubmitted ? t('schoolFeedback.common.back') : t('schoolFeedback.common.cancel') }}
+          {{ isSubmitted && !isEditing ? t('schoolFeedback.common.back') : t('schoolFeedback.common.cancel') }}
         </Button>
-        <Button v-if="!isSubmitted && canSubmit" type="submit" variant="navy" :disabled="isPending || !selectedPlacementId">
+        <Button v-if="(!isSubmitted || isEditing) && canSubmit" type="submit" variant="navy" :disabled="isPending || !selectedPlacementId">
           <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
           <Save v-else class="w-4 h-4 " />
-          {{ t('schoolFeedback.feedbacks.fill.form.submit') }}
+          {{ isEditing ? t('ui.question.saveChanges') : t('schoolFeedback.feedbacks.fill.form.submit') }}
         </Button>
       </div>
     </form>

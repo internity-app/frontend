@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { watch, computed } from 'vue';
+import { watch, computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useForm } from 'vee-validate';
 import * as z from 'zod';
 import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import MapPicker from '@/components/ui/MapPicker.vue';
+import SettingsPanel from '@/components/ui/SettingsPanel.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -18,9 +19,12 @@ import {
 import { MapPin, Save, Loader2 } from '@lucide/vue';
 import { useSchoolProfileQuery } from '@/hooks/School/Profile/schoolProfile.queries';
 import { useUpdateSchoolProfileMutation } from '@/hooks/School/Profile/schoolProfile.mutations';
+import { useSchoolSettingsQuery } from '@/hooks/School/Settings/schoolSetting.queries';
+import { useUpdateSchoolSettingMutation } from '@/hooks/School/Settings/schoolSetting.mutations';
 import TimezoneSelect from '@/components/ui/TimezoneSelect.vue';
 import { SCHOOL_DEFAULT_TIMEZONE } from '@/types/School/Profile/schoolProfile';
 import type { UpdateSchoolProfilePayload } from '@/types/School/Profile/schoolProfile';
+import type { SettingKey, UpdateSettingPayload } from '@/types/Common/setting';
 import type { MapCoordinate } from '@/types/map';
 
 const { t } = useI18n();
@@ -29,6 +33,17 @@ const canUpdate = computed(() => authStore.hasPermission('school-profile:update'
 
 const { data, isLoading } = useSchoolProfileQuery();
 const { mutate: updateProfile, isPending } = useUpdateSchoolProfileMutation();
+const { data: settingsData, isLoading: isLoadingSettings } = useSchoolSettingsQuery();
+const { mutate: updateSetting } = useUpdateSchoolSettingMutation();
+const savingSettingKeys = ref<SettingKey[]>([]);
+
+const handleSaveSetting = ({ key, data: payload }: { key: SettingKey; data: UpdateSettingPayload }) => {
+  if (!savingSettingKeys.value.includes(key)) savingSettingKeys.value = [...savingSettingKeys.value, key];
+  updateSetting(
+    { key, payload },
+    { onSettled: () => { savingSettingKeys.value = savingSettingKeys.value.filter((item) => item !== key); } },
+  );
+};
 
 const optionalNumber = (message: string, schema: z.ZodNumber) => z.preprocess(
   (v) => (v === '' || v === null || v === undefined ? null : Number(v)),
@@ -210,5 +225,14 @@ const onSubmit = handleSubmit((formValues) => {
         </Button>
       </div>
     </form>
+
+    <SettingsPanel
+      scope="school"
+      :settings="settingsData?.data ?? []"
+      :is-loading="isLoadingSettings"
+      :can-update="canUpdate"
+      :saving-keys="savingSettingKeys"
+      @save="handleSaveSetting"
+    />
   </div>
 </template>

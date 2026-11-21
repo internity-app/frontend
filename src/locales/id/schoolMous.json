@@ -29,6 +29,9 @@
     "draftedBy": "Dibuat oleh",
     "approvedBy": "Disetujui oleh",
     "approvedAt": "Disetujui pada",
+    "supersededTitle": "MoU Ini Telah Digantikan",
+    "supersededDescription": "MoU ini tidak lagi aktif karena telah digantikan oleh perjanjian kerja sama baru.",
+    "viewReplacement": "Lihat MoU Pengganti",
     "pdf": "Berkas PDF",
     "pdfAvailable": "Berkas PDF tersedia",
     "noPdf": "Belum ada berkas PDF",
@@ -90,7 +93,8 @@
     "in_review": "Ditinjau",
     "approved": "Disetujui",
     "rejected": "Ditolak",
-    "expired": "Kedaluwarsa"
+    "expired": "Kedaluwarsa",
+    "superseded": "Digantikan"
   },
   "validation": {
     "companyRequired": "Perusahaan wajib dipilih",

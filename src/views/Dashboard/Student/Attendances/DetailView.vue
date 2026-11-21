@@ -26,7 +26,7 @@ import type { PreviewImage } from '@/types/Common/imagePreview';
 import type { DetailStep } from '@/types/Common/detail';
 import { useAttendanceDetailQuery } from '@/hooks/Student/Attendances/attendance.queries';
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
-import { formatDateWithWeekday, formatTime } from '@/lib/date';
+import { formatDateTimeShort, formatDateWithWeekday, formatTime } from '@/lib/date';
 import { getInitials } from '@/lib/display';
 import { LOCATION_BADGE, mapsUrl } from './_components/attendanceHelpers';
 import {
@@ -81,6 +81,9 @@ const canValidate = computed(() => authStore.hasPermission('validate-attendances
 const attendanceId = computed(() => Number(route.params.id) || null);
 const { data, isLoading } = useAttendanceDetailQuery(attendanceId);
 const attendance = computed(() => data.value?.data ?? null);
+const isVoidedLeave = computed(() =>
+  !!attendance.value && (attendance.value.attendance_status === 'Leave' || attendance.value.voided_attendance_snapshot !== null),
+);
 
 const showVerifyDialog = ref(false);
 
@@ -194,7 +197,7 @@ const steps = computed<DetailStep[]>(() => {
       back-url="/dashboard/student/attendances"
       :icon="CalendarCheck"
     >
-      <template v-if="canValidate && attendance" #actions>
+      <template v-if="canValidate && attendance && !isVoidedLeave" #actions>
         <Button variant="navy" @click="showVerifyDialog = true">
           <ShieldCheck class="w-4 h-4" />
           {{ t('studentAttendance.attendances.detail.validate') }}
@@ -246,6 +249,27 @@ const steps = computed<DetailStep[]>(() => {
       <DetailLayout>
         <DetailCallout v-if="attendance.is_mock_location" variant="danger" :title="t('studentAttendance.attendances.detail.fakeGpsIndication')">
           {{ t('studentAttendance.attendances.detail.fakeGpsDescription') }}
+        </DetailCallout>
+
+        <DetailCallout
+          v-if="attendance.voided_attendance_snapshot"
+          variant="info"
+          :title="t('studentAttendance.attendances.detail.voidedLeaveTitle')"
+        >
+          <div class="space-y-1 text-sm">
+            <p>{{ t('studentAttendance.attendances.detail.voidedLeaveDescription') }}</p>
+            <p v-if="attendance.voided_attendance_snapshot.check_in_at">
+              <span class="font-semibold">{{ t('studentAttendance.attendances.detail.voidedOriginalCheckIn') }}:</span>
+              {{ formatTime(attendance.voided_attendance_snapshot.check_in_at) }}
+              <template v-if="attendance.voided_attendance_snapshot.check_out_at">
+                &ndash; {{ formatTime(attendance.voided_attendance_snapshot.check_out_at) }}
+              </template>
+            </p>
+            <p v-if="attendance.voided_attendance_snapshot.voided_at">
+              <span class="font-semibold">{{ t('studentAttendance.attendances.detail.voidedAt') }}:</span>
+              {{ formatDateTimeShort(attendance.voided_attendance_snapshot.voided_at) }}
+            </p>
+          </div>
         </DetailCallout>
 
         <DetailSection
@@ -326,6 +350,9 @@ const steps = computed<DetailStep[]>(() => {
             <DetailSteps :items="steps" />
             <DetailCallout v-if="attendance.notes" class="mt-6" variant="info" :title="t('studentAttendance.attendances.detail.supervisorNotes')">
               {{ attendance.notes }}
+            </DetailCallout>
+            <DetailCallout v-if="attendance.overtime_notes" class="mt-4" variant="warning" :title="t('studentAttendance.attendances.detail.overtimeNotes')">
+              {{ attendance.overtime_notes }}
             </DetailCallout>
           </DetailSection>
 

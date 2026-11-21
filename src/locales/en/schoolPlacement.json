@@ -595,6 +595,7 @@
       "actionDetail": "Certificate Details",
       "actionFile": "View / Download Certificate",
       "actionSign": "Sign",
+      "actionRevoke": "Revoke Certificate",
       "actionDelete": "Delete",
       "signConfirm": {
         "title": "Sign Certificate",

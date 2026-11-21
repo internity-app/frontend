@@ -23,6 +23,9 @@
       "period": "Valid period",
       "approvedBy": "Approved by",
       "approvedAt": "Approved on",
+      "supersededTitle": "This MoU Has Been Superseded",
+      "supersededDescription": "This MoU has been replaced by a newer cooperation agreement.",
+      "viewReplacement": "View Replacement MoU",
       "pdf": "PDF file",
       "pdfAvailable": "PDF file available",
       "noPdf": "No PDF file yet",
@@ -43,7 +46,8 @@
     },
     "status": {
       "approved": "In force",
-      "expired": "Expired"
+      "expired": "Expired",
+      "superseded": "Superseded"
     }
   },
   "partnerships": {

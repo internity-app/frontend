@@ -48,6 +48,7 @@ export interface DailyReport {
   verified_at: string | null;
   verifier: DailyReportVerifier | null;
   feedback: string | null;
+  attendance_conflict_status?: 'Absent' | 'Leave' | null;
   attachments: DailyReportAttachment[];
   created_at: string | null;
   updated_at: string | null;

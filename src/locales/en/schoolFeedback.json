@@ -292,6 +292,7 @@
       "detailTitle": "Announcement Details",
       "detailDescription": "Shows the details of the selected announcement.",
       "publishedBy": "Published by: {name}",
+      "editedAt": "Updated on {date}",
       "targetMajors": "Target Majors:",
       "downloadAttachment": "Download Attachment"
     },

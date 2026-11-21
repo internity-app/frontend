@@ -313,10 +313,15 @@
       "rowSuccess": "Sukses: {count}",
       "rowFailed": "Gagal: {count}",
       "viewLog": "Lihat Log",
+      "cancel": "Batalkan Impor",
+      "cancelConfirm": {
+        "title": "Batalkan Proses Impor",
+        "message": "Apakah Anda yakin ingin membatalkan proses impor data yang sedang berjalan ini?"
+      },
       "perfect": "Sempurna",
       "filters": { "allTypes": "Semua Jenis", "allStatuses": "Semua Status" },
       "types": { "students": "Siswa", "schoolUsers": "Pengguna Sekolah", "companies": "Perusahaan" },
-      "statuses": { "pending": "Menunggu", "processing": "Diproses", "completed": "Selesai", "failed": "Gagal" }
+      "statuses": { "pending": "Menunggu", "processing": "Diproses", "completed": "Selesai", "failed": "Gagal", "cancelled": "Dibatalkan" }
     },
     "errorLog": {
       "title": "Log Error Impor Data",
@@ -337,7 +342,7 @@
       }
     },
     "progress": {
-      "status": { "pending": "Menunggu antrean", "processing": "Sedang memproses", "completed": "Selesai", "failed": "Gagal diproses" },
+      "status": { "pending": "Menunggu antrean", "processing": "Sedang memproses", "completed": "Selesai", "failed": "Gagal diproses", "cancelled": "Dibatalkan" },
       "processedRows": "{processed} dari {total} baris diproses",
       "preparing": "Menyiapkan file untuk diproses...",
       "progress": "Progres",

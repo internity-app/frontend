@@ -60,6 +60,10 @@ export interface Certificate {
   predicate: string | null;
   file: CertificateFile | null;
   status: CertificateStatus;
+  revoked_at?: string | null;
+  revoked_reason?: string | null;
+  revoked_by_name?: string | null;
+  superseded_by_certificate_id?: number | null;
   digital_signatures?: CertificateSignature[];
 }
 
@@ -88,4 +92,8 @@ export interface BulkSignCertificatePayload {
 export interface GenerateCertificatePayload {
   internship_placement_id: number;
   certificate_template_id?: number;
+}
+
+export interface RevokeCertificatePayload {
+  reason: string;
 }

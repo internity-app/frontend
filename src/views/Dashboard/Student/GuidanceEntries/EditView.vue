@@ -43,7 +43,7 @@ const handleUpdate = (payload: UpdateGuidanceEntryPayload) => {
       <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
     </div>
 
-    <div v-else-if="entry.is_signed" class="flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+    <div v-else-if="entry.is_signed || entry.journal?.is_signed" class="flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
       <Lock class="w-4 h-4 mt-0.5 shrink-0" />
       <p>{{ t('guidanceJournal.student.edit.lockedNotice') }}</p>
     </div>

@@ -13,10 +13,17 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useCertificatesQuery } from '@/hooks/School/Certificates/certificate.queries';
-import { useSignCertificateMutation, useDeleteCertificateMutation, useBulkSignCertificatesMutation, useExportCertificatesMutation } from '@/hooks/School/Certificates/certificate.mutations';
+import {
+  useSignCertificateMutation,
+  useDeleteCertificateMutation,
+  useBulkSignCertificatesMutation,
+  useExportCertificatesMutation,
+  useRevokeCertificateMutation,
+} from '@/hooks/School/Certificates/certificate.mutations';
 import ExportFormatMenu from '@/components/ui/ExportFormatMenu.vue';import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
+import RevokeCertificateDialog from '@/components/ui/certificate/RevokeCertificateDialog.vue';
 import { useRouter } from 'vue-router';
-import { Award, Plus, Trash2, PenLine, Download, Eye } from '@lucide/vue';
+import { Award, Plus, Trash2, PenLine, Download, Eye, Ban } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
 import { resolveStorageUrl } from '@/lib/file';
 import { useAuthStore } from '@/stores/auth';
@@ -65,6 +72,23 @@ const handleExport = (format: ReportExportFormat) => {
 const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 const { mutate: signCertificate, isPending: isSigning } = useSignCertificateMutation();
 const { mutate: deleteCertificate, isPending: isDeleting } = useDeleteCertificateMutation();
+const { mutate: revokeCertificate, isPending: isRevoking } = useRevokeCertificateMutation();
+
+const revokeTarget = ref<Certificate | null>(null);
+const revokeOpen = ref(false);
+
+const openRevoke = (certificate: Certificate) => {
+  revokeTarget.value = certificate;
+  revokeOpen.value = true;
+};
+
+const handleRevokeConfirm = (reason: string) => {
+  if (!revokeTarget.value) return;
+  revokeCertificate(
+    { id: revokeTarget.value.id, payload: { reason } },
+    { onSuccess: () => { revokeOpen.value = false; revokeTarget.value = null; } },
+  );
+};
 
 const { mutate: bulkSign, isPending: isBulkSigning } = useBulkSignCertificatesMutation();
 
@@ -226,7 +250,14 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
           disabled: isSigning.value,
           onClick: () => handleSign(certificate)
         }, () => h(PenLine, { class: 'w-4 h-4 text-teal-600' })),
-        canDelete.value && h(Button, {
+        canDelete.value && certificate.status === 'Active' && h(Button, {
+          variant: 'destructive',
+          size: 'icon',
+          title: t('schoolPlacement.certificates.index.actionRevoke'),
+          disabled: isRevoking.value,
+          onClick: () => openRevoke(certificate)
+        }, () => h(Ban, { class: 'w-4 h-4' })),
+        canDelete.value && certificate.status === 'Draft' && h(Button, {
           variant: 'destructive',
           size: 'icon',
           title: t('schoolPlacement.certificates.index.actionDelete'),
@@ -308,6 +339,13 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
     <BulkResultDialog
       v-model:open="showResult"
       :title="t('schoolPlacement.certificates.bulk.result.signTitle')"      :result="bulkResult"
+    />
+
+    <RevokeCertificateDialog
+      v-model:open="revokeOpen"
+      :certificate="revokeTarget"
+      :is-pending="isRevoking"
+      @confirm="handleRevokeConfirm"
     />
   </div>
 </template>

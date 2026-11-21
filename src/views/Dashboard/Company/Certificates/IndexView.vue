@@ -11,10 +11,11 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCompanyCertificatesQuery, useCompanyCertificateFilterOptionsQuery } from '@/hooks/Company/Certificates/certificate.queries';
-import { useDeleteCompanyCertificateMutation } from '@/hooks/Company/Certificates/certificate.mutations';
+import { useDeleteCompanyCertificateMutation, useRevokeCompanyCertificateMutation } from '@/hooks/Company/Certificates/certificate.mutations';
+import RevokeCertificateDialog from '@/components/ui/certificate/RevokeCertificateDialog.vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { Award, Upload, Trash2, Download, Eye } from '@lucide/vue';
+import { Award, Upload, Trash2, Download, Eye, Ban } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
 import { resolveStorageUrl } from '@/lib/file';
 import { useAuthStore } from '@/stores/auth';
@@ -53,6 +54,23 @@ const optionParams = ref<CompanyCertificateFilterOptionsParams>({});
 const { data, isLoading } = useCompanyCertificatesQuery(queryFilters);
 const { data: filterOptions } = useCompanyCertificateFilterOptionsQuery(optionParams);
 const { mutate: deleteCertificate, isPending: isDeleting } = useDeleteCompanyCertificateMutation();
+const { mutate: revokeCertificate, isPending: isRevoking } = useRevokeCompanyCertificateMutation();
+
+const revokeTarget = ref<Certificate | null>(null);
+const revokeOpen = ref(false);
+
+const openRevoke = (certificate: Certificate) => {
+  revokeTarget.value = certificate;
+  revokeOpen.value = true;
+};
+
+const handleRevokeConfirm = (reason: string) => {
+  if (!revokeTarget.value) return;
+  revokeCertificate(
+    { id: revokeTarget.value.id, payload: { reason } },
+    { onSuccess: () => { revokeOpen.value = false; revokeTarget.value = null; } },
+  );
+};
 
 const academicYears = computed(() => filterOptions.value?.data?.academic_years ?? []);
 const periods = computed(() => filterOptions.value?.data?.internship_periods ?? []);
@@ -142,7 +160,14 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
         title: t('companyAdmin.certificates.index.actions.viewDownload'),
         onClick: () => handleOpenFile(row.original)
       }, () => h(Download, { class: 'w-4 h-4 text-slate-600' })),
-      canDelete.value && h(Button, {
+      canDelete.value && row.original.status === 'Active' && h(Button, {
+        variant: 'destructive',
+        size: 'icon',
+        title: t('companyAdmin.certificates.index.actions.revoke'),
+        disabled: isRevoking.value,
+        onClick: () => openRevoke(row.original)
+      }, () => h(Ban, { class: 'w-4 h-4' })),
+      canDelete.value && row.original.status === 'Draft' && h(Button, {
         variant: 'destructive',
         size: 'icon',
         title: t('common.actions.delete'),
@@ -209,5 +234,12 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
         </FilterContainer>
       </template>
     </BaseTable>
+
+    <RevokeCertificateDialog
+      v-model:open="revokeOpen"
+      :certificate="revokeTarget"
+      :is-pending="isRevoking"
+      @confirm="handleRevokeConfirm"
+    />
   </div>
 </template>

@@ -1,9 +1,9 @@
 import type { BadgeVariants } from '@/components/ui/badge';
 import type { FileAttachment } from '@/types/api';
 
-export type MouStatus = 'draft' | 'in_review' | 'approved' | 'rejected' | 'expired';
+export type MouStatus = 'draft' | 'in_review' | 'approved' | 'rejected' | 'expired' | 'superseded';
 
-export const MOU_STATUS_OPTIONS: MouStatus[] = ['draft', 'in_review', 'approved', 'rejected', 'expired'];
+export const MOU_STATUS_OPTIONS: MouStatus[] = ['draft', 'in_review', 'approved', 'rejected', 'expired', 'superseded'];
 
 export const MOU_STATUS_VARIANTS: Record<MouStatus, BadgeVariants['variant']> = {
   draft: 'secondary',
@@ -11,6 +11,7 @@ export const MOU_STATUS_VARIANTS: Record<MouStatus, BadgeVariants['variant']> = 
   approved: 'success',
   rejected: 'destructive',
   expired: 'secondary',
+  superseded: 'outline',
 };
 
 export interface Mou {
@@ -29,6 +30,7 @@ export interface Mou {
   drafted_by_user: { id: number; full_name: string | null } | null;
   approved_by_user: { id: number; full_name: string | null } | null;
   approved_at: string | null;
+  superseded_by_mou_id: number | null;
   created_at: string | null;
   updated_at: string | null;
 }

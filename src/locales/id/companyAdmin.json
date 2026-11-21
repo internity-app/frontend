@@ -25,7 +25,8 @@
       },
       "actions": {
         "detail": "Detail Sertifikat",
-        "viewDownload": "Lihat / Unduh Sertifikat"
+        "viewDownload": "Lihat / Unduh Sertifikat",
+        "revoke": "Cabut Sertifikat"
       }
     },
     "detail": {

@@ -37,7 +37,8 @@
       "editTitle": "Judul Laporan",
       "downloadPdf": "Unduh PDF",
       "deleteTitle": "Hapus catatan bimbingan?",
-      "deleteMessage": "Catatan bimbingan tanggal {date} akan dihapus dan tidak bisa dikembalikan."
+      "deleteMessage": "Catatan bimbingan tanggal {date} akan dihapus dan tidak bisa dikembalikan.",
+      "lockedNotice": "Jurnal bimbingan telah disahkan pembimbing sehingga entri dan judul laporan tidak dapat diubah lagi."
     },
     "create": {
       "title": "Tambah Catatan Bimbingan",

@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import QuestionAnswerForm, { type AnswerPayload } from '@/components/ui/question/QuestionAnswerForm.vue';
 import { useStudentFeedbackDetailQuery } from '@/hooks/Student/Feedbacks/feedback.queries';
-import { useSubmitStudentFeedbackMutation } from '@/hooks/Student/Feedbacks/feedback.mutations';
+import { useSubmitStudentFeedbackMutation, useUpdateStudentFeedbackMutation } from '@/hooks/Student/Feedbacks/feedback.mutations';
 import { useOwnPlacementOptionsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
 import { useAuthStore } from '@/stores/auth';
 import SubmittedNotice from '@/components/ui/question/SubmittedNotice.vue';
@@ -46,16 +46,34 @@ const submittedAnswers = computed<Record<number, string> | null>(() => {
   return map;
 });
 
-const { mutate: submitFeedback, isPending } = useSubmitStudentFeedbackMutation();
+const { mutate: submitFeedback, isPending: isSubmitting } = useSubmitStudentFeedbackMutation();
+const { mutate: updateFeedback, isPending: isUpdating } = useUpdateStudentFeedbackMutation();
+const isPending = computed(() => isSubmitting.value || isUpdating.value);
+const isEditing = ref(false);
 
 const goBack = () => router.push({ name: 'student.feedbacks' });
 
+const handleCancel = () => {
+  if (isEditing.value) {
+    isEditing.value = false;
+    return;
+  }
+  goBack();
+};
+
 const handleSubmit = (answers: AnswerPayload[]) => {
   if (!placementId.value) return;
-  submitFeedback(
-    { school_feedback_id: feedbackId.value, internship_placement_id: placementId.value, answers },
-    { onSuccess: goBack }
-  );
+  const payload = { school_feedback_id: feedbackId.value, internship_placement_id: placementId.value, answers };
+  if (isEditing.value) {
+    updateFeedback(payload, {
+      onSuccess: () => {
+        isEditing.value = false;
+        goBack();
+      },
+    });
+    return;
+  }
+  submitFeedback(payload, { onSuccess: goBack });
 };
 </script>
 
@@ -73,16 +91,25 @@ const handleSubmit = (answers: AnswerPayload[]) => {
     </div>
 
     <template v-else>
-      <SubmittedNotice v-if="feedback.is_submitted" :message="t('studentServices.feedbacks.fill.alreadySubmitted')" />
+      <SubmittedNotice
+        v-if="feedback.is_submitted"
+        :message="t('studentServices.feedbacks.fill.alreadySubmitted')"
+        :can-edit="canSubmit"
+        :is-editing="isEditing"
+        :edit-hint="t('ui.question.editGraceHint')"
+        @edit="isEditing = true"
+        @cancel-edit="isEditing = false"
+      />
 
       <QuestionAnswerForm
         :questions="feedback.questions"
         :submitted-answers="submittedAnswers"
+        :edit-mode="isEditing"
         :is-pending="isPending"
-        :submit-label="t('studentServices.feedbacks.fill.submit')"
+        :submit-label="isEditing ? t('ui.question.saveChanges') : t('studentServices.feedbacks.fill.submit')"
         :can-submit="canSubmit"
         @submit="handleSubmit"
-        @cancel="goBack"
+        @cancel="handleCancel"
       />
     </template>
   </div>

@@ -111,6 +111,11 @@
       "viewOnMap": "Lihat lokasi di peta",
       "mapLocation": "Lokasi Presensi",
       "supervisorNotes": "Catatan Pembimbing",
+      "overtimeNotes": "Catatan Lembur Siswa",
+      "voidedLeaveTitle": "Presensi Dibatalkan oleh Izin/Cuti",
+      "voidedLeaveDescription": "Siswa mengajukan izin/cuti yang disetujui pada hari ini sehingga catatan presensi sebelumnya dibatalkan sistem.",
+      "voidedOriginalCheckIn": "Jam presensi awal",
+      "voidedAt": "Waktu pembatalan",
       "pointCheckIn": "Presensi masuk",
       "pointCheckOut": "Presensi pulang",
       "pointOffice": "Lokasi presensi",
@@ -208,6 +213,7 @@
       "submit": "Simpan Validasi",
       "validation": {
         "decisionRequired": "Pilih keputusan validasi",
+        "checkOutRequired": "Jam pulang wajib diisi untuk menyetujui presensi yang belum check-out",
         "timeInvalid": "Format jam tidak valid",
         "notesMax": "Catatan maksimal 2000 karakter"
       }

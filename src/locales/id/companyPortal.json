@@ -23,6 +23,9 @@
       "period": "Masa berlaku",
       "approvedBy": "Disetujui oleh",
       "approvedAt": "Disetujui pada",
+      "supersededTitle": "MoU Ini Telah Digantikan",
+      "supersededDescription": "MoU ini telah digantikan oleh perjanjian kerja sama yang lebih baru.",
+      "viewReplacement": "Lihat MoU Pengganti",
       "pdf": "Berkas PDF",
       "pdfAvailable": "Berkas PDF tersedia",
       "noPdf": "Belum ada berkas PDF",
@@ -43,7 +46,8 @@
     },
     "status": {
       "approved": "Berlaku",
-      "expired": "Kedaluwarsa"
+      "expired": "Kedaluwarsa",
+      "superseded": "Digantikan"
     }
   },
   "partnerships": {

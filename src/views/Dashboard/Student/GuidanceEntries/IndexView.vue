@@ -66,6 +66,8 @@ const { options: placementOptions } = authStore.hasPermission('placements:read')
 const showPlacementFilter = computed(() => placementOptions.value.length > 1);
 
 const entries = computed(() => data.value?.data?.data ?? []);
+const isJournalSigned = computed(() => entries.value.some((entry) => !!entry.journal?.is_signed));
+const isEntryLocked = (entry: GuidanceEntry) => entry.is_signed || !!entry.journal?.is_signed;
 const currentTitle = computed(() => entries.value.find((entry) => entry.report_title)?.report_title ?? null);
 const subtitle = computed(() => (currentTitle.value
   ? t('guidanceJournal.student.index.subtitleWithTitle', { title: currentTitle.value })
@@ -131,11 +133,11 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
         variant: 'outline', size: 'icon', title: t('guidanceJournal.actions.view'),
         onClick: () => router.push({ name: 'student.guidance-entries.detail', params: { id: row.original.id } }),
       }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-      canUpdate.value && !row.original.is_signed && h(Button, {
+      canUpdate.value && !isEntryLocked(row.original) && h(Button, {
         variant: 'outline', size: 'icon', title: t('guidanceJournal.actions.edit'),
         onClick: () => router.push({ name: 'student.guidance-entries.edit', params: { id: row.original.id } }),
       }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-      canDelete.value && !row.original.is_signed && h(Button, {
+      canDelete.value && !isEntryLocked(row.original) && h(Button, {
         variant: 'destructive', size: 'icon', title: t('guidanceJournal.actions.delete'), disabled: isDeleting.value,
         onClick: () => handleDelete(row.original),
       }, () => h(Trash2, { class: 'w-4 h-4' })),
@@ -152,10 +154,10 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
       :icon="BookOpenCheck"
     >
       <template #action>
-        <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'student.guidance-entries.create' })">
+        <Button v-if="canCreate && !isJournalSigned" variant="navy" @click="router.push({ name: 'student.guidance-entries.create' })">
           <Plus class="w-4 h-4" /> {{ t('guidanceJournal.student.index.create') }}
         </Button>
-        <Button v-if="canEditTitle" variant="outline" @click="showTitleDialog = true">
+        <Button v-if="canEditTitle && !isJournalSigned" variant="outline" @click="showTitleDialog = true">
           <Type class="w-4 h-4" /> {{ t('guidanceJournal.student.index.editTitle') }}
         </Button>
         <Button variant="gradientTeal" :disabled="isExporting" @click="exportPdf(placementId)">
@@ -166,7 +168,7 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
       </template>
     </PageHeader>
 
-    <InfoNote>{{ t('guidanceJournal.journal.pdfNote') }}</InfoNote>
+    <InfoNote>{{ isJournalSigned ? t('guidanceJournal.student.index.lockedNotice') : t('guidanceJournal.journal.pdfNote') }}</InfoNote>
 
     <BaseTable
       :columns="columns"
@@ -223,6 +225,6 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
       </template>
     </BaseTable>
 
-    <ReportTitleDialog v-if="canEditTitle" v-model:open="showTitleDialog" :current-title="currentTitle" :placement-id="placementId" />
+    <ReportTitleDialog v-if="canEditTitle && !isJournalSigned" v-model:open="showTitleDialog" :current-title="currentTitle" :placement-id="placementId" />
   </div>
 </template>

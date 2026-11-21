@@ -81,7 +81,7 @@ const handleSignJournal = () => {
 <template>
   <DetailSection :title="t('guidanceJournal.journal.title')" :description="t('guidanceJournal.journal.subtitle')" :icon="BookCheck">
     <div class="space-y-5">
-      <form v-if="canEditTitle" class="flex flex-col gap-3 md:flex-row md:items-start" @submit.prevent="onSaveTitle">
+      <form v-if="canEditTitle && !isSigned" class="flex flex-col gap-3 md:flex-row md:items-start" @submit.prevent="onSaveTitle">
         <FormField v-slot="{ componentField }" name="report_title">
           <FormItem class="flex-1">
             <FormLabel>{{ t('guidanceJournal.reportTitle.label') }}</FormLabel>
@@ -97,6 +97,11 @@ const handleSignJournal = () => {
           {{ t('guidanceJournal.journal.saveTitle') }}
         </Button>
       </form>
+
+      <div v-else-if="reportTitle" class="space-y-1 rounded-md border border-slate-200 bg-slate-50 p-3">
+        <p class="text-xs font-medium text-slate-500">{{ t('guidanceJournal.reportTitle.label') }}</p>
+        <p class="text-sm font-semibold text-navy-internity">{{ reportTitle }}</p>
+      </div>
 
       <DetailCallout :variant="isSigned ? 'success' : 'warning'" :title="t('guidanceJournal.journal.statusLabel')">
         <template v-if="isSigned">

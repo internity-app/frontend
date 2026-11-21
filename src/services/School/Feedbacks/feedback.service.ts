@@ -76,4 +76,9 @@ export const FeedbackService = {
     const response = await api.post<ApiResponse<FeedbackResponse>>('v1/school/feedback-responses', payload);
     return response.data;
   },
+
+  updateFeedbackResponse: async (payload: SubmitFeedbackResponsePayload) => {
+    const response = await api.patch<ApiResponse<FeedbackResponse>>('v1/school/feedback-responses', payload);
+    return response.data;
+  },
 };

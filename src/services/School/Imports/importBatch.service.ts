@@ -20,6 +20,11 @@ export const ImportBatchService = {
     return response.data;
   },
 
+  async cancelImportBatch(id: number): Promise<ApiResponse<ImportBatch>> {
+    const response = await api.post<ApiResponse<ImportBatch>>(`v1/school/imports/${id}/cancel`);
+    return response.data;
+  },
+
   async downloadReport(id: number, { format, type }: DownloadImportReportParams): Promise<DownloadedFile> {
     try {
       const response = await api.get<Blob>(`v1/school/imports/${id}/download-report`, { params: { format, type }, responseType: 'blob' });

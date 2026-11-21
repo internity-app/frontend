@@ -37,7 +37,7 @@ const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.platform",
     icon: FileText,
-    show: (_checkRole, checkPerm) => checkPerm('platform-app-feedbacks:read') || checkPerm('platform-announcements:read') || checkPerm('legal-documents:read') || checkPerm('app-versions:read') || checkPerm('platform-schools:create') || checkPerm('platform-companies:create'),
+    show: (_checkRole, checkPerm) => checkPerm('platform-app-feedbacks:read') || checkPerm('platform-announcements:read') || checkPerm('legal-documents:read') || checkPerm('app-versions:read') || checkPerm('platform-schools:create') || checkPerm('platform-companies:create') || checkPerm('platform-settings:read'),
     subItems: [
       {
         name: "menu.items.platformAddSchool",
@@ -68,6 +68,11 @@ const COMMON_MENUS: MenuItem[] = [
         name: "menu.items.legalDocuments",
         href: "/dashboard/platform/legal-documents",
         show: (_checkRole, checkPerm) => checkPerm('legal-documents:read')
+      },
+      {
+        name: "menu.items.platformSettings",
+        href: "/dashboard/platform/settings",
+        show: (_checkRole, checkPerm) => checkPerm('platform-settings:read')
       }
     ]
   },

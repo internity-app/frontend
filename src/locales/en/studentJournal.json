@@ -81,6 +81,15 @@
       "verifiedBy": "Verified by:",
       "verifiedAt": "Time: {time}",
       "supervisorNote": "Supervisor's Note",
+      "attendanceConflictTitle": "Attendance Status Conflict on Journal Date",
+      "conflictBadge": {
+        "Absent": "Attendance: Absent",
+        "Leave": "Attendance: Leave"
+      },
+      "attendanceConflict": {
+        "Absent": "On {date}, the student's attendance was marked Absent. Verify activity validity before approving this journal.",
+        "Leave": "On {date}, the student was on approved Leave. Verify the appropriateness of this daily journal entry."
+      },
       "date": "Date",
       "notFoundTitle": "Journal not found",
       "notFoundDescription": "This journal is unavailable or has been deleted.",
@@ -116,6 +125,7 @@
       "submit": "Save Decision",
       "validation": {
         "decisionRequired": "Choose a verification decision",
+        "feedbackRequired": "Feedback note is required when requesting revision or rejecting",
         "feedbackMax": "Note must be at most 2000 characters"
       }
     },

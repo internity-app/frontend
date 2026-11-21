@@ -1126,6 +1126,12 @@ const router = createRouter({
           meta: { permission: 'legal-documents:update' }
         },
         {
+          path: 'platform/settings',
+          name: 'platform.settings.index',
+          component: () => import('@/views/Dashboard/Platform/Settings/IndexView.vue'),
+          meta: { permission: 'platform-settings:read' }
+        },
+        {
           path: 'exports',
           name: 'exports.history',
           component: () => import('@/views/Dashboard/System/ExportHistory/IndexView.vue'),

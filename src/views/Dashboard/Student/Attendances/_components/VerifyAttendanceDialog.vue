@@ -49,6 +49,14 @@ const schema = computed(() => z.object({
   is_overtime: z.enum(['yes', 'no']),
   check_out_time: z.string().regex(/^(\d{2}:\d{2})?$/, t('studentAttendance.attendances.verifyDialog.validation.timeInvalid')),
   notes: z.string().max(2000, t('studentAttendance.attendances.verifyDialog.validation.notesMax')),
+}).superRefine((val, ctx) => {
+  if (!isBulk.value && needsCheckout.value && val.verification_status === 'Approved' && val.check_out_time.trim() === '') {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['check_out_time'],
+      message: t('studentAttendance.attendances.verifyDialog.validation.checkOutRequired'),
+    });
+  }
 }));
 
 interface VerifyFormValues {
@@ -165,9 +173,12 @@ const onSubmit = handleSubmit((formValues) => {
             </p>
           </div>
 
-          <FormField v-if="needsCheckout" v-slot="{ componentField }" name="check_out_time">
+          <FormField v-if="!isBulk && needsCheckout" v-slot="{ componentField }" name="check_out_time">
             <FormItem>
-              <FormLabel>{{ t('studentAttendance.attendances.verifyDialog.checkOutTime') }}</FormLabel>
+              <FormLabel>
+                {{ t('studentAttendance.attendances.verifyDialog.checkOutTime') }}
+                <span class="text-red-500">*</span>
+              </FormLabel>
               <FormControl>
                 <Input v-bind="componentField" type="time" class="w-full" />
               </FormControl>

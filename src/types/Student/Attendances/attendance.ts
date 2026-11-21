@@ -36,6 +36,22 @@ export interface AttendanceFile {
   file_size: number | null;
 }
 
+export interface VoidedAttendanceSnapshot {
+  check_in_at: string | null;
+  check_out_at: string | null;
+  check_in_latitude: string | number | null;
+  check_in_longitude: string | number | null;
+  check_out_latitude: string | number | null;
+  check_out_longitude: string | number | null;
+  check_in_file_id: number | null;
+  check_out_file_id: number | null;
+  distance_meter: number | string | null;
+  is_inside_geofence: boolean;
+  original_attendance_status: AttendanceStatus | null;
+  original_notes: string | null;
+  voided_at: string | null;
+}
+
 export interface Attendance {
   id: number;
   internship_placement_id: number;
@@ -61,7 +77,9 @@ export interface Attendance {
   session_type: AttendanceSessionType;
   check_in_notes: string | null;
   check_out_notes: string | null;
+  overtime_notes: string | null;
   notes: string | null;
+  voided_attendance_snapshot: VoidedAttendanceSnapshot | null;
   attendance_date: string | null;
   created_at: string | null;
 }

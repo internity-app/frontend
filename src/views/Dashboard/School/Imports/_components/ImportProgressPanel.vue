@@ -2,10 +2,12 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useIntervalFn } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { AlertCircle, CheckCircle2, Clock, Loader2, XCircle } from '@lucide/vue';
+import { AlertCircle, Ban, CheckCircle2, Clock, Loader2, XCircle } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import ProgressBar from '@/components/ui/ProgressBar.vue';
 import { useImportBatchDetailQuery, useImportProgressQuery } from '@/hooks/School/Imports/importBatch.queries';
+import { useCancelImportBatchMutation } from '@/hooks/School/Imports/importBatch.mutations';
+import { confirmThen } from '@/lib/confirm';
 import { useRefreshImportedData } from '@/hooks/System/BackgroundJobs/job.queries';
 import { useJobTrackerStore } from '@/stores/jobTracker';
 import { useAuthStore } from '@/stores/auth';
@@ -40,7 +42,16 @@ const { data, isError, error, refetch } = props.uploaderEndpoint
 
 const batch = computed(() => data.value?.data ?? null);
 const status = computed<ImportBatchStatus>(() => batch.value?.status ?? 'pending');
-const isFinished = computed(() => status.value === 'completed' || status.value === 'failed');
+const isFinished = computed(() => status.value === 'completed' || status.value === 'failed' || status.value === 'cancelled');
+const { mutate: cancelImport, isPending: isCancelling } = useCancelImportBatchMutation();
+
+const handleCancel = () => {
+  confirmThen({
+    title: t('schoolAcademic.imports.index.cancelConfirm.title'),
+    message: t('schoolAcademic.imports.index.cancelConfirm.message'),
+    variant: 'destructive',
+  }, () => cancelImport(props.batchId));
+};
 const errorLogs = computed(() => batch.value?.error_logs ?? []);
 const progress = computed(() => Math.min(100, Math.max(0, batch.value?.progress_percentage ?? 0)));
 
@@ -49,6 +60,7 @@ const statusLabels = computed<Record<ImportBatchStatus, string>>(() => ({
   processing: t('schoolAcademic.imports.progress.status.processing'),
   completed: t('schoolAcademic.imports.progress.status.completed'),
   failed: t('schoolAcademic.imports.progress.status.failed'),
+  cancelled: t('schoolAcademic.imports.progress.status.cancelled'),
 }));
 
 const { pause } = useIntervalFn(() => refetch(), POLL_INTERVAL_MS);
@@ -78,11 +90,12 @@ onBeforeUnmount(() => {
         'flex items-center gap-3 rounded-lg border p-4',
         status === 'completed' ? 'border-emerald-200 bg-emerald-50' : '',
         status === 'failed' ? 'border-red-200 bg-red-50' : '',
-        status === 'pending' || status === 'processing' ? 'border-slate-200 bg-slate-50' : '',
+        status === 'cancelled' || status === 'pending' || status === 'processing' ? 'border-slate-200 bg-slate-50' : '',
       ]"
     >
       <CheckCircle2 v-if="status === 'completed'" class="w-6 h-6 shrink-0 text-emerald-600" />
       <XCircle v-else-if="status === 'failed'" class="w-6 h-6 shrink-0 text-red-600" />
+      <Ban v-else-if="status === 'cancelled'" class="w-6 h-6 shrink-0 text-slate-600" />
       <Loader2 v-else-if="status === 'processing'" class="w-6 h-6 shrink-0 animate-spin text-teal-internity" />
       <Clock v-else class="w-6 h-6 shrink-0 text-slate-500" />
 
@@ -141,6 +154,17 @@ onBeforeUnmount(() => {
     </p>
 
     <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <Button
+        v-if="!isFinished && canTrack"
+        type="button"
+        variant="destructive"
+        :disabled="isCancelling"
+        @click="handleCancel"
+      >
+        <Loader2 v-if="isCancelling" class="w-4 h-4 animate-spin" />
+        <Ban v-else class="w-4 h-4" />
+        {{ t('schoolAcademic.imports.index.cancel') }}
+      </Button>
       <Button v-if="isFinished" type="button" variant="gradientNavy" @click="emit('reset')">{{ t('schoolAcademic.imports.progress.importAgain') }}</Button>
       <Button type="button" variant="navy" @click="emit('close')">{{ isFinished ? t('schoolAcademic.imports.progress.done') : t('ui.dialog.close') }}</Button>
     </div>

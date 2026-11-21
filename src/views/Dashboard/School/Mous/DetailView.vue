@@ -51,7 +51,7 @@ const canEdit = computed(() => isDraft.value && authStore.hasPermission('mous:up
 const canSubmit = computed(() => isDraft.value && (authStore.hasPermission('mous:update') || authStore.hasPermission('mous:create')));
 const canApprove = computed(() => isInReview.value && !isDrafter.value && authStore.hasPermission('mous:approve'));
 const canReject = computed(() => isInReview.value && authStore.hasPermission('mous:approve'));
-const canDelete = computed(() => authStore.hasPermission('mous:delete'));
+const canDelete = computed(() => authStore.hasPermission('mous:delete') && mou.value?.status !== 'approved');
 const hasActions = computed(() => canEdit.value || canSubmit.value || canApprove.value || canReject.value || canDelete.value);
 
 const statusLabel = (status: string) => (te(`schoolMous.status.${status}`) ? t(`schoolMous.status.${status}`) : status);
@@ -61,7 +61,7 @@ const periodText = computed(() => (mou.value ? `${formatDate(mou.value.starts_at
 const steps = computed<DetailStep[]>(() => {
   const current = mou.value;
   if (!current) return [];
-  const isDecided = current.status === 'approved' || current.status === 'expired' || current.status === 'rejected';
+  const isDecided = current.status === 'approved' || current.status === 'expired' || current.status === 'rejected' || current.status === 'superseded';
   const isRejected = current.status === 'rejected';
   return [
     {
@@ -151,6 +151,19 @@ const handleApprove = () => {
       </DetailHero>
 
       <DetailLayout>
+        <DetailCallout v-if="mou.status === 'superseded'" variant="warning" :title="t('schoolMous.detail.supersededTitle')">
+          <div class="flex flex-wrap items-center gap-2">
+            <span>{{ t('schoolMous.detail.supersededDescription') }}</span>
+            <RouterLink
+              v-if="mou.superseded_by_mou_id"
+              :to="{ name: 'school.mous.detail', params: { id: mou.superseded_by_mou_id } }"
+              class="font-semibold underline"
+            >
+              {{ t('schoolMous.detail.viewReplacement') }}
+            </RouterLink>
+          </div>
+        </DetailCallout>
+
         <DetailCallout v-if="mou.rejection_reason" variant="danger" :title="t('schoolMous.detail.rejectionReason')">
           {{ mou.rejection_reason }}
         </DetailCallout>

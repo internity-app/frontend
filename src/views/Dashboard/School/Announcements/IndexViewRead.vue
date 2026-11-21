@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { formatDate } from '@/lib/date';
+import { formatDate, formatDateTimeShort } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -57,11 +57,14 @@ const openDetail = (id: number) => {
             <Badge :variant="announcement.type === 'vacancy' ? 'teal' : 'navy'">
               {{ announcement.type === 'vacancy' ? t('schoolFeedback.announcements.type.vacancy') : t('schoolFeedback.announcements.type.announcement') }}
             </Badge>
-            <span class="text-xs text-slate-500 flex items-center">
-              <Calendar class="w-3 h-3 mr-1" />
-              {{ formatDate(announcement.created_at) }}
-            </span>
-          </div>
+              <span class="text-xs text-slate-500 flex items-center">
+                <Calendar class="w-3 h-3 mr-1" />
+                {{ formatDate(announcement.created_at) }}
+              </span>
+            </div>
+            <p v-if="announcement.edited_after_publish_at" class="text-xs font-medium text-amber-700 mb-1">
+              {{ t('schoolFeedback.announcements.board.editedAt', { date: formatDateTimeShort(announcement.edited_after_publish_at) }) }}
+            </p>
           <CardTitle class="line-clamp-2 text-base wrap-break-word sm:text-lg">{{ announcement.title }}</CardTitle>
           <CardDescription class="line-clamp-3 text-sm mt-2 wrap-break-word">
             {{ announcement.content }}
@@ -126,6 +129,9 @@ const openDetail = (id: number) => {
                 <Calendar class="w-4 h-4 mr-1" />
                 {{ formatDate(detailData.data.created_at) }}
               </span>
+              <Badge v-if="detailData.data.edited_after_publish_at" variant="warning">
+                {{ t('schoolFeedback.announcements.board.editedAt', { date: formatDateTimeShort(detailData.data.edited_after_publish_at) }) }}
+              </Badge>
             </div>
             <h2 class="text-xl font-semibold leading-tight tracking-tight wrap-break-word sm:text-2xl">{{ detailData.data.title }}</h2>
             <p class="flex items-center gap-2 text-sm text-slate-500 mt-2">

@@ -453,5 +453,9 @@
         "phoneMax": "Phone number must be at most 30 characters"
       }
     }
+  },
+  "settings": {
+    "title": "Platform Settings",
+    "subtitle": "Configure default operational parameters across the entire platform."
   }
 }

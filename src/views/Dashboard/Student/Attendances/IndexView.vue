@@ -50,6 +50,8 @@ const authStore = useAuthStore();
 const isStudent = computed(() => authStore.hasRoleType('Student'));
 const canCheckIn = computed(() => isStudent.value && authStore.hasPermission('attendances:create'));
 const canValidate = computed(() => authStore.hasPermission('validate-attendances:approve'));
+const isVoidedLeave = (attendance: Attendance) =>
+  attendance.attendance_status === 'Leave' || attendance.voided_attendance_snapshot !== null;
 
 /** Daftar siswa pada dialog absen manual: alokasi untuk akun perusahaan, penempatan untuk akun lain. */
 const canManualInput = computed(() =>
@@ -203,7 +205,7 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
     selection,
     rows: () => attendances.value,
     title: t('studentAttendance.attendances.index.selectAllPending'),
-    isSelectable: (attendance) => attendance.verification_status === 'Pending'
+    isSelectable: (attendance) => attendance.verification_status === 'Pending' && !isVoidedLeave(attendance)
   })] : []),
   {
     id: 'no',
@@ -280,7 +282,7 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
     cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
       h(Button, { variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.viewDetail'), onClick: () => openDetail(row.original) },
         () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-      canValidate.value && row.original.verification_status === 'Pending' && h(Button, {
+      canValidate.value && row.original.verification_status === 'Pending' && !isVoidedLeave(row.original) && h(Button, {
         variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.validate'), onClick: () => openVerify(row.original)
       }, () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
     ]),

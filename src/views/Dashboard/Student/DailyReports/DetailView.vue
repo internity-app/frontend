@@ -146,6 +146,9 @@ const feedbackVariant = computed<DetailCalloutVariant>(() => {
           <Badge :variant="getDailyReportStatusVariant(report.report_status)">
             {{ report.report_status ? t(`studentJournal.dailyReports.status.${report.report_status}`) : '-' }}
           </Badge>
+          <Badge v-if="report.attendance_conflict_status" variant="warning">
+            {{ t(`studentJournal.dailyReports.detail.conflictBadge.${report.attendance_conflict_status}`) }}
+          </Badge>
         </template>
         <template #meta>
           <DetailMetaItem :label="t('ui.studentIdentity.nis')" :value="report.nis || '-'" :icon="IdCard" />
@@ -159,6 +162,14 @@ const feedbackVariant = computed<DetailCalloutVariant>(() => {
       </DetailHero>
 
       <DetailLayout>
+        <DetailCallout
+          v-if="report.attendance_conflict_status"
+          variant="warning"
+          :title="t('studentJournal.dailyReports.detail.attendanceConflictTitle')"
+        >
+          {{ t(`studentJournal.dailyReports.detail.attendanceConflict.${report.attendance_conflict_status}`, { date: formatDateLong(report.report_date) }) }}
+        </DetailCallout>
+
         <DetailSection
           :title="t('studentJournal.dailyReports.detail.sections.content')"
           :description="t('studentJournal.dailyReports.detail.sections.contentDescription')"

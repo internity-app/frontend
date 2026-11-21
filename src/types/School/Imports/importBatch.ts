@@ -1,13 +1,14 @@
 import type { BadgeVariants } from '@/components/ui/badge';
 import type { ImportFileFormat } from '@/types/api';
 
-export type ImportBatchStatus = 'pending' | 'processing' | 'completed' | 'failed';
+export type ImportBatchStatus = 'pending' | 'processing' | 'completed' | 'failed' | 'cancelled';
 
 export const IMPORT_BATCH_STATUS_VARIANTS: Record<ImportBatchStatus, BadgeVariants['variant']> = {
   pending: 'warning',
   processing: 'teal',
   completed: 'success',
   failed: 'destructive',
+  cancelled: 'secondary',
 };
 
 export type ImportRowData = Record<string, string | number | null>;

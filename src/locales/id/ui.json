@@ -165,6 +165,10 @@
   },
   "question": {
     "submittedTitle": "Jawaban sudah dikirim",
+    "editResponse": "Ubah Jawaban",
+    "cancelEdit": "Batal Ubah",
+    "saveChanges": "Simpan Perubahan",
+    "editGraceHint": "Anda masih dapat mengubah jawaban selama masa tenggang pengeditan yang ditetapkan sekolah belum berakhir.",
     "optionPlaceholder": "Opsi {letter}",
     "addOption": "Tambah Opsi",
     "removeOption": "Hapus opsi",
@@ -226,6 +230,76 @@
       "detailDescription": "Data siswa dan tempat PKL pada sertifikat ini.",
       "signaturesDescription": "Riwayat penandatanganan digital sertifikat.",
       "fileDescription": "Berkas sertifikat yang dapat dilihat atau diunduh."
+    },
+    "revokedCalloutTitle": "Sertifikat Ini Telah Dicabut",
+    "revokedReason": "Alasan pencabutan",
+    "revokedBy": "Dicabut oleh",
+    "revokedAt": "Waktu pencabutan",
+    "supersededBy": "Digantikan oleh sertifikat",
+    "revokeDialog": {
+      "title": "Cabut Sertifikat",
+      "description": "Sertifikat bernomor {number} akan ditandai sebagai dicabut (Revoked) dan tidak lagi berlaku.",
+      "warning": "Sertifikat aktif tidak dapat dihapus secara permanen dan hanya dapat dicabut dengan alasan resmi. Tindakan ini tidak dapat dibatalkan.",
+      "reasonLabel": "Alasan Pencabutan",
+      "reasonPlaceholder": "Tuliskan alasan pencabutan sertifikat (minimal 5 karakter)...",
+      "characters": "{count}/{max} karakter",
+      "submit": "Cabut Sertifikat",
+      "validation": {
+        "required": "Alasan pencabutan wajib diisi",
+        "min": "Alasan pencabutan minimal 5 karakter",
+        "max": "Alasan pencabutan maksimal 500 karakter"
+      }
+    }
+  },
+  "settings": {
+    "platformTitle": "Pengaturan Sistem Global",
+    "platformSubtitle": "Nilai default ini berlaku untuk semua sekolah kecuali sekolah menetapkan penyesuaian tersendiri.",
+    "schoolTitle": "Pengaturan Operasional Sekolah",
+    "schoolSubtitle": "Sesuaikan aturan operasional PKL untuk sekolah Anda atau biarkan mengikuti default platform.",
+    "customized": "Disesuaikan",
+    "systemDefault": "Default: {value} {unit}",
+    "lastUpdated": "Diperbarui: {date}",
+    "notePlaceholder": "Catatan opsional (maks. 500 karakter)...",
+    "allowedRange": "Rentang valid: {min}–{max} {unit}",
+    "units": {
+      "minutes": "menit",
+      "hours": "jam",
+      "days": "hari"
+    },
+    "validation": {
+      "required": "Nilai wajib diisi",
+      "integer": "Nilai harus berupa bilangan bulat",
+      "range": "Nilai harus antara {min} hingga {max}"
+    },
+    "keys": {
+      "leave_void_min_worked_minutes": {
+        "label": "Batas Minimum Kerja Sebelum Cuti Membatalkan Presensi",
+        "description": "Durasi kerja minimum (menit) sebelum pengajuan izin/cuti dianggap membatalkan catatan presensi hari tersebut."
+      },
+      "attendance_checkout_grace_hours": {
+        "label": "Tenggang Waktu Presensi Pulang",
+        "description": "Batas waktu toleransi tambahan setelah jam pulang kerja berakhir."
+      },
+      "assessment_window_days_before_end": {
+        "label": "Pembukaan Jendela Penilaian Sebelum PKL Berakhir",
+        "description": "Jumlah hari sebelum tanggal akhir periode PKL saat penilaian siswa mulai dapat diisi."
+      },
+      "trash_retention_days": {
+        "label": "Masa Simpan File Sampah (Trash)",
+        "description": "Jumlah hari berkas yang dihapus disimpan di tempat sampah sebelum dibersihkan permanen."
+      },
+      "daily_report_backdate_grace_days": {
+        "label": "Batas Hari Pengisian Mundur Jurnal Harian",
+        "description": "Jumlah maksimum hari ke belakang siswa diperbolehkan mengirim jurnal harian (0 = hanya hari ini)."
+      },
+      "guidance_backdate_grace_days": {
+        "label": "Batas Hari Pengisian Mundur Catatan Bimbingan",
+        "description": "Jumlah maksimum hari ke belakang untuk mencatat sesi bimbingan PKL (0 = hanya hari ini)."
+      },
+      "feedback_response_edit_grace_minutes": {
+        "label": "Tenggang Waktu Ubah Jawaban Survei",
+        "description": "Durasi (menit) setelah pengisian saat responden masih boleh mengubah jawaban survei atau kuesioner (0 = tidak dapat diubah)."
+      }
     }
   }
 }

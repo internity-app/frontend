@@ -313,10 +313,15 @@
       "rowSuccess": "Success: {count}",
       "rowFailed": "Failed: {count}",
       "viewLog": "View Log",
+      "cancel": "Cancel Import",
+      "cancelConfirm": {
+        "title": "Cancel Import Job",
+        "message": "Are you sure you want to cancel this ongoing data import job?"
+      },
       "perfect": "Perfect",
       "filters": { "allTypes": "All Types", "allStatuses": "All Statuses" },
       "types": { "students": "Students", "schoolUsers": "School Users", "companies": "Companies" },
-      "statuses": { "pending": "Pending", "processing": "Processing", "completed": "Completed", "failed": "Failed" }
+      "statuses": { "pending": "Pending", "processing": "Processing", "completed": "Completed", "failed": "Failed", "cancelled": "Cancelled" }
     },
     "errorLog": {
       "title": "Data Import Error Log",
@@ -337,7 +342,7 @@
       }
     },
     "progress": {
-      "status": { "pending": "Waiting in queue", "processing": "Processing", "completed": "Completed", "failed": "Processing failed" },
+      "status": { "pending": "Waiting in queue", "processing": "Processing", "completed": "Completed", "failed": "Processing failed", "cancelled": "Cancelled" },
       "processedRows": "{processed} of {total} rows processed",
       "preparing": "Preparing the file for processing...",
       "progress": "Progress",

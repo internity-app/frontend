@@ -87,3 +87,18 @@ export const useSubmitFeedbackResponseMutation = () => {
     onError: onMutationError,
   });
 };
+
+export const useUpdateFeedbackResponseMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: SubmitFeedbackResponsePayload) => FeedbackService.updateFeedbackResponse(payload),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.invalidateQueries({ queryKey: ['school-fillable-feedbacks'] });
+      queryClient.invalidateQueries({ queryKey: ['school-feedback-responses'] });
+      queryClient.invalidateQueries({ queryKey: ['school-feedbacks', 'report'] });
+    },
+    onError: onMutationError,
+  });
+};

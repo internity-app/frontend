@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/ui/SubpageHeader.vue';
 import QuestionAnswerForm, { type AnswerPayload } from '@/components/ui/question/QuestionAnswerForm.vue';
 import { useStudentQuestionnaireDetailQuery } from '@/hooks/Student/Questionnaires/questionnaire.queries';
-import { useSubmitStudentQuestionnaireMutation } from '@/hooks/Student/Questionnaires/questionnaire.mutations';
+import { useSubmitStudentQuestionnaireMutation, useUpdateStudentQuestionnaireMutation } from '@/hooks/Student/Questionnaires/questionnaire.mutations';
 import { useOwnPlacementOptionsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
 import { useAuthStore } from '@/stores/auth';
 import SubmittedNotice from '@/components/ui/question/SubmittedNotice.vue';
@@ -38,16 +38,34 @@ const submittedAnswers = computed<Record<number, string> | null>(() => {
   return map;
 });
 
-const { mutate: submitQuestionnaire, isPending } = useSubmitStudentQuestionnaireMutation();
+const { mutate: submitQuestionnaire, isPending: isSubmitting } = useSubmitStudentQuestionnaireMutation();
+const { mutate: updateQuestionnaire, isPending: isUpdating } = useUpdateStudentQuestionnaireMutation();
+const isPending = computed(() => isSubmitting.value || isUpdating.value);
+const isEditing = ref(false);
 
 const goBack = () => router.push({ name: 'student.feedbacks', query: { tab: 'questionnaires' } });
 
+const handleCancel = () => {
+  if (isEditing.value) {
+    isEditing.value = false;
+    return;
+  }
+  goBack();
+};
+
 const handleSubmit = (answers: AnswerPayload[]) => {
   if (!placementId.value) return;
-  submitQuestionnaire(
-    { company_questionnaire_id: questionnaireId.value, internship_placement_id: placementId.value, answers },
-    { onSuccess: goBack }
-  );
+  const payload = { company_questionnaire_id: questionnaireId.value, internship_placement_id: placementId.value, answers };
+  if (isEditing.value) {
+    updateQuestionnaire(payload, {
+      onSuccess: () => {
+        isEditing.value = false;
+        goBack();
+      },
+    });
+    return;
+  }
+  submitQuestionnaire(payload, { onSuccess: goBack });
 };
 </script>
 
@@ -65,16 +83,25 @@ const handleSubmit = (answers: AnswerPayload[]) => {
     </div>
 
     <template v-else>
-      <SubmittedNotice v-if="questionnaire.is_submitted" :message="t('studentServices.questionnaires.fill.alreadySubmitted')" />
+      <SubmittedNotice
+        v-if="questionnaire.is_submitted"
+        :message="t('studentServices.questionnaires.fill.alreadySubmitted')"
+        :can-edit="canSubmit"
+        :is-editing="isEditing"
+        :edit-hint="t('ui.question.editGraceHint')"
+        @edit="isEditing = true"
+        @cancel-edit="isEditing = false"
+      />
 
       <QuestionAnswerForm
         :questions="questionnaire.questions"
         :submitted-answers="submittedAnswers"
+        :edit-mode="isEditing"
         :is-pending="isPending"
-        :submit-label="t('studentServices.questionnaires.fill.submit')"
+        :submit-label="isEditing ? t('ui.question.saveChanges') : t('studentServices.questionnaires.fill.submit')"
         :can-submit="canSubmit"
         @submit="handleSubmit"
-        @cancel="goBack"
+        @cancel="handleCancel"
       />
     </template>
   </div>

@@ -12,13 +12,18 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from '@/components/ui/select';
 import { useImportBatchesQuery } from '@/hooks/School/Imports/importBatch.queries';
-import { UploadCloud, Eye, CheckCircle2 } from '@lucide/vue';
+import { useCancelImportBatchMutation } from '@/hooks/School/Imports/importBatch.mutations';
+import { useAuthStore } from '@/stores/auth';
+import { confirmThen } from '@/lib/confirm';
+import { UploadCloud, Eye, CheckCircle2, Ban } from '@lucide/vue';
 import type { ColumnDef } from '@tanstack/vue-table';
 import { IMPORT_BATCH_STATUS_VARIANTS } from '@/types/School/Imports/importBatch';
 import type { ImportBatch, ImportBatchFilters } from '@/types/School/Imports/importBatch';
 import ErrorLogModal from './_components/ErrorLogModal.vue';
 
 const { t } = useI18n();
+const authStore = useAuthStore();
+const canCancel = computed(() => authStore.hasPermission('students:read') || authStore.hasPermission('companies:read'));
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const filters = ref<ImportBatchFilters>({
@@ -33,6 +38,15 @@ const queryFilters = computed<ImportBatchFilters>(() => {
 });
 
 const { data, isLoading } = useImportBatchesQuery(queryFilters);
+const { mutate: cancelBatch, isPending: isCancelling } = useCancelImportBatchMutation();
+
+const handleCancelBatch = (id: number) => {
+  confirmThen({
+    title: t('schoolAcademic.imports.index.cancelConfirm.title'),
+    message: t('schoolAcademic.imports.index.cancelConfirm.message'),
+    variant: 'destructive',
+  }, () => cancelBatch(id));
+};
 
 const hasActiveFilters = computed(() => {
   return (filters.value.type !== undefined && filters.value.type !== 'all') ||
@@ -94,9 +108,17 @@ const columns = computed<ColumnDef<ImportBatch>[]>(() => [
     id: 'actions',
     header: t('schoolAcademic.imports.index.columns.errorLog'),
     cell: ({ row }) => {
-      if (row.original.failed_count > 0) {
+      const canCancelRow = canCancel.value && (row.original.status === 'pending' || row.original.status === 'processing');
+      if (canCancelRow || row.original.failed_count > 0) {
         return h('div', { class: 'flex gap-2' }, [
-          h(Button, {
+          canCancelRow && h(Button, {
+            variant: 'destructive',
+            size: 'icon',
+            title: t('schoolAcademic.imports.index.cancel'),
+            disabled: isCancelling.value,
+            onClick: () => handleCancelBatch(row.original.id)
+          }, () => h(Ban, { class: 'w-4 h-4' })),
+          row.original.failed_count > 0 && h(Button, {
             variant: 'outline',
             size: 'icon',
             title: t('schoolAcademic.imports.index.viewLog'),
@@ -159,6 +181,7 @@ const columns = computed<ColumnDef<ImportBatch>[]>(() => [
               <SelectItem value="processing">{{ t('schoolAcademic.imports.index.statuses.processing') }}</SelectItem>
               <SelectItem value="completed">{{ t('schoolAcademic.imports.index.statuses.completed') }}</SelectItem>
               <SelectItem value="failed">{{ t('schoolAcademic.imports.index.statuses.failed') }}</SelectItem>
+              <SelectItem value="cancelled">{{ t('schoolAcademic.imports.index.statuses.cancelled') }}</SelectItem>
             </SelectContent>
           </Select>
         </FilterContainer>

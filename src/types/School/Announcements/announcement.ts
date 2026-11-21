@@ -34,6 +34,7 @@ export interface SchoolAnnouncement {
   status?: AnnouncementStatus;
   published_at: string | null;
   expires_at: string | null;
+  edited_after_publish_at: string | null;
   majors: Major[];
   attachments: Attachment[];
   creator: Creator | null;

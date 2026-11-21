@@ -14,7 +14,7 @@ import {
   DetailSection,
   DetailSteps,
 } from '@/components/ui/detail';
-import { formatDateLong } from '@/lib/date';
+import { formatDateLong, formatDateTime } from '@/lib/date';
 import { formatFileSize, resolveStorageUrl } from '@/lib/file';
 import { CERTIFICATE_STATUS_VARIANTS } from '@/types/School/Certificates/certificate';
 import type { Certificate, CertificateSignature } from '@/types/School/Certificates/certificate';
@@ -76,6 +76,27 @@ const signatureSteps = computed<DetailStep[]>(() =>
     </DetailHero>
 
     <DetailLayout>
+      <DetailCallout
+        v-if="certificate.status === 'Revoked'"
+        variant="danger"
+        :title="t('ui.certificate.revokedCalloutTitle')"
+      >
+        <div class="space-y-1 text-sm">
+          <p v-if="certificate.revoked_reason">
+            <span class="font-semibold">{{ t('ui.certificate.revokedReason') }}:</span> {{ certificate.revoked_reason }}
+          </p>
+          <p v-if="certificate.revoked_by_name">
+            <span class="font-semibold">{{ t('ui.certificate.revokedBy') }}:</span> {{ certificate.revoked_by_name }}
+          </p>
+          <p v-if="certificate.revoked_at">
+            <span class="font-semibold">{{ t('ui.certificate.revokedAt') }}:</span> {{ formatDateTime(certificate.revoked_at) }}
+          </p>
+          <p v-if="certificate.superseded_by_certificate_id">
+            <span class="font-semibold">{{ t('ui.certificate.supersededBy') }}:</span> #{{ certificate.superseded_by_certificate_id }}
+          </p>
+        </div>
+      </DetailCallout>
+
       <DetailSection
         :title="t('ui.certificate.sections.detail')"
         :description="t('ui.certificate.sections.detailDescription')"

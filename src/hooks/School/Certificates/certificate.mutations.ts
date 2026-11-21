@@ -1,6 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { CertificateService } from '@/services/School/Certificates/certificate.service';
-import type { BulkGenerateCertificatePayload, BulkSignCertificatePayload, CertificateExportParams, GenerateCertificatePayload } from '@/types/School/Certificates/certificate';
+import type {
+  BulkGenerateCertificatePayload,
+  BulkSignCertificatePayload,
+  CertificateExportParams,
+  GenerateCertificatePayload,
+  RevokeCertificatePayload
+} from '@/types/School/Certificates/certificate';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
@@ -92,6 +98,23 @@ export const useDeleteCertificateMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['school-certificates'] });
+    },
+    onError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+    }
+  });
+};
+
+export const useRevokeCertificateMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: number; payload: RevokeCertificatePayload }) =>
+      CertificateService.revokeCertificate(id, payload),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.invalidateQueries({ queryKey: ['school-certificates'] });
+      queryClient.invalidateQueries({ queryKey: ['student-certificates'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
